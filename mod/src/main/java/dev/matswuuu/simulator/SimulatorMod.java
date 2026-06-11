@@ -1,0 +1,85 @@
+package dev.matswuuu.simulator;
+
+import dev.matswuuu.simulator.element.HudService;
+import dev.matswuuu.simulator.notification.NotificationService;
+import dev.matswuuu.simulator.player.InventoryMenuManager;
+import dev.matswuuu.simulator.settings.KeyBind;
+import gg.cristalix.enginex.Enginex;
+import gg.cristalix.enginex.JavaMod;
+import org.lwjgl.input.Keyboard;
+
+import java.util.HashMap;
+import java.util.Map;
+
+public abstract class SimulatorMod extends JavaMod {
+
+    private static SimulatorMod INSTANCE;
+    public static KeyBind OPEN_INVENTORY;
+    public static KeyBind OPEN_REBIRTH_MENU;
+
+    private final Map<Class<?>, Bean> beans = new HashMap<>();
+
+    @SuppressWarnings("unchecked")
+    public static <T extends SimulatorMod> T get() {
+        return (T) INSTANCE;
+    }
+
+    public abstract String getBindCategory();
+
+    protected void registerBeans() {
+        registerBean(new HudService());
+        registerBean(new NotificationService());
+        registerBean(new InventoryMenuManager());
+    }
+
+    protected void registerBinds() {
+        OPEN_INVENTORY = KeyBind.of(
+                "Инвентарь",
+                Keyboard.KEY_E,
+                () -> getBean(InventoryMenuManager.class).open(Enginex.getPlayer().getUniqueID())
+        );
+        OPEN_REBIRTH_MENU = KeyBind.of(
+                "Меню перерождений",
+                Keyboard.KEY_Q,
+                () -> {
+
+                }
+        );
+    }
+
+    protected void registerBean(Bean bean) {
+        beans.put(bean.getClass(), bean);
+    }
+
+    @SuppressWarnings("unchecked")
+    public <T extends Bean> T getBean(Class<T> beanClass) {
+        return (T) beans.get(beanClass);
+    }
+
+    @Override
+    public void onLoad() {
+        INSTANCE = this;
+        onDisable.add(this::destroyBeans);
+        registerBinds();
+    }
+
+    @Override
+    public void asyncOnLoad() {
+        registerBeans();
+        initBeans();
+    }
+
+    private void initBeans() {
+        for (Bean bean : beans.values()) {
+            bean.init();
+        }
+    }
+
+    private void destroyBeans() {
+        for (Bean bean : beans.values()) {
+            bean.destroy();
+        }
+    }
+
+
+}

@@ -1,0 +1,99 @@
+package dev.matswuuu.simulator.config;
+
+import dev.matswuuu.config.ConfigSupplier;
+import dev.matswuuu.config.ConfigurationService;
+import dev.matswuuu.config.format.ConfigFormatRegistry;
+import dev.matswuuu.config.provider.ClasspathConfigProvider;
+import dev.matswuuu.config.provider.GitConfigProvider;
+import dev.matswuuu.config.wada.WadaConfigModule;
+import dev.matswuuu.simulator.AppModule;
+import dev.matswuuu.simulator.SimulatorPlugin;
+import dev.matswuuu.simulator.core.realm.RealmConfig;
+import dev.matswuuu.simulator.database.MongoConfig;
+import dev.matswuuu.simulator.donate.config.DonateConfig;
+import dev.matswuuu.simulator.leaderboard.LeaderboardConfig;
+import dev.matswuuu.simulator.lootbox.LootBoxConfig;
+import dev.matswuuu.simulator.permission.PermissionConfig;
+import dev.matswuuu.simulator.wada.WadaModule;
+import dev.matswuuu.simulator.world.config.WorldConfig;
+import lombok.Getter;
+import tools.jackson.databind.ObjectMapper;
+
+public abstract class ConfigModule implements AppModule {
+
+    private final ObjectMapper objectMapper;
+    private final String token;
+    private final String gitUrl;
+    private final String branch;
+
+    @Getter
+    private ConfigSupplier<RealmConfig> realmConfig;
+
+    @Getter
+    private ConfigSupplier<MongoConfig> mongoConfig;
+    @Getter
+    private ConfigSupplier<PermissionConfig> permissionConfig;
+    @Getter
+    private ConfigSupplier<DonateConfig> donateConfig;
+    @Getter
+    private ConfigSupplier<LeaderboardConfig> leaderboardConfig;
+    @Getter
+    private ConfigSupplier<WorldConfig> worldConfig;
+    @Getter
+    private ConfigSupplier<LootBoxConfig> lootBoxConfig;
+
+    @Getter
+    private WadaConfigModule wadaConfigModule;
+
+    public ConfigModule(ObjectMapper objectMapper,
+                        String token,
+                        String gitUrl,
+                        String branch) {
+        this.objectMapper = objectMapper;
+        this.token = token;
+        this.gitUrl = gitUrl;
+        this.branch = branch;
+    }
+
+    public ConfigModule(ObjectMapper objectMapper) {
+        this(
+                objectMapper,
+                System.getenv("CONFIG_GIT_TOKEN"),
+                System.getenv("CONFIG_GIT_URL"),
+                System.getenv("CONFIG_GIT_BRANCH")
+        );
+    }
+
+    protected void registerConfigs(ConfigurationService service) {
+        this.realmConfig = service.registerConfig(RealmConfig.class, "core.realm");
+
+        this.mongoConfig = service.registerConfig(MongoConfig.class, "simulator.database.mongo");
+        this.permissionConfig = service.registerConfig(PermissionConfig.class, "simulator.permission");
+        this.donateConfig = service.registerConfig(DonateConfig.class, "simulator.donate");
+        this.leaderboardConfig = service.registerConfig(LeaderboardConfig.class, "simulator.leaderboard");
+        this.worldConfig = service.registerConfig(WorldConfig.class, "simulator.world");
+        this.lootBoxConfig = service.registerConfig(LootBoxConfig.class, "simulator.lootBox");
+
+        this.wadaConfigModule = new WadaConfigModule();
+        wadaConfigModule.register(service);
+    }
+
+    @Override
+    public void init() {
+        ConfigFormatRegistry formatRegistry = ConfigFormatRegistry.defaultRegistry();
+        ConfigurationService service = new ConfigurationService(objectMapper, formatRegistry);
+        service.registerProvider(new ClasspathConfigProvider("config", formatRegistry));
+        service.registerProvider(
+                GitConfigProvider.builder()
+                        .formatRegistry(formatRegistry)
+                        .token(token)
+                        .gitUrl(gitUrl)
+                        .branch(branch)
+                        .build()
+        );
+        service.setProfiles(SimulatorPlugin.PROFILE);
+        registerConfigs(service);
+        service.reload();
+    }
+
+}

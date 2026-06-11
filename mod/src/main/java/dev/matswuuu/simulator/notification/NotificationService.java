@@ -1,0 +1,167 @@
+package dev.matswuuu.simulator.notification;
+
+import dev.matswuuu.simulator.Bean;
+import dev.xdark.clientapi.event.lifecycle.GameTickPre;
+import gg.cristalix.enginex.Enginex;
+import gg.cristalix.enginex.animation.Animation;
+import gg.cristalix.enginex.element.AbstractElement;
+import gg.cristalix.enginex.element.Container;
+import gg.cristalix.enginex.event.component.SocialsUpdateStateEvent;
+import gg.cristalix.enginex.math.Relative;
+import gg.cristalix.enginex.math.V3;
+import gg.cristalix.enginex.math.util.MathUtil;
+import gg.cristalix.enginex.render.context.type.Overlay;
+import gg.cristalix.enginex.settings.GameSettings;
+
+import java.util.ArrayList;
+import java.util.Collections;
+import java.util.List;
+
+public class NotificationService implements Bean {
+
+    private static final int MAX_VISIBLE_TOASTS = 6;
+    private static final double CONTAINER_WIDTH = 24;
+    private static final double CONTAINER_HEIGHT = 60;
+    private static final double CONTAINER_Y = 16;
+    private static final double SOCIALS_OFFSET = -64;
+    private static final double TOAST_TARGET_X = -16;
+    private static final double TOAST_SPACING = 10;
+    private static final double SHOW_DURATION = 0.5;
+    private static final double HIDE_DURATION = 0.3;
+    private static final double MOVE_DURATION = 0.4;
+
+    private final List<Notification> notificationHistory = new ArrayList<>();
+
+    private Container notificationContainer;
+    private double socialOffset;
+
+    @Override
+    public void init() {
+        notificationContainer = new Container()
+                .setSize(new V3(CONTAINER_WIDTH, CONTAINER_HEIGHT))
+                .setOriginAndAlign(Relative.TOP_RIGHT)
+                .setPos(new V3(0, CONTAINER_Y))
+                .setSkipRenderWhenPlayerListOpen(true);
+
+//        MessageService.registerListener(
+//                Notification.class, ClashMineChannel.SHOW_NOTIFICATION,
+//                payload -> showNotification(payload)
+//        );
+        Enginex.registerEvent(GameTickPre.class, event -> updateContainerVisibility());
+        notificationContainer.registerEvent(SocialsUpdateStateEvent.class, this::updateSocialsOffset);
+
+        for (int i = 0; i < 100; i++) {
+            Notification notification = new Notification();
+            notification.setMessage("1 1 1 1 11 1 1 1 1 1 1  11 1 1 1 1 1 1 11 1  1 1 1 1  1 1 1 1  1 1  1 1 1  1 1 1 1 1  1 1 1 1  1 1 1  1 1  1 1  1 1  1 1  1 1  1 1 1 1 1 1 1  11  1 1 11  11 1 1 1 11 1 1  1 11 1 11 1  11 11 1 ");
+            notification.setStoreInHistory(true);
+            showNotification(notification);
+        }
+
+        Overlay.add(notificationContainer);
+    }
+
+    private void updateContainerVisibility() {
+        if (notificationContainer == null) {
+            return;
+        }
+
+        GameSettings settings = Enginex.getGameSettings();
+        if (settings.isSocialsMenuOpened()) {
+            return;
+        }
+
+        notificationContainer.setEnabled(
+                settings.isDebugInfoHidden()
+                        && !settings.isSocialsCategoryOpened()
+                        && notificationContainer.getEnabledChildrenCount() > 0
+        );
+    }
+
+    private void updateSocialsOffset(SocialsUpdateStateEvent event) {
+        socialOffset = event.isMenuOpened() ? SOCIALS_OFFSET : 0;
+        notificationContainer.setPosX(socialOffset);
+    }
+
+    private void showNotification(Notification notification) {
+        if (notification.getMessage().isEmpty()) {
+            return;
+        }
+
+        if (notification.isStoreInHistory()) {
+            notificationHistory.add(notification);
+        }
+
+        NotificationElement notificationElement = new NotificationElement(notification);
+        notificationContainer.setPosY(notification.getVerticalPosition());
+        notificationContainer.addChild(notificationElement);
+
+        animateNotificationAppearance(notificationElement);
+        updateNotificationPositions();
+
+        Enginex.getTimerManager().after(notification.getDuration(), task -> animateNotificationRemoval(notificationElement));
+    }
+
+    private void animateNotificationAppearance(NotificationElement notificationElement) {
+        double startX = notificationElement.getPos().getX();
+        Animation.play(notificationElement, "show", SHOW_DURATION, (element, progress) ->
+                element.setPosX(MathUtil.lerp(startX, TOAST_TARGET_X, progress))
+        );
+    }
+
+    private void animateNotificationRemoval(NotificationElement notificationElement) {
+        if (notificationContainer == null || !notificationContainer.getChildren().contains(notificationElement)) {
+            return;
+        }
+
+        double startX = notificationElement.getPos().getX();
+        double targetX = notificationElement.getSize().getX() - socialOffset;
+
+        Animation.play(notificationElement, "hide", HIDE_DURATION, (element, progress) ->
+                element.setPosX(MathUtil.lerp(startX, targetX, progress))
+        ).onComplete(notificationContainer::removeChild);
+    }
+
+    private void updateNotificationPositions() {
+        List<AbstractElement<?>> children = new ArrayList<>(notificationContainer.getChildren());
+        Collections.reverse(children);
+
+        double nextY = 0;
+        for (int index = 0; index < children.size(); index++) {
+            NotificationElement notificationElement = (NotificationElement) children.get(index);
+            if (index >= MAX_VISIBLE_TOASTS) {
+                animateNotificationRemoval(notificationElement);
+                continue;
+            }
+
+            if (index > 0) {
+                animateNotificationMove(notificationElement, nextY);
+            }
+
+            nextY += notificationElement.getSize().getY() + TOAST_SPACING;
+        }
+    }
+
+    private void animateNotificationMove(NotificationElement notificationElement, double targetY) {
+        double startY = notificationElement.getPos().getY();
+        Animation.play(notificationElement, "move", MOVE_DURATION, (element, progress) ->
+                element.setPosY(MathUtil.lerp(startY, targetY, progress))
+        );
+    }
+
+    public int countStoredNotifications() {
+        return notificationHistory.size();
+    }
+
+    public List<Notification> getStoredNotifications(int from, int count) {
+        int to = Math.min(from + count, notificationHistory.size());
+        return Collections.unmodifiableList(notificationHistory).subList(from, to);
+    }
+
+    public boolean removeStoredNotification(Notification notification) {
+        return notificationHistory.remove(notification);
+    }
+
+    public void clearStoredNotifications() {
+        notificationHistory.clear();
+    }
+}

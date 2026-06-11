@@ -1,0 +1,26 @@
+package dev.matswuuu.simulator.notification;
+
+import lombok.Data;
+
+@Data
+public class Notification {
+
+    private String message;
+    private boolean storeInHistory;
+    private double duration = 5;
+    private double verticalPosition = 16;
+    private int maxWidth = 200;
+    private boolean enableProgressLine = true;
+
+    public Notification copy() {
+        Notification notification = new Notification();
+        notification.message = this.message;
+        notification.storeInHistory = this.storeInHistory;
+        notification.duration = this.duration;
+        notification.verticalPosition = this.verticalPosition;
+        notification.maxWidth = this.maxWidth;
+        notification.enableProgressLine = this.enableProgressLine;
+        return notification;
+    }
+
+}
