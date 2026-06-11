@@ -1,0 +1,42 @@
+package dev.matswuuu.simulator.game.resource;
+
+import dev.matswuuu.simulator.TypeRegistry;
+import dev.matswuuu.simulator.game.GameObject;
+import dev.matswuuu.simulator.visual.TextureDisplay;
+import lombok.Data;
+
+@Data
+public class GameResource implements GameObject {
+
+    public static final TypeRegistry<GameResource> REGISTRY = new TypeRegistry<>(GameResource.class, map -> {
+        map.put("resource", GameResource.class);
+    });
+
+    private String name;
+    private double value;
+
+    private String displayName;
+    private String description;
+    private TextureDisplay textureDisplay = new TextureDisplay();
+
+    @Override
+    public String getName() {
+        return name;
+    }
+
+    @Override
+    public String getDisplayName() {
+        return displayName;
+    }
+
+    @Override
+    public String getDescription() {
+        return description;
+    }
+
+    @Override
+    public TextureDisplay getTextureDisplay() {
+        return textureDisplay;
+    }
+
+}

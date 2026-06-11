@@ -1,0 +1,27 @@
+package dev.matswuuu.simulator.stat;
+
+import dev.matswuuu.simulator.util.NumberUtils;
+import lombok.Data;
+import lombok.EqualsAndHashCode;
+
+@EqualsAndHashCode(callSuper = true)
+@Data
+public class PercentStat extends Stat {
+
+    public static final String TYPE = "percent";
+
+    private double value; // Процент /100
+    private double minValue;
+    private double maxValue;
+
+    public double getValue() {
+        return Math.min(maxValue, Math.max(minValue, value));
+    }
+
+    @Override
+    public String getDisplayValue() {
+        String prefix = value < 0 ? "" : "+";
+        return prefix + (NumberUtils.prettyFormat(value * 100)) + "%";
+    }
+
+}

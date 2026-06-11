@@ -1,0 +1,31 @@
+package dev.matswuuu.simulator.player.inventory;
+
+import dev.matswuuu.simulator.game.GameObject;
+import lombok.AllArgsConstructor;
+import lombok.Data;
+import lombok.NoArgsConstructor;
+
+import java.util.List;
+import java.util.Map;
+import java.util.UUID;
+
+@NoArgsConstructor
+@AllArgsConstructor
+@Data
+public class RequestLoadItemsPayload {
+
+    private UUID playerId;
+    private String pageId;
+    private int offset;
+
+    private int count;
+    private int loadedCount;
+    private List<GameObject> items;
+
+    public RequestLoadItemsPayload(UUID playerId, String pageId, int offset) {
+        this.playerId = playerId;
+        this.pageId = pageId;
+        this.offset = offset;
+    }
+
+}

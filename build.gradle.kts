@@ -1,0 +1,94 @@
+plugins {
+    java
+    `java-library`
+    `maven-publish`
+}
+
+val publishedModules = listOf(
+    "plugin",
+    "commons",
+    "aura:aura-commons",
+    "aura:aura-mod",
+    "aura:aura-plugin",
+    "pet:pet-commons",
+    "pet:pet-mod",
+    "pet:pet-plugin",
+)
+
+allprojects {
+    group = "dev.matswuuu.simulator"
+    version = "1.0.0-SNAPSHOT"
+}
+
+subprojects {
+    apply {
+        plugin("java")
+        plugin("java-library")
+        plugin("maven-publish")
+    }
+
+    repositories {
+        mavenLocal()
+        mavenCentral()
+        maven {
+            url = uri("https://repo.c7x.dev/repository/maven-public")
+            credentials {
+                username = getValue("REPO_USERNAME")
+                password = getValue("REPO_PASSWORD")
+            }
+        }
+    }
+
+    dependencies {
+        compileOnly(rootProject.libs.lombok)
+        annotationProcessor(rootProject.libs.lombok)
+    }
+
+    tasks {
+        compileJava {
+            options.compilerArgs.add("-Xlint:-options")
+        }
+
+        publishing {
+            publications {
+                create<MavenPublication>("project") {
+                    artifactId = project.path.substringAfterLast(":")
+                    from(project.components["java"])
+                }
+            }
+            repositories {
+                mavenLocal()
+                maven {
+                    val repo = if (version.toString().contains("SNAPSHOT")) "maven-snapshots" else "maven-releases"
+                    url = uri("https://repo.c7x.dev/repository/$repo")
+                    name = "c7x-releases"
+                    credentials {
+                        username = getValue("REPO_USERNAME")
+                        password = getValue("REPO_PASSWORD")
+                    }
+                }
+            }
+        }
+    }
+}
+
+fun getValue(key: String): String {
+    return providers.gradleProperty(key)
+        .map { it.split(",") }.get()
+        .firstNotNullOfOrNull {
+                key -> System.getenv(key) ?: findProperty(key) as? String
+        } ?: throw IllegalArgumentException("Value not found for keys: keys")
+}
+
+tasks {
+    register("publishModulesToMavenLocal") {
+        group = "publishing"
+        description = "Publishes modules to Maven Local."
+        dependsOn(publishedModules.map { ":$it:publishToMavenLocal" })
+    }
+    register("publishModules") {
+        group = "publishing"
+        description = "Publishes modules to all configured repositories."
+        dependsOn(publishedModules.map { ":$it:publish" })
+    }
+}

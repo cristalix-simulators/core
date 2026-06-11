@@ -1,0 +1,28 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<project version="4">
+  <component name="GradleMigrationSettings" migrationVersion="1" />
+  <component name="GradleSettings">
+    <option name="linkedExternalProjectsSettings">
+      <GradleProjectSettings>
+        <option name="externalProjectPath" value="$PROJECT_DIR$" />
+        <option name="modules">
+          <set>
+            <option value="$PROJECT_DIR$" />
+            <option value="$PROJECT_DIR$/aura" />
+            <option value="$PROJECT_DIR$/aura/commons" />
+            <option value="$PROJECT_DIR$/aura/mod" />
+            <option value="$PROJECT_DIR$/aura/plugin" />
+            <option value="$PROJECT_DIR$/commons" />
+            <option value="$PROJECT_DIR$/mod" />
+            <option value="$PROJECT_DIR$/pet" />
+            <option value="$PROJECT_DIR$/pet/commons" />
+            <option value="$PROJECT_DIR$/pet/mod" />
+            <option value="$PROJECT_DIR$/pet/plugin" />
+            <option value="$PROJECT_DIR$/plugin" />
+          </set>
+        </option>
+        <option name="myGradleHome" value="" />
+      </GradleProjectSettings>
+    </option>
+  </component>
+</project>
