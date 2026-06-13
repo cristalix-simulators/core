@@ -2,6 +2,10 @@ package dev.matswuuu.simulator.jackson;
 
 import dev.matswuuu.simulator.AppModule;
 import dev.matswuuu.simulator.core.realm.RealmIdDeserializer;
+import dev.matswuuu.simulator.stat.Stat;
+import dev.matswuuu.simulator.stat.StatMixin;
+import dev.matswuuu.simulator.stat.StatRangeMixin;
+import dev.matswuuu.simulator.stat.range.StatRange;
 import ru.cristalix.core.realm.RealmId;
 import tools.jackson.databind.json.JsonMapper;
 import tools.jackson.databind.module.SimpleModule;
@@ -17,6 +21,9 @@ public class ObjectMapperModule implements AppModule {
             SimpleModule module = new SimpleModule();
             module.addDeserializer(RealmId.class, new RealmIdDeserializer());
             b.addModule(module);
+
+            b.addMixIn(Stat.class, StatMixin.class);
+            b.addMixIn(StatRange.class, StatRangeMixin.class);
         });
     }
 

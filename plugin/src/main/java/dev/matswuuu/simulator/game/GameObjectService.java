@@ -2,6 +2,7 @@ package dev.matswuuu.simulator.game;
 
 import dev.matswuuu.config.ConfigSupplier;
 
+import java.util.Collection;
 import java.util.HashMap;
 import java.util.Map;
 import java.util.Set;
@@ -84,6 +85,13 @@ public class GameObjectService {
 
     public <T extends GameObject, P extends GameObjectDefinition<T>> void normalize(P properties, T object) {
         this.<P, T>getFactory(properties).normalize(properties, object);
+    }
+
+    public <T extends GameObject, P extends GameObjectDefinition<T>> void normalize(Collection<T> objects) {
+        for (T object : objects) {
+            P properties = getProperties(object.getName());
+            normalize(properties, object);
+        }
     }
 
 }

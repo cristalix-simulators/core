@@ -8,13 +8,13 @@ import dev.matswuuu.config.provider.GitConfigProvider;
 import dev.matswuuu.config.wada.WadaConfigModule;
 import dev.matswuuu.simulator.AppModule;
 import dev.matswuuu.simulator.SimulatorPlugin;
+import dev.matswuuu.simulator.game.aura.config.AuraConfig;
 import dev.matswuuu.simulator.core.realm.RealmConfig;
 import dev.matswuuu.simulator.database.MongoConfig;
 import dev.matswuuu.simulator.donate.config.DonateConfig;
 import dev.matswuuu.simulator.leaderboard.LeaderboardConfig;
 import dev.matswuuu.simulator.lootbox.LootBoxConfig;
 import dev.matswuuu.simulator.permission.PermissionConfig;
-import dev.matswuuu.simulator.wada.WadaModule;
 import dev.matswuuu.simulator.world.config.WorldConfig;
 import lombok.Getter;
 import tools.jackson.databind.ObjectMapper;
@@ -25,6 +25,9 @@ public abstract class ConfigModule implements AppModule {
     private final String token;
     private final String gitUrl;
     private final String branch;
+
+    @Getter
+    private ConfigurationService configService;
 
     @Getter
     private ConfigSupplier<RealmConfig> realmConfig;
@@ -41,6 +44,8 @@ public abstract class ConfigModule implements AppModule {
     private ConfigSupplier<WorldConfig> worldConfig;
     @Getter
     private ConfigSupplier<LootBoxConfig> lootBoxConfig;
+    @Getter
+    private ConfigSupplier<AuraConfig> auraConfig;
 
     @Getter
     private WadaConfigModule wadaConfigModule;
@@ -73,6 +78,7 @@ public abstract class ConfigModule implements AppModule {
         this.leaderboardConfig = service.registerConfig(LeaderboardConfig.class, "simulator.leaderboard");
         this.worldConfig = service.registerConfig(WorldConfig.class, "simulator.world");
         this.lootBoxConfig = service.registerConfig(LootBoxConfig.class, "simulator.lootBox");
+        this.auraConfig = service.registerConfig(AuraConfig.class, "simulator.aura");
 
         this.wadaConfigModule = new WadaConfigModule();
         wadaConfigModule.register(service);
@@ -81,9 +87,9 @@ public abstract class ConfigModule implements AppModule {
     @Override
     public void init() {
         ConfigFormatRegistry formatRegistry = ConfigFormatRegistry.defaultRegistry();
-        ConfigurationService service = new ConfigurationService(objectMapper, formatRegistry);
-        service.registerProvider(new ClasspathConfigProvider("config", formatRegistry));
-        service.registerProvider(
+        this.configService = new ConfigurationService(objectMapper, formatRegistry);
+        configService.registerProvider(new ClasspathConfigProvider("config", formatRegistry));
+        configService.registerProvider(
                 GitConfigProvider.builder()
                         .formatRegistry(formatRegistry)
                         .token(token)
@@ -91,9 +97,9 @@ public abstract class ConfigModule implements AppModule {
                         .branch(branch)
                         .build()
         );
-        service.setProfiles(SimulatorPlugin.PROFILE);
-        registerConfigs(service);
-        service.reload();
+        configService.setProfiles(SimulatorPlugin.PROFILE);
+        registerConfigs(configService);
+        configService.reload();
     }
 
 }

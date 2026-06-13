@@ -8,6 +8,10 @@ public abstract class StatRange<T extends Stat> {
 
     protected String name;
 
+    public StatRange() {
+
+    }
+
     public abstract T random();
 
     public abstract void normalize(T stat);

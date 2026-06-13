@@ -9,10 +9,10 @@ val publishedModules = listOf(
     "commons",
     "aura:aura-commons",
     "aura:aura-mod",
-    "aura:aura-plugin",
+//    "aura:aura-plugin",
     "pet:pet-commons",
     "pet:pet-mod",
-    "pet:pet-plugin",
+//    "pet:pet-plugin",
 )
 
 allprojects {

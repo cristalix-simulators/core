@@ -1,4 +1,4 @@
-package dev.matswuuu.simulator.aura;
+package dev.matswuuu.simulator.aura.config;
 
 import jakarta.validation.constraints.NotEmpty;
 import lombok.Data;

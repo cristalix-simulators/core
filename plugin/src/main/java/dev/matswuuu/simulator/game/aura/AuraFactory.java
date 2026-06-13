@@ -1,0 +1,33 @@
+package dev.matswuuu.simulator.game.aura;
+
+import dev.matswuuu.simulator.aura.Aura;
+import dev.matswuuu.simulator.game.GameObjectFactory;
+import dev.matswuuu.simulator.game.aura.config.AuraDefinition;
+
+public class AuraFactory implements GameObjectFactory<AuraDefinition, Aura> {
+
+    @Override
+    public Class<?> getDefinitionType() {
+        return AuraDefinition.class;
+    }
+
+    @Override
+    public Aura create(AuraDefinition properties) {
+        Aura aura = new Aura();
+        aura.setName(properties.getName());
+        aura.setRarity(properties.getRarity());
+        aura.setStats(properties.getStats().random());
+        normalize(properties, aura);
+        return aura;
+    }
+
+    @Override
+    public void normalize(AuraDefinition properties, Aura aura) {
+        if (properties.supports(aura)) {
+            aura.setDisplayName(properties.getDisplayName());
+            aura.setDescription(properties.getDescription());
+            properties.getStats().normalize(aura.getStats());
+        }
+    }
+
+}

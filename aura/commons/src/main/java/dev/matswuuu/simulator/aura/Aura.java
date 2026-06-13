@@ -6,6 +6,7 @@ import dev.matswuuu.simulator.rare.HasRarity;
 import dev.matswuuu.simulator.rare.Rarity;
 import dev.matswuuu.simulator.stat.Stat;
 import dev.matswuuu.simulator.stat.HasStats;
+import dev.matswuuu.simulator.visual.TextureDisplay;
 import lombok.Data;
 
 import java.util.Collection;
@@ -20,13 +21,15 @@ public class Aura implements IdentifiableGameObject, HasRarity, HasStats {
         map.put("aura", Aura.class);
     });
 
-    private final UUID id = UUID.randomUUID();
+    private UUID id = UUID.randomUUID();
     private String name;
-    private Rarity rarity;
     private Set<Stat> stats;
+    private boolean locked;
 
     private transient String displayName;
     private transient String description;
+    private transient Rarity rarity;
+    private transient TextureDisplay textureDisplay;
 
     @Override
     public UUID getId() {
@@ -61,6 +64,11 @@ public class Aura implements IdentifiableGameObject, HasRarity, HasStats {
     @Override
     public Collection<Stat> getStats() {
         return stats;
+    }
+
+    @Override
+    public TextureDisplay getTextureDisplay() {
+        return textureDisplay;
     }
 
 }

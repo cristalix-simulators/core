@@ -11,6 +11,6 @@ java {
 }
 
 dependencies {
-    implementation(project(":plugin"))
+//    implementation(project(":plugin"))
     implementation(project(":pet:pet-commons"))
 }

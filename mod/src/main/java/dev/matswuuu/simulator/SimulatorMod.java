@@ -4,8 +4,10 @@ import dev.matswuuu.simulator.element.HudService;
 import dev.matswuuu.simulator.notification.NotificationService;
 import dev.matswuuu.simulator.player.InventoryMenuManager;
 import dev.matswuuu.simulator.settings.KeyBind;
+import dev.matswuuu.simulator.visual.VisualObjectService;
 import gg.cristalix.enginex.Enginex;
 import gg.cristalix.enginex.JavaMod;
+import gg.cristalix.enginex.transfer.ModTransfer;
 import org.lwjgl.input.Keyboard;
 
 import java.util.HashMap;
@@ -27,6 +29,7 @@ public abstract class SimulatorMod extends JavaMod {
     public abstract String getBindCategory();
 
     protected void registerBeans() {
+        registerBean(new VisualObjectService());
         registerBean(new HudService());
         registerBean(new NotificationService());
         registerBean(new InventoryMenuManager());
@@ -67,6 +70,10 @@ public abstract class SimulatorMod extends JavaMod {
     public void asyncOnLoad() {
         registerBeans();
         initBeans();
+
+        new ModTransfer()
+                .writeString("simulator-mod")
+                .send("sim:mod-loaded");
     }
 
     private void initBeans() {
