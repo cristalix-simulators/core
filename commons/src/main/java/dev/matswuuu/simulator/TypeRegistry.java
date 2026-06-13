@@ -26,6 +26,14 @@ public class TypeRegistry<T> {
         this(rootClass, "type", loader);
     }
 
+    public TypeRegistry(Class<T> rootClass) {
+        this(rootClass, "type", registry -> {});
+    }
+
+    public void registerSubtype(String type, Class<? extends T> subtype) {
+        registry.put(type, subtype);
+    }
+
     public Class<? extends T> getSubclass(String type) {
         return registry.get(type);
     }

@@ -54,7 +54,6 @@ public class InventoryMenu extends AbstractMenu {
         getRootElement()
                 .addChild(horizontalLayout);
         setCloseKeys(SimulatorMod.OPEN_INVENTORY);
-        addModals(confirmationModal);
 
         addPage(new NotificationHistoryPage(this));
     }

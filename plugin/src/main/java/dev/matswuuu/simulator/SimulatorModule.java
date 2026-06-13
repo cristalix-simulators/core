@@ -3,7 +3,12 @@ package dev.matswuuu.simulator;
 import dev.matswuuu.config.wada.world.LocationProvider;
 import dev.matswuuu.message.MessageService;
 import dev.matswuuu.message.MessageServiceImpl;
+import dev.matswuuu.message.queue.DeferredMessageHandler;
+import dev.matswuuu.message.queue.QueueInfo;
+import dev.matswuuu.simulator.game.aura.AuraService;
+import dev.matswuuu.simulator.game.aura.inventory.AuraSelectableItemUpdateListener;
 import dev.matswuuu.simulator.config.ConfigModule;
+import dev.matswuuu.simulator.config.command.ReloadConfigCommand;
 import dev.matswuuu.simulator.core.realm.RealmInitializer;
 import dev.matswuuu.simulator.donate.DonateService;
 import dev.matswuuu.simulator.game.GameObjectService;
@@ -19,6 +24,8 @@ import dev.matswuuu.simulator.player.inventory.InventoryMenu;
 import dev.matswuuu.simulator.player.listener.ModLoadedEventListener;
 import dev.matswuuu.simulator.player.listener.PlayerDataLoadEventListener;
 import dev.matswuuu.simulator.player.listener.PlayerJoinEventListener;
+import dev.matswuuu.simulator.visual.VisualObjectListener;
+import dev.matswuuu.simulator.visual.VisualObjectService;
 import dev.matswuuu.simulator.world.MultiMapLocationProvider;
 import dev.matswuuu.simulator.world.SimulatorWorldService;
 import gg.cristalix.wada.Wada;
@@ -39,23 +46,26 @@ import ru.cristalix.core.realm.IRealmService;
 import ru.cristalix.core.tab.ITabService;
 import tools.jackson.databind.ObjectMapper;
 
+import java.util.Set;
 import java.util.concurrent.Executors;
 import java.util.concurrent.ScheduledExecutorService;
 import java.util.concurrent.TimeUnit;
 
-public abstract class SimulatorModule implements AppModule {
+public abstract class SimulatorModule<T extends ConfigModule> implements AppModule {
 
     protected final Plugin plugin;
     protected final ScheduledExecutorService executor;
     protected final ObjectMapper objectMapper;
-    protected final ConfigModule configModule;
+    protected final T configModule;
 
     protected MessageService messageService;
     protected PermissionService permissionService;
     protected DonateService donateService;
     protected SimulatorWorldService worldService;
-    protected GameObjectService gameObjectService;
     protected LeaderboardService leaderboardService;
+    protected GameObjectService gameObjectService;
+    protected AuraService auraService;
+    protected VisualObjectService visualObjectService;
 
     protected InventoryMenu inventoryMenu;
 
@@ -64,7 +74,7 @@ public abstract class SimulatorModule implements AppModule {
 
     public SimulatorModule(Plugin plugin,
                            ObjectMapper objectMapper,
-                           ConfigModule configModule) {
+                           T configModule) {
         this.plugin = plugin;
         this.executor = Executors.newScheduledThreadPool(0, Thread.ofVirtual().factory());
         this.objectMapper = objectMapper;
@@ -82,13 +92,19 @@ public abstract class SimulatorModule implements AppModule {
         pluginManager.registerEvents(new ModLoadedEventListener(simulatorPlayerInitializer), plugin);
         pluginManager.registerEvents(new PermissionListener(permissionService), plugin);
         pluginManager.registerEvents(new PlayerJoinLeaderboardEventListener(leaderboardService), plugin);
+        pluginManager.registerEvents(new VisualObjectListener(visualObjectService), plugin);
+
+        DeferredMessageHandler messageHandler = new DeferredMessageHandler(plugin, "sim:mod-loaded");
+        messageHandler.addQueueInfo(new QueueInfo("sim", Set.of("simulator-mod"), QueueInfo.Action.PASS));
+        pluginManager.registerEvents(messageHandler, plugin);
     }
 
     protected void registerMessageListeners(MessageService messageService) {
-
+        messageService.registerListener(new AuraSelectableItemUpdateListener(auraService));
     }
 
     protected void registerCommands(IBukkitCommanderService commanderService) {
+        commanderService.registerCommand(new ReloadConfigCommand(configModule.getConfigService()));
         commanderService.registerCommand(new LeaderboardCommand(leaderboardService));
         commanderService.registerCommand(new OpenInventoryCommand(inventoryMenu));
     }
@@ -122,6 +138,8 @@ public abstract class SimulatorModule implements AppModule {
         this.leaderboardService = new LeaderboardService(permissionService, playerDataService, configModule.getLeaderboardConfig());
         executor.scheduleAtFixedRate(() -> leaderboardService.updateLeaderboards(false), 0, 1, TimeUnit.MINUTES);
         this.gameObjectService = new GameObjectService();
+        this.auraService = new AuraService();
+        this.visualObjectService = new VisualObjectService(messageService);
 
         this.inventoryMenu = new InventoryMenu(permissionService, tabService, messageService);
 

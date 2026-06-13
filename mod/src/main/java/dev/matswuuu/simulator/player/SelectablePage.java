@@ -162,7 +162,6 @@ public abstract class SelectablePage<T extends GameObject> extends InventoryPage
 
     private void reset() {
         items.clear();
-        selectedElements.clear();
         totalCount = 0;
         loadedCount = 0;
     }

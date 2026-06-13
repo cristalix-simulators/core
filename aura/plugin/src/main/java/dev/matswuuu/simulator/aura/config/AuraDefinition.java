@@ -1,5 +1,6 @@
-package dev.matswuuu.simulator.aura;
+package dev.matswuuu.simulator.aura.config;
 
+import dev.matswuuu.simulator.aura.Aura;
 import dev.matswuuu.simulator.game.GameObject;
 import dev.matswuuu.simulator.game.GameObjectDefinition;
 import dev.matswuuu.simulator.rare.HasRarityDefinition;
@@ -30,8 +31,7 @@ public class AuraDefinition implements GameObjectDefinition<Aura>, HasRarityDefi
         }
 
         Aura aura = (Aura) object;
-        return GameObjectDefinition.super.supports(aura)
-                && HasRarityDefinition.super.supports(aura);
+        return GameObjectDefinition.super.supports(aura);
     }
 
 }

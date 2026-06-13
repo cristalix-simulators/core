@@ -6,6 +6,7 @@ import dev.matswuuu.simulator.util.WorldUtils;
 import dev.matswuuu.simulator.world.config.MapProperties;
 import dev.matswuuu.simulator.world.config.WorldConfig;
 import dev.matswuuu.world.BaseWorld;
+import dev.matswuuu.world.WorldPoint;
 import net.minecraft.server.v1_12_R1.MinecraftServer;
 import org.bukkit.Bukkit;
 import org.bukkit.Location;
@@ -88,6 +89,18 @@ public class SimulatorWorldService {
         Location location = world.requirePoint("spawn").getAdjustedLocation();
         Player player = simulatorPlayer.getPlayer();
         player.teleport(location);
+    }
+
+    public Location requireLocation(String location) {
+        for (SimulatorWorld world : getWorlds()) {
+            BaseWorld map = world.getMap();
+            Optional<WorldPoint> worldPoint = map.getPoint(location);
+            if (worldPoint.isPresent()) {
+                return worldPoint.get().getAdjustedLocation();
+            }
+        }
+
+        throw new IllegalStateException("No location found for %s".formatted(location));
     }
 
 }

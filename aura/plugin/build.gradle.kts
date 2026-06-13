@@ -12,5 +12,5 @@ java {
 
 dependencies {
     implementation(project(":plugin"))
-    implementation(project(":aura:aura-commons"))
+    api(project(":aura:aura-commons"))
 }

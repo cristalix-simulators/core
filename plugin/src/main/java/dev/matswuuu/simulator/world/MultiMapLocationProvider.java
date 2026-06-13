@@ -18,15 +18,7 @@ public class MultiMapLocationProvider implements LocationProvider {
 
     @Override
     public Location getLocation(WorldObjectProperties properties) {
-        for (SimulatorWorld world : worldService.getWorlds()) {
-            BaseWorld map = world.getMap();
-            Optional<WorldPoint> worldPoint = map.getPoint(properties.getLocation());
-            if (worldPoint.isPresent()) {
-                return worldPoint.get().getAdjustedLocation();
-            }
-        }
-
-        throw new IllegalStateException("Location not found: %s".formatted(properties.getLocation()));
+        return worldService.requireLocation(properties.getLocation());
     }
 
 }

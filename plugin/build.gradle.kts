@@ -8,6 +8,9 @@ java {
 
 dependencies {
     api(project(":commons"))
+//    api(project(":pet:pet-plugin"))
+//    api(project(":aura:aura-plugin"))
+    api(project(":aura:aura-commons"))
     api(rootProject.libs.config.core)
     api(rootProject.libs.config.bukkit)
     api(rootProject.libs.config.wada)
