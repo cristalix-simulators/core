@@ -4,6 +4,6 @@ import java.util.Collection;
 
 public interface GameObjectConfig {
 
-    Collection<? extends GameObjectDefinition<?>> getProperties();
+    Collection<? extends GameObjectDefinition<?>> getDefinitions();
 
 }

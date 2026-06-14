@@ -12,9 +12,11 @@ import dev.matswuuu.simulator.game.aura.config.AuraConfig;
 import dev.matswuuu.simulator.core.realm.RealmConfig;
 import dev.matswuuu.simulator.database.MongoConfig;
 import dev.matswuuu.simulator.donate.config.DonateConfig;
+import dev.matswuuu.simulator.game.resource.config.GameResourceConfig;
 import dev.matswuuu.simulator.leaderboard.LeaderboardConfig;
 import dev.matswuuu.simulator.lootbox.LootBoxConfig;
 import dev.matswuuu.simulator.permission.PermissionConfig;
+import dev.matswuuu.simulator.resourcepack.ResourcePackConfig;
 import dev.matswuuu.simulator.world.config.WorldConfig;
 import lombok.Getter;
 import tools.jackson.databind.ObjectMapper;
@@ -43,7 +45,11 @@ public abstract class ConfigModule implements AppModule {
     @Getter
     private ConfigSupplier<WorldConfig> worldConfig;
     @Getter
+    private ConfigSupplier<ResourcePackConfig> resourcePackConfig;
+    @Getter
     private ConfigSupplier<LootBoxConfig> lootBoxConfig;
+    @Getter
+    private ConfigSupplier<GameResourceConfig> gameResourceConfig;
     @Getter
     private ConfigSupplier<AuraConfig> auraConfig;
 
@@ -77,7 +83,9 @@ public abstract class ConfigModule implements AppModule {
         this.donateConfig = service.registerConfig(DonateConfig.class, "simulator.donate");
         this.leaderboardConfig = service.registerConfig(LeaderboardConfig.class, "simulator.leaderboard");
         this.worldConfig = service.registerConfig(WorldConfig.class, "simulator.world");
+        this.resourcePackConfig = service.registerConfig(ResourcePackConfig.class, "simulator.resourcePack");
         this.lootBoxConfig = service.registerConfig(LootBoxConfig.class, "simulator.lootBox");
+        this.gameResourceConfig = service.registerConfig(GameResourceConfig.class, "simulator.resource");
         this.auraConfig = service.registerConfig(AuraConfig.class, "simulator.aura");
 
         this.wadaConfigModule = new WadaConfigModule();
