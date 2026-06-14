@@ -8,8 +8,13 @@ import dev.matswuuu.simulator.util.TableUtils;
 import dev.matswuuu.simulator.visual.payload.AddVisualObjectsPayload;
 import dev.matswuuu.simulator.visual.payload.RemoveVisualObjectsPayload;
 import dev.matswuuu.simulator.visual.payload.UpdateVisualObjectsPayload;
+import net.minecraft.server.v1_12_R1.EntityPlayer;
+import net.minecraft.server.v1_12_R1.PlayerChunk;
+import net.minecraft.server.v1_12_R1.PlayerChunkMap;
+import net.minecraft.server.v1_12_R1.WorldServer;
 import org.bukkit.Bukkit;
 import org.bukkit.Chunk;
+import org.bukkit.craftbukkit.v1_12_R1.entity.CraftPlayer;
 import org.bukkit.entity.Player;
 
 import java.util.*;

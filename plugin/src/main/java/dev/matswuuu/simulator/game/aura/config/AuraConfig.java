@@ -1,14 +1,23 @@
 package dev.matswuuu.simulator.game.aura.config;
 
+import dev.matswuuu.simulator.game.GameObjectConfig;
+import dev.matswuuu.simulator.game.GameObjectDefinition;
 import jakarta.validation.constraints.NotEmpty;
 import lombok.Data;
 
+import java.util.Collection;
+import java.util.List;
 import java.util.Set;
 
 @Data
-public class AuraConfig {
+public class AuraConfig implements GameObjectConfig {
 
     @NotEmpty
     private Set<AuraDefinition> auras;
+
+    @Override
+    public Collection<? extends GameObjectDefinition<?>> getDefinitions() {
+        return auras;
+    }
 
 }

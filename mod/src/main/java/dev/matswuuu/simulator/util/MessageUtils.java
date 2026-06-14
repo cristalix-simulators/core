@@ -12,7 +12,13 @@ import lombok.experimental.UtilityClass;
 public class MessageUtils {
 
     public V3 from(double[] v3) {
-        return new V3(v3[0], v3[1], v3[2]);
+        if (v3.length == 2) {
+            return new V3(v3[0], v3[1]);
+        } else if (v3.length == 3) {
+            return new V3(v3[0], v3[1], v3[2]);
+        } else {
+            throw new IllegalArgumentException("Invalid vector length");
+        }
     }
 
     public <T> void registerDeserializer(TypeRegistry<T> registry) {

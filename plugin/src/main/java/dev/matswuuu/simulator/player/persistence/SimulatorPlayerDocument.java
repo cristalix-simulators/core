@@ -1,27 +1,39 @@
 package dev.matswuuu.simulator.player.persistence;
 
 import dev.matswuuu.simulator.game.aura.persistent.AuraDocument;
+import dev.matswuuu.simulator.game.resource.persistent.GameResourceDocument;
 import dev.matswuuu.simulator.player.SimulatorPlayer;
 import lombok.Data;
 
-import java.util.ArrayList;
-import java.util.List;
-import java.util.UUID;
+import java.util.*;
+import java.util.stream.Collectors;
 
 @Data
 public abstract class SimulatorPlayerDocument<T extends SimulatorPlayer> {
 
     private UUID id;
+    private Map<String, Integer> purchasedDonate = new HashMap<>();
+    private Set<GameResourceDocument> resources = new HashSet<>();
     private List<AuraDocument> auras = new ArrayList<>();
 
     protected abstract T createPlayer(UUID playerId);
 
     public void write(T simulatorPlayer) {
         setId(simulatorPlayer.getId());
+        setPurchasedDonate(simulatorPlayer.getPurchasedDonate());
+        setAuras(simulatorPlayer.getAuras().stream()
+                .map(AuraDocument::from).toList());
+        setResources(simulatorPlayer.getResources().values().stream()
+                .map(GameResourceDocument::from).collect(Collectors.toSet()));
     }
 
     public T read() {
         T simulatorPlayer = createPlayer(id);
+        simulatorPlayer.setPurchasedDonate(purchasedDonate);
+        simulatorPlayer.setResources(resources.stream()
+                .collect(Collectors.toMap(GameResourceDocument::getName, GameResourceDocument::to)));
+        simulatorPlayer.setAuras(auras.stream()
+                .map(AuraDocument::to).collect(Collectors.toList()));
         return simulatorPlayer;
     }
 

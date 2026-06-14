@@ -11,9 +11,11 @@ import org.bukkit.Chunk;
 import org.bukkit.Location;
 import org.bukkit.World;
 import org.bukkit.craftbukkit.v1_12_R1.CraftWorld;
+import org.bukkit.craftbukkit.v1_12_R1.entity.CraftPlayer;
 import org.bukkit.entity.Player;
 
 import java.util.Collections;
+import java.util.HashSet;
 import java.util.Set;
 import java.util.UUID;
 import java.util.stream.Collectors;
@@ -26,6 +28,33 @@ public abstract class WorldVisualObject extends VisualObject {
 
     public WorldVisualObject(Location location) {
         setLocation(location);
+    }
+
+    public static Set<Chunk> getVisibleChunks(Player player) {
+        EntityPlayer entityPlayer = ((CraftPlayer) player).getHandle();
+        WorldServer nmsWorld = entityPlayer.getCurrentWorld();
+        PlayerChunkMap playerChunkMap = nmsWorld.getPlayerChunkMap();
+
+        int centerX = (int) entityPlayer.locX >> 4;
+        int centerZ = (int) entityPlayer.locZ >> 4;
+        int viewDistance = entityPlayer.getViewDistance();
+        Set<Chunk> chunks = new HashSet<>();
+
+        for (int x = centerX - viewDistance; x <= centerX + viewDistance; x++) {
+            for (int z = centerZ - viewDistance; z <= centerZ + viewDistance; z++) {
+                if (!playerChunkMap.a(entityPlayer, x, z)) continue;
+
+                PlayerChunk playerChunk = playerChunkMap.getChunk(x, z);
+                if (playerChunk == null) continue;
+
+                net.minecraft.server.v1_12_R1.Chunk chunk = playerChunk.f();
+                if (chunk == null || chunk.bukkitChunk == null) continue;
+
+                chunks.add(chunk.bukkitChunk);
+            }
+        }
+
+        return chunks;
     }
 
     public UUID getWorldId() {

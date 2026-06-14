@@ -18,7 +18,7 @@ public class GameObjectService {
     }
 
     private void cacheConfig(GameObjectConfig config) {
-        var properties = config.getProperties();
+        var properties = config.getDefinitions();
         if (properties == null) return;
 
         for (GameObjectDefinition<?> property : properties) {
@@ -34,11 +34,11 @@ public class GameObjectService {
         factories.put(factory.getDefinitionType(), factory);
     }
 
-    public void registerConfig(ConfigSupplier<GameObjectConfig> config) {
+    public void registerConfig(ConfigSupplier<? extends GameObjectConfig> config) {
         cacheConfig(config.get());
         config.onReload(
                 oldConfig -> {
-                    var properties = oldConfig.getProperties();
+                    var properties = oldConfig.getDefinitions();
                     if (properties == null) return;
                     for (GameObjectDefinition<?> property : properties) {
                         allProperties.remove(property.getName());

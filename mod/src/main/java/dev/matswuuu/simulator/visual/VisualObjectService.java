@@ -7,6 +7,7 @@ import dev.matswuuu.simulator.util.MessageUtils;
 import dev.matswuuu.simulator.visual.payload.AddVisualObjectsPayload;
 import dev.matswuuu.simulator.visual.payload.RemoveVisualObjectsPayload;
 import dev.matswuuu.simulator.visual.payload.UpdateVisualObjectsPayload;
+import lombok.Getter;
 
 import java.util.HashMap;
 import java.util.Map;
@@ -80,6 +81,10 @@ public class VisualObjectService implements Bean {
 
     public VisualManager<?, ?> getManager(String type) {
         return managers.get(type);
+    }
+
+    public <T extends VisualObjectData> void registerVisualType(String type, Class<T> visualObjectClass) {
+        registry.registerSubtype(type, visualObjectClass);
     }
 
 }
