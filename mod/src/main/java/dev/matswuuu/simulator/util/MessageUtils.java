@@ -12,7 +12,9 @@ import lombok.experimental.UtilityClass;
 public class MessageUtils {
 
     public V3 from(double[] v3) {
-        if (v3.length == 2) {
+        if (v3.length == 0) {
+            return new V3();
+        } else if (v3.length == 2) {
             return new V3(v3[0], v3[1]);
         } else if (v3.length == 3) {
             return new V3(v3[0], v3[1], v3[2]);

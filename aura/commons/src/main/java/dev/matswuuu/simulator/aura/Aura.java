@@ -17,8 +17,9 @@ import java.util.UUID;
 @Data
 public class Aura implements IdentifiableGameObject, HasRarity, HasStats {
 
+    public static final String TYPE = "aura";
     public static final TypeRegistry<Aura> REGISTRY = new TypeRegistry<>(Aura.class, map -> {
-        map.put("aura", Aura.class);
+        map.put(TYPE, Aura.class);
     });
 
     private UUID id = UUID.randomUUID();

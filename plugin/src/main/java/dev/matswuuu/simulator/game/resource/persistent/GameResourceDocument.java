@@ -1,33 +1,31 @@
 package dev.matswuuu.simulator.game.resource.persistent;
 
-import dev.matswuuu.simulator.aura.Aura;
-import dev.matswuuu.simulator.game.aura.persistent.AuraDocument;
+import dev.matswuuu.simulator.game.persistent.GameObjectDocument;
 import dev.matswuuu.simulator.game.resource.GameResource;
-import dev.matswuuu.simulator.stat.StatDocument;
 import lombok.Data;
+import lombok.EqualsAndHashCode;
 
-import java.util.Set;
-import java.util.UUID;
-import java.util.stream.Collectors;
-
+@EqualsAndHashCode(callSuper = true)
 @Data
-public class GameResourceDocument {
+public class GameResourceDocument extends GameObjectDocument<GameResource> {
 
-    private String name;
     private double value;
 
-    public static GameResourceDocument from(GameResource resource) {
-        GameResourceDocument document = new GameResourceDocument();
-        document.setName(resource.getName());
-        document.setValue(resource.getValue());
-        return document;
+    @Override
+    protected GameResource read() {
+        return new GameResource();
     }
 
-    public static GameResource to(GameResourceDocument document) {
-        GameResource resource = new GameResource();
-        resource.setName(document.getName());
-        resource.setValue(document.getValue());
-        return resource;
+    @Override
+    protected void write(GameResource object) {
+        super.write(object);
+        setValue(object.getValue());
+    }
+
+    @Override
+    protected void bind(GameResource object) {
+        object.setName(getName());
+        object.setValue(getValue());
     }
 
 }

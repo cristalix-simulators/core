@@ -5,6 +5,11 @@ import dev.matswuuu.message.MessageService;
 import dev.matswuuu.message.MessageServiceImpl;
 import dev.matswuuu.message.queue.DeferredMessageHandler;
 import dev.matswuuu.message.queue.QueueInfo;
+import dev.matswuuu.simulator.aura.Aura;
+import dev.matswuuu.simulator.donate.SimulatorBalanceProvider;
+import dev.matswuuu.simulator.donate.SimulatorDonateCustomizer;
+import dev.matswuuu.simulator.donate.command.OpenDonateMenuCommand;
+import dev.matswuuu.simulator.game.GameObject;
 import dev.matswuuu.simulator.game.aura.AuraFactory;
 import dev.matswuuu.simulator.game.aura.AuraService;
 import dev.matswuuu.simulator.game.aura.inventory.AuraSelectableItemUpdateListener;
@@ -13,17 +18,24 @@ import dev.matswuuu.simulator.config.command.ReloadConfigCommand;
 import dev.matswuuu.simulator.core.realm.RealmInitializer;
 import dev.matswuuu.simulator.donate.DonateService;
 import dev.matswuuu.simulator.game.GameObjectService;
+import dev.matswuuu.simulator.game.aura.inventory.RequestLoadItemsAuraPayloadListener;
+import dev.matswuuu.simulator.game.resource.GameResource;
 import dev.matswuuu.simulator.game.resource.GameResourceFactory;
+import dev.matswuuu.simulator.game.resource.GameResourceService;
 import dev.matswuuu.simulator.game.resource.config.GameResourceConfig;
 import dev.matswuuu.simulator.leaderboard.LeaderboardService;
 import dev.matswuuu.simulator.leaderboard.command.LeaderboardCommand;
 import dev.matswuuu.simulator.leaderboard.listener.PlayerJoinLeaderboardEventListener;
+import dev.matswuuu.simulator.menu.MenuService;
 import dev.matswuuu.simulator.permission.PermissionListener;
 import dev.matswuuu.simulator.permission.PermissionService;
+import dev.matswuuu.simulator.pet.Pet;
 import dev.matswuuu.simulator.player.SimulatorPlayerFactory;
 import dev.matswuuu.simulator.player.SimulatorPlayerInitializer;
+import dev.matswuuu.simulator.player.command.ClearPlayerDataCommand;
 import dev.matswuuu.simulator.player.command.OpenInventoryCommand;
 import dev.matswuuu.simulator.player.inventory.InventoryMenu;
+import dev.matswuuu.simulator.player.listener.CancellablePlayerListener;
 import dev.matswuuu.simulator.player.listener.ModLoadedEventListener;
 import dev.matswuuu.simulator.player.listener.PlayerDataLoadEventListener;
 import dev.matswuuu.simulator.player.listener.PlayerJoinEventListener;
@@ -32,6 +44,9 @@ import dev.matswuuu.simulator.visual.VisualObjectListener;
 import dev.matswuuu.simulator.visual.VisualObjectService;
 import dev.matswuuu.simulator.world.MultiMapLocationProvider;
 import dev.matswuuu.simulator.world.SimulatorWorldService;
+import dev.matswuuu.simulator.world.listener.WorldListener;
+import dev.matswuuu.wada.WadaAddons;
+import dev.matswuuu.wada.menu.donate.IDonateMenuModule;
 import gg.cristalix.wada.Wada;
 import org.bukkit.plugin.Plugin;
 import org.bukkit.plugin.PluginManager;
@@ -69,12 +84,14 @@ public abstract class SimulatorModule<T extends ConfigModule> implements AppModu
     protected ResourcePackService resourcePackService;
     protected LeaderboardService leaderboardService;
     protected GameObjectService gameObjectService;
+    protected GameResourceService resourceService;
     protected AuraService auraService;
     protected VisualObjectService visualObjectService;
+    protected MenuService menuService;
 
     protected InventoryMenu inventoryMenu;
 
-    protected SimulatorPlayerFactory simulatorPlayerFactory;
+    protected SimulatorPlayerFactory<?> simulatorPlayerFactory;
     protected SimulatorPlayerInitializer<?> simulatorPlayerInitializer;
 
     public SimulatorModule(Plugin plugin,
@@ -86,18 +103,23 @@ public abstract class SimulatorModule<T extends ConfigModule> implements AppModu
         this.configModule = configModule;
     }
 
-    protected abstract SimulatorPlayerFactory getPlayerFactory();
+    protected abstract SimulatorPlayerFactory<?> getPlayerFactory();
 
     protected abstract SimulatorPlayerInitializer<?> getPlayerInitializer();
+
+    protected abstract void registerBeans();
 
     protected void registerEventListeners(PluginManager pluginManager) {
         pluginManager.registerEvents(new PlayerDataLoadEventListener(
                 simulatorPlayerFactory, simulatorPlayerInitializer, objectMapper), plugin);
         pluginManager.registerEvents(new PlayerJoinEventListener(simulatorPlayerInitializer), plugin);
         pluginManager.registerEvents(new ModLoadedEventListener(simulatorPlayerInitializer), plugin);
+        pluginManager.registerEvents(new CancellablePlayerListener(worldService), plugin);
         pluginManager.registerEvents(new PermissionListener(permissionService), plugin);
         pluginManager.registerEvents(new PlayerJoinLeaderboardEventListener(leaderboardService), plugin);
         pluginManager.registerEvents(new VisualObjectListener(visualObjectService), plugin);
+
+        pluginManager.registerEvents(new WorldListener(worldService), plugin);
 
         DeferredMessageHandler messageHandler = new DeferredMessageHandler(plugin, "sim:mod-loaded");
         messageHandler.addQueueInfo(new QueueInfo("sim", Set.of("simulator-mod"), QueueInfo.Action.PASS));
@@ -106,16 +128,23 @@ public abstract class SimulatorModule<T extends ConfigModule> implements AppModu
 
     protected void registerMessageListeners(MessageService messageService) {
         messageService.registerListener(new AuraSelectableItemUpdateListener(auraService));
+        messageService.registerListener(new RequestLoadItemsAuraPayloadListener(messageService));
     }
 
     protected void registerCommands(IBukkitCommanderService commanderService) {
         commanderService.registerCommand(new ReloadConfigCommand(configModule.getConfigService()));
         commanderService.registerCommand(new LeaderboardCommand(leaderboardService));
+        commanderService.registerCommand(new ClearPlayerDataCommand());
         commanderService.registerCommand(new OpenInventoryCommand(inventoryMenu));
+        commanderService.registerCommand(new OpenDonateMenuCommand());
     }
 
     @Override
     public void init() {
+        GameObject.REGISTRY.registerSubtype(GameResource.TYPE, GameResource.class);
+        GameObject.REGISTRY.registerSubtype(Aura.TYPE, Aura.class);
+        GameObject.REGISTRY.registerSubtype(Pet.TYPE, Pet.class);
+
         CoreApi coreApi = CoreApi.get();
         ISocketClient socketClient = coreApi.getSocketClient();
 
@@ -134,9 +163,10 @@ public abstract class SimulatorModule<T extends ConfigModule> implements AppModu
 
         this.messageService = new MessageServiceImpl(plugin, objectMapper);
 
-        this.worldService = new SimulatorWorldService(mapService, configModule.getWorldConfig());
+        this.worldService = new SimulatorWorldService(plugin, mapService, configModule.getWorldConfig());
         LocationProvider locationProvider = new MultiMapLocationProvider(worldService);
         configModule.getWadaConfigModule().init(locationProvider, Wada.get());
+        configModule.getWadaAddonsConfigModule().init(WadaAddons.get());
 
         this.resourcePackService = new ResourcePackService(configModule.getResourcePackConfig());
         this.permissionService = new PermissionService(configModule.getPermissionConfig());
@@ -148,15 +178,23 @@ public abstract class SimulatorModule<T extends ConfigModule> implements AppModu
         gameObjectService.registerConfig(configModule.getAuraConfig());
         gameObjectService.registerFactory(new GameResourceFactory());
         gameObjectService.registerFactory(new AuraFactory());
+        this.resourceService = new GameResourceService();
         this.auraService = new AuraService();
         this.visualObjectService = new VisualObjectService(messageService);
+        this.menuService = new MenuService(messageService);
 
         this.inventoryMenu = new InventoryMenu(permissionService, tabService, messageService);
+
+        registerBeans();
 
         this.simulatorPlayerFactory = getPlayerFactory();
         this.simulatorPlayerInitializer = getPlayerInitializer();
 
         new RealmInitializer(realmService, configModule.getRealmConfig());
+
+        IDonateMenuModule donateMenu = WadaAddons.get().getMenuManager().getDonateMenu();
+        donateMenu.setBalanceProvider(new SimulatorBalanceProvider(invoiceService));
+        donateMenu.setDonateCustomizer(new SimulatorDonateCustomizer(donateService));
 
         PluginManager pluginManager = plugin.getServer().getPluginManager();
         registerEventListeners(pluginManager);

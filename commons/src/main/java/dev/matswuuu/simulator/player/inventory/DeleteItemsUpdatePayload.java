@@ -12,6 +12,7 @@ import java.util.UUID;
 @Data
 public class DeleteItemsUpdatePayload {
 
+    private String pageId;
     private Set<UUID> itemIds;
 
 }

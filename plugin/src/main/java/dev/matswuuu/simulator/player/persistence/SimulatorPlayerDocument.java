@@ -1,6 +1,9 @@
 package dev.matswuuu.simulator.player.persistence;
 
+import dev.matswuuu.simulator.aura.Aura;
 import dev.matswuuu.simulator.game.aura.persistent.AuraDocument;
+import dev.matswuuu.simulator.game.persistent.GameObjectDocument;
+import dev.matswuuu.simulator.game.resource.GameResource;
 import dev.matswuuu.simulator.game.resource.persistent.GameResourceDocument;
 import dev.matswuuu.simulator.player.SimulatorPlayer;
 import lombok.Data;
@@ -22,9 +25,11 @@ public abstract class SimulatorPlayerDocument<T extends SimulatorPlayer> {
         setId(simulatorPlayer.getId());
         setPurchasedDonate(simulatorPlayer.getPurchasedDonate());
         setAuras(simulatorPlayer.getAuras().stream()
-                .map(AuraDocument::from).toList());
+                .map(GameObjectDocument::<Aura, AuraDocument>from)
+                .toList());
         setResources(simulatorPlayer.getResources().values().stream()
-                .map(GameResourceDocument::from).collect(Collectors.toSet()));
+                .map(GameObjectDocument::<GameResource, GameResourceDocument>from)
+                .collect(Collectors.toSet()));
     }
 
     public T read() {
@@ -33,7 +38,8 @@ public abstract class SimulatorPlayerDocument<T extends SimulatorPlayer> {
         simulatorPlayer.setResources(resources.stream()
                 .collect(Collectors.toMap(GameResourceDocument::getName, GameResourceDocument::to)));
         simulatorPlayer.setAuras(auras.stream()
-                .map(AuraDocument::to).collect(Collectors.toList()));
+                .map(AuraDocument::to)
+                .collect(Collectors.toList()));
         return simulatorPlayer;
     }
 

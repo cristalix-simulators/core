@@ -23,7 +23,7 @@ public class IntRange {
     }
 
     public int random() {
-        return ThreadLocalRandom.current().nextInt(min, max);
+        return min == max ? min : ThreadLocalRandom.current().nextInt(min, max);
     }
 
     public int normalize(int value) {

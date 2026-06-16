@@ -40,8 +40,8 @@ public class NotificationHistoryPage extends InventoryPage {
         this.iconElement = new PageIconElement(this);
         iconElement.getDisplay()
                 .setTexture("")
-                .setSize(new V3(48, 48))
-                .setTooltip("Уведомления");
+                .setSize(new V3(48, 48));
+        iconElement.setTooltip("Уведомления");
 
         this.emptyText = new Text("Здесь пока нет уведомлений")
                 .setScale(1.36)

@@ -9,6 +9,6 @@ java {
 dependencies {
     implementation(project(":commons"))
     implementation(project(":mod"))
-    implementation(project(":aura:aura-commons"))
+    api(project(":aura:aura-commons"))
     implementation(libs.enginex)
 }

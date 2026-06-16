@@ -20,7 +20,7 @@ public class PlayerDataLoadEventListener implements Listener {
     private final SimulatorPlayerInitializer simulatorPlayerInitializer;
     private final ObjectMapper objectMapper;
 
-    public PlayerDataLoadEventListener(SimulatorPlayerFactory simulatorPlayerFactory,
+    public PlayerDataLoadEventListener(SimulatorPlayerFactory<?> simulatorPlayerFactory,
                                        SimulatorPlayerInitializer<?> simulatorPlayerInitializer,
                                        ObjectMapper objectMapper) {
         this.simulatorPlayerFactory = simulatorPlayerFactory;
@@ -36,11 +36,17 @@ public class PlayerDataLoadEventListener implements Listener {
             SimulatorPlayer simulatorPlayer;
             if (event.isFirstJoin()) {
                 simulatorPlayer = simulatorPlayerFactory.createPlayer(player.getUniqueId());
+                simulatorPlayerFactory.initializeNewPlayer(simulatorPlayer);
             } else {
                 IDocument document = event.getDocument();
                 SimulatorPlayerDocument<?> simulatorPlayerDocument =
-                        objectMapper.convertValue(document.toMap(), simulatorPlayerFactory.getDocumentClass());
+                        objectMapper.<SimulatorPlayerDocument<?>>convertValue(document.toMap(), simulatorPlayerFactory.getDocumentClass());
                 simulatorPlayer = simulatorPlayerDocument.read();
+            }
+
+            if (simulatorPlayer == null) {
+                player.kickPlayer("Failed to load data");
+                return;
             }
 
             player.setBungeePlayer(simulatorPlayer);

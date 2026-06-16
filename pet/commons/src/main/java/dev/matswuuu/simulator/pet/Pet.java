@@ -18,11 +18,12 @@ import java.util.UUID;
 @Data
 public class Pet implements IdentifiableGameObject, HasRarity, HasStats {
 
+    public static final String TYPE = "pet";
     public static final TypeRegistry<Pet> REGISTRY = new TypeRegistry<>(Pet.class, map -> {
-        map.put("pet", Pet.class);
+        map.put(TYPE, Pet.class);
     });
 
-    private final UUID id = UUID.randomUUID();
+    private UUID id;
     private String name;
     private Rarity rarity;
     private Set<Stat> stats;

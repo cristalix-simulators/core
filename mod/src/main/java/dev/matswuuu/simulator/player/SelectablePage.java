@@ -1,6 +1,7 @@
 
 package dev.matswuuu.simulator.player;
 
+import dev.matswuuu.message.LoggerUtils;
 import dev.matswuuu.message.MessageService;
 import dev.matswuuu.simulator.element.confirmation.ConfirmEvent;
 import dev.matswuuu.simulator.element.confirmation.ConfirmationElement;
@@ -40,12 +41,13 @@ public abstract class SelectablePage<T extends GameObject> extends InventoryPage
     private final String pageId;
     @Setter
     private int maxSelected;
-    private boolean deletionEnabled;
     @Setter
-    private boolean lockEnabled;
+    private boolean selectionEnabled = true;
+    private boolean deletionEnabled = true;
+    @Setter
+    private boolean lockEnabled = true;
 
-    private int totalCount;
-    private int loadedCount;
+    private int totalCount = -1;
 
     public SelectablePage(InventoryMenu menu, String pageId) {
         super(menu);
@@ -67,7 +69,7 @@ public abstract class SelectablePage<T extends GameObject> extends InventoryPage
             scroll.getLoadingElement().setEnabled(has);
             return has;
         });
-        scroll.setOnLoadMore(() -> load(loadedCount));
+        scroll.setOnLoadMore(() -> load(items.size()));
 
         this.emptyTextElement = new Text()
                 .setScale(1.36)
@@ -90,7 +92,7 @@ public abstract class SelectablePage<T extends GameObject> extends InventoryPage
                     .filter(SelectableItemElement::isMarkedForDeletion)
                     .map(element -> ((IdentifiableGameObject) element.getItem()).getId())
                     .collect(Collectors.toSet());
-            DeleteItemsUpdatePayload payload = new DeleteItemsUpdatePayload(itemIds);
+            DeleteItemsUpdatePayload payload = new DeleteItemsUpdatePayload(pageId, itemIds);
             MessageService.get().sendJson("sim:inv-delete", payload);
         });
         ConfirmationModal confirmationModal = new ConfirmationModal(confirmationElement);
@@ -98,8 +100,9 @@ public abstract class SelectablePage<T extends GameObject> extends InventoryPage
         Button deleteButton = new Button("\uE3F8")
                 .setButtonColor(ButtonColor.RED)
                 .setSize(new V3(64, 64))
-                .setPos(new V3(14 + 14, 0))
-                .setOriginAndAlign(Relative.BOTTOM_RIGHT);
+                .setPos(new V3(14 + 14, 14))
+                .setOrigin(Relative.BOTTOM_LEFT)
+                .setAlign(Relative.BOTTOM_RIGHT);
         deleteButton.registerEvent(ButtonRightActionEvent.class, event -> confirmationModal.open());
 
         return deleteButton;
@@ -113,7 +116,7 @@ public abstract class SelectablePage<T extends GameObject> extends InventoryPage
     }
 
     public boolean isSelectionEnabled() {
-        return isPlayerInteractionEnabled();
+        return isPlayerInteractionEnabled() && selectionEnabled;
     }
 
     public boolean isDeletionEnabled() {
@@ -130,7 +133,7 @@ public abstract class SelectablePage<T extends GameObject> extends InventoryPage
     }
 
     private boolean hasMoreData() {
-        return totalCount > loadedCount;
+        return totalCount == -1 || totalCount > items.size();
     }
 
     @SuppressWarnings("unchecked")
@@ -142,7 +145,12 @@ public abstract class SelectablePage<T extends GameObject> extends InventoryPage
                 new RequestLoadItemsPayload(menu.getPlayerId(), pageId, offset),
                 "sim:inv-items-res",
                 RequestLoadItemsPayload.class
-        ).thenAccept(response -> {
+        ).whenComplete((response, throwable) -> {
+            if (throwable != null) {
+                LoggerUtils.error("Unexpected error while loading items", throwable);
+                return;
+            }
+
             if (offset > 0 && response.getCount() != totalCount) {
                 reset();
                 load(0);
@@ -150,20 +158,17 @@ public abstract class SelectablePage<T extends GameObject> extends InventoryPage
             }
 
             this.totalCount = response.getCount();
-            this.loadedCount = Math.max(loadedCount, response.getLoadedCount());
-
             items.addAll((Collection<? extends T>) response.getItems());
             renderItems();
-        }).exceptionally(e -> {
-            renderItems();
-            return null;
         });
     }
 
     private void reset() {
         items.clear();
-        totalCount = 0;
-        loadedCount = 0;
+        totalCount = -1;
+        scroll.finishLoading();
+        scroll.setEnabled(true);
+        emptyTextElement.setEnabled(false);
     }
 
     private void sendUpdate(SelectableItemElement<T> element) {
@@ -173,6 +178,7 @@ public abstract class SelectablePage<T extends GameObject> extends InventoryPage
         if (item instanceof IdentifiableGameObject) {
             IdentifiableGameObject identifiable = (IdentifiableGameObject) item;
             payload = new SelectableItemUpdatePayload(
+                    pageId,
                     identifiable.getId(),
                     item.getName(),
                     element.isSelected(),
@@ -180,6 +186,7 @@ public abstract class SelectablePage<T extends GameObject> extends InventoryPage
             );
         } else {
             payload = new SelectableItemUpdatePayload(
+                    pageId,
                     item.getName(),
                     element.isSelected(),
                     element.isLocked()
@@ -209,7 +216,10 @@ public abstract class SelectablePage<T extends GameObject> extends InventoryPage
 
     private void setMarkedForDeletion(SelectableItemElement<T> element, boolean markedForDeletion) {
         element.setMarkedForDeletion(markedForDeletion);
+        updateDeleteButton();
+    }
 
+    private void updateDeleteButton() {
         boolean deleteButtonEnabled = scroll.getChildren(SelectableItemElement.class).stream()
                 .anyMatch(SelectableItemElement::isMarkedForDeletion);
         deleteButton.setEnabled(deleteButtonEnabled);
@@ -218,14 +228,18 @@ public abstract class SelectablePage<T extends GameObject> extends InventoryPage
     private SelectableItemElement<T> createItemElement(T item) {
         SelectableItemElement<T> element = new SelectableItemElement<>(this, item);
         element.registerEvent(ButtonLeftActionEvent.class, event -> {
-            if (Keyboard.isKeyDown(Keyboard.KEY_LCONTROL)) {
+            if (isLockEnabled() && Keyboard.isKeyDown(Keyboard.KEY_LCONTROL)) {
                 setLocked(element, !element.isLocked());
                 return;
             }
-            setSelected(element, !element.isSelected());
+            if (isSelectionEnabled()) {
+                setSelected(element, !element.isSelected());
+            }
         });
         element.registerEvent(ButtonRightActionEvent.class, event -> {
-            setMarkedForDeletion(element, !element.isMarkedForDeletion());
+            if (isDeletionEnabled()) {
+                setMarkedForDeletion(element, !element.isMarkedForDeletion());
+            }
         });
         return element;
     }
@@ -245,7 +259,9 @@ public abstract class SelectablePage<T extends GameObject> extends InventoryPage
     @Override
     public void open() {
         super.open();
+        reset();
         scroll.manualLoading();
+        updateDeleteButton();
     }
 
 }

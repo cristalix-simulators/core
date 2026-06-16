@@ -49,7 +49,7 @@ public class VisualObjectService {
                 .collect(Collectors.toSet());
     }
 
-    public void addVisualObjects(Collection<VisualObject> visualObjects) {
+    public void addVisualObjects(Collection<? extends VisualObject> visualObjects) {
         Set<SimulatorPlayer> allViewers = new HashSet<>();
         for (VisualObject visualObject : visualObjects) {
             if (visualObject instanceof WorldVisualObject worldObject) {
@@ -70,13 +70,13 @@ public class VisualObjectService {
         addVisualObjects(Arrays.asList(visualObjects));
     }
 
-    public void removeVisualObjects(Collection<VisualObject> visualObjects) {
+    public void removeVisualObjects(Collection<? extends VisualObject> visualObjects) {
         Set<SimulatorPlayer> allViewers = new HashSet<>();
         for (VisualObject visualObject : visualObjects) {
             if (visualObject instanceof WorldVisualObject worldObject) {
                 UUID worldId = worldObject.getWorldId();
                 long chunkKey = worldObject.getChunkKey();
-                TableUtils.setRemove(worldObjects, worldId, chunkKey, worldObject);
+                TableUtils.collectionRemove(worldObjects, worldId, chunkKey, worldObject);
             } else {
                 throw new UnsupportedOperationException();
             }

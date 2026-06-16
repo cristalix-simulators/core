@@ -2,13 +2,13 @@
 lombok = "1.18.44"
 annotations = "26.1.0"
 
-enginex = "5.13.13"
+enginex = "5.14.0"
 
 cristalix-bundler = "6.1.4"
 diamondpaper = "1.3.7"
 bukkit-api = "1.15.5"
 wada = "4.10.2"
-wada-addons = "0.0.51"
+wada-addons = "0.0.52"
 
 gson = "2.13.2"
 jackson = "3.1.1"
@@ -56,6 +56,7 @@ javax-inject = { group = "javax.inject", name = "javax.inject", version.ref = "j
 config-core = { group = "dev.matswuuu.config", name = "core", version.ref = "config" }
 config-bukkit = { group = "dev.matswuuu.config", name = "bukkit", version.ref = "config" }
 config-wada = { group = "dev.matswuuu.config", name = "wada", version.ref = "config" }
+config-wada-addons = { group = "dev.matswuuu.config", name = "wada-addons", version.ref = "config" }
 world = { group = "dev.matswuuu.world", name = "world", version.ref = "world" }
 message-plugin = { group = "dev.matswuuu.message", name = "plugin", version.ref = "message" }
 message-mod = { group = "dev.matswuuu.message", name = "mod", version.ref = "message" }

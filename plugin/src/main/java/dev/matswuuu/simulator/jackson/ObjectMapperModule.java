@@ -1,13 +1,29 @@
 package dev.matswuuu.simulator.jackson;
 
+import dev.matswuuu.config.wada.addons.donate.mixin.*;
 import dev.matswuuu.simulator.AppModule;
+import dev.matswuuu.simulator.aura.Aura;
 import dev.matswuuu.simulator.core.realm.RealmIdDeserializer;
-import dev.matswuuu.simulator.stat.Stat;
-import dev.matswuuu.simulator.stat.StatMixin;
-import dev.matswuuu.simulator.stat.StatRangeMixin;
+import dev.matswuuu.simulator.game.GameObject;
+import dev.matswuuu.simulator.game.GameObjectMixin;
+import dev.matswuuu.simulator.game.aura.persistent.AuraDocument;
+import dev.matswuuu.simulator.game.resource.GameResource;
+import dev.matswuuu.simulator.game.resource.persistent.GameResourceDocument;
+import dev.matswuuu.simulator.pet.Pet;
+import dev.matswuuu.simulator.stat.*;
+import dev.matswuuu.simulator.stat.config.StatDefinition;
+import dev.matswuuu.simulator.stat.config.StatDefinitionMixin;
+import dev.matswuuu.simulator.stat.persistent.FlatStatDocument;
+import dev.matswuuu.simulator.stat.persistent.PercentStatDocument;
 import dev.matswuuu.simulator.stat.range.StatRange;
+import dev.matswuuu.wada.menu.donate.data.DonateCategoryData;
+import dev.matswuuu.wada.menu.donate.data.DonateSettings;
+import dev.matswuuu.wada.menu.donate.data.amount.ItemAmount;
+import dev.matswuuu.wada.menu.donate.data.item.DonateItemData;
+import dev.matswuuu.wada.menu.donate.data.price.ItemPrice;
 import ru.cristalix.core.realm.RealmId;
 import tools.jackson.databind.json.JsonMapper;
+import tools.jackson.databind.jsontype.NamedType;
 import tools.jackson.databind.module.SimpleModule;
 
 import java.util.function.Consumer;
@@ -22,8 +38,28 @@ public class ObjectMapperModule implements AppModule {
             module.addDeserializer(RealmId.class, new RealmIdDeserializer());
             b.addModule(module);
 
+            b.addMixIn(GameObject.class, GameObjectMixin.class);
             b.addMixIn(Stat.class, StatMixin.class);
             b.addMixIn(StatRange.class, StatRangeMixin.class);
+            b.addMixIn(StatDefinition.class, StatDefinitionMixin.class);
+
+            b.addMixIn(ItemAmount.class, ItemAmountMixin.class);
+            b.addMixIn(ItemPrice.class, ItemPriceMixin.class);
+            b.addMixIn(DonateItemData.class, DonateItemDataMixin.class);
+            b.addMixIn(DonateCategoryData.class, DonateCategoryDataMixin.class);
+            b.addMixIn(DonateSettings.class, DonateSettingsMixin.class);
+
+            b.registerSubtypes(
+                    new NamedType(GameResource.class, GameResource.TYPE),
+                    new NamedType(Aura.class, Aura.TYPE),
+                    new NamedType(Pet.class, Pet.TYPE),
+
+                    new NamedType(FlatStatDocument.class, FlatStat.TYPE),
+                    new NamedType(PercentStatDocument.class, PercentStat.TYPE),
+                    new NamedType(GameResourceDocument.class, GameResource.TYPE),
+                    new NamedType(AuraDocument.class, Aura.TYPE)
+//                    new NamedType(PetDoc.class, Pet.TYPE),
+            );
         });
     }
 
