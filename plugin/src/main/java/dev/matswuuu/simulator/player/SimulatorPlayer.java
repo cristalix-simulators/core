@@ -5,6 +5,7 @@ import dev.matswuuu.simulator.game.aura.AuraPlayer;
 import dev.matswuuu.simulator.game.resource.GameResource;
 import dev.matswuuu.simulator.game.resource.ResourcePlayer;
 import dev.matswuuu.simulator.player.persistence.SimulatorPlayerDocument;
+import dev.matswuuu.simulator.world.SimulatorWorld;
 import lombok.Data;
 import org.bukkit.Bukkit;
 import org.bukkit.entity.Player;
@@ -22,6 +23,8 @@ public abstract class SimulatorPlayer
     private UUID activeAuraId;
 
     private boolean modsLoaded;
+    private SimulatorWorld currentWorld;
+    private Map<String, Integer> fakeBalance = new HashMap<>();
 
     protected SimulatorPlayer(UUID id) {
         this.id = id;

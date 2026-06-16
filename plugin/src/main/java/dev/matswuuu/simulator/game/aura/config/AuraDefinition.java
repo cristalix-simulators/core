@@ -25,6 +25,26 @@ public class AuraDefinition implements GameObjectDefinition<Aura>, HasRarityDefi
     private StatRangeSet stats;
 
     @Override
+    public String getName() {
+        return name;
+    }
+
+    @Override
+    public String getDisplayName() {
+        return displayName;
+    }
+
+    @Override
+    public String getDescription() {
+        return description;
+    }
+
+    @Override
+    public Rarity getRarity() {
+        return rarity;
+    }
+
+    @Override
     public boolean supports(GameObject object) {
         if (object.getClass() != Aura.class) {
             return false;

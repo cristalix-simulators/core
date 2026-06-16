@@ -12,6 +12,7 @@ import org.bukkit.Bukkit;
 import org.bukkit.Location;
 import org.bukkit.World;
 import org.bukkit.entity.Player;
+import org.bukkit.plugin.Plugin;
 import ru.cristalix.core.map.IMapService;
 import ru.cristalix.core.map.MapListDataItem;
 import ru.cristalix.core.map.MapVersion;
@@ -26,11 +27,14 @@ import java.util.concurrent.ConcurrentHashMap;
 public class SimulatorWorldService {
 
     private final Map<String, SimulatorWorld> worlds = new ConcurrentHashMap<>();
+    private final Plugin plugin;
     private final IMapService mapService;
     private final ConfigSupplier<WorldConfig> worldConfig;
 
-    public SimulatorWorldService(IMapService mapService,
+    public SimulatorWorldService(Plugin plugin,
+                                 IMapService mapService,
                                  ConfigSupplier<WorldConfig> worldConfig) {
+        this.plugin = plugin;
         this.mapService = mapService;
         this.worldConfig = worldConfig;
         loadWorlds(worldConfig.get());
@@ -75,6 +79,12 @@ public class SimulatorWorldService {
         return Optional.ofNullable(worlds.get(id));
     }
 
+    public Optional<SimulatorWorld> getWorld(World world) {
+        return worlds.values().stream()
+                .filter(simulatorWorld -> simulatorWorld.getMap().getWorld().equals(world))
+                .findFirst();
+    }
+
     public SimulatorWorld getStartingWorld() {
         return getWorld(worldConfig.get().getStartingWorldId())
                 .orElseThrow(() -> new IllegalStateException("Starting world is missing"));
@@ -84,11 +94,22 @@ public class SimulatorWorldService {
         return Collections.unmodifiableCollection(worlds.values());
     }
 
-    public void teleport(SimulatorPlayer simulatorPlayer, SimulatorWorld simulatorWorld) {
+    public void teleport(SimulatorPlayer simulatorPlayer,
+                         SimulatorWorld simulatorWorld,
+                         int ticksDelay) {
         BaseWorld world = simulatorWorld.getMap();
         Location location = world.requirePoint("spawn").getAdjustedLocation();
         Player player = simulatorPlayer.getPlayer();
-        player.teleport(location);
+        if (ticksDelay > 0) {
+            Bukkit.getScheduler().scheduleSyncDelayedTask(plugin, () -> player.teleport(location), ticksDelay);
+        } else {
+            player.teleport(location);
+        }
+    }
+
+    public void teleport(SimulatorPlayer simulatorPlayer,
+                         SimulatorWorld simulatorWorld) {
+        teleport(simulatorPlayer, simulatorWorld, 0);
     }
 
     public Location requireLocation(String location) {

@@ -11,20 +11,20 @@ public class GameResourceFactory implements GameObjectFactory<GameResourceDefini
     }
 
     @Override
-    public GameResource create(GameResourceDefinition properties) {
+    public GameResource create(GameResourceDefinition definition) {
         GameResource resource = new GameResource();
-        resource.setName(properties.getName());
-        resource.setValue(properties.getValue());
-        normalize(properties, resource);
+        resource.setName(definition.getName());
+        resource.setValue(definition.getValue());
+        normalize(definition, resource);
         return resource;
     }
 
     @Override
-    public void normalize(GameResourceDefinition properties, GameResource resource) {
-        if (properties.supports(resource)) {
-            resource.setDisplayName(properties.getDisplayName());
-            resource.setDescription(properties.getDescription());
-            resource.setTextureDisplay(properties.getTextureDisplay());
+    public void normalize(GameResourceDefinition definition, GameResource resource) {
+        if (definition.supports(resource)) {
+            resource.setDisplayName(definition.getDisplayName());
+            resource.setDescription(definition.getDescription());
+            resource.setTextureDisplay(definition.getTextureDisplay());
         }
     }
 

@@ -8,8 +8,9 @@ import lombok.Data;
 @Data
 public class GameResource implements GameObject {
 
+    public static final String TYPE = "resource";
     public static final TypeRegistry<GameResource> REGISTRY = new TypeRegistry<>(GameResource.class, map -> {
-        map.put("resource", GameResource.class);
+        map.put(TYPE, GameResource.class);
     });
 
     private String name;

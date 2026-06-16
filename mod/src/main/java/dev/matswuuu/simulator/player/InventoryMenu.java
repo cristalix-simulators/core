@@ -54,8 +54,6 @@ public class InventoryMenu extends AbstractMenu {
         getRootElement()
                 .addChild(horizontalLayout);
         setCloseKeys(SimulatorMod.OPEN_INVENTORY);
-
-        addPage(new NotificationHistoryPage(this));
     }
 
     private CarvedRectangle leftBlock() {

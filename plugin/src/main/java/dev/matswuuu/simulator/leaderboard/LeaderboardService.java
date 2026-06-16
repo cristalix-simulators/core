@@ -165,6 +165,12 @@ public class LeaderboardService {
                 }, MinecraftServer.SERVER::postToMainThread);
     }
 
+    public Optional<Leaderboard> getLeaderboard(String id) {
+        return leaderboards.stream()
+                .filter(leaderboard -> leaderboard.getBoard().getKey().equals(id))
+                .findFirst();
+    }
+
     public void updateLeaderboards(boolean force) {
         for (Leaderboard leaderboard : leaderboards) {
             if (!force && !leaderboard.shouldUpdate()) continue;
@@ -177,6 +183,12 @@ public class LeaderboardService {
         for (Leaderboard leaderboard : leaderboards) {
             updateSelfLeaderboard(player, leaderboard);
         }
+    }
+
+    public long getPlayerRank(UUID playerId, String leaderboardId) {
+        Leaderboard leaderboard = getLeaderboard(leaderboardId)
+                .orElseThrow(() -> new IllegalStateException("No leaderboard found with id: %s".formatted(leaderboardId)));
+        return leaderboard.getPlayerRank(playerId);
     }
 
     private record PlayerPlace(UUID playerId, IDocument document, long rank) {

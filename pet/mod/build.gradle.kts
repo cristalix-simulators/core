@@ -9,6 +9,6 @@ java {
 dependencies {
     implementation(project(":commons"))
     implementation(project(":mod"))
-    implementation(project(":pet:pet-commons"))
+    api(project(":pet:pet-commons"))
     implementation(libs.enginex)
 }

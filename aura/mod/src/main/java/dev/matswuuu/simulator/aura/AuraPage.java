@@ -4,11 +4,13 @@ import dev.matswuuu.simulator.player.InventoryMenu;
 import dev.matswuuu.simulator.player.SelectableItemElement;
 import dev.matswuuu.simulator.player.SelectablePage;
 import gg.cristalix.enginex.element.button.AbstractButton;
+import gg.cristalix.enginex.math.V3;
 
 import java.util.ArrayList;
 import java.util.Collection;
 import java.util.Comparator;
 import java.util.List;
+import java.util.stream.Collectors;
 
 public class AuraPage extends SelectablePage<Aura> {
 
@@ -17,20 +19,18 @@ public class AuraPage extends SelectablePage<Aura> {
 
     public AuraPage(InventoryMenu menu) {
         super(menu, PAGE_ID);
+        iconElement.getDisplay()
+                .setTexture("")
+                .setSize(new V3(48, 48));
+        iconElement.setTooltip("Ауры");
+        emptyTextElement.setValue("Здесь будут Ваши ауры");
     }
 
     @Override
     protected List<Aura> sort(Collection<Aura> items) {
-        List<Aura> sorted = new ArrayList<>(items);
-        sorted.sort(Comparator
-                .comparingInt(AuraPage::rarityOrder)
-                .reversed()
-                .thenComparing(Aura::getDisplayName, Comparator.nullsLast(String::compareTo)));
-        return sorted;
-    }
-
-    private static int rarityOrder(Aura aura) {
-        return aura.getRarity() == null ? -1 : aura.getRarity().ordinal();
+        return items.stream()
+                .sorted(Comparator.comparing(Aura::getRarity).reversed())
+                .collect(Collectors.toList());
     }
 
 }

@@ -21,7 +21,7 @@ public class DoubleRange {
     }
 
     public double random() {
-        return ThreadLocalRandom.current().nextDouble(min, max);
+        return min == max ? min : ThreadLocalRandom.current().nextDouble(min, max);
     }
 
     public double normalize(double value) {

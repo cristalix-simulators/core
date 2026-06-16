@@ -22,11 +22,11 @@ public class AuraFactory implements GameObjectFactory<AuraDefinition, Aura> {
     }
 
     @Override
-    public void normalize(AuraDefinition properties, Aura aura) {
-        if (properties.supports(aura)) {
-            aura.setDisplayName(properties.getDisplayName());
-            aura.setDescription(properties.getDescription());
-            properties.getStats().normalize(aura.getStats());
+    public void normalize(AuraDefinition definition, Aura aura) {
+        if (definition.supports(aura)) {
+            aura.setDisplayName(definition.getDisplayName());
+            aura.setDescription(definition.getDescription());
+            definition.getStats().normalize(aura.getStats());
         }
     }
 

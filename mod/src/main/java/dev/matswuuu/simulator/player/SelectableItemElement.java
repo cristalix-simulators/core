@@ -37,8 +37,9 @@ public class SelectableItemElement<T extends GameObject> extends Button {
                 .setSize(new V3(52, 52))
                 .setOriginAndAlign(Relative.CENTER);
         this.lockText = new Text("\uE347")
-                .setPos(new V3(-4, -4))
-                .setOriginAndAlign(Relative.BOTTOM_RIGHT);
+                .setPos(new V3(-8, -8))
+                .setOriginAndAlign(Relative.BOTTOM_RIGHT)
+                .setEnabled(false);
 
         setButtonColor(ButtonColor.GRAY_62);
         setSize(new V3(68, 68));

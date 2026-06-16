@@ -8,7 +8,7 @@ public interface ResourcePlayer {
 
     void addResource(GameResource resource);
 
-    default void addResource(String name, long value) {
+    default void addResource(String name, double value) {
         Objects.requireNonNull(name, "name");
         GameResource resource = getResource(name);
         if (resource == null) {

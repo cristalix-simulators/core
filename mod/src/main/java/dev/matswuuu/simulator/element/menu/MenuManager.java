@@ -2,6 +2,7 @@ package dev.matswuuu.simulator.element.menu;
 
 import dev.matswuuu.message.MessageService;
 import dev.matswuuu.simulator.element.error.ErrorModal;
+import dev.matswuuu.simulator.menu.payload.ShowMenuErrorPayload;
 import gg.cristalix.enginex.Enginex;
 import gg.cristalix.enginex.element.screen.AbstractGuiScreen;
 import lombok.Getter;
@@ -20,23 +21,23 @@ public class MenuManager {
     }
 
     private MenuManager() {
-//        MessageService.registerListener(
-//                ShowErrorPayload.class, ClashMineChannel.SHOW_ERROR,
-//                payload -> {
-//                    AbstractGuiScreen screen = Enginex.getCurrentScreen();
-//                    if (screen == null) return;
-//
-//                    screen.getModalList().stream()
-//                            .filter(modal -> modal instanceof ErrorModal)
-//                            .map(ErrorModal.class::cast)
-//                            .findFirst()
-//                            .ifPresent(modal -> {
-//                                String errorMessage = payload.getErrorMessage();
-//                                modal.setErrorText(errorMessage);
-//                                modal.open();
-//                            });
-//                }
-//        );
+        MessageService.registerListener(
+                ShowMenuErrorPayload.class, "sim:menu-error",
+                payload -> {
+                    AbstractGuiScreen screen = Enginex.getCurrentScreen();
+                    if (screen == null) return;
+
+                    screen.getModalList().stream()
+                            .filter(modal -> modal instanceof ErrorModal)
+                            .map(ErrorModal.class::cast)
+                            .findFirst()
+                            .ifPresent(modal -> {
+                                String errorMessage = payload.getErrorMessage();
+                                modal.setErrorText(errorMessage);
+                                modal.open();
+                            });
+                }
+        );
     }
 
     public void addMenu(AbstractMenu menu) {

@@ -1,9 +1,12 @@
 package dev.matswuuu.simulator;
 
 import dev.matswuuu.simulator.element.HudService;
+import dev.matswuuu.simulator.game.GameObject;
 import dev.matswuuu.simulator.notification.NotificationService;
 import dev.matswuuu.simulator.player.InventoryMenuManager;
 import dev.matswuuu.simulator.settings.KeyBind;
+import dev.matswuuu.simulator.stat.Stat;
+import dev.matswuuu.simulator.util.MessageUtils;
 import dev.matswuuu.simulator.visual.VisualObjectService;
 import gg.cristalix.enginex.Enginex;
 import gg.cristalix.enginex.JavaMod;
@@ -68,6 +71,9 @@ public abstract class SimulatorMod extends JavaMod {
 
     @Override
     public void asyncOnLoad() {
+        MessageUtils.registerDeserializer(Stat.REGISTRY);
+        MessageUtils.registerDeserializer(GameObject.REGISTRY);
+
         registerBeans();
         initBeans();
 
@@ -87,6 +93,5 @@ public abstract class SimulatorMod extends JavaMod {
             bean.destroy();
         }
     }
-
 
 }

@@ -1,8 +1,10 @@
 package dev.matswuuu.simulator.visual;
 
+import dev.matswuuu.simulator.Bean;
+
 import java.util.UUID;
 
-public interface VisualManager<T extends VisualObjectData, V extends VisualObject> {
+public interface VisualManager<T extends VisualObjectData, V extends VisualObject> extends Bean {
 
     String getType();
 

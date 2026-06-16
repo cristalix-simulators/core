@@ -10,6 +10,7 @@ import java.util.ArrayList;
 import java.util.Collection;
 import java.util.Comparator;
 import java.util.List;
+import java.util.stream.Collectors;
 
 public class PetPage extends SelectablePage<Pet> {
 
@@ -19,9 +20,9 @@ public class PetPage extends SelectablePage<Pet> {
         super(menu, PAGE_ID);
         iconElement.getDisplay()
                 .setTexture("")
-                .setSize(new V3(48, 48))
-                .setTooltip("Питомцы");
-        emptyTextElement.setValue("У Вас нет питомцев");
+                .setSize(new V3(48, 48));
+        iconElement.setTooltip("Питомцы");
+        emptyTextElement.setValue("Здесь будут Ваши питомцы");
 
         setDeletionEnabled(true);
         setLockEnabled(true);
@@ -29,16 +30,9 @@ public class PetPage extends SelectablePage<Pet> {
 
     @Override
     protected List<Pet> sort(Collection<Pet> items) {
-        List<Pet> sorted = new ArrayList<>(items);
-        sorted.sort(Comparator
-                .comparingInt(PetPage::rarityOrder)
-                .reversed()
-                .thenComparing(Pet::getDisplayName, Comparator.nullsLast(String::compareTo)));
-        return sorted;
-    }
-
-    private static int rarityOrder(Pet pet) {
-        return pet.getRarity() == null ? -1 : pet.getRarity().ordinal();
+        return items.stream()
+                .sorted(Comparator.comparing(Pet::getRarity).reversed())
+                .collect(Collectors.toList());
     }
 
 }

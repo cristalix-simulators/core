@@ -19,8 +19,7 @@ public class RequestLoadItemsPayload {
     private int offset;
 
     private int count;
-    private int loadedCount;
-    private List<GameObject> items;
+    private List<? extends GameObject> items;
 
     public RequestLoadItemsPayload(UUID playerId, String pageId, int offset) {
         this.playerId = playerId;
