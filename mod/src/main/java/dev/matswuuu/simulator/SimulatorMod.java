@@ -6,6 +6,7 @@ import dev.matswuuu.simulator.notification.NotificationService;
 import dev.matswuuu.simulator.player.InventoryMenuManager;
 import dev.matswuuu.simulator.settings.KeyBind;
 import dev.matswuuu.simulator.stat.Stat;
+import dev.matswuuu.simulator.stat.range.StatRange;
 import dev.matswuuu.simulator.util.MessageUtils;
 import dev.matswuuu.simulator.visual.VisualObjectService;
 import gg.cristalix.enginex.Enginex;
@@ -72,6 +73,7 @@ public abstract class SimulatorMod extends JavaMod {
     @Override
     public void asyncOnLoad() {
         MessageUtils.registerDeserializer(Stat.REGISTRY);
+        MessageUtils.registerDeserializer(StatRange.REGISTRY);
         MessageUtils.registerDeserializer(GameObject.REGISTRY);
 
         registerBeans();

@@ -1,6 +1,7 @@
 package dev.matswuuu.simulator.element;
 
 import dev.matswuuu.simulator.game.GameObject;
+import dev.matswuuu.simulator.util.MessageUtils;
 import dev.matswuuu.simulator.visual.ItemDisplay;
 import dev.matswuuu.simulator.visual.ModelDisplay;
 import dev.matswuuu.simulator.visual.TextureDisplay;
@@ -9,6 +10,7 @@ import gg.cristalix.enginex.element.AbstractElement;
 import gg.cristalix.enginex.element.Image;
 import gg.cristalix.enginex.element.item.ItemRender;
 import gg.cristalix.enginex.element.model.type.UIBedrockModel;
+import gg.cristalix.enginex.element.model.type.WorldBedrockModel;
 import gg.cristalix.enginex.math.V3;
 import lombok.Data;
 import lombok.EqualsAndHashCode;
@@ -30,28 +32,41 @@ public class CompoundDisplay extends AbstractElement<CompoundDisplay> {
     }
 
     public CompoundDisplay setTexture(String texture) {
-        if (image == null) image = new Image();
+        if (image == null) {
+            image = new Image()
+                    .setSize(getSize());
+        }
         image.setTexture(texture);
-        removeChild(itemRender, model);
         addChild(image);
+
+        if (model != null) {
+            removeChild(model);
+        }
+        if (itemRender != null) {
+            removeChild(itemRender);
+        }
+
         return this;
     }
 
     public CompoundDisplay setItem(ItemStack itemStack) {
-        if (itemRender == null) itemRender = new ItemRender();
+        if (itemRender == null) {
+            itemRender = new ItemRender()
+                    .setSize(getSize());
+        }
         itemRender.setItem(itemStack);
-        removeChild(itemRender, model);
-        addChild(image);
+        addChild(itemRender);
+
+        if (model != null) {
+            removeChild(model);
+        }
+        if (image != null) {
+            removeChild(image);
+        }
+
         return this;
     }
 
-    public CompoundDisplay setModel(String modelPath) {
-        if (model == null) model = new UIBedrockModel(modelPath);
-        removeChild(itemRender, model);
-        addChild(image);
-        return this;
-    }
-    
     public CompoundDisplay apply(GameObject object) {
         TextureDisplay textureDisplay = object.getTextureDisplay();
         ItemDisplay itemDisplay = object.getItemDisplay();
@@ -62,9 +77,44 @@ public class CompoundDisplay extends AbstractElement<CompoundDisplay> {
         } else if (itemDisplay != null && itemDisplay.isValid()) {
             setItem(itemDisplay.getItem());
         } else if (modelDisplay != null && modelDisplay.isValid()) {
-            setModel(modelDisplay.getPath());
+            applyModel(modelDisplay);
         }
 
+        return this;
+    }
+
+    public CompoundDisplay applyModel(ModelDisplay modelDisplay) {
+        if (model == null) {
+            model = new UIBedrockModel(modelDisplay.getPath())
+                    .setSize(getSize());
+        }
+        addChild(model);
+
+        if (itemRender != null) {
+            removeChild(itemRender);
+        }
+        if (image != null) {
+            removeChild(image);
+        }
+
+        if (modelDisplay.getPath() != null) {
+            model.setModelPath(modelDisplay.getPath());
+        }
+        if (modelDisplay.getTexturePath() != null) {
+            model.setTexture(modelDisplay.getTexturePath());
+        }
+        if (modelDisplay.getAnimation() != null) {
+            model.setAnimation(modelDisplay.getAnimation());
+        }
+        if (modelDisplay.getScale() > 0) {
+            model.setModelScale(modelDisplay.getScale());
+        }
+        if (modelDisplay.getPos() != null) {
+            model.setPos(MessageUtils.from(modelDisplay.getPos()));
+        }
+        if (modelDisplay.getRotation() != null) {
+            model.setRotation(MessageUtils.from(modelDisplay.getRotation()));
+        }
         return this;
     }
 

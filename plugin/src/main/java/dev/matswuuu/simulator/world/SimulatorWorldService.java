@@ -113,12 +113,22 @@ public class SimulatorWorldService {
     }
 
     public Location requireLocation(String location) {
+        WorldPoint foundPoint = null;
+
         for (SimulatorWorld world : getWorlds()) {
             BaseWorld map = world.getMap();
             Optional<WorldPoint> worldPoint = map.getPoint(location);
             if (worldPoint.isPresent()) {
-                return worldPoint.get().getAdjustedLocation();
+                if (foundPoint != null) {
+                    throw new IllegalStateException(
+                            "Duplicate point %s and %s:%s".formatted(foundPoint, world.getId(), worldPoint));
+                }
+                foundPoint = worldPoint.get();
             }
+        }
+
+        if (foundPoint != null) {
+            return foundPoint.getAdjustedLocation();
         }
 
         throw new IllegalStateException("No location found for %s".formatted(location));
