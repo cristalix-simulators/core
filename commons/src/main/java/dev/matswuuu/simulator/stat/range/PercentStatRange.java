@@ -1,6 +1,7 @@
 package dev.matswuuu.simulator.stat.range;
 
 import dev.matswuuu.simulator.random.DoubleRange;
+import dev.matswuuu.simulator.stat.FlatStat;
 import dev.matswuuu.simulator.stat.PercentStat;
 import dev.matswuuu.simulator.stat.Stat;
 import lombok.Data;
@@ -28,6 +29,14 @@ public class PercentStatRange extends StatRange<PercentStat> {
     @Override
     public void normalize(PercentStat stat) {
         stat.setValue(value.normalize(stat.getValue()));
+    }
+
+    @Override
+    public String getDisplayValue() {
+        DoubleRange value = getValue();
+        String min = PercentStat.getDisplayValue(value.getMin());
+        String max = PercentStat.getDisplayValue(value.getMax());
+        return String.format("от %s до %s", min, max);
     }
 
 }

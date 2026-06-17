@@ -14,14 +14,18 @@ public class PercentStat extends Stat {
     private double minValue;
     private double maxValue;
 
+    public static String getDisplayValue(double value) {
+        String prefix = value < 0 ? "" : "+";
+        return prefix + (NumberUtils.prettyFormat(value * 100)) + "%";
+    }
+
     public double getValue() {
         return Math.min(maxValue, Math.max(minValue, value));
     }
 
     @Override
     public String getDisplayValue() {
-        String prefix = value < 0 ? "" : "+";
-        return prefix + (NumberUtils.prettyFormat(value * 100)) + "%";
+        return getDisplayValue(value);
     }
 
 }

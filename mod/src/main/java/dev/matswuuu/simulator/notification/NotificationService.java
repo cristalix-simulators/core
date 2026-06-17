@@ -50,12 +50,12 @@ public class NotificationService implements Bean {
         Enginex.registerEvent(GameTickPre.class, event -> updateContainerVisibility());
         notificationContainer.registerEvent(SocialsUpdateStateEvent.class, this::updateSocialsOffset);
 
-        for (int i = 0; i < 100; i++) {
-            Notification notification = new Notification();
-            notification.setMessage("1 1 1 1 11 1 1 1 1 1 1  11 1 1 1 1 1 1 11 1  1 1 1 1  1 1 1 1  1 1  1 1 1  1 1 1 1 1  1 1 1 1  1 1 1  1 1  1 1  1 1  1 1  1 1  1 1 1 1 1 1 1  11  1 1 11  11 1 1 1 11 1 1  1 11 1 11 1  11 11 1 ");
-            notification.setStoreInHistory(true);
-            showNotification(notification);
-        }
+//        for (int i = 0; i < 100; i++) {
+//            Notification notification = new Notification();
+//            notification.setMessage("1 1 1 1 11 1 1 1 1 1 1  11 1 1 1 1 1 1 11 1  1 1 1 1  1 1 1 1  1 1  1 1 1  1 1 1 1 1  1 1 1 1  1 1 1  1 1  1 1  1 1  1 1  1 1  1 1 1 1 1 1 1  11  1 1 11  11 1 1 1 11 1 1  1 11 1 11 1  11 11 1 ");
+//            notification.setStoreInHistory(true);
+//            showNotification(notification);
+//        }
 
         Overlay.add(notificationContainer);
     }

@@ -98,12 +98,8 @@ public class InventoryMenu extends AbstractMenu {
     }
 
     public void addPage(InventoryPage page) {
-        if (pageIconLayout.getChildCount() == 0) {
-            page.open();
-        }
         pageLayout.addChild(page);
         pageIconLayout.addChild(page.getIconElement());
-
         setHeader("Инвентарь"); // Resize
     }
 
@@ -114,6 +110,15 @@ public class InventoryMenu extends AbstractMenu {
         nameText.setValue(playerName);
         ENTITY.setUniqueId(playerId);
         EntityUtil.updateProperties(ENTITY, gameProfile);
+    }
+
+    @Override
+    public void open() {
+        super.open();
+        if (activePage == null) {
+            InventoryPage page = (InventoryPage) pageLayout.getChild(0);
+            page.open();
+        }
     }
 
 }

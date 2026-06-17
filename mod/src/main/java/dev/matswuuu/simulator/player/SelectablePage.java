@@ -147,6 +147,7 @@ public abstract class SelectablePage<T extends GameObject> extends InventoryPage
                 RequestLoadItemsPayload.class
         ).whenComplete((response, throwable) -> {
             if (throwable != null) {
+                renderItems();
                 LoggerUtils.error("Unexpected error while loading items", throwable);
                 return;
             }

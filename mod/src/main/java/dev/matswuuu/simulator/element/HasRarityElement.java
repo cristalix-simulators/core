@@ -5,7 +5,9 @@ import dev.matswuuu.simulator.game.GameObject;
 import dev.matswuuu.simulator.rare.HasRarity;
 import dev.matswuuu.simulator.rare.Rarity;
 import gg.cristalix.enginex.color.Color;
+import gg.cristalix.enginex.color.palette.ButtonColor;
 import gg.cristalix.enginex.color.palette.Palette;
+import gg.cristalix.enginex.element.button.Button;
 import gg.cristalix.enginex.element.carved.CarvedRectangle;
 import gg.cristalix.enginex.math.Relative;
 import gg.cristalix.enginex.math.V3;
@@ -14,7 +16,7 @@ import lombok.EqualsAndHashCode;
 
 @EqualsAndHashCode(callSuper = false)
 @Data
-public class HasRarityElement extends CarvedRectangle {
+public class HasRarityElement extends Button {
 
     private final CompoundDisplay display;
     private HasRarity hasRarity;
@@ -25,7 +27,7 @@ public class HasRarityElement extends CarvedRectangle {
                 .setOriginAndAlign(Relative.CENTER);
 
         setOutlineGradientHeight(0.6);
-        setColor(AbstractMenu.BACKGROUND_COLOR);
+        setButtonColor(ButtonColor.GRAY_62);
         setSize(new V3(68, 68));
         addChild(display);
     }
