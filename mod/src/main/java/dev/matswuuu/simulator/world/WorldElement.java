@@ -1,0 +1,95 @@
+package dev.matswuuu.simulator.world;
+
+import dev.matswuuu.simulator.visual.TextureDisplay;
+import gg.cristalix.enginex.animation.Animation;
+import gg.cristalix.enginex.animation.simple.SimpleAnimation;
+import gg.cristalix.enginex.color.palette.Palette;
+import gg.cristalix.enginex.element.Image;
+import gg.cristalix.enginex.element.Text;
+import gg.cristalix.enginex.element.carved.CarvedRectangle;
+import gg.cristalix.enginex.event.HoverEvent;
+import gg.cristalix.enginex.event.input.MouseLeftClickEvent;
+import gg.cristalix.enginex.math.Relative;
+import gg.cristalix.enginex.math.V3;
+import gg.cristalix.enginex.util.TextUtil;
+import lombok.Getter;
+import lombok.Setter;
+
+@Getter
+public class WorldElement extends Image {
+
+    private final Text titleText;
+    private final Text descriptionText;
+    @Setter
+    private WorldData world;
+
+    public WorldElement(TeleportWorldMenu worldMenu,
+                        V3 size,
+                        boolean enableDescription) {
+        this.titleText = new Text()
+                .setPos(new V3(14, 14));
+        this.descriptionText = new Text()
+                .setPos(new V3(14, -14))
+                .setOriginAndAlign(Relative.BOTTOM_LEFT)
+                .setEnabled(enableDescription);
+        CarvedRectangle descriptionCarved = new CarvedRectangle()
+                .setCarveCorners(false, false, true, true)
+                .setColor(Palette.BLACK_62)
+                .setSize(new V3(size.getX(), enableDescription ? 68 : 44))
+                .setOriginAndAlign(Relative.BOTTOM_LEFT)
+                .addChild(titleText, descriptionText);
+
+        Text teleportText = new Text("Выбрать")
+                .setScale(2)
+                .setOriginAndAlign(Relative.CENTER);
+        CarvedRectangle tintCarved = new CarvedRectangle()
+                .setColor(Palette.BLACK_62)
+                .setSize(size)
+                .addChild(teleportText)
+                .setAlpha(0);
+
+        setCarveSize(4);
+        setSize(size);
+        setOutline(2);
+        setOutlineColor(Palette.WHITE_28);
+        addChild(descriptionCarved, tintCarved);
+        registerEvent(HoverEvent.class, event -> {
+            SimpleAnimation.playAlpha(
+                    tintCarved,
+                    event.isHover() ? 1 : 0,
+                    Animation.DEFAULT_ANIMATION_SPEED,
+                    Animation.DEFAULT_OUT_ANIMATION
+            );
+        });
+        registerEvent(MouseLeftClickEvent.class, event -> {
+            worldMenu.select(world);
+            SimpleAnimation.playColor(
+                    tintCarved,
+                    Palette.BLACK_28,
+                    0.06,
+                    Animation.DEFAULT_OUT_ANIMATION
+            ).onComplete(__ -> {
+                SimpleAnimation.playColor(
+                        tintCarved,
+                        Palette.BLACK_62,
+                        0.06,
+                        Animation.DEFAULT_IN_ANIMATION
+                );
+            });
+        });
+    }
+
+    public void setTitle(String title) {
+        titleText.setValue(title);
+    }
+
+    public void setDescription(String description) {
+        String truncated = TextUtil.truncateMessage(description, (int) ((getSizeX() - 28) / 2), false);
+        descriptionText.setValue(truncated);
+    }
+
+    public void setTexture(TextureDisplay textureDisplay) {
+        setTexture(textureDisplay.getPath());
+    }
+
+}

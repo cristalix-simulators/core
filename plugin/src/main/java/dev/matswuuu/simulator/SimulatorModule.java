@@ -8,7 +8,9 @@ import dev.matswuuu.message.queue.QueueInfo;
 import dev.matswuuu.simulator.aura.Aura;
 import dev.matswuuu.simulator.donate.SimulatorBalanceProvider;
 import dev.matswuuu.simulator.donate.SimulatorDonateCustomizer;
+import dev.matswuuu.simulator.donate.command.GiveFakeBalanceCommand;
 import dev.matswuuu.simulator.donate.command.OpenDonateMenuCommand;
+import dev.matswuuu.simulator.donate.listener.PlayerDonateEventListener;
 import dev.matswuuu.simulator.game.GameObject;
 import dev.matswuuu.simulator.game.aura.AuraFactory;
 import dev.matswuuu.simulator.game.aura.AuraService;
@@ -62,6 +64,7 @@ import ru.cristalix.core.map.MapService;
 import ru.cristalix.core.network.ISocketClient;
 import ru.cristalix.core.permissions.IPermissionService;
 import ru.cristalix.core.realm.IRealmService;
+import ru.cristalix.core.realm.RealmStatus;
 import ru.cristalix.core.tab.ITabService;
 import tools.jackson.databind.ObjectMapper;
 
@@ -120,6 +123,7 @@ public abstract class SimulatorModule<T extends ConfigModule> implements AppModu
         pluginManager.registerEvents(new VisualObjectListener(visualObjectService), plugin);
 
         pluginManager.registerEvents(new WorldListener(worldService), plugin);
+        pluginManager.registerEvents(new PlayerDonateEventListener(donateService), plugin);
 
         DeferredMessageHandler messageHandler = new DeferredMessageHandler(plugin, "sim:mod-loaded");
         messageHandler.addQueueInfo(new QueueInfo("sim", Set.of("simulator-mod"), QueueInfo.Action.PASS));
@@ -137,6 +141,7 @@ public abstract class SimulatorModule<T extends ConfigModule> implements AppModu
         commanderService.registerCommand(new ClearPlayerDataCommand());
         commanderService.registerCommand(new OpenInventoryCommand(inventoryMenu));
         commanderService.registerCommand(new OpenDonateMenuCommand());
+        commanderService.registerCommand(new GiveFakeBalanceCommand());
     }
 
     @Override
@@ -200,6 +205,8 @@ public abstract class SimulatorModule<T extends ConfigModule> implements AppModu
         registerEventListeners(pluginManager);
         registerMessageListeners(messageService);
         registerCommands(commanderService);
+
+        realmService.getCurrentRealmInfo().setStatus(RealmStatus.WAITING_FOR_PLAYERS);
     }
 
     @Override

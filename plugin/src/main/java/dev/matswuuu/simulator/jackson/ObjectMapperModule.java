@@ -1,6 +1,8 @@
 package dev.matswuuu.simulator.jackson;
 
+import com.fasterxml.jackson.annotation.JsonAutoDetect;
 import dev.matswuuu.config.wada.addons.donate.mixin.*;
+import dev.matswuuu.config.wada.color.ColorDeserializer;
 import dev.matswuuu.simulator.AppModule;
 import dev.matswuuu.simulator.aura.Aura;
 import dev.matswuuu.simulator.core.realm.RealmIdDeserializer;
@@ -21,6 +23,7 @@ import dev.matswuuu.wada.menu.donate.data.DonateSettings;
 import dev.matswuuu.wada.menu.donate.data.amount.ItemAmount;
 import dev.matswuuu.wada.menu.donate.data.item.DonateItemData;
 import dev.matswuuu.wada.menu.donate.data.price.ItemPrice;
+import gg.cristalix.wada.color.Color;
 import ru.cristalix.core.realm.RealmId;
 import tools.jackson.databind.json.JsonMapper;
 import tools.jackson.databind.jsontype.NamedType;
@@ -36,6 +39,7 @@ public class ObjectMapperModule implements AppModule {
         configure(b -> {
             SimpleModule module = new SimpleModule();
             module.addDeserializer(RealmId.class, new RealmIdDeserializer());
+            module.addDeserializer(Color.class, new ColorDeserializer());
             b.addModule(module);
 
             b.addMixIn(GameObject.class, GameObjectMixin.class);
@@ -60,6 +64,13 @@ public class ObjectMapperModule implements AppModule {
                     new NamedType(AuraDocument.class, Aura.TYPE)
 //                    new NamedType(PetDoc.class, Pet.TYPE),
             );
+//
+//            b.changeDefaultVisibility(vc -> vc
+//                    .withGetterVisibility(JsonAutoDetect.Visibility.NONE)
+//                    .withIsGetterVisibility(JsonAutoDetect.Visibility.NONE)
+//                    .withSetterVisibility(JsonAutoDetect.Visibility.NONE)
+//                    .withCreatorVisibility(JsonAutoDetect.Visibility.NONE)
+//                    .withFieldVisibility(JsonAutoDetect.Visibility.ANY));
         });
     }
 

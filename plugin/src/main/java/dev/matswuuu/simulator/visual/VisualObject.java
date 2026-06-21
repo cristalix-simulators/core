@@ -1,5 +1,6 @@
 package dev.matswuuu.simulator.visual;
 
+import dev.matswuuu.simulator.player.SimulatorPlayer;
 import lombok.Data;
 import net.minecraft.server.v1_12_R1.*;
 import org.bukkit.Chunk;
@@ -24,7 +25,7 @@ public abstract class VisualObject {
     public VisualObject() {
     }
 
-    public abstract VisualObjectData serialize();
+    public abstract VisualObjectData serialize(SimulatorPlayer simulatorPlayer);
 
     public boolean isCanView(UUID playerId) {
         return whoCanView.isEmpty() && visibleWhenEmpty || whoCanView.contains(playerId);

@@ -35,7 +35,7 @@ public class FlatStatRange extends StatRange<FlatStat> {
         DoubleRange value = getValue();
         String min = FlatStat.getDisplayValue(value.getMin());
         String max = FlatStat.getDisplayValue(value.getMax());
-        return String.format("§от %s до %s", min, max);
+        return String.format("от %s до %s", min, max);
     }
 
 }

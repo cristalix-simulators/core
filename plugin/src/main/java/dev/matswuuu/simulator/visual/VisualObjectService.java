@@ -95,7 +95,7 @@ public class VisualObjectService {
         removeVisualObjects(Arrays.asList(visualObjects));
     }
 
-    public void updateVisualObjects(Collection<VisualObject> visualObjects) {
+    public void updateVisualObjects(Collection<? extends VisualObject> visualObjects) {
         Set<SimulatorPlayer> allViewers = visualObjects.stream()
                 .flatMap(visualObject -> visualObject.getViewers().stream())
                 .map(Bukkit::getPlayer)
@@ -126,7 +126,7 @@ public class VisualObjectService {
             Set<VisualObjectData> send = visualObjects.stream()
                     .filter(visualObject -> visualObject.isCanView(simulatorPlayer.getId()))
                     .filter(visualObject -> visualObject.addViewer(simulatorPlayer.getId()))
-                    .map(VisualObject::serialize)
+                    .map(visualObject -> visualObject.serialize(simulatorPlayer))
                     .collect(Collectors.toSet());
             if (send.isEmpty()) continue;
 
@@ -158,7 +158,7 @@ public class VisualObjectService {
 
             Set<VisualObjectData> send = visualObjects.stream()
                     .filter(visualObject -> visualObject.isViewing(simulatorPlayer.getId()))
-                    .map(VisualObject::serialize)
+                    .map(visualObject -> visualObject.serialize(simulatorPlayer))
                     .collect(Collectors.toSet());
             if (send.isEmpty()) continue;
 
