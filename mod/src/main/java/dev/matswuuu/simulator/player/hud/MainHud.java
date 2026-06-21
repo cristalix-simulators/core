@@ -1,6 +1,8 @@
 package dev.matswuuu.simulator.player.hud;
 
 import dev.matswuuu.simulator.settings.KeyBind;
+import dev.xdark.clientapi.render.font.Font;
+import dev.xdark.clientapi.resource.ResourceLocation;
 import gg.cristalix.enginex.color.palette.ButtonColor;
 import gg.cristalix.enginex.color.palette.Palette;
 import gg.cristalix.enginex.element.Image;
@@ -99,12 +101,14 @@ public class MainHud extends VerticalLayout {
         }
     }
 
-    public MainHud addBindElement(KeyBind keyBind, String texture) {
+    public MainHud addBindElement(KeyBind keyBind, ResourceLocation texture) {
         Image image = new Image(texture)
+                .setSkipRenderIfTextureNotLoaded(true)
                 .setSize(new V3(36, 36))
                 .setOriginAndAlign(Relative.CENTER);
         Text bindText = KeyBind.bindText(keyBind)
-                .setPos(new V3(-8, -8))
+                .setShadow(true)
+                .setPos(new V3(-4, -4))
                 .setOriginAndAlign(Relative.BOTTOM_RIGHT);
         Button button = new Button()
                 .setButtonColor(BLACK_62)

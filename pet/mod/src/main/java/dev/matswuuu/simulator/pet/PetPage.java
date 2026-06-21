@@ -1,5 +1,6 @@
 package dev.matswuuu.simulator.pet;
 
+import dev.matswuuu.simulator.SimulatorTexture;
 import dev.matswuuu.simulator.player.InventoryMenu;
 import dev.matswuuu.simulator.player.SelectableItemElement;
 import dev.matswuuu.simulator.player.SelectablePage;
@@ -19,7 +20,7 @@ public class PetPage extends SelectablePage<Pet> {
     public PetPage(InventoryMenu menu) {
         super(menu, PAGE_ID);
         iconElement.getDisplay()
-                .setTexture("")
+                .setTexture(SimulatorTexture.INVENTORY_PET)
                 .setSize(new V3(48, 48));
         iconElement.setTooltip("Питомцы");
         emptyTextElement.setValue("Здесь будут Ваши питомцы");

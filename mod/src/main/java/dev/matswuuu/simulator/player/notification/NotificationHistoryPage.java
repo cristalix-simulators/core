@@ -1,6 +1,7 @@
 package dev.matswuuu.simulator.player.notification;
 
 import dev.matswuuu.simulator.SimulatorMod;
+import dev.matswuuu.simulator.SimulatorTexture;
 import dev.matswuuu.simulator.notification.Notification;
 import dev.matswuuu.simulator.notification.NotificationService;
 import dev.matswuuu.simulator.player.PageIconElement;
@@ -39,7 +40,7 @@ public class NotificationHistoryPage extends InventoryPage {
 
         this.iconElement = new PageIconElement(this);
         iconElement.getDisplay()
-                .setTexture("")
+                .setTexture(SimulatorTexture.INVENTORY_NOTIFICATION)
                 .setSize(new V3(48, 48));
         iconElement.setTooltip("Уведомления");
 

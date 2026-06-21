@@ -1,6 +1,7 @@
 package dev.matswuuu.simulator.game;
 
 import dev.matswuuu.config.ConfigSupplier;
+import org.jetbrains.annotations.NotNull;
 
 import java.util.Collection;
 import java.util.HashMap;
@@ -59,9 +60,14 @@ public class GameObjectService {
         throw new IllegalArgumentException("No game object factory for properties: " + properties.getClass().getName());
     }
 
+    @NotNull
     @SuppressWarnings("unchecked")
-    public <T extends GameObject, P extends GameObjectDefinition<? extends T>> P getProperties(String name) {
-        return (P) allProperties.get(name);
+    public <T extends GameObject, P extends GameObjectDefinition<? extends T>> P requireDefinition(String name) {
+        GameObjectDefinition<?> definition = allProperties.get(name);
+        if (definition == null) {
+            throw new IllegalStateException("No definition for name: " + name);
+        }
+        return (P) definition;
     }
 
     public <T extends GameObject, P extends GameObjectDefinition<? extends T>> Set<P> getAllProperties(Class<P> propertiesClass) {
@@ -76,21 +82,23 @@ public class GameObjectService {
     }
 
     public <T extends GameObject, P extends GameObjectDefinition<T>> T create(String name) {
-        P properties = getProperties(name);
-        if (properties == null) {
-            throw new IllegalStateException("No game object properties for: " + name);
-        }
-        return create(properties);
+        P definition = requireDefinition(name);
+        return create(definition);
     }
 
     public <T extends GameObject, P extends GameObjectDefinition<T>> void normalize(P properties, T object) {
         this.<P, T>getFactory(properties).normalize(properties, object);
     }
 
-    public <T extends GameObject, P extends GameObjectDefinition<T>> void normalize(Collection<T> objects) {
+    public <T extends GameObject, P extends GameObjectDefinition<T>> void normalize(T object) {
+        String name = object.getName();
+        P definition = requireDefinition(name);
+        normalize(definition, object);
+    }
+
+    public <T extends GameObject> void normalize(Collection<T> objects) {
         for (T object : objects) {
-            P properties = getProperties(object.getName());
-            normalize(properties, object);
+            normalize(object);
         }
     }
 

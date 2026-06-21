@@ -21,6 +21,7 @@ public abstract class SimulatorMod extends JavaMod {
 
     private static SimulatorMod INSTANCE;
     public static KeyBind OPEN_INVENTORY;
+    public static KeyBind OPEN_WORLD_TELEPORT;
     public static KeyBind OPEN_REBIRTH_MENU;
 
     private final Map<Class<?>, Bean> beans = new HashMap<>();
@@ -45,22 +46,32 @@ public abstract class SimulatorMod extends JavaMod {
                 Keyboard.KEY_E,
                 () -> getBean(InventoryMenuManager.class).open(Enginex.getPlayer().getUniqueID())
         );
+        OPEN_WORLD_TELEPORT = KeyBind.of(
+                "Меню локаций",
+                Keyboard.KEY_Q,
+                () -> Enginex.getChat().sendChatMessage("/worlds")
+        );
         OPEN_REBIRTH_MENU = KeyBind.of(
                 "Меню перерождений",
-                Keyboard.KEY_Q,
+                Keyboard.KEY_H,
                 () -> {
 
                 }
         );
     }
 
-    protected void registerBean(Bean bean) {
+    protected <T extends Bean> T registerBean(T bean) {
         beans.put(bean.getClass(), bean);
+        return bean;
     }
 
     @SuppressWarnings("unchecked")
     public <T extends Bean> T getBean(Class<T> beanClass) {
         return (T) beans.get(beanClass);
+    }
+
+    public void init() {
+
     }
 
     @Override
@@ -78,7 +89,9 @@ public abstract class SimulatorMod extends JavaMod {
 
         registerBeans();
         initBeans();
+        init();
 
+        SimulatorTexture.reload();
         new ModTransfer()
                 .writeString("simulator-mod")
                 .send("sim:mod-loaded");

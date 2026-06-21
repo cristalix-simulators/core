@@ -1,5 +1,6 @@
 package dev.matswuuu.simulator.aura;
 
+import dev.matswuuu.simulator.SimulatorTexture;
 import dev.matswuuu.simulator.player.InventoryMenu;
 import dev.matswuuu.simulator.player.SelectableItemElement;
 import dev.matswuuu.simulator.player.SelectablePage;
@@ -20,7 +21,7 @@ public class AuraPage extends SelectablePage<Aura> {
     public AuraPage(InventoryMenu menu) {
         super(menu, PAGE_ID);
         iconElement.getDisplay()
-                .setTexture("")
+                .setTexture(SimulatorTexture.INVENTORY_AURA)
                 .setSize(new V3(48, 48));
         iconElement.setTooltip("Ауры");
         emptyTextElement.setValue("Здесь будут Ваши ауры");

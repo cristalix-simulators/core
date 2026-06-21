@@ -1,6 +1,7 @@
 package dev.matswuuu.simulator.element;
 
 import dev.matswuuu.simulator.element.menu.AbstractMenu;
+import dev.matswuuu.simulator.element.tooltip.Tooltip;
 import dev.matswuuu.simulator.game.GameObject;
 import dev.matswuuu.simulator.rare.HasRarity;
 import dev.matswuuu.simulator.rare.Rarity;
@@ -14,9 +15,16 @@ import gg.cristalix.enginex.math.V3;
 import lombok.Data;
 import lombok.EqualsAndHashCode;
 
+import java.util.Comparator;
+
 @EqualsAndHashCode(callSuper = false)
 @Data
 public class HasRarityElement extends Button {
+
+    public static final Comparator<GameObject> RARITY_ASC_COMPARATOR =
+            Comparator.comparingInt(HasRarityElement::getRarityOrdinal);
+    public static final Comparator<GameObject> RARITY_DESC_COMPARATOR =
+            Comparator.comparingInt(HasRarityElement::getRarityOrdinal).reversed();
 
     private final CompoundDisplay display;
     private HasRarity hasRarity;
@@ -30,6 +38,12 @@ public class HasRarityElement extends Button {
         setButtonColor(ButtonColor.GRAY_62);
         setSize(new V3(68, 68));
         addChild(display);
+
+        Tooltip.add(this, () -> {
+            if (hasRarity != null) {
+                Tooltip.update((GameObject) hasRarity);
+            }
+        });
     }
 
     public static Color fromRarity(Rarity rarity) {
@@ -47,6 +61,13 @@ public class HasRarityElement extends Button {
             default:
                 return null;
         }
+    }
+
+    public static int getRarityOrdinal(GameObject item) {
+        if (!(item instanceof HasRarity)) {
+            return 0;
+        }
+        return ((HasRarity) item).getRarity().ordinal();
     }
 
     public HasRarityElement setItem(HasRarity hasRarity) {

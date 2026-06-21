@@ -20,6 +20,7 @@ import gg.cristalix.enginex.element.button.AbstractButton;
 import gg.cristalix.enginex.element.button.Button;
 import gg.cristalix.enginex.element.layout.type.GridLayout;
 import gg.cristalix.enginex.element.scrollview.type.LazyVerticalScrollView;
+import gg.cristalix.enginex.event.HoverEvent;
 import gg.cristalix.enginex.event.element.ButtonLeftActionEvent;
 import gg.cristalix.enginex.event.element.ButtonRightActionEvent;
 import gg.cristalix.enginex.math.Relative;
@@ -37,7 +38,7 @@ public abstract class SelectablePage<T extends GameObject> extends InventoryPage
     protected final Text emptyTextElement;
     protected final AbstractButton<?> deleteButton;
 
-    private final Set<T> items = new HashSet<>();
+    private final List<T> items = new ArrayList<>();
     private final String pageId;
     @Setter
     private int maxSelected;
@@ -88,14 +89,20 @@ public abstract class SelectablePage<T extends GameObject> extends InventoryPage
         confirmationElement.registerEvent(ConfirmEvent.class, event -> {
             if (!event.isConfirmed()) return;
 
-            Set<UUID> itemIds = scroll.getChildren(SelectableItemElement.class).stream()
+            @SuppressWarnings("rawtypes")
+            Set<SelectableItemElement> toRemove = scroll.getChildren(SelectableItemElement.class).stream()
                     .filter(SelectableItemElement::isMarkedForDeletion)
+                    .collect(Collectors.toSet());
+            scroll.removeChild(toRemove.toArray(new AbstractElement<?>[0]));
+
+            Set<UUID> itemIds = toRemove.stream()
                     .map(element -> ((IdentifiableGameObject) element.getItem()).getId())
                     .collect(Collectors.toSet());
             DeleteItemsUpdatePayload payload = new DeleteItemsUpdatePayload(pageId, itemIds);
             MessageService.get().sendJson("sim:inv-delete", payload);
         });
         ConfirmationModal confirmationModal = new ConfirmationModal(confirmationElement);
+        menu.addModal(confirmationModal);
 
         Button deleteButton = new Button("\uE3F8")
                 .setButtonColor(ButtonColor.RED)
@@ -103,7 +110,7 @@ public abstract class SelectablePage<T extends GameObject> extends InventoryPage
                 .setPos(new V3(14 + 14, 14))
                 .setOrigin(Relative.BOTTOM_LEFT)
                 .setAlign(Relative.BOTTOM_RIGHT);
-        deleteButton.registerEvent(ButtonRightActionEvent.class, event -> confirmationModal.open());
+        deleteButton.registerEvent(ButtonLeftActionEvent.class, event -> confirmationModal.open());
 
         return deleteButton;
     }
@@ -240,6 +247,13 @@ public abstract class SelectablePage<T extends GameObject> extends InventoryPage
         element.registerEvent(ButtonRightActionEvent.class, event -> {
             if (isDeletionEnabled()) {
                 setMarkedForDeletion(element, !element.isMarkedForDeletion());
+            }
+        });
+        element.registerEvent(HoverEvent.class, event -> {
+            if (Keyboard.isKeyDown(Keyboard.KEY_LSHIFT) && event.isHover()) {
+                if (isDeletionEnabled()) {
+                    setMarkedForDeletion(element, !element.isMarkedForDeletion());
+                }
             }
         });
         return element;

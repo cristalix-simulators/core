@@ -1,0 +1,51 @@
+package dev.matswuuu.simulator;
+
+import com.google.common.collect.Sets;
+import dev.xdark.clientapi.resource.ResourceLocation;
+import dev.xdark.clientapi.texture.RenderEngine;
+import dev.xdark.clientapi.texture.Texture;
+import gg.cristalix.enginex.Enginex;
+import lombok.experimental.UtilityClass;
+
+import java.util.HashSet;
+import java.util.Set;
+
+@UtilityClass
+public class SimulatorTexture {
+
+    private final Set<ResourceLocation> TEXTURES = new HashSet<>();
+
+    public final String BASE = "simulator:textures/";
+    public final ResourceLocation WORLD_BIND = register(BASE +  "hotbar/hotbar_swap.png");
+    public final ResourceLocation INVENTORY_BIND = register(BASE +  "hotbar/hotbar_bag.png");
+    public final ResourceLocation INVENTORY_PROFILE = register(BASE +  "menu/menu_profile.png");
+    public final ResourceLocation INVENTORY_PET = register(BASE +  "menu/menu_pet.png");
+    public final ResourceLocation INVENTORY_AURA = register(BASE +  "menu/menu_aura.png");
+    public final ResourceLocation INVENTORY_OTHER = register(BASE +  "menu/menu_other.png");
+    public final ResourceLocation INVENTORY_NOTIFICATION = register(BASE +  "menu/menu_notify.png");
+
+    static {
+        Enginex.getClientApi().resourceManager().registerReloadListener(resourceManager -> reload());
+    }
+
+    public ResourceLocation register(String texture) {
+        ResourceLocation location = ResourceLocation.of(texture);
+        TEXTURES.add(location);
+        return location;
+    }
+
+    public void reload() {
+        for (ResourceLocation location : TEXTURES) {
+            RenderEngine renderEngine = Enginex.getClientApi().renderEngine();
+            Texture texture = renderEngine.getTexture(location);
+
+            if (texture == null) {
+                Enginex.getMinecraft().execute(() -> {
+                    Texture newTexture = renderEngine.newSimpleTexture(location);
+                    renderEngine.loadTexture(location, newTexture);
+                });
+            }
+        }
+    }
+
+}

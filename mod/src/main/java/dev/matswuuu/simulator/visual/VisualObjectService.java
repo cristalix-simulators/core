@@ -7,6 +7,7 @@ import dev.matswuuu.simulator.util.MessageUtils;
 import dev.matswuuu.simulator.visual.payload.AddVisualObjectsPayload;
 import dev.matswuuu.simulator.visual.payload.RemoveVisualObjectsPayload;
 import dev.matswuuu.simulator.visual.payload.UpdateVisualObjectsPayload;
+import gg.cristalix.enginex.Enginex;
 import lombok.Getter;
 
 import java.util.HashMap;
@@ -43,6 +44,11 @@ public class VisualObjectService implements Bean {
         for (VisualObjectData object : objects) {
             String type = object.getType();
             VisualManager visualManager = getManager(type);
+            VisualObject existingObject = visualManager.getVisualObject(object.getId());
+            if (existingObject != null) {
+                visualManager.remove(existingObject);
+            }
+
             visualManager.add(object);
         }
     }
