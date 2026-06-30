@@ -31,6 +31,7 @@ public class InventoryMenu extends AbstractMenu {
     private final VerticalLayout pageIconLayout;
     private final VerticalLayout pageLayout;
     private Text nameText;
+    private PlayerModel playerModel;
 
     @Getter
     private UUID playerId;
@@ -38,10 +39,6 @@ public class InventoryMenu extends AbstractMenu {
     @Setter
     @Getter
     private InventoryPage activePage;
-
-    static {
-        Enginex.getMinecraft().execute(() -> ENTITY = EntityUtil.createFakePlayer());
-    }
 
     public InventoryMenu() {
         this.pageIconLayout = categoryLayout();
@@ -68,8 +65,7 @@ public class InventoryMenu extends AbstractMenu {
                 .setOriginAndAlign(Relative.TOP)
                 .addChild(nameText);
 
-        PlayerModel playerModel = new PlayerModel()
-                .setEntityPlayer(ENTITY)
+        this.playerModel = new PlayerModel()
                 .setOriginAndAlign(Relative.BOTTOM)
                 .setScaleModel(164)
                 .setCursorFocused(true)
@@ -110,6 +106,12 @@ public class InventoryMenu extends AbstractMenu {
                           GameProfile gameProfile) {
         this.playerId = playerId;
         nameText.setValue(playerName);
+
+        if (ENTITY == null) {
+            ENTITY = EntityUtil.createFakePlayer();
+            playerModel.setEntityPlayer(ENTITY);
+        }
+
         ENTITY.setUniqueId(playerId);
 //        updateProperties(ENTITY, gameProfile);
     }

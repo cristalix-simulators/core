@@ -2,6 +2,7 @@ package dev.matswuuu.simulator.game.resource;
 
 import dev.matswuuu.simulator.game.GameObjectFactory;
 import dev.matswuuu.simulator.game.resource.config.GameResourceDefinition;
+import dev.matswuuu.simulator.number.BigNumber;
 
 public class GameResourceFactory implements GameObjectFactory<GameResourceDefinition, GameResource> {
 
@@ -14,7 +15,7 @@ public class GameResourceFactory implements GameObjectFactory<GameResourceDefini
     public GameResource create(GameResourceDefinition definition) {
         GameResource resource = new GameResource();
         resource.setName(definition.getName());
-        resource.setValue(definition.getValue());
+        resource.setValue(new BigNumber(definition.getValue()));
         normalize(definition, resource);
         return resource;
     }

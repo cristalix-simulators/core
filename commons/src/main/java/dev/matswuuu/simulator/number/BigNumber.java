@@ -1,0 +1,261 @@
+package dev.matswuuu.simulator.number;
+
+import lombok.Getter;
+
+import java.text.DecimalFormat;
+
+@Getter
+public final class BigNumber implements Comparable<BigNumber> {
+
+    private static final String[] SUFFIX = {
+            "", "K", "M", "B", "T",
+            "Qa", "Qi", "Sx", "Sp", "Oc", "No",
+            "Dc", "Ud", "Dd", "Td", "Qd",
+            "Qn", "SxD", "SpD", "OcD", "NoD"
+    };
+    private static final DecimalFormat DF = new DecimalFormat("0.##");
+
+    public static final BigNumber ZERO = new BigNumber(0);
+    private double mantissa;
+    private long exponent;
+
+    public BigNumber() {
+        this(0);
+    }
+
+    public BigNumber(double value) {
+        if (value == 0) {
+            mantissa = 0;
+            exponent = 0;
+        } else {
+            mantissa = value;
+            exponent = 0;
+            normalize();
+        }
+    }
+
+    public BigNumber(double mantissa, long exponent) {
+        this.mantissa = mantissa;
+        this.exponent = exponent;
+        normalize();
+    }
+
+    public static String format(BigNumber num) {
+        if (num == null) return "0";
+        if (num.toDouble() == 0) return "0";
+
+        long exp = num.getExponent();
+        double man = num.getMantissa();
+
+        long totalExp = exp + (long) Math.floor(Math.log10(Math.abs(man)));
+        if (totalExp < 3) {
+            return DF.format(num.toDouble());
+        }
+
+        int index = (int) (totalExp / 3);
+        if (index >= SUFFIX.length) {
+            return formatScientific(num);
+        }
+
+        double scaled = num.toDouble() / Math.pow(10, index * 3);
+        return DF.format(scaled) + SUFFIX[index];
+    }
+
+    public static String formatScientific(BigNumber num) {
+        return DF.format(num.getMantissa()) + "e" + num.getExponent();
+    }
+
+    private void normalize() {
+        if (mantissa == 0) {
+            exponent = 0;
+            return;
+        }
+
+        while (Math.abs(mantissa) >= 10.0) {
+            mantissa /= 10.0;
+            exponent++;
+        }
+
+        while (Math.abs(mantissa) < 1.0) {
+            mantissa *= 10.0;
+            exponent--;
+        }
+    }
+
+    public BigNumber add(BigNumber other) {
+        if (other.mantissa == 0) return this;
+        if (this.mantissa == 0) {
+            this.mantissa = other.mantissa;
+            this.exponent = other.exponent;
+            return this;
+        }
+
+        long diff = this.exponent - other.exponent;
+
+        // other is too small to matter
+        if (diff > 15) return this;
+
+        // this is too small to matter
+        if (diff < -15) {
+            this.mantissa = other.mantissa;
+            this.exponent = other.exponent;
+            return this;
+        }
+
+        double m1 = this.mantissa;
+        double m2 = other.mantissa;
+        long exp = this.exponent;
+
+        if (diff > 0) {
+            m2 /= Math.pow(10, diff);
+        } else if (diff < 0) {
+            m1 /= Math.pow(10, -diff);
+            exp = other.exponent;
+        }
+
+        this.mantissa = m1 + m2;
+        this.exponent = exp;
+
+        normalize();
+        return this;
+    }
+
+    public void add(double other) {
+        add(new BigNumber(other));
+    }
+
+    public void subtract(BigNumber other) {
+        add(other.negate());
+    }
+
+    public BigNumber multiply(BigNumber other) {
+        this.mantissa *= other.mantissa;
+        this.exponent += other.exponent;
+        normalize();
+        return this;
+    }
+
+    public BigNumber multiply(double other) {
+        return multiply(new BigNumber(other));
+    }
+
+    public BigNumber divide(BigNumber other) {
+        if (other.mantissa == 0)
+            throw new ArithmeticException("Division by zero");
+
+        this.mantissa /= other.mantissa;
+        this.exponent -= other.exponent;
+        normalize();
+        return this;
+    }
+
+    public BigNumber divide(double other) {
+        return divide(new BigNumber(other));
+    }
+
+    public BigNumber pow(double power) {
+        if (mantissa == 0) return this;
+
+        double log10 = Math.log10(mantissa) + exponent;
+        double resultLog = log10 * power;
+
+        this.exponent = (long) Math.floor(resultLog);
+        this.mantissa = Math.pow(10, resultLog - this.exponent);
+
+        normalize();
+        return this;
+    }
+
+    public BigNumber negate() {
+        return new BigNumber(-mantissa, exponent);
+    }
+
+    public BigNumber copy() {
+        return new BigNumber(mantissa, exponent);
+    }
+
+    public double toDouble() {
+        return mantissa * Math.pow(10, exponent);
+    }
+
+    public void setMin(BigNumber min) {
+        if (lessThan(min)) {
+            set(min);
+        }
+    }
+
+    public void setMax(BigNumber max) {
+        if (greaterThan(max)) {
+            set(max);
+        }
+    }
+
+    public void setClamped(BigNumber min, BigNumber max) {
+        if (lessThan(min)) {
+            set(min);
+        } else if (greaterThan(max)) {
+            set(max);
+        }
+    }
+
+    @Override
+    public int compareTo(BigNumber other) {
+        if (mantissa == 0 && other.mantissa == 0)
+            return 0;
+
+        if (exponent != other.exponent)
+            return Long.compare(exponent, other.exponent);
+
+        return Double.compare(mantissa, other.mantissa);
+    }
+
+    public boolean equals(BigNumber other) {
+        return this.mantissa == other.mantissa && this.exponent == other.exponent;
+    }
+
+    public boolean equals(double other) {
+        return equals(new BigNumber(other));
+    }
+
+    public boolean greaterThan(BigNumber other) {
+        return compareTo(other) > 0;
+    }
+
+    public boolean greaterThan(double other) {
+        return greaterThan(new BigNumber(other));
+    }
+
+    public boolean lessThan(BigNumber other) {
+        return compareTo(other) < 0;
+    }
+
+    public boolean lessThan(double other) {
+        return lessThan(new BigNumber(other));
+    }
+
+    public String getFormatted() {
+        return format(this);
+    }
+
+    @Override
+    public String toString() {
+        if (mantissa == 0) {
+            return "0";
+        }
+        if (exponent < 6) {
+            return String.valueOf(toDouble());
+        }
+        return String.format("%.3fe%d", mantissa, exponent);
+    }
+
+    public BigNumber set(BigNumber other) {
+        this.mantissa = other.mantissa;
+        this.exponent = other.exponent;
+        return this;
+    }
+
+    public BigNumber set(double other) {
+        return set(new BigNumber(other));
+    }
+
+}

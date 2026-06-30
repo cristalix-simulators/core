@@ -1,7 +1,9 @@
 package dev.matswuuu.simulator.game.resource.persistent;
 
+import dev.matswuuu.simulator.game.BigNumberDocument;
 import dev.matswuuu.simulator.game.persistent.GameObjectDocument;
 import dev.matswuuu.simulator.game.resource.GameResource;
+import dev.matswuuu.simulator.number.BigNumber;
 import lombok.Data;
 import lombok.EqualsAndHashCode;
 
@@ -9,7 +11,7 @@ import lombok.EqualsAndHashCode;
 @Data
 public class GameResourceDocument extends GameObjectDocument<GameResource> {
 
-    private double value;
+    private BigNumberDocument value;
 
     @Override
     protected GameResource read() {
@@ -19,13 +21,13 @@ public class GameResourceDocument extends GameObjectDocument<GameResource> {
     @Override
     protected void write(GameResource object) {
         super.write(object);
-        setValue(object.getValue());
+        setValue(BigNumberDocument.from(object.getValue()));
     }
 
     @Override
     protected void bind(GameResource object) {
         object.setName(getName());
-        object.setValue(getValue());
+        object.setValue(BigNumberDocument.to(getValue()));
     }
 
 }

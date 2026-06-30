@@ -4,7 +4,7 @@ import dev.matswuuu.simulator.TypeRegistry;
 import lombok.Data;
 
 @Data
-public abstract class Stat {
+public abstract class Stat implements Comparable<Stat> {
 
     public static final TypeRegistry<Stat> REGISTRY = new TypeRegistry<>(Stat.class, map -> {
         map.put(FlatStat.TYPE, FlatStat.class);

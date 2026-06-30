@@ -3,6 +3,7 @@ package dev.matswuuu.simulator.element.resource;
 import dev.matswuuu.simulator.element.CompoundDisplay;
 import dev.matswuuu.simulator.element.tooltip.Tooltip;
 import dev.matswuuu.simulator.game.resource.GameResource;
+import dev.matswuuu.simulator.number.BigNumber;
 import gg.cristalix.enginex.element.Text;
 import gg.cristalix.enginex.element.layout.type.HorizontalLayout;
 import gg.cristalix.enginex.math.V3;
@@ -16,7 +17,7 @@ public class ResourceElement extends HorizontalLayout {
 
     private GameResource resource;
 
-    private Function<Double, String> formatter;
+    private Function<BigNumber, String> formatter;
     private boolean usePrefix;
 
     public ResourceElement(GameResource resource, boolean usePrefix) {
@@ -28,7 +29,7 @@ public class ResourceElement extends HorizontalLayout {
 
         this.amountText = new Text();
 
-        setFormatter(NumberFormatter::formatLargeNumber);
+        setFormatter(BigNumber::getFormatted);
 
         setSpacing(4);
         addChild(display, amountText);
@@ -40,13 +41,13 @@ public class ResourceElement extends HorizontalLayout {
     }
 
     private void updateText() {
-        double amount = resource.getValue();
-        String prefix = usePrefix && amount > 0 ? "+" : "";
-        String formattedAmount = formatter.apply(amount);
+        BigNumber value = resource.getValue();
+        String prefix = usePrefix && value.greaterThan(0) ? "+" : "";
+        String formattedAmount = formatter.apply(value);
         amountText.setValue(prefix + formattedAmount);
     }
 
-    public ResourceElement setFormatter(Function<Double, String> formatter) {
+    public ResourceElement setFormatter(Function<BigNumber, String> formatter) {
         this.formatter = formatter;
         updateText();
         return this;

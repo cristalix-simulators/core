@@ -1,17 +1,19 @@
 package dev.matswuuu.simulator.stat;
 
+import dev.matswuuu.simulator.number.BigNumber;
+
 public interface StatHolder {
 
     void registerStat(Stat stat);
 
-    double getValue(String statName);
+    BigNumber getStatValue(String statName);
 
-    default long calculate(long value, String... statNames) {
-        double multiplier = 1;
+    default BigNumber calculate(BigNumber value, String... statNames) {
+        BigNumber multiplier = new BigNumber(1);
         for (String statName : statNames) {
-            multiplier *= getValue(statName);
+            multiplier.multiply(getStatValue(statName));
         }
-        return (long) (value * multiplier);
+        return value.copy().multiply(multiplier);
     }
 
 }
