@@ -36,12 +36,14 @@ import dev.matswuuu.simulator.player.SimulatorPlayerFactory;
 import dev.matswuuu.simulator.player.SimulatorPlayerInitializer;
 import dev.matswuuu.simulator.player.command.ClearPlayerDataCommand;
 import dev.matswuuu.simulator.player.command.OpenInventoryCommand;
+import dev.matswuuu.simulator.player.hud.HudUpdater;
 import dev.matswuuu.simulator.player.inventory.InventoryMenu;
 import dev.matswuuu.simulator.player.listener.CancellablePlayerListener;
 import dev.matswuuu.simulator.player.listener.ModLoadedEventListener;
 import dev.matswuuu.simulator.player.listener.PlayerDataLoadEventListener;
 import dev.matswuuu.simulator.player.listener.PlayerJoinEventListener;
 import dev.matswuuu.simulator.resourcepack.ResourcePackService;
+import dev.matswuuu.simulator.stat.StatService;
 import dev.matswuuu.simulator.visual.VisualObjectListener;
 import dev.matswuuu.simulator.visual.VisualObjectService;
 import dev.matswuuu.simulator.world.MultiMapLocationProvider;
@@ -50,6 +52,7 @@ import dev.matswuuu.simulator.world.listener.WorldListener;
 import dev.matswuuu.wada.WadaAddons;
 import dev.matswuuu.wada.menu.donate.IDonateMenuModule;
 import gg.cristalix.wada.Wada;
+import org.bukkit.Bukkit;
 import org.bukkit.plugin.Plugin;
 import org.bukkit.plugin.PluginManager;
 import ru.cristalix.core.CoreApi;
@@ -86,6 +89,7 @@ public abstract class SimulatorModule<T extends ConfigModule> implements AppModu
     protected SimulatorWorldService worldService;
     protected ResourcePackService resourcePackService;
     protected LeaderboardService leaderboardService;
+    protected StatService statService;
     protected GameObjectService gameObjectService;
     protected GameResourceService resourceService;
     protected AuraService auraService;
@@ -93,6 +97,7 @@ public abstract class SimulatorModule<T extends ConfigModule> implements AppModu
     protected MenuService menuService;
 
     protected InventoryMenu inventoryMenu;
+    protected HudUpdater hudUpdater;
 
     protected SimulatorPlayerFactory<?> simulatorPlayerFactory;
     protected SimulatorPlayerInitializer<?> simulatorPlayerInitializer;
@@ -178,6 +183,7 @@ public abstract class SimulatorModule<T extends ConfigModule> implements AppModu
         this.donateService = new DonateService(invoiceService, couponsService, configModule.getDonateConfig());
         this.leaderboardService = new LeaderboardService(permissionService, playerDataService, configModule.getLeaderboardConfig());
         executor.scheduleAtFixedRate(() -> leaderboardService.updateLeaderboards(false), 0, 1, TimeUnit.MINUTES);
+        this.statService = new StatService(configModule.getStatConfig());
         this.gameObjectService = new GameObjectService();
         gameObjectService.registerConfig(configModule.getGameResourceConfig());
         gameObjectService.registerConfig(configModule.getAuraConfig());
@@ -189,6 +195,8 @@ public abstract class SimulatorModule<T extends ConfigModule> implements AppModu
         this.menuService = new MenuService(messageService);
 
         this.inventoryMenu = new InventoryMenu(permissionService, tabService, messageService);
+        this.hudUpdater = new HudUpdater(messageService);
+        Bukkit.getScheduler().runTaskTimer(plugin, () -> hudUpdater.updateHud(), 0, 20);
 
         registerBeans();
 

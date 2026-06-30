@@ -4,6 +4,4 @@ public interface RebornPlayer {
 
     int getRebirth();
 
-
-
 }

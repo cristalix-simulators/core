@@ -15,7 +15,7 @@ import dev.matswuuu.simulator.database.MongoConfig;
 import dev.matswuuu.simulator.donate.config.DonateConfig;
 import dev.matswuuu.simulator.game.resource.config.GameResourceConfig;
 import dev.matswuuu.simulator.leaderboard.LeaderboardConfig;
-import dev.matswuuu.simulator.lootbox.LootBoxConfig;
+import dev.matswuuu.simulator.lootbox.config.LootBoxConfig;
 import dev.matswuuu.simulator.permission.PermissionConfig;
 import dev.matswuuu.simulator.resourcepack.ResourcePackConfig;
 import dev.matswuuu.simulator.stat.config.StatConfig;

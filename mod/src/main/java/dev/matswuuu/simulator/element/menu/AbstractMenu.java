@@ -6,6 +6,7 @@ import dev.matswuuu.simulator.element.error.ErrorModal;
 import dev.matswuuu.simulator.element.header.Header;
 import dev.matswuuu.simulator.settings.KeyBind;
 import dev.xdark.clientapi.gui.Screen;
+import gg.cristalix.enginex.animation.Animation;
 import gg.cristalix.enginex.color.Color;
 import gg.cristalix.enginex.color.palette.Palette;
 import gg.cristalix.enginex.element.layout.type.VerticalLayout;
@@ -13,6 +14,7 @@ import gg.cristalix.enginex.element.screen.type.GuiModal;
 import gg.cristalix.enginex.element.screen.type.GuiScreenResize;
 import lombok.Getter;
 import org.lwjgl.input.Keyboard;
+import sun.reflect.generics.tree.ReturnType;
 
 import java.util.Arrays;
 import java.util.HashSet;
@@ -99,7 +101,7 @@ public abstract class AbstractMenu extends GuiScreenResize<VerticalLayout> {
     public void close(boolean fromQueue) {
         if (fromQueue) {
             super.close();
-        } else {
+        } else if (!Animation.hasAnimation(getRootElement(), "close_animation")) {
             animationClose();
         }
     }

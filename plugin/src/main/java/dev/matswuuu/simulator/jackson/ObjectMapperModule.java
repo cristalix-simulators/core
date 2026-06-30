@@ -11,6 +11,7 @@ import dev.matswuuu.simulator.game.GameObjectMixin;
 import dev.matswuuu.simulator.game.aura.persistent.AuraDocument;
 import dev.matswuuu.simulator.game.resource.GameResource;
 import dev.matswuuu.simulator.game.resource.persistent.GameResourceDocument;
+import dev.matswuuu.simulator.number.BigNumber;
 import dev.matswuuu.simulator.pet.Pet;
 import dev.matswuuu.simulator.stat.*;
 import dev.matswuuu.simulator.stat.config.StatDefinition;
@@ -38,6 +39,8 @@ public class ObjectMapperModule implements AppModule {
     public ObjectMapperModule() {
         configure(b -> {
             SimpleModule module = new SimpleModule();
+            module.addSerializer(new BidNumberSerializer());
+            module.addDeserializer(BigNumber.class, new BidNumberDeserializer());
             module.addDeserializer(RealmId.class, new RealmIdDeserializer());
             module.addDeserializer(Color.class, new ColorDeserializer());
             b.addModule(module);

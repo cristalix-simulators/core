@@ -1,5 +1,6 @@
 package dev.matswuuu.simulator.game.resource;
 
+import dev.matswuuu.simulator.number.BigNumber;
 import dev.matswuuu.simulator.player.SimulatorPlayer;
 
 import java.util.Collection;
@@ -14,7 +15,7 @@ public class GameResourceService {
             double count = e.getValue().doubleValue();
             GameResource playerResource = simulatorPlayer.getResource(resourceName);
             if (playerResource == null) return false;
-            if (playerResource.getValue() < count) return false;
+            if (playerResource.getValue().lessThan(count)) return false;
         }
         return true;
     }
@@ -23,10 +24,10 @@ public class GameResourceService {
                                       Collection<GameResource> resources) {
         for (GameResource resource : resources) {
             String resourceName = resource.getName();
-            double count = resource.getValue();
+            BigNumber count = resource.getValue();
             GameResource playerResource = simulatorPlayer.getResource(resourceName);
             if (playerResource == null) return false;
-            if (playerResource.getValue() < count) return false;
+            if (playerResource.getValue().lessThan(count)) return false;
         }
 
         return true;
@@ -45,7 +46,7 @@ public class GameResourceService {
                               Collection<GameResource> resources) {
         for (GameResource resource : resources) {
             String resourceName = resource.getName();
-            double count = resource.getValue();
+            BigNumber count = resource.getValue();
             simulatorPlayer.addResource(resourceName, count);
         }
     }
@@ -63,8 +64,8 @@ public class GameResourceService {
                               Collection<GameResource> resources) {
         for (GameResource resource : resources) {
             String resourceName = resource.getName();
-            double count = resource.getValue();
-            simulatorPlayer.addResource(resourceName, -count);
+            BigNumber count = resource.getValue();
+            simulatorPlayer.subtractResource(resourceName, count);
         }
     }
 

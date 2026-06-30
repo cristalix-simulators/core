@@ -4,7 +4,11 @@ import dev.matswuuu.simulator.aura.Aura;
 import dev.matswuuu.simulator.game.aura.AuraPlayer;
 import dev.matswuuu.simulator.game.resource.GameResource;
 import dev.matswuuu.simulator.game.resource.ResourcePlayer;
+import dev.matswuuu.simulator.number.BigNumber;
 import dev.matswuuu.simulator.player.persistence.SimulatorPlayerDocument;
+import dev.matswuuu.simulator.rebirth.RebornPlayer;
+import dev.matswuuu.simulator.stat.Stat;
+import dev.matswuuu.simulator.stat.StatHolder;
 import dev.matswuuu.simulator.world.SimulatorWorld;
 import lombok.Data;
 import org.bukkit.Bukkit;
@@ -14,10 +18,11 @@ import java.util.*;
 
 @Data
 public abstract class SimulatorPlayer
-        implements AuraPlayer, ResourcePlayer {
+        implements StatHolder, RebornPlayer, ResourcePlayer, AuraPlayer {
 
     private final UUID id;
     private Map<String, Integer> purchasedDonate = new HashMap<>();
+    private int rebirth;
     private Map<String, GameResource> resources = new HashMap<>();
     private List<Aura> auras = new ArrayList<>();
     private UUID activeAuraId;
@@ -25,6 +30,7 @@ public abstract class SimulatorPlayer
     private boolean modsLoaded;
     private SimulatorWorld currentWorld;
     private Map<String, Integer> fakeBalance = new HashMap<>();
+    private Map<String, Stat> stats = new HashMap<>();
 
     protected SimulatorPlayer(UUID id) {
         this.id = id;
@@ -34,6 +40,30 @@ public abstract class SimulatorPlayer
 
     public Player getPlayer() {
         return Bukkit.getPlayer(id);
+    }
+
+    @Override
+    public void registerStat(Stat stat) {
+        String statName = stat.getName();
+        if (stats.containsKey(statName)) {
+            throw new IllegalStateException("Stat %s is already registered".formatted(statName));
+        }
+        stats.put(statName, stat);
+    }
+
+    @Override
+    public BigNumber getStatValue(String statName) {
+        Stat stat = stats.get(statName);
+        if (stat == null) {
+            throw new IllegalStateException("stat %s not registered".formatted(statName));
+        }
+
+        return new BigNumber(1);
+    }
+
+    @Override
+    public int getRebirth() {
+        return rebirth;
     }
 
     @Override
@@ -58,7 +88,9 @@ public abstract class SimulatorPlayer
         String name = resource.getName();
         GameResource existing = resources.get(name);
         if (existing != null) {
-            existing.setValue(Math.max(0, existing.getValue() + resource.getValue()));
+            BigNumber existingValue = existing.getValue();
+            existingValue.add(resource.getValue());
+            existingValue.setMin(BigNumber.ZERO);
         } else {
             resources.put(name, resource);
         }

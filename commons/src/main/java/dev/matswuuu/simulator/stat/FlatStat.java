@@ -28,4 +28,11 @@ public class FlatStat extends Stat {
         return getDisplayValue(value);
     }
 
+    @Override
+    public int compareTo(Stat o) {
+        if (!(o instanceof FlatStat)) return 0;
+        FlatStat stat = (FlatStat) o;
+        return Double.compare(getValue(), stat.getValue());
+    }
+
 }

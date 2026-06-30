@@ -2,6 +2,7 @@ package dev.matswuuu.simulator.game.resource;
 
 import dev.matswuuu.simulator.TypeRegistry;
 import dev.matswuuu.simulator.game.GameObject;
+import dev.matswuuu.simulator.number.BigNumber;
 import dev.matswuuu.simulator.visual.TextureDisplay;
 import lombok.Data;
 
@@ -14,7 +15,7 @@ public class GameResource implements GameObject {
     });
 
     private String name;
-    private double value;
+    private BigNumber value;
 
     private String displayName;
     private String description;

@@ -6,7 +6,9 @@ import dev.matswuuu.simulator.game.GameObjectService;
 import dev.matswuuu.simulator.game.resource.GameResource;
 import dev.matswuuu.simulator.game.resource.config.GameResourceConfig;
 import dev.matswuuu.simulator.game.resource.config.GameResourceDefinition;
+import dev.matswuuu.simulator.number.BigNumber;
 import dev.matswuuu.simulator.resourcepack.ResourcePackService;
+import dev.matswuuu.simulator.stat.StatService;
 import dev.matswuuu.simulator.visual.VisualObjectService;
 import dev.matswuuu.simulator.visual.WorldVisualObject;
 import dev.matswuuu.simulator.world.SimulatorWorldService;
@@ -23,6 +25,7 @@ public abstract class SimulatorPlayerInitializer<T extends SimulatorPlayer> {
 
     protected final SimulatorWorldService worldService;
     protected final ResourcePackService resourcePackService;
+    protected final StatService statService;
     protected final GameObjectService gameObjectService;
     protected final AuraService auraService;
     protected final VisualObjectService visualObjectService;
@@ -30,12 +33,14 @@ public abstract class SimulatorPlayerInitializer<T extends SimulatorPlayer> {
 
     protected SimulatorPlayerInitializer(SimulatorWorldService worldService,
                                          ResourcePackService resourcePackService,
+                                         StatService statService,
                                          GameObjectService gameObjectService,
                                          AuraService auraService,
                                          VisualObjectService visualObjectService,
                                          ConfigSupplier<GameResourceConfig> resourceConfig) {
         this.worldService = worldService;
         this.resourcePackService = resourcePackService;
+        this.statService = statService;
         this.gameObjectService = gameObjectService;
         this.auraService = auraService;
         this.visualObjectService = visualObjectService;
@@ -43,12 +48,14 @@ public abstract class SimulatorPlayerInitializer<T extends SimulatorPlayer> {
     }
 
     public void initializeData(T simulatorPlayer) {
+        statService.registerStats(simulatorPlayer);
+
         Map<String, Double> initialResources = resourceConfig.get().getInitialResources();
         for (GameResourceDefinition definition : gameObjectService.getAllProperties(GameResourceDefinition.class)) {
             String resourceName = definition.getName();
             if (simulatorPlayer.getResource(resourceName) == null) {
                 GameResource resource = gameObjectService.create(definition);
-                resource.setValue(initialResources.getOrDefault(resourceName, 0D));
+                resource.setValue(new BigNumber(initialResources.getOrDefault(resourceName, 0D)));
                 simulatorPlayer.addResource(resource);
             }
         }

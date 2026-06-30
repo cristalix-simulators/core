@@ -16,13 +16,15 @@ public class SimulatorTexture {
     private final Set<ResourceLocation> TEXTURES = new HashSet<>();
 
     public final String BASE = "simulator:textures/";
-    public final ResourceLocation WORLD_BIND = register(BASE +  "hotbar/hotbar_swap.png");
-    public final ResourceLocation INVENTORY_BIND = register(BASE +  "hotbar/hotbar_bag.png");
-    public final ResourceLocation INVENTORY_PROFILE = register(BASE +  "menu/menu_profile.png");
-    public final ResourceLocation INVENTORY_PET = register(BASE +  "menu/menu_pet.png");
-    public final ResourceLocation INVENTORY_AURA = register(BASE +  "menu/menu_aura.png");
-    public final ResourceLocation INVENTORY_OTHER = register(BASE +  "menu/menu_other.png");
-    public final ResourceLocation INVENTORY_NOTIFICATION = register(BASE +  "menu/menu_notify.png");
+    public final ResourceLocation WORLD_BIND = register(BASE + "hotbar/hotbar_swap.png");
+    public final ResourceLocation INVENTORY_BIND = register(BASE + "hotbar/hotbar_bag.png");
+    public final ResourceLocation INVENTORY_PROFILE = register(BASE + "menu/menu_profile.png");
+    public final ResourceLocation INVENTORY_PET = register(BASE + "menu/menu_pet.png");
+    public final ResourceLocation INVENTORY_AURA = register(BASE + "menu/menu_aura.png");
+    public final ResourceLocation INVENTORY_OTHER = register(BASE + "menu/menu_other.png");
+    public final ResourceLocation INVENTORY_NOTIFICATION = register(BASE + "menu/menu_notify.png");
+    public final ResourceLocation BAN = register(BASE + "menu/ban.png");
+    public final ResourceLocation SPIN = register(BASE + "menu/spin.png");
 
     static {
         Enginex.getClientApi().resourceManager().registerReloadListener(resourceManager -> reload());
@@ -39,12 +41,14 @@ public class SimulatorTexture {
             RenderEngine renderEngine = Enginex.getClientApi().renderEngine();
             Texture texture = renderEngine.getTexture(location);
 
-            if (texture == null) {
-                Enginex.getMinecraft().execute(() -> {
-                    Texture newTexture = renderEngine.newSimpleTexture(location);
-                    renderEngine.loadTexture(location, newTexture);
-                });
-            }
+            Enginex.getMinecraft().execute(() -> {
+                if (texture != null) {
+                    renderEngine.deleteTexture(location);
+                }
+
+                Texture newTexture = renderEngine.newSimpleTexture(location);
+                renderEngine.loadTexture(location, newTexture);
+            });
         }
     }
 

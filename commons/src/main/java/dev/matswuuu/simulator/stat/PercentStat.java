@@ -28,4 +28,11 @@ public class PercentStat extends Stat {
         return getDisplayValue(value);
     }
 
+    @Override
+    public int compareTo(Stat o) {
+        if (!(o instanceof PercentStat)) return 0;
+        PercentStat stat = (PercentStat) o;
+        return Double.compare(getValue(), stat.getValue());
+    }
+
 }
