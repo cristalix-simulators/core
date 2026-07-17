@@ -3,7 +3,7 @@ package dev.matswuuu.simulator.lootbox;
 import dev.matswuuu.config.ConfigSupplier;
 import dev.matswuuu.simulator.lootbox.config.LootBoxConfig;
 import dev.matswuuu.simulator.lootbox.config.LootBoxDefinition;
-import dev.matswuuu.simulator.util.ModeDisplayUtils;
+import dev.matswuuu.simulator.util.ModelDisplayUtils;
 import dev.matswuuu.simulator.world.SimulatorWorld;
 import dev.matswuuu.simulator.world.SimulatorWorldService;
 import dev.matswuuu.world.BaseWorld;
@@ -38,7 +38,7 @@ public class LootBoxService {
         stand.setInvulnerable(true);
         stand.setCanMove(false);
         stand.setCanTick(false);
-        ModeDisplayUtils.applyModel(stand, lootBoxDefinition.getModelDisplay());
+        ModelDisplayUtils.applyModel(stand, lootBoxDefinition.getModelDisplay());
     }
 
 }

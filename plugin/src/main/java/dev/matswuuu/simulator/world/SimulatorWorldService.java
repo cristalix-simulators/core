@@ -4,10 +4,11 @@ import dev.matswuuu.config.ConfigSupplier;
 import dev.matswuuu.simulator.player.SimulatorPlayer;
 import dev.matswuuu.simulator.util.WorldUtils;
 import dev.matswuuu.simulator.world.config.MapProperties;
+import dev.matswuuu.simulator.world.config.SimulatorWorldDefinition;
 import dev.matswuuu.simulator.world.config.WorldConfig;
 import dev.matswuuu.world.BaseWorld;
 import dev.matswuuu.world.WorldPoint;
-import net.minecraft.server.v1_12_R1.MinecraftServer;
+import net.minecraft.server.v1_12_R1.*;
 import org.bukkit.Bukkit;
 import org.bukkit.Location;
 import org.bukkit.World;
@@ -16,11 +17,9 @@ import org.bukkit.plugin.Plugin;
 import ru.cristalix.core.map.IMapService;
 import ru.cristalix.core.map.MapListDataItem;
 import ru.cristalix.core.map.MapVersion;
+import ru.cristalix.core.tinyprotocol.ProtocolInjector;
 
-import java.util.Collection;
-import java.util.Collections;
-import java.util.Map;
-import java.util.Optional;
+import java.util.*;
 import java.util.concurrent.CompletableFuture;
 import java.util.concurrent.ConcurrentHashMap;
 
@@ -38,6 +37,24 @@ public class SimulatorWorldService {
         this.mapService = mapService;
         this.worldConfig = worldConfig;
         loadWorlds(worldConfig.get());
+
+        ProtocolInjector.getInstance().register(PacketPlayOutBlockChange.class, event -> {
+            Player player = event.getPlayer();
+            SimulatorPlayer simulatorPlayer = player.getBungeePlayer();
+            UUID worldId = player.getWorld().getUID();
+            Optional<CustomWorldData> worldData = simulatorPlayer.getWorldData(worldId);
+            if (worldData.isEmpty()) {
+                return;
+            }
+
+            var packet = event.getPacket();
+            BlockPosition pos = BlockPosition.fromLong(packet.positionKey);
+            long chunkKey = WorldUtils.getChunkKeyByBlock(pos.getX(), pos.getZ());
+            worldData.get()
+                    .getChunk(chunkKey)
+                    .map(chunk -> chunk.getBlock(WorldUtils.getBlockKey(pos)))
+                    .ifPresent(_ -> event.setCancelled(true));
+        }, 0);
 
         WorldUtils.disableWorld("world");
         unloadWorld("world_nether");
@@ -64,15 +81,35 @@ public class SimulatorWorldService {
         CompletableFuture<?>[] futures = worldConfig.getWorlds().stream()
                 .map(worldDefinition ->
                     loadMap(worldDefinition.getMap())
-                            .thenAcceptAsync(world -> {
-                                String id = worldDefinition.getId();
-                                String displayName = worldDefinition.getDisplayName();
-                                SimulatorWorld simulatorWorld = new SimulatorWorld(id, displayName, world);
-                                worlds.put(id, simulatorWorld);
-                            }, MinecraftServer.SERVER::postToMainThread)
+                            .thenAcceptAsync(world -> loadWorld(worldDefinition, world), MinecraftServer.SERVER::postToMainThread)
                 )
                 .toArray(CompletableFuture[]::new);
         CompletableFuture.allOf(futures).join();
+    }
+
+    private void loadWorld(SimulatorWorldDefinition worldDefinition, BaseWorld map) {
+        var nmsWorld = WorldUtils.getNMSWorld(map.getWorld());
+        nmsWorld.chunkInterceptor = (chunk, flags, entityPlayer) -> {
+            Player player = entityPlayer.getBukkitEntity();
+            SimulatorPlayer simulatorPlayer = player.getBungeePlayer();
+
+            UUID worldId = chunk.getWorld().getWorld().getUID();
+            Optional<CustomWorldData> worldData = simulatorPlayer.getWorldData(worldId);
+            if (worldData.isEmpty()) {
+                return new PacketPlayOutMapChunk(chunk, flags);
+            }
+
+            long chunkKey = WorldUtils.getChunkKey(chunk.locX, chunk.locZ);
+            return worldData.get()
+                    .getChunk(chunkKey)
+                    .map(data -> new PacketPlayOutMapChunk(data.copyChunkWithOverrides(chunk), flags))
+                    .orElseGet(() -> new PacketPlayOutMapChunk(chunk, flags));
+        };
+
+        String id = worldDefinition.getId();
+        String displayName = worldDefinition.getDisplayName();
+        SimulatorWorld simulatorWorld = new SimulatorWorld(id, displayName, map);
+        worlds.put(id, simulatorWorld);
     }
 
     public Optional<SimulatorWorld> getWorld(String id) {
@@ -94,16 +131,21 @@ public class SimulatorWorldService {
         return Collections.unmodifiableCollection(worlds.values());
     }
 
+    private void processTeleport(SimulatorPlayer simulatorPlayer, SimulatorWorld simulatorWorld) {
+        BaseWorld world = simulatorWorld.getMap();
+        Location location = world.requirePoint("spawn").getAdjustedLocation();
+        simulatorPlayer.getPlayer().teleport(location);
+        simulatorPlayer.setCurrentWorld(simulatorWorld);
+    }
+
     public void teleport(SimulatorPlayer simulatorPlayer,
                          SimulatorWorld simulatorWorld,
                          int ticksDelay) {
-        BaseWorld world = simulatorWorld.getMap();
-        Location location = world.requirePoint("spawn").getAdjustedLocation();
-        Player player = simulatorPlayer.getPlayer();
         if (ticksDelay > 0) {
-            Bukkit.getScheduler().scheduleSyncDelayedTask(plugin, () -> player.teleport(location), ticksDelay);
+            Bukkit.getScheduler().scheduleSyncDelayedTask(plugin,
+                    () -> processTeleport(simulatorPlayer, simulatorWorld), ticksDelay);
         } else {
-            player.teleport(location);
+            processTeleport(simulatorPlayer, simulatorWorld);
         }
     }
 

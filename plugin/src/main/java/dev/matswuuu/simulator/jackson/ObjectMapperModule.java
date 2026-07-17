@@ -3,6 +3,7 @@ package dev.matswuuu.simulator.jackson;
 import com.fasterxml.jackson.annotation.JsonAutoDetect;
 import dev.matswuuu.config.wada.addons.donate.mixin.*;
 import dev.matswuuu.config.wada.color.ColorDeserializer;
+import dev.matswuuu.message.serializer.json.ItemStackJsonSerializer;
 import dev.matswuuu.simulator.AppModule;
 import dev.matswuuu.simulator.aura.Aura;
 import dev.matswuuu.simulator.core.realm.RealmIdDeserializer;
@@ -19,12 +20,17 @@ import dev.matswuuu.simulator.stat.config.StatDefinitionMixin;
 import dev.matswuuu.simulator.stat.persistent.FlatStatDocument;
 import dev.matswuuu.simulator.stat.persistent.PercentStatDocument;
 import dev.matswuuu.simulator.stat.range.StatRange;
+import dev.matswuuu.simulator.visual.BukkitItemDisplay;
+import dev.matswuuu.simulator.visual.ItemDisplay;
+import dev.matswuuu.simulator.visual.ItemDisplayMixin;
 import dev.matswuuu.wada.menu.donate.data.DonateCategoryData;
 import dev.matswuuu.wada.menu.donate.data.DonateSettings;
 import dev.matswuuu.wada.menu.donate.data.amount.ItemAmount;
 import dev.matswuuu.wada.menu.donate.data.item.DonateItemData;
 import dev.matswuuu.wada.menu.donate.data.price.ItemPrice;
 import gg.cristalix.wada.color.Color;
+import org.bukkit.inventory.ItemStack;
+import org.slf4j.MDC;
 import ru.cristalix.core.realm.RealmId;
 import tools.jackson.databind.json.JsonMapper;
 import tools.jackson.databind.jsontype.NamedType;
@@ -39,11 +45,14 @@ public class ObjectMapperModule implements AppModule {
     public ObjectMapperModule() {
         configure(b -> {
             SimpleModule module = new SimpleModule();
-            module.addSerializer(new BidNumberSerializer());
+            module.addSerializer(BigNumber.class, new BidNumberSerializer());
             module.addDeserializer(BigNumber.class, new BidNumberDeserializer());
+            module.addSerializer(ItemStack.class, new ItemStackJsonSerializer());
             module.addDeserializer(RealmId.class, new RealmIdDeserializer());
             module.addDeserializer(Color.class, new ColorDeserializer());
             b.addModule(module);
+
+            b.addMixIn(ItemDisplay.class, ItemDisplayMixin.class);
 
             b.addMixIn(GameObject.class, GameObjectMixin.class);
             b.addMixIn(Stat.class, StatMixin.class);
@@ -57,6 +66,8 @@ public class ObjectMapperModule implements AppModule {
             b.addMixIn(DonateSettings.class, DonateSettingsMixin.class);
 
             b.registerSubtypes(
+                    new NamedType(BukkitItemDisplay.class, BukkitItemDisplay.TYPE),
+
                     new NamedType(GameResource.class, GameResource.TYPE),
                     new NamedType(Aura.class, Aura.TYPE),
                     new NamedType(Pet.class, Pet.TYPE),

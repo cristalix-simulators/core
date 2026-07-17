@@ -4,7 +4,7 @@ annotations = "26.1.0"
 
 enginex = "5.15.0"
 
-cristalix-bundler = "6.1.4"
+cristalix-bundler = "6.1.6"
 diamondpaper = "1.3.7"
 bukkit-api = "1.15.5"
 wada = "4.12.2"
