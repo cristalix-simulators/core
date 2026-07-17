@@ -151,6 +151,16 @@ public class VisualObjectService {
         }
     }
 
+    public void updateViewers(SimulatorPlayer simulatorPlayer,
+                              VisualObject... visualObjects) {
+        updateViewers(simulatorPlayer, Arrays.asList(visualObjects));
+    }
+
+    public void updateViewers(SimulatorPlayer simulatorPlayer,
+                              Collection<? extends VisualObject> visualObjects) {
+        updateViewers(Set.of(simulatorPlayer), visualObjects);
+    }
+
     public void updateViewers(Collection<SimulatorPlayer> simulatorPlayers,
                               Collection<? extends VisualObject> visualObjects) {
         for (SimulatorPlayer simulatorPlayer : simulatorPlayers) {

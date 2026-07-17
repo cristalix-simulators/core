@@ -2,7 +2,9 @@ package dev.matswuuu.simulator;
 
 import net.cristalix.paper.DefaultChunkData;
 import net.cristalix.paper.light.FixedChunkLight;
+import net.minecraft.server.v1_12_R1.DedicatedServer;
 import net.minecraft.server.v1_12_R1.MinecraftServer;
+import net.minecraft.server.v1_12_R1.PropertyManager;
 import org.bukkit.plugin.java.JavaPlugin;
 
 import java.util.HashSet;
@@ -26,6 +28,14 @@ public abstract class SimulatorPlugin extends JavaPlugin {
     public final void onLoad() {
         MinecraftServer.DISABLE_TIME_UPDATE = true;
         DefaultChunkData.chunkLight = new FixedChunkLight((byte) 15);
+
+        PropertyManager propertyManager = DedicatedServer.SERVER.getPropertyManager();
+        // Allow interactions by non-op players in spawn area
+        propertyManager.setProperty("spawn-protection", 0);
+
+        // Allow players to stand on fake blocks
+        propertyManager.setProperty("allow-flight", true);
+        MinecraftServer.SERVER.setAllowFlight(true);
     }
 
     @Override

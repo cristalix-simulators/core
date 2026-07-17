@@ -9,11 +9,6 @@ import tools.jackson.databind.ValueSerializer;
 public class BidNumberSerializer extends ValueSerializer<BigNumber> {
 
     @Override
-    public Class<?> handledType() {
-        return BigNumber.class;
-    }
-
-    @Override
     public void serialize(BigNumber value, JsonGenerator gen, SerializationContext ctxt) throws JacksonException {
         gen.writeStartObject();
         gen.writeNumberProperty("mantissa", value.getMantissa());

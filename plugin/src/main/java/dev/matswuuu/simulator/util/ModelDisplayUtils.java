@@ -7,7 +7,7 @@ import org.bukkit.entity.Entity;
 import ru.cristalix.core.model.BedrockModelParameters;
 
 @UtilityClass
-public class ModeDisplayUtils {
+public class ModelDisplayUtils {
 
     public void applyModel(Entity entity, ModelDisplay modelDisplay) {
         var nmsEntity = ((CraftEntity) entity).getHandle();

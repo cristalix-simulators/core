@@ -3,10 +3,7 @@ package dev.matswuuu.simulator.game;
 import dev.matswuuu.config.ConfigSupplier;
 import org.jetbrains.annotations.NotNull;
 
-import java.util.Collection;
-import java.util.HashMap;
-import java.util.Map;
-import java.util.Set;
+import java.util.*;
 import java.util.stream.Collectors;
 
 public class GameObjectService {
@@ -70,6 +67,11 @@ public class GameObjectService {
         return (P) definition;
     }
 
+    @SuppressWarnings("unchecked")
+    public <T extends GameObject, P extends GameObjectDefinition<? extends T>> Optional<P> getDefinition(String name) {
+        return Optional.ofNullable((P) allProperties.get(name));
+    }
+
     public <T extends GameObject, P extends GameObjectDefinition<? extends T>> Set<P> getAllProperties(Class<P> propertiesClass) {
         return allProperties.values().stream()
                 .filter(propertiesClass::isInstance)
@@ -92,8 +94,7 @@ public class GameObjectService {
 
     public <T extends GameObject, P extends GameObjectDefinition<T>> void normalize(T object) {
         String name = object.getName();
-        P definition = requireDefinition(name);
-        normalize(definition, object);
+        this.<T, P>getDefinition(name).ifPresent(definition -> normalize(definition, object));
     }
 
     public <T extends GameObject> void normalize(Collection<T> objects) {

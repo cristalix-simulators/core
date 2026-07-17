@@ -1,0 +1,52 @@
+package dev.matswuuu.simulator.util;
+
+import dev.matswuuu.simulator.world.CustomBlockData;
+import dev.matswuuu.simulator.world.CustomChunkData;
+import lombok.experimental.UtilityClass;
+import net.minecraft.server.v1_12_R1.Chunk;
+import net.minecraft.server.v1_12_R1.Packet;
+import net.minecraft.server.v1_12_R1.PacketPlayOutMultiBlockChange;
+import org.bukkit.Server;
+import org.bukkit.craftbukkit.v1_12_R1.entity.CraftPlayer;
+import org.bukkit.entity.Player;
+
+import java.util.*;
+
+@UtilityClass
+public class PlayerUtils {
+
+    public void send(Player player, Packet<?> packet) {
+        ((CraftPlayer) player).getHandle().playerConnection.sendPacket(packet);
+    }
+
+    public void sendBlockChanges(Player player, org.bukkit.World world, Collection<CustomBlockData> blocks) {
+        if (blocks == null || blocks.isEmpty()) {
+            return;
+        }
+
+        Map<Long, List<CustomBlockData>> byChunk = new HashMap<>();
+        for (CustomBlockData block : blocks) {
+            long key = WorldUtils.getChunkKeyByBlock(block.getX(), block.getZ());
+            byChunk.computeIfAbsent(key, _ -> new ArrayList<>()).add(block);
+        }
+
+        for (Map.Entry<Long, List<CustomBlockData>> entry : byChunk.entrySet()) {
+            long key = entry.getKey();
+            int chunkX = (int) (key >> 32);
+            int chunkZ = (int) key;
+            List<CustomBlockData> chunkBlocks = entry.getValue();
+
+            Chunk baseChunk = WorldUtils.getNMSWorld(world).getChunkAt(chunkX, chunkZ);
+            Chunk overlay = CustomChunkData.copyChunkWithOverrides(baseChunk, chunkBlocks);
+
+            short[] packed = new short[chunkBlocks.size()];
+            for (int i = 0; i < chunkBlocks.size(); i++) {
+                CustomBlockData block = chunkBlocks.get(i);
+                packed[i] = block.getPacked();
+            }
+
+            send(player, new PacketPlayOutMultiBlockChange(packed.length, packed, overlay));
+        }
+    }
+
+}

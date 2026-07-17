@@ -9,7 +9,7 @@ import dev.matswuuu.simulator.player.persistence.SimulatorPlayerDocument;
 import dev.matswuuu.simulator.rebirth.RebornPlayer;
 import dev.matswuuu.simulator.stat.Stat;
 import dev.matswuuu.simulator.stat.StatHolder;
-import dev.matswuuu.simulator.world.SimulatorWorld;
+import dev.matswuuu.simulator.world.*;
 import lombok.Data;
 import org.bukkit.Bukkit;
 import org.bukkit.entity.Player;
@@ -31,6 +31,7 @@ public abstract class SimulatorPlayer
     private SimulatorWorld currentWorld;
     private Map<String, Integer> fakeBalance = new HashMap<>();
     private Map<String, Stat> stats = new HashMap<>();
+    private Map<UUID, CustomWorldData> worldDataMap = new HashMap<>();
 
     protected SimulatorPlayer(UUID id) {
         this.id = id;
@@ -94,6 +95,24 @@ public abstract class SimulatorPlayer
         } else {
             resources.put(name, resource);
         }
+    }
+
+    public Optional<CustomWorldData> getWorldData(UUID worldId) {
+        return Optional.ofNullable(worldDataMap.get(worldId));
+    }
+
+
+    public CustomWorldData getOrAddWorldData(UUID worldId) {
+        CustomWorldData worldData = worldDataMap.get(worldId);
+        if (worldData == null) {
+            worldData = new CustomWorldData();
+            addWorldData(worldId, worldData);
+        }
+        return worldData;
+    }
+
+    public void addWorldData(UUID worldId, CustomWorldData worldData) {
+        worldDataMap.put(worldId, worldData);
     }
 
 }

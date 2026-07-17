@@ -32,6 +32,7 @@ import dev.matswuuu.simulator.menu.MenuService;
 import dev.matswuuu.simulator.permission.PermissionListener;
 import dev.matswuuu.simulator.permission.PermissionService;
 import dev.matswuuu.simulator.pet.Pet;
+import dev.matswuuu.simulator.player.FakeMiningService;
 import dev.matswuuu.simulator.player.SimulatorPlayerFactory;
 import dev.matswuuu.simulator.player.SimulatorPlayerInitializer;
 import dev.matswuuu.simulator.player.command.ClearPlayerDataCommand;
@@ -87,6 +88,7 @@ public abstract class SimulatorModule<T extends ConfigModule> implements AppModu
     protected PermissionService permissionService;
     protected DonateService donateService;
     protected SimulatorWorldService worldService;
+    protected FakeMiningService fakeMiningService;
     protected ResourcePackService resourcePackService;
     protected LeaderboardService leaderboardService;
     protected StatService statService;
@@ -174,6 +176,8 @@ public abstract class SimulatorModule<T extends ConfigModule> implements AppModu
         this.messageService = new MessageServiceImpl(plugin, objectMapper);
 
         this.worldService = new SimulatorWorldService(plugin, mapService, configModule.getWorldConfig());
+        this.fakeMiningService = new FakeMiningService();
+        Bukkit.getScheduler().runTaskTimer(plugin, fakeMiningService::tick, 0, FakeMiningService.TICKS_INTERVAL);
         LocationProvider locationProvider = new MultiMapLocationProvider(worldService);
         configModule.getWadaConfigModule().init(locationProvider, Wada.get());
         configModule.getWadaAddonsConfigModule().init(WadaAddons.get());
