@@ -72,8 +72,13 @@ public class SimulatorWorldService {
         MapListDataItem mapListDataItem = mapService.getAllMapsByGameTypeAndMapName(map.getGroup(), map.getName())
                 .orElseThrow(() -> new IllegalStateException("No map found for %s:%s".formatted(map.getGroup(), map.getName())));
         int version = map.getVersion();
+        List<MapVersion> versions = mapListDataItem.getVersions();
+        if (versions.isEmpty() || versions.size() < version) {
+            throw new IllegalStateException("No map revision %d found for %s:%s".formatted(version, map.getGroup(), map.getName()));
+        }
+
         MapVersion mapVersion = version == MapProperties.LATEST_VERSION
-                ? mapListDataItem.getLatest() : mapListDataItem.getVersions().get(version);
+                ? versions.getLast() : versions.get(version);
         return BaseWorld.load(mapService, mapVersion);
     }
 
@@ -88,7 +93,14 @@ public class SimulatorWorldService {
     }
 
     private void loadWorld(SimulatorWorldDefinition worldDefinition, BaseWorld map) {
-        var nmsWorld = WorldUtils.getNMSWorld(map.getWorld());
+        World world = map.getWorld();
+        var nmsWorld = WorldUtils.getNMSWorld(world);
+
+        if (worldDefinition.getConstantTime() != SimulatorWorld.NO_CONSTANT_TIME) {
+            world.setGameRuleValue("doDaylightCycle", "false");
+            world.setTime(worldDefinition.getConstantTime());
+        }
+
         nmsWorld.chunkInterceptor = (chunk, flags, entityPlayer) -> {
             Player player = entityPlayer.getBukkitEntity();
             SimulatorPlayer simulatorPlayer = player.getBungeePlayer();
@@ -108,7 +120,12 @@ public class SimulatorWorldService {
 
         String id = worldDefinition.getId();
         String displayName = worldDefinition.getDisplayName();
-        SimulatorWorld simulatorWorld = new SimulatorWorld(id, displayName, map);
+        SimulatorWorld simulatorWorld =SimulatorWorld.builder()
+                .id(id)
+                .displayName(displayName)
+                .map(map)
+                .constantTime(worldDefinition.getConstantTime())
+                .build();
         worlds.put(id, simulatorWorld);
     }
 

@@ -15,11 +15,11 @@ public class GameResource implements GameObject {
     });
 
     private String name;
-    private BigNumber value;
-
     private String displayName;
     private String description;
-    private TextureDisplay textureDisplay = new TextureDisplay();
+    private TextureDisplay textureDisplay;
+    private String emoji;
+    private BigNumber value;
 
     @Override
     public String getName() {

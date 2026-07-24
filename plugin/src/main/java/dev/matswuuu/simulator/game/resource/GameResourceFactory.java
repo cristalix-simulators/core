@@ -26,6 +26,7 @@ public class GameResourceFactory implements GameObjectFactory<GameResourceDefini
             resource.setDisplayName(definition.getDisplayName());
             resource.setDescription(definition.getDescription());
             resource.setTextureDisplay(definition.getTextureDisplay());
+            resource.setEmoji(definition.getEmoji());
         }
     }
 

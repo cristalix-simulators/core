@@ -16,8 +16,14 @@ public class ReloadConfigCommand extends BukkitCommand {
 
     @Override
     protected void onHandle(BukkitCommandExecution execution) {
-        configService.reload();
-        execution.getSender().sendMessage("Reloaded config");
+        long start = System.currentTimeMillis();
+        try {
+            configService.reload();
+            long end = System.currentTimeMillis();
+            execution.getSender().sendMessage("Reloaded config in %sms".formatted(end - start));
+        } catch (Exception e) {
+            execution.getSender().sendMessage("Unexpected error occurred during config reloading");
+        }
     }
 
 }

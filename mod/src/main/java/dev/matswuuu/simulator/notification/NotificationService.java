@@ -1,5 +1,6 @@
 package dev.matswuuu.simulator.notification;
 
+import dev.matswuuu.message.MessageService;
 import dev.matswuuu.simulator.Bean;
 import dev.xdark.clientapi.event.lifecycle.GameTickPre;
 import gg.cristalix.enginex.Enginex;
@@ -43,19 +44,21 @@ public class NotificationService implements Bean {
                 .setPos(new V3(0, CONTAINER_Y))
                 .setSkipRenderWhenPlayerListOpen(true);
 
-//        MessageService.registerListener(
-//                Notification.class, ClashMineChannel.SHOW_NOTIFICATION,
-//                payload -> showNotification(payload)
-//        );
-        Enginex.registerEvent(GameTickPre.class, event -> updateContainerVisibility());
-        notificationContainer.registerEvent(SocialsUpdateStateEvent.class, this::updateSocialsOffset);
+        MessageService.registerListener(
+                Notification.class, "sim:show-notif",
+                this::showNotification
+        );
+        Enginex.registerEvent(GameTickPre.class, event -> {
+            updateContainerVisibility();
 
-//        for (int i = 0; i < 100; i++) {
-//            Notification notification = new Notification();
-//            notification.setMessage("1 1 1 1 11 1 1 1 1 1 1  11 1 1 1 1 1 1 11 1  1 1 1 1  1 1 1 1  1 1  1 1 1  1 1 1 1 1  1 1 1 1  1 1 1  1 1  1 1  1 1  1 1  1 1  1 1 1 1 1 1 1  11  1 1 11  11 1 1 1 11 1 1  1 11 1 11 1  11 11 1 ");
-//            notification.setStoreInHistory(true);
-//            showNotification(notification);
-//        }
+            long current = System.currentTimeMillis();
+            for (NotificationElement notificationElement : notificationContainer.getChildren(NotificationElement.class)) {
+                if (current > notificationElement.getRemoveTime()) {
+                    animateNotificationRemoval(notificationElement);
+                }
+            }
+        });
+        notificationContainer.registerEvent(SocialsUpdateStateEvent.class, this::updateSocialsOffset);
 
         Overlay.add(notificationContainer);
     }
@@ -87,6 +90,17 @@ public class NotificationService implements Bean {
             return;
         }
 
+        if (notification.isCombineSimilar()) {
+            NotificationElement existing = findSimilarNotification(notification.getMessage());
+            if (existing != null) {
+                existing.incrementRepeatCount();
+                String updatedMessage = notification.getMessage() + " §7(x" + existing.getRepeatCount() + ")";
+                existing.rebuildWithMessage(updatedMessage);
+                existing.resetRemoveTime();
+                return;
+            }
+        }
+
         if (notification.isStoreInHistory()) {
             notificationHistory.add(notification);
         }
@@ -97,8 +111,20 @@ public class NotificationService implements Bean {
 
         animateNotificationAppearance(notificationElement);
         updateNotificationPositions();
+    }
 
-        Enginex.getTimerManager().after(notification.getDuration(), task -> animateNotificationRemoval(notificationElement));
+    private NotificationElement findSimilarNotification(String message) {
+        List<AbstractElement<?>> children = notificationContainer.getChildren();
+        for (int i = children.size() - 1; i >= 0; i--) {
+            AbstractElement<?> child = children.get(i);
+            if (child instanceof NotificationElement) {
+                NotificationElement element = (NotificationElement) child;
+                if (message.equals(element.getRawMessage())) {
+                    return element;
+                }
+            }
+        }
+        return null;
     }
 
     private void animateNotificationAppearance(NotificationElement notificationElement) {

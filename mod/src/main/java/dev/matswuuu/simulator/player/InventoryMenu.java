@@ -9,6 +9,7 @@ import dev.matswuuu.simulator.element.error.ErrorModal;
 import dev.matswuuu.simulator.element.menu.AbstractMenu;
 import dev.matswuuu.simulator.player.notification.NotificationHistoryPage;
 import dev.xdark.clientapi.entity.EntityPlayer;
+import dev.xdark.clientapi.entity.FakeEntityPlayer;
 import dev.xdark.clientapi.network.NetworkPlayerInfo;
 import gg.cristalix.enginex.Enginex;
 import gg.cristalix.enginex.element.Text;
@@ -26,7 +27,7 @@ import java.util.UUID;
 
 public class InventoryMenu extends AbstractMenu {
 
-    private static EntityPlayer ENTITY;
+    private static FakeEntityPlayer ENTITY;
 
     private final VerticalLayout pageIconLayout;
     private final VerticalLayout pageLayout;
@@ -122,6 +123,8 @@ public class InventoryMenu extends AbstractMenu {
         if (activePage == null) {
             InventoryPage page = (InventoryPage) pageLayout.getChild(0);
             page.open();
+        } else {
+            activePage.open();
         }
     }
 
