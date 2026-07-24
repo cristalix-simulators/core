@@ -1,12 +1,14 @@
 package dev.matswuuu.simulator.lootbox.config;
 
-import dev.matswuuu.simulator.visual.ModelDisplay;
+import dev.matswuuu.simulator.number.BigNumber;
+import dev.matswuuu.simulator.visual.BukkitItemDisplay;
 import jakarta.validation.constraints.Min;
 import jakarta.validation.constraints.NotBlank;
 import jakarta.validation.constraints.NotEmpty;
 import lombok.Data;
 
 import java.util.Map;
+import java.util.NavigableMap;
 import java.util.Set;
 
 @Data
@@ -19,10 +21,16 @@ public class LootBoxDefinition {
     @NotBlank
     private String displayName;
     @NotBlank
-    private ModelDisplay modelDisplay;
+    private BukkitItemDisplay itemDisplay;
+    @NotBlank
+    private String currency;
     @NotEmpty
-    private Map<@NotBlank String, @NotEmpty Map<@Min(1) Integer, @Min(0) Double>> price;
+    private NavigableMap<@Min(1) Integer, BigNumber> price;
     @NotEmpty
     private Set<LootBoxItem> items;
+    @NotBlank
+    private String location;
+    @NotBlank
+    private String textKey;
 
 }

@@ -15,6 +15,7 @@ import gg.cristalix.enginex.element.layout.type.VerticalLayout;
 import gg.cristalix.enginex.math.Relative;
 import gg.cristalix.enginex.math.V3;
 import lombok.Getter;
+import lombok.Setter;
 
 import java.util.LinkedHashMap;
 import java.util.Map;
@@ -39,32 +40,63 @@ public class NotificationElement extends AbstractCarvedRectangle<NotificationEle
     private static final String TOKEN_SUFFIX = "\u0002";
 
     private final int wrapWidth;
-    protected final VerticalLayout layout;
+    protected VerticalLayout layout;
 
     @Getter
     private final Notification notification;
+    @Setter
+    @Getter
+    private long removeTime;
+    @Getter
+    private final String rawMessage;
+    @Getter
+    private int repeatCount = 1;
 
     public NotificationElement(Notification notification) {
         this.notification = notification;
-
-        ClientApi clientApi = Enginex.getClientApi();
-        String translatedMessage = clientApi.languageManager().getCurrentLocale()
-                .formatMessage(notification.getMessage());
+        this.rawMessage = notification.getMessage();
 
         wrapWidth = notification.getMaxWidth();
 
-        layout = createLayout(preprocessMessage(translatedMessage));
+        buildLayout(notification.getMessage());
+
         setCarveSize(CARVE_SIZE);
         setColor(Palette.BLACK_62);
         setOutlineColor(Palette.GRAY_28);
         setPos(new V3(size.getX(), 0));
         setOriginAndAlign(Relative.TOP_RIGHT);
+
+        adjustSize();
+        resetRemoveTime();
+    }
+
+    private void buildLayout(String message) {
+        if (layout != null) {
+            removeChild(layout);
+        }
+
+        ClientApi clientApi = Enginex.getClientApi();
+        String translatedMessage = clientApi.languageManager().getCurrentLocale()
+                .formatMessage(message);
+
+        layout = createLayout(preprocessMessage(translatedMessage));
         addChild(layout);
 
         if (notification.isEnableProgressLine()) {
             addProgressLine(notification.getDuration());
         }
+    }
 
+    public void resetRemoveTime() {
+        this.removeTime = (long) (System.currentTimeMillis() + notification.getDuration() * 1000);
+    }
+
+    public void incrementRepeatCount() {
+        repeatCount++;
+    }
+
+    public void rebuildWithMessage(String message) {
+        buildLayout(message);
         adjustSize();
     }
 

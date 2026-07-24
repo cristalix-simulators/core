@@ -11,6 +11,7 @@ public class Notification {
     private double verticalPosition = 16;
     private int maxWidth = 200;
     private boolean enableProgressLine = true;
+    private boolean combineSimilar = true;
 
     public Notification copy() {
         Notification notification = new Notification();
@@ -20,6 +21,7 @@ public class Notification {
         notification.verticalPosition = this.verticalPosition;
         notification.maxWidth = this.maxWidth;
         notification.enableProgressLine = this.enableProgressLine;
+        notification.combineSimilar = this.combineSimilar;
         return notification;
     }
 

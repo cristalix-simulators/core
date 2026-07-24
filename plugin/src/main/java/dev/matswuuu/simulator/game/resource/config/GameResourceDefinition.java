@@ -12,12 +12,13 @@ public class GameResourceDefinition implements GameObjectDefinition<GameResource
 
     @NotBlank
     private String name;
-    private double value;
     @NotBlank
     private String displayName;
     @NotBlank
     private String description;
     @NotNull
     private TextureDisplay textureDisplay;
+    private String emoji;
+    private double value;
 
 }

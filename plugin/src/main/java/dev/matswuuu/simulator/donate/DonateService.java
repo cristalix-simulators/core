@@ -7,10 +7,10 @@ import dev.matswuuu.simulator.player.SimulatorPlayer;
 import lombok.extern.slf4j.Slf4j;
 import org.bukkit.entity.Player;
 import ru.cristalix.core.coupons.ICouponsService;
-import ru.cristalix.core.invoice.IInvoiceService;
-import ru.cristalix.core.invoice.Invoice;
-import ru.cristalix.core.invoice.InvoiceResult;
+import ru.cristalix.core.invoice.*;
 
+import java.lang.reflect.Constructor;
+import java.lang.reflect.InvocationTargetException;
 import java.util.HashSet;
 import java.util.Set;
 import java.util.UUID;
@@ -19,10 +19,27 @@ import java.util.concurrent.CompletableFuture;
 @Slf4j
 public class DonateService {
 
+    public static final String DONATE_KEY = "donate";
+    private static final InvoiceResult BYPASS_RESULT;
     private final Set<DonateProcessor<?>> donateProcessors = new HashSet<>();
     private final IInvoiceService invoiceService;
     private final ICouponsService couponsService;
     private final ConfigSupplier<DonateConfig> donateConfig;
+
+    static {
+        try {
+            var transactionResultConstructor = TransactionResult.class.getDeclaredConstructor(int.class, int.class, int.class, int.class, int.class, int.class);
+            transactionResultConstructor.setAccessible(true);
+            TransactionResult transactionResult = transactionResultConstructor.newInstance(0, 0, 0, 0, 0, 0);
+
+            var invoiceResultConstructor = InvoiceResult.class.getDeclaredConstructor(String.class, BalanceData.class, TransactionResult.class);
+            invoiceResultConstructor.setAccessible(true);
+            BYPASS_RESULT = invoiceResultConstructor.newInstance(null, new BalanceData(0, 0), transactionResult);
+        } catch (NoSuchMethodException | InvocationTargetException | InstantiationException | IllegalAccessException e) {
+            throw new RuntimeException(e);
+        }
+
+    }
 
     public DonateService(IInvoiceService invoiceService,
                          ICouponsService couponsService,
@@ -90,7 +107,7 @@ public class DonateService {
         Player player = simulatorPlayer.getPlayer();
         if (player.hasPermission("simulator.donate.free-donate")) {
             processPurchase(simulatorPlayer, purchaseData);
-            return CompletableFuture.completedFuture(null);
+            return CompletableFuture.completedFuture(BYPASS_RESULT);
         }
 
         return invoiceService.bill(playerId, purchaseData.invoice())

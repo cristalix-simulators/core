@@ -120,12 +120,14 @@ public final class BigNumber implements Comparable<BigNumber> {
         return this;
     }
 
-    public void add(double other) {
+    public BigNumber add(double other) {
         add(new BigNumber(other));
+        return this;
     }
 
-    public void subtract(BigNumber other) {
+    public BigNumber subtract(BigNumber other) {
         add(other.negate());
+        return this;
     }
 
     public BigNumber multiply(BigNumber other) {

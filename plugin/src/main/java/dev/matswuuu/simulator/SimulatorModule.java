@@ -28,7 +28,9 @@ import dev.matswuuu.simulator.game.resource.config.GameResourceConfig;
 import dev.matswuuu.simulator.leaderboard.LeaderboardService;
 import dev.matswuuu.simulator.leaderboard.command.LeaderboardCommand;
 import dev.matswuuu.simulator.leaderboard.listener.PlayerJoinLeaderboardEventListener;
+import dev.matswuuu.simulator.lootbox.LootBoxService;
 import dev.matswuuu.simulator.menu.MenuService;
+import dev.matswuuu.simulator.notification.NotificationService;
 import dev.matswuuu.simulator.permission.PermissionListener;
 import dev.matswuuu.simulator.permission.PermissionService;
 import dev.matswuuu.simulator.pet.Pet;
@@ -95,8 +97,10 @@ public abstract class SimulatorModule<T extends ConfigModule> implements AppModu
     protected GameObjectService gameObjectService;
     protected GameResourceService resourceService;
     protected AuraService auraService;
+    protected LootBoxService lootBoxService;
     protected VisualObjectService visualObjectService;
     protected MenuService menuService;
+    protected NotificationService notificationService;
 
     protected InventoryMenu inventoryMenu;
     protected HudUpdater hudUpdater;
@@ -195,8 +199,10 @@ public abstract class SimulatorModule<T extends ConfigModule> implements AppModu
         gameObjectService.registerFactory(new AuraFactory());
         this.resourceService = new GameResourceService();
         this.auraService = new AuraService();
+        this.lootBoxService = new LootBoxService(worldService, gameObjectService, donateService, configModule.getLootBoxConfig());
         this.visualObjectService = new VisualObjectService(messageService);
         this.menuService = new MenuService(messageService);
+        this.notificationService = new NotificationService(messageService);
 
         this.inventoryMenu = new InventoryMenu(permissionService, tabService, messageService);
         this.hudUpdater = new HudUpdater(messageService);

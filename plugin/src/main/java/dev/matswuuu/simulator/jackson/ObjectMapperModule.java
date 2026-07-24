@@ -23,6 +23,8 @@ import dev.matswuuu.simulator.stat.range.StatRange;
 import dev.matswuuu.simulator.visual.BukkitItemDisplay;
 import dev.matswuuu.simulator.visual.ItemDisplay;
 import dev.matswuuu.simulator.visual.ItemDisplayMixin;
+import dev.matswuuu.simulator.visual.ModelDisplay;
+import dev.matswuuu.simulator.visual.model.ModelDisplayMixin;
 import dev.matswuuu.wada.menu.donate.data.DonateCategoryData;
 import dev.matswuuu.wada.menu.donate.data.DonateSettings;
 import dev.matswuuu.wada.menu.donate.data.amount.ItemAmount;
@@ -53,6 +55,7 @@ public class ObjectMapperModule implements AppModule {
             b.addModule(module);
 
             b.addMixIn(ItemDisplay.class, ItemDisplayMixin.class);
+            b.addMixIn(ModelDisplay.class, ModelDisplayMixin.class);
 
             b.addMixIn(GameObject.class, GameObjectMixin.class);
             b.addMixIn(Stat.class, StatMixin.class);

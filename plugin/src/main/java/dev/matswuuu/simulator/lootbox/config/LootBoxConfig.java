@@ -10,10 +10,4 @@ public class LootBoxConfig {
 
     private Set<LootBoxDefinition> lootBoxes;
 
-    public Optional<LootBoxDefinition> getDefinition(String id) {
-        return lootBoxes.stream()
-                .filter(lootBoxDefinition -> lootBoxDefinition.getId().equals(id))
-                .findFirst();
-    }
-
 }

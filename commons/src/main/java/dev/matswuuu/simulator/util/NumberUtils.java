@@ -1,5 +1,6 @@
 package dev.matswuuu.simulator.util;
 
+import dev.matswuuu.simulator.number.BigNumber;
 import lombok.experimental.UtilityClass;
 
 import java.text.DecimalFormat;
@@ -34,6 +35,23 @@ public class NumberUtils {
     public String formatWithDot(double value) {
         double rounded = prettyRound(value);
         return DOT_FORMAT.format(rounded);
+    }
+
+    public String formatPrice(String emoji, BigNumber price, double discount) {
+        if (discount > 0) {
+            BigNumber discountPrice = price.copy().subtract(price.copy().multiply(discount));
+            return String.format("%s§7§m%s§r %s", emoji, price.getFormatted(), discountPrice.getFormatted());
+        } else {
+            return String.format("%s%s", emoji, price.getFormatted());
+        }
+    }
+
+    public String formatPrice(String emoji, int price, double discount) {
+        return formatPrice(emoji, new BigNumber(price), discount);
+    }
+
+    public String formatPrice(int price, double discount) {
+        return formatPrice("\uE03A", price, discount);
     }
 
 }

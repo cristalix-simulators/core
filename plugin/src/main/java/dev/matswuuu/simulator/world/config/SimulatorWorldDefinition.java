@@ -8,5 +8,6 @@ public class SimulatorWorldDefinition {
     private String id;
     private String displayName;
     private MapProperties map;
+    private long constantTime = -1;
 
 }
