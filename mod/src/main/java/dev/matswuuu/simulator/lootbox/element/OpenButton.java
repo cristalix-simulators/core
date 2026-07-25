@@ -1,5 +1,6 @@
 package dev.matswuuu.simulator.lootbox.element;
 
+import dev.matswuuu.simulator.element.donate.DonateModal;
 import dev.matswuuu.simulator.lootbox.LootBox;
 import dev.matswuuu.simulator.lootbox.LootBoxMenu;
 import dev.matswuuu.simulator.lootbox.LootBoxSettings;
@@ -24,7 +25,16 @@ public class OpenButton extends Button {
 
         registerEvent(ButtonLeftActionEvent.class, event -> {
             setActiveInstant(false);
-            menu.unbox();
+
+            LootBox lootBox = menu.getLootBox();
+            if (lootBox.isDonate()) {
+                DonateModal donateModal = menu.getDonateModal();
+                donateModal.load(lootBox.getDonateProductId(), menu.getSelectedCount());
+                donateModal.setOnSuccessPurchase(menu::unbox);
+                donateModal.open();
+            } else {
+                menu.unbox();
+            }
         });
     }
 
@@ -35,27 +45,21 @@ public class OpenButton extends Button {
         LootBox lootBox = menu.getLootBox();
         LootBoxSettings settings = lootBox.getSettings();
         PlayerLootBoxData playerData = menu.getPlayerData();
+        BigNumber price = lootBox.getPrice(selectedCount, 0);
         String emoji = settings.getCurrencyEmoji();
         double discount = playerData.getDiscount();
+        String formattedPrice = NumberUtils.formatPrice(emoji, price, discount);
 
-        BigNumber price = lootBox.getPrice(selectedCount, 0);
-        setText(String.format("Открыть за %s", NumberUtils.formatPrice(emoji, price, discount)));
-    }
+        if (!menu.hasSufficientBalance() && !lootBox.isDonate()) {
+            setButtonColorInstant(ButtonColor.RED);
+            setActiveInstant(false);
+            setText(String.format("Недостаточно средств %s", formattedPrice));
+            return;
+        }
 
-    public CompletableFuture<Void> error(String errorMessage) {
-        setText(TextUtil.truncateMessage(errorMessage, (int) getSizeX(), false));
-        setActiveInstant(false);
-        setButtonColor(ButtonColor.RED);
-
-        CompletableFuture<Void> future = new CompletableFuture<>();
-        Enginex.getTimerManager().after(3, task -> {
-            setActiveInstant(true);
-            setButtonColor(ButtonColor.BLUE);
-            updateText();
-            future.complete(null);
-        });
-
-        return future;
+        setActiveInstant(true);
+        setButtonColor(ButtonColor.BLUE);
+        setText(String.format("Открыть за %s", formattedPrice));
     }
 
 }

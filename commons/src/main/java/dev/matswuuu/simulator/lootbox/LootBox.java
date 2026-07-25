@@ -16,6 +16,17 @@ public class LootBox {
     private int totalRewardsCount;
     private LootBoxSettings settings;
 
+    public boolean isDonate() {
+        return currency.equals("donate");
+    }
+
+    public String getDonateProductId() {
+        if (!isDonate()) {
+            throw new UnsupportedOperationException("Loot box is not paid with donate currency");
+        }
+        return String.format("loot-box-%s", id);
+    }
+
     public BigNumber getLowestPrice() {
         return price.firstEntry().getValue();
     }

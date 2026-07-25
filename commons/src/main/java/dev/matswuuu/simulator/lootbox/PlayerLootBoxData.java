@@ -7,7 +7,6 @@ import lombok.experimental.Accessors;
 
 import java.util.Set;
 
-@Accessors(chain = true)
 @Data
 public class PlayerLootBoxData {
 

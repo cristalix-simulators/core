@@ -1,8 +1,10 @@
 package dev.matswuuu.simulator.lootbox.element;
 
+import dev.matswuuu.simulator.lootbox.LootBox;
 import dev.matswuuu.simulator.lootbox.LootBoxMenu;
 import dev.matswuuu.simulator.lootbox.PlayerLootBoxData;
 import dev.matswuuu.simulator.lootbox.LootBoxSettings;
+import dev.matswuuu.simulator.lootbox.option.LootBoxOption;
 import dev.matswuuu.simulator.lootbox.option.MultipleOpenOption;
 import dev.matswuuu.simulator.lootbox.option.SpeedRollOption;
 import gg.cristalix.enginex.element.layout.type.HorizontalLayout;
@@ -16,12 +18,15 @@ import java.util.stream.Collectors;
 
 public class SettingsElement extends VerticalLayout {
 
+    private final LootBoxMenu menu;
     private final Switcher countSwitcher;
     private final Switcher speedSwitcher;
 
-    public SettingsElement(LootBoxMenu lootBox) {
-        this.countSwitcher = getCountSwitcher(lootBox);
-        this.speedSwitcher = getSpeedSwitcher(lootBox);
+    public SettingsElement(LootBoxMenu menu) {
+        this.menu = menu;
+        this.countSwitcher = getCountSwitcher(menu);
+        this.speedSwitcher = getSpeedSwitcher(menu);
+
         HorizontalLayout switcherLayout = new HorizontalLayout()
                 .setSpacing(10)
                 .addChild(countSwitcher, speedSwitcher);
@@ -75,8 +80,8 @@ public class SettingsElement extends VerticalLayout {
         return countSwitcher;
     }
 
-    private Switcher getSpeedSwitcher(LootBoxMenu lootBox) {
-        LootBoxSettings settings = lootBox.getLootBox().getSettings();
+    private Switcher getSpeedSwitcher(LootBoxMenu menu) {
+        LootBoxSettings settings = menu.getLootBox().getSettings();
 
         List<SpeedRollOption> options = settings.getOptions(SpeedRollOption.class);
         List<String> formattedSpeeds = options.stream()
@@ -88,16 +93,16 @@ public class SettingsElement extends VerticalLayout {
         speedSwitcher.registerEvent(SwitcherUpdateEvent.class, event -> {
             SpeedRollOption option = options.get(event.getIndex());
             SpeedRollOption.RollSpeed rollSpeed = option.getSpeed();
-            PlayerLootBoxData data = lootBox.getPlayerData();
+            PlayerLootBoxData data = menu.getPlayerData();
             if (data == null) return;
 
             if (!data.getAvailableSpeeds().contains(rollSpeed)) {
-                lootBox.raiseOptionAction(option);
+                menu.raiseOptionAction(option);
                 speedSwitcher.setSelectedInstant(0, false);
                 return;
             }
 
-            lootBox.setSelectedSpeed(rollSpeed);
+            menu.setSelectedSpeed(rollSpeed);
         });
 
         resizeElements(speedSwitcher);
@@ -109,6 +114,18 @@ public class SettingsElement extends VerticalLayout {
         setActive(countSwitcher, active);
         setActive(speedSwitcher, active);
         return this;
+    }
+
+    public void applyOption(LootBoxOption option) {
+        LootBoxSettings settings = menu.getLootBox().getSettings();
+
+        if (option instanceof MultipleOpenOption) {
+            List<MultipleOpenOption> options = settings.getOptions(MultipleOpenOption.class);
+            countSwitcher.setActive(options.indexOf(option), true);
+        } else if (option instanceof SpeedRollOption) {
+            List<SpeedRollOption> options = settings.getOptions(SpeedRollOption.class);
+            speedSwitcher.setActive(options.indexOf(option), true);
+        }
     }
 
 }

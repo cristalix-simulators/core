@@ -26,6 +26,7 @@ public class AuraFactory implements GameObjectFactory<AuraDefinition, Aura> {
         if (definition.supports(aura)) {
             aura.setDisplayName(definition.getDisplayName());
             aura.setDescription(definition.getDescription());
+            aura.setTextureDisplay(definition.getTextureDisplay());
             definition.getStats().normalize(aura.getStats());
         }
     }

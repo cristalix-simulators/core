@@ -26,6 +26,7 @@ public class PetFactory implements GameObjectFactory<PetDefinition, Pet> {
         if (definition.supports(pet)) {
             pet.setDisplayName(definition.getDisplayName());
             pet.setDescription(definition.getDescription());
+            pet.setModelDisplay(definition.getModelDisplay());
             definition.getStats().normalize(pet.getStats());
         }
     }

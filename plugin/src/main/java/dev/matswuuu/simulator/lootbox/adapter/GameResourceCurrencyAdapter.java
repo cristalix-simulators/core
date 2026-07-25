@@ -1,8 +1,9 @@
 package dev.matswuuu.simulator.lootbox.adapter;
 
-import dev.matswuuu.simulator.game.GameObjectService;
 import dev.matswuuu.simulator.game.resource.GameResource;
 import dev.matswuuu.simulator.game.resource.config.GameResourceDefinition;
+import dev.matswuuu.simulator.lootbox.LootBox;
+import dev.matswuuu.simulator.lootbox.UnboxResult;
 import dev.matswuuu.simulator.number.BigNumber;
 import dev.matswuuu.simulator.player.SimulatorPlayer;
 
@@ -22,6 +23,11 @@ public class GameResourceCurrencyAdapter implements LootBoxCurrencyAdapter {
     }
 
     @Override
+    public String getEmoji() {
+        return resourceDefinition.getEmoji();
+    }
+
+    @Override
     public CompletableFuture<BigNumber> getBalance(SimulatorPlayer simulatorPlayer) {
         GameResource resource = simulatorPlayer.getResource(resourceDefinition.getName());
         return CompletableFuture.completedFuture(resource.getValue());
@@ -33,8 +39,13 @@ public class GameResourceCurrencyAdapter implements LootBoxCurrencyAdapter {
     }
 
     @Override
-    public String getEmoji() {
-        return resourceDefinition.getEmoji();
+    public CompletableFuture<UnboxResult> deduct(SimulatorPlayer simulatorPlayer,
+                                                 LootBox lootBox,
+                                                 int rollsCount) {
+        double discount = getDiscount(simulatorPlayer);
+        BigNumber price = lootBox.getPrice(rollsCount, discount);
+        simulatorPlayer.subtractResource(resourceDefinition.getName(), price);
+        return CompletableFuture.completedFuture(new UnboxResult(null));
     }
 
 }

@@ -11,17 +11,19 @@ import ru.cristalix.core.invoice.*;
 
 import java.lang.reflect.Constructor;
 import java.lang.reflect.InvocationTargetException;
-import java.util.HashSet;
-import java.util.Set;
-import java.util.UUID;
+import java.util.*;
 import java.util.concurrent.CompletableFuture;
+import java.util.stream.Stream;
 
 @Slf4j
 public class DonateService {
 
     public static final String DONATE_KEY = "donate";
     private static final InvoiceResult BYPASS_RESULT;
+
     private final Set<DonateProcessor<?>> donateProcessors = new HashSet<>();
+    private final Set<DonateProductProperties> runtimeProducts = new HashSet<>();
+
     private final IInvoiceService invoiceService;
     private final ICouponsService couponsService;
     private final ConfigSupplier<DonateConfig> donateConfig;
@@ -53,11 +55,26 @@ public class DonateService {
         donateProcessors.add(processor);
     }
 
-    public DonateProductProperties requireProduct(String id) {
-        return donateConfig.get().getProducts().stream()
+    public Optional<DonateProductProperties> getProduct(String id) {
+        return Stream.concat(donateConfig.get().getProducts().stream(), runtimeProducts.stream())
                 .filter(product -> product.getId().equals(id))
-                .findFirst()
-                .orElseThrow(() -> new IllegalStateException("Product not found: %s".formatted(id)));
+                .findFirst();
+    }
+
+    public DonateProductProperties requireProduct(String id) {
+        return getProduct(id).orElseThrow(() -> new IllegalStateException("Product not found: %s".formatted(id)));
+    }
+
+    public void registerProduct(DonateProductProperties donateProduct) {
+        getProduct(donateProduct.getId()).ifPresent(_ -> {
+            throw new IllegalStateException("Duplicate donate product: %s".formatted(donateProduct.getId()));
+        });
+        runtimeProducts.add(donateProduct);
+        log.info("Registered runtime-generated donate product: {}", donateProduct);
+    }
+
+    public void unregisterProduct(String id) {
+        getProduct(id).ifPresent(runtimeProducts::remove);
     }
 
     private Invoice createInvoice(SimulatorPlayer simulatorPlayer, String id, int count) {
@@ -92,7 +109,15 @@ public class DonateService {
     }
 
     public CompletableFuture<BalanceData> getBalance(SimulatorPlayer simulatorPlayer) {
-        return invoiceService.getBalanceData(simulatorPlayer.getId());
+        return invoiceService.getBalanceData(simulatorPlayer.getId())
+                .thenApply(balanceData -> {
+                    BalanceData copy = new BalanceData(balanceData.getBalanceId(), balanceData.getTotalCrystals());
+                    Map<String, Integer> fakeBalance = simulatorPlayer.getFakeBalance();
+                    copy.setCrystals(balanceData.getCrystals() + fakeBalance.getOrDefault("crystals", 0));
+                    copy.setCoins(balanceData.getCrystals() + fakeBalance.getOrDefault("coins", 0));
+                    copy.setVisualCoins(balanceData.getVisualCoins() + fakeBalance.getOrDefault("visualCoins", 0));
+                    return copy;
+                });
     }
 
     public CompletableFuture<InvoiceResult> proceedPurchase(SimulatorPlayer simulatorPlayer,
@@ -105,7 +130,6 @@ public class DonateService {
 
     public CompletableFuture<InvoiceResult> proceedPurchase(SimulatorPlayer simulatorPlayer,
                                                             PurchaseData purchaseData) {
-        // todo: add check for free donate permission
         UUID playerId = simulatorPlayer.getId();
 
         Player player = simulatorPlayer.getPlayer();
@@ -127,14 +151,17 @@ public class DonateService {
 
     @SuppressWarnings({"rawtypes", "unchecked"})
     private void processPurchase(SimulatorPlayer simulatorPlayer, PurchaseData purchaseData) {
+        log.info("Processing purchase. playerId={}, purchaseData={}", simulatorPlayer.getId(), purchaseData);
+
         for (DonateProcessor processor : donateProcessors) {
             if (processor.process(simulatorPlayer, purchaseData)) {
                 simulatorPlayer.getPurchasedDonate().merge(purchaseData.id(), purchaseData.count(), Integer::sum);
+                log.info("Succeed purchase. playerId={}, purchaseData={}", simulatorPlayer.getId(), purchaseData);
                 return;
             }
         }
 
-        throw new IllegalStateException("Failed to proceed donate purchase");
+        throw new IllegalStateException("Failed to proceed donate purchase for %s".formatted(purchaseData));
     }
 
 }

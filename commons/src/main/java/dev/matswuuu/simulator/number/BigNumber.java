@@ -65,6 +65,21 @@ public final class BigNumber implements Comparable<BigNumber> {
         return DF.format(num.getMantissa()) + "e" + num.getExponent();
     }
 
+    public static BigNumber parseSuffixed(String input) {
+        String trimmed = input.trim();
+        String suffix = trimmed.replaceAll("[-\\d.]+", "").toLowerCase();
+        if (suffix.isEmpty()) {
+            return new BigNumber(Double.parseDouble(trimmed));
+        }
+        for (int i = 1; i < SUFFIX.length; i++) {
+            if (SUFFIX[i].equalsIgnoreCase(suffix)) {
+                String numericPart = trimmed.substring(0, trimmed.length() - suffix.length());
+                return new BigNumber(Double.parseDouble(numericPart) * Math.pow(10, i * 3));
+            }
+        }
+        throw new IllegalArgumentException("Unknown suffix: " + suffix);
+    }
+
     private void normalize() {
         if (mantissa == 0) {
             exponent = 0;

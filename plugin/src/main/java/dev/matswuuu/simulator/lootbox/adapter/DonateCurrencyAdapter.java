@@ -1,11 +1,18 @@
 package dev.matswuuu.simulator.lootbox.adapter;
 
 import dev.matswuuu.simulator.donate.DonateService;
+import dev.matswuuu.simulator.donate.PurchaseData;
+import dev.matswuuu.simulator.donate.config.DonateProductProperties;
+import dev.matswuuu.simulator.lootbox.LootBox;
+import dev.matswuuu.simulator.lootbox.UnboxResult;
 import dev.matswuuu.simulator.number.BigNumber;
 import dev.matswuuu.simulator.player.SimulatorPlayer;
-import ru.cristalix.core.invoice.BalanceData;
+import ru.cristalix.core.invoice.Invoice;
+import ru.cristalix.core.invoice.TransactionCategory;
 
+import java.util.Map;
 import java.util.concurrent.CompletableFuture;
+import java.util.stream.Collectors;
 
 public class DonateCurrencyAdapter implements LootBoxCurrencyAdapter {
 
@@ -16,8 +23,32 @@ public class DonateCurrencyAdapter implements LootBoxCurrencyAdapter {
     }
 
     @Override
+    public void onLootBoxAdded(LootBox lootBox) {
+        var price = lootBox.getPrice().entrySet().stream()
+                .collect(Collectors.toMap(Map.Entry::getKey, e -> e.getValue().toInt()));
+
+        DonateProductProperties donateProduct = new DonateProductProperties();
+        donateProduct.setId(lootBox.getDonateProductId());
+        donateProduct.setPrice(price);
+        donateProduct.setCategory(TransactionCategory.LOOT_BOX);
+        donateProduct.setAllowBonuses(true);
+        donateProduct.setHumanDescription("Кейс \"%s\"".formatted(lootBox.getSettings().getTitle()));
+        donateService.registerProduct(donateProduct);
+    }
+
+    @Override
+    public void onLootBoxRemoved(LootBox lootBox) {
+        donateService.unregisterProduct(lootBox.getDonateProductId());
+    }
+
+    @Override
     public String getCurrency() {
         return DonateService.DONATE_KEY;
+    }
+
+    @Override
+    public String getEmoji() {
+        return "\uE03A";
     }
 
     @Override
@@ -32,8 +63,11 @@ public class DonateCurrencyAdapter implements LootBoxCurrencyAdapter {
     }
 
     @Override
-    public String getEmoji() {
-        return "\uE03A";
+    public CompletableFuture<UnboxResult> deduct(SimulatorPlayer simulatorPlayer,
+                                                 LootBox lootBox,
+                                                 int rollsCount) {
+        return donateService.proceedPurchase(simulatorPlayer, lootBox.getDonateProductId(), rollsCount)
+                .thenApply(result -> new UnboxResult(result.getErrorMessage()));
     }
 
 }

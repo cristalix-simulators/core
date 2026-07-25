@@ -5,12 +5,16 @@ import dev.matswuuu.simulator.lootbox.adapter.LootBoxCurrencyAdapter;
 import dev.matswuuu.simulator.lootbox.config.LootBoxConfig;
 import dev.matswuuu.simulator.lootbox.option.SpeedRollOption;
 import dev.matswuuu.simulator.lootbox.payload.OpenLootBoxMenuPayload;
+import dev.matswuuu.simulator.lootbox.payload.RollLootBoxPayload;
+import dev.matswuuu.simulator.number.BigNumber;
 import dev.matswuuu.simulator.player.SimulatorPlayer;
+import dev.matswuuu.simulator.util.WeightedRandomPicker;
+import lombok.extern.slf4j.Slf4j;
 
-import java.util.HashSet;
-import java.util.Map;
-import java.util.Set;
+import java.util.*;
+import java.util.concurrent.CompletableFuture;
 
+@Slf4j
 public class LootBoxMenu {
 
     private final LootBoxService lootBoxService;
@@ -22,51 +26,16 @@ public class LootBoxMenu {
         this.messageService = messageService;
     }
 
-    private Set<SpeedRollOption.RollSpeed> getAvailableSpeeds(SimulatorPlayer simulatorPlayer) {
-        Map<String, Integer> purchasedDonate = simulatorPlayer.getPurchasedDonate();
-        Set<SpeedRollOption.RollSpeed> speeds = new HashSet<>();
-        speeds.add(SpeedRollOption.RollSpeed.DEFAULT);
-        if (purchasedDonate.containsKey(LootBoxConfig.FAST_OPEN_ID)) {
-            speeds.add(SpeedRollOption.RollSpeed.FAST);
-        }
-        if (purchasedDonate.containsKey(LootBoxConfig.AUTO_OPEN_ID)) {
-            speeds.add(SpeedRollOption.RollSpeed.AUTO);
-        }
-        return speeds;
-    }
-
-    private Set<Integer> getAvailableCounts(SimulatorPlayer simulatorPlayer) {
-        Map<String, Integer> purchasedDonate = simulatorPlayer.getPurchasedDonate();
-        Set<Integer> counts = new HashSet<>();
-        counts.add(1);
-        if (purchasedDonate.containsKey(LootBoxConfig.FAST_OPEN_ID)) {
-            counts.add(3);
-        }
-        if (purchasedDonate.containsKey(LootBoxConfig.AUTO_OPEN_ID)) {
-            counts.add(5);
-        }
-        return counts;
-    }
-
-    private PlayerLootBoxData getPlayerData(SimulatorPlayer simulatorPlayer, LootBox lootBox) {
-        PlayerLootBoxStore lootBoxStore = simulatorPlayer.getLootBoxStore();
-        String lootBoxId = lootBox.getId();
-        LootBoxCurrencyAdapter currencyAdapter = lootBoxService.requireCurrencyAdapter(lootBox.getCurrency());
-
-        PlayerLootBoxData playerData = new PlayerLootBoxData();
-        playerData.setAvailableSpeeds(getAvailableSpeeds(simulatorPlayer));
-        playerData.setAvailableCounts(getAvailableCounts(simulatorPlayer));
-        playerData.setDroppedRewards(lootBoxStore.getDroppedRewards(lootBoxId));
-        playerData.setBannedRewards(lootBoxStore.getBannedRewards(lootBoxId));
-        currencyAdapter.getBalance(simulatorPlayer).thenAccept(playerData::setBalance);
-        playerData.setDiscount(currencyAdapter.getDiscount(simulatorPlayer));
-        return playerData;
-    }
-
     public void open(SimulatorPlayer simulatorPlayer, LootBox lootBox) {
-        PlayerLootBoxData playerData = getPlayerData(simulatorPlayer, lootBox);
-        var payload = new OpenLootBoxMenuPayload(lootBox, playerData);
-        messageService.send(simulatorPlayer.getPlayer(), "sim:lb-open-menu", payload);
+        lootBoxService.getPlayerData(simulatorPlayer, lootBox)
+                .thenAccept(playerData -> {
+                    var payload = new OpenLootBoxMenuPayload(lootBox, playerData);
+                    messageService.send(simulatorPlayer.getPlayer(), "sim:lb-open-menu", payload);
+                })
+                .exceptionally(e -> {
+                    log.error("Unexpected error", e);
+                    return null;
+                });
     }
 
 }

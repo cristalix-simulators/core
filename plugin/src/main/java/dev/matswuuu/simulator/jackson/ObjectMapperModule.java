@@ -49,6 +49,7 @@ public class ObjectMapperModule implements AppModule {
     public ObjectMapperModule() {
         configure(b -> {
             SimpleModule module = new SimpleModule();
+            module.setSerializerModifier(new BackingFieldSerializerModifier());
             module.addSerializer(BigNumber.class, new BidNumberSerializer());
             module.addDeserializer(BigNumber.class, new BidNumberDeserializer());
             module.addSerializer(ItemStack.class, new ItemStackJsonSerializer());

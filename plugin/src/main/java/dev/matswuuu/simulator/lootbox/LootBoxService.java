@@ -2,29 +2,31 @@ package dev.matswuuu.simulator.lootbox;
 
 import dev.matswuuu.config.ConfigSupplier;
 import dev.matswuuu.simulator.game.GameObjectService;
-import dev.matswuuu.simulator.game.resource.config.GameResourceDefinition;
-import dev.matswuuu.simulator.lootbox.adapter.DonateCurrencyAdapter;
-import dev.matswuuu.simulator.lootbox.adapter.GameResourceCurrencyAdapter;
 import dev.matswuuu.simulator.lootbox.adapter.LootBoxCurrencyAdapter;
 import dev.matswuuu.simulator.lootbox.config.LootBoxConfig;
 import dev.matswuuu.simulator.lootbox.config.LootBoxDefinition;
+import dev.matswuuu.simulator.lootbox.option.SpeedRollOption;
 import dev.matswuuu.simulator.number.BigNumber;
 import dev.matswuuu.simulator.player.SimulatorPlayer;
 import dev.matswuuu.simulator.util.NumberUtils;
+import dev.matswuuu.simulator.util.WeightedRandomPicker;
 import dev.matswuuu.simulator.world.SimulatorWorldService;
 import gg.cristalix.wada.Wada;
 import gg.cristalix.wada.component.worldtext.data.WorldText;
 import it.unimi.dsi.fastutil.longs.Long2ObjectOpenHashMap;
 import org.bukkit.Location;
 import org.bukkit.Material;
+import org.bukkit.Server;
 import org.bukkit.block.Block;
 import org.bukkit.entity.ArmorStand;
 
-import java.util.HashMap;
-import java.util.Map;
-import java.util.Optional;
+import lombok.extern.slf4j.Slf4j;
+
+import java.util.*;
+import java.util.concurrent.CompletableFuture;
 import java.util.stream.Collectors;
 
+@Slf4j
 public class LootBoxService {
 
     private final Map<Long, ServerLootBox> lootBoxes = new Long2ObjectOpenHashMap<>();
@@ -47,18 +49,24 @@ public class LootBoxService {
 
     private void init(LootBoxConfig config) {
         for (LootBoxDefinition lootBoxDefinition : config.getLootBoxes()) {
+            LootBox lootBox = initializeLootBox(lootBoxDefinition);
+
             LootBoxCurrencyAdapter currencyAdapter = currencyAdapters.get(lootBoxDefinition.getCurrency());
             if (currencyAdapter != null) {
+                currencyAdapter.onLootBoxAdded(lootBox);
                 lootBoxDefinition.getSettings().setCurrencyEmoji(currencyAdapter.getEmoji());
             }
-
-            initializeLootBox(lootBoxDefinition);
         }
     }
 
     private void clean(LootBoxConfig config) {
         for (ServerLootBox lootBox : lootBoxes.values()) {
             lootBox.getEntity().remove();
+
+            LootBoxCurrencyAdapter currencyAdapter = currencyAdapters.get(lootBox.getCurrency());
+            if (currencyAdapter != null) {
+                currencyAdapter.onLootBoxRemoved(lootBox);
+            }
         }
         lootBoxes.clear();
     }
@@ -67,9 +75,10 @@ public class LootBoxService {
         String currency = adapter.getCurrency();
         currencyAdapters.put(currency, adapter);
 
-        for (LootBoxDefinition lootBoxDefinition : lootBoxConfig.get().getLootBoxes()) {
-            if (lootBoxDefinition.getCurrency().equals(currency)) {
-                lootBoxDefinition.getSettings().setCurrencyEmoji(adapter.getEmoji());
+        for (ServerLootBox lootBox : lootBoxes.values()) {
+            if (lootBox.getCurrency().equals(currency)) {
+                adapter.onLootBoxAdded(lootBox);
+                lootBox.getSettings().setCurrencyEmoji(adapter.getEmoji());
             }
         }
     }
@@ -86,7 +95,7 @@ public class LootBoxService {
         return adapter;
     }
 
-    private void initializeLootBox(LootBoxDefinition lootBoxDefinition) {
+    private ServerLootBox initializeLootBox(LootBoxDefinition lootBoxDefinition) {
         Location location = worldService.requireLocation(lootBoxDefinition.getLocation());
 
         Block block = location.getBlock();
@@ -127,10 +136,125 @@ public class LootBoxService {
             return worldText.getText()
                     .replace("%price%", NumberUtils.formatPrice(emoji, price, discount));
         });
+
+        return lootBox;
     }
 
-    public Optional<LootBox> getLootBox(Block block) {
+    public Optional<ServerLootBox> getLootBox(Block block) {
         return Optional.ofNullable(lootBoxes.get(block.getBlockKey()));
+    }
+
+    public Optional<ServerLootBox> getLootBoxById(String id) {
+        return lootBoxes.values().stream()
+                .filter(lootBox -> lootBox.getId().equals(id))
+                .findFirst();
+    }
+
+    public Collection<ServerLootBox> getLootBoxes() {
+        return lootBoxes.values();
+    }
+
+    public Set<SpeedRollOption.RollSpeed> getAvailableSpeeds(SimulatorPlayer simulatorPlayer) {
+        Map<String, Integer> purchasedDonate = simulatorPlayer.getPurchasedDonate();
+        Set<SpeedRollOption.RollSpeed> speeds = new HashSet<>();
+        speeds.add(SpeedRollOption.RollSpeed.DEFAULT);
+        if (purchasedDonate.containsKey(LootBoxConfig.FAST_OPEN_ID)) {
+            speeds.add(SpeedRollOption.RollSpeed.FAST);
+        }
+        if (purchasedDonate.containsKey(LootBoxConfig.AUTO_OPEN_ID)) {
+            speeds.add(SpeedRollOption.RollSpeed.AUTO);
+        }
+        return speeds;
+    }
+
+    public Set<Integer> getAvailableCounts(SimulatorPlayer simulatorPlayer) {
+        Map<String, Integer> purchasedDonate = simulatorPlayer.getPurchasedDonate();
+        Set<Integer> counts = new HashSet<>();
+        counts.add(1);
+        if (purchasedDonate.containsKey(LootBoxConfig.FAST_OPEN_ID)) {
+            counts.add(3);
+        }
+        if (purchasedDonate.containsKey(LootBoxConfig.AUTO_OPEN_ID)) {
+            counts.add(5);
+        }
+        return counts;
+    }
+
+    public CompletableFuture<PlayerLootBoxData> getPlayerData(SimulatorPlayer simulatorPlayer,
+                                                              LootBox lootBox) {
+        PlayerLootBoxStore lootBoxStore = simulatorPlayer.getLootBoxStore();
+        String lootBoxId = lootBox.getId();
+        LootBoxCurrencyAdapter currencyAdapter = requireCurrencyAdapter(lootBox.getCurrency());
+
+        PlayerLootBoxData playerData = new PlayerLootBoxData();
+        playerData.setAvailableSpeeds(getAvailableSpeeds(simulatorPlayer));
+        playerData.setAvailableCounts(getAvailableCounts(simulatorPlayer));
+        playerData.setDroppedRewards(lootBoxStore.getDroppedRewards(lootBoxId));
+        playerData.setBannedRewards(lootBoxStore.getBannedRewards(lootBoxId));
+        playerData.setDiscount(currencyAdapter.getDiscount(simulatorPlayer));
+
+        return currencyAdapter.getBalance(simulatorPlayer)
+                .thenApply(balance -> {
+                    playerData.setBalance(balance);
+                    return playerData;
+                });
+    }
+
+    public CompletableFuture<List<LootBoxReward>> roll(SimulatorPlayer simulatorPlayer,
+                                                       String lootBoxId,
+                                                       int count,
+                                                       SpeedRollOption.RollSpeed speed) {
+        LootBox lootBox = getLootBoxById(lootBoxId).orElse(null);
+        if (lootBox == null) {
+            return CompletableFuture.failedFuture(
+                    new IllegalStateException("No loot box found for id: %s".formatted(lootBoxId)));
+        }
+
+        if (!getAvailableCounts(simulatorPlayer).contains(count)) {
+            return CompletableFuture.failedFuture(
+                    new IllegalStateException("Player used count %s which he does not have".formatted(count)));
+        }
+        if (!getAvailableSpeeds(simulatorPlayer).contains(speed)) {
+            return CompletableFuture.failedFuture(
+                    new IllegalStateException("Player used roll speed %s which he does not have".formatted(speed)));
+        }
+
+        LootBoxCurrencyAdapter currencyAdapter = requireCurrencyAdapter(lootBox.getCurrency());
+        double discount = currencyAdapter.getDiscount(simulatorPlayer);
+        BigNumber price = lootBox.getPrice(count, discount);
+
+        return currencyAdapter.getBalance(simulatorPlayer).thenCompose(balance -> {
+            if (balance.lessThan(price)) {
+                return CompletableFuture.failedFuture(new IllegalStateException("Low balance"));
+            }
+
+            return currencyAdapter.deduct(simulatorPlayer, lootBox, count).thenApply(unboxResult -> {
+                if (!unboxResult.isSuccess()) {
+                    throw new IllegalStateException("Failed to deduct currency");
+                }
+
+                PlayerLootBoxStore lootBoxStore = simulatorPlayer.getLootBoxStore();
+                Set<String> bannedRewards = lootBoxStore.getBannedRewards(lootBox.getId());
+
+                var picker = new WeightedRandomPicker<>(lootBox.getRewards(), LootBoxReward::getProbability);
+                List<LootBoxReward> rolled = picker.pick(count);
+
+                List<LootBoxReward> result = new ArrayList<>();
+                for (LootBoxReward reward : rolled) {
+                    String rewardName = reward.getGameObject().getName();
+                    if (!bannedRewards.contains(rewardName)) {
+                        result.add(reward);
+                        lootBoxStore.getDroppedRewards().put(lootBox.getId(), rewardName);
+                    }
+                }
+
+                log.info("Player '{}' opened lootbox '{}' (count={}, speed={}) and got rewards: {}",
+                        simulatorPlayer.getId(), lootBox.getId(), count, speed,
+                        result.stream().map(r -> r.getGameObject().getName()).collect(Collectors.joining(", ")));
+
+                return result;
+            });
+        });
     }
 
 }
