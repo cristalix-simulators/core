@@ -3,7 +3,8 @@ package dev.matswuuu.simulator.game.resource;
 import dev.matswuuu.simulator.TypeRegistry;
 import dev.matswuuu.simulator.game.GameObject;
 import dev.matswuuu.simulator.number.BigNumber;
-import dev.matswuuu.simulator.visual.TextureDisplay;
+import dev.matswuuu.simulator.visual.display.Display;
+import dev.matswuuu.simulator.visual.display.texture.TextureDisplay;
 import lombok.Data;
 
 @Data
@@ -37,7 +38,7 @@ public class GameResource implements GameObject {
     }
 
     @Override
-    public TextureDisplay getTextureDisplay() {
+    public Display getDisplay() {
         return textureDisplay;
     }
 

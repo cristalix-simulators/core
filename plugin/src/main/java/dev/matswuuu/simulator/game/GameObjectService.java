@@ -9,22 +9,22 @@ import java.util.stream.Collectors;
 public class GameObjectService {
 
     private final Map<Class<?>, GameObjectFactory<?, ?>> factories = new HashMap<>();
-    private final Map<String, GameObjectDefinition<?>> allProperties = new HashMap<>();
+    private final Map<String, GameObjectDefinition<?>> allDefinitions = new HashMap<>();
 
     public GameObjectService() {
 
     }
 
     private void cacheConfig(GameObjectConfig config) {
-        var properties = config.getDefinitions();
-        if (properties == null) return;
+        var definitions = config.getDefinitions();
+        if (definitions == null) return;
 
-        for (GameObjectDefinition<?> property : properties) {
+        for (GameObjectDefinition<?> property : definitions) {
             String name = property.getName();
-            if (allProperties.containsKey(name)) {
-                throw new IllegalStateException("Duplicate properties name: " + name);
+            if (allDefinitions.containsKey(name)) {
+                throw new IllegalStateException("Duplicate definitions name: " + name);
             }
-            allProperties.put(name, property);
+            allDefinitions.put(name, property);
         }
     }
 
@@ -36,10 +36,10 @@ public class GameObjectService {
         cacheConfig(config.get());
         config.onReload(
                 oldConfig -> {
-                    var properties = oldConfig.getDefinitions();
-                    if (properties == null) return;
-                    for (GameObjectDefinition<?> property : properties) {
-                        allProperties.remove(property.getName());
+                    var definitions = oldConfig.getDefinitions();
+                    if (definitions == null) return;
+                    for (GameObjectDefinition<?> definition : definitions) {
+                        allDefinitions.remove(definition.getName());
                     }
                 },
                 this::cacheConfig
@@ -60,7 +60,7 @@ public class GameObjectService {
     @NotNull
     @SuppressWarnings("unchecked")
     public <T extends GameObject, P extends GameObjectDefinition<? extends T>> P requireDefinition(String name) {
-        GameObjectDefinition<?> definition = allProperties.get(name);
+        GameObjectDefinition<?> definition = allDefinitions.get(name);
         if (definition == null) {
             throw new IllegalStateException("No definition for name: " + name);
         }
@@ -69,13 +69,13 @@ public class GameObjectService {
 
     @SuppressWarnings("unchecked")
     public <T extends GameObject, P extends GameObjectDefinition<? extends T>> Optional<P> getDefinition(String name) {
-        return Optional.ofNullable((P) allProperties.get(name));
+        return Optional.ofNullable((P) allDefinitions.get(name));
     }
 
-    public <T extends GameObject, P extends GameObjectDefinition<? extends T>> Set<P> getAllProperties(Class<P> propertiesClass) {
-        return allProperties.values().stream()
-                .filter(propertiesClass::isInstance)
-                .map(propertiesClass::cast)
+    public <T extends GameObject, P extends GameObjectDefinition<? extends T>> Set<P> getAllDefinitions(Class<P> definitionClass) {
+        return allDefinitions.values().stream()
+                .filter(definitionClass::isInstance)
+                .map(definitionClass::cast)
                 .collect(Collectors.toSet());
     }
 
@@ -88,8 +88,8 @@ public class GameObjectService {
         return create(definition);
     }
 
-    public <T extends GameObject, P extends GameObjectDefinition<T>> void normalize(P properties, T object) {
-        this.<P, T>getFactory(properties).normalize(properties, object);
+    public <T extends GameObject, P extends GameObjectDefinition<T>> void normalize(P definition, T object) {
+        this.<P, T>getFactory(definition).normalize(definition, object);
     }
 
     public <T extends GameObject, P extends GameObjectDefinition<T>> void normalize(T object) {

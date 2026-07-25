@@ -106,9 +106,13 @@ public abstract class AbstractMenu extends GuiScreenResize<VerticalLayout> {
         }
     }
 
-    public void raiseError(String errorText) {
-        errorModal.setErrorText(errorText);
+    public void raiseError(String reason, String errorText) {
+        errorModal.setErrorText(reason, errorText);
         errorModal.open();
+    }
+
+    public void raiseError(String errorText) {
+        raiseError(null, errorText);
     }
 
 }

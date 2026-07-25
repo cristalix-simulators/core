@@ -2,31 +2,19 @@ package dev.matswuuu.simulator.world;
 
 import dev.matswuuu.simulator.element.Wrapper;
 import dev.matswuuu.simulator.element.menu.AbstractMenu;
-import dev.matswuuu.simulator.visual.TextureDisplay;
-import dev.xdark.clientapi.render.font.Font;
-import dev.xdark.clientapi.world.World;
-import gg.cristalix.enginex.animation.Animation;
-import gg.cristalix.enginex.animation.simple.SimpleAnimation;
 import gg.cristalix.enginex.color.palette.MinecraftColor;
 import gg.cristalix.enginex.color.palette.Palette;
 import gg.cristalix.enginex.element.Image;
 import gg.cristalix.enginex.element.Rectangle;
 import gg.cristalix.enginex.element.Text;
-import gg.cristalix.enginex.element.button.AbstractButton;
 import gg.cristalix.enginex.element.button.Button;
-import gg.cristalix.enginex.element.carved.CarvedRectangle;
 import gg.cristalix.enginex.element.layout.type.GridLayout;
 import gg.cristalix.enginex.element.layout.type.HorizontalLayout;
 import gg.cristalix.enginex.element.layout.type.VerticalLayout;
 import gg.cristalix.enginex.element.scrollview.type.VerticalScrollView;
-import gg.cristalix.enginex.event.HoverEvent;
 import gg.cristalix.enginex.event.element.LayoutRescaleEvent;
-import gg.cristalix.enginex.event.input.MouseLeftClickEvent;
-import gg.cristalix.enginex.math.Relative;
 import gg.cristalix.enginex.math.V3;
-import gg.cristalix.enginex.util.TextUtil;
 
-import java.awt.*;
 import java.util.List;
 
 public class TeleportWorldMenu extends AbstractMenu {

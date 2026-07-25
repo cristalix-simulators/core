@@ -1,60 +1,83 @@
 package dev.matswuuu.simulator.lootbox;
 
+import dev.matswuuu.message.LoggerUtils;
+import dev.matswuuu.message.MessageService;
+import dev.matswuuu.simulator.element.HasRarityElement;
 import dev.matswuuu.simulator.element.confirmation.ConfirmationElement;
-import dev.matswuuu.simulator.element.confirmation.ConfirmationModal;
+import dev.matswuuu.simulator.element.donate.DonateModal;
 import dev.matswuuu.simulator.element.menu.AbstractMenu;
 import dev.matswuuu.simulator.lootbox.element.*;
+import dev.matswuuu.simulator.lootbox.option.LootBoxOption;
+import dev.matswuuu.simulator.lootbox.option.MultipleOpenOption;
+import dev.matswuuu.simulator.lootbox.option.SpeedRollOption;
+import dev.matswuuu.simulator.lootbox.payload.RollLootBoxPayload;
+import dev.matswuuu.simulator.rare.HasRarity;
+import gg.cristalix.enginex.color.Color;
 import gg.cristalix.enginex.element.Text;
 import gg.cristalix.enginex.element.layout.type.VerticalLayout;
-import gg.cristalix.enginex.element.screen.type.GuiScreenResize;
 import gg.cristalix.enginex.math.Relative;
 import gg.cristalix.enginex.math.V3;
+import lombok.Getter;
 
+import java.util.Collection;
 import java.util.List;
+import java.util.concurrent.CompletableFuture;
 import java.util.function.Function;
 
-public abstract class LootBoxMenu extends AbstractMenu implements LootBox {
+public class LootBoxMenu extends AbstractMenu {
 
-    private final LootBoxSettings settings;
-    private final LootBoxData data;
+    @Getter
+    private LootBox lootBox;
+    @Getter
+    private PlayerLootBoxData playerData;
 
-    private final ConfirmationModal confirmationModal;
+    @Getter
+    private final DonateModal donateModal;
     private final Text balanceText;
-    private final RollControllerElement controllerElement;
-    private final SettingsElement settingsElement;
-    private final OpenButton openButton;
-    private final PreviewLayout previewLayout;
+    private final VerticalLayout dynamicContent;
 
-    private RollSpeed selectedSpeed;
-    private int selectedAmount;
+    private RollControllerElement controllerElement;
+    private SettingsElement settingsElement;
+    private OpenButton openButton;
+    private RewardPreviewLayout rewardPreviewLayout;
+
+    @Getter
+    private SpeedRollOption.RollSpeed selectedSpeed;
+    @Getter
+    private int selectedCount;
 
     private boolean unboxing;
 
-    public LootBoxMenu(LootBoxSettings settings, LootBoxData data) {
-        this.settings = settings;
-        this.data = data;
+    public LootBoxMenu() {
+        this.donateModal = new DonateModal();
 
-        ConfirmationElement confirmationElement = new ConfirmationElement();
-        this.confirmationModal = new ConfirmationModal(confirmationElement);
         this.balanceText = new Text()
                 .setPos(new V3(-14, 0))
                 .setOriginAndAlign(Relative.RIGHT);
+        this.dynamicContent = new VerticalLayout()
+                .setSpacing(14);
+
+        getRootElement().addChild(dynamicContent);
+        addModals(donateModal);
+    }
+
+    public void updateLootBox(LootBox lootBox, PlayerLootBoxData playerData) {
+        this.lootBox = lootBox;
+        this.playerData = playerData;
+
         this.controllerElement = new RollControllerElement(this);
         this.settingsElement = new SettingsElement(this);
         this.openButton = new OpenButton(this);
-        this.previewLayout = new PreviewLayout(this);
+        this.rewardPreviewLayout = new RewardPreviewLayout(this);
 
-        settingsElement.setActiveInstant(true); // Update switchers
-//        header.setSizeX(settingsElement.getSizeX());
+        settingsElement.setActiveInstant(true);
         openButton.setSizeX(settingsElement.getSizeX());
 
-        getRootElement()
-                .addChild(controllerElement, settingsElement, openButton, previewLayout);
-        addModal(confirmationModal);
-        setOpenAnimation(true);
-        setCloseAnimation(true);
+        dynamicContent.clearChildren();
+        dynamicContent.addChild(controllerElement, settingsElement, openButton, rewardPreviewLayout);
 
-        setHeader(settings.getTitle());
+        setHeader(lootBox.getSettings().getTitle());
+        open();
     }
 
     @Override
@@ -63,48 +86,35 @@ public abstract class LootBoxMenu extends AbstractMenu implements LootBox {
         header.getBackgroundCarved().addChild(balanceText);
     }
 
-    protected abstract void sendRoll(int amount);
-
     protected void setUnboxing(boolean unboxing) {
         this.unboxing = unboxing;
 
+        header.getBackButton().setActiveInstant(!unboxing);
+        header.getCloseButton().setActiveInstant(!unboxing);
         if (unboxing) {
-//            boolean single = selectedAmount == 1;
-            boolean single = true;
+            boolean single = selectedCount == 1;
             settingsElement.setActiveInstant(false);
             settingsElement.setEnabled(single);
             openButton.setActiveInstant(false);
             openButton.setEnabled(single);
-            previewLayout.setEnabled(single);
+            rewardPreviewLayout.setEnabled(single);
         } else {
             controllerElement.setEnabledRolls(1);
             settingsElement.setActiveInstant(true);
             settingsElement.setEnabled(true);
             openButton.setActiveInstant(true);
             openButton.setEnabled(true);
-            previewLayout.setEnabled(true);
+            rewardPreviewLayout.setEnabled(true);
         }
-    }
-
-    public void roll(List<LootBoxReward> rewards) {
-        boolean single = selectedAmount == 1;
-        settingsElement.setEnabled(single);
-        openButton.setEnabled(single);
-        previewLayout.setEnabled(single);
-        controllerElement.roll(rewards, selectedAmount, selectedSpeed);
-    }
-
-    public void error(String errorMessage) {
-        openButton.error(errorMessage).thenRun(() -> setUnboxing(false));
     }
 
     private void update() {
         if (openButton == null) return; // If menu is not initialized
 
+        LootBoxSettings settings = lootBox.getSettings();
         String currencyEmoji = settings.getCurrencyEmoji();
-        Function<Double, String> priceFormatter = settings.getPriceFormatter();
-        String formattedBalance = priceFormatter.apply(data.getBalance());
-//        header.getBalanceText().setValue(currencyEmoji + " " + formattedBalance);
+        String formattedBalance = playerData.getBalance().getFormatted();
+        balanceText.setValue(currencyEmoji + " " + formattedBalance);
 
         openButton.updateText();
         controllerElement.initPreviewRewards();
@@ -113,7 +123,7 @@ public abstract class LootBoxMenu extends AbstractMenu implements LootBox {
     @Override
     public void open() {
         controllerElement.setEnabledRolls(1);
-        previewLayout.getRewardScroll().manualLoading();
+        rewardPreviewLayout.getRewardScroll().manualLoading();
         update();
         super.open();
     }
@@ -124,48 +134,74 @@ public abstract class LootBoxMenu extends AbstractMenu implements LootBox {
         super.close();
     }
 
-    @Override
-    public LootBoxSettings getSettings() {
-        return settings;
-    }
-
-    @Override
-    public LootBoxData getData() {
-        return data;
-    }
-
-    @Override
-    public RollSpeed getSelectedSpeed() {
-        return selectedSpeed;
-    }
-
-    @Override
-    public void setSelectedSpeed(RollSpeed selectedSpeed) {
+    public void setSelectedSpeed(SpeedRollOption.RollSpeed selectedSpeed) {
         this.selectedSpeed = selectedSpeed;
         update();
     }
 
-    @Override
-    public int getSelectedAmount() {
-        return selectedAmount;
-    }
-
-    @Override
-    public void setSelectedAmount(int amount) {
-        this.selectedAmount = amount;
+    public void setSelectedCount(int amount) {
+        this.selectedCount = amount;
         update();
     }
 
-    @Override
-    public void unbox() {
-        setUnboxing(true);
-        sendRoll(selectedAmount);
+    public void roll(List<LootBoxReward> rewards) {
+        boolean single = selectedCount == 1;
+        settingsElement.setEnabled(single);
+        openButton.setEnabled(single);
+        rewardPreviewLayout.setEnabled(single);
+        controllerElement.roll(rewards, selectedCount, selectedSpeed);
     }
 
-    @Override
+    public void unbox() {
+        setUnboxing(true);
+        MessageService.get().sendAndAwait(
+                "sim:lb-roll-req",
+                new RollLootBoxPayload(selectedCount, selectedSpeed),
+                "sim:lb-roll-res",
+                RollLootBoxPayload.class
+        ).whenComplete((response, throwable) -> {
+            if (throwable != null) {
+                raiseError("§cПроизошла непредвиденная ошибка");
+                LoggerUtils.error("Unexpected error while loading items", throwable);
+                return;
+            }
+
+            roll(response.getResult());
+        });
+    }
+
     public void stopUnboxing() {
         setUnboxing(false);
         update();
+    }
+
+    public void raiseOptionAction(LootBoxOption option) {
+        switch (option.getModalType()) {
+            case ERROR:
+                raiseError(option.getUnavailableText());
+                break;
+            case DONATE:
+                donateModal.load(option.getId(), 1);
+                donateModal.setOnSuccessPurchase(() -> {
+                    if (option instanceof MultipleOpenOption) {
+                        playerData.getAvailableCounts().add(((MultipleOpenOption) option).getCount());
+                    } else if (option instanceof SpeedRollOption) {
+                        playerData.getAvailableSpeeds().add(((SpeedRollOption) option).getSpeed());
+                    }
+                });
+                donateModal.open();
+                break;
+        }
+    }
+
+    public Function<LootBoxReward, Color> getRarityColorProvider() {
+        return reward -> reward.getGameObject() instanceof HasRarity
+                ? HasRarityElement.fromRarity(((HasRarity) reward.getGameObject()).getRarity())
+                : null;
+    }
+
+    public CompletableFuture<Collection<? extends LootBoxReward>> loadRewards(int loadedCount) {
+        return CompletableFuture.completedFuture(lootBox.getRewards());
     }
 
 }

@@ -12,12 +12,12 @@ public class AuraFactory implements GameObjectFactory<AuraDefinition, Aura> {
     }
 
     @Override
-    public Aura create(AuraDefinition properties) {
+    public Aura create(AuraDefinition definition) {
         Aura aura = new Aura();
-        aura.setName(properties.getName());
-        aura.setRarity(properties.getRarity());
-        aura.setStats(properties.getStats().random());
-        normalize(properties, aura);
+        aura.setName(definition.getName());
+        aura.setRarity(definition.getRarity());
+        aura.setStats(definition.getStats().random());
+        normalize(definition, aura);
         return aura;
     }
 

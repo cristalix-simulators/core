@@ -168,6 +168,10 @@ public final class BigNumber implements Comparable<BigNumber> {
         return this;
     }
 
+    public BigNumber floor() {
+        return new BigNumber(Math.floor(toDouble()));
+    }
+
     public BigNumber negate() {
         return new BigNumber(-mantissa, exponent);
     }
@@ -178,6 +182,24 @@ public final class BigNumber implements Comparable<BigNumber> {
 
     public double toDouble() {
         return mantissa * Math.pow(10, exponent);
+    }
+
+    public int toInt() {
+        double value = toDouble();
+        if (value > Integer.MAX_VALUE) return Integer.MAX_VALUE;
+        if (value < Integer.MIN_VALUE) return Integer.MIN_VALUE;
+        return (int) value;
+    }
+
+    public long toLong() {
+        double value = toDouble();
+        if (value > Long.MAX_VALUE) return Long.MAX_VALUE;
+        if (value < Long.MIN_VALUE) return Long.MIN_VALUE;
+        return (long) value;
+    }
+
+    public float toFloat() {
+        return (float) toDouble();
     }
 
     public void setMin(BigNumber min) {

@@ -1,6 +1,6 @@
 package dev.matswuuu.simulator.world;
 
-import dev.matswuuu.simulator.visual.TextureDisplay;
+import dev.matswuuu.simulator.visual.display.texture.TextureDisplay;
 import gg.cristalix.enginex.animation.Animation;
 import gg.cristalix.enginex.animation.simple.SimpleAnimation;
 import gg.cristalix.enginex.color.palette.Palette;

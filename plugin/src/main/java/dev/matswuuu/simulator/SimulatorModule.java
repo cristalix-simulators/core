@@ -11,24 +11,35 @@ import dev.matswuuu.simulator.donate.SimulatorDonateCustomizer;
 import dev.matswuuu.simulator.donate.command.GiveFakeBalanceCommand;
 import dev.matswuuu.simulator.donate.command.OpenDonateMenuCommand;
 import dev.matswuuu.simulator.donate.listener.PlayerDonateEventListener;
+import dev.matswuuu.simulator.donate.listener.RequestDonateProductPayloadListener;
 import dev.matswuuu.simulator.game.GameObject;
 import dev.matswuuu.simulator.game.aura.AuraFactory;
 import dev.matswuuu.simulator.game.aura.AuraService;
 import dev.matswuuu.simulator.game.aura.inventory.AuraSelectableItemUpdateListener;
+import dev.matswuuu.simulator.game.aura.inventory.RequestLoadItemsAuraPayloadListener;
 import dev.matswuuu.simulator.config.ConfigModule;
 import dev.matswuuu.simulator.config.command.ReloadConfigCommand;
 import dev.matswuuu.simulator.core.realm.RealmInitializer;
 import dev.matswuuu.simulator.donate.DonateService;
 import dev.matswuuu.simulator.game.GameObjectService;
 import dev.matswuuu.simulator.game.aura.inventory.RequestLoadItemsAuraPayloadListener;
+import dev.matswuuu.simulator.game.pet.PetFactory;
+import dev.matswuuu.simulator.game.pet.PetService;
+import dev.matswuuu.simulator.game.pet.inventory.PetSelectableItemUpdateListener;
+import dev.matswuuu.simulator.game.pet.inventory.RequestLoadItemsPetPayloadListener;
 import dev.matswuuu.simulator.game.resource.GameResource;
 import dev.matswuuu.simulator.game.resource.GameResourceFactory;
 import dev.matswuuu.simulator.game.resource.GameResourceService;
 import dev.matswuuu.simulator.game.resource.config.GameResourceConfig;
+import dev.matswuuu.simulator.game.resource.config.GameResourceDefinition;
 import dev.matswuuu.simulator.leaderboard.LeaderboardService;
 import dev.matswuuu.simulator.leaderboard.command.LeaderboardCommand;
 import dev.matswuuu.simulator.leaderboard.listener.PlayerJoinLeaderboardEventListener;
+import dev.matswuuu.simulator.lootbox.LootBoxMenu;
 import dev.matswuuu.simulator.lootbox.LootBoxService;
+import dev.matswuuu.simulator.lootbox.adapter.DonateCurrencyAdapter;
+import dev.matswuuu.simulator.lootbox.adapter.GameResourceCurrencyAdapter;
+import dev.matswuuu.simulator.lootbox.listener.PlayerInteractLootBoxEventListener;
 import dev.matswuuu.simulator.menu.MenuService;
 import dev.matswuuu.simulator.notification.NotificationService;
 import dev.matswuuu.simulator.permission.PermissionListener;
@@ -97,12 +108,14 @@ public abstract class SimulatorModule<T extends ConfigModule> implements AppModu
     protected GameObjectService gameObjectService;
     protected GameResourceService resourceService;
     protected AuraService auraService;
+    protected PetService petService;
     protected LootBoxService lootBoxService;
     protected VisualObjectService visualObjectService;
     protected MenuService menuService;
     protected NotificationService notificationService;
 
     protected InventoryMenu inventoryMenu;
+    protected LootBoxMenu lootBoxMenu;
     protected HudUpdater hudUpdater;
 
     protected SimulatorPlayerFactory<?> simulatorPlayerFactory;
@@ -134,6 +147,7 @@ public abstract class SimulatorModule<T extends ConfigModule> implements AppModu
         pluginManager.registerEvents(new VisualObjectListener(visualObjectService), plugin);
 
         pluginManager.registerEvents(new WorldListener(worldService), plugin);
+        pluginManager.registerEvents(new PlayerInteractLootBoxEventListener(lootBoxService, lootBoxMenu), plugin);
         pluginManager.registerEvents(new PlayerDonateEventListener(donateService), plugin);
 
         DeferredMessageHandler messageHandler = new DeferredMessageHandler(plugin, "sim:mod-loaded");
@@ -144,6 +158,9 @@ public abstract class SimulatorModule<T extends ConfigModule> implements AppModu
     protected void registerMessageListeners(MessageService messageService) {
         messageService.registerListener(new AuraSelectableItemUpdateListener(auraService));
         messageService.registerListener(new RequestLoadItemsAuraPayloadListener(messageService));
+        messageService.registerListener(new PetSelectableItemUpdateListener(petService));
+        messageService.registerListener(new RequestLoadItemsPetPayloadListener(messageService));
+        messageService.registerListener(new RequestDonateProductPayloadListener(donateService, messageService));
     }
 
     protected void registerCommands(IBukkitCommanderService commanderService) {
@@ -195,16 +212,25 @@ public abstract class SimulatorModule<T extends ConfigModule> implements AppModu
         this.gameObjectService = new GameObjectService();
         gameObjectService.registerConfig(configModule.getGameResourceConfig());
         gameObjectService.registerConfig(configModule.getAuraConfig());
+        gameObjectService.registerConfig(configModule.getPetConfig());
         gameObjectService.registerFactory(new GameResourceFactory());
         gameObjectService.registerFactory(new AuraFactory());
+        gameObjectService.registerFactory(new PetFactory());
         this.resourceService = new GameResourceService();
         this.auraService = new AuraService();
-        this.lootBoxService = new LootBoxService(worldService, gameObjectService, donateService, configModule.getLootBoxConfig());
+        this.petService = new PetService();
+
+        this.lootBoxService = new LootBoxService(worldService, gameObjectService, configModule.getLootBoxConfig());
+        gameObjectService.getAllDefinitions(GameResourceDefinition.class)
+                .forEach(definition -> lootBoxService.registerCurrencyAdapter(new GameResourceCurrencyAdapter(definition)));
+        lootBoxService.registerCurrencyAdapter(new DonateCurrencyAdapter(donateService));
+
         this.visualObjectService = new VisualObjectService(messageService);
         this.menuService = new MenuService(messageService);
         this.notificationService = new NotificationService(messageService);
 
         this.inventoryMenu = new InventoryMenu(permissionService, tabService, messageService);
+        this.lootBoxMenu = new LootBoxMenu(lootBoxService, messageService);
         this.hudUpdater = new HudUpdater(messageService);
         Bukkit.getScheduler().runTaskTimer(plugin, () -> hudUpdater.updateHud(), 0, 20);
 

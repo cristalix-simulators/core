@@ -1,7 +1,11 @@
 package dev.matswuuu.simulator.lootbox.element;
 
 import dev.matswuuu.simulator.lootbox.LootBox;
+import dev.matswuuu.simulator.lootbox.LootBoxMenu;
 import dev.matswuuu.simulator.lootbox.LootBoxSettings;
+import dev.matswuuu.simulator.lootbox.PlayerLootBoxData;
+import dev.matswuuu.simulator.number.BigNumber;
+import dev.matswuuu.simulator.util.NumberUtils;
 import gg.cristalix.enginex.Enginex;
 import gg.cristalix.enginex.color.palette.ButtonColor;
 import gg.cristalix.enginex.element.button.Button;
@@ -13,34 +17,29 @@ import java.util.function.Function;
 
 public class OpenButton extends Button {
 
-    private final LootBox lootBox;
+    private final LootBoxMenu menu;
 
-    public OpenButton(LootBox lootBox) {
-        this.lootBox = lootBox;
+    public OpenButton(LootBoxMenu menu) {
+        this.menu = menu;
 
         registerEvent(ButtonLeftActionEvent.class, event -> {
             setActiveInstant(false);
-            lootBox.unbox();
+            menu.unbox();
         });
     }
 
     public void updateText() {
+        int selectedCount = menu.getSelectedCount();
+        if (selectedCount < 1) return;
+
+        LootBox lootBox = menu.getLootBox();
         LootBoxSettings settings = lootBox.getSettings();
+        PlayerLootBoxData playerData = menu.getPlayerData();
         String emoji = settings.getCurrencyEmoji();
+        double discount = playerData.getDiscount();
 
-        int selectedAmount = lootBox.getSelectedAmount();
-        double originalPrice = lootBox.getRawPrice(1) * selectedAmount;
-        double price = lootBox.getPrice(selectedAmount);
-
-        Function<Double, String> priceFormatter = settings.getPriceFormatter();
-        String o = priceFormatter.apply(originalPrice);
-        String p = priceFormatter.apply(price);
-
-        if (originalPrice == price) {
-            setText(String.format("Открыть за %s %s", emoji, p));
-        } else {
-            setText(String.format("Открыть за %s §7§m%s§r %s", emoji, o, p));
-        }
+        BigNumber price = lootBox.getPrice(selectedCount, 0);
+        setText(String.format("Открыть за %s", NumberUtils.formatPrice(emoji, price, discount)));
     }
 
     public CompletableFuture<Void> error(String errorMessage) {

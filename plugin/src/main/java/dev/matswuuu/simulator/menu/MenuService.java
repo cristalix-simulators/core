@@ -13,11 +13,17 @@ public class MenuService {
         this.messageService = messageService;
     }
 
-    public void showError(SimulatorPlayer simulatorPlayer, String errorMessage) {
+    public void showError(SimulatorPlayer simulatorPlayer,
+                          String reason,
+                          String errorMessage) {
         if (StringUtils.isBlank(errorMessage)) return;
 
-        var payload = new ShowMenuErrorPayload(errorMessage);
+        var payload = new ShowMenuErrorPayload(reason, errorMessage);
         messageService.send(simulatorPlayer.getPlayer(), "sim:menu-error", payload);
+    }
+
+    public void showError(SimulatorPlayer simulatorPlayer, String errorMessage) {
+        showError(simulatorPlayer, null, errorMessage);
     }
 
 }

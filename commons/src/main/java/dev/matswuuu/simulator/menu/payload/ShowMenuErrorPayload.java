@@ -9,6 +9,7 @@ import lombok.NoArgsConstructor;
 @Data
 public class ShowMenuErrorPayload {
 
+    private String reason;
     private String errorMessage;
 
 }

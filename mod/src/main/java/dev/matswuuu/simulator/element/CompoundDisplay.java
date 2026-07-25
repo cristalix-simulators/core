@@ -2,9 +2,10 @@ package dev.matswuuu.simulator.element;
 
 import dev.matswuuu.simulator.game.GameObject;
 import dev.matswuuu.simulator.util.MessageUtils;
-import dev.matswuuu.simulator.visual.ItemDisplay;
-import dev.matswuuu.simulator.visual.ModelDisplay;
-import dev.matswuuu.simulator.visual.TextureDisplay;
+import dev.matswuuu.simulator.visual.display.Display;
+import dev.matswuuu.simulator.visual.display.item.ItemDisplay;
+import dev.matswuuu.simulator.visual.display.model.ModelDisplay;
+import dev.matswuuu.simulator.visual.display.texture.TextureDisplay;
 import dev.xdark.clientapi.item.ItemStack;
 import dev.xdark.clientapi.resource.ResourceLocation;
 import gg.cristalix.enginex.Enginex;
@@ -108,18 +109,26 @@ public class CompoundDisplay extends AbstractElement<CompoundDisplay> {
     }
 
     public CompoundDisplay apply(GameObject object) {
-        TextureDisplay textureDisplay = object.getTextureDisplay();
-        ItemDisplay itemDisplay = object.getItemDisplay();
-        ModelDisplay modelDisplay = object.getModelDisplay();
+        return apply(object.getDisplay());
+    }
 
-        if (textureDisplay != null && textureDisplay.isValid()) {
-            setTexture(textureDisplay.getPath());
-        } else if (itemDisplay != null && itemDisplay.isValid()) {
-            setItem(itemDisplay.getItem());
-        } else if (modelDisplay != null && modelDisplay.isValid()) {
-            setModel(modelDisplay);
+    public CompoundDisplay apply(Display display) {
+        if (display instanceof TextureDisplay) {
+            TextureDisplay textureDisplay = (TextureDisplay) display;
+            if (textureDisplay.isValid()) {
+                setTexture(textureDisplay.getPath());
+            }
+        } else if (display instanceof ModelDisplay) {
+            ModelDisplay modelDisplay = (ModelDisplay) display;
+            if (modelDisplay.isValid()) {
+                setModel(modelDisplay);
+            }
+        } else if (display instanceof ItemDisplay) {
+            ItemDisplay itemDisplay = (ItemDisplay) display;
+            if (itemDisplay.isValid()) {
+                setItem(itemDisplay.getItem());
+            }
         }
-
         return this;
     }
 

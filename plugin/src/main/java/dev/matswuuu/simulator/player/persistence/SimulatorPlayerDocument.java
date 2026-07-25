@@ -5,6 +5,9 @@ import dev.matswuuu.simulator.game.aura.persistent.AuraDocument;
 import dev.matswuuu.simulator.game.persistent.GameObjectDocument;
 import dev.matswuuu.simulator.game.resource.GameResource;
 import dev.matswuuu.simulator.game.resource.persistent.GameResourceDocument;
+import dev.matswuuu.simulator.lootbox.persistent.PlayerLootBoxStoreDocument;
+import dev.matswuuu.simulator.pet.Pet;
+import dev.matswuuu.simulator.game.pet.persistent.PetDocument;
 import dev.matswuuu.simulator.player.SimulatorPlayer;
 import lombok.Data;
 
@@ -18,6 +21,8 @@ public abstract class SimulatorPlayerDocument<T extends SimulatorPlayer> {
     private Map<String, Integer> purchasedDonate = new HashMap<>();
     private Set<GameResourceDocument> resources = new HashSet<>();
     private List<AuraDocument> auras = new ArrayList<>();
+    private List<PetDocument> pets = new ArrayList<>();
+    private PlayerLootBoxStoreDocument lootBoxStore;
 
     protected abstract T createPlayer(UUID playerId);
 
@@ -27,9 +32,13 @@ public abstract class SimulatorPlayerDocument<T extends SimulatorPlayer> {
         setAuras(simulatorPlayer.getAuras().stream()
                 .map(GameObjectDocument::<Aura, AuraDocument>from)
                 .toList());
+        setPets(simulatorPlayer.getPets().stream()
+                .map(GameObjectDocument::<Pet, PetDocument>from)
+                .toList());
         setResources(simulatorPlayer.getResources().values().stream()
                 .map(GameObjectDocument::<GameResource, GameResourceDocument>from)
                 .collect(Collectors.toSet()));
+        setLootBoxStore(PlayerLootBoxStoreDocument.from(simulatorPlayer.getLootBoxStore()));
     }
 
     public T read() {
@@ -40,6 +49,12 @@ public abstract class SimulatorPlayerDocument<T extends SimulatorPlayer> {
         simulatorPlayer.setAuras(auras.stream()
                 .map(AuraDocument::to)
                 .collect(Collectors.toList()));
+        simulatorPlayer.setPets(pets.stream()
+                .map(PetDocument::to)
+                .collect(Collectors.toList()));
+        if (lootBoxStore != null) {
+            simulatorPlayer.setLootBoxStore(PlayerLootBoxStoreDocument.to(lootBoxStore));
+        }
         return simulatorPlayer;
     }
 

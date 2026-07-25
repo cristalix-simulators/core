@@ -6,6 +6,7 @@ import dev.matswuuu.simulator.world.SimulatorWorldService;
 import lombok.Setter;
 import org.bukkit.entity.Player;
 import org.bukkit.event.EventHandler;
+import org.bukkit.event.EventPriority;
 import org.bukkit.event.Listener;
 import org.bukkit.event.block.*;
 import org.bukkit.event.entity.EntityChangeBlockEvent;
@@ -44,7 +45,7 @@ public class CancellablePlayerListener implements Listener {
         event.setCancelled(disableBlockInteractions);
     }
 
-    @EventHandler
+    @EventHandler(priority = EventPriority.MONITOR)
     public void onPlayerInteract(PlayerInteractEvent event) {
         event.setCancelled(disableBlockInteractions);
     }

@@ -1,8 +1,9 @@
 package dev.matswuuu.simulator.lootbox.element;
 
+import dev.matswuuu.simulator.lootbox.LootBoxMenu;
 import dev.matswuuu.simulator.lootbox.LootBoxReward;
 import dev.matswuuu.simulator.lootbox.LootBoxSettings;
-import dev.matswuuu.simulator.lootbox.util.RandomUtils;
+import dev.matswuuu.simulator.util.RandomUtils;
 import gg.cristalix.enginex.animation.Animation;
 import gg.cristalix.enginex.animation.AnimationClip;
 import gg.cristalix.enginex.animation.easing.EasingFunc;
@@ -23,7 +24,7 @@ import java.util.Set;
 @Accessors(chain = true)
 public class RollElement extends HorizontalScrollView<HorizontalLayout> {
 
-    private final LootBoxSettings settings;
+    private final LootBoxMenu lootBox;
     private final Set<LootBoxReward> rewards;
 
     @Setter
@@ -36,10 +37,9 @@ public class RollElement extends HorizontalScrollView<HorizontalLayout> {
     double initialPosX;
     Double startProgress;
 
-    public RollElement(LootBoxSettings settings,
-                       Set<LootBoxReward> rewards) {
+    public RollElement(LootBoxMenu lootBox, Set<LootBoxReward> rewards) {
         super(HorizontalLayout.class);
-        this.settings = settings;
+        this.lootBox = lootBox;
         this.rewards = rewards;
 
         layout.setSpacing(4);
@@ -51,16 +51,13 @@ public class RollElement extends HorizontalScrollView<HorizontalLayout> {
     }
 
     private void addRewards(Set<LootBoxReward> rewards, int count) {
-        boolean realistic = settings.isRealisticProbability();
         for (int i = 0; i < count; i++) {
-            LootBoxReward reward = realistic ?
-                    RandomUtils.getRealisticRandom(rewards) : RandomUtils.getRandom(rewards);
-            addReward(reward, 0);
+            addReward(RandomUtils.getRandom(rewards), 0);
         }
     }
 
     private SlotElement addReward(LootBoxReward reward, int index) {
-        SlotElement slotElement = new SlotElement(settings, reward);
+        SlotElement slotElement = new SlotElement(lootBox, reward);
         layout.addChild(index, slotElement);
         return slotElement;
     }
@@ -77,7 +74,6 @@ public class RollElement extends HorizontalScrollView<HorizontalLayout> {
         double spacing = layout.getSpacing();
         int winningIndex = layout.getChildCount() - currentIndex;
         SlotElement winnerElement = addReward(reward, winningIndex);
-//        menu.updateItem();
 
         double x = getSizeX();
         double slotX = SlotElement.SIZE.getX();

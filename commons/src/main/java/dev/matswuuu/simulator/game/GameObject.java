@@ -1,10 +1,10 @@
 package dev.matswuuu.simulator.game;
 
 import dev.matswuuu.simulator.TypeRegistry;
-import dev.matswuuu.simulator.game.resource.GameResource;
-import dev.matswuuu.simulator.visual.ItemDisplay;
-import dev.matswuuu.simulator.visual.ModelDisplay;
-import dev.matswuuu.simulator.visual.TextureDisplay;
+import dev.matswuuu.simulator.visual.display.Display;
+import dev.matswuuu.simulator.visual.display.item.ItemDisplay;
+import dev.matswuuu.simulator.visual.display.model.ModelDisplay;
+import dev.matswuuu.simulator.visual.display.texture.TextureDisplay;
 
 import java.util.Collections;
 import java.util.List;
@@ -24,15 +24,7 @@ public interface GameObject {
         return Collections.emptyList();
     }
 
-    default TextureDisplay getTextureDisplay() {
-        return null;
-    }
-
-    default ItemDisplay getItemDisplay() {
-        return null;
-    }
-
-    default ModelDisplay getModelDisplay() {
+    default Display getDisplay() {
         return null;
     }
 

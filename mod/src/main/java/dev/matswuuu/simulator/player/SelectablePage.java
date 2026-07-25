@@ -85,7 +85,6 @@ public abstract class SelectablePage<T extends GameObject> extends InventoryPage
     private Button deleteButton() {
         ConfirmationElement confirmationElement = new ConfirmationElement();
         confirmationElement.setMessage("Вы уверены, что действительно хотите удалить?");
-        confirmationElement.setCloseOnClick(true);
         confirmationElement.registerEvent(ConfirmEvent.class, event -> {
             if (!event.isConfirmed()) return;
 

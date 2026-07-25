@@ -3,6 +3,7 @@ package dev.matswuuu.simulator.player;
 import dev.matswuuu.config.ConfigSupplier;
 import dev.matswuuu.simulator.game.aura.AuraService;
 import dev.matswuuu.simulator.game.GameObjectService;
+import dev.matswuuu.simulator.game.pet.PetService;
 import dev.matswuuu.simulator.game.resource.GameResource;
 import dev.matswuuu.simulator.game.resource.config.GameResourceConfig;
 import dev.matswuuu.simulator.game.resource.config.GameResourceDefinition;
@@ -12,7 +13,6 @@ import dev.matswuuu.simulator.stat.StatService;
 import dev.matswuuu.simulator.visual.VisualObjectService;
 import dev.matswuuu.simulator.visual.WorldVisualObject;
 import dev.matswuuu.simulator.world.SimulatorWorldService;
-import org.bukkit.Chunk;
 import org.bukkit.attribute.Attribute;
 import org.bukkit.entity.Player;
 
@@ -28,6 +28,7 @@ public abstract class SimulatorPlayerInitializer<T extends SimulatorPlayer> {
     protected final StatService statService;
     protected final GameObjectService gameObjectService;
     protected final AuraService auraService;
+    protected final PetService petService;
     protected final VisualObjectService visualObjectService;
     protected final ConfigSupplier<GameResourceConfig> resourceConfig;
 
@@ -36,6 +37,7 @@ public abstract class SimulatorPlayerInitializer<T extends SimulatorPlayer> {
                                          StatService statService,
                                          GameObjectService gameObjectService,
                                          AuraService auraService,
+                                         PetService petService,
                                          VisualObjectService visualObjectService,
                                          ConfigSupplier<GameResourceConfig> resourceConfig) {
         this.worldService = worldService;
@@ -43,6 +45,7 @@ public abstract class SimulatorPlayerInitializer<T extends SimulatorPlayer> {
         this.statService = statService;
         this.gameObjectService = gameObjectService;
         this.auraService = auraService;
+        this.petService = petService;
         this.visualObjectService = visualObjectService;
         this.resourceConfig = resourceConfig;
     }
@@ -51,7 +54,7 @@ public abstract class SimulatorPlayerInitializer<T extends SimulatorPlayer> {
         statService.registerStats(simulatorPlayer);
 
         Map<String, Double> initialResources = resourceConfig.get().getInitialResources();
-        for (GameResourceDefinition definition : gameObjectService.getAllProperties(GameResourceDefinition.class)) {
+        for (GameResourceDefinition definition : gameObjectService.getAllDefinitions(GameResourceDefinition.class)) {
             String resourceName = definition.getName();
             if (simulatorPlayer.getResource(resourceName) == null) {
                 GameResource resource = gameObjectService.create(definition);
@@ -62,6 +65,7 @@ public abstract class SimulatorPlayerInitializer<T extends SimulatorPlayer> {
 
         gameObjectService.normalize(simulatorPlayer.getResources().values());
         gameObjectService.normalize(simulatorPlayer.getAuras());
+        gameObjectService.normalize(simulatorPlayer.getPets());
     }
 
     public void initializePlayer(T simulatorPlayer) {
@@ -74,6 +78,8 @@ public abstract class SimulatorPlayerInitializer<T extends SimulatorPlayer> {
 
         simulatorPlayer.getActiveAura()
                 .ifPresent(activeAura -> auraService.setSelected(simulatorPlayer, activeAura, true));
+        simulatorPlayer.getActivePet()
+                .ifPresent(activePet -> petService.setSelected(simulatorPlayer, activePet, true));
     }
 
     public void initializeMods(T simulatorPlayer) {

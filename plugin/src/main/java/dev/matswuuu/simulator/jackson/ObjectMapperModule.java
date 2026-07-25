@@ -1,6 +1,5 @@
 package dev.matswuuu.simulator.jackson;
 
-import com.fasterxml.jackson.annotation.JsonAutoDetect;
 import dev.matswuuu.config.wada.addons.donate.mixin.*;
 import dev.matswuuu.config.wada.color.ColorDeserializer;
 import dev.matswuuu.message.serializer.json.ItemStackJsonSerializer;
@@ -10,8 +9,11 @@ import dev.matswuuu.simulator.core.realm.RealmIdDeserializer;
 import dev.matswuuu.simulator.game.GameObject;
 import dev.matswuuu.simulator.game.GameObjectMixin;
 import dev.matswuuu.simulator.game.aura.persistent.AuraDocument;
+import dev.matswuuu.simulator.game.pet.persistent.PetDocument;
 import dev.matswuuu.simulator.game.resource.GameResource;
 import dev.matswuuu.simulator.game.resource.persistent.GameResourceDocument;
+import dev.matswuuu.simulator.lootbox.LootBoxOptionMixin;
+import dev.matswuuu.simulator.lootbox.option.LootBoxOption;
 import dev.matswuuu.simulator.number.BigNumber;
 import dev.matswuuu.simulator.pet.Pet;
 import dev.matswuuu.simulator.stat.*;
@@ -20,11 +22,12 @@ import dev.matswuuu.simulator.stat.config.StatDefinitionMixin;
 import dev.matswuuu.simulator.stat.persistent.FlatStatDocument;
 import dev.matswuuu.simulator.stat.persistent.PercentStatDocument;
 import dev.matswuuu.simulator.stat.range.StatRange;
-import dev.matswuuu.simulator.visual.BukkitItemDisplay;
-import dev.matswuuu.simulator.visual.ItemDisplay;
-import dev.matswuuu.simulator.visual.ItemDisplayMixin;
-import dev.matswuuu.simulator.visual.ModelDisplay;
-import dev.matswuuu.simulator.visual.model.ModelDisplayMixin;
+import dev.matswuuu.simulator.visual.display.Display;
+import dev.matswuuu.simulator.visual.display.DisplayMixin;
+import dev.matswuuu.simulator.visual.display.item.BukkitItemDisplay;
+import dev.matswuuu.simulator.visual.display.item.ItemDisplay;
+import dev.matswuuu.simulator.visual.display.model.ModelDisplay;
+import dev.matswuuu.simulator.visual.display.texture.TextureDisplay;
 import dev.matswuuu.wada.menu.donate.data.DonateCategoryData;
 import dev.matswuuu.wada.menu.donate.data.DonateSettings;
 import dev.matswuuu.wada.menu.donate.data.amount.ItemAmount;
@@ -32,7 +35,6 @@ import dev.matswuuu.wada.menu.donate.data.item.DonateItemData;
 import dev.matswuuu.wada.menu.donate.data.price.ItemPrice;
 import gg.cristalix.wada.color.Color;
 import org.bukkit.inventory.ItemStack;
-import org.slf4j.MDC;
 import ru.cristalix.core.realm.RealmId;
 import tools.jackson.databind.json.JsonMapper;
 import tools.jackson.databind.jsontype.NamedType;
@@ -54,13 +56,14 @@ public class ObjectMapperModule implements AppModule {
             module.addDeserializer(Color.class, new ColorDeserializer());
             b.addModule(module);
 
-            b.addMixIn(ItemDisplay.class, ItemDisplayMixin.class);
-            b.addMixIn(ModelDisplay.class, ModelDisplayMixin.class);
+            b.addMixIn(Display.class, DisplayMixin.class);
 
             b.addMixIn(GameObject.class, GameObjectMixin.class);
             b.addMixIn(Stat.class, StatMixin.class);
             b.addMixIn(StatRange.class, StatRangeMixin.class);
             b.addMixIn(StatDefinition.class, StatDefinitionMixin.class);
+
+            b.addMixIn(LootBoxOption.class, LootBoxOptionMixin.class);
 
             b.addMixIn(ItemAmount.class, ItemAmountMixin.class);
             b.addMixIn(ItemPrice.class, ItemPriceMixin.class);
@@ -78,8 +81,8 @@ public class ObjectMapperModule implements AppModule {
                     new NamedType(FlatStatDocument.class, FlatStat.TYPE),
                     new NamedType(PercentStatDocument.class, PercentStat.TYPE),
                     new NamedType(GameResourceDocument.class, GameResource.TYPE),
-                    new NamedType(AuraDocument.class, Aura.TYPE)
-//                    new NamedType(PetDoc.class, Pet.TYPE),
+                    new NamedType(AuraDocument.class, Aura.TYPE),
+                    new NamedType(PetDocument.class, Pet.TYPE)
             );
 //
 //            b.changeDefaultVisibility(vc -> vc

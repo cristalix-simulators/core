@@ -10,6 +10,7 @@ import dev.matswuuu.config.wada.addons.WadaAddonsConfigModule;
 import dev.matswuuu.simulator.AppModule;
 import dev.matswuuu.simulator.SimulatorPlugin;
 import dev.matswuuu.simulator.game.aura.config.AuraConfig;
+import dev.matswuuu.simulator.game.pet.config.PetConfig;
 import dev.matswuuu.simulator.core.realm.RealmConfig;
 import dev.matswuuu.simulator.database.MongoConfig;
 import dev.matswuuu.simulator.donate.config.DonateConfig;
@@ -56,6 +57,8 @@ public abstract class ConfigModule implements AppModule {
     private ConfigSupplier<GameResourceConfig> gameResourceConfig;
     @Getter
     private ConfigSupplier<AuraConfig> auraConfig;
+    @Getter
+    private ConfigSupplier<PetConfig> petConfig;
 
     @Getter
     private WadaConfigModule wadaConfigModule;
@@ -84,6 +87,11 @@ public abstract class ConfigModule implements AppModule {
     protected void registerConfigs(ConfigurationService service) {
         this.realmConfig = service.registerConfig(RealmConfig.class, "core.realm");
 
+        this.wadaConfigModule = new WadaConfigModule();
+        wadaConfigModule.register(service);
+        this.wadaAddonsConfigModule = new WadaAddonsConfigModule();
+        wadaAddonsConfigModule.register(service);
+
         this.mongoConfig = service.registerConfig(MongoConfig.class, "simulator.database.mongo");
         this.permissionConfig = service.registerConfig(PermissionConfig.class, "simulator.permission");
         this.donateConfig = service.registerConfig(DonateConfig.class, "simulator.donate");
@@ -94,11 +102,7 @@ public abstract class ConfigModule implements AppModule {
         this.statConfig = service.registerConfig(StatConfig.class, "simulator.stat");
         this.gameResourceConfig = service.registerConfig(GameResourceConfig.class, "simulator.resource");
         this.auraConfig = service.registerConfig(AuraConfig.class, "simulator.aura");
-
-        this.wadaConfigModule = new WadaConfigModule();
-        wadaConfigModule.register(service);
-        this.wadaAddonsConfigModule = new WadaAddonsConfigModule();
-        wadaAddonsConfigModule.register(service);
+        this.petConfig = service.registerConfig(PetConfig.class, "simulator.pet");
     }
 
     @Override

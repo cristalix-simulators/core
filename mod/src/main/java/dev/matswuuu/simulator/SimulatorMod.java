@@ -2,6 +2,8 @@ package dev.matswuuu.simulator;
 
 import dev.matswuuu.simulator.element.HudService;
 import dev.matswuuu.simulator.game.GameObject;
+import dev.matswuuu.simulator.lootbox.LootBoxMenuManager;
+import dev.matswuuu.simulator.lootbox.option.LootBoxOption;
 import dev.matswuuu.simulator.notification.NotificationService;
 import dev.matswuuu.simulator.player.InventoryMenuManager;
 import dev.matswuuu.simulator.settings.KeyBind;
@@ -9,6 +11,9 @@ import dev.matswuuu.simulator.stat.Stat;
 import dev.matswuuu.simulator.stat.range.StatRange;
 import dev.matswuuu.simulator.util.MessageUtils;
 import dev.matswuuu.simulator.visual.VisualObjectService;
+import dev.matswuuu.simulator.visual.display.Display;
+import dev.matswuuu.simulator.visual.display.item.ClientItemDisplay;
+import dev.matswuuu.simulator.visual.display.item.ItemDisplay;
 import gg.cristalix.enginex.Enginex;
 import gg.cristalix.enginex.JavaMod;
 import gg.cristalix.enginex.transfer.ModTransfer;
@@ -38,6 +43,7 @@ public abstract class SimulatorMod extends JavaMod {
         registerBean(new HudService());
         registerBean(new NotificationService());
         registerBean(new InventoryMenuManager());
+        registerBean(new LootBoxMenuManager());
     }
 
     protected void registerBinds() {
@@ -83,9 +89,15 @@ public abstract class SimulatorMod extends JavaMod {
 
     @Override
     public void asyncOnLoad() {
+        Display.REGISTRY.registerSubtype("bukkit-item", ClientItemDisplay.class);
+        ItemDisplay.REGISTRY.registerSubtype("bukkit-item", ClientItemDisplay.class);
+
         MessageUtils.registerDeserializer(Stat.REGISTRY);
         MessageUtils.registerDeserializer(StatRange.REGISTRY);
+        MessageUtils.registerDeserializer(Display.REGISTRY);
+        MessageUtils.registerDeserializer(ItemDisplay.REGISTRY);
         MessageUtils.registerDeserializer(GameObject.REGISTRY);
+        MessageUtils.registerDeserializer(LootBoxOption.REGISTRY);
 
         registerBeans();
         initBeans();

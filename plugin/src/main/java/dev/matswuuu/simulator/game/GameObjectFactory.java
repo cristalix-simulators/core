@@ -4,8 +4,8 @@ public interface GameObjectFactory<P, T extends GameObject> {
 
     Class<?> getDefinitionType();
 
-    T create(P properties);
+    T create(P definition);
 
-    void normalize(P properties, T object);
+    void normalize(P definition, T object);
 
 }

@@ -1,8 +1,6 @@
 package dev.matswuuu.simulator.util;
 
-import dev.matswuuu.simulator.visual.ModelDisplay;
-import dev.matswuuu.simulator.visual.model.EntityModelDisplay;
-import io.netty.handler.ipfilter.UniqueIpFilter;
+import dev.matswuuu.simulator.visual.display.model.EntityModelDisplay;
 import lombok.experimental.UtilityClass;
 import org.apache.commons.lang3.StringUtils;
 import org.bukkit.craftbukkit.v1_12_R1.entity.CraftEntity;

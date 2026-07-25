@@ -2,9 +2,12 @@ package dev.matswuuu.simulator.player;
 
 import dev.matswuuu.simulator.aura.Aura;
 import dev.matswuuu.simulator.game.aura.AuraPlayer;
+import dev.matswuuu.simulator.game.pet.PetPlayer;
 import dev.matswuuu.simulator.game.resource.GameResource;
 import dev.matswuuu.simulator.game.resource.ResourcePlayer;
+import dev.matswuuu.simulator.lootbox.PlayerLootBoxStore;
 import dev.matswuuu.simulator.number.BigNumber;
+import dev.matswuuu.simulator.pet.Pet;
 import dev.matswuuu.simulator.player.persistence.SimulatorPlayerDocument;
 import dev.matswuuu.simulator.rebirth.RebornPlayer;
 import dev.matswuuu.simulator.stat.Stat;
@@ -18,7 +21,7 @@ import java.util.*;
 
 @Data
 public abstract class SimulatorPlayer
-        implements StatHolder, RebornPlayer, ResourcePlayer, AuraPlayer {
+        implements StatHolder, RebornPlayer, ResourcePlayer, AuraPlayer, PetPlayer {
 
     private final UUID id;
     private Map<String, Integer> purchasedDonate = new HashMap<>();
@@ -26,6 +29,9 @@ public abstract class SimulatorPlayer
     private Map<String, GameResource> resources = new HashMap<>();
     private List<Aura> auras = new ArrayList<>();
     private UUID activeAuraId;
+    private List<Pet> pets = new ArrayList<>();
+    private UUID activePetId;
+    private PlayerLootBoxStore lootBoxStore = new PlayerLootBoxStore();
 
     private boolean modsLoaded;
     private SimulatorWorld currentWorld;
@@ -75,6 +81,16 @@ public abstract class SimulatorPlayer
     @Override
     public Optional<Aura> getActiveAura() {
         return getAura(activeAuraId);
+    }
+
+    @Override
+    public List<Pet> getPets() {
+        return pets;
+    }
+
+    @Override
+    public Optional<Pet> getActivePet() {
+        return getPet(activePetId);
     }
 
     @Override

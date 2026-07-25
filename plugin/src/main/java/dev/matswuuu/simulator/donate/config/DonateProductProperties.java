@@ -12,7 +12,7 @@ public class DonateProductProperties {
     @NotBlank
     private String id;
     @NotEmpty
-    private Map<@Min(0) Integer, @Min(0) @Max(20_000) Integer> price;
+    private Map<@Min(1) Integer, @Min(1) @Max(20_000) Integer> price;
     @NotNull
     private TransactionCategory category;
     private boolean allowBonuses = true;

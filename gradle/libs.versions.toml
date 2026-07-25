@@ -7,7 +7,7 @@ enginex = "5.16.4"
 cristalix-bundler = "6.1.6"
 diamondpaper = "1.3.7"
 bukkit-api = "1.15.5"
-wada = "4.12.2"
+wada = "4.13.4"
 wada-addons = "0.0.56"
 
 gson = "2.13.2"
