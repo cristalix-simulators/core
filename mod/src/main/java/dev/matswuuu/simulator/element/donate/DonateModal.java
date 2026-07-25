@@ -15,6 +15,8 @@ import gg.cristalix.enginex.element.screen.type.GuiModal;
 import gg.cristalix.enginex.event.input.MouseLeftClickEvent;
 import gg.cristalix.enginex.math.Relative;
 import gg.cristalix.enginex.math.V3;
+import gg.cristalix.enginex.sound.Sound;
+import gg.cristalix.enginex.sound.SoundPlayer;
 import lombok.Setter;
 
 @Setter
@@ -74,6 +76,8 @@ public class DonateModal extends GuiModal {
                 "sim:donate-buy-r",
                 BuyDonateProductPayload.class
         ).whenComplete((response, throwable) -> {
+            closeInstant();
+
             if (throwable != null) {
                 ((AbstractMenu) getScreen()).raiseError("§cПроизошла непредвиденная ошибка");
                 LoggerUtils.error("Unexpected error while loading donate product", throwable);
@@ -86,6 +90,7 @@ public class DonateModal extends GuiModal {
                 return;
             }
 
+            SoundPlayer.play(Sound.RANDOM_ORB);
             if (onSuccessPurchase != null) {
                 onSuccessPurchase.run();
             }
@@ -94,6 +99,7 @@ public class DonateModal extends GuiModal {
 
     public void load(String productId, int count) {
         this.productId = productId;
+        this.count = count;
 
         loadingElement.setEnabled(true);
         confirmationElement.setEnabled(false);
@@ -106,8 +112,10 @@ public class DonateModal extends GuiModal {
                 RequestDonateProductPayload.class
         ).whenComplete((response, throwable) -> {
             if (!productId.equals(this.productId)) return;
+            if (count != this.count) return;
 
             if (throwable != null) {
+                closeInstant();
                 ((AbstractMenu) getScreen()).raiseError("§cПроизошла непредвиденная ошибка");
                 LoggerUtils.error("Unexpected error while loading donate product", throwable);
                 return;

@@ -1,6 +1,7 @@
 package dev.matswuuu.simulator.lootbox.payload;
 
 import dev.matswuuu.simulator.lootbox.LootBoxReward;
+import dev.matswuuu.simulator.lootbox.PlayerLootBoxData;
 import dev.matswuuu.simulator.lootbox.option.SpeedRollOption;
 import lombok.AllArgsConstructor;
 import lombok.Data;
@@ -13,12 +14,15 @@ import java.util.List;
 @Data
 public class RollLootBoxPayload {
 
+    private String lootBoxId;
     private int count;
     private SpeedRollOption.RollSpeed speed;
 
     private List<LootBoxReward> result;
+    private PlayerLootBoxData updatedData;
 
-    public RollLootBoxPayload(int count, SpeedRollOption.RollSpeed speed) {
+    public RollLootBoxPayload(String lootBoxId, int count, SpeedRollOption.RollSpeed speed) {
+        this.lootBoxId = lootBoxId;
         this.count = count;
         this.speed = speed;
     }

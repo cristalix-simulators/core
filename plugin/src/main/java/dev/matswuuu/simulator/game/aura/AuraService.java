@@ -20,7 +20,7 @@ public class AuraService {
         auraManager.removeEntityAura(player.getEntityId());
 
         if (selected) {
-            TextureDisplay display = aura.getTextureDisplay();
+            TextureDisplay display = (TextureDisplay) aura.getTextureDisplay();
             AuraTexture texture = Optional.ofNullable(AuraTexture.getByName(display.getPath()))
                     .orElseGet(() -> new AuraTexture(display.getPath(), display.getHash()));
             gg.cristalix.wada.component.aura.data.Aura visualAura = gg.cristalix.wada.component.aura.data.Aura.builder()

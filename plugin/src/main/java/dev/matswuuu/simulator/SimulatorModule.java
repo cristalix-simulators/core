@@ -10,6 +10,7 @@ import dev.matswuuu.simulator.donate.SimulatorBalanceProvider;
 import dev.matswuuu.simulator.donate.SimulatorDonateCustomizer;
 import dev.matswuuu.simulator.donate.command.GiveFakeBalanceCommand;
 import dev.matswuuu.simulator.donate.command.OpenDonateMenuCommand;
+import dev.matswuuu.simulator.donate.listener.BuyDonateProductPayloadListener;
 import dev.matswuuu.simulator.donate.listener.PlayerDonateEventListener;
 import dev.matswuuu.simulator.donate.listener.RequestDonateProductPayloadListener;
 import dev.matswuuu.simulator.game.GameObject;
@@ -31,15 +32,18 @@ import dev.matswuuu.simulator.game.resource.GameResource;
 import dev.matswuuu.simulator.game.resource.GameResourceFactory;
 import dev.matswuuu.simulator.game.resource.GameResourceService;
 import dev.matswuuu.simulator.game.resource.config.GameResourceConfig;
+import dev.matswuuu.simulator.game.resource.command.AddResourceCommand;
 import dev.matswuuu.simulator.game.resource.config.GameResourceDefinition;
 import dev.matswuuu.simulator.leaderboard.LeaderboardService;
 import dev.matswuuu.simulator.leaderboard.command.LeaderboardCommand;
 import dev.matswuuu.simulator.leaderboard.listener.PlayerJoinLeaderboardEventListener;
+import dev.matswuuu.simulator.lootbox.LootBoxDonateProcessor;
 import dev.matswuuu.simulator.lootbox.LootBoxMenu;
 import dev.matswuuu.simulator.lootbox.LootBoxService;
 import dev.matswuuu.simulator.lootbox.adapter.DonateCurrencyAdapter;
 import dev.matswuuu.simulator.lootbox.adapter.GameResourceCurrencyAdapter;
 import dev.matswuuu.simulator.lootbox.listener.PlayerInteractLootBoxEventListener;
+import dev.matswuuu.simulator.lootbox.listener.RollLootBoxPayloadListener;
 import dev.matswuuu.simulator.menu.MenuService;
 import dev.matswuuu.simulator.notification.NotificationService;
 import dev.matswuuu.simulator.permission.PermissionListener;
@@ -161,6 +165,8 @@ public abstract class SimulatorModule<T extends ConfigModule> implements AppModu
         messageService.registerListener(new PetSelectableItemUpdateListener(petService));
         messageService.registerListener(new RequestLoadItemsPetPayloadListener(messageService));
         messageService.registerListener(new RequestDonateProductPayloadListener(donateService, messageService));
+        messageService.registerListener(new BuyDonateProductPayloadListener(donateService, messageService));
+        messageService.registerListener(new RollLootBoxPayloadListener(lootBoxService, messageService));
     }
 
     protected void registerCommands(IBukkitCommanderService commanderService) {
@@ -170,6 +176,7 @@ public abstract class SimulatorModule<T extends ConfigModule> implements AppModu
         commanderService.registerCommand(new OpenInventoryCommand(inventoryMenu));
         commanderService.registerCommand(new OpenDonateMenuCommand());
         commanderService.registerCommand(new GiveFakeBalanceCommand());
+        commanderService.registerCommand(new AddResourceCommand());
     }
 
     @Override
@@ -228,6 +235,8 @@ public abstract class SimulatorModule<T extends ConfigModule> implements AppModu
         this.visualObjectService = new VisualObjectService(messageService);
         this.menuService = new MenuService(messageService);
         this.notificationService = new NotificationService(messageService);
+
+        donateService.registerProcessor(new LootBoxDonateProcessor(lootBoxService));
 
         this.inventoryMenu = new InventoryMenu(permissionService, tabService, messageService);
         this.lootBoxMenu = new LootBoxMenu(lootBoxService, messageService);

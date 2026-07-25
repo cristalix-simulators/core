@@ -11,6 +11,7 @@ import dev.matswuuu.simulator.lootbox.option.LootBoxOption;
 import dev.matswuuu.simulator.lootbox.option.MultipleOpenOption;
 import dev.matswuuu.simulator.lootbox.option.SpeedRollOption;
 import dev.matswuuu.simulator.lootbox.payload.RollLootBoxPayload;
+import dev.matswuuu.simulator.number.BigNumber;
 import dev.matswuuu.simulator.rare.HasRarity;
 import gg.cristalix.enginex.color.Color;
 import gg.cristalix.enginex.element.Text;
@@ -156,7 +157,7 @@ public class LootBoxMenu extends AbstractMenu {
         setUnboxing(true);
         MessageService.get().sendAndAwait(
                 "sim:lb-roll-req",
-                new RollLootBoxPayload(selectedCount, selectedSpeed),
+                new RollLootBoxPayload(lootBox.getId(), selectedCount, selectedSpeed),
                 "sim:lb-roll-res",
                 RollLootBoxPayload.class
         ).whenComplete((response, throwable) -> {
@@ -166,6 +167,8 @@ public class LootBoxMenu extends AbstractMenu {
                 return;
             }
 
+            this.playerData = response.getUpdatedData();
+            update();
             roll(response.getResult());
         });
     }
@@ -181,8 +184,9 @@ public class LootBoxMenu extends AbstractMenu {
                 raiseError(option.getUnavailableText());
                 break;
             case DONATE:
-                donateModal.load(option.getId(), 1);
+                donateModal.load(option.getId());
                 donateModal.setOnSuccessPurchase(() -> {
+                    settingsElement.applyOption(option);
                     if (option instanceof MultipleOpenOption) {
                         playerData.getAvailableCounts().add(((MultipleOpenOption) option).getCount());
                     } else if (option instanceof SpeedRollOption) {
@@ -198,6 +202,10 @@ public class LootBoxMenu extends AbstractMenu {
         return reward -> reward.getGameObject() instanceof HasRarity
                 ? HasRarityElement.fromRarity(((HasRarity) reward.getGameObject()).getRarity())
                 : null;
+    }
+
+    public boolean hasSufficientBalance() {
+        return !playerData.getBalance().lessThan(lootBox.getPrice(selectedCount, playerData.getDiscount()));
     }
 
     public CompletableFuture<Collection<? extends LootBoxReward>> loadRewards(int loadedCount) {
