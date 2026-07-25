@@ -58,6 +58,8 @@ public class HasRarityElement extends Button {
                 return Palette.YELLOW_LIGHT;
             case MYTHIC:
                 return Palette.RED_LIGHT;
+            case SECRET:
+                return new Color("#8cb8ff");
             default:
                 return null;
         }

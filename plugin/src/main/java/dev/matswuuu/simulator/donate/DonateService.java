@@ -91,6 +91,10 @@ public class DonateService {
         return price - (int) (price * discount);
     }
 
+    public CompletableFuture<BalanceData> getBalance(SimulatorPlayer simulatorPlayer) {
+        return invoiceService.getBalanceData(simulatorPlayer.getId());
+    }
+
     public CompletableFuture<InvoiceResult> proceedPurchase(SimulatorPlayer simulatorPlayer,
                                                             String id,
                                                             int count) {

@@ -23,8 +23,8 @@ public class SimulatorTexture {
     public final ResourceLocation INVENTORY_AURA = register(BASE + "menu/menu_aura.png");
     public final ResourceLocation INVENTORY_OTHER = register(BASE + "menu/menu_other.png");
     public final ResourceLocation INVENTORY_NOTIFICATION = register(BASE + "menu/menu_notify.png");
-    public final ResourceLocation BAN = register(BASE + "menu/ban.png");
-    public final ResourceLocation SPIN = register(BASE + "menu/spin.png");
+    public final ResourceLocation BAN = register(BASE + "cases/ban.png");
+    public final ResourceLocation SPIN = register(BASE + "cases/spin.png");
 
     static {
         Enginex.getClientApi().resourceManager().registerReloadListener(resourceManager -> reload());

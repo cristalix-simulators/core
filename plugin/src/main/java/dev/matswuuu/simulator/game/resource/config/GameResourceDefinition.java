@@ -2,7 +2,7 @@ package dev.matswuuu.simulator.game.resource.config;
 
 import dev.matswuuu.simulator.game.GameObjectDefinition;
 import dev.matswuuu.simulator.game.resource.GameResource;
-import dev.matswuuu.simulator.visual.TextureDisplay;
+import dev.matswuuu.simulator.visual.display.texture.TextureDisplay;
 import jakarta.validation.constraints.NotBlank;
 import jakarta.validation.constraints.NotNull;
 import lombok.Data;

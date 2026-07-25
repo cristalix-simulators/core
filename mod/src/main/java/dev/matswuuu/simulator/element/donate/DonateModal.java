@@ -1,0 +1,140 @@
+package dev.matswuuu.simulator.element.donate;
+
+import dev.matswuuu.message.LoggerUtils;
+import dev.matswuuu.message.MessageService;
+import dev.matswuuu.simulator.donate.payload.BuyDonateProductPayload;
+import dev.matswuuu.simulator.donate.payload.RequestDonateProductPayload;
+import dev.matswuuu.simulator.element.confirmation.ConfirmEvent;
+import dev.matswuuu.simulator.element.confirmation.ConfirmationElement;
+import dev.matswuuu.simulator.element.menu.AbstractMenu;
+import dev.matswuuu.simulator.util.NumberUtils;
+import gg.cristalix.enginex.Enginex;
+import gg.cristalix.enginex.element.Text;
+import gg.cristalix.enginex.element.carved.Payment;
+import gg.cristalix.enginex.element.screen.type.GuiModal;
+import gg.cristalix.enginex.event.input.MouseLeftClickEvent;
+import gg.cristalix.enginex.math.Relative;
+import gg.cristalix.enginex.math.V3;
+import lombok.Setter;
+
+@Setter
+public class DonateModal extends GuiModal {
+
+    private final Text loadingElement;
+    private final ConfirmationElement confirmationElement;
+    private final Payment paymentElement;
+
+    private String productId;
+    private int count;
+    private Runnable onSuccessPurchase;
+
+    private int price;
+    private double discount;
+    private int playerBalance;
+
+    public DonateModal() {
+        this.loadingElement = new Text("\uF03A")
+                .setOriginAndAlign(Relative.CENTER)
+                .setScale(new V3(4, 4));
+
+        this.confirmationElement = new ConfirmationElement();
+        confirmationElement.setCloseOnConfirmClick(false);
+
+        this.paymentElement = new Payment()
+                .setColor(AbstractMenu.BACKGROUND_COLOR);
+        paymentElement.getContentBackground()
+                .setColor(AbstractMenu.BACKGROUND_COLOR);
+        paymentElement.getCloseIcon()
+                .registerEvent(MouseLeftClickEvent.class, event -> close());
+        paymentElement.getCloseButton()
+                .registerEvent(MouseLeftClickEvent.class, event -> close());
+        paymentElement.setSuccess(this::proceedPurchase);
+
+        confirmationElement.registerEvent(ConfirmEvent.class, event -> {
+            if (!event.isConfirmed()) return;
+
+            int finalPrice = NumberUtils.getDiscountedPrice(price, discount);
+            if (playerBalance < finalPrice) {
+                loadingElement.setEnabled(false);
+                confirmationElement.setEnabled(false);
+                paymentElement.setEnabled(true);
+            } else {
+                proceedPurchase();
+            }
+        });
+
+        addChild(loadingElement, confirmationElement, paymentElement);
+        setCloseOnEsc(true);
+    }
+
+    private void proceedPurchase() {
+        MessageService.get().sendAndAwait(
+                "sim:donate-buy",
+                new BuyDonateProductPayload(productId, count),
+                "sim:donate-buy-r",
+                BuyDonateProductPayload.class
+        ).whenComplete((response, throwable) -> {
+            if (throwable != null) {
+                ((AbstractMenu) getScreen()).raiseError("§cПроизошла непредвиденная ошибка");
+                LoggerUtils.error("Unexpected error while loading donate product", throwable);
+                return;
+            }
+
+            String errorMessage = response.getErrorMessage();
+            if (errorMessage != null && !errorMessage.isEmpty()) {
+                ((AbstractMenu) getScreen()).raiseError("§c" + errorMessage);
+                return;
+            }
+
+            if (onSuccessPurchase != null) {
+                onSuccessPurchase.run();
+            }
+        });
+    }
+
+    public void load(String productId, int count) {
+        this.productId = productId;
+
+        loadingElement.setEnabled(true);
+        confirmationElement.setEnabled(false);
+        paymentElement.setEnabled(false);
+
+        MessageService.get().sendAndAwait(
+                "sim:req-don-prod",
+                new RequestDonateProductPayload(productId, count),
+                "sim:res-don-prod",
+                RequestDonateProductPayload.class
+        ).whenComplete((response, throwable) -> {
+            if (!productId.equals(this.productId)) return;
+
+            if (throwable != null) {
+                ((AbstractMenu) getScreen()).raiseError("§cПроизошла непредвиденная ошибка");
+                LoggerUtils.error("Unexpected error while loading donate product", throwable);
+                return;
+            }
+
+            this.price = response.getPrice();
+            this.discount = response.getDiscount();
+            this.playerBalance = response.getPlayerBalance();
+
+            paymentElement.setCost(NumberUtils.getDiscountedPrice(price, discount));
+            paymentElement.setBalance(playerBalance);
+
+            confirmationElement.setMessage(String.format(
+                    "Вы уверены, что хотите купить §a«%s»§r за %s?",
+                    response.getDisplayName(),
+                    NumberUtils.formatPrice(price, discount)
+            ));
+            confirmationElement.reset();
+
+            loadingElement.setEnabled(false);
+            confirmationElement.setEnabled(true);
+            paymentElement.setEnabled(false);
+        });
+    }
+
+    public void load(String productId) {
+        load(productId, 1);
+    }
+
+}

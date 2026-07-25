@@ -1,11 +1,13 @@
 package dev.matswuuu.simulator.game.aura;
 
 import dev.matswuuu.simulator.aura.Aura;
-import dev.matswuuu.simulator.visual.TextureDisplay;
+import dev.matswuuu.simulator.visual.display.texture.TextureDisplay;
 import gg.cristalix.wada.Wada;
 import gg.cristalix.wada.component.aura.IAuraManager;
 import gg.cristalix.wada.component.aura.data.AuraTexture;
 import org.bukkit.entity.Player;
+
+import java.util.Optional;
 
 public class AuraService {
 
@@ -19,7 +21,8 @@ public class AuraService {
 
         if (selected) {
             TextureDisplay display = aura.getTextureDisplay();
-            AuraTexture texture = new AuraTexture(display.getPath(), display.getHash());
+            AuraTexture texture = Optional.ofNullable(AuraTexture.getByName(display.getPath()))
+                    .orElseGet(() -> new AuraTexture(display.getPath(), display.getHash()));
             gg.cristalix.wada.component.aura.data.Aura visualAura = gg.cristalix.wada.component.aura.data.Aura.builder()
                     .entity(player)
                     .texture(texture)

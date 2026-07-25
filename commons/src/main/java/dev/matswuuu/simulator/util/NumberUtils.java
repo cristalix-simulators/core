@@ -37,9 +37,17 @@ public class NumberUtils {
         return DOT_FORMAT.format(rounded);
     }
 
+    public BigNumber getDiscountedPrice(BigNumber price, double discount) {
+        return price.copy().multiply(1 - discount);
+    }
+
+    public int getDiscountedPrice(int price, double discount) {
+        return getDiscountedPrice(new BigNumber(price), discount).toInt();
+    }
+
     public String formatPrice(String emoji, BigNumber price, double discount) {
         if (discount > 0) {
-            BigNumber discountPrice = price.copy().subtract(price.copy().multiply(discount));
+            BigNumber discountPrice = price.copy().subtract(price.copy().multiply(discount).floor());
             return String.format("%s§7§m%s§r %s", emoji, price.getFormatted(), discountPrice.getFormatted());
         } else {
             return String.format("%s%s", emoji, price.getFormatted());

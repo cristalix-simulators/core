@@ -1,86 +1,136 @@
 package dev.matswuuu.simulator.lootbox;
 
 import dev.matswuuu.config.ConfigSupplier;
-import dev.matswuuu.simulator.donate.DonateService;
 import dev.matswuuu.simulator.game.GameObjectService;
 import dev.matswuuu.simulator.game.resource.config.GameResourceDefinition;
+import dev.matswuuu.simulator.lootbox.adapter.DonateCurrencyAdapter;
+import dev.matswuuu.simulator.lootbox.adapter.GameResourceCurrencyAdapter;
+import dev.matswuuu.simulator.lootbox.adapter.LootBoxCurrencyAdapter;
 import dev.matswuuu.simulator.lootbox.config.LootBoxConfig;
 import dev.matswuuu.simulator.lootbox.config.LootBoxDefinition;
 import dev.matswuuu.simulator.number.BigNumber;
 import dev.matswuuu.simulator.player.SimulatorPlayer;
-import dev.matswuuu.simulator.util.ModelDisplayUtils;
 import dev.matswuuu.simulator.util.NumberUtils;
 import dev.matswuuu.simulator.world.SimulatorWorldService;
 import gg.cristalix.wada.Wada;
 import gg.cristalix.wada.component.worldtext.data.WorldText;
+import it.unimi.dsi.fastutil.longs.Long2ObjectOpenHashMap;
 import org.bukkit.Location;
 import org.bukkit.Material;
+import org.bukkit.block.Block;
 import org.bukkit.entity.ArmorStand;
+
+import java.util.HashMap;
+import java.util.Map;
+import java.util.Optional;
+import java.util.stream.Collectors;
 
 public class LootBoxService {
 
+    private final Map<Long, ServerLootBox> lootBoxes = new Long2ObjectOpenHashMap<>();
+    private final Map<String, LootBoxCurrencyAdapter> currencyAdapters = new HashMap<>();
+
     private final SimulatorWorldService worldService;
     private final GameObjectService gameObjectService;
-    private final DonateService donateService;
     private final ConfigSupplier<LootBoxConfig> lootBoxConfig;
 
     public LootBoxService(SimulatorWorldService worldService,
                           GameObjectService gameObjectService,
-                          DonateService donateService,
                           ConfigSupplier<LootBoxConfig> lootBoxConfig) {
         this.worldService = worldService;
         this.gameObjectService = gameObjectService;
-        this.donateService = donateService;
         this.lootBoxConfig = lootBoxConfig;
 
-        for (LootBoxDefinition lootBoxDefinition : lootBoxConfig.get().getLootBoxes()) {
+        init(lootBoxConfig.get());
+        lootBoxConfig.onReload(this::clean, this::init);
+    }
+
+    private void init(LootBoxConfig config) {
+        for (LootBoxDefinition lootBoxDefinition : config.getLootBoxes()) {
+            LootBoxCurrencyAdapter currencyAdapter = currencyAdapters.get(lootBoxDefinition.getCurrency());
+            if (currencyAdapter != null) {
+                lootBoxDefinition.getSettings().setCurrencyEmoji(currencyAdapter.getEmoji());
+            }
+
             initializeLootBox(lootBoxDefinition);
         }
     }
 
-    private double getDiscount(SimulatorPlayer simulatorPlayer, String currency) {
-        if (currency.equals(DonateService.DONATE_KEY)) {
-            return donateService.getDiscount(simulatorPlayer);
-        } else {
-            return 0;
+    private void clean(LootBoxConfig config) {
+        for (ServerLootBox lootBox : lootBoxes.values()) {
+            lootBox.getEntity().remove();
+        }
+        lootBoxes.clear();
+    }
+
+    public void registerCurrencyAdapter(LootBoxCurrencyAdapter adapter) {
+        String currency = adapter.getCurrency();
+        currencyAdapters.put(currency, adapter);
+
+        for (LootBoxDefinition lootBoxDefinition : lootBoxConfig.get().getLootBoxes()) {
+            if (lootBoxDefinition.getCurrency().equals(currency)) {
+                lootBoxDefinition.getSettings().setCurrencyEmoji(adapter.getEmoji());
+            }
         }
     }
 
-    private String getCurrencyEmoji(String currency) {
-        if (currency.equals(DonateService.DONATE_KEY)) {
-            return "\uE03A";
-        } else {
-            GameResourceDefinition definition = gameObjectService.requireDefinition(currency);
-            return definition.getEmoji();
+    public void unregisterCurrencyAdapter(String currency) {
+        currencyAdapters.remove(currency);
+    }
+
+    public LootBoxCurrencyAdapter requireCurrencyAdapter(String currency) {
+        LootBoxCurrencyAdapter adapter = currencyAdapters.get(currency);
+        if (adapter == null) {
+            throw new IllegalStateException("No currency adapter registered for: " + currency);
         }
+        return adapter;
     }
 
     private void initializeLootBox(LootBoxDefinition lootBoxDefinition) {
         Location location = worldService.requireLocation(lootBoxDefinition.getLocation());
-        location.getBlock().setType(Material.BARRIER);
 
-        ArmorStand stand = location.getWorld().spawn(location, ArmorStand.class);
-        stand.setInvulnerable(true);
-        stand.setCanMove(false);
-        stand.setCanTick(false);
-        stand.setVisible(false);
-        stand.setHelmet(lootBoxDefinition.getItemDisplay().getItem());
+        Block block = location.getBlock();
+        block.setType(Material.BARRIER);
+
+        ArmorStand entity = location.getWorld().spawn(location, ArmorStand.class);
+        entity.setInvulnerable(true);
+        entity.setCanMove(false);
+        entity.setCanTick(false);
+        entity.setSmall(true);
+        entity.setVisible(false);
+        entity.setHelmet(lootBoxDefinition.getItemDisplay().getItem());
 
         WorldText worldText = (WorldText) Wada.get().getWorldObjectManager().findObjectByKey(lootBoxDefinition.getTextKey());
         if (worldText == null) {
             throw new IllegalStateException("No world text found for key: %s".formatted(lootBoxDefinition.getTextKey()));
         }
 
-        LootBox lootBox = new LootBox(lootBoxDefinition, worldText, stand);
+        ServerLootBox lootBox = new ServerLootBox();
+        lootBox.setId(lootBoxDefinition.getId());
+        lootBox.setCurrency(lootBoxDefinition.getCurrency());
+        lootBox.setPrice(lootBoxDefinition.getPrice());
+        lootBox.setRewards(lootBoxDefinition.getRewards().stream()
+                .map(definition -> new LootBoxReward(gameObjectService.create(definition.getGameObjectId()), definition.getProbability()))
+                .collect(Collectors.toSet()));
+        lootBox.setTotalRewardsCount(lootBox.getRewards().size());
+        lootBox.setSettings(lootBoxDefinition.getSettings());
+        lootBox.setEntity(entity);
+        lootBoxes.put(block.getBlockKey(), lootBox);
+
         worldText.setTextProvider(player -> {
             SimulatorPlayer simulatorPlayer = player.getBungeePlayer();
             String currency = lootBox.getCurrency();
-            String emoji = getCurrencyEmoji(currency);
-            double discount = getDiscount(simulatorPlayer, currency);
+            LootBoxCurrencyAdapter adapter = requireCurrencyAdapter(currency);
+            String emoji = adapter.getEmoji();
+            double discount = adapter.getDiscount(simulatorPlayer);
             BigNumber price = lootBox.getLowestPrice();
             return worldText.getText()
                     .replace("%price%", NumberUtils.formatPrice(emoji, price, discount));
         });
+    }
+
+    public Optional<LootBox> getLootBox(Block block) {
+        return Optional.ofNullable(lootBoxes.get(block.getBlockKey()));
     }
 
 }

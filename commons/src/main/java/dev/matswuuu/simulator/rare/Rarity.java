@@ -6,5 +6,6 @@ public enum Rarity {
     RARE,
     EPIC,
     LEGENDARY,
-    MYTHIC
+    MYTHIC,
+    SECRET
 }

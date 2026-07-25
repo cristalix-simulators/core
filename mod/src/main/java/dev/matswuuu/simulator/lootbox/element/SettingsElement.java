@@ -1,9 +1,10 @@
 package dev.matswuuu.simulator.lootbox.element;
 
-import dev.matswuuu.simulator.lootbox.LootBox;
-import dev.matswuuu.simulator.lootbox.LootBoxData;
+import dev.matswuuu.simulator.lootbox.LootBoxMenu;
+import dev.matswuuu.simulator.lootbox.PlayerLootBoxData;
 import dev.matswuuu.simulator.lootbox.LootBoxSettings;
-import dev.matswuuu.simulator.lootbox.RollSpeed;
+import dev.matswuuu.simulator.lootbox.option.MultipleOpenOption;
+import dev.matswuuu.simulator.lootbox.option.SpeedRollOption;
 import gg.cristalix.enginex.element.layout.type.HorizontalLayout;
 import gg.cristalix.enginex.element.layout.type.VerticalLayout;
 import gg.cristalix.enginex.element.selector.Switcher;
@@ -15,21 +16,15 @@ import java.util.stream.Collectors;
 
 public class SettingsElement extends VerticalLayout {
 
-    private final LootBox lootBox;
-
-    private final Switcher amountSwitcher;
+    private final Switcher countSwitcher;
     private final Switcher speedSwitcher;
 
-    private boolean active;
-
-    public SettingsElement(LootBox lootBox) {
-        this.lootBox = lootBox;
-
-        this.amountSwitcher = getAmountSwitcher(lootBox);
+    public SettingsElement(LootBoxMenu lootBox) {
+        this.countSwitcher = getCountSwitcher(lootBox);
         this.speedSwitcher = getSpeedSwitcher(lootBox);
         HorizontalLayout switcherLayout = new HorizontalLayout()
                 .setSpacing(10)
-                .addChild(amountSwitcher, speedSwitcher);
+                .addChild(countSwitcher, speedSwitcher);
 
         addChild(switcherLayout);
     }
@@ -50,51 +45,55 @@ public class SettingsElement extends VerticalLayout {
         }
     }
 
-    private Switcher getAmountSwitcher(LootBox lootBox) {
-        LootBoxSettings settings = lootBox.getSettings();
-        LootBoxData data = lootBox.getData();
+    private Switcher getCountSwitcher(LootBoxMenu menu) {
+        LootBoxSettings settings = menu.getLootBox().getSettings();
 
-        List<Integer> amounts = settings.getAmounts();
-        List<String> formattedAmounts = amounts.stream()
-                .map(amount -> "x" + amount)
+        List<MultipleOpenOption> options = settings.getOptions(MultipleOpenOption.class);
+        List<String> formattedAmounts = options.stream()
+                .map(option -> "x" + option.getCount())
                 .collect(Collectors.toList());
 
-        Switcher amountSwitcher = new Switcher(formattedAmounts)
-                .setSize(new V3(244, 38));
-        amountSwitcher.registerEvent(SwitcherUpdateEvent.class, event -> {
-            int amount = amounts.get(event.getIndex());
-            if (!data.getAvailableAmounts().contains(amount)) {
-                if (settings.isDonateModal()) {
-                    lootBox.confirm("", () -> {});
-                }
+        Switcher countSwitcher = new Switcher(formattedAmounts)
+                .setSize(new V3(240, 38));
+        countSwitcher.registerEvent(SwitcherUpdateEvent.class, event -> {
+            MultipleOpenOption option = options.get(event.getIndex());
+            int count = option.getCount();
+            PlayerLootBoxData data = menu.getPlayerData();
+            if (data == null) return;
+
+            if (!data.getAvailableCounts().contains(count)) {
+                menu.raiseOptionAction(option);
+                countSwitcher.setSelectedInstant(0, false);
                 return;
             }
 
-            lootBox.setSelectedAmount(amount);
+            menu.setSelectedCount(count);
         });
 
-        resizeElements(amountSwitcher);
+        resizeElements(countSwitcher);
 
-        return amountSwitcher;
+        return countSwitcher;
     }
 
-    private Switcher getSpeedSwitcher(LootBox lootBox) {
-        LootBoxSettings settings = lootBox.getSettings();
-        LootBoxData data = lootBox.getData();
+    private Switcher getSpeedSwitcher(LootBoxMenu lootBox) {
+        LootBoxSettings settings = lootBox.getLootBox().getSettings();
 
-        List<RollSpeed> speeds = settings.getRollSpeeds();
-        List<String> formattedSpeeds = speeds.stream()
-                .map(RollSpeed::getDisplayName)
+        List<SpeedRollOption> options = settings.getOptions(SpeedRollOption.class);
+        List<String> formattedSpeeds = options.stream()
+                .map(option -> option.getSpeed().getDisplayName())
                 .collect(Collectors.toList());
 
         Switcher speedSwitcher = new Switcher(formattedSpeeds)
-                .setSize(new V3(340, 38));
+                .setSize(new V3(372, 38));
         speedSwitcher.registerEvent(SwitcherUpdateEvent.class, event -> {
-            RollSpeed rollSpeed = speeds.get(event.getIndex());
+            SpeedRollOption option = options.get(event.getIndex());
+            SpeedRollOption.RollSpeed rollSpeed = option.getSpeed();
+            PlayerLootBoxData data = lootBox.getPlayerData();
+            if (data == null) return;
+
             if (!data.getAvailableSpeeds().contains(rollSpeed)) {
-                if (settings.isDonateModal()) {
-                    lootBox.confirm("", () -> {});
-                }
+                lootBox.raiseOptionAction(option);
+                speedSwitcher.setSelectedInstant(0, false);
                 return;
             }
 
@@ -106,13 +105,8 @@ public class SettingsElement extends VerticalLayout {
         return speedSwitcher;
     }
 
-    public boolean isActive() {
-        return active;
-    }
-
     public SettingsElement setActiveInstant(boolean active) {
-        this.active = active;
-        setActive(amountSwitcher, active);
+        setActive(countSwitcher, active);
         setActive(speedSwitcher, active);
         return this;
     }

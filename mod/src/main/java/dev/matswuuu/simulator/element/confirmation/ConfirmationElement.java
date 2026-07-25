@@ -24,7 +24,8 @@ public class ConfirmationElement extends AbstractCarvedRectangle<ConfirmationEle
     private final Button cancelButton;
 
     @Setter
-    private boolean closeOnClick = true;
+    private boolean closeOnConfirmClick = true;
+    private boolean closeOnCancelClick = true;
 
     public ConfirmationElement() {
         this.text = new Text();
@@ -36,14 +37,14 @@ public class ConfirmationElement extends AbstractCarvedRectangle<ConfirmationEle
         confirmButton.registerEvent(ButtonLeftActionEvent.class, event -> {
             confirmButton.setActive(false);
             fireEvent(new ConfirmEvent(this, true));
-            if (closeOnClick) {
+            if (closeOnConfirmClick) {
                 tryClose();
             }
         });
         cancelButton.registerEvent(ButtonLeftActionEvent.class, event -> {
             cancelButton.setActive(false);
             fireEvent(new ConfirmEvent(this, false));
-            if (closeOnClick) {
+            if (closeOnCancelClick) {
                 tryClose();
             }
         });

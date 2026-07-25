@@ -21,7 +21,9 @@ public class Header extends Container {
     private final static int SPACING = 8;
     @Getter
     private final CarvedRectangle backgroundCarved;
+    @Getter
     private final AbstractButton<?> backButton;
+    @Getter
     private final AbstractButton<?> closeButton;
 
     public Header(String title) {

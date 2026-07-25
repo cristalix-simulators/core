@@ -1,10 +1,11 @@
 package dev.matswuuu.simulator.lootbox.element;
 
 import dev.matswuuu.simulator.SimulatorTexture;
+import dev.matswuuu.simulator.element.CompoundDisplay;
+import dev.matswuuu.simulator.element.menu.AbstractMenu;
+import dev.matswuuu.simulator.lootbox.LootBoxMenu;
 import dev.matswuuu.simulator.lootbox.LootBoxReward;
-import dev.matswuuu.simulator.lootbox.LootBoxSettings;
 import gg.cristalix.enginex.Enginex;
-import gg.cristalix.enginex.element.AbstractElement;
 import gg.cristalix.enginex.element.Image;
 import gg.cristalix.enginex.element.carved.CarvedRectangle;
 import gg.cristalix.enginex.event.tick.PreRenderEvent;
@@ -19,7 +20,7 @@ public class SlotElement extends CarvedRectangle {
     @Getter
     private final Image spinImage;
 
-    public SlotElement(LootBoxSettings settings, LootBoxReward reward) {
+    public SlotElement(LootBoxMenu lootBox, LootBoxReward reward) {
         this.spinImage = new Image(SimulatorTexture.SPIN)
                 .setSize(new V3(128, 128))
                 .setOriginAndAlign(Relative.CENTER)
@@ -29,16 +30,16 @@ public class SlotElement extends CarvedRectangle {
             spinImage.addRotation(0, 0, ticks * 0.75);
         });
 
-        AbstractElement<?> displayElement = reward.getDisplayElement().clone()
+        CompoundDisplay compoundDisplay = new CompoundDisplay()
+                .apply(reward.getGameObject())
                 .setSize(new V3(64, 64))
-                .setPos(new V3())
                 .setOriginAndAlign(Relative.CENTER);
 
         setOutlineGradientHeight(0.5);
-        setOutlineGradientColor(settings.getRarityColorProvider().apply(reward));
-        setColor(settings.getBackgroundColor());
+        setOutlineGradientColor(lootBox.getRarityColorProvider().apply(reward));
+        setColor(AbstractMenu.BACKGROUND_COLOR);
         setSize(SIZE);
-        addChild(spinImage, displayElement);
+        addChild(spinImage, compoundDisplay);
     }
 
 }

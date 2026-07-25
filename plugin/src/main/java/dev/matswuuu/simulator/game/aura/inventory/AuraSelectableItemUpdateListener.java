@@ -38,9 +38,10 @@ public class AuraSelectableItemUpdateListener
         boolean selected = payload.isSelected();
         boolean locked = payload.isLocked();
 
-//        if (aura.isSelected() != selected) {
-//            auraService.setSelected(auraPlayer, aura, selected);
-//        }
+        auraPlayer.getActiveAura().ifPresent(currentAura -> auraService.setSelected(auraPlayer, currentAura, false));
+        if (selected) {
+            auraService.setSelected(auraPlayer, aura, true);
+        }
         if (aura.isLocked() != locked) {
             auraService.setLocked(auraPlayer, aura, locked);
         }

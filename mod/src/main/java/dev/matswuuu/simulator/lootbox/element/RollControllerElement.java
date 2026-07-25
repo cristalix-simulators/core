@@ -1,6 +1,9 @@
 package dev.matswuuu.simulator.lootbox.element;
 
+import dev.matswuuu.simulator.element.menu.AbstractMenu;
 import dev.matswuuu.simulator.lootbox.*;
+import dev.matswuuu.simulator.lootbox.option.MultipleOpenOption;
+import dev.matswuuu.simulator.lootbox.option.SpeedRollOption;
 import gg.cristalix.enginex.color.palette.ButtonColor;
 import gg.cristalix.enginex.element.Text;
 import gg.cristalix.enginex.element.button.Button;
@@ -10,13 +13,15 @@ import gg.cristalix.enginex.math.Relative;
 import gg.cristalix.enginex.math.V3;
 
 import java.util.ArrayList;
+import java.util.Comparator;
 import java.util.List;
 import java.util.Set;
 import java.util.concurrent.CompletableFuture;
+import java.util.stream.Collectors;
 
 public class RollControllerElement extends VerticalLayout {
 
-    private final LootBox lootBox;
+    private final LootBoxMenu menu;
 
     private final List<RollElement> rolls = new ArrayList<>();
     private final Button stopButton;
@@ -24,20 +29,21 @@ public class RollControllerElement extends VerticalLayout {
     // Flag for checking if auto opening is still enabled
     private boolean autoOpening = false;
 
-    public RollControllerElement(LootBox lootBox) {
-        this.lootBox = lootBox;
+    public RollControllerElement(LootBoxMenu menu) {
+        this.menu = menu;
 
+        LootBox lootBox = menu.getLootBox();
         LootBoxSettings settings = lootBox.getSettings();
-        LootBoxData data = lootBox.getData();
-        Set<LootBoxReward> rewards = data.getRewards();
+        Set<LootBoxReward> rewards = lootBox.getRewards();
 
         VerticalLayout rollLayout = new VerticalLayout()
                 .setSpacing(14);
 
-        List<Integer> amounts = settings.getAmounts();
-        int maxRolls = amounts.get(amounts.size() - 1);
-        for (int i = 0; i < maxRolls; i++) {
-            RollElement roll = new RollElement(settings, rewards);
+        MultipleOpenOption maxRollOption = settings.getOptions(MultipleOpenOption.class).stream()
+                .max(Comparator.comparingInt(MultipleOpenOption::getCount))
+                .orElseThrow(() -> new IllegalStateException("No MultipleOpenOption options provided"));
+        for (int i = 0; i < maxRollOption.getCount(); i++) {
+            RollElement roll = new RollElement(menu, rewards);
             rolls.add(roll);
             rollLayout.addChild(roll);
         }
@@ -61,7 +67,9 @@ public class RollControllerElement extends VerticalLayout {
             stopButton.setActiveInstant(false);
         });
 
+        setInset(new V3(14, 10));
         setSpacing(14);
+        setColor(AbstractMenu.BACKGROUND_COLOR);
         addChild(layout, stopButton);
     }
 
@@ -96,26 +104,29 @@ public class RollControllerElement extends VerticalLayout {
 
         CompletableFuture.allOf(futures.toArray(new CompletableFuture[0])).thenRun(() -> {
             if (autoOpening) {
-                lootBox.unbox();
+                menu.unbox();
             } else {
                 stopButton.setEnabled(false);
-                lootBox.stopUnboxing();
+                menu.stopUnboxing();
             }
         });
     }
 
     public void roll(List<LootBoxReward> rewards,
                      int selectedAmount,
-                     RollSpeed selectedSpeed) {
+                     SpeedRollOption.RollSpeed selectedSpeed) {
         setEnabledRolls(selectedAmount);
 
+        LootBox lootBox = menu.getLootBox();
         LootBoxSettings settings = lootBox.getSettings();
-        List<RollSpeed> availableSpeeds = settings.getRollSpeeds();
-        boolean fast = selectedSpeed == RollSpeed.FAST ||
-                (selectedSpeed == RollSpeed.AUTO && availableSpeeds.contains(RollSpeed.FAST));
-        boolean auto = selectedSpeed == RollSpeed.AUTO;
+        List<SpeedRollOption.RollSpeed> availableSpeeds = settings.getOptions(SpeedRollOption.class).stream()
+                .map(SpeedRollOption::getSpeed)
+                .collect(Collectors.toList());
+        boolean fast = selectedSpeed == SpeedRollOption.RollSpeed.FAST ||
+                (selectedSpeed == SpeedRollOption.RollSpeed.AUTO && availableSpeeds.contains(SpeedRollOption.RollSpeed.FAST));
+        boolean auto = selectedSpeed == SpeedRollOption.RollSpeed.AUTO;
 
-        stopButton.setEnabled(selectedSpeed == RollSpeed.AUTO);
+        stopButton.setEnabled(selectedSpeed == SpeedRollOption.RollSpeed.AUTO);
         stopButton.setActiveInstant(true);
         roll(fast, auto, rewards);
     }

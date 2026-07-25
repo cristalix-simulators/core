@@ -6,8 +6,9 @@ import dev.matswuuu.simulator.rare.HasRarity;
 import dev.matswuuu.simulator.rare.Rarity;
 import dev.matswuuu.simulator.stat.HasStats;
 import dev.matswuuu.simulator.stat.Stat;
-import dev.matswuuu.simulator.visual.ModelDisplay;
-import dev.matswuuu.simulator.visual.TextureDisplay;
+import dev.matswuuu.simulator.visual.display.Display;
+import dev.matswuuu.simulator.visual.display.model.ModelDisplay;
+import dev.matswuuu.simulator.visual.display.texture.TextureDisplay;
 import lombok.Data;
 
 import java.util.Collection;
@@ -27,8 +28,8 @@ public class Pet implements IdentifiableGameObject, HasRarity, HasStats {
     private String name;
     private Rarity rarity;
     private Set<Stat> stats;
-    private TextureDisplay textureDisplay = new TextureDisplay();
-    private ModelDisplay modelDisplay = new ModelDisplay();
+    private ModelDisplay modelDisplay;
+    private boolean locked;
 
     private transient String displayName;
     private transient String description;
@@ -69,12 +70,7 @@ public class Pet implements IdentifiableGameObject, HasRarity, HasStats {
     }
 
     @Override
-    public TextureDisplay getTextureDisplay() {
-        return textureDisplay;
-    }
-
-    @Override
-    public ModelDisplay getModelDisplay() {
+    public Display getDisplay() {
         return modelDisplay;
     }
 

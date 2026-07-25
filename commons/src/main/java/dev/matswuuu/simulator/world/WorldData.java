@@ -1,6 +1,6 @@
 package dev.matswuuu.simulator.world;
 
-import dev.matswuuu.simulator.visual.TextureDisplay;
+import dev.matswuuu.simulator.visual.display.texture.TextureDisplay;
 import lombok.Data;
 
 @Data
