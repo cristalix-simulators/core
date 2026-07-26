@@ -5,11 +5,11 @@ import lombok.Getter;
 @Getter
 public enum Rarity {
     COMMON("§7", "Обычная"),
-    RARE("§9", "Редкая"),
-    EPIC("§5", "Эпическая"),
-    LEGENDARY("§e", "Легендарная"),
-    MYTHIC("§c", "Мифическая"),
-    SECRET("§b", "Секретная");
+    RARE("¨2a65bd", "Редкая"),
+    EPIC("¨7e4aec", "Эпическая"),
+    LEGENDARY("¨ffc942", "Легендарная"),
+    MYTHIC("¨e73d4b", "Мифическая"),
+    SECRET("¨8cb8ff", "Секретная");
 
     private final String textColor;
     private final String displayName;
