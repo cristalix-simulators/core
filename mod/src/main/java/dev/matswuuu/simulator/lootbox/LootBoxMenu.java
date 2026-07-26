@@ -10,8 +10,10 @@ import dev.matswuuu.simulator.lootbox.option.MultipleOpenOption;
 import dev.matswuuu.simulator.lootbox.option.SpeedRollOption;
 import dev.matswuuu.simulator.lootbox.payload.RollLootBoxPayload;
 import dev.matswuuu.simulator.rare.HasRarity;
+import dev.matswuuu.simulator.tutorial.TutorialHintElement;
 import gg.cristalix.enginex.color.Color;
 import gg.cristalix.enginex.element.Text;
+import gg.cristalix.enginex.element.carved.CarvedRectangle;
 import gg.cristalix.enginex.element.layout.type.VerticalLayout;
 import gg.cristalix.enginex.math.Relative;
 import gg.cristalix.enginex.math.V3;
@@ -57,6 +59,7 @@ public class LootBoxMenu extends AbstractMenu {
 
         getRootElement().addChild(dynamicContent);
         addModals(donateModal);
+        init();
     }
 
     public void updateLootBox(LootBox lootBox, PlayerLootBoxData playerData) {
@@ -66,13 +69,24 @@ public class LootBoxMenu extends AbstractMenu {
         this.controllerElement = new RollControllerElement(this);
         this.settingsElement = new SettingsElement(this);
         this.openButton = new OpenButton(this);
+        openButton.setSizeX(settingsElement.getSizeX());
         this.rewardPreviewLayout = new RewardPreviewLayout(this);
 
-        settingsElement.setActiveInstant(true);
-        openButton.setSizeX(settingsElement.getSizeX());
+        Text footerText = new Text("\uE3FF Заблокировать")
+                .setPos(new V3(14, 0))
+                .setOriginAndAlign(Relative.LEFT);
+        CarvedRectangle footer = new CarvedRectangle()
+                .setColor(AbstractMenu.BACKGROUND_COLOR)
+                .setSize(new V3(settingsElement.getSizeX(), 36))
+                .addChild(footerText);
+
+        TutorialHintElement rewardPreviewTutorial = new TutorialHintElement(rewardPreviewLayout)
+                .setText("%color%Здесь Вы можете увидеть все награды, которые могут выпасть.\n%color%Нажав §r\uE3FF%color%, Вы можете заблокировать награду - она не попадет к Вам в инвентарь")
+                .setTextOriginAndAlign(Relative.LEFT, Relative.RIGHT);
+        tutorialSequence.addHint(0, rewardPreviewTutorial);
 
         dynamicContent.clearChildren();
-        dynamicContent.addChild(controllerElement, settingsElement, openButton, rewardPreviewLayout);
+        dynamicContent.addChild(controllerElement, settingsElement, openButton, rewardPreviewTutorial, footer);
 
         setHeader(lootBox.getSettings().getTitle());
         open();

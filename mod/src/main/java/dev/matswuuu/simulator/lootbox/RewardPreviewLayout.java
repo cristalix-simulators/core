@@ -60,7 +60,7 @@ public class RewardPreviewLayout extends VerticalLayout {
         setInset(14);
         setSpacing(10);
         setColor(AbstractMenu.BACKGROUND_COLOR);
-        addChild(titleText, new Wrapper(rewardScroll));
+        addChild(titleText, rewardScroll);
     }
 
 }

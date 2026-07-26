@@ -24,7 +24,7 @@ public class LootBoxSettings {
     public <T extends LootBoxOption> List<T> getOptions(Class<T> optionType) {
         List<T> options = new ArrayList<>();
         for (LootBoxOption option : this.options) {
-            if (option.getClass().isAssignableFrom(optionType)) {
+            if (optionType.isAssignableFrom(option.getClass())) {
                 options.add((T) option);
             }
         }

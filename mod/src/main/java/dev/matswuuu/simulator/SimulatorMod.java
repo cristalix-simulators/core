@@ -9,6 +9,7 @@ import dev.matswuuu.simulator.player.InventoryMenuManager;
 import dev.matswuuu.simulator.settings.KeyBind;
 import dev.matswuuu.simulator.stat.Stat;
 import dev.matswuuu.simulator.stat.range.StatRange;
+import dev.matswuuu.simulator.tutorial.TutorialService;
 import dev.matswuuu.simulator.util.MessageUtils;
 import dev.matswuuu.simulator.visual.VisualObjectService;
 import dev.matswuuu.simulator.visual.display.Display;
@@ -39,6 +40,7 @@ public abstract class SimulatorMod extends JavaMod {
     public abstract String getBindCategory();
 
     protected void registerBeans() {
+        registerBean(new TutorialService());
         registerBean(new VisualObjectService());
         registerBean(new HudService());
         registerBean(new NotificationService());

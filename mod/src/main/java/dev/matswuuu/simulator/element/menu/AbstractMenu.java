@@ -5,6 +5,8 @@ import dev.matswuuu.simulator.element.confirmation.ConfirmationModal;
 import dev.matswuuu.simulator.element.error.ErrorModal;
 import dev.matswuuu.simulator.element.header.Header;
 import dev.matswuuu.simulator.settings.KeyBind;
+import dev.matswuuu.simulator.tutorial.TutorialMenu;
+import dev.matswuuu.simulator.tutorial.TutorialSequence;
 import dev.xdark.clientapi.gui.Screen;
 import gg.cristalix.enginex.animation.Animation;
 import gg.cristalix.enginex.color.Color;
@@ -12,6 +14,7 @@ import gg.cristalix.enginex.color.palette.Palette;
 import gg.cristalix.enginex.element.layout.type.VerticalLayout;
 import gg.cristalix.enginex.element.screen.type.GuiModal;
 import gg.cristalix.enginex.element.screen.type.GuiScreenResize;
+import gg.cristalix.enginex.manager.InteractionManager;
 import lombok.Getter;
 import org.lwjgl.input.Keyboard;
 import sun.reflect.generics.tree.ReturnType;
@@ -20,15 +23,15 @@ import java.util.Arrays;
 import java.util.HashSet;
 import java.util.Set;
 
-public abstract class AbstractMenu extends GuiScreenResize<VerticalLayout> {
+public abstract class AbstractMenu extends GuiScreenResize<VerticalLayout> implements TutorialMenu {
 
     public static final Color BACKGROUND_COLOR = Palette.GRAY_DARK_62;
 
     protected final ErrorModal errorModal = new ErrorModal();
-
+    protected final Set<KeyBind> keyBinds = new HashSet<>();
+    protected final TutorialSequence tutorialSequence = new TutorialSequence(getTutorialId());
     protected Header header;
     protected boolean enableStack = true;
-    protected final Set<KeyBind> keyBinds = new HashSet<>();
 
     public AbstractMenu() {
         super(new VerticalLayout());
@@ -58,6 +61,11 @@ public abstract class AbstractMenu extends GuiScreenResize<VerticalLayout> {
     }
 
     @Override
+    public TutorialSequence getTutorialSequence() {
+        return tutorialSequence;
+    }
+
+    @Override
     public void keyTyped(Screen screen, char c, int code) {
         if (code == Keyboard.KEY_ESCAPE) {
             MenuManager.get().clearMenuStack();
@@ -74,8 +82,18 @@ public abstract class AbstractMenu extends GuiScreenResize<VerticalLayout> {
     }
 
     @Override
+    public boolean mouseClick(InteractionManager interactionManager, int mouse) {
+        onMouseClick();
+        return super.mouseClick(interactionManager, mouse);
+    }
+
+    @Override
     public void open() {
         super.open();
+
+        if (tryOpenTutorial()) {
+            tutorialSequence.next();
+        }
 
         if (header != null && enableStack) {
             MenuManager menuManager = MenuManager.get();
