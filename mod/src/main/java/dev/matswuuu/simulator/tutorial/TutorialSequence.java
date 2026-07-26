@@ -1,5 +1,6 @@
 package dev.matswuuu.simulator.tutorial;
 
+import gg.cristalix.enginex.Enginex;
 import lombok.AccessLevel;
 import lombok.experimental.FieldDefaults;
 import lombok.experimental.NonFinal;
@@ -39,6 +40,11 @@ public class TutorialSequence {
 
     public void addHint(TutorialHintElement... hints) {
         this.hints.addAll(Arrays.asList(hints));
+        update();
+    }
+
+    public void clearHints() {
+        hints.clear();
         update();
     }
 

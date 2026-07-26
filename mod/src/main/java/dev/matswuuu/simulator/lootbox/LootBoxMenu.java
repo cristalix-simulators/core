@@ -40,6 +40,8 @@ public class LootBoxMenu extends AbstractMenu {
     private SettingsElement settingsElement;
     private OpenButton openButton;
     private RewardPreviewLayout rewardPreviewLayout;
+    private TutorialHintElement rewardPreviewTutorial;
+    private CarvedRectangle footer;
 
     @Getter
     private SpeedRollOption.RollSpeed selectedSpeed;
@@ -66,6 +68,8 @@ public class LootBoxMenu extends AbstractMenu {
         this.lootBox = lootBox;
         this.playerData = playerData;
 
+        tutorialSequence.clearHints();
+
         this.controllerElement = new RollControllerElement(this);
         this.settingsElement = new SettingsElement(this);
         this.openButton = new OpenButton(this);
@@ -75,12 +79,12 @@ public class LootBoxMenu extends AbstractMenu {
         Text footerText = new Text("\uE3FF Заблокировать")
                 .setPos(new V3(14, 0))
                 .setOriginAndAlign(Relative.LEFT);
-        CarvedRectangle footer = new CarvedRectangle()
+        this.footer = new CarvedRectangle()
                 .setColor(AbstractMenu.BACKGROUND_COLOR)
                 .setSize(new V3(settingsElement.getSizeX(), 36))
                 .addChild(footerText);
 
-        TutorialHintElement rewardPreviewTutorial = new TutorialHintElement(rewardPreviewLayout)
+        this.rewardPreviewTutorial = new TutorialHintElement(rewardPreviewLayout)
                 .setText("%color%Здесь Вы можете увидеть все награды, которые могут выпасть.\n%color%Нажав §r\uE3FF%color%, Вы можете заблокировать награду - она не попадет к Вам в инвентарь")
                 .setTextOriginAndAlign(Relative.LEFT, Relative.RIGHT);
         tutorialSequence.addHint(0, rewardPreviewTutorial);
@@ -109,14 +113,16 @@ public class LootBoxMenu extends AbstractMenu {
             settingsElement.setEnabled(single);
             openButton.setActiveInstant(false);
             openButton.setEnabled(single);
-            rewardPreviewLayout.setEnabled(single);
+            rewardPreviewTutorial.setEnabled(single);
+            footer.setEnabled(single);
         } else {
             controllerElement.setEnabledRolls(1);
             settingsElement.setActiveInstant(true);
             settingsElement.setEnabled(true);
             openButton.setActiveInstant(true);
             openButton.setEnabled(true);
-            rewardPreviewLayout.setEnabled(true);
+            rewardPreviewTutorial.setEnabled(true);
+            footer.setEnabled(true);
         }
     }
 
@@ -160,7 +166,7 @@ public class LootBoxMenu extends AbstractMenu {
         boolean single = selectedCount == 1;
         settingsElement.setEnabled(single);
         openButton.setEnabled(single);
-        rewardPreviewLayout.setEnabled(single);
+        rewardPreviewTutorial.setEnabled(single);
         controllerElement.roll(rewards, selectedCount, selectedSpeed);
     }
 
