@@ -76,8 +76,8 @@ public class SettingsElement extends VerticalLayout {
         resizeElements(countSwitcher);
 
         TutorialHintElement tutorialHint = new TutorialHintElement(countSwitcher)
-                .setText("%color%Вы можете выбрать количество кейсов, которые будет открываться за раз")
-                .setTextOriginAndAlign(Relative.LEFT, Relative.RIGHT);
+                .setText("%color%Вы можете выбрать сколько кейсов будут открываться за раз")
+                .setTextOriginAndAlign(Relative.RIGHT, Relative.LEFT);
         menu.getTutorialSequence().addHint(tutorialHint);
 
         return tutorialHint;
@@ -109,7 +109,7 @@ public class SettingsElement extends VerticalLayout {
         });
         resizeElements(speedSwitcher);
 
-        TutorialHintElement tutorialHint = new TutorialHintElement(countSwitcher)
+        TutorialHintElement tutorialHint = new TutorialHintElement(speedSwitcher)
                 .setText("%color%Вы можете выбрать с какой скоростью будет открываться кейс")
                 .setTextOriginAndAlign(Relative.LEFT, Relative.RIGHT);
         menu.getTutorialSequence().addHint(tutorialHint);

@@ -1,5 +1,8 @@
 package dev.matswuuu.simulator.tutorial;
 
+import dev.xdark.clientapi.opengl.GlStateManager;
+import dev.xdark.clientapi.render.ScaledResolution;
+import gg.cristalix.enginex.Enginex;
 import gg.cristalix.enginex.animation.Animation;
 import gg.cristalix.enginex.animation.easing.EasingFunc;
 import gg.cristalix.enginex.animation.simple.SimpleAnimation;
@@ -11,18 +14,20 @@ import gg.cristalix.enginex.element.Text;
 import gg.cristalix.enginex.element.mask.Mask;
 import gg.cristalix.enginex.math.Relative;
 import gg.cristalix.enginex.math.V3;
+import gg.cristalix.enginex.render.effect.SimpleDrawer;
 import gg.cristalix.enginex.util.TextUtil;
-import lombok.AccessLevel;
-import lombok.Setter;
-import lombok.experimental.FieldDefaults;
 import lombok.val;
+import org.lwjgl.opengl.GL11;
 
 public class TutorialHintElement extends Container {
+
+    private static final double OVERLAY_ALPHA = 0.5;
 
     private final AbstractElement<?> target;
     private final Text textElement;
     private final Mask mask;
     private final Container maskContainer;
+    private final DarkOverlay darkOverlay;
 
     private final V3 expandSize = new V3(16, 16);
 
@@ -34,21 +39,26 @@ public class TutorialHintElement extends Container {
     public TutorialHintElement(AbstractElement<?> target) {
         this.target = target;
         this.textElement = new Text()
-                .setAutoSkip(290);
+                .setAutoSkip(290)
+                .setRenderLayer(999);
         this.mask = new Mask()
-                .setOriginAndAlign(Relative.CENTER);
+                .setOriginAndAlign(Relative.CENTER)
+                .setRenderLayer(999);
         this.maskContainer = new Container()
                 .setOriginAndAlign(Relative.CENTER)
-                .addChild(mask, textElement);
+                .addChild(mask, textElement)
+                .setRenderLayer(999);
+        this.darkOverlay = new DarkOverlay(this);
+        darkOverlay.setRenderLayer(999);
 
         setColor(Palette.PINK);
-        addChild(target, maskContainer);
+        addChild(target, maskContainer, darkOverlay);
         childUpdate(target);
         playAppearAnimation();
     }
 
     private <T extends AbstractElement<T>> void playPulseAnimation(T element) {
-        val size = element.getSize();
+        V3 size = element.getSize();
         SimpleAnimation.playSize(element, size.add(expandSize), 0.36, EasingFunc.EASE_OUT_CUBIC)
                 .onComplete(e -> SimpleAnimation.playSize(e, size, 0.36, EasingFunc.EASE_IN_CUBIC).onComplete(this::playPulseAnimation));
     }
@@ -106,12 +116,16 @@ public class TutorialHintElement extends Container {
 
     public TutorialHintElement setActive(boolean active) {
         this.active = active;
+        darkOverlay.setEnabled(active);
         mask.setEnabled(active);
         textElement.setEnabled(active);
         return this;
     }
 
     public void playAppearAnimation() {
+        darkOverlay.setAlpha(0);
+        SimpleAnimation.playAlpha(darkOverlay, 1, 0.5, Animation.DEFAULT_OUT_ANIMATION);
+
         mask.setSize(new V3(10_000, 10_000));
         SimpleAnimation.playSize(
                 mask,
@@ -119,6 +133,73 @@ public class TutorialHintElement extends Container {
                 0.5,
                 Animation.DEFAULT_OUT_ANIMATION
         ).onComplete(this::playPulseAnimation);
+    }
+
+    private static class DarkOverlay extends Container {
+
+        private final AbstractElement<?> target;
+
+        DarkOverlay(AbstractElement<?> target) {
+            this.target = target;
+        }
+
+        @Override
+        public void render(double partialTicks, double mouseX, double mouseY) {
+            V3 myPos = getAbsolutePos2d();
+            V3 myScale = getAbsoluteScale();
+
+            ScaledResolution resolution = Enginex.getClientApi().resolution();
+            double scaledW = resolution.getScaledWidth_double();
+            double scaledH = resolution.getScaledHeight_double();
+
+            double localLeft = -myPos.getX() / myScale.getX();
+            double localTop = -myPos.getY() / myScale.getY();
+            double localRight = (scaledW - myPos.getX()) / myScale.getX();
+            double localBottom = (scaledH - myPos.getY()) / myScale.getY();
+
+            V3 targetPos = target.getAbsolutePos2d();
+            V3 targetSize = target.getSize();
+            V3 targetScale = target.getAbsoluteScale();
+            double tsw = targetSize.getX() * targetScale.getX();
+            double tsh = targetSize.getY() * targetScale.getY();
+
+            double cutLeft = (targetPos.getX() - myPos.getX()) / myScale.getX();
+            double cutTop = (targetPos.getY() - myPos.getY()) / myScale.getY();
+            double cutRight = (targetPos.getX() + tsw - myPos.getX()) / myScale.getX();
+            double cutBottom = (targetPos.getY() + tsh - myPos.getY()) / myScale.getY();
+
+            GlStateManager.enableStencil();
+            GlStateManager.stencilMask(0xFF);
+            GlStateManager.clearStencil(0);
+            GlStateManager.clear(GL11.GL_STENCIL_BUFFER_BIT);
+
+            GlStateManager.stencilFunc(GL11.GL_ALWAYS, 1, 0xFFFFFFFF);
+            GlStateManager.stencilOp(GL11.GL_REPLACE, GL11.GL_REPLACE, GL11.GL_REPLACE);
+            GlStateManager.colorMask(false, false, false, false);
+
+            GlStateManager.disableTexture2D();
+            SimpleDrawer.drawRect(cutLeft, cutTop, cutRight, cutBottom);
+            GlStateManager.enableTexture2D();
+
+            GlStateManager.colorMask(true, true, true, true);
+            GlStateManager.stencilFunc(GL11.GL_NOTEQUAL, 1, 0xFFFFFFFF);
+            GlStateManager.stencilOp(GL11.GL_KEEP, GL11.GL_KEEP, GL11.GL_KEEP);
+            GlStateManager.stencilMask(0);
+
+            GlStateManager.disableTexture2D();
+            GlStateManager.enableBlend();
+            GlStateManager.tryBlendFuncSeparate(
+                    GL11.GL_SRC_ALPHA, GL11.GL_ONE_MINUS_SRC_ALPHA,
+                    GL11.GL_ONE, GL11.GL_ONE_MINUS_SRC_ALPHA
+            );
+            GlStateManager.color(0, 0, 0, (float) (OVERLAY_ALPHA * getAbsoluteAlpha()));
+
+            SimpleDrawer.drawRect(localLeft, localTop, localRight, localBottom);
+
+            GlStateManager.disableBlend();
+            GlStateManager.enableTexture2D();
+            GlStateManager.disableStencil();
+        }
     }
 
 }
