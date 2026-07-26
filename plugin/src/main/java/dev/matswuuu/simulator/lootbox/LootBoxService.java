@@ -16,7 +16,6 @@ import gg.cristalix.wada.component.worldtext.data.WorldText;
 import it.unimi.dsi.fastutil.longs.Long2ObjectOpenHashMap;
 import org.bukkit.Location;
 import org.bukkit.Material;
-import org.bukkit.Server;
 import org.bukkit.block.Block;
 import org.bukkit.entity.ArmorStand;
 
@@ -144,7 +143,7 @@ public class LootBoxService {
         return Optional.ofNullable(lootBoxes.get(block.getBlockKey()));
     }
 
-    public Optional<ServerLootBox> getLootBoxById(String id) {
+    public Optional<ServerLootBox> getLootBox(String id) {
         return lootBoxes.values().stream()
                 .filter(lootBox -> lootBox.getId().equals(id))
                 .findFirst();
@@ -204,7 +203,7 @@ public class LootBoxService {
                                                        String lootBoxId,
                                                        int count,
                                                        SpeedRollOption.RollSpeed speed) {
-        LootBox lootBox = getLootBoxById(lootBoxId).orElse(null);
+        LootBox lootBox = getLootBox(lootBoxId).orElse(null);
         if (lootBox == null) {
             return CompletableFuture.failedFuture(
                     new IllegalStateException("No loot box found for id: %s".formatted(lootBoxId)));
@@ -234,7 +233,6 @@ public class LootBoxService {
                 }
 
                 PlayerLootBoxStore lootBoxStore = simulatorPlayer.getLootBoxStore();
-                Set<String> bannedRewards = lootBoxStore.getBannedRewards(lootBox.getId());
 
                 var picker = new WeightedRandomPicker<>(lootBox.getRewards(), LootBoxReward::getProbability);
                 List<LootBoxReward> rolled = picker.pick(count);
@@ -242,19 +240,27 @@ public class LootBoxService {
                 List<LootBoxReward> result = new ArrayList<>();
                 for (LootBoxReward reward : rolled) {
                     String rewardName = reward.getGameObject().getName();
-                    if (!bannedRewards.contains(rewardName)) {
-                        result.add(reward);
-                        lootBoxStore.getDroppedRewards().put(lootBox.getId(), rewardName);
-                    }
+                    result.add(reward);
+                    lootBoxStore.getDroppedRewards().put(lootBox.getId(), rewardName);
                 }
 
-                log.info("Player '{}' opened lootbox '{}' (count={}, speed={}) and got rewards: {}",
+                log.info("Player '{}' opened loot box '{}' (count={}, speed={}) and got rewards: {}",
                         simulatorPlayer.getId(), lootBox.getId(), count, speed,
                         result.stream().map(r -> r.getGameObject().getName()).collect(Collectors.joining(", ")));
 
                 return result;
             });
         });
+    }
+
+    public void giveRewards(SimulatorPlayer simulatorPlayer,
+                            LootBox lootBox,
+                            List<LootBoxReward> rewards) {
+        PlayerLootBoxStore lootBoxStore = simulatorPlayer.getLootBoxStore();
+        Set<String> bannedRewards = lootBoxStore.getBannedRewards(lootBox.getId());
+        List<LootBoxReward> toGive = rewards.stream()
+                .filter(reward -> !bannedRewards.contains(reward.getGameObject().getName()))
+                .toList();
     }
 
 }

@@ -23,7 +23,6 @@ import dev.matswuuu.simulator.config.command.ReloadConfigCommand;
 import dev.matswuuu.simulator.core.realm.RealmInitializer;
 import dev.matswuuu.simulator.donate.DonateService;
 import dev.matswuuu.simulator.game.GameObjectService;
-import dev.matswuuu.simulator.game.aura.inventory.RequestLoadItemsAuraPayloadListener;
 import dev.matswuuu.simulator.game.pet.PetFactory;
 import dev.matswuuu.simulator.game.pet.PetService;
 import dev.matswuuu.simulator.game.pet.inventory.PetSelectableItemUpdateListener;
@@ -31,7 +30,6 @@ import dev.matswuuu.simulator.game.pet.inventory.RequestLoadItemsPetPayloadListe
 import dev.matswuuu.simulator.game.resource.GameResource;
 import dev.matswuuu.simulator.game.resource.GameResourceFactory;
 import dev.matswuuu.simulator.game.resource.GameResourceService;
-import dev.matswuuu.simulator.game.resource.config.GameResourceConfig;
 import dev.matswuuu.simulator.game.resource.command.AddResourceCommand;
 import dev.matswuuu.simulator.game.resource.config.GameResourceDefinition;
 import dev.matswuuu.simulator.leaderboard.LeaderboardService;
@@ -42,6 +40,7 @@ import dev.matswuuu.simulator.lootbox.LootBoxMenu;
 import dev.matswuuu.simulator.lootbox.LootBoxService;
 import dev.matswuuu.simulator.lootbox.adapter.DonateCurrencyAdapter;
 import dev.matswuuu.simulator.lootbox.adapter.GameResourceCurrencyAdapter;
+import dev.matswuuu.simulator.lootbox.listener.BanLootBoxRewardPayloadListener;
 import dev.matswuuu.simulator.lootbox.listener.PlayerInteractLootBoxEventListener;
 import dev.matswuuu.simulator.lootbox.listener.RollLootBoxPayloadListener;
 import dev.matswuuu.simulator.menu.MenuService;
@@ -52,6 +51,7 @@ import dev.matswuuu.simulator.pet.Pet;
 import dev.matswuuu.simulator.player.FakeMiningService;
 import dev.matswuuu.simulator.player.SimulatorPlayerFactory;
 import dev.matswuuu.simulator.player.SimulatorPlayerInitializer;
+import dev.matswuuu.simulator.player.SimulatorPlayerService;
 import dev.matswuuu.simulator.player.command.ClearPlayerDataCommand;
 import dev.matswuuu.simulator.player.command.OpenInventoryCommand;
 import dev.matswuuu.simulator.player.hud.HudUpdater;
@@ -122,8 +122,9 @@ public abstract class SimulatorModule<T extends ConfigModule> implements AppModu
     protected LootBoxMenu lootBoxMenu;
     protected HudUpdater hudUpdater;
 
-    protected SimulatorPlayerFactory<?> simulatorPlayerFactory;
-    protected SimulatorPlayerInitializer<?> simulatorPlayerInitializer;
+    protected SimulatorPlayerService<?> playerService;
+    protected SimulatorPlayerFactory<?> playerFactory;
+    protected SimulatorPlayerInitializer<?> playerInitializer;
 
     public SimulatorModule(Plugin plugin,
                            ObjectMapper objectMapper,
@@ -138,13 +139,15 @@ public abstract class SimulatorModule<T extends ConfigModule> implements AppModu
 
     protected abstract SimulatorPlayerInitializer<?> getPlayerInitializer();
 
+    protected abstract SimulatorPlayerService<?> getPlayerService();
+
     protected abstract void registerBeans();
 
     protected void registerEventListeners(PluginManager pluginManager) {
         pluginManager.registerEvents(new PlayerDataLoadEventListener(
-                simulatorPlayerFactory, simulatorPlayerInitializer, objectMapper), plugin);
-        pluginManager.registerEvents(new PlayerJoinEventListener(simulatorPlayerInitializer), plugin);
-        pluginManager.registerEvents(new ModLoadedEventListener(simulatorPlayerInitializer), plugin);
+                playerFactory, playerInitializer, objectMapper), plugin);
+        pluginManager.registerEvents(new PlayerJoinEventListener(playerInitializer), plugin);
+        pluginManager.registerEvents(new ModLoadedEventListener(playerInitializer), plugin);
         pluginManager.registerEvents(new CancellablePlayerListener(worldService), plugin);
         pluginManager.registerEvents(new PermissionListener(permissionService), plugin);
         pluginManager.registerEvents(new PlayerJoinLeaderboardEventListener(leaderboardService), plugin);
@@ -162,11 +165,12 @@ public abstract class SimulatorModule<T extends ConfigModule> implements AppModu
     protected void registerMessageListeners(MessageService messageService) {
         messageService.registerListener(new AuraSelectableItemUpdateListener(auraService));
         messageService.registerListener(new RequestLoadItemsAuraPayloadListener(messageService));
-        messageService.registerListener(new PetSelectableItemUpdateListener(petService));
+        messageService.registerListener(new PetSelectableItemUpdateListener(petService, configModule.getPetConfig()));
         messageService.registerListener(new RequestLoadItemsPetPayloadListener(messageService));
         messageService.registerListener(new RequestDonateProductPayloadListener(donateService, messageService));
         messageService.registerListener(new BuyDonateProductPayloadListener(donateService, messageService));
         messageService.registerListener(new RollLootBoxPayloadListener(lootBoxService, messageService));
+        messageService.registerListener(new BanLootBoxRewardPayloadListener(lootBoxService));
     }
 
     protected void registerCommands(IBukkitCommanderService commanderService) {
@@ -210,6 +214,8 @@ public abstract class SimulatorModule<T extends ConfigModule> implements AppModu
         configModule.getWadaConfigModule().init(locationProvider, Wada.get());
         configModule.getWadaAddonsConfigModule().init(WadaAddons.get());
 
+        this.playerService = getPlayerService();
+
         this.resourcePackService = new ResourcePackService(configModule.getResourcePackConfig());
         this.permissionService = new PermissionService(configModule.getPermissionConfig());
         this.donateService = new DonateService(invoiceService, couponsService, configModule.getDonateConfig());
@@ -245,8 +251,8 @@ public abstract class SimulatorModule<T extends ConfigModule> implements AppModu
 
         registerBeans();
 
-        this.simulatorPlayerFactory = getPlayerFactory();
-        this.simulatorPlayerInitializer = getPlayerInitializer();
+        this.playerFactory = getPlayerFactory();
+        this.playerInitializer = getPlayerInitializer();
 
         new RealmInitializer(realmService, configModule.getRealmConfig());
 

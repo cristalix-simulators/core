@@ -19,6 +19,11 @@ public interface PetPlayer {
                 .findFirst();
     }
 
-    Optional<Pet> getActivePet();
+    List<Pet> getActivePets();
+
+    default boolean isPetActive(UUID id) {
+        return getActivePets().stream()
+                .anyMatch(pet -> pet.getId().equals(id));
+    }
 
 }

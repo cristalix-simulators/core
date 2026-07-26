@@ -26,6 +26,7 @@ javax-inject = "1"
 config = "1.0.0-SNAPSHOT"
 world = "1.0.0-SNAPSHOT"
 message = "1.0.0-SNAPSHOT"
+tutorial-mod = "0.0.1"
 
 [plugins]
 cristalix-bundler = { id = "gg.cristalix.bundler", version.ref = "cristalix-bundler" }
@@ -60,6 +61,7 @@ config-wada-addons = { group = "dev.matswuuu.config", name = "wada-addons", vers
 world = { group = "dev.matswuuu.world", name = "world", version.ref = "world" }
 message-plugin = { group = "dev.matswuuu.message", name = "plugin", version.ref = "message" }
 message-mod = { group = "dev.matswuuu.message", name = "mod", version.ref = "message" }
+tutorial-mod = { group = "dev.matswuuu.wada", name = "tutorial", version.ref = "tutorial-mod"}
 
 diamondpaper = { group = "gg.cristalix", name = "diamondpaper", version.ref = "diamondpaper" }
 bukkit-api = { group = "ru.cristalix.core", name = "bukkit-api", version.ref = "bukkit-api" }

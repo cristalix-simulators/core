@@ -1,10 +1,9 @@
-package dev.matswuuu.simulator.lootbox.element;
+package dev.matswuuu.simulator.lootbox;
 
 import dev.matswuuu.simulator.SimulatorTexture;
 import dev.matswuuu.simulator.element.CompoundDisplay;
 import dev.matswuuu.simulator.element.menu.AbstractMenu;
-import dev.matswuuu.simulator.lootbox.LootBoxMenu;
-import dev.matswuuu.simulator.lootbox.LootBoxReward;
+import dev.matswuuu.simulator.element.tooltip.Tooltip;
 import gg.cristalix.enginex.Enginex;
 import gg.cristalix.enginex.element.Image;
 import gg.cristalix.enginex.element.carved.CarvedRectangle;
@@ -40,6 +39,7 @@ public class SlotElement extends CarvedRectangle {
         setColor(AbstractMenu.BACKGROUND_COLOR);
         setSize(SIZE);
         addChild(spinImage, compoundDisplay);
+        Tooltip.add(this, () -> Tooltip.update(reward.getGameObject()));
     }
 
 }

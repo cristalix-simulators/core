@@ -1,8 +1,5 @@
-package dev.matswuuu.simulator.lootbox.element;
+package dev.matswuuu.simulator.lootbox;
 
-import dev.matswuuu.simulator.lootbox.LootBoxMenu;
-import dev.matswuuu.simulator.lootbox.LootBoxReward;
-import dev.matswuuu.simulator.lootbox.LootBoxSettings;
 import dev.matswuuu.simulator.util.RandomUtils;
 import gg.cristalix.enginex.animation.Animation;
 import gg.cristalix.enginex.animation.AnimationClip;

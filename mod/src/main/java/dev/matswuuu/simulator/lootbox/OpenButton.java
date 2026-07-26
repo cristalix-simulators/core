@@ -1,20 +1,11 @@
-package dev.matswuuu.simulator.lootbox.element;
+package dev.matswuuu.simulator.lootbox;
 
 import dev.matswuuu.simulator.element.donate.DonateModal;
-import dev.matswuuu.simulator.lootbox.LootBox;
-import dev.matswuuu.simulator.lootbox.LootBoxMenu;
-import dev.matswuuu.simulator.lootbox.LootBoxSettings;
-import dev.matswuuu.simulator.lootbox.PlayerLootBoxData;
 import dev.matswuuu.simulator.number.BigNumber;
 import dev.matswuuu.simulator.util.NumberUtils;
-import gg.cristalix.enginex.Enginex;
 import gg.cristalix.enginex.color.palette.ButtonColor;
 import gg.cristalix.enginex.element.button.Button;
 import gg.cristalix.enginex.event.element.ButtonLeftActionEvent;
-import gg.cristalix.enginex.util.TextUtil;
-
-import java.util.concurrent.CompletableFuture;
-import java.util.function.Function;
 
 public class OpenButton extends Button {
 
