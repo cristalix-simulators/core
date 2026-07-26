@@ -30,7 +30,12 @@ public class MessageUtils {
     public <T> void registerDeserializer(GsonBuilder builder, TypeRegistry<T> registry) {
         builder.registerTypeAdapter(registry.getRootClass(), (JsonDeserializer<T>) (json, typeOfT, context) -> {
             JsonObject object = json.getAsJsonObject();
-            String type = object.get(registry.getTypeField()).getAsString();
+            String typeField = registry.getTypeField();
+            if (!object.has(typeField)) {
+                throw new IllegalStateException("No field " + typeField + " in " + object);
+            }
+
+            String type = object.get(typeField).getAsString();
             Class<? extends T> clazz = registry.getSubclass(type);
             if (clazz == null) {
                 throw new IllegalArgumentException("Unknown type: " + type);
