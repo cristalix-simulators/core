@@ -1,0 +1,129 @@
+package dev.matswuuu.simulator.player;
+
+import com.google.common.collect.ArrayListMultimap;
+import com.google.common.collect.Multimap;
+import dev.matswuuu.simulator.aura.Aura;
+import dev.matswuuu.simulator.game.GameObject;
+import dev.matswuuu.simulator.game.IdentifiableGameObject;
+import dev.matswuuu.simulator.pet.Pet;
+import lombok.Data;
+
+import java.util.*;
+
+@Data
+public abstract class SimulatorPlayerInventory {
+
+    public static final String OTHER = "other";
+
+    private Map<String, Integer> limits = new HashMap<>();
+    private int defaultItemLimit;
+    private Multimap<String, GameObject> items = ArrayListMultimap.create();
+
+    public String getSection(GameObject object) {
+        return switch (object) {
+            case Aura _ -> Aura.TYPE;
+            case Pet _ -> Pet.TYPE;
+            default -> OTHER;
+        };
+    }
+
+    private String getType(GameObject object) {
+        return GameObject.REGISTRY.getSubtype(object.getClass());
+    }
+
+    public int getLimit(GameObject object) {
+        return limits.getOrDefault(getType(object), defaultItemLimit);
+    }
+
+    public long countItem(String section, GameObject object) {
+        String type = getType(object);
+        return getItems(section).stream()
+                .filter(item -> getType(item).equals(type))
+                .count();
+    }
+
+    AddResult addItem(String section, GameObject item) {
+        int limit = getLimit(item);
+        long count = countItem(section, item);
+        if (count < limit) {
+            items.put(section, item);
+            return AddResult.SUCCESS;
+        } else {
+            return AddResult.LIMIT_REACHED;
+        }
+    }
+
+    AddResult addItem(GameObject item) {
+        return addItem(getSection(item), item);
+    }
+
+    void removeItem(String section, GameObject item) {
+        items.remove(section, item);
+    }
+
+    void removeItem(GameObject item) {
+        removeItem(getSection(item), item);
+    }
+
+    @SuppressWarnings("unchecked")
+    public <T extends GameObject> List<T> getItems(String section) {
+        return (List<T>) items.get(section);
+    }
+
+    @SuppressWarnings("unchecked")
+    private <T extends GameObject> Optional<T> getItem(Collection<GameObject> items,
+                                                       String name) {
+        return items.stream()
+                .filter(item -> item.getName().equals(name))
+                .findFirst()
+                .map(item -> (T) item);
+    }
+
+    public <T extends GameObject> Optional<T> getItem(String section, String name) {
+        return getItem(getItems(section), name);
+    }
+
+    public <T extends GameObject> Optional<T> getItem(String name) {
+        return getItem(items.values(), name);
+    }
+
+    @SuppressWarnings("unchecked")
+    private <T extends GameObject> Optional<T> getItem(Collection<GameObject> items,
+                                                       UUID itemId) {
+        return items.stream()
+                .filter(item -> item instanceof IdentifiableGameObject identifiable &&
+                        identifiable.getId().equals(itemId))
+                .findFirst()
+                .map(item -> (T) item);
+    }
+
+    public <T extends GameObject> Optional<T> getItem(String section, UUID itemId) {
+        return getItem(getItems(section), itemId);
+    }
+
+    public <T extends GameObject> Optional<T> getItem(UUID itemId) {
+        return getItem(items.values(), itemId);
+    }
+
+    private <T extends GameObject> List<T> getItems(Collection<GameObject> items,
+                                                    Class<T> itemClass) {
+        return items.stream()
+                .filter(itemClass::isInstance)
+                .map(itemClass::cast)
+                .toList();
+    }
+
+    public <T extends GameObject> List<T> getItems(String section, Class<T> itemClass) {
+        return getItems(getItems(section), itemClass);
+    }
+
+    public <T extends GameObject> List<T> getItems(Class<T> itemClass) {
+        return getItems(items.values(), itemClass);
+    }
+
+    public enum AddResult {
+        SUCCESS,
+        LIMIT_REACHED
+    }
+
+}

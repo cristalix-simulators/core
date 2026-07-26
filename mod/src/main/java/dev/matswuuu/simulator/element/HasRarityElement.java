@@ -48,8 +48,6 @@ public class HasRarityElement extends Button {
 
     public static Color fromRarity(Rarity rarity) {
         switch (rarity) {
-            case UNCOMMON:
-                return Palette.GREEN_LIGHT;
             case RARE:
                 return Palette.BLUE;
             case EPIC:

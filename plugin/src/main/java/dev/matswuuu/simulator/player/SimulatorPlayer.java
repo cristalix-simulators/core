@@ -18,20 +18,20 @@ import org.bukkit.Bukkit;
 import org.bukkit.entity.Player;
 
 import java.util.*;
+import java.util.stream.Collectors;
 
 @Data
 public abstract class SimulatorPlayer
         implements StatHolder, RebornPlayer, ResourcePlayer, AuraPlayer, PetPlayer {
 
-    private final UUID id;
-    private Map<String, Integer> purchasedDonate = new HashMap<>();
-    private int rebirth;
-    private Map<String, GameResource> resources = new HashMap<>();
-    private List<Aura> auras = new ArrayList<>();
-    private UUID activeAuraId;
-    private List<Pet> pets = new ArrayList<>();
-    private UUID activePetId;
-    private PlayerLootBoxStore lootBoxStore = new PlayerLootBoxStore();
+    protected final UUID id;
+    protected SimulatorPlayerInventory inventory;
+    protected Map<String, Integer> purchasedDonate = new HashMap<>();
+    protected int rebirth;
+    protected Map<String, GameResource> resources = new HashMap<>();
+    protected UUID activeAuraId;
+    protected Set<UUID> activePetIds = new LinkedHashSet<>();
+    protected PlayerLootBoxStore lootBoxStore = new PlayerLootBoxStore();
 
     private boolean modsLoaded;
     private SimulatorWorld currentWorld;
@@ -41,7 +41,10 @@ public abstract class SimulatorPlayer
 
     protected SimulatorPlayer(UUID id) {
         this.id = id;
+        this.inventory = createInventory();
     }
+
+    public abstract SimulatorPlayerInventory createInventory();
 
     public abstract SimulatorPlayerDocument<? extends SimulatorPlayer> toDocument();
 
@@ -75,7 +78,7 @@ public abstract class SimulatorPlayer
 
     @Override
     public List<Aura> getAuras() {
-        return auras;
+        return getInventory().getItems(Aura.class);
     }
 
     @Override
@@ -85,12 +88,16 @@ public abstract class SimulatorPlayer
 
     @Override
     public List<Pet> getPets() {
-        return pets;
+        return getInventory().getItems(Pet.class);
     }
 
     @Override
-    public Optional<Pet> getActivePet() {
-        return getPet(activePetId);
+    public List<Pet> getActivePets() {
+        return activePetIds.stream()
+                .map(this::getPet)
+                .filter(Optional::isPresent)
+                .map(Optional::get)
+                .collect(Collectors.toList());
     }
 
     @Override
@@ -116,7 +123,6 @@ public abstract class SimulatorPlayer
     public Optional<CustomWorldData> getWorldData(UUID worldId) {
         return Optional.ofNullable(worldDataMap.get(worldId));
     }
-
 
     public CustomWorldData getOrAddWorldData(UUID worldId) {
         CustomWorldData worldData = worldDataMap.get(worldId);

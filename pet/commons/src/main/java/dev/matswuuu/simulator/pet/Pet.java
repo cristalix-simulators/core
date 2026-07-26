@@ -11,10 +11,7 @@ import dev.matswuuu.simulator.visual.display.model.ModelDisplay;
 import dev.matswuuu.simulator.visual.display.texture.TextureDisplay;
 import lombok.Data;
 
-import java.util.Collection;
-import java.util.List;
-import java.util.Set;
-import java.util.UUID;
+import java.util.*;
 
 @Data
 public class Pet implements IdentifiableGameObject, HasRarity, HasStats {
@@ -26,13 +23,12 @@ public class Pet implements IdentifiableGameObject, HasRarity, HasStats {
 
     private UUID id;
     private String name;
+    private String displayName;
+    private String description;
     private Rarity rarity;
     private Set<Stat> stats;
     private ModelDisplay modelDisplay;
     private boolean locked;
-
-    private transient String displayName;
-    private transient String description;
 
     @Override
     public UUID getId() {
@@ -56,7 +52,10 @@ public class Pet implements IdentifiableGameObject, HasRarity, HasStats {
 
     @Override
     public List<String> getExtraDescription() {
-        return getDisplayStats();
+        List<String> extraDescription = new ArrayList<>();
+        extraDescription.addAll(HasRarity.super.getExtraDescription());
+        extraDescription.addAll(getDisplayStats());
+        return extraDescription;
     }
 
     @Override

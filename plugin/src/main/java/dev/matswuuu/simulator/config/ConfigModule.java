@@ -18,6 +18,7 @@ import dev.matswuuu.simulator.game.resource.config.GameResourceConfig;
 import dev.matswuuu.simulator.leaderboard.LeaderboardConfig;
 import dev.matswuuu.simulator.lootbox.config.LootBoxConfig;
 import dev.matswuuu.simulator.permission.PermissionConfig;
+import dev.matswuuu.simulator.player.config.PlayerConfig;
 import dev.matswuuu.simulator.resourcepack.ResourcePackConfig;
 import dev.matswuuu.simulator.stat.config.StatConfig;
 import dev.matswuuu.simulator.world.config.WorldConfig;
@@ -41,6 +42,8 @@ public abstract class ConfigModule implements AppModule {
     private ConfigSupplier<MongoConfig> mongoConfig;
     @Getter
     private ConfigSupplier<PermissionConfig> permissionConfig;
+    @Getter
+    private ConfigSupplier<PlayerConfig> playerConfig;
     @Getter
     private ConfigSupplier<DonateConfig> donateConfig;
     @Getter
@@ -94,6 +97,7 @@ public abstract class ConfigModule implements AppModule {
 
         this.mongoConfig = service.registerConfig(MongoConfig.class, "simulator.database.mongo");
         this.permissionConfig = service.registerConfig(PermissionConfig.class, "simulator.permission");
+        this.playerConfig = service.registerConfig(PlayerConfig.class, "simulator.player");
         this.donateConfig = service.registerConfig(DonateConfig.class, "simulator.donate");
         this.leaderboardConfig = service.registerConfig(LeaderboardConfig.class, "simulator.leaderboard");
         this.worldConfig = service.registerConfig(WorldConfig.class, "simulator.world");

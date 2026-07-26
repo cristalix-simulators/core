@@ -1,7 +1,6 @@
-package dev.matswuuu.simulator.lootbox.element;
+package dev.matswuuu.simulator.lootbox;
 
 import dev.matswuuu.simulator.element.menu.AbstractMenu;
-import dev.matswuuu.simulator.lootbox.*;
 import dev.matswuuu.simulator.lootbox.option.MultipleOpenOption;
 import dev.matswuuu.simulator.lootbox.option.SpeedRollOption;
 import gg.cristalix.enginex.color.palette.ButtonColor;

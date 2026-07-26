@@ -1,9 +1,5 @@
-package dev.matswuuu.simulator.lootbox.element;
+package dev.matswuuu.simulator.lootbox;
 
-import dev.matswuuu.simulator.lootbox.LootBox;
-import dev.matswuuu.simulator.lootbox.LootBoxMenu;
-import dev.matswuuu.simulator.lootbox.PlayerLootBoxData;
-import dev.matswuuu.simulator.lootbox.LootBoxSettings;
 import dev.matswuuu.simulator.lootbox.option.LootBoxOption;
 import dev.matswuuu.simulator.lootbox.option.MultipleOpenOption;
 import dev.matswuuu.simulator.lootbox.option.SpeedRollOption;

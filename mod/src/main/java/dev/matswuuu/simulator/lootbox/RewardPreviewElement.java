@@ -1,10 +1,10 @@
-package dev.matswuuu.simulator.lootbox.element;
+package dev.matswuuu.simulator.lootbox;
 
+import dev.matswuuu.message.MessageService;
 import dev.matswuuu.simulator.SimulatorTexture;
 import dev.matswuuu.simulator.element.CompoundDisplay;
-import dev.matswuuu.simulator.lootbox.LootBoxMenu;
-import dev.matswuuu.simulator.lootbox.LootBoxReward;
-import dev.matswuuu.simulator.lootbox.event.LootBoxBanItemEvent;
+import dev.matswuuu.simulator.element.tooltip.Tooltip;
+import dev.matswuuu.simulator.lootbox.payload.BanLootBoxRewardPayload;
 import gg.cristalix.enginex.color.palette.ButtonColor;
 import gg.cristalix.enginex.color.palette.Palette;
 import gg.cristalix.enginex.element.Image;
@@ -22,13 +22,15 @@ public class RewardPreviewElement extends Button {
     private static final DecimalFormat FORMAT = new DecimalFormat("#.#######");
     public static final V3 SIZE = new V3(108, 138);
 
-    private final LootBoxMenu lootBox;
+    private final LootBoxMenu menu;
+    private final LootBoxReward reward;
     private final Image banImage;
 
     private boolean banned;
 
-    public RewardPreviewElement(LootBoxMenu lootBox, LootBoxReward reward) {
-        this.lootBox = lootBox;
+    public RewardPreviewElement(LootBoxMenu menu, LootBoxReward reward) {
+        this.menu = menu;
+        this.reward = reward;
 
         CompoundDisplay compoundDisplay = new CompoundDisplay()
                 .apply(reward.getGameObject())
@@ -36,8 +38,9 @@ public class RewardPreviewElement extends Button {
                 .setPosY(36)
                 .setOriginAndAlign(Relative.TOP);
         this.banImage = new Image(SimulatorTexture.BAN)
-                .setSize(new V3(64, 64))
-                .setOriginAndAlign(Relative.CENTER)
+                .setSize(new V3(72, 72))
+                .setPos(new V3(0, 18))
+                .setOriginAndAlign(Relative.TOP)
                 .setEnabled(false);
 
         Text probabilityText = new Text(FORMAT.format(reward.getProbability() * 100) + "%")
@@ -53,22 +56,29 @@ public class RewardPreviewElement extends Button {
                 .addChild(probabilityText);
 
         setOutlineGradientHeight(0.5);
-        setOutlineGradientColor(lootBox.getRarityColorProvider().apply(reward));
+        setOutlineGradientColor(menu.getRarityColorProvider().apply(reward));
         setButtonColor(ButtonColor.GRAY_62);
         setSize(SIZE);
         setOriginAndAlign(Relative.CENTER);
         addChild(compoundDisplay, probabilityCarved, banImage);
 
         registerEvent(ButtonRightActionEvent.class, event -> setBanned(!banned));
+        Tooltip.add(this, () -> Tooltip.update(reward.getGameObject()));
+
+        PlayerLootBoxData playerData = menu.getPlayerData();
+        setBanned(playerData.getBannedRewards().contains(reward.getGameObject().getName()));
     }
 
-    public RewardPreviewElement setBanned(boolean banned) {
-        if (!lootBox.getLootBox().getSettings().isEnableBan()) return this;
+    public void setBanned(boolean banned) {
+        LootBox lootBox = menu.getLootBox();
+        if (!lootBox.getSettings().isEnableBan()) return;
 
         this.banned = banned;
         banImage.setEnabled(banned);
-        fireEvent(new LootBoxBanItemEvent(this, banned));
-        return this;
+
+        BanLootBoxRewardPayload payload = new BanLootBoxRewardPayload(
+                lootBox.getId(), reward.getGameObject().getName(), banned);
+        MessageService.get().sendJson("sim:lb-ban-rew", payload);
     }
 
 }

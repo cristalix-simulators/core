@@ -10,10 +10,7 @@ import dev.matswuuu.simulator.visual.display.Display;
 import dev.matswuuu.simulator.visual.display.texture.TextureDisplay;
 import lombok.Data;
 
-import java.util.Collection;
-import java.util.List;
-import java.util.Set;
-import java.util.UUID;
+import java.util.*;
 
 @Data
 public class Aura implements IdentifiableGameObject, HasRarity, HasStats {
@@ -54,7 +51,10 @@ public class Aura implements IdentifiableGameObject, HasRarity, HasStats {
 
     @Override
     public List<String> getExtraDescription() {
-        return getDisplayStats();
+        List<String> extraDescription = new ArrayList<>();
+        extraDescription.addAll(HasRarity.super.getExtraDescription());
+        extraDescription.addAll(getDisplayStats());
+        return extraDescription;
     }
 
     @Override

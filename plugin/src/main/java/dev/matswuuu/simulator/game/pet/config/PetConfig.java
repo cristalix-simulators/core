@@ -13,6 +13,7 @@ public class PetConfig implements GameObjectConfig {
 
     @NotEmpty
     private Set<PetDefinition> pets;
+    private int maxActivePets = 3;
 
     @Override
     public Collection<? extends GameObjectDefinition<?>> getDefinitions() {

@@ -1,13 +1,9 @@
-package dev.matswuuu.simulator.lootbox.element;
+package dev.matswuuu.simulator.lootbox;
 
 import dev.matswuuu.message.LoggerUtils;
 import dev.matswuuu.simulator.element.Wrapper;
 import dev.matswuuu.simulator.element.menu.AbstractMenu;
 import dev.matswuuu.simulator.element.scroll.LazyVerticalScroll;
-import dev.matswuuu.simulator.lootbox.LootBox;
-import dev.matswuuu.simulator.lootbox.LootBoxMenu;
-import dev.matswuuu.simulator.lootbox.PlayerLootBoxData;
-import dev.matswuuu.simulator.lootbox.LootBoxReward;
 import gg.cristalix.enginex.color.palette.Palette;
 import gg.cristalix.enginex.element.AbstractElement;
 import gg.cristalix.enginex.element.Text;

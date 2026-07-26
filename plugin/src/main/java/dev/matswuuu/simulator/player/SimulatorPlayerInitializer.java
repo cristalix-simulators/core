@@ -1,6 +1,7 @@
 package dev.matswuuu.simulator.player;
 
 import dev.matswuuu.config.ConfigSupplier;
+import dev.matswuuu.simulator.game.GameObject;
 import dev.matswuuu.simulator.game.aura.AuraService;
 import dev.matswuuu.simulator.game.GameObjectService;
 import dev.matswuuu.simulator.game.pet.PetService;
@@ -24,6 +25,7 @@ import java.util.stream.Collectors;
 public abstract class SimulatorPlayerInitializer<T extends SimulatorPlayer> {
 
     protected final SimulatorWorldService worldService;
+    protected final SimulatorPlayerService<?> playerService;
     protected final ResourcePackService resourcePackService;
     protected final StatService statService;
     protected final GameObjectService gameObjectService;
@@ -33,6 +35,7 @@ public abstract class SimulatorPlayerInitializer<T extends SimulatorPlayer> {
     protected final ConfigSupplier<GameResourceConfig> resourceConfig;
 
     protected SimulatorPlayerInitializer(SimulatorWorldService worldService,
+                                         SimulatorPlayerService<?> playerService,
                                          ResourcePackService resourcePackService,
                                          StatService statService,
                                          GameObjectService gameObjectService,
@@ -41,6 +44,7 @@ public abstract class SimulatorPlayerInitializer<T extends SimulatorPlayer> {
                                          VisualObjectService visualObjectService,
                                          ConfigSupplier<GameResourceConfig> resourceConfig) {
         this.worldService = worldService;
+        this.playerService = playerService;
         this.resourcePackService = resourcePackService;
         this.statService = statService;
         this.gameObjectService = gameObjectService;
@@ -51,6 +55,9 @@ public abstract class SimulatorPlayerInitializer<T extends SimulatorPlayer> {
     }
 
     public void initializeData(T simulatorPlayer) {
+        SimulatorPlayerInventory playerInventory = simulatorPlayer.getInventory();
+        playerService.initializeInventory(playerInventory);
+
         statService.registerStats(simulatorPlayer);
 
         Map<String, Double> initialResources = resourceConfig.get().getInitialResources();
@@ -64,8 +71,9 @@ public abstract class SimulatorPlayerInitializer<T extends SimulatorPlayer> {
         }
 
         gameObjectService.normalize(simulatorPlayer.getResources().values());
-        gameObjectService.normalize(simulatorPlayer.getAuras());
-        gameObjectService.normalize(simulatorPlayer.getPets());
+        for (GameObject gameObject : simulatorPlayer.getInventory().getItems().values()) {
+            gameObjectService.normalize(gameObject);
+        }
     }
 
     public void initializePlayer(T simulatorPlayer) {
@@ -78,8 +86,8 @@ public abstract class SimulatorPlayerInitializer<T extends SimulatorPlayer> {
 
         simulatorPlayer.getActiveAura()
                 .ifPresent(activeAura -> auraService.setSelected(simulatorPlayer, activeAura, true));
-        simulatorPlayer.getActivePet()
-                .ifPresent(activePet -> petService.setSelected(simulatorPlayer, activePet, true));
+        simulatorPlayer.getActivePets()
+                .forEach(activePet -> petService.setSelected(simulatorPlayer, activePet, true));
     }
 
     public void initializeMods(T simulatorPlayer) {
