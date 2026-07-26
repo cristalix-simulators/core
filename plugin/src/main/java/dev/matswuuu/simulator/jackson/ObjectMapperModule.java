@@ -22,6 +22,8 @@ import dev.matswuuu.simulator.stat.config.StatDefinitionMixin;
 import dev.matswuuu.simulator.stat.persistent.FlatStatDocument;
 import dev.matswuuu.simulator.stat.persistent.PercentStatDocument;
 import dev.matswuuu.simulator.stat.range.StatRange;
+import dev.matswuuu.simulator.visual.VisualObjectData;
+import dev.matswuuu.simulator.visual.VisualObjectDataMixin;
 import dev.matswuuu.simulator.visual.display.Display;
 import dev.matswuuu.simulator.visual.display.DisplayMixin;
 import dev.matswuuu.simulator.visual.display.item.BukkitItemDisplay;
@@ -65,6 +67,7 @@ public class ObjectMapperModule implements AppModule {
             b.addMixIn(StatDefinition.class, StatDefinitionMixin.class);
 
             b.addMixIn(LootBoxOption.class, LootBoxOptionMixin.class);
+            b.addMixIn(VisualObjectData.class, VisualObjectDataMixin.class);
 
             b.addMixIn(ItemAmount.class, ItemAmountMixin.class);
             b.addMixIn(ItemPrice.class, ItemPriceMixin.class);
@@ -85,13 +88,6 @@ public class ObjectMapperModule implements AppModule {
                     new NamedType(AuraDocument.class, Aura.TYPE),
                     new NamedType(PetDocument.class, Pet.TYPE)
             );
-//
-//            b.changeDefaultVisibility(vc -> vc
-//                    .withGetterVisibility(JsonAutoDetect.Visibility.NONE)
-//                    .withIsGetterVisibility(JsonAutoDetect.Visibility.NONE)
-//                    .withSetterVisibility(JsonAutoDetect.Visibility.NONE)
-//                    .withCreatorVisibility(JsonAutoDetect.Visibility.NONE)
-//                    .withFieldVisibility(JsonAutoDetect.Visibility.ANY));
         });
     }
 
