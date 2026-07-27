@@ -1,27 +1,30 @@
 package dev.matswuuu.simulator.game.aura;
 
 import dev.matswuuu.simulator.aura.Aura;
+import dev.matswuuu.simulator.player.SimulatorPlayer;
 import dev.matswuuu.simulator.visual.display.texture.TextureDisplay;
 import gg.cristalix.wada.Wada;
 import gg.cristalix.wada.component.aura.IAuraManager;
 import gg.cristalix.wada.component.aura.data.AuraTexture;
+import lombok.extern.slf4j.Slf4j;
 import org.bukkit.entity.Player;
 
-import java.util.Optional;
-
+@Slf4j
 public class AuraService {
 
-    public void setSelected(AuraPlayer auraPlayer,
+    public void setSelected(SimulatorPlayer simulatorPlayer,
                             Aura aura,
                             boolean selected) {
+        log.info("setSelected: playerId={}, auraId={}, selected={}", simulatorPlayer.getId(), aura.getId(), selected);
+
         aura.setSelected(selected);
 
-        Player player = auraPlayer.getPlayer();
+        Player player = simulatorPlayer.getPlayer();
         IAuraManager auraManager = Wada.get().getAuraManager();
         auraManager.removeEntityAura(player.getEntityId());
 
         if (selected) {
-            auraPlayer.setActiveAura(aura);
+            simulatorPlayer.setActiveAura(aura);
 
             TextureDisplay display = aura.getTextureDisplay();
             var visualAura = gg.cristalix.wada.component.aura.data.Aura.builder()
@@ -31,11 +34,12 @@ public class AuraService {
                     .build();
             auraManager.add(visualAura);
         } else {
-            auraPlayer.setActiveAura(null);
+            simulatorPlayer.setActiveAura(null);
         }
     }
 
-    public void setLocked(AuraPlayer auraPlayer, Aura aura, boolean locked) {
+    public void setLocked(SimulatorPlayer simulatorPlayer, Aura aura, boolean locked) {
+        log.info("setLocked: playerId={}, auraId={}, locked={}", simulatorPlayer.getId(), aura.getId(), locked);
         aura.setLocked(locked);
     }
 
