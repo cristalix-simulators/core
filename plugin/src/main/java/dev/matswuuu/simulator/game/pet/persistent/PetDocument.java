@@ -14,6 +14,7 @@ import java.util.stream.Collectors;
 public class PetDocument extends IdentifiableGameObjectDocument<Pet> {
 
     private Set<StatDocument<?>> stats;
+    private boolean selected;
     private boolean locked;
 
     @Override
@@ -22,6 +23,7 @@ public class PetDocument extends IdentifiableGameObjectDocument<Pet> {
         setStats(object.getStats().stream()
                 .map(StatDocument::from)
                 .collect(Collectors.toSet()));
+        setSelected(object.isSelected());
         setLocked(object.isLocked());
     }
 
@@ -37,6 +39,7 @@ public class PetDocument extends IdentifiableGameObjectDocument<Pet> {
         object.setStats(getStats().stream()
                 .map(StatDocument::to)
                 .collect(Collectors.toSet()));
+        object.setSelected(isSelected());
         object.setLocked(isLocked());
     }
 

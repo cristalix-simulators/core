@@ -33,6 +33,7 @@ public class RequestLoadItemsAuraPayloadListener
 
         AuraPlayer simulatorPlayer = player.getBungeePlayer();
         List<Aura> auras = simulatorPlayer.getAuras();
+        payload.setMaxSelected(1);
         payload.setCount(auras.size());
         payload.setItems(auras.subList(Math.max(0, payload.getOffset() - 1), Math.min(auras.size(), payload.getOffset() + BATCH_SIZE)));
         messageService.send(player, "sim:inv-items-res", payload);

@@ -1,13 +1,18 @@
 package dev.matswuuu.simulator.lootbox;
 
 import dev.matswuuu.config.ConfigSupplier;
+import dev.matswuuu.simulator.game.GameObject;
 import dev.matswuuu.simulator.game.GameObjectService;
+import dev.matswuuu.simulator.game.pet.PetService;
 import dev.matswuuu.simulator.lootbox.adapter.LootBoxCurrencyAdapter;
 import dev.matswuuu.simulator.lootbox.config.LootBoxConfig;
 import dev.matswuuu.simulator.lootbox.config.LootBoxDefinition;
 import dev.matswuuu.simulator.lootbox.option.SpeedRollOption;
+import dev.matswuuu.simulator.menu.exception.MenuException;
 import dev.matswuuu.simulator.number.BigNumber;
 import dev.matswuuu.simulator.player.SimulatorPlayer;
+import dev.matswuuu.simulator.player.SimulatorPlayerInventory;
+import dev.matswuuu.simulator.player.SimulatorPlayerService;
 import dev.matswuuu.simulator.util.NumberUtils;
 import dev.matswuuu.simulator.util.WeightedRandomPicker;
 import dev.matswuuu.simulator.world.SimulatorWorldService;
@@ -32,13 +37,17 @@ public class LootBoxService {
     private final Map<String, LootBoxCurrencyAdapter> currencyAdapters = new HashMap<>();
 
     private final SimulatorWorldService worldService;
+    @SuppressWarnings("rawtypes")
+    private final SimulatorPlayerService playerService;
     private final GameObjectService gameObjectService;
     private final ConfigSupplier<LootBoxConfig> lootBoxConfig;
 
     public LootBoxService(SimulatorWorldService worldService,
+                          SimulatorPlayerService<?> playerService,
                           GameObjectService gameObjectService,
                           ConfigSupplier<LootBoxConfig> lootBoxConfig) {
         this.worldService = worldService;
+        this.playerService = playerService;
         this.gameObjectService = gameObjectService;
         this.lootBoxConfig = lootBoxConfig;
 
@@ -170,10 +179,10 @@ public class LootBoxService {
         Map<String, Integer> purchasedDonate = simulatorPlayer.getPurchasedDonate();
         Set<Integer> counts = new HashSet<>();
         counts.add(1);
-        if (purchasedDonate.containsKey(LootBoxConfig.FAST_OPEN_ID)) {
+        if (purchasedDonate.containsKey(LootBoxConfig.X3_OPEN_ID)) {
             counts.add(3);
         }
-        if (purchasedDonate.containsKey(LootBoxConfig.AUTO_OPEN_ID)) {
+        if (purchasedDonate.containsKey(LootBoxConfig.X5_OPEN_ID)) {
             counts.add(5);
         }
         return counts;
@@ -200,15 +209,9 @@ public class LootBoxService {
     }
 
     public CompletableFuture<List<LootBoxReward>> roll(SimulatorPlayer simulatorPlayer,
-                                                       String lootBoxId,
+                                                       LootBox lootBox,
                                                        int count,
                                                        SpeedRollOption.RollSpeed speed) {
-        LootBox lootBox = getLootBox(lootBoxId).orElse(null);
-        if (lootBox == null) {
-            return CompletableFuture.failedFuture(
-                    new IllegalStateException("No loot box found for id: %s".formatted(lootBoxId)));
-        }
-
         if (!getAvailableCounts(simulatorPlayer).contains(count)) {
             return CompletableFuture.failedFuture(
                     new IllegalStateException("Player used count %s which he does not have".formatted(count)));
@@ -216,6 +219,26 @@ public class LootBoxService {
         if (!getAvailableSpeeds(simulatorPlayer).contains(speed)) {
             return CompletableFuture.failedFuture(
                     new IllegalStateException("Player used roll speed %s which he does not have".formatted(speed)));
+        }
+
+        var picker = new WeightedRandomPicker<>(lootBox.getRewards(), LootBoxReward::getProbability);
+        List<LootBoxReward> rolled = picker.pick(count);
+
+        // Check for inventory limits
+        SimulatorPlayerInventory playerInventory = simulatorPlayer.getInventory();
+        Map<String, Integer> counts = rolled.stream()
+                .collect(Collectors.groupingBy(
+                        reward -> playerInventory.getType(reward.getGameObject()),
+                        Collectors.collectingAndThen(Collectors.counting(), Long::intValue)
+                ));
+        for (var e : counts.entrySet()) {
+            String type = e.getKey();
+            String section = playerInventory.getSection(type);
+            int inventoryLimit = playerInventory.getLimit(type);
+            long inventoryCount = playerInventory.countItem(section, type);
+            if (inventoryCount + e.getValue() > inventoryLimit) {
+                throw new MenuException("Недостаточно места в инвентаре");
+            }
         }
 
         LootBoxCurrencyAdapter currencyAdapter = requireCurrencyAdapter(lootBox.getCurrency());
@@ -232,35 +255,30 @@ public class LootBoxService {
                     throw new IllegalStateException("Failed to deduct currency");
                 }
 
+                List<String> ids = rolled.stream().map(r -> r.getGameObject().getName()).toList();
                 PlayerLootBoxStore lootBoxStore = simulatorPlayer.getLootBoxStore();
-
-                var picker = new WeightedRandomPicker<>(lootBox.getRewards(), LootBoxReward::getProbability);
-                List<LootBoxReward> rolled = picker.pick(count);
-
-                List<LootBoxReward> result = new ArrayList<>();
-                for (LootBoxReward reward : rolled) {
-                    String rewardName = reward.getGameObject().getName();
-                    result.add(reward);
-                    lootBoxStore.getDroppedRewards().put(lootBox.getId(), rewardName);
-                }
+                lootBoxStore.getDroppedRewards().putAll(lootBox.getId(), ids);
 
                 log.info("Player '{}' opened loot box '{}' (count={}, speed={}) and got rewards: {}",
-                        simulatorPlayer.getId(), lootBox.getId(), count, speed,
-                        result.stream().map(r -> r.getGameObject().getName()).collect(Collectors.joining(", ")));
+                        simulatorPlayer.getId(), lootBox.getId(), count, speed, String.join(", ", ids));
 
-                return result;
+                return rolled;
             });
         });
     }
 
+    @SuppressWarnings("unchecked")
     public void giveRewards(SimulatorPlayer simulatorPlayer,
                             LootBox lootBox,
                             List<LootBoxReward> rewards) {
         PlayerLootBoxStore lootBoxStore = simulatorPlayer.getLootBoxStore();
         Set<String> bannedRewards = lootBoxStore.getBannedRewards(lootBox.getId());
-        List<LootBoxReward> toGive = rewards.stream()
-                .filter(reward -> !bannedRewards.contains(reward.getGameObject().getName()))
-                .toList();
+
+        for (LootBoxReward reward : rewards) {
+            String name = reward.getGameObject().getName();
+            if (bannedRewards.contains(name)) continue;
+            playerService.addItem(simulatorPlayer, gameObjectService.create(name));
+        }
     }
 
 }

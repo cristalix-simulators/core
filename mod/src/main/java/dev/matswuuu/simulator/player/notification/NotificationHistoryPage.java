@@ -8,7 +8,6 @@ import dev.matswuuu.simulator.player.PageIconElement;
 import dev.matswuuu.simulator.player.InventoryMenu;
 import dev.matswuuu.simulator.player.InventoryPage;
 import gg.cristalix.enginex.color.palette.Palette;
-import gg.cristalix.enginex.element.Image;
 import gg.cristalix.enginex.element.Text;
 import gg.cristalix.enginex.element.button.Button;
 import gg.cristalix.enginex.element.layout.type.VerticalLayout;
@@ -40,7 +39,7 @@ public class NotificationHistoryPage extends InventoryPage {
 
         this.iconElement = new PageIconElement(this);
         iconElement.getDisplay()
-                .setTexture(SimulatorTexture.INVENTORY_NOTIFICATION)
+                .setTexture(SimulatorTexture.INVENTORY_NOTIFICATIONS)
                 .setSize(new V3(48, 48));
         iconElement.setTooltip("Уведомления");
 

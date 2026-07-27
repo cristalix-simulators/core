@@ -1,7 +1,9 @@
 package dev.matswuuu.simulator.util;
 
 import dev.matswuuu.simulator.visual.display.model.EntityModelDisplay;
+import dev.matswuuu.simulator.visual.display.model.ModelDisplay;
 import lombok.experimental.UtilityClass;
+import net.minecraft.server.v1_12_R1.NBTTagCompound;
 import org.apache.commons.lang3.StringUtils;
 import org.bukkit.craftbukkit.v1_12_R1.entity.CraftEntity;
 import org.bukkit.entity.Entity;
@@ -36,6 +38,14 @@ public class ModelDisplayUtils {
                 UtilEntity.setScale(livingEntity, scale, scale, scale);
             }
         }
+    }
+
+    public NBTTagCompound toNbt(ModelDisplay modelDisplay) {
+        NBTTagCompound nbtTag = new NBTTagCompound();
+        nbtTag.setString("path", modelDisplay.getPath());
+        nbtTag.setString("texturePath", modelDisplay.getTexturePath());
+        nbtTag.setString("animation", modelDisplay.getAnimation());
+        return nbtTag;
     }
 
 }

@@ -5,7 +5,9 @@ import dev.matswuuu.message.PayloadListener;
 import dev.matswuuu.simulator.game.pet.PetPlayer;
 import dev.matswuuu.simulator.game.pet.PetService;
 import dev.matswuuu.simulator.game.pet.config.PetConfig;
+import dev.matswuuu.simulator.menu.MenuService;
 import dev.matswuuu.simulator.pet.Pet;
+import dev.matswuuu.simulator.player.SimulatorPlayer;
 import dev.matswuuu.simulator.player.inventory.SelectableItemUpdatePayload;
 import org.bukkit.entity.Player;
 import org.jetbrains.annotations.NotNull;
@@ -16,12 +18,9 @@ public class PetSelectableItemUpdateListener
         implements PayloadListener<SelectableItemUpdatePayload> {
 
     private final PetService petService;
-    private final ConfigSupplier<PetConfig> petConfig;
 
-    public PetSelectableItemUpdateListener(PetService petService,
-                                           ConfigSupplier<PetConfig> petConfig) {
+    public PetSelectableItemUpdateListener(PetService petService) {
         this.petService = petService;
-        this.petConfig = petConfig;
     }
 
     @Override
@@ -36,24 +35,27 @@ public class PetSelectableItemUpdateListener
 
     @Override
     public void onMessage(@NotNull Player player, @NotNull SelectableItemUpdatePayload payload) {
-        PetPlayer petPlayer = player.getBungeePlayer();
+        if (!"pet".equals(payload.getPageId())) return;
+
+        SimulatorPlayer simulatorPlayer = player.getBungeePlayer();
         UUID petId = payload.getItemId();
-        Pet pet = petPlayer.getPet(petId)
-                .orElseThrow(() -> new RuntimeException("Pet not found: " + petId));
+        Pet pet = simulatorPlayer.getPet(petId)
+                .orElseThrow(() -> new IllegalStateException("Pet not found: " + petId));
         boolean selected = payload.isSelected();
         boolean locked = payload.isLocked();
 
-        if (selected && !petPlayer.isPetActive(petId)) {
-            int maxActive = petConfig.get().getMaxActivePets();
-            if (petPlayer.getActivePets().size() >= maxActive) {
-                return;
+        if (selected && !simulatorPlayer.isPetActive(petId)) {
+            if (simulatorPlayer.getActivePets().size() + 1 >= petService.getMaxActivePets(simulatorPlayer)) {
+                throw new IllegalStateException("Max pets selected");
             }
-            petService.setSelected(petPlayer, pet, true);
-        } else if (!selected && petPlayer.isPetActive(petId)) {
-            petService.setSelected(petPlayer, pet, false);
+
+            petService.setSelected(simulatorPlayer, pet, true);
+        } else if (!selected && simulatorPlayer.isPetActive(petId)) {
+            petService.setSelected(simulatorPlayer, pet, false);
         }
+
         if (pet.isLocked() != locked) {
-            petService.setLocked(petPlayer, pet, locked);
+            petService.setLocked(simulatorPlayer, pet, locked);
         }
     }
 

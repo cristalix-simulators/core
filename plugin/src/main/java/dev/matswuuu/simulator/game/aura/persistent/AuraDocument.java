@@ -16,6 +16,7 @@ import java.util.stream.Collectors;
 public class AuraDocument extends IdentifiableGameObjectDocument<Aura> {
 
     private Set<StatDocument<?>> stats;
+    private boolean selected;
     private boolean locked;
 
     @Override
@@ -24,6 +25,7 @@ public class AuraDocument extends IdentifiableGameObjectDocument<Aura> {
         setStats(object.getStats().stream()
                 .map(StatDocument::from)
                 .collect(Collectors.toSet()));
+        setSelected(object.isSelected());
         setLocked(object.isLocked());
     }
 
@@ -39,6 +41,7 @@ public class AuraDocument extends IdentifiableGameObjectDocument<Aura> {
         object.setStats(getStats().stream()
                 .map(StatDocument::to)
                 .collect(Collectors.toSet()));
+        object.setSelected(isSelected());
         object.setLocked(isLocked());
     }
 

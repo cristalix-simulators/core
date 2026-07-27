@@ -14,27 +14,29 @@ public class AuraService {
     public void setSelected(AuraPlayer auraPlayer,
                             Aura aura,
                             boolean selected) {
-        IAuraManager auraManager = Wada.get().getAuraManager();
+        aura.setSelected(selected);
 
         Player player = auraPlayer.getPlayer();
+        IAuraManager auraManager = Wada.get().getAuraManager();
         auraManager.removeEntityAura(player.getEntityId());
 
         if (selected) {
-            TextureDisplay display = (TextureDisplay) aura.getTextureDisplay();
-            AuraTexture texture = Optional.ofNullable(AuraTexture.getByName(display.getPath()))
-                    .orElseGet(() -> new AuraTexture(display.getPath(), display.getHash()));
-            gg.cristalix.wada.component.aura.data.Aura visualAura = gg.cristalix.wada.component.aura.data.Aura.builder()
+            auraPlayer.setActiveAura(aura);
+
+            TextureDisplay display = aura.getTextureDisplay();
+            var visualAura = gg.cristalix.wada.component.aura.data.Aura.builder()
                     .entity(player)
-                    .texture(texture)
+                    .texture(new AuraTexture(display.getPath(), display.getHash()))
+                    .bindOnlyToPlayer(true)
                     .build();
             auraManager.add(visualAura);
+        } else {
+            auraPlayer.setActiveAura(null);
         }
     }
 
-    public void setLocked(AuraPlayer auraPlayer,
-                          Aura aura,
-                          boolean locked) {
-
+    public void setLocked(AuraPlayer auraPlayer, Aura aura, boolean locked) {
+        aura.setLocked(locked);
     }
 
 }

@@ -27,6 +27,7 @@ public class Aura implements IdentifiableGameObject, HasRarity, HasStats {
     private Rarity rarity;
     private TextureDisplay textureDisplay;
     private Set<Stat> stats;
+    private boolean selected;
     private boolean locked;
 
     @Override

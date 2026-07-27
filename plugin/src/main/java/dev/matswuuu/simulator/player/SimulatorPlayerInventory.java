@@ -19,27 +19,42 @@ public abstract class SimulatorPlayerInventory {
     private int defaultItemLimit;
     private Multimap<String, GameObject> items = ArrayListMultimap.create();
 
-    public String getSection(GameObject object) {
-        return switch (object) {
-            case Aura _ -> Aura.TYPE;
-            case Pet _ -> Pet.TYPE;
+    public String getType(GameObject item) {
+        return GameObject.REGISTRY.getSubtype(item.getClass());
+    }
+
+    public String getSection(String itemType) {
+        return switch (itemType) {
+            case Aura.TYPE -> Aura.TYPE;
+            case Pet.TYPE -> Pet.TYPE;
             default -> OTHER;
         };
     }
 
-    private String getType(GameObject object) {
-        return GameObject.REGISTRY.getSubtype(object.getClass());
+    public String getSection(GameObject item) {
+        return getSection(getType(item));
     }
 
-    public int getLimit(GameObject object) {
-        return limits.getOrDefault(getType(object), defaultItemLimit);
+    public int getLimit(String itemType) {
+        return limits.getOrDefault(itemType, defaultItemLimit);
     }
 
-    public long countItem(String section, GameObject object) {
-        String type = getType(object);
+    public int getLimit(GameObject item) {
+        return getLimit(getType(item));
+    }
+
+    public long countItem(String section, String itemType) {
         return getItems(section).stream()
-                .filter(item -> getType(item).equals(type))
+                .filter(v -> getType(v).equals(itemType))
                 .count();
+    }
+
+    public long countItem(String section, GameObject item) {
+        return countItem(section, getType(item));
+    }
+
+    public long countItem(GameObject item) {
+        return countItem(getSection(item), item);
     }
 
     AddResult addItem(String section, GameObject item) {

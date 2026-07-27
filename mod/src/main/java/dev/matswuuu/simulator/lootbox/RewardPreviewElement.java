@@ -62,7 +62,16 @@ public class RewardPreviewElement extends Button {
         setOriginAndAlign(Relative.CENTER);
         addChild(compoundDisplay, probabilityCarved, banImage);
 
-        registerEvent(ButtonRightActionEvent.class, event -> setBanned(!banned));
+        registerEvent(ButtonRightActionEvent.class, event -> {
+            setBanned(!banned);
+
+            LootBox lootBox = menu.getLootBox();
+            if (lootBox.getSettings().isEnableBan()) {
+                BanLootBoxRewardPayload payload = new BanLootBoxRewardPayload(
+                        lootBox.getId(), reward.getGameObject().getName(), banned);
+                MessageService.get().sendJson("sim:lb-ban-rew", payload);
+            }
+        });
         Tooltip.add(this, () -> Tooltip.update(reward.getGameObject()));
 
         PlayerLootBoxData playerData = menu.getPlayerData();
@@ -70,15 +79,9 @@ public class RewardPreviewElement extends Button {
     }
 
     public void setBanned(boolean banned) {
-        LootBox lootBox = menu.getLootBox();
-        if (!lootBox.getSettings().isEnableBan()) return;
-
+        if (!menu.getLootBox().getSettings().isEnableBan()) return;
         this.banned = banned;
         banImage.setEnabled(banned);
-
-        BanLootBoxRewardPayload payload = new BanLootBoxRewardPayload(
-                lootBox.getId(), reward.getGameObject().getName(), banned);
-        MessageService.get().sendJson("sim:lb-ban-rew", payload);
     }
 
 }

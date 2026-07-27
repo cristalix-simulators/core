@@ -18,6 +18,7 @@ public class RequestLoadItemsPayload {
     private String pageId;
     private int offset;
 
+    private int maxSelected;
     private int count;
     private List<? extends GameObject> items;
 

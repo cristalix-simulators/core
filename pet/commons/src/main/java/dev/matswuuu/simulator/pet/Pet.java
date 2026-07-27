@@ -28,6 +28,7 @@ public class Pet implements IdentifiableGameObject, HasRarity, HasStats {
     private Rarity rarity;
     private Set<Stat> stats;
     private ModelDisplay modelDisplay;
+    private boolean selected;
     private boolean locked;
 
     @Override

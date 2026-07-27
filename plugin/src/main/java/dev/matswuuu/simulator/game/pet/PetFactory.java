@@ -4,6 +4,8 @@ import dev.matswuuu.simulator.game.GameObjectFactory;
 import dev.matswuuu.simulator.game.pet.config.PetDefinition;
 import dev.matswuuu.simulator.pet.Pet;
 
+import java.util.UUID;
+
 public class PetFactory implements GameObjectFactory<PetDefinition, Pet> {
 
     @Override
@@ -14,8 +16,8 @@ public class PetFactory implements GameObjectFactory<PetDefinition, Pet> {
     @Override
     public Pet create(PetDefinition definition) {
         Pet pet = new Pet();
+        pet.setId(UUID.randomUUID());
         pet.setName(definition.getName());
-        pet.setRarity(definition.getRarity());
         pet.setStats(definition.getStats().random());
         normalize(definition, pet);
         return pet;
@@ -27,6 +29,7 @@ public class PetFactory implements GameObjectFactory<PetDefinition, Pet> {
             pet.setDisplayName(definition.getDisplayName());
             pet.setDescription(definition.getDescription());
             pet.setModelDisplay(definition.getModelDisplay());
+            pet.setRarity(definition.getRarity());
             definition.getStats().normalize(pet.getStats());
         }
     }
