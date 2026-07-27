@@ -97,7 +97,7 @@ public class LootBoxMenu extends AbstractMenu {
     }
 
     @Override
-    protected void setHeader(String title) {
+    public void setHeader(String title) {
         super.setHeader(title);
         header.getBackgroundCarved().addChild(balanceText);
     }

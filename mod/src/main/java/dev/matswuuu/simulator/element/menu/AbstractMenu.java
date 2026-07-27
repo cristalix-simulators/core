@@ -3,6 +3,7 @@ package dev.matswuuu.simulator.element.menu;
 import dev.matswuuu.simulator.element.confirmation.ConfirmationElement;
 import dev.matswuuu.simulator.element.confirmation.ConfirmationModal;
 import dev.matswuuu.simulator.element.error.ErrorModal;
+import dev.matswuuu.simulator.element.header.Footer;
 import dev.matswuuu.simulator.element.header.Header;
 import dev.matswuuu.simulator.settings.KeyBind;
 import dev.matswuuu.simulator.tutorial.TutorialMenu;
@@ -21,6 +22,7 @@ import sun.reflect.generics.tree.ReturnType;
 
 import java.util.Arrays;
 import java.util.HashSet;
+import java.util.List;
 import java.util.Set;
 
 public abstract class AbstractMenu extends GuiScreenResize<VerticalLayout> implements TutorialMenu {
@@ -31,6 +33,7 @@ public abstract class AbstractMenu extends GuiScreenResize<VerticalLayout> imple
     protected final Set<KeyBind> keyBinds = new HashSet<>();
     protected final TutorialSequence tutorialSequence = new TutorialSequence(getTutorialId());
     protected Header header;
+    protected Footer footer;
     protected boolean enableStack = true;
 
     public AbstractMenu() {
@@ -47,13 +50,23 @@ public abstract class AbstractMenu extends GuiScreenResize<VerticalLayout> imple
         }
     }
 
-    protected void setHeader(String title) {
+    public void setHeader(String title) {
         VerticalLayout root = getRootElement();
         root.removeChild(header);
         this.header = new Header(title, this);
 
         header.setSizeX(root.getSizeX() - root.getInset().getX() * 2);
         root.addChild(0, header);
+    }
+
+    public void setFooter(List<String> text) {
+        VerticalLayout root = getRootElement();
+        root.removeChild(footer);
+        this.footer = new Footer();
+
+        footer.setSizeX(root.getSizeX() - root.getInset().getX() * 2);
+        footer.setText(text);
+        root.addChild(footer);
     }
 
     protected void setCloseKeys(KeyBind... keyBinds) {

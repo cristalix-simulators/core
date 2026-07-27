@@ -4,6 +4,9 @@ import dev.matswuuu.simulator.element.LoadingContainer;
 import gg.cristalix.enginex.math.V3;
 import lombok.Getter;
 
+import java.util.Collections;
+import java.util.List;
+
 public abstract class InventoryPage extends LoadingContainer {
 
     protected final InventoryMenu menu;
@@ -16,6 +19,10 @@ public abstract class InventoryPage extends LoadingContainer {
         setEnabled(false);
     }
 
+    protected List<String> getFooterText() {
+        return Collections.emptyList();
+    }
+
     public void open() {
         InventoryPage activePage = menu.getActivePage();
         if (activePage != null) {
@@ -25,6 +32,7 @@ public abstract class InventoryPage extends LoadingContainer {
         iconElement.setActiveInstant(false);
         setEnabled(true);
         menu.setActivePage(this);
+        menu.setFooter(getFooterText());
     }
 
     public void close() {

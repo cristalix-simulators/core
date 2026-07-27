@@ -27,6 +27,7 @@ public abstract class SimulatorPlayer
     protected final UUID id;
     protected SimulatorPlayerInventory inventory;
     protected Map<String, Integer> purchasedDonate = new HashMap<>();
+    protected Map<String, BigNumber> statistics = new HashMap<>();
     protected int rebirth;
     protected Map<String, GameResource> resources = new HashMap<>();
     protected UUID activeAuraId;
@@ -66,7 +67,7 @@ public abstract class SimulatorPlayer
     public BigNumber getStatValue(String statName) {
         Stat stat = stats.get(statName);
         if (stat == null) {
-            throw new IllegalStateException("stat %s not registered".formatted(statName));
+            throw new IllegalStateException("Stat %s is not registered".formatted(statName));
         }
 
         return new BigNumber(1);
@@ -124,6 +125,18 @@ public abstract class SimulatorPlayer
         } else {
             resources.put(name, resource);
         }
+    }
+
+    public void incrementStatistic(String key) {
+        incrementStatistic(key, new BigNumber(1));
+    }
+
+    public void incrementStatistic(String key, BigNumber amount) {
+        statistics.computeIfAbsent(key, _ -> new BigNumber(0)).add(amount);
+    }
+
+    public BigNumber getStatistic(String key) {
+        return statistics.getOrDefault(key, BigNumber.ZERO);
     }
 
     public Optional<CustomWorldData> getWorldData(UUID worldId) {
