@@ -7,10 +7,7 @@ import dev.matswuuu.simulator.player.SelectablePage;
 import gg.cristalix.enginex.element.button.AbstractButton;
 import gg.cristalix.enginex.math.V3;
 
-import java.util.ArrayList;
-import java.util.Collection;
-import java.util.Comparator;
-import java.util.List;
+import java.util.*;
 import java.util.stream.Collectors;
 
 public class AuraPage extends SelectablePage<Aura> {
@@ -47,6 +44,11 @@ public class AuraPage extends SelectablePage<Aura> {
                                 .thenComparing(Comparator.comparing(Aura::getRarity).reversed())
                 )
                 .collect(Collectors.toList());
+    }
+
+    @Override
+    protected List<String> getFooterText() {
+        return Arrays.asList("\uE3FE Надеть/Снять", "\uE3FF Удалить",   "\uE3FF + CTRL Заблокировать");
     }
 
 }

@@ -6,6 +6,7 @@ import dev.matswuuu.simulator.game.persistent.GameObjectDocument;
 import dev.matswuuu.simulator.game.resource.GameResource;
 import dev.matswuuu.simulator.game.resource.persistent.GameResourceDocument;
 import dev.matswuuu.simulator.lootbox.persistent.PlayerLootBoxStoreDocument;
+import dev.matswuuu.simulator.number.BigNumber;
 import dev.matswuuu.simulator.pet.Pet;
 import dev.matswuuu.simulator.game.pet.persistent.PetDocument;
 import dev.matswuuu.simulator.player.SimulatorPlayer;
@@ -19,6 +20,7 @@ public abstract class SimulatorPlayerDocument<T extends SimulatorPlayer> {
 
     private UUID id;
     private Map<String, Integer> purchasedDonate = new HashMap<>();
+    private Map<String, BigNumber> statistics = new HashMap<>();
     private Set<GameResourceDocument> resources = new HashSet<>();
     private PlayerLootBoxStoreDocument lootBoxStore;
     private SimulatorPlayerSettingsDocument settings;
@@ -30,6 +32,7 @@ public abstract class SimulatorPlayerDocument<T extends SimulatorPlayer> {
         setId(simulatorPlayer.getId());
         setInventory(SimulatorPlayerInventoryDocument.from(simulatorPlayer.getInventory()));
         setPurchasedDonate(simulatorPlayer.getPurchasedDonate());
+        setStatistics(simulatorPlayer.getStatistics());
         setResources(simulatorPlayer.getResources().values().stream()
                 .map(GameObjectDocument::<GameResource, GameResourceDocument>from)
                 .collect(Collectors.toSet()));
@@ -43,6 +46,7 @@ public abstract class SimulatorPlayerDocument<T extends SimulatorPlayer> {
             simulatorPlayer.setInventory(SimulatorPlayerInventoryDocument.to(simulatorPlayer, inventory));
         }
         simulatorPlayer.setPurchasedDonate(purchasedDonate);
+        simulatorPlayer.setStatistics(statistics);
         simulatorPlayer.setResources(resources.stream()
                 .collect(Collectors.toMap(GameResourceDocument::getName, GameResourceDocument::to)));
         if (lootBoxStore != null) {

@@ -63,6 +63,7 @@ import dev.matswuuu.simulator.player.inventory.InventoryMenu;
 import dev.matswuuu.simulator.player.listener.CancellablePlayerListener;
 import dev.matswuuu.simulator.player.listener.ModLoadedEventListener;
 import dev.matswuuu.simulator.player.listener.PlayerDataLoadEventListener;
+import dev.matswuuu.simulator.player.PlayerStatisticsService;
 import dev.matswuuu.simulator.player.listener.PlayerJoinEventListener;
 import dev.matswuuu.simulator.player.listener.PlayerSettingsRequestListener;
 import dev.matswuuu.simulator.player.listener.PlayerSettingsUpdateListener;
@@ -123,6 +124,7 @@ public abstract class SimulatorModule<T extends ConfigModule> implements AppModu
     protected VisualObjectService visualObjectService;
     protected MenuService menuService;
     protected NotificationService notificationService;
+    protected PlayerStatisticsService playerStatisticsService;
 
     protected InventoryMenu inventoryMenu;
     protected LootBoxMenu lootBoxMenu;
@@ -250,6 +252,9 @@ public abstract class SimulatorModule<T extends ConfigModule> implements AppModu
         this.visualObjectService = new VisualObjectService(messageService);
         this.menuService = new MenuService(messageService);
         this.notificationService = new NotificationService(messageService);
+
+        this.playerStatisticsService = new PlayerStatisticsService();
+        executor.scheduleAtFixedRate(() -> playerStatisticsService.updatePlaytime(3), 3, 3, TimeUnit.SECONDS);
 
         donateService.registerProcessor(new LootBoxDonateProcessor(lootBoxService));
 
