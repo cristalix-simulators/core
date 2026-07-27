@@ -21,7 +21,7 @@ public class AuraDefinition implements GameObjectDefinition<Aura>, HasRarityDefi
     @NotBlank
     private String description;
     @NotNull
-    private TextureDisplay textureDisplay;
+    private AuraTextureDisplay textureDisplay;
     @NotNull
     private Rarity rarity;
     @NotNull

@@ -3,6 +3,7 @@ package dev.matswuuu.simulator.game.aura;
 import dev.matswuuu.simulator.aura.Aura;
 import dev.matswuuu.simulator.game.GameObjectFactory;
 import dev.matswuuu.simulator.game.aura.config.AuraDefinition;
+import dev.matswuuu.simulator.game.aura.config.AuraTextureDisplay;
 import dev.matswuuu.simulator.visual.display.texture.TextureDisplay;
 import gg.cristalix.wada.component.aura.data.AuraTexture;
 
@@ -34,9 +35,13 @@ public class AuraFactory implements GameObjectFactory<AuraDefinition, Aura> {
             aura.setRarity(definition.getRarity());
             definition.getStats().normalize(aura.getStats());
 
-            TextureDisplay display = definition.getTextureDisplay();
-            AuraTexture auraTexture = Optional.ofNullable(AuraTexture.getByName(display.getPath()))
+            AuraTextureDisplay display = definition.getTextureDisplay();
+            AuraTexture auraTexture = Optional.ofNullable(AuraTexture.getByName(display.getName()))
                     .orElseGet(() -> new AuraTexture(display.getPath(), display.getHash()));
+            if (auraTexture.getUrl() == null || auraTexture.getHash() == null) {
+                throw new IllegalStateException("Invalid aura texture for: %s".formatted(aura.getName()));
+            }
+
             TextureDisplay finalDisplay = new TextureDisplay();
             finalDisplay.setPath(auraTexture.getUrl());
             finalDisplay.setHash(auraTexture.getHash());

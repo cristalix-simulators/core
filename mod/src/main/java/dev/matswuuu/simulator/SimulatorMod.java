@@ -6,6 +6,7 @@ import dev.matswuuu.simulator.lootbox.LootBoxMenuManager;
 import dev.matswuuu.simulator.lootbox.option.LootBoxOption;
 import dev.matswuuu.simulator.notification.NotificationService;
 import dev.matswuuu.simulator.player.InventoryMenuManager;
+import dev.matswuuu.simulator.rebirth.RebirthMenu;
 import dev.matswuuu.simulator.settings.KeyBind;
 import dev.matswuuu.simulator.stat.Stat;
 import dev.matswuuu.simulator.stat.range.StatRange;
@@ -15,6 +16,8 @@ import dev.matswuuu.simulator.visual.VisualObjectService;
 import dev.matswuuu.simulator.visual.display.Display;
 import dev.matswuuu.simulator.visual.display.item.ClientItemDisplay;
 import dev.matswuuu.simulator.visual.display.item.ItemDisplay;
+import dev.xdark.clientapi.chat.Chat;
+import dev.xdark.clientapi.event.chat.ChatSend;
 import gg.cristalix.enginex.Enginex;
 import gg.cristalix.enginex.JavaMod;
 import gg.cristalix.enginex.transfer.ModTransfer;
@@ -109,6 +112,8 @@ public abstract class SimulatorMod extends JavaMod {
         new ModTransfer()
                 .writeString("simulator-mod")
                 .send("sim:mod-loaded");
+
+        Enginex.registerEvent(ChatSend.class, event -> new RebirthMenu().open());
     }
 
     private void initBeans() {
