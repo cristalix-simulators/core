@@ -32,6 +32,7 @@ public abstract class SimulatorPlayer
     protected UUID activeAuraId;
     protected Set<UUID> activePetIds = new LinkedHashSet<>();
     protected PlayerLootBoxStore lootBoxStore = new PlayerLootBoxStore();
+    protected SimulatorPlayerSettings settings = new SimulatorPlayerSettings();
 
     private boolean modsLoaded;
     private SimulatorWorld currentWorld;
@@ -84,6 +85,11 @@ public abstract class SimulatorPlayer
     @Override
     public Optional<Aura> getActiveAura() {
         return getAura(activeAuraId);
+    }
+
+    @Override
+    public void setActiveAura(Aura activeAura) {
+        this.activeAuraId = activeAura == null ? null : activeAura.getId();
     }
 
     @Override

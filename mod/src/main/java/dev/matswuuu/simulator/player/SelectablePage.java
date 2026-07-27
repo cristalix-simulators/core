@@ -41,13 +41,12 @@ public abstract class SelectablePage<T extends GameObject> extends InventoryPage
     private final List<T> items = new ArrayList<>();
     private final String pageId;
     @Setter
-    private int maxSelected;
-    @Setter
     private boolean selectionEnabled = true;
     private boolean deletionEnabled = true;
     @Setter
     private boolean lockEnabled = true;
 
+    private int maxSelected = -1;
     private int totalCount = -1;
 
     public SelectablePage(InventoryMenu menu, String pageId) {
@@ -82,6 +81,10 @@ public abstract class SelectablePage<T extends GameObject> extends InventoryPage
         addChild(scroll, emptyTextElement, deleteButton);
     }
 
+    protected abstract SelectableItemElement<T> createElement(T item);
+
+    protected abstract List<T> sort(Collection<T> items);
+
     private Button deleteButton() {
         ConfirmationElement confirmationElement = new ConfirmationElement();
         confirmationElement.setMessage("Вы уверены, что действительно хотите удалить?");
@@ -113,8 +116,6 @@ public abstract class SelectablePage<T extends GameObject> extends InventoryPage
 
         return deleteButton;
     }
-
-    protected abstract List<T> sort(Collection<T> items);
 
     private boolean isPlayerInteractionEnabled() {
         UUID selfId = Enginex.getPlayer().getUniqueID();
@@ -164,6 +165,7 @@ public abstract class SelectablePage<T extends GameObject> extends InventoryPage
                 return;
             }
 
+            this.maxSelected = response.getMaxSelected();
             this.totalCount = response.getCount();
             items.addAll((Collection<? extends T>) response.getItems());
             renderItems();
@@ -172,13 +174,14 @@ public abstract class SelectablePage<T extends GameObject> extends InventoryPage
 
     private void reset() {
         items.clear();
+        maxSelected = -1;
         totalCount = -1;
         scroll.finishLoading();
         scroll.setEnabled(true);
         emptyTextElement.setEnabled(false);
     }
 
-    private void sendUpdate(SelectableItemElement<T> element) {
+    void sendUpdate(SelectableItemElement<T> element) {
         T item = element.getItem();
 
         SelectableItemUpdatePayload payload;
@@ -202,7 +205,7 @@ public abstract class SelectablePage<T extends GameObject> extends InventoryPage
         MessageService.get().sendJson("sim:inv-upd-item", payload);
     }
 
-    private void setSelected(SelectableItemElement<T> element, boolean selected) {
+    void setSelected(SelectableItemElement<T> element, boolean selected) {
         if (selected) {
             long selectedElementsCount = scroll.getChildren(SelectableItemElement.class).stream()
                     .filter(SelectableItemElement::isSelected)
@@ -216,51 +219,15 @@ public abstract class SelectablePage<T extends GameObject> extends InventoryPage
         sendUpdate(element);
     }
 
-    private void setLocked(SelectableItemElement<T> element, boolean locked) {
-        element.setLocked(locked);
-        sendUpdate(element);
-    }
-
-    private void setMarkedForDeletion(SelectableItemElement<T> element, boolean markedForDeletion) {
-        element.setMarkedForDeletion(markedForDeletion);
-        updateDeleteButton();
-    }
-
-    private void updateDeleteButton() {
+    void updateDeleteButton() {
         boolean deleteButtonEnabled = scroll.getChildren(SelectableItemElement.class).stream()
                 .anyMatch(SelectableItemElement::isMarkedForDeletion);
         deleteButton.setEnabled(deleteButtonEnabled);
     }
 
-    private SelectableItemElement<T> createItemElement(T item) {
-        SelectableItemElement<T> element = new SelectableItemElement<>(this, item);
-        element.registerEvent(ButtonLeftActionEvent.class, event -> {
-            if (isLockEnabled() && Keyboard.isKeyDown(Keyboard.KEY_LCONTROL)) {
-                setLocked(element, !element.isLocked());
-                return;
-            }
-            if (isSelectionEnabled()) {
-                setSelected(element, !element.isSelected());
-            }
-        });
-        element.registerEvent(ButtonRightActionEvent.class, event -> {
-            if (isDeletionEnabled()) {
-                setMarkedForDeletion(element, !element.isMarkedForDeletion());
-            }
-        });
-        element.registerEvent(HoverEvent.class, event -> {
-            if (Keyboard.isKeyDown(Keyboard.KEY_LSHIFT) && event.isHover()) {
-                if (isDeletionEnabled()) {
-                    setMarkedForDeletion(element, !element.isMarkedForDeletion());
-                }
-            }
-        });
-        return element;
-    }
-
     private void renderItems() {
         List<SelectableItemElement<T>> elements = sort(items).stream()
-                .map(this::createItemElement)
+                .map(this::createElement)
                 .collect(Collectors.toList());
         scroll.clearChildren().onBatchReceived(elements);
         scroll.getLoadingElement().setEnabled(hasMoreData());

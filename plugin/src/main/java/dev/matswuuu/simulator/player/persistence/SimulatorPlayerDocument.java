@@ -21,6 +21,7 @@ public abstract class SimulatorPlayerDocument<T extends SimulatorPlayer> {
     private Map<String, Integer> purchasedDonate = new HashMap<>();
     private Set<GameResourceDocument> resources = new HashSet<>();
     private PlayerLootBoxStoreDocument lootBoxStore;
+    private SimulatorPlayerSettingsDocument settings;
     private SimulatorPlayerInventoryDocument inventory;
 
     protected abstract T createPlayer(UUID playerId);
@@ -33,6 +34,7 @@ public abstract class SimulatorPlayerDocument<T extends SimulatorPlayer> {
                 .map(GameObjectDocument::<GameResource, GameResourceDocument>from)
                 .collect(Collectors.toSet()));
         setLootBoxStore(PlayerLootBoxStoreDocument.from(simulatorPlayer.getLootBoxStore()));
+        setSettings(SimulatorPlayerSettingsDocument.from(simulatorPlayer.getSettings()));
     }
 
     public T read() {
@@ -46,6 +48,20 @@ public abstract class SimulatorPlayerDocument<T extends SimulatorPlayer> {
         if (lootBoxStore != null) {
             simulatorPlayer.setLootBoxStore(PlayerLootBoxStoreDocument.to(lootBoxStore));
         }
+        if (settings != null) {
+            simulatorPlayer.setSettings(SimulatorPlayerSettingsDocument.to(settings));
+        }
+
+        simulatorPlayer.getInventory().getItems(Aura.class).stream()
+                .filter(Aura::isSelected)
+                .findFirst()
+                .ifPresent(aura -> simulatorPlayer.setActiveAuraId(aura.getId()));
+        Set<UUID> petIds = simulatorPlayer.getInventory().getItems(Pet.class).stream()
+                .filter(Pet::isSelected)
+                .map(Pet::getId)
+                .collect(Collectors.toSet());
+        simulatorPlayer.setActivePetIds(petIds);
+
         return simulatorPlayer;
     }
 

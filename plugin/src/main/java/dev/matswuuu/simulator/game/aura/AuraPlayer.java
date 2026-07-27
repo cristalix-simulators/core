@@ -21,4 +21,6 @@ public interface AuraPlayer {
 
     Optional<Aura> getActiveAura();
 
+    void setActiveAura(Aura activeAura);
+
 }

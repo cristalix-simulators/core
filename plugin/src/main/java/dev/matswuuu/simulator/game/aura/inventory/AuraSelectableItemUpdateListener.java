@@ -31,6 +31,8 @@ public class AuraSelectableItemUpdateListener
 
     @Override
     public void onMessage(@NotNull Player player, @NotNull SelectableItemUpdatePayload payload) {
+        if (!"aura".equals(payload.getPageId())) return;
+
         AuraPlayer auraPlayer = player.getBungeePlayer();
         UUID auraId = payload.getItemId();
         Aura aura = auraPlayer.getAura(auraId)

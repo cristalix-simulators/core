@@ -23,10 +23,14 @@ import dev.matswuuu.simulator.config.command.ReloadConfigCommand;
 import dev.matswuuu.simulator.core.realm.RealmInitializer;
 import dev.matswuuu.simulator.donate.DonateService;
 import dev.matswuuu.simulator.game.GameObjectService;
+import dev.matswuuu.simulator.game.aura.persistent.AuraDocument;
+import dev.matswuuu.simulator.game.persistent.GameObjectDocument;
 import dev.matswuuu.simulator.game.pet.PetFactory;
 import dev.matswuuu.simulator.game.pet.PetService;
+import dev.matswuuu.simulator.game.pet.inventory.PetDeleteItemsListener;
 import dev.matswuuu.simulator.game.pet.inventory.PetSelectableItemUpdateListener;
 import dev.matswuuu.simulator.game.pet.inventory.RequestLoadItemsPetPayloadListener;
+import dev.matswuuu.simulator.game.pet.persistent.PetDocument;
 import dev.matswuuu.simulator.game.resource.GameResource;
 import dev.matswuuu.simulator.game.resource.GameResourceFactory;
 import dev.matswuuu.simulator.game.resource.GameResourceService;
@@ -60,6 +64,8 @@ import dev.matswuuu.simulator.player.listener.CancellablePlayerListener;
 import dev.matswuuu.simulator.player.listener.ModLoadedEventListener;
 import dev.matswuuu.simulator.player.listener.PlayerDataLoadEventListener;
 import dev.matswuuu.simulator.player.listener.PlayerJoinEventListener;
+import dev.matswuuu.simulator.player.listener.PlayerSettingsRequestListener;
+import dev.matswuuu.simulator.player.listener.PlayerSettingsUpdateListener;
 import dev.matswuuu.simulator.resourcepack.ResourcePackService;
 import dev.matswuuu.simulator.stat.StatService;
 import dev.matswuuu.simulator.visual.VisualObjectListener;
@@ -165,12 +171,15 @@ public abstract class SimulatorModule<T extends ConfigModule> implements AppModu
     protected void registerMessageListeners(MessageService messageService) {
         messageService.registerListener(new AuraSelectableItemUpdateListener(auraService));
         messageService.registerListener(new RequestLoadItemsAuraPayloadListener(messageService));
-        messageService.registerListener(new PetSelectableItemUpdateListener(petService, configModule.getPetConfig()));
-        messageService.registerListener(new RequestLoadItemsPetPayloadListener(messageService));
+        messageService.registerListener(new PetSelectableItemUpdateListener(petService));
+        messageService.registerListener(new PetDeleteItemsListener(petService));
+        messageService.registerListener(new RequestLoadItemsPetPayloadListener(petService, messageService));
         messageService.registerListener(new RequestDonateProductPayloadListener(donateService, messageService));
         messageService.registerListener(new BuyDonateProductPayloadListener(donateService, messageService));
-        messageService.registerListener(new RollLootBoxPayloadListener(lootBoxService, messageService));
+        messageService.registerListener(new RollLootBoxPayloadListener(lootBoxService, menuService, messageService));
         messageService.registerListener(new BanLootBoxRewardPayloadListener(lootBoxService));
+        messageService.registerListener(new PlayerSettingsRequestListener(messageService));
+        messageService.registerListener(new PlayerSettingsUpdateListener());
     }
 
     protected void registerCommands(IBukkitCommanderService commanderService) {
@@ -231,9 +240,9 @@ public abstract class SimulatorModule<T extends ConfigModule> implements AppModu
         gameObjectService.registerFactory(new PetFactory());
         this.resourceService = new GameResourceService();
         this.auraService = new AuraService();
-        this.petService = new PetService();
+        this.petService = new PetService(playerService, configModule.getPetConfig());
 
-        this.lootBoxService = new LootBoxService(worldService, gameObjectService, configModule.getLootBoxConfig());
+        this.lootBoxService = new LootBoxService(worldService, playerService, gameObjectService, configModule.getLootBoxConfig());
         gameObjectService.getAllDefinitions(GameResourceDefinition.class)
                 .forEach(definition -> lootBoxService.registerCurrencyAdapter(new GameResourceCurrencyAdapter(definition)));
         lootBoxService.registerCurrencyAdapter(new DonateCurrencyAdapter(donateService));

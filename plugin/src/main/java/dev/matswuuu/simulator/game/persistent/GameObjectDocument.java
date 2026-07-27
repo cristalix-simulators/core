@@ -5,8 +5,10 @@ import dev.matswuuu.simulator.TypeRegistry;
 import dev.matswuuu.simulator.aura.Aura;
 import dev.matswuuu.simulator.game.GameObject;
 import dev.matswuuu.simulator.game.aura.persistent.AuraDocument;
+import dev.matswuuu.simulator.game.pet.persistent.PetDocument;
 import dev.matswuuu.simulator.game.resource.GameResource;
 import dev.matswuuu.simulator.game.resource.persistent.GameResourceDocument;
+import dev.matswuuu.simulator.pet.Pet;
 import dev.matswuuu.simulator.stat.FlatStat;
 import dev.matswuuu.simulator.stat.PercentStat;
 import dev.matswuuu.simulator.stat.Stat;
@@ -28,6 +30,7 @@ public abstract class GameObjectDocument<T extends GameObject> {
     public static final TypeRegistry<GameObjectDocument> REGISTRY = new TypeRegistry<>(GameObjectDocument.class, map -> {
         map.put(GameResource.TYPE, GameResourceDocument.class);
         map.put(Aura.TYPE, AuraDocument.class);
+        map.put(Pet.TYPE, PetDocument.class);
     });
 
     private String name;

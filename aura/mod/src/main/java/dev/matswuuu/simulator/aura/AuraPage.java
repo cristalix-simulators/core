@@ -16,7 +16,6 @@ import java.util.stream.Collectors;
 public class AuraPage extends SelectablePage<Aura> {
 
     private static final String PAGE_ID = "aura";
-    private static final int MAX_SELECTED = 1;
 
     public AuraPage(InventoryMenu menu) {
         super(menu, PAGE_ID);
@@ -28,9 +27,25 @@ public class AuraPage extends SelectablePage<Aura> {
     }
 
     @Override
+    protected SelectableItemElement<Aura> createElement(Aura item) {
+        return new SelectableItemElement<Aura>(this, item){
+            @Override
+            public SelectableItemElement<Aura> setItem(Aura item) {
+                setSelected(item.isSelected());
+                setLocked(item.isLocked());
+                return super.setItem(item);
+            }
+        };
+    }
+
+    @Override
     protected List<Aura> sort(Collection<Aura> items) {
         return items.stream()
-                .sorted(Comparator.comparing(Aura::getRarity).reversed())
+                .sorted(
+                        Comparator.comparing(Aura::isSelected)
+                                .reversed()
+                                .thenComparing(Comparator.comparing(Aura::getRarity).reversed())
+                )
                 .collect(Collectors.toList());
     }
 

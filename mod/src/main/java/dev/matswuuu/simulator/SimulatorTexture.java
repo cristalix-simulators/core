@@ -1,6 +1,5 @@
 package dev.matswuuu.simulator;
 
-import com.google.common.collect.Sets;
 import dev.xdark.clientapi.resource.ResourceLocation;
 import dev.xdark.clientapi.texture.RenderEngine;
 import dev.xdark.clientapi.texture.Texture;
@@ -22,7 +21,8 @@ public class SimulatorTexture {
     public final ResourceLocation INVENTORY_PET = register(BASE + "menu/menu_pet.png");
     public final ResourceLocation INVENTORY_AURA = register(BASE + "menu/menu_aura.png");
     public final ResourceLocation INVENTORY_OTHER = register(BASE + "menu/menu_other.png");
-    public final ResourceLocation INVENTORY_NOTIFICATION = register(BASE + "menu/menu_notify.png");
+    public final ResourceLocation INVENTORY_NOTIFICATIONS = register(BASE + "menu/menu_notify.png");
+    public final ResourceLocation INVENTORY_SETTINGS = register(BASE + "menu/menu_settings.png");
     public final ResourceLocation BAN = register(BASE + "cases/ban.png");
     public final ResourceLocation SPIN = register(BASE + "cases/spin.png");
 

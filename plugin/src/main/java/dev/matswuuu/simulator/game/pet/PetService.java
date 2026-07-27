@@ -1,19 +1,83 @@
 package dev.matswuuu.simulator.game.pet;
 
+import dev.matswuuu.config.ConfigSupplier;
+import dev.matswuuu.simulator.game.GameObjectService;
+import dev.matswuuu.simulator.game.pet.config.PetConfig;
 import dev.matswuuu.simulator.pet.Pet;
+import dev.matswuuu.simulator.player.SimulatorPlayer;
+import dev.matswuuu.simulator.player.SimulatorPlayerService;
+import dev.matswuuu.simulator.util.DataWatcherUtils;
+import dev.matswuuu.simulator.util.ModelDisplayUtils;
+import net.minecraft.server.v1_12_R1.DataWatcherObject;
+import net.minecraft.server.v1_12_R1.DataWatcherRegistry;
+import net.minecraft.server.v1_12_R1.NBTTagCompound;
+import net.minecraft.server.v1_12_R1.NBTTagList;
+
+import java.util.*;
+import java.util.stream.Collectors;
 
 public class PetService {
 
-    public void setSelected(PetPlayer petPlayer,
-                            Pet pet,
-                            boolean selected) {
-        // TODO: implement visual pet spawn/despawn via Wada
+    private static final DataWatcherObject<NBTTagCompound> PET_DATA_WATCHER =
+            new DataWatcherObject<>(101, DataWatcherRegistry.n);
+
+    @SuppressWarnings("rawtypes")
+    private final SimulatorPlayerService playerService;
+    private final ConfigSupplier<PetConfig> petConfig;
+
+    public PetService(SimulatorPlayerService<?> playerService,
+                      ConfigSupplier<PetConfig> petConfig) {
+        this.playerService = playerService;
+        this.petConfig = petConfig;
     }
 
-    public void setLocked(PetPlayer petPlayer,
-                          Pet pet,
-                          boolean locked) {
+    public int getMaxActivePets(SimulatorPlayer simulatorPlayer) {
+        return petConfig.get().getMaxActivePets(); // TODO: Add donate, quests
+    }
 
+    public void setSelected(SimulatorPlayer simulatorPlayer, Pet pet, boolean selected) {
+        Set<UUID> activePetIds = simulatorPlayer.getActivePetIds();
+        UUID petId = pet.getId();
+
+        pet.setSelected(selected);
+        if (selected) {
+            activePetIds.add(petId);
+        } else {
+            activePetIds.remove(petId);
+        }
+
+        updatePets(simulatorPlayer);
+    }
+
+    public void setLocked(SimulatorPlayer simulatorPlayer, Pet pet, boolean locked) {
+        pet.setLocked(locked);
+    }
+
+    @SuppressWarnings("unchecked")
+    public void deletePets(SimulatorPlayer simulatorPlayer, Collection<UUID> petIds) {
+        playerService.removeItems(simulatorPlayer, petIds);
+        Set<UUID> activePetIds = simulatorPlayer.getActivePetIds();
+        if (activePetIds.removeAll(petIds)) {
+            updatePets(simulatorPlayer);
+        }
+    }
+
+    public void updatePets(SimulatorPlayer simulatorPlayer) {
+        List<Pet> activePets = simulatorPlayer.getActivePets();
+
+        NBTTagCompound nbtTag = new NBTTagCompound();
+        NBTTagList petList = new NBTTagList();
+        nbtTag.set("pets", petList);
+
+        for (Pet pet : activePets) {
+            NBTTagCompound petTag = new NBTTagCompound();
+            petTag.setUUID("id", pet.getId());
+            petTag.setString("displayName", pet.getDisplayName());
+            petTag.set("modelDisplay", ModelDisplayUtils.toNbt(pet.getModelDisplay()));
+            petList.add(petTag);
+        }
+
+        DataWatcherUtils.update(simulatorPlayer.getPlayer(), PET_DATA_WATCHER, nbtTag);
     }
 
 }

@@ -203,12 +203,12 @@ public class LootBoxMenu extends AbstractMenu {
             case DONATE:
                 donateModal.load(option.getId());
                 donateModal.setOnSuccessPurchase(() -> {
-                    settingsElement.applyOption(option);
                     if (option instanceof MultipleOpenOption) {
                         playerData.getAvailableCounts().add(((MultipleOpenOption) option).getCount());
                     } else if (option instanceof SpeedRollOption) {
                         playerData.getAvailableSpeeds().add(((SpeedRollOption) option).getSpeed());
                     }
+                    settingsElement.applyOption(option);
                 });
                 donateModal.open();
                 break;

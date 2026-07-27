@@ -14,6 +14,7 @@ import dev.matswuuu.simulator.stat.StatService;
 import dev.matswuuu.simulator.visual.VisualObjectService;
 import dev.matswuuu.simulator.visual.WorldVisualObject;
 import dev.matswuuu.simulator.world.SimulatorWorldService;
+import org.bukkit.GameMode;
 import org.bukkit.attribute.Attribute;
 import org.bukkit.entity.Player;
 
@@ -80,6 +81,7 @@ public abstract class SimulatorPlayerInitializer<T extends SimulatorPlayer> {
         Player player = simulatorPlayer.getPlayer();
         player.setHealth(player.getAttribute(Attribute.GENERIC_MAX_HEALTH).getValue());
         player.setFoodLevel(20);
+        player.setGameMode(GameMode.ADVENTURE);
 
         worldService.teleport(simulatorPlayer, worldService.getStartingWorld());
         resourcePackService.setResourcePack(player);

@@ -30,9 +30,25 @@ public class PetPage extends SelectablePage<Pet> {
     }
 
     @Override
+    protected SelectableItemElement<Pet> createElement(Pet item) {
+        return new SelectableItemElement<Pet>(this, item){
+            @Override
+            public SelectableItemElement<Pet> setItem(Pet item) {
+                setSelected(item.isSelected());
+                setLocked(item.isLocked());
+                return super.setItem(item);
+            }
+        };
+    }
+
+    @Override
     protected List<Pet> sort(Collection<Pet> items) {
         return items.stream()
-                .sorted(Comparator.comparing(Pet::getRarity).reversed())
+                .sorted(
+                        Comparator.comparing(Pet::isSelected)
+                                .reversed()
+                                .thenComparing(Comparator.comparing(Pet::getRarity).reversed())
+                )
                 .collect(Collectors.toList());
     }
 
