@@ -8,6 +8,7 @@ import dev.matswuuu.simulator.player.SimulatorPlayer;
 import dev.matswuuu.simulator.player.SimulatorPlayerService;
 import dev.matswuuu.simulator.util.DataWatcherUtils;
 import dev.matswuuu.simulator.util.ModelDisplayUtils;
+import lombok.extern.slf4j.Slf4j;
 import net.minecraft.server.v1_12_R1.DataWatcherObject;
 import net.minecraft.server.v1_12_R1.DataWatcherRegistry;
 import net.minecraft.server.v1_12_R1.NBTTagCompound;
@@ -16,6 +17,7 @@ import net.minecraft.server.v1_12_R1.NBTTagList;
 import java.util.*;
 import java.util.stream.Collectors;
 
+@Slf4j
 public class PetService {
 
     private static final DataWatcherObject<NBTTagCompound> PET_DATA_WATCHER =
@@ -36,6 +38,8 @@ public class PetService {
     }
 
     public void setSelected(SimulatorPlayer simulatorPlayer, Pet pet, boolean selected) {
+        log.info("setSelected: playerId={}, petId={}, selected={}", simulatorPlayer.getId(), pet.getId(), selected);
+
         Set<UUID> activePetIds = simulatorPlayer.getActivePetIds();
         UUID petId = pet.getId();
 
@@ -50,6 +54,7 @@ public class PetService {
     }
 
     public void setLocked(SimulatorPlayer simulatorPlayer, Pet pet, boolean locked) {
+        log.info("setLocked: playerId={}, petId={}, locked={}", simulatorPlayer.getId(), pet.getId(), locked);
         pet.setLocked(locked);
     }
 
