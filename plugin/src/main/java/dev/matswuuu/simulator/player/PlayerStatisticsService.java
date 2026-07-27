@@ -7,10 +7,10 @@ import org.bukkit.entity.Player;
 
 public class PlayerStatisticsService {
 
-    public void updatePlaytime(int seconds) {
+    public void updatePlaytime(int millis) {
         for (Player player : Bukkit.getOnlinePlayers()) {
             SimulatorPlayer simulatorPlayer = player.getBungeePlayer();
-            simulatorPlayer.incrementStatistic(StatisticsKey.PLAYTIME, new BigNumber(seconds));
+            simulatorPlayer.incrementStatistic(StatisticsKey.PLAYTIME, new BigNumber(millis));
         }
     }
 

@@ -49,11 +49,11 @@ public abstract class SelectablePage<T extends GameObject> extends InventoryPage
     private int maxSelected = -1;
     private int totalCount = -1;
 
-    public SelectablePage(InventoryMenu menu, String pageId) {
+    public SelectablePage(InventoryMenu menu, String pageId, String displayName) {
         super(menu);
         this.pageId = pageId;
 
-        this.iconElement = new PageIconElement(this);
+        this.iconElement = new PageIconElement(displayName, this);
 
         this.scroll = new LazyVerticalScrollView<>(GridLayout.class)
                 .setSize(getSize().subtract(new V3(14, 0)));

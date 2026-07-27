@@ -34,17 +34,18 @@ public class SettingsPage extends InventoryPage {
     public SettingsPage(InventoryMenu menu) {
         super(menu);
 
-        this.iconElement = new PageIconElement(this);
-        iconElement.setTooltip("Настройки");
+        this.iconElement = new PageIconElement("Настройки", this);
         iconElement.getDisplay()
                 .setTexture(SimulatorTexture.INVENTORY_SETTINGS)
                 .setSize(new V3(48, 48));
 
         this.scroll = new VerticalScrollView<>(VerticalLayout.class)
-                .setSize(getSize().subtract(new V3(14, 0)))
+                .setSize(getSize())
                 .setDisableBarOnInactive(true);
         scroll.getBar().setColor(Palette.GREY_DARK_62);
         scroll.getHandle().setColor(Palette.GREY_62);
+        scroll.getLayout().setSpacing(14);
+        addChild(scroll);
     }
 
     protected Container row(String text, AbstractElement<?> controlElement) {
@@ -55,7 +56,7 @@ public class SettingsPage extends InventoryPage {
         controlElement.setOriginAndAlign(Relative.RIGHT);
 
         return new Container()
-                .setSize(getSize().subtractX(14).setY(32))
+                .setSize(getSize().setY(32))
                 .addChild(textElement, controlElement);
     }
 
@@ -65,7 +66,8 @@ public class SettingsPage extends InventoryPage {
                                     String self,
                                     String other,
                                     String all) {
-        DropDownList dropList = new DropDownList(none, self, other, all);
+        DropDownList dropList = new DropDownList(none, self, other, all)
+                .setSize(new V3(238, 38));
         List<SimulatorPlayerSettings.Hide> list = Arrays.asList(SimulatorPlayerSettings.Hide.values());
         dropList.registerEvent(DropDownListSelectEvent.class, event -> {
             SimulatorPlayerSettings.Hide hide = list.get(event.getIndex());
@@ -79,9 +81,9 @@ public class SettingsPage extends InventoryPage {
     protected List<AbstractElement<?>> build(SimulatorPlayerSettings settings) {
         List<AbstractElement<?>> rows = new ArrayList<>();
         rows.add(row("Скрывать ауры", dropList(settings.getAuras(), SimulatorPlayerSettings::setAuras,
-                "Нет", "Только свою", "Только у других", "Все")));
+                "Нет", "Только свою", "Только других", "Все")));
         rows.add(row("Скрывать питомцев", dropList(settings.getAuras(), SimulatorPlayerSettings::setPets,
-                "Нет", "Только своих", "Только у других", "Все")));
+                "Нет", "Только своих", "Только других", "Все")));
         return rows;
     }
 
@@ -105,6 +107,7 @@ public class SettingsPage extends InventoryPage {
             }
 
             this.settings = response;
+            scroll.clearChildren();
             scroll.addChild(build(settings));
         });
     }

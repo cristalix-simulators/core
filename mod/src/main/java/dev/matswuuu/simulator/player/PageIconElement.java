@@ -7,19 +7,23 @@ import gg.cristalix.enginex.event.element.ButtonLeftActionEvent;
 import gg.cristalix.enginex.math.Relative;
 import gg.cristalix.enginex.math.V3;
 import lombok.Getter;
+import lombok.Setter;
 
+@Getter
 public class PageIconElement extends Button {
 
-    @Getter
+    private final String displayName;
     private final CompoundDisplay display;
 
-    public PageIconElement(InventoryPage page) {
+    public PageIconElement(String displayName, InventoryPage page) {
+        this.displayName = displayName;
         this.display = new CompoundDisplay()
                 .setOriginAndAlign(Relative.CENTER);
 
         setButtonColor(ButtonColor.GRAY_62);
         setSize(new V3(64, 64));
         addChild(display);
+        setTooltip(displayName);
         registerEvent(ButtonLeftActionEvent.class, event -> page.open());
     }
 

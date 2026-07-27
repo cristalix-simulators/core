@@ -15,11 +15,10 @@ public class AuraPage extends SelectablePage<Aura> {
     private static final String PAGE_ID = "aura";
 
     public AuraPage(InventoryMenu menu) {
-        super(menu, PAGE_ID);
+        super(menu, PAGE_ID, "Ауры");
         iconElement.getDisplay()
                 .setTexture(SimulatorTexture.INVENTORY_AURA)
                 .setSize(new V3(48, 48));
-        iconElement.setTooltip("Ауры");
         emptyTextElement.setValue("Здесь будут Ваши ауры");
     }
 

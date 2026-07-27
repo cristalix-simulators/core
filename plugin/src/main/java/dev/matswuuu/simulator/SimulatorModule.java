@@ -254,7 +254,7 @@ public abstract class SimulatorModule<T extends ConfigModule> implements AppModu
         this.notificationService = new NotificationService(messageService);
 
         this.playerStatisticsService = new PlayerStatisticsService();
-        executor.scheduleAtFixedRate(() -> playerStatisticsService.updatePlaytime(3), 3, 3, TimeUnit.SECONDS);
+        Bukkit.getScheduler().runTaskTimer(plugin, () -> playerStatisticsService.updatePlaytime(1000), 0, 20);
 
         donateService.registerProcessor(new LootBoxDonateProcessor(lootBoxService));
 

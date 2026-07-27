@@ -12,6 +12,7 @@ public class ModelDisplay implements Display {
     private String texturePath;
     private String animation = "idle";
     private float scale = 1;
+    private double baseSize = 16;
     private double[] pos = {};
     private double[] rotation = {};
 

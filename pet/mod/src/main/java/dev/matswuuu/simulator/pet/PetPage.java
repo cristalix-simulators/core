@@ -15,11 +15,10 @@ public class PetPage extends SelectablePage<Pet> {
     private static final String PAGE_ID = "pet";
 
     public PetPage(InventoryMenu menu) {
-        super(menu, PAGE_ID);
+        super(menu, PAGE_ID, "Питомцы");
         iconElement.getDisplay()
                 .setTexture(SimulatorTexture.INVENTORY_PET)
                 .setSize(new V3(48, 48));
-        iconElement.setTooltip("Питомцы");
         emptyTextElement.setValue("Здесь будут Ваши питомцы");
 
         setDeletionEnabled(true);

@@ -12,6 +12,7 @@ public class BukkitItemDisplay implements ItemDisplay {
     @NotNull
     private ItemStackProperties itemStack;
 
+    @JsonProperty("item")
     @SuppressWarnings("unchecked")
     @Override
     public <T> T getItem() {
