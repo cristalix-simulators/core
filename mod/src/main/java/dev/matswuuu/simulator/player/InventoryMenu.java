@@ -99,7 +99,6 @@ public class InventoryMenu extends AbstractMenu {
     public void addPage(InventoryPage page) {
         pageLayout.addChild(page);
         pageIconLayout.addChild(page.getIconElement());
-        setHeader("Инвентарь"); // Resize
     }
 
     public void setPlayer(UUID playerId,

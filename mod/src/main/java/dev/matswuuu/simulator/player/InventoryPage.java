@@ -32,6 +32,7 @@ public abstract class InventoryPage extends LoadingContainer {
         iconElement.setActiveInstant(false);
         setEnabled(true);
         menu.setActivePage(this);
+        menu.setHeader(iconElement.getDisplayName());
         menu.setFooter(getFooterText());
     }
 

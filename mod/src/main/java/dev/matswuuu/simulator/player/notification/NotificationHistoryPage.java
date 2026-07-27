@@ -37,11 +37,10 @@ public class NotificationHistoryPage extends InventoryPage {
         super(menu);
         this.notificationService = SimulatorMod.get().getBean(NotificationService.class);
 
-        this.iconElement = new PageIconElement(this);
+        this.iconElement = new PageIconElement("Уведомления", this);
         iconElement.getDisplay()
                 .setTexture(SimulatorTexture.INVENTORY_NOTIFICATIONS)
                 .setSize(new V3(48, 48));
-        iconElement.setTooltip("Уведомления");
 
         this.emptyText = new Text("Здесь пока нет уведомлений")
                 .setScale(1.36)

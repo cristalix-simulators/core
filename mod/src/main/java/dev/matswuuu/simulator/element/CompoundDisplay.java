@@ -25,6 +25,8 @@ public class CompoundDisplay extends AbstractElement<CompoundDisplay> {
     private ItemRender itemRender;
     private UIBedrockModel model;
 
+    private ModelDisplay modelDisplay;
+
     public CompoundDisplay() {
 
     }
@@ -75,6 +77,8 @@ public class CompoundDisplay extends AbstractElement<CompoundDisplay> {
     }
 
     public CompoundDisplay setModel(ModelDisplay modelDisplay) {
+        this.modelDisplay = modelDisplay;
+
         if (model == null) {
             model = new UIBedrockModel(modelDisplay.getPath())
                     .setSize(getSize());
@@ -87,24 +91,25 @@ public class CompoundDisplay extends AbstractElement<CompoundDisplay> {
             removeChild(image);
         }
 
+        model.setModelScale((float) (model.getSizeX() / modelDisplay.getBaseSize()));
+
         if (modelDisplay.getPath() != null) {
             model.setModelPath(modelDisplay.getPath());
         }
         if (modelDisplay.getTexturePath() != null) {
-            model.setTexture(modelDisplay.getTexturePath());
+            model.replaceTexture(modelDisplay.getTexturePath());
         }
         if (modelDisplay.getAnimation() != null) {
             model.setAnimation(modelDisplay.getAnimation());
         }
-        if (modelDisplay.getScale() > 0) {
-            model.setModelScale(modelDisplay.getScale());
-        }
         if (modelDisplay.getPos() != null) {
-            model.setPos(MessageUtils.from(modelDisplay.getPos()));
+            V3 pos = MessageUtils.from(modelDisplay.getPos()).multiply(model.getModelScale());
+            model.setModelPosition(pos);
         }
         if (modelDisplay.getRotation() != null) {
-            model.setRotation(MessageUtils.from(modelDisplay.getRotation()));
+            model.setModelRotation(MessageUtils.from(modelDisplay.getRotation()));
         }
+
         return this;
     }
 
@@ -134,9 +139,16 @@ public class CompoundDisplay extends AbstractElement<CompoundDisplay> {
 
     @Override
     public CompoundDisplay setSize(V3 size) {
-        if (image != null) image.setSize(size);
-        if (itemRender != null) itemRender.setSize(size);
-        if (model != null) model.setSize(size);
+        if (image != null) {
+            image.setSize(size);
+        }
+        if (itemRender != null) {
+            itemRender.setSize(size);
+        }
+        if (model != null) {
+            model.setSize(size);
+            setModel(modelDisplay);
+        }
         return super.setSize(size);
     }
 
