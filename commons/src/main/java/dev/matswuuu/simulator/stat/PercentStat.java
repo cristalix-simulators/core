@@ -1,5 +1,6 @@
 package dev.matswuuu.simulator.stat;
 
+import dev.matswuuu.simulator.number.BigNumber;
 import dev.matswuuu.simulator.util.NumberUtils;
 import lombok.Data;
 import lombok.EqualsAndHashCode;
@@ -20,6 +21,7 @@ public class PercentStat extends Stat {
         return prefix + (NumberUtils.prettyFormat(value * 100)) + "%";
     }
 
+    @Override
     public double getValue() {
         return Math.min(maxValue, Math.max(minValue, value));
     }
@@ -27,6 +29,30 @@ public class PercentStat extends Stat {
     @Override
     public String getDisplayValue() {
         return getDisplayValue(value);
+    }
+
+    @Override
+    public void merge(Stat stat) {
+        if (!(stat instanceof PercentStat)) {
+            throw new IllegalStateException("Different stat type");
+        }
+        if (!stat.getName().equals(getName())) {
+            throw new IllegalStateException("Different stat");
+        }
+
+        PercentStat percentStat = (PercentStat) stat;
+        this.value += percentStat.getValue();
+    }
+
+    @Override
+    public Stat copy() {
+        PercentStat stat = new PercentStat();
+        stat.setName(getName());
+        stat.setDisplayName(getDisplayName());
+        stat.setValue(getValue());
+        stat.setMinValue(getMinValue());
+        stat.setMaxValue(getMaxValue());
+        return stat;
     }
 
     @Override

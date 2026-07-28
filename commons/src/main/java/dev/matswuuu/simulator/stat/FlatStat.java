@@ -20,6 +20,7 @@ public class FlatStat extends Stat {
         return prefix + NumberUtils.prettyFormat(value);
     }
 
+    @Override
     public double getValue() {
         return Math.min(maxValue, Math.max(minValue, value));
     }
@@ -27,6 +28,30 @@ public class FlatStat extends Stat {
     @Override
     public String getDisplayValue() {
         return getDisplayValue(value);
+    }
+
+    @Override
+    public void merge(Stat stat) {
+        if (!(stat instanceof FlatStat)) {
+            throw new IllegalStateException("Different stat type");
+        }
+        if (!stat.getName().equals(getName())) {
+            throw new IllegalStateException("Different stat");
+        }
+
+        FlatStat flatStat = (FlatStat) stat;
+        this.value += flatStat.getValue();
+    }
+
+    @Override
+    public Stat copy() {
+        FlatStat stat = new FlatStat();
+        stat.setName(getName());
+        stat.setDisplayName(getDisplayName());
+        stat.setValue(getValue());
+        stat.setMinValue(getMinValue());
+        stat.setMaxValue(getMaxValue());
+        return stat;
     }
 
     @Override

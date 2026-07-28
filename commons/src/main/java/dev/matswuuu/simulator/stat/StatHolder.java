@@ -6,6 +6,8 @@ public interface StatHolder {
 
     void registerStat(Stat stat);
 
+    void registerStatProvider(StatProvider statProvider);
+
     BigNumber getStatValue(String statName);
 
     default BigNumber calculate(BigNumber value, String... statNames) {
