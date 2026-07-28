@@ -8,6 +8,7 @@ import dev.matswuuu.simulator.rare.HasRarity;
 import gg.cristalix.enginex.animation.Animation;
 import gg.cristalix.enginex.color.palette.ButtonColor;
 import gg.cristalix.enginex.color.palette.C7xColor;
+import gg.cristalix.enginex.color.palette.Palette;
 import gg.cristalix.enginex.element.Text;
 import gg.cristalix.enginex.element.button.Button;
 import gg.cristalix.enginex.event.HoverEvent;
@@ -57,13 +58,16 @@ public class SelectableItemElement<T extends GameObject> extends Button {
                 .setOriginAndAlign(Relative.BOTTOM_RIGHT)
                 .setEnabled(false);
 
-        setButtonColor(COLOR);
         setSize(new V3(68, 68));
         setOutlineGradientHeight(0.6);
         addChild(display, lockText);
         Tooltip.add(this, () -> Tooltip.update(this.item));
 
         setItem(item);
+    }
+
+    private void updateButtonColor() {
+        setButtonColor(page.isSelectionEnabled() ? COLOR : ButtonColor.GRAY_62);
     }
 
     @Override
@@ -153,7 +157,11 @@ public class SelectableItemElement<T extends GameObject> extends Button {
     public void setMarkedForDeletion(boolean markedForDeletion) {
         if (!page.isDeletionEnabled() || locked) return;
         this.markedForDeletion = markedForDeletion;
-        setButtonColor(markedForDeletion ? DELETION_COLOR : COLOR);
+        if (markedForDeletion) {
+            setButtonColor(DELETION_COLOR);
+        } else {
+            updateButtonColor();
+        }
     }
 
     public void setLocked(boolean locked) {

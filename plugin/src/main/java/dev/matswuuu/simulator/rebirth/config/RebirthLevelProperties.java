@@ -1,11 +1,13 @@
 package dev.matswuuu.simulator.rebirth.config;
 
-import dev.matswuuu.simulator.number.BigNumber;
+import dev.matswuuu.simulator.rebirth.config.requirement.RebirthRequirement;
+import dev.matswuuu.simulator.rebirth.config.upgrade.RebirthUpgrade;
 import jakarta.validation.constraints.Min;
+import jakarta.validation.constraints.NotEmpty;
+import jakarta.validation.constraints.NotNull;
 import lombok.Data;
 
 import java.util.Collections;
-import java.util.Map;
 import java.util.Set;
 
 @Data
@@ -13,7 +15,10 @@ public class RebirthLevelProperties {
 
     @Min(1)
     private int rebirth;
-    private Map<String, BigNumber> resourceRequirements = Collections.emptyMap();
-    private Set<String> questRequirements = Collections.emptySet();
+    @NotNull
+    private RebirthRequirement mainRequirement;
+    private Set<RebirthRequirement> requirements = Collections.emptySet();
+    @NotEmpty
+    private Set<RebirthUpgrade> upgrades;
 
 }

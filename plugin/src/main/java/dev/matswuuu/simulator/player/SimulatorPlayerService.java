@@ -47,21 +47,4 @@ public abstract class SimulatorPlayerService<T extends SimulatorPlayer> {
         }
     }
 
-
-//    public boolean addAlien(SimulatorPlayer simulatorPlayer, Alien alien) {
-//        SimulatorPlayerInventory inventory = simulatorPlayer.getInventory();
-//        if (inventory.addAlien(alien) == SimulatorPlayerInventory.AddResult.LIMIT_REACHED) {
-//            return false;
-//            // TODO: Send error message
-//        }
-//
-//        return true;
-//    }
-//
-//    public void deleteAliens(AlienSimulatorPlayer simulatorPlayer,
-//                             Collection<UUID> alienIds) {
-//        simulatorPlayer.getInventory().getAliens().removeIf(alien -> alienIds.contains(alien.getId()));
-//        log.info("Deleted aliens. playerId={}, alienIds={}", simulatorPlayer.getId(), alienIds);
-//    }
-
 }

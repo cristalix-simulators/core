@@ -1,9 +1,8 @@
-package dev.matswuuu.simulator.player.listener;
+package dev.matswuuu.simulator.settings.listener;
 
 import dev.matswuuu.message.MessageService;
 import dev.matswuuu.message.PayloadListener;
 import dev.matswuuu.simulator.player.SimulatorPlayer;
-import dev.matswuuu.simulator.player.SimulatorPlayerSettings;
 import org.bukkit.entity.Player;
 import org.jetbrains.annotations.NotNull;
 import org.jspecify.annotations.NonNull;

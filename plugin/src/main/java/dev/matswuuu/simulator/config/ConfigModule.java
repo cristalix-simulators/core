@@ -19,6 +19,7 @@ import dev.matswuuu.simulator.leaderboard.LeaderboardConfig;
 import dev.matswuuu.simulator.lootbox.config.LootBoxConfig;
 import dev.matswuuu.simulator.permission.PermissionConfig;
 import dev.matswuuu.simulator.player.config.PlayerConfig;
+import dev.matswuuu.simulator.rebirth.config.RebirthConfig;
 import dev.matswuuu.simulator.resourcepack.ResourcePackConfig;
 import dev.matswuuu.simulator.stat.config.StatConfig;
 import dev.matswuuu.simulator.world.config.WorldConfig;
@@ -62,6 +63,8 @@ public abstract class ConfigModule implements AppModule {
     private ConfigSupplier<AuraConfig> auraConfig;
     @Getter
     private ConfigSupplier<PetConfig> petConfig;
+    @Getter
+    private ConfigSupplier<RebirthConfig> rebirthConfig;
 
     @Getter
     private WadaConfigModule wadaConfigModule;
@@ -107,6 +110,7 @@ public abstract class ConfigModule implements AppModule {
         this.gameResourceConfig = service.registerConfig(GameResourceConfig.class, "simulator.resource");
         this.auraConfig = service.registerConfig(AuraConfig.class, "simulator.aura");
         this.petConfig = service.registerConfig(PetConfig.class, "simulator.pet");
+        this.rebirthConfig = service.registerConfig(RebirthConfig.class, "simulator.rebirth");
     }
 
     @Override

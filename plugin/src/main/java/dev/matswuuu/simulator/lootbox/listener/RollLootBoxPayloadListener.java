@@ -14,6 +14,8 @@ import org.bukkit.entity.Player;
 import org.jetbrains.annotations.NotNull;
 import org.jspecify.annotations.NonNull;
 
+import java.util.concurrent.CompletionException;
+
 @Slf4j
 public class RollLootBoxPayloadListener implements PayloadListener<RollLootBoxPayload> {
 
@@ -57,7 +59,8 @@ public class RollLootBoxPayloadListener implements PayloadListener<RollLootBoxPa
                             });
                 })
                 .exceptionally(e -> {
-                    if (e instanceof MenuException menuException) {
+                    if (e instanceof CompletionException completionException &&
+                            completionException.getCause() instanceof MenuException menuException) {
                         menuService.showError(simulatorPlayer, menuException.getMessage());
                     } else {
                         log.error("Unexpected error while rolling loot box for player {}", simulatorPlayer.getId(), e);

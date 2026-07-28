@@ -1,6 +1,5 @@
 package dev.matswuuu.simulator.visual;
 
-import dev.matswuuu.message.event.ModLoadedEvent;
 import dev.matswuuu.simulator.player.SimulatorPlayer;
 import net.diamondden.api.PlayerSendLoadChunkEvent;
 import net.diamondden.api.PlayerSendUnloadChunkEvent;

@@ -7,7 +7,6 @@ import gg.cristalix.enginex.event.element.ButtonLeftActionEvent;
 import gg.cristalix.enginex.math.Relative;
 import gg.cristalix.enginex.math.V3;
 import lombok.Getter;
-import lombok.Setter;
 
 @Getter
 public class PageIconElement extends Button {

@@ -1,6 +1,5 @@
 package dev.matswuuu.simulator.element.scroll;
 
-import gg.cristalix.enginex.Enginex;
 import gg.cristalix.enginex.color.palette.Palette;
 import gg.cristalix.enginex.element.AbstractElement;
 import gg.cristalix.enginex.element.Text;

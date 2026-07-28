@@ -1,18 +1,9 @@
 package dev.matswuuu.simulator.lootbox;
 
 import dev.matswuuu.message.MessageService;
-import dev.matswuuu.simulator.lootbox.adapter.LootBoxCurrencyAdapter;
-import dev.matswuuu.simulator.lootbox.config.LootBoxConfig;
-import dev.matswuuu.simulator.lootbox.option.SpeedRollOption;
 import dev.matswuuu.simulator.lootbox.payload.OpenLootBoxMenuPayload;
-import dev.matswuuu.simulator.lootbox.payload.RollLootBoxPayload;
-import dev.matswuuu.simulator.number.BigNumber;
 import dev.matswuuu.simulator.player.SimulatorPlayer;
-import dev.matswuuu.simulator.util.WeightedRandomPicker;
 import lombok.extern.slf4j.Slf4j;
-
-import java.util.*;
-import java.util.concurrent.CompletableFuture;
 
 @Slf4j
 public class LootBoxMenu {

@@ -3,7 +3,6 @@ package dev.matswuuu.simulator.tutorial;
 import gg.cristalix.enginex.element.button.Button;
 import gg.cristalix.enginex.element.screen.type.GuiModal;
 import gg.cristalix.enginex.manager.InteractionManager;
-import lombok.val;
 
 public class TutorialModal extends GuiModal implements TutorialHandler {
 

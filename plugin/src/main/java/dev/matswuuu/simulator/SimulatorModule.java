@@ -23,14 +23,12 @@ import dev.matswuuu.simulator.config.command.ReloadConfigCommand;
 import dev.matswuuu.simulator.core.realm.RealmInitializer;
 import dev.matswuuu.simulator.donate.DonateService;
 import dev.matswuuu.simulator.game.GameObjectService;
-import dev.matswuuu.simulator.game.aura.persistent.AuraDocument;
-import dev.matswuuu.simulator.game.persistent.GameObjectDocument;
 import dev.matswuuu.simulator.game.pet.PetFactory;
 import dev.matswuuu.simulator.game.pet.PetService;
+import dev.matswuuu.simulator.game.pet.PetSettingsHandler;
 import dev.matswuuu.simulator.game.pet.inventory.PetDeleteItemsListener;
 import dev.matswuuu.simulator.game.pet.inventory.PetSelectableItemUpdateListener;
 import dev.matswuuu.simulator.game.pet.inventory.RequestLoadItemsPetPayloadListener;
-import dev.matswuuu.simulator.game.pet.persistent.PetDocument;
 import dev.matswuuu.simulator.game.resource.GameResource;
 import dev.matswuuu.simulator.game.resource.GameResourceFactory;
 import dev.matswuuu.simulator.game.resource.GameResourceService;
@@ -65,8 +63,15 @@ import dev.matswuuu.simulator.player.listener.ModLoadedEventListener;
 import dev.matswuuu.simulator.player.listener.PlayerDataLoadEventListener;
 import dev.matswuuu.simulator.player.PlayerStatisticsService;
 import dev.matswuuu.simulator.player.listener.PlayerJoinEventListener;
-import dev.matswuuu.simulator.player.listener.PlayerSettingsRequestListener;
-import dev.matswuuu.simulator.player.listener.PlayerSettingsUpdateListener;
+import dev.matswuuu.simulator.settings.PlayerSettingsService;
+import dev.matswuuu.simulator.settings.listener.PlayerSettingsRequestListener;
+import dev.matswuuu.simulator.settings.listener.PlayerSettingsUpdateListener;
+import dev.matswuuu.simulator.rebirth.RebirthMenu;
+import dev.matswuuu.simulator.rebirth.RebirthService;
+import dev.matswuuu.simulator.rebirth.listener.PlayerFlexibleNpcInteractEventListener;
+import dev.matswuuu.simulator.rebirth.listener.PlayerRebornPayloadListener;
+import dev.matswuuu.simulator.rebirth.requirement.ResourceRequirementHandler;
+import dev.matswuuu.simulator.rebirth.upgrade.StatRebirthUpgradeHandler;
 import dev.matswuuu.simulator.resourcepack.ResourcePackService;
 import dev.matswuuu.simulator.stat.StatService;
 import dev.matswuuu.simulator.visual.VisualObjectListener;
@@ -121,13 +126,16 @@ public abstract class SimulatorModule<T extends ConfigModule> implements AppModu
     protected AuraService auraService;
     protected PetService petService;
     protected LootBoxService lootBoxService;
+    protected RebirthService rebirthService;
     protected VisualObjectService visualObjectService;
     protected MenuService menuService;
     protected NotificationService notificationService;
+    protected PlayerSettingsService settingsService;
     protected PlayerStatisticsService playerStatisticsService;
 
     protected InventoryMenu inventoryMenu;
     protected LootBoxMenu lootBoxMenu;
+    protected RebirthMenu rebirthMenu;
     protected HudUpdater hudUpdater;
 
     protected SimulatorPlayerService<?> playerService;
@@ -165,6 +173,8 @@ public abstract class SimulatorModule<T extends ConfigModule> implements AppModu
         pluginManager.registerEvents(new PlayerInteractLootBoxEventListener(lootBoxService, lootBoxMenu), plugin);
         pluginManager.registerEvents(new PlayerDonateEventListener(donateService), plugin);
 
+        pluginManager.registerEvents(new PlayerFlexibleNpcInteractEventListener(rebirthMenu), plugin);
+
         DeferredMessageHandler messageHandler = new DeferredMessageHandler(plugin, "sim:mod-loaded");
         messageHandler.addQueueInfo(new QueueInfo("sim", Set.of("simulator-mod"), QueueInfo.Action.PASS));
         pluginManager.registerEvents(messageHandler, plugin);
@@ -180,8 +190,9 @@ public abstract class SimulatorModule<T extends ConfigModule> implements AppModu
         messageService.registerListener(new BuyDonateProductPayloadListener(donateService, messageService));
         messageService.registerListener(new RollLootBoxPayloadListener(lootBoxService, menuService, messageService));
         messageService.registerListener(new BanLootBoxRewardPayloadListener(lootBoxService));
+        messageService.registerListener(new PlayerRebornPayloadListener(rebirthService));
         messageService.registerListener(new PlayerSettingsRequestListener(messageService));
-        messageService.registerListener(new PlayerSettingsUpdateListener());
+        messageService.registerListener(new PlayerSettingsUpdateListener(settingsService));
     }
 
     protected void registerCommands(IBukkitCommanderService commanderService) {
@@ -249,9 +260,16 @@ public abstract class SimulatorModule<T extends ConfigModule> implements AppModu
                 .forEach(definition -> lootBoxService.registerCurrencyAdapter(new GameResourceCurrencyAdapter(definition)));
         lootBoxService.registerCurrencyAdapter(new DonateCurrencyAdapter(donateService));
 
+        this.rebirthService = new RebirthService(configModule.getRebirthConfig());
+        rebirthService.registerRequirementHandler(new ResourceRequirementHandler(gameObjectService));
+        rebirthService.registerUpgradeHandler(new StatRebirthUpgradeHandler());
+
         this.visualObjectService = new VisualObjectService(messageService);
         this.menuService = new MenuService(messageService);
         this.notificationService = new NotificationService(messageService);
+
+        this.settingsService = new PlayerSettingsService(messageService);
+        settingsService.registerUpdateHandler(new PetSettingsHandler(messageService));
 
         this.playerStatisticsService = new PlayerStatisticsService();
         Bukkit.getScheduler().runTaskTimer(plugin, () -> playerStatisticsService.updatePlaytime(1000), 0, 20);
@@ -260,6 +278,7 @@ public abstract class SimulatorModule<T extends ConfigModule> implements AppModu
 
         this.inventoryMenu = new InventoryMenu(permissionService, tabService, messageService);
         this.lootBoxMenu = new LootBoxMenu(lootBoxService, messageService);
+        this.rebirthMenu = new RebirthMenu(rebirthService, messageService);
         this.hudUpdater = new HudUpdater(messageService);
         Bukkit.getScheduler().runTaskTimer(plugin, () -> hudUpdater.updateHud(), 0, 20);
 

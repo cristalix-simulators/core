@@ -4,8 +4,6 @@ import com.fasterxml.jackson.annotation.JsonSubTypes;
 import com.fasterxml.jackson.annotation.JsonTypeInfo;
 import dev.matswuuu.simulator.stat.FlatStat;
 import dev.matswuuu.simulator.stat.PercentStat;
-import dev.matswuuu.simulator.stat.range.FlatStatRange;
-import dev.matswuuu.simulator.stat.range.PercentStatRange;
 
 @JsonTypeInfo(
         use = JsonTypeInfo.Id.NAME,

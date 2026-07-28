@@ -1,7 +1,6 @@
 package dev.matswuuu.simulator.lootbox;
 
 import dev.matswuuu.simulator.game.GameObject;
-import dev.matswuuu.simulator.visual.display.Display;
 import lombok.Data;
 
 @Data

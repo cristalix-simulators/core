@@ -3,7 +3,6 @@ package dev.matswuuu.simulator.lootbox;
 import dev.matswuuu.simulator.lootbox.option.SpeedRollOption;
 import dev.matswuuu.simulator.number.BigNumber;
 import lombok.Data;
-import lombok.experimental.Accessors;
 
 import java.util.Set;
 

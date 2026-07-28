@@ -6,11 +6,9 @@ import lombok.Data;
 import net.minecraft.server.v1_12_R1.*;
 
 import java.util.Collection;
-import java.util.HashMap;
 import java.util.Map;
 import java.util.Optional;
 import java.util.function.Function;
-import java.util.function.Supplier;
 
 @Data
 public class CustomChunkData {

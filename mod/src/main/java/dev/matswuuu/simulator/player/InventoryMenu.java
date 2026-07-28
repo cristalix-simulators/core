@@ -1,17 +1,9 @@
 package dev.matswuuu.simulator.player;
 
 import com.mojang.authlib.GameProfile;
-import com.mojang.authlib.properties.PropertyMap;
 import dev.matswuuu.simulator.SimulatorMod;
-import dev.matswuuu.simulator.element.confirmation.ConfirmationElement;
-import dev.matswuuu.simulator.element.confirmation.ConfirmationModal;
-import dev.matswuuu.simulator.element.error.ErrorModal;
 import dev.matswuuu.simulator.element.menu.AbstractMenu;
-import dev.matswuuu.simulator.player.notification.NotificationHistoryPage;
-import dev.xdark.clientapi.entity.EntityPlayer;
 import dev.xdark.clientapi.entity.FakeEntityPlayer;
-import dev.xdark.clientapi.network.NetworkPlayerInfo;
-import gg.cristalix.enginex.Enginex;
 import gg.cristalix.enginex.element.Text;
 import gg.cristalix.enginex.element.carved.CarvedRectangle;
 import gg.cristalix.enginex.element.layout.type.HorizontalLayout;

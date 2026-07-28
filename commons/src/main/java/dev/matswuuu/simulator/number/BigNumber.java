@@ -1,6 +1,7 @@
 package dev.matswuuu.simulator.number;
 
 import lombok.Getter;
+import lombok.NonNull;
 
 import java.text.DecimalFormat;
 
@@ -238,7 +239,7 @@ public final class BigNumber implements Comparable<BigNumber> {
     }
 
     @Override
-    public int compareTo(BigNumber other) {
+    public int compareTo(@NonNull BigNumber other) {
         if (mantissa == 0 && other.mantissa == 0)
             return 0;
 

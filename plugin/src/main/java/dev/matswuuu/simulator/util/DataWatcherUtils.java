@@ -1,12 +1,9 @@
 package dev.matswuuu.simulator.util;
 
-import dev.matswuuu.simulator.player.SimulatorPlayer;
 import lombok.experimental.UtilityClass;
 import net.minecraft.server.v1_12_R1.*;
 import org.bukkit.craftbukkit.v1_12_R1.entity.CraftPlayer;
 import org.bukkit.entity.Player;
-
-import java.util.List;
 
 @UtilityClass
 public class DataWatcherUtils {

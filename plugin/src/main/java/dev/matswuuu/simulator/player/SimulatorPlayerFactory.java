@@ -1,8 +1,5 @@
 package dev.matswuuu.simulator.player;
 
-import dev.matswuuu.config.ConfigSupplier;
-import dev.matswuuu.simulator.game.resource.GameResourceService;
-import dev.matswuuu.simulator.game.resource.config.GameResourceConfig;
 import dev.matswuuu.simulator.player.persistence.SimulatorPlayerDocument;
 
 import java.util.UUID;

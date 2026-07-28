@@ -2,9 +2,6 @@ package dev.matswuuu.simulator.game;
 
 import dev.matswuuu.simulator.TypeRegistry;
 import dev.matswuuu.simulator.visual.display.Display;
-import dev.matswuuu.simulator.visual.display.item.ItemDisplay;
-import dev.matswuuu.simulator.visual.display.model.ModelDisplay;
-import dev.matswuuu.simulator.visual.display.texture.TextureDisplay;
 
 import java.util.Collections;
 import java.util.List;

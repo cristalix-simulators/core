@@ -1,7 +1,6 @@
 package dev.matswuuu.simulator.stat.persistent;
 
 import dev.matswuuu.simulator.stat.FlatStat;
-import dev.matswuuu.simulator.stat.Stat;
 import lombok.Data;
 import lombok.EqualsAndHashCode;
 

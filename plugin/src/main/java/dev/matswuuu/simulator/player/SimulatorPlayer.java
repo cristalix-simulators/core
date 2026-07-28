@@ -29,6 +29,7 @@ public abstract class SimulatorPlayer
     protected Map<String, Integer> purchasedDonate = new HashMap<>();
     protected Map<String, BigNumber> statistics = new HashMap<>();
     protected int rebirth;
+    protected int rebirthPoints;
     protected Map<String, GameResource> resources = new HashMap<>();
     protected UUID activeAuraId;
     protected Set<UUID> activePetIds = new LinkedHashSet<>();
@@ -76,6 +77,11 @@ public abstract class SimulatorPlayer
     @Override
     public int getRebirth() {
         return rebirth;
+    }
+
+    @Override
+    public int getRebirthPoints() {
+        return rebirthPoints;
     }
 
     @Override

@@ -1,17 +1,12 @@
 package dev.matswuuu.simulator.world;
 
 import dev.matswuuu.simulator.util.WorldUtils;
-import it.unimi.dsi.fastutil.longs.Long2LongOpenCustomHashMap;
-import it.unimi.dsi.fastutil.longs.Long2LongOpenHashMap;
 import it.unimi.dsi.fastutil.longs.Long2ObjectOpenHashMap;
 import lombok.Data;
-import org.apache.commons.io.CopyUtils;
 
-import java.util.HashMap;
 import java.util.Map;
 import java.util.Optional;
 import java.util.function.Function;
-import java.util.function.Supplier;
 
 @Data
 public class CustomWorldData {

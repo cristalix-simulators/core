@@ -3,7 +3,6 @@ package dev.matswuuu.simulator.game.resource.persistent;
 import dev.matswuuu.simulator.game.BigNumberDocument;
 import dev.matswuuu.simulator.game.persistent.GameObjectDocument;
 import dev.matswuuu.simulator.game.resource.GameResource;
-import dev.matswuuu.simulator.number.BigNumber;
 import lombok.Data;
 import lombok.EqualsAndHashCode;
 

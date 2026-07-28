@@ -2,8 +2,6 @@ package dev.matswuuu.simulator.visual.display.item;
 
 import dev.matswuuu.simulator.TypeRegistry;
 import dev.matswuuu.simulator.visual.display.Display;
-import dev.matswuuu.simulator.visual.display.model.ModelDisplay;
-import dev.matswuuu.simulator.visual.display.texture.TextureDisplay;
 
 public interface ItemDisplay extends Display {
 

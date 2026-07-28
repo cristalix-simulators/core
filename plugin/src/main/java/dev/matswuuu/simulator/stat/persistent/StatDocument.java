@@ -8,8 +8,6 @@ import dev.matswuuu.simulator.stat.Stat;
 import lombok.Data;
 import lombok.SneakyThrows;
 
-import java.lang.reflect.Field;
-
 @JsonTypeInfo(
         use = JsonTypeInfo.Id.NAME,
         include = JsonTypeInfo.As.PROPERTY,

@@ -1,18 +1,14 @@
 package dev.matswuuu.simulator.tutorial;
 
-import com.google.gson.JsonArray;
 import dev.matswuuu.simulator.Bean;
 import dev.matswuuu.wada.tutorial.TutorialManager;
 import dev.matswuuu.wada.tutorial.TutorialModal;
 import dev.matswuuu.wada.tutorial.event.ReadTutorialEvent;
-import dev.xdark.clientapi.io.ClientPath;
 import gg.cristalix.enginex.element.button.Button;
 import gg.cristalix.enginex.element.screen.AbstractGuiScreen;
 import gg.cristalix.enginex.event.element.ButtonLeftActionEvent;
 import gg.cristalix.enginex.math.Relative;
 import gg.cristalix.enginex.math.V3;
-import lombok.AccessLevel;
-import lombok.experimental.FieldDefaults;
 
 import java.util.HashSet;
 import java.util.Set;

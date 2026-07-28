@@ -1,7 +1,6 @@
 package dev.matswuuu.simulator.game.pet;
 
 import dev.matswuuu.config.ConfigSupplier;
-import dev.matswuuu.simulator.game.GameObjectService;
 import dev.matswuuu.simulator.game.pet.config.PetConfig;
 import dev.matswuuu.simulator.pet.Pet;
 import dev.matswuuu.simulator.player.SimulatorPlayer;
@@ -15,7 +14,6 @@ import net.minecraft.server.v1_12_R1.NBTTagCompound;
 import net.minecraft.server.v1_12_R1.NBTTagList;
 
 import java.util.*;
-import java.util.stream.Collectors;
 
 @Slf4j
 public class PetService {

@@ -1,9 +1,7 @@
 package dev.matswuuu.simulator.lootbox;
 
 import dev.matswuuu.config.ConfigSupplier;
-import dev.matswuuu.simulator.game.GameObject;
 import dev.matswuuu.simulator.game.GameObjectService;
-import dev.matswuuu.simulator.game.pet.PetService;
 import dev.matswuuu.simulator.lootbox.adapter.LootBoxCurrencyAdapter;
 import dev.matswuuu.simulator.lootbox.config.LootBoxConfig;
 import dev.matswuuu.simulator.lootbox.config.LootBoxDefinition;
@@ -237,7 +235,7 @@ public class LootBoxService {
             int inventoryLimit = playerInventory.getLimit(type);
             long inventoryCount = playerInventory.countItem(section, type);
             if (inventoryCount + e.getValue() > inventoryLimit) {
-                throw new MenuException("Недостаточно места в инвентаре");
+                return CompletableFuture.failedFuture(new MenuException("Недостаточно места в инвентаре"));
             }
         }
 

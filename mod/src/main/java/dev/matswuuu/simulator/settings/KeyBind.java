@@ -8,7 +8,6 @@ import gg.cristalix.enginex.Enginex;
 import gg.cristalix.enginex.element.Text;
 import gg.cristalix.enginex.event.tick.PreTickEvent;
 import lombok.Getter;
-import org.lwjgl.input.Keyboard;
 
 import java.util.function.Function;
 

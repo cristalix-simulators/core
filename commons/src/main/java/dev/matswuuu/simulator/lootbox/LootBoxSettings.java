@@ -1,13 +1,10 @@
 package dev.matswuuu.simulator.lootbox;
 
 import dev.matswuuu.simulator.lootbox.option.LootBoxOption;
-import dev.matswuuu.simulator.number.BigNumber;
 import lombok.Data;
 import lombok.experimental.Accessors;
 
 import java.util.*;
-import java.util.function.Function;
-import java.util.stream.Collectors;
 
 @Accessors(chain = true)
 @Data

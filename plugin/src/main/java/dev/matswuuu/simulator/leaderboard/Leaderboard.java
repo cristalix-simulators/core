@@ -1,9 +1,6 @@
 package dev.matswuuu.simulator.leaderboard;
 
 import gg.cristalix.wada.component.board.data.Board;
-import jakarta.validation.constraints.Min;
-import jakarta.validation.constraints.NotBlank;
-import jakarta.validation.constraints.NotNull;
 import lombok.Builder;
 import lombok.Data;
 import ru.cristalix.core.statistic.StatisticPeriod;

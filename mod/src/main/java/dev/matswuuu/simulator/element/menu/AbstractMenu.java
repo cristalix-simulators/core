@@ -1,7 +1,5 @@
 package dev.matswuuu.simulator.element.menu;
 
-import dev.matswuuu.simulator.element.confirmation.ConfirmationElement;
-import dev.matswuuu.simulator.element.confirmation.ConfirmationModal;
 import dev.matswuuu.simulator.element.error.ErrorModal;
 import dev.matswuuu.simulator.element.header.Footer;
 import dev.matswuuu.simulator.element.header.Header;
@@ -9,16 +7,22 @@ import dev.matswuuu.simulator.settings.KeyBind;
 import dev.matswuuu.simulator.tutorial.TutorialMenu;
 import dev.matswuuu.simulator.tutorial.TutorialSequence;
 import dev.xdark.clientapi.gui.Screen;
+import dev.xdark.clientapi.render.font.Font;
 import gg.cristalix.enginex.animation.Animation;
 import gg.cristalix.enginex.color.Color;
 import gg.cristalix.enginex.color.palette.Palette;
+import gg.cristalix.enginex.element.AbstractElement;
+import gg.cristalix.enginex.element.Rectangle;
+import gg.cristalix.enginex.element.Text;
+import gg.cristalix.enginex.element.layout.type.HorizontalLayout;
 import gg.cristalix.enginex.element.layout.type.VerticalLayout;
+import gg.cristalix.enginex.element.mask.Mask;
 import gg.cristalix.enginex.element.screen.type.GuiModal;
 import gg.cristalix.enginex.element.screen.type.GuiScreenResize;
 import gg.cristalix.enginex.manager.InteractionManager;
-import lombok.Getter;
+import gg.cristalix.enginex.math.Relative;
+import gg.cristalix.enginex.math.V3;
 import org.lwjgl.input.Keyboard;
-import sun.reflect.generics.tree.ReturnType;
 
 import java.util.Arrays;
 import java.util.HashSet;
@@ -42,6 +46,22 @@ public abstract class AbstractMenu extends GuiScreenResize<VerticalLayout> imple
         getRootElement()
                 .setSpacing(14);
         addModals(errorModal);
+    }
+
+    public static AbstractElement<?> getTitleElement(String title, double sizeX) {
+        Text text = new Text(title.toUpperCase())
+                .setId("title_text")
+                .setFont(Font.MINECRAFT_FIVE);
+        Rectangle line = new Rectangle()
+                .setColor(Palette.GRAY_28)
+                .setSize(new V3(sizeX / 2, 2));
+        HorizontalLayout layout = new HorizontalLayout()
+                .setSpacing(14)
+                .setOriginAndAlign(Relative.CENTER)
+                .addChild(line.clone(), text, line.clone());
+        return new Mask()
+                .setSize(new V3(sizeX, 16))
+                .addChild(layout);
     }
 
     protected void addModals(GuiModal... modals) {

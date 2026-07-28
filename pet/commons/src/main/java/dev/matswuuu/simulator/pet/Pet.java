@@ -8,7 +8,6 @@ import dev.matswuuu.simulator.stat.HasStats;
 import dev.matswuuu.simulator.stat.Stat;
 import dev.matswuuu.simulator.visual.display.Display;
 import dev.matswuuu.simulator.visual.display.model.ModelDisplay;
-import dev.matswuuu.simulator.visual.display.texture.TextureDisplay;
 import lombok.Data;
 
 import java.util.*;

@@ -1,7 +1,6 @@
 package dev.matswuuu.simulator.player.hud;
 
 import dev.matswuuu.simulator.settings.KeyBind;
-import dev.xdark.clientapi.render.font.Font;
 import dev.xdark.clientapi.resource.ResourceLocation;
 import gg.cristalix.enginex.color.palette.ButtonColor;
 import gg.cristalix.enginex.color.palette.Palette;

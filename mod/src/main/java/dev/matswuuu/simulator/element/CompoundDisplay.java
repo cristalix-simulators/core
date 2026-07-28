@@ -8,7 +8,6 @@ import dev.matswuuu.simulator.visual.display.model.ModelDisplay;
 import dev.matswuuu.simulator.visual.display.texture.TextureDisplay;
 import dev.xdark.clientapi.item.ItemStack;
 import dev.xdark.clientapi.resource.ResourceLocation;
-import gg.cristalix.enginex.Enginex;
 import gg.cristalix.enginex.element.AbstractElement;
 import gg.cristalix.enginex.element.Image;
 import gg.cristalix.enginex.element.item.ItemRender;
@@ -103,7 +102,7 @@ public class CompoundDisplay extends AbstractElement<CompoundDisplay> {
             model.setAnimation(modelDisplay.getAnimation());
         }
         if (modelDisplay.getPos() != null) {
-            V3 pos = MessageUtils.from(modelDisplay.getPos()).multiply(model.getModelScale());
+            V3 pos = MessageUtils.from(modelDisplay.getPos()).multiply(model.getModelScale() * 0.8);
             model.setModelPosition(pos);
         }
         if (modelDisplay.getRotation() != null) {

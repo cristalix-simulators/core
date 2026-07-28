@@ -1,11 +1,7 @@
 package dev.matswuuu.simulator.game.pet.inventory;
 
-import dev.matswuuu.config.ConfigSupplier;
 import dev.matswuuu.message.PayloadListener;
-import dev.matswuuu.simulator.game.pet.PetPlayer;
 import dev.matswuuu.simulator.game.pet.PetService;
-import dev.matswuuu.simulator.game.pet.config.PetConfig;
-import dev.matswuuu.simulator.menu.MenuService;
 import dev.matswuuu.simulator.pet.Pet;
 import dev.matswuuu.simulator.player.SimulatorPlayer;
 import dev.matswuuu.simulator.player.inventory.SelectableItemUpdatePayload;
@@ -45,7 +41,7 @@ public class PetSelectableItemUpdateListener
         boolean locked = payload.isLocked();
 
         if (selected && !simulatorPlayer.isPetActive(petId)) {
-            if (simulatorPlayer.getActivePets().size() + 1 >= petService.getMaxActivePets(simulatorPlayer)) {
+            if (simulatorPlayer.getActivePets().size() + 1 > petService.getMaxActivePets(simulatorPlayer)) {
                 throw new IllegalStateException("Max pets selected");
             }
 
