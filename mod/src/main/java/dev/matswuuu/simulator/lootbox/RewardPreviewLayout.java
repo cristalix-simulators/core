@@ -1,7 +1,6 @@
 package dev.matswuuu.simulator.lootbox;
 
 import dev.matswuuu.message.LoggerUtils;
-import dev.matswuuu.simulator.element.Wrapper;
 import dev.matswuuu.simulator.element.menu.AbstractMenu;
 import dev.matswuuu.simulator.element.scroll.LazyVerticalScroll;
 import gg.cristalix.enginex.color.palette.Palette;

@@ -4,7 +4,6 @@ import com.fasterxml.jackson.annotation.JsonSubTypes;
 import com.fasterxml.jackson.annotation.JsonTypeInfo;
 import dev.matswuuu.simulator.lootbox.option.MultipleOpenOption;
 import dev.matswuuu.simulator.lootbox.option.SpeedRollOption;
-import dev.matswuuu.simulator.stat.range.PercentStatRange;
 
 @JsonTypeInfo(
         use = JsonTypeInfo.Id.NAME,

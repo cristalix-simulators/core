@@ -1,4 +1,4 @@
-package dev.matswuuu.simulator.player.persistence;
+package dev.matswuuu.simulator.settings.persistence;
 
 import dev.matswuuu.simulator.player.SimulatorPlayerSettings;
 import lombok.Data;

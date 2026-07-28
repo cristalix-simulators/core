@@ -2,11 +2,7 @@ package dev.matswuuu.simulator.world;
 
 import dev.matswuuu.config.wada.world.LocationProvider;
 import dev.matswuuu.config.wada.world.WorldObjectProperties;
-import dev.matswuuu.world.BaseWorld;
-import dev.matswuuu.world.WorldPoint;
 import org.bukkit.Location;
-
-import java.util.Optional;
 
 public class MultiMapLocationProvider implements LocationProvider {
 

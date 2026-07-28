@@ -6,7 +6,6 @@ import jakarta.validation.constraints.NotEmpty;
 import lombok.Data;
 
 import java.util.Collection;
-import java.util.List;
 import java.util.Set;
 
 @Data

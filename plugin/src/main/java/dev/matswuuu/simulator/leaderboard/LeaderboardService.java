@@ -1,10 +1,8 @@
 package dev.matswuuu.simulator.leaderboard;
 
 import dev.matswuuu.config.ConfigSupplier;
-import dev.matswuuu.simulator.util.NumberUtils;
 import gg.cristalix.wada.Wada;
 import gg.cristalix.wada.common.world.IWorldObjectManager;
-import gg.cristalix.wada.component.board.IBoardManager;
 import gg.cristalix.wada.component.board.data.Board;
 import lombok.extern.slf4j.Slf4j;
 import net.minecraft.server.v1_12_R1.MinecraftServer;
@@ -21,7 +19,6 @@ import ru.cristalix.core.statistic.StatisticPeriod;
 
 import java.util.*;
 import java.util.concurrent.CompletableFuture;
-import java.util.function.Function;
 import java.util.stream.Collectors;
 
 @Slf4j

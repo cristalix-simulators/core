@@ -10,6 +10,7 @@ import dev.matswuuu.simulator.game.resource.config.GameResourceConfig;
 import dev.matswuuu.simulator.game.resource.config.GameResourceDefinition;
 import dev.matswuuu.simulator.number.BigNumber;
 import dev.matswuuu.simulator.resourcepack.ResourcePackService;
+import dev.matswuuu.simulator.settings.PlayerSettingsService;
 import dev.matswuuu.simulator.stat.StatService;
 import dev.matswuuu.simulator.visual.VisualObjectService;
 import dev.matswuuu.simulator.visual.WorldVisualObject;
@@ -32,6 +33,7 @@ public abstract class SimulatorPlayerInitializer<T extends SimulatorPlayer> {
     protected final GameObjectService gameObjectService;
     protected final AuraService auraService;
     protected final PetService petService;
+    protected final PlayerSettingsService settingsService;
     protected final VisualObjectService visualObjectService;
     protected final ConfigSupplier<GameResourceConfig> resourceConfig;
 
@@ -42,6 +44,7 @@ public abstract class SimulatorPlayerInitializer<T extends SimulatorPlayer> {
                                          GameObjectService gameObjectService,
                                          AuraService auraService,
                                          PetService petService,
+                                         PlayerSettingsService settingsService,
                                          VisualObjectService visualObjectService,
                                          ConfigSupplier<GameResourceConfig> resourceConfig) {
         this.worldService = worldService;
@@ -51,6 +54,7 @@ public abstract class SimulatorPlayerInitializer<T extends SimulatorPlayer> {
         this.gameObjectService = gameObjectService;
         this.auraService = auraService;
         this.petService = petService;
+        this.settingsService = settingsService;
         this.visualObjectService = visualObjectService;
         this.resourceConfig = resourceConfig;
     }
@@ -103,6 +107,8 @@ public abstract class SimulatorPlayerInitializer<T extends SimulatorPlayer> {
                 .flatMap(chunk -> visualObjectService.getWorldObjects(chunk, simulatorPlayer).stream())
                 .collect(Collectors.toSet());
         visualObjectService.addViewers(Set.of(simulatorPlayer), visualObjects);
+
+        settingsService.updateSettings(simulatorPlayer, simulatorPlayer.getSettings());
     }
 
 }

@@ -1,13 +1,11 @@
 package dev.matswuuu.simulator.lootbox.adapter;
 
 import dev.matswuuu.simulator.donate.DonateService;
-import dev.matswuuu.simulator.donate.PurchaseData;
 import dev.matswuuu.simulator.donate.config.DonateProductProperties;
 import dev.matswuuu.simulator.lootbox.LootBox;
 import dev.matswuuu.simulator.lootbox.UnboxResult;
 import dev.matswuuu.simulator.number.BigNumber;
 import dev.matswuuu.simulator.player.SimulatorPlayer;
-import ru.cristalix.core.invoice.Invoice;
 import ru.cristalix.core.invoice.TransactionCategory;
 
 import java.util.Map;

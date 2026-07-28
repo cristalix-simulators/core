@@ -4,8 +4,6 @@ import dev.matswuuu.simulator.stat.Stat;
 import jakarta.validation.constraints.NotBlank;
 import lombok.Data;
 
-import java.util.StringTokenizer;
-
 @Data
 public abstract class StatDefinition {
 

@@ -90,32 +90,7 @@ public class RollElement extends HorizontalScrollView<HorizontalLayout> {
         return Animation
                 .play(this, "play", fast ? 1.0 : 3.4, EasingFunc.EASE_OUT_QUINT, (e, progress) -> {
                     setScrollProgress(finalOffset * progress);
-//                    double currentPosX = pos.getX();
-//                    double step = slotX + spacing;
-//
-//                    if (currentPosX <= initialPosX - step) {
-//                        initialPosX = step * (int) (currentPosX / step);
-//                        if (sound) SoundPlayer.play("https://storage.c7x.dev/butowka/sao/global/music/spin.ogg", 1f, 1f);
-//                    }
-                })
-                .playAfter(new AnimationClip<>(layout, "moveCenter", fast ? 0.2 : 0.6, EasingFunc.EASE_OUT_CUBIC, (e, progress) -> {
-                    if (startProgress == null) {
-                        startProgress = scrollProgress;
-                    }
-
-                    Image spinImage = winnerElement.getSpinImage();
-                    spinImage.setEnabled(true).setScale(MathUtil.lerp(0, 1, progress));
-                    winnerElement.setColor(Palette.GREY.lerpHSB(Palette.GREEN, progress).setAlpha(0.42));
-                    setScrollProgress(startProgress - (backOffset * progress));
-                }))
-                .playAfter(new AnimationClip<>(layout, "moveStart", fast ? 1.3 : 2, EasingFunc.EASE_OUT_CUBIC, (e, progress) -> {}))
-                .onStop(e -> {
-                    initPreviewRewards();
                     resetProgress();
-
-        //            menu.update(
-        //                    itemId,
-        //                    winnerElement.getItem().getChance(),
         //                    true
         //            );
         //            menu.updateItem();

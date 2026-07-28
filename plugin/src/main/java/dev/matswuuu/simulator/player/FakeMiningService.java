@@ -7,7 +7,6 @@ import dev.matswuuu.simulator.world.CustomBlockData;
 import net.minecraft.server.v1_12_R1.BlockPosition;
 import net.minecraft.server.v1_12_R1.PacketPlayInBlockDig;
 import net.minecraft.server.v1_12_R1.PacketPlayOutBlockBreakAnimation;
-import net.minecraft.server.v1_12_R1.PlayerConnectionUtils;
 import org.bukkit.Bukkit;
 import org.bukkit.entity.Player;
 import ru.cristalix.core.tinyprotocol.ProtocolInjector;

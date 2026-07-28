@@ -1,10 +1,5 @@
 package dev.matswuuu.simulator.tutorial;
 
-import gg.cristalix.enginex.Enginex;
-import lombok.AccessLevel;
-import lombok.experimental.FieldDefaults;
-import lombok.experimental.NonFinal;
-
 import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.List;

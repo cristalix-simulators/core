@@ -7,7 +7,6 @@ import dev.matswuuu.simulator.number.BigNumber;
 import gg.cristalix.enginex.element.Text;
 import gg.cristalix.enginex.element.layout.type.HorizontalLayout;
 import gg.cristalix.enginex.math.V3;
-import gg.cristalix.enginex.util.NumberFormatter;
 
 import java.util.function.Function;
 

@@ -1,7 +1,6 @@
 package dev.matswuuu.simulator.donate.command;
 
 import dev.matswuuu.simulator.player.SimulatorPlayer;
-import dev.matswuuu.wada.WadaAddons;
 import org.bukkit.Bukkit;
 import org.bukkit.entity.Player;
 import ru.cristalix.core.commander.BukkitCommand;

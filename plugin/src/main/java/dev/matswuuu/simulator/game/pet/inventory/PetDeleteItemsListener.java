@@ -7,8 +7,6 @@ import dev.matswuuu.simulator.player.inventory.DeleteItemsUpdatePayload;
 import org.bukkit.entity.Player;
 import org.jetbrains.annotations.NotNull;
 
-import java.util.UUID;
-
 public class PetDeleteItemsListener implements PayloadListener<DeleteItemsUpdatePayload> {
 
     private final PetService petService;

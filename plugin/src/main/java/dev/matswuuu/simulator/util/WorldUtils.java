@@ -1,7 +1,5 @@
 package dev.matswuuu.simulator.util;
 
-import dev.matswuuu.simulator.world.CustomBlockData;
-import dev.matswuuu.simulator.world.CustomChunkData;
 import lombok.experimental.UtilityClass;
 import net.minecraft.server.v1_12_R1.*;
 import org.apache.commons.io.FileUtils;
@@ -9,11 +7,9 @@ import org.bukkit.Bukkit;
 import org.bukkit.Location;
 import org.bukkit.craftbukkit.v1_12_R1.CraftServer;
 import org.bukkit.craftbukkit.v1_12_R1.CraftWorld;
-import org.bukkit.entity.Player;
 
 import java.io.File;
 import java.io.IOException;
-import java.util.*;
 
 @UtilityClass
 public class WorldUtils {

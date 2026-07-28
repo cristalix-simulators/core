@@ -9,12 +9,6 @@ import dev.matswuuu.simulator.game.pet.persistent.PetDocument;
 import dev.matswuuu.simulator.game.resource.GameResource;
 import dev.matswuuu.simulator.game.resource.persistent.GameResourceDocument;
 import dev.matswuuu.simulator.pet.Pet;
-import dev.matswuuu.simulator.stat.FlatStat;
-import dev.matswuuu.simulator.stat.PercentStat;
-import dev.matswuuu.simulator.stat.Stat;
-import dev.matswuuu.simulator.stat.persistent.FlatStatDocument;
-import dev.matswuuu.simulator.stat.persistent.PercentStatDocument;
-import dev.matswuuu.simulator.stat.persistent.StatDocument;
 import lombok.Data;
 import lombok.SneakyThrows;
 

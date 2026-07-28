@@ -1,6 +1,5 @@
 package dev.matswuuu.simulator.game.resource.command;
 
-import dev.matswuuu.simulator.game.GameObjectService;
 import dev.matswuuu.simulator.number.BigNumber;
 import dev.matswuuu.simulator.player.SimulatorPlayer;
 import org.bukkit.Bukkit;

@@ -16,7 +16,6 @@ import gg.cristalix.enginex.math.Relative;
 import gg.cristalix.enginex.math.V3;
 import gg.cristalix.enginex.render.effect.SimpleDrawer;
 import gg.cristalix.enginex.util.TextUtil;
-import lombok.val;
 import org.lwjgl.opengl.GL11;
 
 public class TutorialHintElement extends Container {

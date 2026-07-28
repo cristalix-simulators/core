@@ -4,11 +4,9 @@ import dev.matswuuu.simulator.world.CustomBlockData;
 import lombok.Data;
 import lombok.EqualsAndHashCode;
 import net.minecraft.server.v1_12_R1.BlockPosition;
-import org.bukkit.block.Block;
 import org.bukkit.entity.Player;
 import org.bukkit.event.Cancellable;
 import org.bukkit.event.HandlerList;
-import org.bukkit.event.block.BlockBreakEvent;
 import org.bukkit.event.player.PlayerEvent;
 
 @EqualsAndHashCode(callSuper = true)

@@ -6,7 +6,6 @@ import dev.matswuuu.simulator.Bean;
 import dev.matswuuu.simulator.player.inventory.OpenPlayerInventoryPayload;
 import dev.xdark.clientapi.event.gui.ScreenDisplay;
 import dev.xdark.clientapi.gui.ingame.InventorySurvivalScreen;
-import dev.xdark.clientapi.inventory.Inventory;
 import gg.cristalix.enginex.Enginex;
 import gg.cristalix.enginex.util.EntityUtil;
 import lombok.Getter;

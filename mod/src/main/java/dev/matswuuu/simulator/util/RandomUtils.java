@@ -1,7 +1,5 @@
 package dev.matswuuu.simulator.util;
 
-import dev.matswuuu.simulator.lootbox.LootBoxReward;
-
 import java.util.*;
 import java.util.concurrent.ThreadLocalRandom;
 

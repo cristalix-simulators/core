@@ -5,7 +5,6 @@ import dev.matswuuu.simulator.player.inventory.InventoryMenu;
 import org.bukkit.entity.Player;
 import ru.cristalix.core.commander.BukkitCommand;
 import ru.cristalix.core.commander.argument.AsyncUserArgument;
-import ru.cristalix.core.commander.argument.UserArgument;
 import ru.cristalix.core.commander.execution.BukkitCommandExecution;
 import ru.cristalix.core.commander.type.CommandExecutorType;
 

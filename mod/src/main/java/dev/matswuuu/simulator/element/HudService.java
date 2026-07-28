@@ -7,20 +7,13 @@ import dev.matswuuu.simulator.Bean;
 import dev.matswuuu.simulator.player.hud.MainHud;
 import dev.matswuuu.simulator.player.hud.TopHud;
 import dev.matswuuu.simulator.player.hud.UpdateHudPayload;
-import dev.matswuuu.simulator.player.hud.ValueElement;
-import dev.matswuuu.simulator.settings.KeyBind;
-import dev.xdark.clientapi.event.input.MouseWheel;
 import gg.cristalix.enginex.Enginex;
 import gg.cristalix.enginex.element.AbstractElement;
 import gg.cristalix.enginex.render.context.type.Overlay;
-import gg.cristalix.enginex.util.NumberFormatter;
-import lombok.Data;
 import lombok.Getter;
 
 import java.util.HashMap;
 import java.util.Map;
-import java.util.Set;
-import java.util.UUID;
 import java.util.function.Consumer;
 
 @Getter

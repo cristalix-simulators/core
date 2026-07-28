@@ -2,9 +2,7 @@ package dev.matswuuu.simulator.database;
 
 import jakarta.validation.constraints.NotBlank;
 import jakarta.validation.constraints.NotNull;
-import lombok.AccessLevel;
 import lombok.Data;
-import lombok.experimental.FieldDefaults;
 
 import java.util.Collections;
 import java.util.Set;

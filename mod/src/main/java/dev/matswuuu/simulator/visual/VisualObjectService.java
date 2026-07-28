@@ -7,8 +7,6 @@ import dev.matswuuu.simulator.util.MessageUtils;
 import dev.matswuuu.simulator.visual.payload.AddVisualObjectsPayload;
 import dev.matswuuu.simulator.visual.payload.RemoveVisualObjectsPayload;
 import dev.matswuuu.simulator.visual.payload.UpdateVisualObjectsPayload;
-import gg.cristalix.enginex.Enginex;
-import lombok.Getter;
 
 import java.util.HashMap;
 import java.util.Map;

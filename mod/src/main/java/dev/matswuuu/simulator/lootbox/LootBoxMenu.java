@@ -179,6 +179,7 @@ public class LootBoxMenu extends AbstractMenu {
                 RollLootBoxPayload.class
         ).whenComplete((response, throwable) -> {
             if (throwable != null) {
+                setUnboxing(false);
                 raiseError("§cПроизошла непредвиденная ошибка");
                 LoggerUtils.error("Unexpected error while loading items", throwable);
                 return;

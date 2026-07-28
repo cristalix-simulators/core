@@ -2,7 +2,6 @@ package dev.matswuuu.simulator.game.pet.inventory;
 
 import dev.matswuuu.message.MessageService;
 import dev.matswuuu.message.PayloadListener;
-import dev.matswuuu.simulator.game.pet.PetPlayer;
 import dev.matswuuu.simulator.game.pet.PetService;
 import dev.matswuuu.simulator.pet.Pet;
 import dev.matswuuu.simulator.player.SimulatorPlayer;

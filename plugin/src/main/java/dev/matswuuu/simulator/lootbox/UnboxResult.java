@@ -1,8 +1,6 @@
 package dev.matswuuu.simulator.lootbox;
 
-import lombok.AllArgsConstructor;
 import lombok.Data;
-import lombok.NoArgsConstructor;
 
 @Data
 public class UnboxResult {

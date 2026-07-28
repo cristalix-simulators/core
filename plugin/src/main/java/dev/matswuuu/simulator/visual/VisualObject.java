@@ -2,15 +2,8 @@ package dev.matswuuu.simulator.visual;
 
 import dev.matswuuu.simulator.player.SimulatorPlayer;
 import lombok.Data;
-import net.minecraft.server.v1_12_R1.*;
-import org.bukkit.Chunk;
-import org.bukkit.Location;
-import org.bukkit.World;
-import org.bukkit.craftbukkit.v1_12_R1.CraftWorld;
-import org.bukkit.entity.Player;
 
 import java.util.*;
-import java.util.stream.Collectors;
 
 @Data
 public abstract class VisualObject {

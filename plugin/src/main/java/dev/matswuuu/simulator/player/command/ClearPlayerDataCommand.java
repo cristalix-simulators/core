@@ -9,7 +9,6 @@ import ru.cristalix.core.commander.BukkitCommand;
 import ru.cristalix.core.commander.argument.AsyncUserArgument;
 import ru.cristalix.core.commander.execution.BukkitCommandExecution;
 import ru.cristalix.core.commander.sender.BukkitCommandSender;
-import ru.cristalix.core.commander.sender.ICommandSender;
 import ru.cristalix.core.data.IPlayerDataService;
 import ru.cristalix.core.database.document.IDocument;
 import ru.cristalix.core.database.nosql.INoSQLDatabase;

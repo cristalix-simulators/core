@@ -1,15 +1,14 @@
 package dev.matswuuu.simulator.player.persistence;
 
 import dev.matswuuu.simulator.aura.Aura;
-import dev.matswuuu.simulator.game.aura.persistent.AuraDocument;
 import dev.matswuuu.simulator.game.persistent.GameObjectDocument;
 import dev.matswuuu.simulator.game.resource.GameResource;
 import dev.matswuuu.simulator.game.resource.persistent.GameResourceDocument;
 import dev.matswuuu.simulator.lootbox.persistent.PlayerLootBoxStoreDocument;
 import dev.matswuuu.simulator.number.BigNumber;
 import dev.matswuuu.simulator.pet.Pet;
-import dev.matswuuu.simulator.game.pet.persistent.PetDocument;
 import dev.matswuuu.simulator.player.SimulatorPlayer;
+import dev.matswuuu.simulator.settings.persistence.SimulatorPlayerSettingsDocument;
 import lombok.Data;
 
 import java.util.*;

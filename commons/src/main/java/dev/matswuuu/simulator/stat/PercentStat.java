@@ -3,6 +3,7 @@ package dev.matswuuu.simulator.stat;
 import dev.matswuuu.simulator.util.NumberUtils;
 import lombok.Data;
 import lombok.EqualsAndHashCode;
+import lombok.NonNull;
 
 @EqualsAndHashCode(callSuper = true)
 @Data
@@ -29,7 +30,7 @@ public class PercentStat extends Stat {
     }
 
     @Override
-    public int compareTo(Stat o) {
+    public int compareTo(@NonNull Stat o) {
         if (!(o instanceof PercentStat)) return 0;
         PercentStat stat = (PercentStat) o;
         return Double.compare(getValue(), stat.getValue());

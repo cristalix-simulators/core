@@ -8,7 +8,6 @@ import dev.matswuuu.simulator.element.confirmation.ConfirmEvent;
 import dev.matswuuu.simulator.element.confirmation.ConfirmationElement;
 import dev.matswuuu.simulator.element.menu.AbstractMenu;
 import dev.matswuuu.simulator.util.NumberUtils;
-import gg.cristalix.enginex.Enginex;
 import gg.cristalix.enginex.element.Text;
 import gg.cristalix.enginex.element.carved.Payment;
 import gg.cristalix.enginex.element.screen.type.GuiModal;
@@ -17,6 +16,7 @@ import gg.cristalix.enginex.math.Relative;
 import gg.cristalix.enginex.math.V3;
 import gg.cristalix.enginex.sound.Sound;
 import gg.cristalix.enginex.sound.SoundPlayer;
+import lombok.Getter;
 import lombok.Setter;
 
 @Setter
@@ -30,8 +30,13 @@ public class DonateModal extends GuiModal {
     private int count;
     private Runnable onSuccessPurchase;
 
+    @Getter
+    private String displayName;
+    @Getter
     private int price;
+    @Getter
     private double discount;
+    @Getter
     private int playerBalance;
 
     public DonateModal() {
@@ -97,6 +102,30 @@ public class DonateModal extends GuiModal {
         });
     }
 
+    public void setData(String displayName,
+                        int price,
+                        double discount,
+                        int playerBalance) {
+        this.displayName = displayName;
+        this.price = price;
+        this.discount = discount;
+        this.playerBalance = playerBalance;
+
+        paymentElement.setCost(NumberUtils.getDiscountedPrice(price, discount));
+        paymentElement.setBalance(playerBalance);
+
+        confirmationElement.setMessage(String.format(
+                "Вы уверены, что хотите купить §a«%s»§r за %s?",
+                displayName,
+                NumberUtils.formatPrice(price, discount)
+        ));
+        confirmationElement.reset();
+
+        loadingElement.setEnabled(false);
+        confirmationElement.setEnabled(true);
+        paymentElement.setEnabled(false);
+    }
+
     public void load(String productId, int count) {
         this.productId = productId;
         this.count = count;
@@ -121,23 +150,7 @@ public class DonateModal extends GuiModal {
                 return;
             }
 
-            this.price = response.getPrice();
-            this.discount = response.getDiscount();
-            this.playerBalance = response.getPlayerBalance();
-
-            paymentElement.setCost(NumberUtils.getDiscountedPrice(price, discount));
-            paymentElement.setBalance(playerBalance);
-
-            confirmationElement.setMessage(String.format(
-                    "Вы уверены, что хотите купить §a«%s»§r за %s?",
-                    response.getDisplayName(),
-                    NumberUtils.formatPrice(price, discount)
-            ));
-            confirmationElement.reset();
-
-            loadingElement.setEnabled(false);
-            confirmationElement.setEnabled(true);
-            paymentElement.setEnabled(false);
+            setData(response.getDisplayName(), response.getPrice(), response.getDiscount(), response.getPlayerBalance());
         });
     }
 

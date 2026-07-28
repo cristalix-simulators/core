@@ -3,28 +3,21 @@ package dev.matswuuu.simulator.player;
 import dev.matswuuu.message.LoggerUtils;
 import dev.matswuuu.message.MessageService;
 import dev.matswuuu.simulator.SimulatorTexture;
-import dev.matswuuu.simulator.element.menu.AbstractMenu;
-import dev.matswuuu.simulator.element.scroll.LazyVerticalScroll;
 import gg.cristalix.enginex.color.palette.Palette;
 import gg.cristalix.enginex.element.AbstractElement;
 import gg.cristalix.enginex.element.Container;
 import gg.cristalix.enginex.element.Text;
-import gg.cristalix.enginex.element.layout.type.GridLayout;
 import gg.cristalix.enginex.element.layout.type.VerticalLayout;
-import gg.cristalix.enginex.element.scrollview.type.LazyVerticalScrollView;
 import gg.cristalix.enginex.element.scrollview.type.VerticalScrollView;
 import gg.cristalix.enginex.element.selector.DropDownList;
 import gg.cristalix.enginex.event.element.DropDownListSelectEvent;
 import gg.cristalix.enginex.math.Relative;
 import gg.cristalix.enginex.math.V3;
-import gg.cristalix.enginex.sound.Sound;
-import gg.cristalix.enginex.sound.SoundPlayer;
 
 import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.List;
 import java.util.function.BiConsumer;
-import java.util.function.Function;
 
 public class SettingsPage extends InventoryPage {
 
@@ -82,7 +75,7 @@ public class SettingsPage extends InventoryPage {
         List<AbstractElement<?>> rows = new ArrayList<>();
         rows.add(row("Скрывать ауры", dropList(settings.getAuras(), SimulatorPlayerSettings::setAuras,
                 "Нет", "Только свою", "Только других", "Все")));
-        rows.add(row("Скрывать питомцев", dropList(settings.getAuras(), SimulatorPlayerSettings::setPets,
+        rows.add(row("Скрывать питомцев", dropList(settings.getPets(), SimulatorPlayerSettings::setPets,
                 "Нет", "Только своих", "Только других", "Все")));
         return rows;
     }

@@ -1,7 +1,10 @@
 package dev.matswuuu.simulator.pet;
 
 import com.google.common.collect.*;
+import dev.matswuuu.message.MessageService;
 import dev.matswuuu.simulator.Bean;
+import dev.matswuuu.simulator.player.SimulatorPlayerSettings;
+import dev.matswuuu.simulator.player.SimulatorPlayerSettings.Hide;
 import dev.matswuuu.simulator.visual.display.model.ModelDisplay;
 import dev.xdark.clientapi.entity.*;
 import dev.xdark.clientapi.event.entity.EntityDataChange;
@@ -24,12 +27,16 @@ public class PetService implements Bean {
     private final Table<Integer, UUID, PetData> pets = HashBasedTable.create();
 
     @Setter
-    private double offsetY = 0.6;
-    private boolean visible;
-    private boolean allVisible;
+    private double offsetY = 1;
+    private Hide hide = Hide.NONE;
 
     @Override
     public void init() {
+        MessageService.registerListener(
+                SimulatorPlayerSettings.class, "sim:ref-settings",
+                settings -> this.hide = settings.getPets()
+        );
+
         Enginex.getMinecraft().execute(() -> {
             for (Entity entity : Enginex.getWorld().getLoadedEntityList()) {
                 if (entity instanceof EntityPlayer) {
@@ -150,7 +157,7 @@ public class PetService implements Bean {
         }
 
         boolean isMain = player.getEntityId() == client.getEntityId();
-        if (!visible && !isMain) {
+        if (hide == Hide.ALL || (hide == Hide.SELF && isMain) || (hide == Hide.OTHER && !isMain)) {
             for (PetData pet : pets) {
                 pet.entity.teleport(0, 0, 0);
             }

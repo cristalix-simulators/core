@@ -1,14 +1,12 @@
 package dev.matswuuu.simulator.game.aura.persistent;
 
 import dev.matswuuu.simulator.aura.Aura;
-import dev.matswuuu.simulator.game.persistent.GameObjectDocument;
 import dev.matswuuu.simulator.game.persistent.IdentifiableGameObjectDocument;
 import dev.matswuuu.simulator.stat.persistent.StatDocument;
 import lombok.Data;
 import lombok.EqualsAndHashCode;
 
 import java.util.Set;
-import java.util.UUID;
 import java.util.stream.Collectors;
 
 @EqualsAndHashCode(callSuper = true)
