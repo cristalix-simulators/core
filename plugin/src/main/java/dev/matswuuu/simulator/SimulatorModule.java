@@ -6,6 +6,8 @@ import dev.matswuuu.message.MessageServiceImpl;
 import dev.matswuuu.message.queue.DeferredMessageHandler;
 import dev.matswuuu.message.queue.QueueInfo;
 import dev.matswuuu.simulator.aura.Aura;
+import dev.matswuuu.simulator.awakening.AwakeningMenu;
+import dev.matswuuu.simulator.awakening.listener.PlayerFlexibleNpcInteractAwakeningEventListener;
 import dev.matswuuu.simulator.donate.SimulatorBalanceProvider;
 import dev.matswuuu.simulator.donate.SimulatorDonateCustomizer;
 import dev.matswuuu.simulator.donate.command.GiveFakeBalanceCommand;
@@ -68,7 +70,7 @@ import dev.matswuuu.simulator.settings.listener.PlayerSettingsRequestListener;
 import dev.matswuuu.simulator.settings.listener.PlayerSettingsUpdateListener;
 import dev.matswuuu.simulator.rebirth.RebirthMenu;
 import dev.matswuuu.simulator.rebirth.RebirthService;
-import dev.matswuuu.simulator.rebirth.listener.PlayerFlexibleNpcInteractEventListener;
+import dev.matswuuu.simulator.rebirth.listener.PlayerFlexibleNpcInteractRebirthEventListener;
 import dev.matswuuu.simulator.rebirth.listener.PlayerRebornPayloadListener;
 import dev.matswuuu.simulator.rebirth.requirement.ResourceRequirementHandler;
 import dev.matswuuu.simulator.rebirth.upgrade.StatRebirthUpgradeHandler;
@@ -136,6 +138,7 @@ public abstract class SimulatorModule<T extends ConfigModule> implements AppModu
     protected InventoryMenu inventoryMenu;
     protected LootBoxMenu lootBoxMenu;
     protected RebirthMenu rebirthMenu;
+    protected AwakeningMenu awakeningMenu;
     protected HudUpdater hudUpdater;
 
     protected SimulatorPlayerService<?> playerService;
@@ -173,7 +176,8 @@ public abstract class SimulatorModule<T extends ConfigModule> implements AppModu
         pluginManager.registerEvents(new PlayerInteractLootBoxEventListener(lootBoxService, lootBoxMenu), plugin);
         pluginManager.registerEvents(new PlayerDonateEventListener(donateService), plugin);
 
-        pluginManager.registerEvents(new PlayerFlexibleNpcInteractEventListener(rebirthMenu), plugin);
+        pluginManager.registerEvents(new PlayerFlexibleNpcInteractRebirthEventListener(rebirthMenu), plugin);
+        pluginManager.registerEvents(new PlayerFlexibleNpcInteractAwakeningEventListener(awakeningMenu), plugin);
 
         DeferredMessageHandler messageHandler = new DeferredMessageHandler(plugin, "sim:mod-loaded");
         messageHandler.addQueueInfo(new QueueInfo("sim", Set.of("simulator-mod"), QueueInfo.Action.PASS));
@@ -279,6 +283,7 @@ public abstract class SimulatorModule<T extends ConfigModule> implements AppModu
         this.inventoryMenu = new InventoryMenu(permissionService, tabService, messageService);
         this.lootBoxMenu = new LootBoxMenu(lootBoxService, messageService);
         this.rebirthMenu = new RebirthMenu(rebirthService, messageService);
+        this.awakeningMenu = new AwakeningMenu(messageService);
         this.hudUpdater = new HudUpdater(messageService);
         Bukkit.getScheduler().runTaskTimer(plugin, () -> hudUpdater.updateHud(), 0, 20);
 

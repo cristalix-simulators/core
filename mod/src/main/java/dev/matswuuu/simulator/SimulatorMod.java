@@ -1,5 +1,6 @@
 package dev.matswuuu.simulator;
 
+import dev.matswuuu.simulator.awakening.AwakeningTargetData;
 import dev.matswuuu.simulator.element.HudService;
 import dev.matswuuu.simulator.game.GameObject;
 import dev.matswuuu.simulator.lootbox.LootBoxMenuManager;
@@ -13,6 +14,9 @@ import dev.matswuuu.simulator.stat.range.StatRange;
 import dev.matswuuu.simulator.tutorial.TutorialService;
 import dev.matswuuu.simulator.util.MessageUtils;
 import dev.matswuuu.simulator.visual.VisualObjectService;
+import dev.matswuuu.simulator.awakening.AwakeningManager;
+import dev.matswuuu.simulator.visual.beam.BeamManager;
+import dev.matswuuu.simulator.visual.beam.GuardianBeamData;
 import dev.matswuuu.simulator.visual.display.Display;
 import dev.matswuuu.simulator.visual.display.item.ClientItemDisplay;
 import dev.matswuuu.simulator.visual.display.item.ItemDisplay;
@@ -42,12 +46,20 @@ public abstract class SimulatorMod extends JavaMod {
 
     protected void registerBeans() {
         registerBean(new TutorialService());
-        registerBean(new VisualObjectService());
+        VisualObjectService visualObjectService = registerBean(new VisualObjectService());
+        BeamManager beamManager = registerBean(new BeamManager());
+        AwakeningManager awakeningTargetManager = registerBean(new AwakeningManager());
+
         registerBean(new HudService());
         registerBean(new NotificationService());
         registerBean(new InventoryMenuManager());
         registerBean(new LootBoxMenuManager());
         registerBean(new RebirthMenuManager());
+
+        visualObjectService.registerVisualType(GuardianBeamData.TYPE, GuardianBeamData.class);
+        visualObjectService.registerVisualType(AwakeningTargetData.TYPE, AwakeningTargetData.class);
+        visualObjectService.registerManager(beamManager);
+        visualObjectService.registerManager(awakeningTargetManager);
     }
 
     protected void registerBinds() {

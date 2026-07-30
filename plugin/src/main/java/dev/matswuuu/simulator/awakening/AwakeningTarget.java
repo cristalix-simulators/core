@@ -1,0 +1,35 @@
+package dev.matswuuu.simulator.awakening;
+
+import dev.matswuuu.simulator.player.SimulatorPlayer;
+import dev.matswuuu.simulator.visual.RotatableWorldObject;
+import dev.matswuuu.simulator.visual.VisualObjectData;
+import dev.matswuuu.simulator.visual.WorldVisualObject;
+import dev.matswuuu.simulator.visual.display.Display;
+import org.bukkit.Location;
+
+public class AwakeningTarget extends WorldVisualObject implements RotatableWorldObject {
+
+    private final AwakeningTargetData data;
+
+    public AwakeningTarget(Location location) {
+        this.data = new AwakeningTargetData();
+        super(location);
+        data.setId(getId());
+        setLocationAndRotation(location);
+    }
+
+    @Override
+    public VisualObjectData serialize(SimulatorPlayer simulatorPlayer) {
+        return data;
+    }
+
+    @Override
+    public void setRotation(double[] rotation) {
+        data.setPos(rotation);
+    }
+
+    public void setDisplay(Display display) {
+        data.setDisplay(display);
+    }
+
+}

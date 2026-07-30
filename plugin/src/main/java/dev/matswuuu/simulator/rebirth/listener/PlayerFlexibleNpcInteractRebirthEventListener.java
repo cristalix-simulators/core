@@ -8,13 +8,13 @@ import org.bukkit.entity.Player;
 import org.bukkit.event.EventHandler;
 import org.bukkit.event.Listener;
 
-public class PlayerFlexibleNpcInteractEventListener implements Listener {
+public class PlayerFlexibleNpcInteractRebirthEventListener implements Listener {
 
     private static final String METADATA_KEY = "rebirth-menu";
 
     private final RebirthMenu rebirthMenu;
 
-    public PlayerFlexibleNpcInteractEventListener(RebirthMenu rebirthMenu) {
+    public PlayerFlexibleNpcInteractRebirthEventListener(RebirthMenu rebirthMenu) {
         this.rebirthMenu = rebirthMenu;
     }
 
