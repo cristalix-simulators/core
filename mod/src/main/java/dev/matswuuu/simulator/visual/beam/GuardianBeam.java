@@ -1,0 +1,159 @@
+package dev.matswuuu.simulator.visual.beam;
+
+import dev.matswuuu.simulator.visual.VisualObject;
+import dev.xdark.clientapi.opengl.GlStateManager;
+import dev.xdark.clientapi.opengl.OpenGlHelper;
+import dev.xdark.clientapi.render.BufferBuilder;
+import dev.xdark.clientapi.render.DefaultVertexFormats;
+import dev.xdark.clientapi.render.Tessellator;
+import dev.xdark.clientapi.resource.ResourceLocation;
+import gg.cristalix.enginex.Enginex;
+import gg.cristalix.enginex.element.AbstractElement;
+import gg.cristalix.enginex.math.V3;
+import lombok.Getter;
+import lombok.Setter;
+import org.lwjgl.opengl.GL11;
+
+import java.util.UUID;
+
+@Setter
+@Getter
+public class GuardianBeam extends AbstractElement<GuardianBeam> implements VisualObject {
+
+    private ResourceLocation texture = ResourceLocation.of("textures/entity/guardian_beam.png");
+    private V3 end = new V3();
+    private UUID objectId;
+
+    public GuardianBeam() {
+        setOrigin(new V3(0.5, 0.5, 0.5));
+        setFrustumCulling(false);
+    }
+
+    public void setStart(V3 start) {
+        setPos(start);
+    }
+
+    public V3 getStart() {
+        return getPos();
+    }
+
+    @Override
+    public void render(double partialTicks, double mouseX, double mouseY) {
+        Tessellator tessellator = Enginex.getTessellator();
+        BufferBuilder buffer = tessellator.getBufferBuilder();
+
+        Enginex.getClientApi().renderEngine().bindTexture(texture);
+
+        GlStateManager.glTexParameteri(3553, 10242, 10497);
+        GlStateManager.glTexParameteri(3553, 10243, 10497);
+
+        GlStateManager.disableLighting();
+        GlStateManager.disableCull();
+        GlStateManager.disableBlend();
+        GlStateManager.depthMask(true);
+
+        OpenGlHelper.setLightmapTextureCoords(
+                OpenGlHelper.lightmapTexUnit,
+                240.0F,
+                240.0F
+        );
+
+        GlStateManager.tryBlendFuncSeparate(
+                GL11.GL_SRC_ALPHA,
+                GL11.GL_ONE,
+                GL11.GL_ONE,
+                GL11.GL_ZERO
+        );
+
+        float worldTime = (float) (Enginex.getWorld().getTotalTime() + partialTicks);
+        float texOffset = worldTime * 0.5F % 1.0F;
+
+        V3 beam = getStart().subtract(getEnd());
+
+        double length = beam.getLength() + 1.0D;
+
+        beam = beam.normalize();
+
+        float pitch = (float) Math.acos(beam.getY());
+        float yaw = (float) Math.atan2(beam.getZ(), beam.getX());
+
+        GlStateManager.pushMatrix();
+
+        GlStateManager.scale(16, 16, 16);
+        GlStateManager.rotate(
+                (90.0F - (float) Math.toDegrees(yaw)),
+                0.0F,
+                1.0F,
+                0.0F
+        );
+
+        GlStateManager.rotate(
+                (float) Math.toDegrees(pitch),
+                1.0F,
+                0.0F,
+                0.0F
+        );
+
+        double rot = worldTime * 0.05D * -1.5D;
+
+        buffer.begin(7, DefaultVertexFormats.POSITION_TEX);
+
+        float attackScale = 1;
+        float t = attackScale * attackScale;
+
+        int r = 64 + (int)(t * 191.0F);
+        int g = 32 + (int)(t * 191.0F);
+        int b = 128 - (int)(t * 64.0F);
+
+        // inner cross
+        double x0 = Math.cos(rot + Math.PI) * 0.2D;
+        double z0 = Math.sin(rot + Math.PI) * 0.2D;
+
+        double x1 = Math.cos(rot) * 0.2D;
+        double z1 = Math.sin(rot) * 0.2D;
+
+        double x2 = Math.cos(rot + Math.PI / 2D) * 0.2D;
+        double z2 = Math.sin(rot + Math.PI / 2D) * 0.2D;
+
+        double x3 = Math.cos(rot + Math.PI * 1.5D) * 0.2D;
+        double z3 = Math.sin(rot + Math.PI * 1.5D) * 0.2D;
+
+        // outer rotating square
+        double ox0 = Math.cos(rot + 2.356194490192345D) * 0.282D;
+        double oz0 = Math.sin(rot + 2.356194490192345D) * 0.282D;
+
+        double ox1 = Math.cos(rot + Math.PI / 4D) * 0.282D;
+        double oz1 = Math.sin(rot + Math.PI / 4D) * 0.282D;
+
+        double ox2 = Math.cos(rot + 3.9269908169872414D) * 0.282D;
+        double oz2 = Math.sin(rot + 3.9269908169872414D) * 0.282D;
+
+        double ox3 = Math.cos(rot + 5.497787143782138D) * 0.282D;
+        double oz3 = Math.sin(rot + 5.497787143782138D) * 0.282D;
+
+        double v0 = -1.0D + texOffset;
+        double v1 = length * 2.5D + v0;
+
+        getColor().apply();
+
+        buffer.pos(x0, length, z0).tex(0.4999D, v1).endVertex();
+        buffer.pos(x0, 0, z0).tex(0.4999D, v0).endVertex();
+        buffer.pos(x1, 0, z1).tex(0, v0).endVertex();
+        buffer.pos(x1, length, z1).tex(0, v1).endVertex();
+
+        buffer.pos(x2, length, z2).tex(0.4999D, v1).endVertex();
+        buffer.pos(x2, 0, z2).tex(0.4999D, v0).endVertex();
+        buffer.pos(x3, 0, z3).tex(0, v0).endVertex();
+        buffer.pos(x3, length, z3).tex(0, v1).endVertex();
+
+        buffer.pos(ox0, length, oz0).tex(0.5D, 0.5D).endVertex();
+        buffer.pos(ox1, length, oz1).tex(1.0D, 0.5D).endVertex();
+        buffer.pos(ox3, length, oz3).tex(1.0D, 0).endVertex();
+        buffer.pos(ox2, length, oz2).tex(0.5D, 0).endVertex();
+
+        tessellator.draw();
+
+        GlStateManager.popMatrix();
+    }
+
+}
