@@ -8,12 +8,16 @@ import dev.xdark.clientapi.render.DefaultVertexFormats;
 import dev.xdark.clientapi.render.Tessellator;
 import dev.xdark.clientapi.resource.ResourceLocation;
 import gg.cristalix.enginex.Enginex;
+import gg.cristalix.enginex.color.Color;
 import gg.cristalix.enginex.element.AbstractElement;
 import gg.cristalix.enginex.math.V3;
+import lombok.AccessLevel;
 import lombok.Getter;
 import lombok.Setter;
 import org.lwjgl.opengl.GL11;
 
+import java.util.Map;
+import java.util.TreeMap;
 import java.util.UUID;
 
 @Setter
@@ -23,6 +27,9 @@ public class GuardianBeam extends AbstractElement<GuardianBeam> implements Visua
     private ResourceLocation texture = ResourceLocation.of("textures/entity/guardian_beam.png");
     private V3 end = new V3();
     private UUID objectId;
+    @Setter(AccessLevel.NONE)
+    private TreeMap<Integer, Integer> colorOverrides = new TreeMap<>();
+    private long createdAt;
 
     public GuardianBeam() {
         setOrigin(new V3(0.5, 0.5, 0.5));
@@ -35,6 +42,33 @@ public class GuardianBeam extends AbstractElement<GuardianBeam> implements Visua
 
     public V3 getStart() {
         return getPos();
+    }
+
+    public void setColorOverrides(Map<Integer, Integer> overrides) {
+        this.colorOverrides = new TreeMap<>(overrides);
+    }
+
+    private Color resolveColor() {
+        if (colorOverrides.isEmpty()) {
+            return getColor();
+        }
+
+        int elapsed = (int) (System.currentTimeMillis() - createdAt);
+        Map.Entry<Integer, Integer> floor = colorOverrides.floorEntry(elapsed);
+        if (floor == null) {
+            Map.Entry<Integer, Integer> first = colorOverrides.firstEntry();
+            float t = (float) elapsed / first.getKey();
+            return getColor().lerpRGB(new Color(first.getValue()), Math.min(t, 1.0f));
+        }
+
+        Map.Entry<Integer, Integer> higher = colorOverrides.higherEntry(floor.getKey());
+        if (higher == null) {
+            return new Color(floor.getValue());
+        }
+
+        int interval = higher.getKey() - floor.getKey();
+        float t = interval > 0 ? (float) (elapsed - floor.getKey()) / interval : 1.0f;
+        return new Color(floor.getValue()).lerpRGB(new Color(higher.getValue()), t);
     }
 
     @Override
@@ -124,7 +158,7 @@ public class GuardianBeam extends AbstractElement<GuardianBeam> implements Visua
         double v0 = -1.0D + texOffset;
         double v1 = length * 2.5D + v0;
 
-        getColor().apply();
+        resolveColor().apply();
 
         buffer.pos(x0, length, z0).tex(0.4999D, v1).endVertex();
         buffer.pos(x0, 0, z0).tex(0.4999D, v0).endVertex();

@@ -37,6 +37,8 @@ public class BeamManager implements VisualManager<GuardianBeamData, GuardianBeam
         beam.setTexture(ResourceLocation.of(data.getTexture()));
         beam.setColor(new Color(data.getColor()));
         beam.setScale(data.getScale());
+        beam.setCreatedAt(System.currentTimeMillis());
+        beam.setColorOverrides(data.getColorOverrides());
 
         WorldContext.add(beam);
         beams.put(data.getId(), beam);
@@ -54,6 +56,7 @@ public class BeamManager implements VisualManager<GuardianBeamData, GuardianBeam
         beam.setEnd(MessageUtils.from(data.getEndPos()));
         beam.setTexture(ResourceLocation.of(data.getTexture()));
         beam.setColor(new Color(data.getColor()));
+        beam.setColorOverrides(data.getColorOverrides());
     }
 
 }
