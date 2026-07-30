@@ -48,6 +48,7 @@ public class PetService {
             activePetIds.remove(petId);
         }
 
+        simulatorPlayer.invalidateStatCache();
         updatePets(simulatorPlayer);
     }
 
@@ -61,6 +62,7 @@ public class PetService {
         playerService.removeItems(simulatorPlayer, petIds);
         Set<UUID> activePetIds = simulatorPlayer.getActivePetIds();
         if (activePetIds.removeAll(petIds)) {
+            simulatorPlayer.invalidateStatCache();
             updatePets(simulatorPlayer);
         }
     }

@@ -15,6 +15,8 @@ public class RebirthLevelProperties {
 
     @Min(1)
     private int rebirth;
+    @Min(0)
+    private int rebirthPoints;
     @NotNull
     private RebirthRequirement mainRequirement;
     private Set<RebirthRequirement> requirements = Collections.emptySet();

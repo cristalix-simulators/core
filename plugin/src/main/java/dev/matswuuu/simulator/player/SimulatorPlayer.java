@@ -12,7 +12,9 @@ import dev.matswuuu.simulator.player.persistence.SimulatorPlayerDocument;
 import dev.matswuuu.simulator.rebirth.RebornPlayer;
 import dev.matswuuu.simulator.stat.Stat;
 import dev.matswuuu.simulator.stat.StatHolder;
+import dev.matswuuu.simulator.stat.StatProvider;
 import dev.matswuuu.simulator.world.*;
+import it.unimi.dsi.fastutil.objects.Object2ObjectOpenHashMap;
 import lombok.Data;
 import org.bukkit.Bukkit;
 import org.bukkit.entity.Player;
@@ -40,11 +42,23 @@ public abstract class SimulatorPlayer
     private SimulatorWorld currentWorld;
     private Map<String, Integer> fakeBalance = new HashMap<>();
     private Map<String, Stat> stats = new HashMap<>();
+    private Set<StatProvider> statProviders = new HashSet<>();
+    private Map<String, BigNumber> statValueCache = new Object2ObjectOpenHashMap<>();
     private Map<UUID, CustomWorldData> worldDataMap = new HashMap<>();
 
     protected SimulatorPlayer(UUID id) {
         this.id = id;
         this.inventory = createInventory();
+
+        registerStatProvider(() -> {
+            Aura aura = getActiveAura().orElse(null);
+            return aura == null ? Collections.emptySet() : aura.getStats();
+        });
+        registerStatProvider(() ->
+            getActivePets().stream()
+                    .flatMap(pet -> pet.getStats().stream())
+                    .toList()
+        );
     }
 
     public abstract SimulatorPlayerInventory createInventory();
@@ -65,13 +79,44 @@ public abstract class SimulatorPlayer
     }
 
     @Override
+    public void registerStatProvider(StatProvider statProvider) {
+        statProviders.add(statProvider);
+    }
+
+    public void invalidateStatCache() {
+        statValueCache.clear();
+    }
+
+    public void invalidateStatCache(Collection<String> statNames) {
+        for (String name : statNames) {
+            statValueCache.remove(name);
+        }
+    }
+
+    @Override
     public BigNumber getStatValue(String statName) {
-        Stat stat = stats.get(statName);
-        if (stat == null) {
+        BigNumber cached = statValueCache.get(statName);
+        if (cached != null) {
+            return cached;
+        }
+
+        Stat baseStat = stats.get(statName);
+        if (baseStat == null) {
             throw new IllegalStateException("Stat %s is not registered".formatted(statName));
         }
 
-        return new BigNumber(1);
+        double result = baseStat.getValue();
+        for (StatProvider statProvider : statProviders) {
+            for (Stat providerStat : statProvider.getStats()) {
+                if (baseStat.canMerge(providerStat)) {
+                    result += providerStat.getValue();
+                }
+            }
+        }
+
+        BigNumber value = new BigNumber(result);
+        statValueCache.put(statName, value);
+        return value;
     }
 
     @Override
@@ -97,6 +142,7 @@ public abstract class SimulatorPlayer
     @Override
     public void setActiveAura(Aura activeAura) {
         this.activeAuraId = activeAura == null ? null : activeAura.getId();
+        invalidateStatCache();
     }
 
     @Override
@@ -131,10 +177,6 @@ public abstract class SimulatorPlayer
         } else {
             resources.put(name, resource);
         }
-    }
-
-    public void incrementStatistic(String key) {
-        incrementStatistic(key, new BigNumber(1));
     }
 
     public void incrementStatistic(String key, BigNumber amount) {

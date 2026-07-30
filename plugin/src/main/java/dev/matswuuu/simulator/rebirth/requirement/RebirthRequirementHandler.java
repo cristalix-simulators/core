@@ -24,4 +24,8 @@ public interface RebirthRequirementHandler<T extends RebirthRequirement, P exten
 
     double getProgress(T requirement, P simulatorPlayer);
 
+    default void onReborn(T requirement, P simulatorPlayer) {
+
+    }
+
 }
