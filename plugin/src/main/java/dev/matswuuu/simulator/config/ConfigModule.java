@@ -9,6 +9,7 @@ import dev.matswuuu.config.wada.WadaConfigModule;
 import dev.matswuuu.config.wada.addons.WadaAddonsConfigModule;
 import dev.matswuuu.simulator.AppModule;
 import dev.matswuuu.simulator.SimulatorPlugin;
+import dev.matswuuu.simulator.awakening.config.AwakeningConfig;
 import dev.matswuuu.simulator.game.aura.config.AuraConfig;
 import dev.matswuuu.simulator.game.pet.config.PetConfig;
 import dev.matswuuu.simulator.core.realm.RealmConfig;
@@ -65,6 +66,8 @@ public abstract class ConfigModule implements AppModule {
     private ConfigSupplier<PetConfig> petConfig;
     @Getter
     private ConfigSupplier<RebirthConfig> rebirthConfig;
+    @Getter
+    private ConfigSupplier<AwakeningConfig> awakeningConfig;
 
     @Getter
     private WadaConfigModule wadaConfigModule;
@@ -111,6 +114,7 @@ public abstract class ConfigModule implements AppModule {
         this.auraConfig = service.registerConfig(AuraConfig.class, "simulator.aura");
         this.petConfig = service.registerConfig(PetConfig.class, "simulator.pet");
         this.rebirthConfig = service.registerConfig(RebirthConfig.class, "simulator.rebirth");
+        this.awakeningConfig = service.registerConfig(AwakeningConfig.class, "simulator.awakening");
     }
 
     @Override

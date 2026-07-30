@@ -13,12 +13,14 @@ import dev.matswuuu.simulator.world.SimulatorWorld;
 import dev.matswuuu.world.BaseWorld;
 import dev.matswuuu.world.WorldPoint;
 import gg.cristalix.wada.color.util.ColorUtil;
+import lombok.extern.slf4j.Slf4j;
 
 import java.util.List;
 import java.util.Set;
 import java.util.stream.Collectors;
 import java.util.stream.Stream;
 
+@Slf4j
 public class AwakeningService {
 
     private final VisualObjectService visualObjectService;
@@ -39,17 +41,20 @@ public class AwakeningService {
         Stream<GuardianBeam> beams = map.getPoints(config.getBeamSourcePoint()).stream()
                 .map(point -> {
                     GuardianBeam guardianBeam = new GuardianBeam(point.getAdjustedLocation());
-                    guardianBeam.addViewer(simulatorPlayer.getId());
+//                    guardianBeam.addViewer(simulatorPlayer.getId());
                     guardianBeam.setColor(gameObject instanceof HasRarity hasRarity
                             ? RarityUtils.getColor(hasRarity.getRarity()) : config.getDefaultBeamColor());
                     guardianBeam.setEndPos(targetPoint.getAdjustedLocation());
+                    guardianBeam.setScale(2);
                     return guardianBeam;
                 });
 
         AwakeningTarget awakeningTarget = new AwakeningTarget(targetPoint.getAdjustedLocation());
-        awakeningTarget.addViewer(simulatorPlayer.getId());
+//        awakeningTarget.addViewer(simulatorPlayer.getId());
         awakeningTarget.setDisplay(gameObject.getDisplay());
         visualObjectService.addVisualObjects(Stream.concat(Stream.of(awakeningTarget), beams).toList());
+
+        log.info("Player {} awakened object {}", simulatorPlayer.getId(), gameObject.getId());
     }
 
 }

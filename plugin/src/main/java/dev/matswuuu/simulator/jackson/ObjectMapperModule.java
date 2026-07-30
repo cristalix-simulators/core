@@ -5,6 +5,7 @@ import dev.matswuuu.config.wada.color.ColorDeserializer;
 import dev.matswuuu.message.serializer.json.ItemStackJsonSerializer;
 import dev.matswuuu.simulator.AppModule;
 import dev.matswuuu.simulator.aura.Aura;
+import dev.matswuuu.simulator.awakening.AwakeningTargetData;
 import dev.matswuuu.simulator.core.realm.RealmIdDeserializer;
 import dev.matswuuu.simulator.game.GameObject;
 import dev.matswuuu.simulator.game.GameObjectMixin;
@@ -24,6 +25,7 @@ import dev.matswuuu.simulator.stat.persistent.PercentStatDocument;
 import dev.matswuuu.simulator.stat.range.StatRange;
 import dev.matswuuu.simulator.visual.VisualObjectData;
 import dev.matswuuu.simulator.visual.VisualObjectDataMixin;
+import dev.matswuuu.simulator.visual.beam.GuardianBeamData;
 import dev.matswuuu.simulator.visual.display.Display;
 import dev.matswuuu.simulator.visual.display.DisplayMixin;
 import dev.matswuuu.simulator.visual.display.item.BukkitItemDisplay;
@@ -74,6 +76,9 @@ public class ObjectMapperModule implements AppModule {
 
             b.registerSubtypes(
                     new NamedType(BukkitItemDisplay.class, BukkitItemDisplay.TYPE),
+
+                    new NamedType(GuardianBeamData.class, GuardianBeamData.TYPE),
+                    new NamedType(AwakeningTargetData.class, AwakeningTargetData.TYPE),
 
                     new NamedType(GameResource.class, GameResource.TYPE),
                     new NamedType(Aura.class, Aura.TYPE),

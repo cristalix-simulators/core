@@ -1,6 +1,7 @@
 package dev.matswuuu.simulator.awakening;
 
 import dev.matswuuu.simulator.awakening.AwakeningTargetData;
+import dev.matswuuu.simulator.element.WorldCompoundDisplay;
 import dev.matswuuu.simulator.util.MessageUtils;
 import dev.matswuuu.simulator.visual.VisualObject;
 import dev.matswuuu.simulator.element.CompoundDisplay;
@@ -12,7 +13,7 @@ import java.util.UUID;
 
 @Getter
 @Setter
-public class AwakeningTarget extends CompoundDisplay implements VisualObject {
+public class AwakeningTarget extends WorldCompoundDisplay implements VisualObject {
 
     private UUID objectId;
 
