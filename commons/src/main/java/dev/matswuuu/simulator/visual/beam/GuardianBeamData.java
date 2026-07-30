@@ -3,6 +3,8 @@ package dev.matswuuu.simulator.visual.beam;
 import dev.matswuuu.simulator.visual.VisualObjectData;
 import lombok.Data;
 
+import java.util.HashMap;
+import java.util.Map;
 import java.util.UUID;
 
 @Data
@@ -16,6 +18,7 @@ public class GuardianBeamData implements VisualObjectData {
     private String texture = "textures/entity/guardian_beam.png";
     private int color = 0xFFFFFF;
     private double scale = 1;
+    private Map<Integer, Integer> colorOverrides = new HashMap<>();
 
     @Override
     public UUID getId() {

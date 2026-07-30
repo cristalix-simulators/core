@@ -278,7 +278,7 @@ public abstract class SimulatorModule<T extends ConfigModule> implements AppModu
         this.menuService = new MenuService(messageService);
         this.notificationService = new NotificationService(messageService);
 
-        this.awakeningService = new AwakeningService(visualObjectService, configModule.getAwakeningConfig());
+        this.awakeningService = new AwakeningService(visualObjectService, plugin, configModule.getAwakeningConfig());
 
         this.settingsService = new PlayerSettingsService(messageService);
         settingsService.registerUpdateHandler(new PetSettingsHandler(messageService));
