@@ -3,6 +3,7 @@ package dev.matswuuu.simulator;
 import dev.matswuuu.simulator.awakening.AwakeningTargetData;
 import dev.matswuuu.simulator.element.HudService;
 import dev.matswuuu.simulator.game.GameObject;
+import dev.matswuuu.simulator.game.IdentifiableGameObject;
 import dev.matswuuu.simulator.lootbox.LootBoxMenuManager;
 import dev.matswuuu.simulator.lootbox.option.LootBoxOption;
 import dev.matswuuu.simulator.notification.NotificationService;
@@ -113,6 +114,7 @@ public abstract class SimulatorMod extends JavaMod {
         MessageUtils.registerDeserializer(Display.REGISTRY);
         MessageUtils.registerDeserializer(ItemDisplay.REGISTRY);
         MessageUtils.registerDeserializer(GameObject.REGISTRY);
+        MessageUtils.registerDeserializer(IdentifiableGameObject.class, GameObject.REGISTRY);
         MessageUtils.registerDeserializer(LootBoxOption.REGISTRY);
 
         registerBeans();

@@ -40,4 +40,8 @@ public class GuardianBeam extends WorldVisualObject {
         data.setEndPos(MessageUtils.toArray(location));
     }
 
+    public void setScale(double scale) {
+        data.setScale(scale);
+    }
+
 }

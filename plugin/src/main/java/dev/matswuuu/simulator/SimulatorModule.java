@@ -7,6 +7,9 @@ import dev.matswuuu.message.queue.DeferredMessageHandler;
 import dev.matswuuu.message.queue.QueueInfo;
 import dev.matswuuu.simulator.aura.Aura;
 import dev.matswuuu.simulator.awakening.AwakeningMenu;
+import dev.matswuuu.simulator.awakening.AwakeningService;
+import dev.matswuuu.simulator.awakening.listener.AwakeningItemSelectListener;
+import dev.matswuuu.simulator.awakening.listener.AwakeningItemsRequestListener;
 import dev.matswuuu.simulator.awakening.listener.PlayerFlexibleNpcInteractAwakeningEventListener;
 import dev.matswuuu.simulator.donate.SimulatorBalanceProvider;
 import dev.matswuuu.simulator.donate.SimulatorDonateCustomizer;
@@ -129,6 +132,7 @@ public abstract class SimulatorModule<T extends ConfigModule> implements AppModu
     protected PetService petService;
     protected LootBoxService lootBoxService;
     protected RebirthService rebirthService;
+    protected AwakeningService awakeningService;
     protected VisualObjectService visualObjectService;
     protected MenuService menuService;
     protected NotificationService notificationService;
@@ -195,6 +199,8 @@ public abstract class SimulatorModule<T extends ConfigModule> implements AppModu
         messageService.registerListener(new RollLootBoxPayloadListener(lootBoxService, menuService, messageService));
         messageService.registerListener(new BanLootBoxRewardPayloadListener(lootBoxService));
         messageService.registerListener(new PlayerRebornPayloadListener(rebirthService));
+        messageService.registerListener(new AwakeningItemsRequestListener(messageService));
+        messageService.registerListener(new AwakeningItemSelectListener(awakeningService));
         messageService.registerListener(new PlayerSettingsRequestListener(messageService));
         messageService.registerListener(new PlayerSettingsUpdateListener(settingsService));
     }
@@ -271,6 +277,8 @@ public abstract class SimulatorModule<T extends ConfigModule> implements AppModu
         this.visualObjectService = new VisualObjectService(messageService);
         this.menuService = new MenuService(messageService);
         this.notificationService = new NotificationService(messageService);
+
+        this.awakeningService = new AwakeningService(visualObjectService, configModule.getAwakeningConfig());
 
         this.settingsService = new PlayerSettingsService(messageService);
         settingsService.registerUpdateHandler(new PetSettingsHandler(messageService));

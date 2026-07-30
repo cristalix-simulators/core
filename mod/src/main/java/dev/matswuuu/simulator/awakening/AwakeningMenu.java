@@ -29,8 +29,9 @@ public class AwakeningMenu extends AbstractMenu {
     private final LazyVerticalScroll scroll;
     private final Switcher categorySwitcher;
 
-    private final Map<String, List<GameObject>> items = new HashMap<>();
+    private final Map<String, List<IdentifiableGameObject>> items = new HashMap<>();
     private final Map<String, Integer> totalCount = new HashMap<>();
+    private List<String> categories = Collections.emptyList();
     private String selectedCategory;
     private Comparator<GameObject> activeItemComparator;
     private int requestGeneration;
@@ -43,7 +44,7 @@ public class AwakeningMenu extends AbstractMenu {
                 .setSpacing(8);
         scroll.setHasMoreData(this::hasMoreData);
         scroll.setTotalCount(() -> totalCount.getOrDefault(selectedCategory, 0));
-        scroll.setLoadedCount(items::size);
+        scroll.setLoadedCount(() -> getLoadedItemCount(selectedCategory));
         scroll.setLoadMore(this::load);
 
         Map<String, Comparator<GameObject>> filters = new LinkedHashMap<>();
@@ -61,9 +62,8 @@ public class AwakeningMenu extends AbstractMenu {
 
         this.categorySwitcher = new Switcher("")
                 .setSize(new V3(scroll.getSizeX(), 38));
-        categorySwitcher.registerEvent(SwitcherUpdateEvent.class, event -> {
-            selectCategory(event.getIndex() == 0 ? "egg" : "alien");
-        });
+        categorySwitcher.registerEvent(SwitcherUpdateEvent.class,
+                event -> selectCategory(categories.get(event.getIndex())));
 
         VerticalLayout topLayout = new VerticalLayout()
                 .setSpacing(10)
@@ -107,13 +107,14 @@ public class AwakeningMenu extends AbstractMenu {
 
         String category = selectedCategory;
         int generation = requestGeneration;
-        Map<String, Integer> o = new HashMap<>();
-        o.put(category, offset);
+        AwakeningMenuPayload request = new AwakeningMenuPayload();
+        request.setCategory(category);
+        request.setOffset(offset);
         MessageService.get().sendAndAwait(
-                "",
-                new OpenAwakeningMenuPayload(o),
-                "",
-                OpenAwakeningMenuPayload.class
+                AwakeningMenuPayload.REQUEST_ITEMS,
+                request,
+                AwakeningMenuPayload.RESPONSE_ITEMS,
+                AwakeningMenuPayload.class
         ).whenComplete((response, throwable) -> {
             if (generation != requestGeneration || !Objects.equals(category, selectedCategory)) {
                 return;
@@ -121,6 +122,7 @@ public class AwakeningMenu extends AbstractMenu {
 
             if (throwable != null) {
                 renderItems();
+                raiseError("§cПроизошла непредвиденная ошибка");
                 LoggerUtils.error("Unexpected error while loading items", throwable);
                 return;
             }
@@ -141,11 +143,14 @@ public class AwakeningMenu extends AbstractMenu {
         });
     }
 
-    private HasRarityElement createElement(GameObject item) {
+    private HasRarityElement createElement(IdentifiableGameObject item) {
         HasRarityElement element = new HasRarityElement()
                 .setItem((HasRarity) item);
         element.registerEvent(ButtonLeftActionEvent.class, event -> {
-//            close();
+            close();
+            AwakeningMenuPayload payload = new AwakeningMenuPayload();
+            payload.setItemId(item.getId());
+            MessageService.get().sendJson(AwakeningMenuPayload.SELECT_ITEM, payload);
         });
         return element;
     }
@@ -176,8 +181,10 @@ public class AwakeningMenu extends AbstractMenu {
         scroll.reset();
     }
 
-    public void open(Set<String> categories) {
-        categorySwitcher.setNames(new ArrayList<>(categories));
+    public void open(Map<String, String> categories) {
+        this.categories = new ArrayList<>(categories.keySet());
+
+        categorySwitcher.setNames(new ArrayList<>(categories.values()));
         categorySwitcher.setSelectedInstant(0, true);
         double sizeX = scroll.getSizeX() / categorySwitcher.getSwitcherElements().size();
         categorySwitcher.getSwitcherElements().forEach(element -> element.setSizeX(sizeX));

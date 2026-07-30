@@ -11,12 +11,13 @@ import java.util.UUID;
 public class AwakeningManager implements VisualManager<AwakeningTargetData, AwakeningTarget> {
 
     private final Map<UUID, AwakeningTarget> targets = new HashMap<>();
+    private final AwakeningMenu awakeningMenu = new AwakeningMenu();
 
     @Override
     public void init() {
         MessageService.registerListener(
-                OpenAwakeningMenuPayload.class, "sim:awaken-open",
-                payload -> new AwakeningMenu().open()
+                AwakeningMenuPayload.class, "sim:awaken-open",
+                payload -> awakeningMenu.open(payload.getCategories())
         );
     }
 

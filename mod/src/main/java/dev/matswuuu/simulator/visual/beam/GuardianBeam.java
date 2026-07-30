@@ -68,42 +68,32 @@ public class GuardianBeam extends AbstractElement<GuardianBeam> implements Visua
         float worldTime = (float) (Enginex.getWorld().getTotalTime() + partialTicks);
         float texOffset = worldTime * 0.5F % 1.0F;
 
-        V3 beam = getStart().subtract(getEnd());
-
-        double length = beam.getLength() + 1.0D;
-
+        V3 beam = getEnd().subtract(getStart());
+        double length = beam.getLength();
         beam = beam.normalize();
 
-        float pitch = (float) Math.acos(beam.getY());
-        float yaw = (float) Math.atan2(beam.getZ(), beam.getX());
+        double angle = Math.toDegrees(Math.acos(-beam.getY()));
+        double axisX = beam.getZ();
+        double axisZ = beam.getX();
+
+        if (Math.abs(beam.getX()) < 1e-6 && Math.abs(beam.getZ()) < 1e-6) {
+            axisX = 1.0;
+            axisZ = 0.0;
+        }
 
         GlStateManager.pushMatrix();
 
         GlStateManager.scale(16, 16, 16);
         GlStateManager.rotate(
-                (90.0F - (float) Math.toDegrees(yaw)),
+                (float) angle,
+                (float) axisX,
                 0.0F,
-                1.0F,
-                0.0F
-        );
-
-        GlStateManager.rotate(
-                (float) Math.toDegrees(pitch),
-                1.0F,
-                0.0F,
-                0.0F
+                (float) axisZ
         );
 
         double rot = worldTime * 0.05D * -1.5D;
 
         buffer.begin(7, DefaultVertexFormats.POSITION_TEX);
-
-        float attackScale = 1;
-        float t = attackScale * attackScale;
-
-        int r = 64 + (int)(t * 191.0F);
-        int g = 32 + (int)(t * 191.0F);
-        int b = 128 - (int)(t * 64.0F);
 
         // inner cross
         double x0 = Math.cos(rot + Math.PI) * 0.2D;
@@ -152,6 +142,21 @@ public class GuardianBeam extends AbstractElement<GuardianBeam> implements Visua
         buffer.pos(ox2, length, oz2).tex(0.5D, 0).endVertex();
 
         tessellator.draw();
+
+        GlStateManager.enableBlend();
+        GlStateManager.enableCull();
+        GlStateManager.depthMask(false);
+        GlStateManager.tryBlendFuncSeparate(
+                GL11.GL_SRC_ALPHA,
+                GL11.GL_ONE_MINUS_SRC_ALPHA,
+                GL11.GL_ONE,
+                GL11.GL_ZERO
+        );
+        OpenGlHelper.setLightmapTextureCoords(
+                OpenGlHelper.lightmapTexUnit,
+                0.0F,
+                0.0F
+        );
 
         GlStateManager.popMatrix();
     }

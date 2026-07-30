@@ -24,11 +24,15 @@ public class MessageUtils {
     }
 
     public <T> void registerDeserializer(TypeRegistry<T> registry) {
-        JsonUtils.customize(builder -> registerDeserializer(builder, registry));
+        registerDeserializer(registry.getRootClass(), registry);
     }
 
-    public <T> void registerDeserializer(GsonBuilder builder, TypeRegistry<T> registry) {
-        builder.registerTypeAdapter(registry.getRootClass(), (JsonDeserializer<T>) (json, typeOfT, context) -> {
+    public <T> void registerDeserializer(Class<?> clazz, TypeRegistry<T> registry) {
+        JsonUtils.customize(builder -> registerDeserializer(builder, clazz, registry));
+    }
+
+    public <T> void registerDeserializer(GsonBuilder builder, Class<?> clazz, TypeRegistry<T> registry) {
+        builder.registerTypeAdapter(clazz, (JsonDeserializer<T>) (json, typeOfT, context) -> {
             JsonObject object = json.getAsJsonObject();
             String typeField = registry.getTypeField();
             if (!object.has(typeField)) {
@@ -36,11 +40,11 @@ public class MessageUtils {
             }
 
             String type = object.get(typeField).getAsString();
-            Class<? extends T> clazz = registry.getSubclass(type);
-            if (clazz == null) {
+            Class<? extends T> subclass = registry.getSubclass(type);
+            if (subclass == null) {
                 throw new IllegalArgumentException("Unknown type: " + type);
             }
-            return context.deserialize(json, clazz);
+            return context.deserialize(json, subclass);
         });
     }
 
