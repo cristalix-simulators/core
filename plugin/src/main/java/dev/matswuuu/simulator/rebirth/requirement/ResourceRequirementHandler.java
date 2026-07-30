@@ -5,6 +5,7 @@ import dev.matswuuu.simulator.game.resource.GameResource;
 import dev.matswuuu.simulator.game.resource.config.GameResourceDefinition;
 import dev.matswuuu.simulator.player.SimulatorPlayer;
 import dev.matswuuu.simulator.rebirth.config.requirement.ResourceRebirthRequirement;
+import gg.cristalix.wada.Wada;
 
 public class ResourceRequirementHandler implements RebirthRequirementHandler<ResourceRebirthRequirement, SimulatorPlayer> {
 
@@ -34,6 +35,11 @@ public class ResourceRequirementHandler implements RebirthRequirementHandler<Res
                               SimulatorPlayer simulatorPlayer) {
         GameResource resource = simulatorPlayer.getResource(requirement.getResourceName());
         return resource.getValue().copy().divide(requirement.getValue()).toDouble();
+    }
+
+    @Override
+    public void onReborn(ResourceRebirthRequirement requirement, SimulatorPlayer simulatorPlayer) {
+        simulatorPlayer.subtractResource(requirement.getResourceName(), requirement.getValue());
     }
 
 }

@@ -8,16 +8,20 @@ import dev.matswuuu.simulator.rebirth.config.requirement.RebirthRequirement;
 import dev.matswuuu.simulator.rebirth.config.upgrade.RebirthUpgrade;
 import dev.matswuuu.simulator.rebirth.requirement.RebirthRequirementHandler;
 import dev.matswuuu.simulator.rebirth.upgrade.RebirthUpgradeHandler;
+import lombok.Setter;
 
 import java.util.HashSet;
 import java.util.Optional;
 import java.util.Set;
+import java.util.stream.Stream;
 
 public class RebirthService {
 
     private final Set<RebirthRequirementHandler<?, ?>> requirementHandlers = new HashSet<>();
     private final Set<RebirthUpgradeHandler<?, ?>> upgradeHandlers = new HashSet<>();
     private final ConfigSupplier<RebirthConfig> rebirthConfig;
+    @Setter
+    private RebornHandler rebornHandler;
 
     public RebirthService(ConfigSupplier<RebirthConfig> rebirthConfig) {
         this.rebirthConfig = rebirthConfig;
@@ -51,6 +55,25 @@ public class RebirthService {
 
     public long getApproximateRebirthTime(SimulatorPlayer simulatorPlayer) {
         return -1;
+    }
+
+    @SuppressWarnings({"unchecked", "rawtypes"})
+    public void reborn(SimulatorPlayer simulatorPlayer) {
+        int nextRebirth = simulatorPlayer.getRebirth() + 1;
+        RebirthLevelProperties rebirthLevel = getRebirthLevel(nextRebirth)
+                .orElseThrow(() -> new IllegalStateException("No rebirth level for %s".formatted(nextRebirth)));
+
+        Stream.concat(Stream.of(rebirthLevel.getMainRequirement()), rebirthLevel.getRequirements().stream())
+                .forEach(requirement -> {
+                    RebirthRequirementHandler handler = getRequirementHandler(requirement);
+                    if (handler.getProgress(requirement, simulatorPlayer) < 1) {
+                        throw new IllegalStateException("Requirement %s is not completed".formatted(requirement));
+                    }
+                    handler.onReborn(requirement, simulatorPlayer);
+                });
+
+        simulatorPlayer.setRebirth(nextRebirth);
+        rebornHandler.onReborn(simulatorPlayer, rebirthLevel);
     }
 
 }
