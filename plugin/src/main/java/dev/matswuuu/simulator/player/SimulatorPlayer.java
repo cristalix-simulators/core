@@ -32,7 +32,6 @@ public abstract class SimulatorPlayer
     protected Map<String, BigNumber> statistics = new HashMap<>();
     protected int rebirth;
     protected int rebirthPoints;
-    protected Map<String, GameResource> resources = new HashMap<>();
     protected UUID activeAuraId;
     protected Set<UUID> activePetIds = new LinkedHashSet<>();
     protected PlayerLootBoxStore lootBoxStore = new PlayerLootBoxStore();
@@ -160,23 +159,23 @@ public abstract class SimulatorPlayer
     }
 
     @Override
-    public GameResource getResource(String name) {
-        return resources.get(name);
+    public Optional<GameResource> getResource(String name) {
+        return inventory.getItem(name);
     }
 
     @Override
     public void addResource(GameResource resource) {
-        Objects.requireNonNull(resource, "resource");
-
         String name = resource.getName();
-        GameResource existing = resources.get(name);
-        if (existing != null) {
-            BigNumber existingValue = existing.getValue();
-            existingValue.add(resource.getValue());
-            existingValue.setMin(BigNumber.ZERO);
-        } else {
-            resources.put(name, resource);
-        }
+        getResource(name).ifPresentOrElse(
+                existing -> {
+                    BigNumber existingValue = existing.getValue();
+                    existingValue.add(resource.getValue());
+                    existingValue.setMin(BigNumber.ZERO);
+                },
+                () -> {
+                    inventory.addItem(resource);
+                }
+        );
     }
 
     public void incrementStatistic(String key, BigNumber amount) {

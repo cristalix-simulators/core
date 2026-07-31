@@ -113,6 +113,18 @@ public class VisualObjectService {
                 .map(worldObject -> (T) worldObject);
     }
 
+    public void addViewers(SimulatorPlayer simulatorPlayer, VisualObject... visualObjects) {
+        addViewers(simulatorPlayer, Arrays.asList(visualObjects));
+    }
+
+    public void addViewers(SimulatorPlayer simulatorPlayer, Collection<? extends VisualObject> visualObjects) {
+        addViewers(Set.of(simulatorPlayer), visualObjects);
+    }
+
+    public void addViewers(Collection<SimulatorPlayer> simulatorPlayers, VisualObject... visualObjects) {
+        addViewers(simulatorPlayers, Arrays.asList(visualObjects));
+    }
+
     public void addViewers(Collection<SimulatorPlayer> simulatorPlayers,
                            Collection<? extends VisualObject> visualObjects) {
         for (SimulatorPlayer simulatorPlayer : simulatorPlayers) {
@@ -128,6 +140,18 @@ public class VisualObjectService {
             var payload = new AddVisualObjectsPayload(send);
             messageService.send(simulatorPlayer.getPlayer(), "sim:add-vis-objects", payload);
         }
+    }
+
+    public void removeViewers(SimulatorPlayer simulatorPlayer, VisualObject... visualObjects) {
+        removeViewers(simulatorPlayer, Arrays.asList(visualObjects));
+    }
+
+    public void removeViewers(SimulatorPlayer simulatorPlayer, Collection<? extends VisualObject> visualObjects) {
+        removeViewers(Set.of(simulatorPlayer), visualObjects);
+    }
+
+    public void removeViewers(Collection<SimulatorPlayer> simulatorPlayers, VisualObject... visualObjects) {
+        removeViewers(simulatorPlayers, Arrays.asList(visualObjects));
     }
 
     public void removeViewers(Collection<SimulatorPlayer> simulatorPlayers,

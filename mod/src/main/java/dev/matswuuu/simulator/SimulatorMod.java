@@ -21,6 +21,8 @@ import dev.matswuuu.simulator.visual.beam.GuardianBeamData;
 import dev.matswuuu.simulator.visual.display.Display;
 import dev.matswuuu.simulator.visual.display.item.ClientItemDisplay;
 import dev.matswuuu.simulator.visual.display.item.ItemDisplay;
+import dev.matswuuu.simulator.visual.worlddisplay.WorldDisplayData;
+import dev.matswuuu.simulator.visual.worlddisplay.WorldDisplayManager;
 import gg.cristalix.enginex.Enginex;
 import gg.cristalix.enginex.JavaMod;
 import gg.cristalix.enginex.transfer.ModTransfer;
@@ -50,6 +52,7 @@ public abstract class SimulatorMod extends JavaMod {
         VisualObjectService visualObjectService = registerBean(new VisualObjectService());
         BeamManager beamManager = registerBean(new BeamManager());
         AwakeningManager awakeningTargetManager = registerBean(new AwakeningManager());
+        WorldDisplayManager worldDisplayManager = registerBean(new WorldDisplayManager());
 
         registerBean(new HudService());
         registerBean(new NotificationService());
@@ -59,8 +62,10 @@ public abstract class SimulatorMod extends JavaMod {
 
         visualObjectService.registerVisualType(GuardianBeamData.TYPE, GuardianBeamData.class);
         visualObjectService.registerVisualType(AwakeningTargetData.TYPE, AwakeningTargetData.class);
+        visualObjectService.registerVisualType(WorldDisplayData.TYPE, WorldDisplayData.class);
         visualObjectService.registerManager(beamManager);
         visualObjectService.registerManager(awakeningTargetManager);
+        visualObjectService.registerManager(worldDisplayManager);
     }
 
     protected void registerBinds() {

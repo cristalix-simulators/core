@@ -3,10 +3,16 @@ package dev.matswuuu.simulator.game.resource;
 import dev.matswuuu.simulator.number.BigNumber;
 
 import java.util.Objects;
+import java.util.Optional;
 
 public interface ResourcePlayer {
 
-    GameResource getResource(String name);
+    Optional<GameResource> getResource(String name);
+
+    default GameResource requireResource(String name) {
+        return getResource(name)
+                .orElseThrow(() -> new IllegalStateException("No resource was found for: %s".formatted(name)));
+    }
 
     void addResource(GameResource resource);
 
@@ -15,12 +21,7 @@ public interface ResourcePlayer {
     }
 
     default void addResource(String name, BigNumber value) {
-        Objects.requireNonNull(name, "name");
-        GameResource resource = getResource(name);
-        if (resource == null) {
-            throw new IllegalStateException("resource " + name + " not found");
-        }
-
+        GameResource resource = requireResource(name);
         BigNumber existingValue = resource.getValue();
         existingValue.add(value);
         existingValue.setMin(BigNumber.ZERO);
@@ -31,12 +32,7 @@ public interface ResourcePlayer {
     }
 
     default void subtractResource(String name, BigNumber value) {
-        Objects.requireNonNull(name, "name");
-        GameResource resource = getResource(name);
-        if (resource == null) {
-            throw new IllegalStateException("resource " + name + " not found");
-        }
-
+        GameResource resource = requireResource(name);
         BigNumber existingValue = resource.getValue();
         existingValue.subtract(value);
         existingValue.setMin(BigNumber.ZERO);

@@ -4,12 +4,21 @@ import dev.matswuuu.simulator.element.tooltip.Tooltip;
 import dev.matswuuu.simulator.game.GameObject;
 import dev.matswuuu.simulator.rare.HasRarity;
 import dev.matswuuu.simulator.rare.Rarity;
+import gg.cristalix.enginex.animation.Animation;
 import gg.cristalix.enginex.color.Color;
 import gg.cristalix.enginex.color.palette.ButtonColor;
+import gg.cristalix.enginex.color.palette.C7xColor;
 import gg.cristalix.enginex.color.palette.Palette;
 import gg.cristalix.enginex.element.button.Button;
+import gg.cristalix.enginex.event.HoverEvent;
+import gg.cristalix.enginex.event.element.ButtonActionEvent;
+import gg.cristalix.enginex.event.element.ButtonLeftActionEvent;
+import gg.cristalix.enginex.event.element.ButtonReleaseActionEvent;
+import gg.cristalix.enginex.event.element.ButtonRightActionEvent;
+import gg.cristalix.enginex.event.input.MouseClickEvent;
 import gg.cristalix.enginex.math.Relative;
 import gg.cristalix.enginex.math.V3;
+import gg.cristalix.enginex.sound.SoundPlayer;
 import lombok.Data;
 import lombok.EqualsAndHashCode;
 
@@ -19,6 +28,13 @@ import java.util.Comparator;
 @Data
 public class HasRarityElement extends Button {
 
+    public static final ButtonColor COLOR = new ButtonColor(
+            C7xColor.GRAY_DARK_62,
+            C7xColor.GRAY_DARK_86,
+            C7xColor.BLUE_62,
+            C7xColor.BLUE_62
+    );
+
     public static final Comparator<GameObject> RARITY_ASC_COMPARATOR =
             Comparator.comparingInt(HasRarityElement::getRarityOrdinal);
     public static final Comparator<GameObject> RARITY_DESC_COMPARATOR =
@@ -26,6 +42,8 @@ public class HasRarityElement extends Button {
 
     private final CompoundDisplay display;
     private HasRarity hasRarity;
+    private boolean leverMode;
+    private boolean selected;
 
     public HasRarityElement() {
         this.display = new CompoundDisplay()
@@ -33,7 +51,7 @@ public class HasRarityElement extends Button {
                 .setOriginAndAlign(Relative.CENTER);
 
         setOutlineGradientHeight(0.6);
-        setButtonColor(ButtonColor.GRAY_62);
+        setButtonColor(COLOR);
         setSize(new V3(68, 68));
         addChild(display);
 
@@ -68,12 +86,60 @@ public class HasRarityElement extends Button {
         return ((HasRarity) item).getRarity().ordinal();
     }
 
+    private void callEvent(int mouse) {
+        fireEvent(new ButtonActionEvent(this, mouse));
+
+        switch (mouse) {
+            case 0:
+                fireEvent(new ButtonLeftActionEvent(this));
+                break;
+            case 1:
+                fireEvent(new ButtonRightActionEvent(this));
+                break;
+            case 2:
+                fireEvent(new ButtonReleaseActionEvent(this));
+                break;
+        }
+    }
+
+    @Override
+    protected void setupListeners() {
+        registerEvent(HoverEvent.class, event -> {
+            if (!active) return;
+            Animation.stop(genericThis, "interactive");
+            updateColor();
+        });
+
+        registerEvent(MouseClickEvent.class, event -> {
+            if ((playSound && active) || (playSoundForInactive && !active)) {
+                SoundPlayer.play(clickSound, 0.6f);
+            }
+            if (leverMode || !active) return;
+
+            smoothChangeColor(buttonColor.getActiveColor(), 0.06);
+            Animation.play(genericThis, "interactive", 0.06, (e, progress) -> {
+            }).onComplete(element -> updateColor());
+            callEvent(event.getMouse());
+        });
+    }
+
     public HasRarityElement setItem(HasRarity hasRarity) {
         this.hasRarity = hasRarity;
         setOutlineGradientColor(fromRarity(hasRarity.getRarity()));
         if (hasRarity instanceof GameObject) {
             display.apply((GameObject) hasRarity);
         }
+        return this;
+    }
+
+    public HasRarityElement setLeverMode(boolean leverMode) {
+        this.leverMode = leverMode;
+        return this;
+    }
+
+    public HasRarityElement setSelected(boolean selected) {
+        this.selected = selected;
+        setActiveInstant(!selected);
         return this;
     }
 

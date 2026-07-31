@@ -2,19 +2,27 @@ package dev.matswuuu.simulator.awakening;
 
 import dev.matswuuu.message.LoggerUtils;
 import dev.matswuuu.message.MessageService;
+import dev.matswuuu.simulator.element.BalanceLayout;
 import dev.matswuuu.simulator.element.HasRarityElement;
+import dev.matswuuu.simulator.element.donate.DonateModal;
 import dev.matswuuu.simulator.element.menu.AbstractMenu;
 import dev.matswuuu.simulator.element.scroll.LazyVerticalScroll;
 import dev.matswuuu.simulator.game.GameObject;
 import dev.matswuuu.simulator.game.IdentifiableGameObject;
 import dev.matswuuu.simulator.rare.HasRarity;
+import gg.cristalix.enginex.color.palette.ButtonColor;
 import gg.cristalix.enginex.element.AbstractElement;
+import gg.cristalix.enginex.element.Text;
+import gg.cristalix.enginex.element.button.Button;
+import gg.cristalix.enginex.element.layout.type.HorizontalLayout;
 import gg.cristalix.enginex.element.layout.type.VerticalLayout;
 import gg.cristalix.enginex.element.selector.DropDownList;
 import gg.cristalix.enginex.element.selector.Switcher;
 import gg.cristalix.enginex.event.element.ButtonLeftActionEvent;
 import gg.cristalix.enginex.event.element.DropDownListSelectEvent;
 import gg.cristalix.enginex.event.element.SwitcherUpdateEvent;
+import gg.cristalix.enginex.event.input.MouseLeftClickEvent;
+import gg.cristalix.enginex.math.Relative;
 import gg.cristalix.enginex.math.V3;
 
 import java.util.*;
@@ -23,20 +31,34 @@ import java.util.stream.Collectors;
 public class AwakeningMenu extends AbstractMenu {
 
     private static final V3 ITEM_SIZE = new V3(68, 68);
-    private static final int COLUMNS = 5;
+    private static final int COLUMNS = 7;
     private static final int ROWS = 4;
 
+    private final BalanceLayout balanceLayout;
     private final LazyVerticalScroll scroll;
     private final Switcher categorySwitcher;
+    private final Text warningText;
+    private final Button buyButton;
+    private final Button buyDonateButton;
 
     private final Map<String, List<IdentifiableGameObject>> items = new HashMap<>();
     private final Map<String, Integer> totalCount = new HashMap<>();
     private List<String> categories = Collections.emptyList();
+    private String donateId;
+
     private String selectedCategory;
+    private IdentifiableGameObject selectedObject;
+    private HasRarityElement selectedObjectElement;
     private Comparator<GameObject> activeItemComparator;
     private int requestGeneration;
 
     public AwakeningMenu() {
+        DonateModal donateModal = new DonateModal();
+
+        this.balanceLayout = new BalanceLayout();
+        balanceLayout.setPos(new V3(-14, 0))
+                .setOriginAndAlign(Relative.RIGHT);
+
         this.scroll = new LazyVerticalScroll()
                 .setEmptyText("Здесь будут Ваши предметы")
                 .setElementSize(ITEM_SIZE)
@@ -69,15 +91,38 @@ public class AwakeningMenu extends AbstractMenu {
                 .setSpacing(10)
                 .addChild(categorySwitcher, filterList);
 
+        this.warningText = new Text("\uE311 §cВыберите нужный предмет");
+
+        this.buyButton = new Button("За %s чего-то там")
+                .setButtonColorInstant(ButtonColor.GREEN);
+        buyButton.registerEvent(ButtonLeftActionEvent.class, event -> proceedPurchase());
+        this.buyDonateButton = new Button("За %s \uE03B")
+                .setButtonColorInstant(ButtonColor.PURPLE);
+        buyDonateButton.registerEvent(ButtonLeftActionEvent.class, event -> {
+            donateModal.load(donateId);
+            donateModal.setOnSuccessPurchase(this::proceedPurchase);
+            donateModal.open();
+        });
+        HorizontalLayout buttonLayout = new HorizontalLayout()
+                .setSpacing(10)
+                .addChild(buyButton, buyDonateButton);
+
         VerticalLayout layout = new VerticalLayout()
                 .setInset(14)
                 .setSpacing(14)
                 .setColor(AbstractMenu.BACKGROUND_COLOR)
-                .addChild(topLayout, scroll);
+                .addChild(topLayout, scroll, warningText, buttonLayout);
 
         getRootElement()
                 .addChild(layout);
+        addModals(donateModal);
         setHeader("Пробудитель");
+    }
+
+    @Override
+    public void setHeader(String title) {
+        super.setHeader(title);
+        header.getBackgroundCarved().addChild(balanceLayout);
     }
 
     private boolean hasMoreData() {
@@ -145,12 +190,23 @@ public class AwakeningMenu extends AbstractMenu {
 
     private HasRarityElement createElement(IdentifiableGameObject item) {
         HasRarityElement element = new HasRarityElement()
-                .setItem((HasRarity) item);
-        element.registerEvent(ButtonLeftActionEvent.class, event -> {
-            close();
-            AwakeningMenuPayload payload = new AwakeningMenuPayload();
-            payload.setItemId(item.getId());
-            MessageService.get().sendJson(AwakeningMenuPayload.SELECT_ITEM, payload);
+                .setItem((HasRarity) item)
+                .setLeverMode(true);
+        element.registerEvent(MouseLeftClickEvent.class, event -> {
+            if (selectedObject == item) {
+                selectedObject = null;
+                selectedObjectElement = null;
+                element.setSelected(false);
+            } else {
+                if (selectedObjectElement != null) {
+                    selectedObjectElement.setSelected(false);
+                }
+                selectedObject = item;
+                selectedObjectElement = element;
+                element.setSelected(true);
+            }
+
+            updateButtonsState();
         });
         return element;
     }
@@ -174,15 +230,37 @@ public class AwakeningMenu extends AbstractMenu {
         scroll.updateLazyState(hasMoreData, empty);
     }
 
+    private void updateButtonsState() {
+        boolean buttonActive = selectedObject != null;
+        warningText.setEnabled(!buttonActive);
+        buyButton.setActiveInstant(buttonActive);
+        buyDonateButton.setActiveInstant(buttonActive);
+
+        double buttonX = donateId == null ? scroll.getSizeX() : (scroll.getSizeX() - 10) / 2;
+        buyButton.setSize(new V3(buttonX, 38));
+        buyDonateButton.setSize(new V3(buttonX, 38));
+        buyDonateButton.setEnabled(donateId != null);
+    }
+
     private void reset() {
         items.clear();
         totalCount.clear();
         requestGeneration++;
         scroll.reset();
+        selectedObject = null;
     }
 
-    public void open(Map<String, String> categories) {
+    private void proceedPurchase() {
+        close();
+        AwakeningMenuPayload payload = new AwakeningMenuPayload();
+        payload.setItemId(selectedObject.getId());
+        MessageService.get().sendJson(AwakeningMenuPayload.SELECT_ITEM, payload);
+    }
+
+    public void open(String donateId, Map<String, String> categories) {
         this.categories = new ArrayList<>(categories.keySet());
+
+        this.donateId = donateId;
 
         categorySwitcher.setNames(new ArrayList<>(categories.values()));
         categorySwitcher.setSelectedInstant(0, true);
@@ -193,6 +271,7 @@ public class AwakeningMenu extends AbstractMenu {
         open();
         reset();
         scroll.manualLoading();
+        updateButtonsState();
     }
 
 }

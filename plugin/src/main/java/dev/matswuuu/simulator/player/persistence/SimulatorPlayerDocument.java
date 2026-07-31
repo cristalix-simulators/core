@@ -20,7 +20,6 @@ public abstract class SimulatorPlayerDocument<T extends SimulatorPlayer> {
     private UUID id;
     private Map<String, Integer> purchasedDonate = new HashMap<>();
     private Map<String, BigNumber> statistics = new HashMap<>();
-    private Set<GameResourceDocument> resources = new HashSet<>();
     private PlayerLootBoxStoreDocument lootBoxStore;
     private SimulatorPlayerSettingsDocument settings;
     private SimulatorPlayerInventoryDocument inventory;
@@ -32,9 +31,6 @@ public abstract class SimulatorPlayerDocument<T extends SimulatorPlayer> {
         setInventory(SimulatorPlayerInventoryDocument.from(simulatorPlayer.getInventory()));
         setPurchasedDonate(simulatorPlayer.getPurchasedDonate());
         setStatistics(simulatorPlayer.getStatistics());
-        setResources(simulatorPlayer.getResources().values().stream()
-                .map(GameObjectDocument::<GameResource, GameResourceDocument>from)
-                .collect(Collectors.toSet()));
         setLootBoxStore(PlayerLootBoxStoreDocument.from(simulatorPlayer.getLootBoxStore()));
         setSettings(SimulatorPlayerSettingsDocument.from(simulatorPlayer.getSettings()));
     }
@@ -46,8 +42,6 @@ public abstract class SimulatorPlayerDocument<T extends SimulatorPlayer> {
         }
         simulatorPlayer.setPurchasedDonate(purchasedDonate);
         simulatorPlayer.setStatistics(statistics);
-        simulatorPlayer.setResources(resources.stream()
-                .collect(Collectors.toMap(GameResourceDocument::getName, GameResourceDocument::to)));
         if (lootBoxStore != null) {
             simulatorPlayer.setLootBoxStore(PlayerLootBoxStoreDocument.to(lootBoxStore));
         }

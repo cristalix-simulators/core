@@ -36,7 +36,6 @@ import dev.matswuuu.simulator.game.pet.inventory.PetSelectableItemUpdateListener
 import dev.matswuuu.simulator.game.pet.inventory.RequestLoadItemsPetPayloadListener;
 import dev.matswuuu.simulator.game.resource.GameResource;
 import dev.matswuuu.simulator.game.resource.GameResourceFactory;
-import dev.matswuuu.simulator.game.resource.GameResourceService;
 import dev.matswuuu.simulator.game.resource.command.AddResourceCommand;
 import dev.matswuuu.simulator.game.resource.config.GameResourceDefinition;
 import dev.matswuuu.simulator.leaderboard.LeaderboardService;
@@ -63,6 +62,7 @@ import dev.matswuuu.simulator.player.command.ClearPlayerDataCommand;
 import dev.matswuuu.simulator.player.command.OpenInventoryCommand;
 import dev.matswuuu.simulator.player.hud.HudUpdater;
 import dev.matswuuu.simulator.player.inventory.InventoryMenu;
+import dev.matswuuu.simulator.player.inventory.RequestLoadItemsOtherPayloadListener;
 import dev.matswuuu.simulator.player.listener.CancellablePlayerListener;
 import dev.matswuuu.simulator.player.listener.ModLoadedEventListener;
 import dev.matswuuu.simulator.player.listener.PlayerDataLoadEventListener;
@@ -81,6 +81,7 @@ import dev.matswuuu.simulator.resourcepack.ResourcePackService;
 import dev.matswuuu.simulator.stat.StatService;
 import dev.matswuuu.simulator.visual.VisualObjectListener;
 import dev.matswuuu.simulator.visual.VisualObjectService;
+import dev.matswuuu.simulator.visual.worlddisplay.WorldDisplayManager;
 import dev.matswuuu.simulator.world.MultiMapLocationProvider;
 import dev.matswuuu.simulator.world.SimulatorWorldService;
 import dev.matswuuu.simulator.world.listener.WorldListener;
@@ -127,13 +128,13 @@ public abstract class SimulatorModule<T extends ConfigModule> implements AppModu
     protected LeaderboardService leaderboardService;
     protected StatService statService;
     protected GameObjectService gameObjectService;
-    protected GameResourceService resourceService;
     protected AuraService auraService;
     protected PetService petService;
     protected LootBoxService lootBoxService;
     protected RebirthService rebirthService;
     protected AwakeningService awakeningService;
     protected VisualObjectService visualObjectService;
+    protected WorldDisplayManager worldDisplayManager;
     protected MenuService menuService;
     protected NotificationService notificationService;
     protected PlayerSettingsService settingsService;
@@ -189,11 +190,12 @@ public abstract class SimulatorModule<T extends ConfigModule> implements AppModu
     }
 
     protected void registerMessageListeners(MessageService messageService) {
+        messageService.registerListener(new RequestLoadItemsOtherPayloadListener(inventoryMenu));
+        messageService.registerListener(new RequestLoadItemsAuraPayloadListener(inventoryMenu));
+        messageService.registerListener(new RequestLoadItemsPetPayloadListener(petService, inventoryMenu));
         messageService.registerListener(new AuraSelectableItemUpdateListener(auraService));
-        messageService.registerListener(new RequestLoadItemsAuraPayloadListener(messageService));
         messageService.registerListener(new PetSelectableItemUpdateListener(petService));
         messageService.registerListener(new PetDeleteItemsListener(petService));
-        messageService.registerListener(new RequestLoadItemsPetPayloadListener(petService, messageService));
         messageService.registerListener(new RequestDonateProductPayloadListener(donateService, messageService));
         messageService.registerListener(new BuyDonateProductPayloadListener(donateService, messageService));
         messageService.registerListener(new RollLootBoxPayloadListener(lootBoxService, menuService, messageService));
@@ -246,13 +248,14 @@ public abstract class SimulatorModule<T extends ConfigModule> implements AppModu
         configModule.getWadaConfigModule().init(locationProvider, Wada.get());
         configModule.getWadaAddonsConfigModule().init(WadaAddons.get());
 
-        this.playerService = getPlayerService();
-
         this.resourcePackService = new ResourcePackService(configModule.getResourcePackConfig());
         this.permissionService = new PermissionService(configModule.getPermissionConfig());
         this.donateService = new DonateService(invoiceService, couponsService, configModule.getDonateConfig());
         this.leaderboardService = new LeaderboardService(permissionService, playerDataService, configModule.getLeaderboardConfig());
         executor.scheduleAtFixedRate(() -> leaderboardService.updateLeaderboards(false), 0, 1, TimeUnit.MINUTES);
+
+        this.playerService = getPlayerService();
+
         this.statService = new StatService(configModule.getStatConfig());
         this.gameObjectService = new GameObjectService();
         gameObjectService.registerConfig(configModule.getGameResourceConfig());
@@ -261,7 +264,6 @@ public abstract class SimulatorModule<T extends ConfigModule> implements AppModu
         gameObjectService.registerFactory(new GameResourceFactory());
         gameObjectService.registerFactory(new AuraFactory());
         gameObjectService.registerFactory(new PetFactory());
-        this.resourceService = new GameResourceService();
         this.auraService = new AuraService();
         this.petService = new PetService(playerService, configModule.getPetConfig());
 
@@ -275,6 +277,7 @@ public abstract class SimulatorModule<T extends ConfigModule> implements AppModu
         rebirthService.registerUpgradeHandler(new StatRebirthUpgradeHandler());
 
         this.visualObjectService = new VisualObjectService(messageService);
+        this.worldDisplayManager = new WorldDisplayManager(visualObjectService, worldService, configModule.getWorldDisplayConfig());
         this.menuService = new MenuService(messageService);
         this.notificationService = new NotificationService(messageService);
 
@@ -288,10 +291,10 @@ public abstract class SimulatorModule<T extends ConfigModule> implements AppModu
 
         donateService.registerProcessor(new LootBoxDonateProcessor(lootBoxService));
 
-        this.inventoryMenu = new InventoryMenu(permissionService, tabService, messageService);
+        this.inventoryMenu = new InventoryMenu(permissionService, tabService, messageService, configModule.getInventoryConfig());
         this.lootBoxMenu = new LootBoxMenu(lootBoxService, messageService);
         this.rebirthMenu = new RebirthMenu(rebirthService, messageService);
-        this.awakeningMenu = new AwakeningMenu(messageService);
+        this.awakeningMenu = new AwakeningMenu(awakeningService, playerService, messageService);
         this.hudUpdater = new HudUpdater(messageService);
         Bukkit.getScheduler().runTaskTimer(plugin, () -> hudUpdater.updateHud(), 0, 20);
 

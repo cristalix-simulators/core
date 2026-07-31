@@ -20,9 +20,11 @@ import dev.matswuuu.simulator.leaderboard.LeaderboardConfig;
 import dev.matswuuu.simulator.lootbox.config.LootBoxConfig;
 import dev.matswuuu.simulator.permission.PermissionConfig;
 import dev.matswuuu.simulator.player.config.PlayerConfig;
+import dev.matswuuu.simulator.player.inventory.InventoryConfig;
 import dev.matswuuu.simulator.rebirth.config.RebirthConfig;
 import dev.matswuuu.simulator.resourcepack.ResourcePackConfig;
 import dev.matswuuu.simulator.stat.config.StatConfig;
+import dev.matswuuu.simulator.visual.worlddisplay.WorldDisplayConfig;
 import dev.matswuuu.simulator.world.config.WorldConfig;
 import lombok.Getter;
 import tools.jackson.databind.ObjectMapper;
@@ -55,6 +57,8 @@ public abstract class ConfigModule implements AppModule {
     @Getter
     private ConfigSupplier<ResourcePackConfig> resourcePackConfig;
     @Getter
+    private ConfigSupplier<InventoryConfig> inventoryConfig;
+    @Getter
     private ConfigSupplier<LootBoxConfig> lootBoxConfig;
     @Getter
     private ConfigSupplier<StatConfig> statConfig;
@@ -68,6 +72,8 @@ public abstract class ConfigModule implements AppModule {
     private ConfigSupplier<RebirthConfig> rebirthConfig;
     @Getter
     private ConfigSupplier<AwakeningConfig> awakeningConfig;
+    @Getter
+    private ConfigSupplier<WorldDisplayConfig> worldDisplayConfig;
 
     @Getter
     private WadaConfigModule wadaConfigModule;
@@ -107,6 +113,7 @@ public abstract class ConfigModule implements AppModule {
         this.donateConfig = service.registerConfig(DonateConfig.class, "simulator.donate");
         this.leaderboardConfig = service.registerConfig(LeaderboardConfig.class, "simulator.leaderboard");
         this.worldConfig = service.registerConfig(WorldConfig.class, "simulator.world");
+        this.inventoryConfig = service.registerConfig(InventoryConfig.class, "simulator.inventory");
         this.resourcePackConfig = service.registerConfig(ResourcePackConfig.class, "simulator.resourcePack");
         this.lootBoxConfig = service.registerConfig(LootBoxConfig.class, "simulator.lootBox");
         this.statConfig = service.registerConfig(StatConfig.class, "simulator.stat");
@@ -115,6 +122,7 @@ public abstract class ConfigModule implements AppModule {
         this.petConfig = service.registerConfig(PetConfig.class, "simulator.pet");
         this.rebirthConfig = service.registerConfig(RebirthConfig.class, "simulator.rebirth");
         this.awakeningConfig = service.registerConfig(AwakeningConfig.class, "simulator.awakening");
+        this.worldDisplayConfig = service.registerConfig(WorldDisplayConfig.class, "simulator.visual.worldDisplay");
     }
 
     @Override

@@ -25,15 +25,15 @@ public class ResourceRequirementHandler implements RebirthRequirementHandler<Res
     @Override
     public String getDetails(ResourceRebirthRequirement requirement, SimulatorPlayer simulatorPlayer) {
         GameResourceDefinition definition = gameObjectService.requireDefinition(requirement.getResourceName());
-        GameResource playerResource = simulatorPlayer.getResource(requirement.getResourceName());
-        return "%s %s из %s".formatted(definition.getEmoji(),
+        GameResource playerResource = simulatorPlayer.requireResource(requirement.getResourceName());
+        return "%s %s из %s".formatted(definition.getTextDisplay().getText(),
                 playerResource.getValue().getFormatted(), requirement.getValue().getFormatted());
     }
 
     @Override
     public double getProgress(ResourceRebirthRequirement requirement,
                               SimulatorPlayer simulatorPlayer) {
-        GameResource resource = simulatorPlayer.getResource(requirement.getResourceName());
+        GameResource resource = simulatorPlayer.requireResource(requirement.getResourceName());
         return resource.getValue().copy().divide(requirement.getValue()).toDouble();
     }
 

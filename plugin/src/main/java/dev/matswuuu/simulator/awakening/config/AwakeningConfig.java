@@ -2,6 +2,7 @@ package dev.matswuuu.simulator.awakening.config;
 
 import dev.matswuuu.simulator.visual.display.model.EntityModelDisplay;
 import dev.matswuuu.simulator.visual.display.model.ModelDisplay;
+import dev.matswuuu.simulator.visual.worlddisplay.WorldDisplayDefinition;
 import gg.cristalix.wada.color.Color;
 import gg.cristalix.wada.color.palette.Palette;
 import jakarta.validation.constraints.Min;
@@ -21,15 +22,17 @@ public class AwakeningConfig {
     private String targetObjectPoint = "awak-target";
     @NotBlank
     private String beamSourcePoint = "awak-beam";
-    @NotBlank
-    private String lazerBeamPoint = "beam-dest";
     @NotNull
     private Color defaultBeamColor = Palette.RED;
     @NotNull
-    private ModelDisplay lazerBeamDisplay;
+    private WorldDisplayDefinition lazerDisplay;
     @DurationMin(millis = 1)
+    @NotNull
     private Duration firstPhaseDuration;
     @DurationMin(millis = 1)
+    @NotNull
     private Duration secondPhaseDuration;
+    @NotEmpty
+    private Set<AwakeningMachine> machines;
 
 }

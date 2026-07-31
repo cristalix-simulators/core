@@ -13,7 +13,7 @@ import java.util.List;
 
 public class PlayerFlexibleNpcInteractAwakeningEventListener implements Listener {
 
-    private static final String METADATA_KEY = "awakening";
+    private static final String METADATA_KEY = "awakening-machine";
 
     private final AwakeningMenu awakeningMenu;
 
@@ -26,11 +26,11 @@ public class PlayerFlexibleNpcInteractAwakeningEventListener implements Listener
         FlexibleNPC npc = event.getNpc();
         if (!npc.hasMetadata(METADATA_KEY)) return;
 
-        Collection<String> types = npc.getMetadata(METADATA_KEY);
+        String machineId = npc.getMetadata(METADATA_KEY);
 
         Player player = event.getPlayer();
         SimulatorPlayer simulatorPlayer = player.getBungeePlayer();
-        awakeningMenu.open(simulatorPlayer, types);
+        awakeningMenu.open(simulatorPlayer, machineId);
     }
 
 }

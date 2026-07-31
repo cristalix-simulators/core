@@ -1323,7 +1323,7 @@ builds the `OpenPlayerInventoryPayload` payload and sends it.  Listeners handle
 item requests:
 
 - `RequestLoadItemsAuraPayloadListener` — returns auras from `player.getAuras()`
-- `RequestLoadItemsPetPayloadListener` — returns pets from `player.getPets()`
+- `RequestLoadItemsOtherPayloadListener` — returns pets from `player.getPets()`
 - `RequestLoadItemsAlienPayloadListener` — returns aliens from `player.getAliens()`
 - `RequestLoadItemsOtherPayloadListener` — returns non-categorized items
 

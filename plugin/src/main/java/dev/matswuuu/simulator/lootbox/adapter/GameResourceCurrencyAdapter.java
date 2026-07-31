@@ -24,12 +24,12 @@ public class GameResourceCurrencyAdapter implements LootBoxCurrencyAdapter {
 
     @Override
     public String getEmoji() {
-        return resourceDefinition.getEmoji();
+        return resourceDefinition.getTextDisplay().getText();
     }
 
     @Override
     public CompletableFuture<BigNumber> getBalance(SimulatorPlayer simulatorPlayer) {
-        GameResource resource = simulatorPlayer.getResource(resourceDefinition.getName());
+        GameResource resource = simulatorPlayer.requireResource(resourceDefinition.getName());
         return CompletableFuture.completedFuture(resource.getValue());
     }
 

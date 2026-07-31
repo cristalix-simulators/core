@@ -59,7 +59,7 @@ public class PetService {
 
     @SuppressWarnings("unchecked")
     public void deletePets(SimulatorPlayer simulatorPlayer, Collection<UUID> petIds) {
-        playerService.removeItems(simulatorPlayer, petIds);
+        playerService.takeItemsByIds(simulatorPlayer, petIds);
         Set<UUID> activePetIds = simulatorPlayer.getActivePetIds();
         if (activePetIds.removeAll(petIds)) {
             simulatorPlayer.invalidateStatCache();
