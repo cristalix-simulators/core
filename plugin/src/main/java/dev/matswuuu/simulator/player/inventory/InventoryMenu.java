@@ -9,6 +9,7 @@ import ru.cristalix.core.permissions.IPermissionService;
 import ru.cristalix.core.tab.ITabService;
 
 import java.util.List;
+import java.util.Set;
 import java.util.UUID;
 
 public class InventoryMenu {
@@ -52,7 +53,10 @@ public class InventoryMenu {
     public void loadItems(SimulatorPlayer simulatorPlayer,
                           String section,
                           int maxSelected) {
-        List<GameObject> items = simulatorPlayer.getInventory().getItems(section);
+        Set<String> hidden = inventoryConfig.get().getHiddenObjects();
+        List<GameObject> items = simulatorPlayer.getInventory().getItems(section).stream()
+                .filter(item -> !hidden.contains(item.getName()))
+                .toList();
 
         var payload = new RequestLoadItemsPayload();
         payload.setMaxSelected(maxSelected);

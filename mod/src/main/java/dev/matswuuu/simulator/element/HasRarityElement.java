@@ -4,6 +4,8 @@ import dev.matswuuu.simulator.element.tooltip.Tooltip;
 import dev.matswuuu.simulator.game.GameObject;
 import dev.matswuuu.simulator.rare.HasRarity;
 import dev.matswuuu.simulator.rare.Rarity;
+import dev.xdark.clientapi.item.Item;
+import gg.cristalix.enginex.Enginex;
 import gg.cristalix.enginex.animation.Animation;
 import gg.cristalix.enginex.color.Color;
 import gg.cristalix.enginex.color.palette.ButtonColor;
@@ -31,7 +33,7 @@ public class HasRarityElement extends Button {
     public static final ButtonColor COLOR = new ButtonColor(
             C7xColor.GRAY_DARK_62,
             C7xColor.GRAY_DARK_86,
-            C7xColor.BLUE_62,
+            C7xColor.GRAY_MIDDLE_62,
             C7xColor.BLUE_62
     );
 
@@ -86,22 +88,6 @@ public class HasRarityElement extends Button {
         return ((HasRarity) item).getRarity().ordinal();
     }
 
-    private void callEvent(int mouse) {
-        fireEvent(new ButtonActionEvent(this, mouse));
-
-        switch (mouse) {
-            case 0:
-                fireEvent(new ButtonLeftActionEvent(this));
-                break;
-            case 1:
-                fireEvent(new ButtonRightActionEvent(this));
-                break;
-            case 2:
-                fireEvent(new ButtonReleaseActionEvent(this));
-                break;
-        }
-    }
-
     @Override
     protected void setupListeners() {
         registerEvent(HoverEvent.class, event -> {
@@ -119,8 +105,29 @@ public class HasRarityElement extends Button {
             smoothChangeColor(buttonColor.getActiveColor(), 0.06);
             Animation.play(genericThis, "interactive", 0.06, (e, progress) -> {
             }).onComplete(element -> updateColor());
-            callEvent(event.getMouse());
+
+            int mouse = event.getMouse();
+            fireEvent(new ButtonActionEvent(this, mouse));
+
+            switch (mouse) {
+                case 0:
+                    fireEvent(new ButtonLeftActionEvent(this));
+                    break;
+                case 1:
+                    fireEvent(new ButtonRightActionEvent(this));
+                    break;
+                case 2:
+                    fireEvent(new ButtonReleaseActionEvent(this));
+                    break;
+            }
         });
+    }
+
+    @Override
+    public Button setActiveInstant(boolean isActive) {
+        Animation.stop(this, "change_color");
+        setOutlineColor(null);
+        return super.setActiveInstant(isActive);
     }
 
     public HasRarityElement setItem(HasRarity hasRarity) {
