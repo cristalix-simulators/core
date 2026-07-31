@@ -172,6 +172,7 @@ public abstract class SelectablePage<T extends GameObject> extends InventoryPage
         items.clear();
         maxSelected = -1;
         totalCount = -1;
+        scroll.clearChildren();
         scroll.finishLoading();
         scroll.setEnabled(true);
         emptyTextElement.setEnabled(false);

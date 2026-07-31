@@ -1,9 +1,11 @@
 package dev.matswuuu.simulator.aura;
 
 import dev.matswuuu.simulator.SimulatorTexture;
+import dev.matswuuu.simulator.element.HasRarityElement;
 import dev.matswuuu.simulator.player.InventoryMenu;
 import dev.matswuuu.simulator.player.SelectableItemElement;
 import dev.matswuuu.simulator.player.SelectablePage;
+import dev.matswuuu.simulator.rare.HasRarity;
 import gg.cristalix.enginex.math.V3;
 
 import java.util.*;
