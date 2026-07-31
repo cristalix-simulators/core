@@ -2,6 +2,8 @@ package dev.matswuuu.simulator.world;
 
 import dev.matswuuu.simulator.element.Wrapper;
 import dev.matswuuu.simulator.element.menu.AbstractMenu;
+import dev.matswuuu.simulator.world.payload.OpenTeleportWorldMenuPayload.WorldData;
+import gg.cristalix.enginex.Enginex;
 import gg.cristalix.enginex.color.palette.MinecraftColor;
 import gg.cristalix.enginex.color.palette.Palette;
 import gg.cristalix.enginex.element.Image;
@@ -12,6 +14,7 @@ import gg.cristalix.enginex.element.layout.type.GridLayout;
 import gg.cristalix.enginex.element.layout.type.HorizontalLayout;
 import gg.cristalix.enginex.element.layout.type.VerticalLayout;
 import gg.cristalix.enginex.element.scrollview.type.VerticalScrollView;
+import gg.cristalix.enginex.event.element.ButtonLeftActionEvent;
 import gg.cristalix.enginex.event.element.LayoutRescaleEvent;
 import gg.cristalix.enginex.math.V3;
 
@@ -21,6 +24,7 @@ public class TeleportWorldMenu extends AbstractMenu {
 
     private VerticalScrollView<GridLayout> worldScroll;
     private WorldElement firstWorldElement;
+    private WorldData selectedWorld;
 
     private Text selectedTitleText;
     private Text selectedDescriptionText;
@@ -45,6 +49,11 @@ public class TeleportWorldMenu extends AbstractMenu {
 
         Button teleportButton = new Button()
                 .setSize(new V3(508, 38));
+        teleportButton.registerEvent(ButtonLeftActionEvent.class, event -> {
+            WorldData world = selectedWorld;
+            Enginex.getChat().sendChatMessage("/world " + world.getId());
+            close();
+        });
 
         return new VerticalLayout()
                 .setSpacing(14)
@@ -104,6 +113,7 @@ public class TeleportWorldMenu extends AbstractMenu {
     }
 
     public void select(WorldData world) {
+        this.selectedWorld = world;
         selectedTitleText.setValue(world.getId());
         selectedDescriptionText.setValue(world.getDescription());
     }
@@ -122,7 +132,7 @@ public class TeleportWorldMenu extends AbstractMenu {
             WorldElement element = new WorldElement(this, new V3(334, 140), false);
             element.setWorld(world);
             element.setTitle(fullName);
-            element.setTexture(firstWorld.getPreviewTexture());
+            element.setTexture(world.getPreviewTexture());
             worldScroll.addChild(element);
         }
     }

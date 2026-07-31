@@ -8,7 +8,10 @@ import dev.matswuuu.simulator.world.config.SimulatorWorldDefinition;
 import dev.matswuuu.simulator.world.config.WorldConfig;
 import dev.matswuuu.world.BaseWorld;
 import dev.matswuuu.world.WorldPoint;
-import net.minecraft.server.v1_12_R1.*;
+import net.minecraft.server.v1_12_R1.BlockPosition;
+import net.minecraft.server.v1_12_R1.MinecraftServer;
+import net.minecraft.server.v1_12_R1.PacketPlayOutBlockChange;
+import net.minecraft.server.v1_12_R1.PacketPlayOutMapChunk;
 import org.bukkit.Bukkit;
 import org.bukkit.Location;
 import org.bukkit.World;
@@ -120,9 +123,11 @@ public class SimulatorWorldService {
 
         String id = worldDefinition.getId();
         String displayName = worldDefinition.getDisplayName();
-        SimulatorWorld simulatorWorld =SimulatorWorld.builder()
+        SimulatorWorld simulatorWorld = SimulatorWorld.builder()
                 .id(id)
                 .displayName(displayName)
+                .description(worldDefinition.getDescription())
+                .previewTexture(worldDefinition.getPreviewTexture())
                 .map(map)
                 .constantTime(worldDefinition.getConstantTime())
                 .build();
