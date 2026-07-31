@@ -11,6 +11,10 @@ import dev.matswuuu.simulator.awakening.AwakeningService;
 import dev.matswuuu.simulator.awakening.listener.AwakeningItemSelectListener;
 import dev.matswuuu.simulator.awakening.listener.AwakeningItemsRequestListener;
 import dev.matswuuu.simulator.awakening.listener.PlayerFlexibleNpcInteractAwakeningEventListener;
+import dev.matswuuu.simulator.config.ConfigModule;
+import dev.matswuuu.simulator.config.command.ReloadConfigCommand;
+import dev.matswuuu.simulator.core.realm.RealmInitializer;
+import dev.matswuuu.simulator.donate.DonateService;
 import dev.matswuuu.simulator.donate.SimulatorBalanceProvider;
 import dev.matswuuu.simulator.donate.SimulatorDonateCustomizer;
 import dev.matswuuu.simulator.donate.command.GiveFakeBalanceCommand;
@@ -19,15 +23,11 @@ import dev.matswuuu.simulator.donate.listener.BuyDonateProductPayloadListener;
 import dev.matswuuu.simulator.donate.listener.PlayerDonateEventListener;
 import dev.matswuuu.simulator.donate.listener.RequestDonateProductPayloadListener;
 import dev.matswuuu.simulator.game.GameObject;
+import dev.matswuuu.simulator.game.GameObjectService;
 import dev.matswuuu.simulator.game.aura.AuraFactory;
 import dev.matswuuu.simulator.game.aura.AuraService;
 import dev.matswuuu.simulator.game.aura.inventory.AuraSelectableItemUpdateListener;
 import dev.matswuuu.simulator.game.aura.inventory.RequestLoadItemsAuraPayloadListener;
-import dev.matswuuu.simulator.config.ConfigModule;
-import dev.matswuuu.simulator.config.command.ReloadConfigCommand;
-import dev.matswuuu.simulator.core.realm.RealmInitializer;
-import dev.matswuuu.simulator.donate.DonateService;
-import dev.matswuuu.simulator.game.GameObjectService;
 import dev.matswuuu.simulator.game.pet.PetFactory;
 import dev.matswuuu.simulator.game.pet.PetService;
 import dev.matswuuu.simulator.game.pet.PetSettingsHandler;
@@ -54,10 +54,7 @@ import dev.matswuuu.simulator.notification.NotificationService;
 import dev.matswuuu.simulator.permission.PermissionListener;
 import dev.matswuuu.simulator.permission.PermissionService;
 import dev.matswuuu.simulator.pet.Pet;
-import dev.matswuuu.simulator.player.FakeMiningService;
-import dev.matswuuu.simulator.player.SimulatorPlayerFactory;
-import dev.matswuuu.simulator.player.SimulatorPlayerInitializer;
-import dev.matswuuu.simulator.player.SimulatorPlayerService;
+import dev.matswuuu.simulator.player.*;
 import dev.matswuuu.simulator.player.command.ClearPlayerDataCommand;
 import dev.matswuuu.simulator.player.command.OpenInventoryCommand;
 import dev.matswuuu.simulator.player.hud.HudUpdater;
@@ -66,11 +63,7 @@ import dev.matswuuu.simulator.player.inventory.RequestLoadItemsOtherPayloadListe
 import dev.matswuuu.simulator.player.listener.CancellablePlayerListener;
 import dev.matswuuu.simulator.player.listener.ModLoadedEventListener;
 import dev.matswuuu.simulator.player.listener.PlayerDataLoadEventListener;
-import dev.matswuuu.simulator.player.PlayerStatisticsService;
 import dev.matswuuu.simulator.player.listener.PlayerJoinEventListener;
-import dev.matswuuu.simulator.settings.PlayerSettingsService;
-import dev.matswuuu.simulator.settings.listener.PlayerSettingsRequestListener;
-import dev.matswuuu.simulator.settings.listener.PlayerSettingsUpdateListener;
 import dev.matswuuu.simulator.rebirth.RebirthMenu;
 import dev.matswuuu.simulator.rebirth.RebirthService;
 import dev.matswuuu.simulator.rebirth.listener.PlayerFlexibleNpcInteractRebirthEventListener;
@@ -78,12 +71,18 @@ import dev.matswuuu.simulator.rebirth.listener.PlayerRebornPayloadListener;
 import dev.matswuuu.simulator.rebirth.requirement.ResourceRequirementHandler;
 import dev.matswuuu.simulator.rebirth.upgrade.StatRebirthUpgradeHandler;
 import dev.matswuuu.simulator.resourcepack.ResourcePackService;
+import dev.matswuuu.simulator.settings.PlayerSettingsService;
+import dev.matswuuu.simulator.settings.listener.PlayerSettingsRequestListener;
+import dev.matswuuu.simulator.settings.listener.PlayerSettingsUpdateListener;
 import dev.matswuuu.simulator.stat.StatService;
 import dev.matswuuu.simulator.visual.VisualObjectListener;
 import dev.matswuuu.simulator.visual.VisualObjectService;
 import dev.matswuuu.simulator.visual.worlddisplay.WorldDisplayManager;
 import dev.matswuuu.simulator.world.MultiMapLocationProvider;
 import dev.matswuuu.simulator.world.SimulatorWorldService;
+import dev.matswuuu.simulator.world.TeleportWorldMenu;
+import dev.matswuuu.simulator.world.command.OpenWorldTeleportMenuCommand;
+import dev.matswuuu.simulator.world.command.WorldTeleportCommand;
 import dev.matswuuu.simulator.world.listener.WorldListener;
 import dev.matswuuu.wada.WadaAddons;
 import dev.matswuuu.wada.menu.donate.IDonateMenuModule;
@@ -145,6 +144,7 @@ public abstract class SimulatorModule<T extends ConfigModule> implements AppModu
     protected RebirthMenu rebirthMenu;
     protected AwakeningMenu awakeningMenu;
     protected HudUpdater hudUpdater;
+    protected TeleportWorldMenu teleportWorldMenu;
 
     protected SimulatorPlayerService<?> playerService;
     protected SimulatorPlayerFactory<?> playerFactory;
@@ -215,6 +215,8 @@ public abstract class SimulatorModule<T extends ConfigModule> implements AppModu
         commanderService.registerCommand(new OpenDonateMenuCommand());
         commanderService.registerCommand(new GiveFakeBalanceCommand());
         commanderService.registerCommand(new AddResourceCommand());
+        commanderService.registerCommand(new OpenWorldTeleportMenuCommand(teleportWorldMenu));
+        commanderService.registerCommand(new WorldTeleportCommand(worldService));
     }
 
     @Override
@@ -296,6 +298,7 @@ public abstract class SimulatorModule<T extends ConfigModule> implements AppModu
         this.rebirthMenu = new RebirthMenu(rebirthService, messageService);
         this.awakeningMenu = new AwakeningMenu(awakeningService, playerService, messageService);
         this.hudUpdater = new HudUpdater(messageService);
+        this.teleportWorldMenu = new TeleportWorldMenu(worldService, configModule.getWorldConfig(), messageService, menuService);
         Bukkit.getScheduler().runTaskTimer(plugin, () -> hudUpdater.updateHud(), 0, 20);
 
         registerBeans();

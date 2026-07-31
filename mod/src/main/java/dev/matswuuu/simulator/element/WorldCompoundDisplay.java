@@ -1,22 +1,26 @@
 package dev.matswuuu.simulator.element;
 
+import dev.matswuuu.simulator.SimulatorTexture;
 import dev.matswuuu.simulator.game.GameObject;
-import dev.matswuuu.simulator.util.MessageUtils;
 import dev.matswuuu.simulator.visual.display.Display;
 import dev.matswuuu.simulator.visual.display.item.ItemDisplay;
 import dev.matswuuu.simulator.visual.display.model.ModelDisplay;
 import dev.matswuuu.simulator.visual.display.texture.TextureDisplay;
 import dev.xdark.clientapi.item.ItemStack;
+import dev.xdark.clientapi.opengl.GlStateManager;
+import dev.xdark.clientapi.render.RenderItem;
+import dev.xdark.clientapi.render.model.ItemCameraTransforms;
 import dev.xdark.clientapi.resource.ResourceLocation;
 import gg.cristalix.enginex.Enginex;
+import gg.cristalix.enginex.color.palette.Palette;
 import gg.cristalix.enginex.element.AbstractElement;
 import gg.cristalix.enginex.element.Image;
 import gg.cristalix.enginex.element.item.ItemRender;
-import gg.cristalix.enginex.element.model.type.UIBedrockModel;
 import gg.cristalix.enginex.element.model.type.WorldBedrockModel;
 import gg.cristalix.enginex.math.V3;
 import lombok.Data;
 import lombok.EqualsAndHashCode;
+import org.lwjgl.opengl.GL11;
 
 
 @EqualsAndHashCode(callSuper = true)
@@ -44,10 +48,9 @@ public class WorldCompoundDisplay extends AbstractElement<WorldCompoundDisplay> 
     public WorldCompoundDisplay setTexture(ResourceLocation texture) {
         if (image == null) {
             image = new Image()
-                    .setSkipRenderIfTextureNotLoaded(true)
                     .setSize(getSize());
         }
-        image.setTexture(texture);
+        image.setTexture(SimulatorTexture.BAN);
         addChild(image);
 
         if (model != null) {
@@ -62,7 +65,28 @@ public class WorldCompoundDisplay extends AbstractElement<WorldCompoundDisplay> 
 
     public WorldCompoundDisplay setItem(ItemStack itemStack) {
         if (itemRender == null) {
-            itemRender = new ItemRender()
+            itemRender = new ItemRender(){
+                @Override
+                public void render(double partialTicks, double mouseX, double mouseY) {
+                    GlStateManager.pushMatrix();
+                    GlStateManager.scale(getSize().getX() / 16.0d, getSize().getY() / 16.0d, 1);
+                    Palette.WHITE.apply();
+
+                    boolean isDepth = GlStateManager.glGetBoolean(GL11.GL_DEPTH_TEST);
+                    GlStateManager.enableDepth();
+                    GlStateManager.enableBlend();
+                    GlStateManager.enableRescaleNormal();
+                    GlStateManager.enableAlpha();
+                    GlStateManager.blendFunc(GL11.GL_SRC_ALPHA, GL11.GL_ONE_MINUS_SRC_ALPHA);
+                    RenderItem renderItem = Enginex.getClientApi().renderItem();
+                    renderItem.renderItem(getItem(), ItemCameraTransforms.Type.HEAD);
+
+                    GlStateManager.popMatrix();
+                    GlStateManager.disableBlend();
+                    if (!isDepth)
+                        GlStateManager.disableDepth();
+                }
+            }
                     .setSize(getSize());
         }
         itemRender.setItem(itemStack);
@@ -146,6 +170,7 @@ public class WorldCompoundDisplay extends AbstractElement<WorldCompoundDisplay> 
             model.setSize(size);
             setModel(modelDisplay);
         }
+        setRenderSize(size);
         return super.setSize(size);
     }
 

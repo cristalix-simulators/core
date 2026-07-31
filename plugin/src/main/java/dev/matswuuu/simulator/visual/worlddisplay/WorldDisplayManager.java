@@ -22,12 +22,10 @@ public class WorldDisplayManager {
         this.visualObjectService = visualObjectService;
         this.worldService = worldService;
         init(worldDisplayConfig.get());
+        worldDisplayConfig.onReload(this::clean, this::init);
     }
 
     private void init(WorldDisplayConfig config) {
-        if (config.getDisplays() == null) {
-            return;
-        }
         for (WorldDisplayDefinition definition : config.getDisplays()) {
             Location location = worldService.requireLocation(definition.getLocation());
             WorldDisplay display = new WorldDisplay(location);
@@ -38,6 +36,11 @@ public class WorldDisplayManager {
             visualObjectService.addVisualObjects(display);
             displays.put(display.getId(), display);
         }
+    }
+
+    private void clean(WorldDisplayConfig config) {
+        visualObjectService.removeVisualObjects(displays.values());
+        displays.clear();
     }
 
     public Optional<WorldDisplay> getDisplay(UUID displayId) {

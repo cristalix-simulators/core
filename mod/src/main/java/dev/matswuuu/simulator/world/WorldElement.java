@@ -1,6 +1,7 @@
 package dev.matswuuu.simulator.world;
 
 import dev.matswuuu.simulator.visual.display.texture.TextureDisplay;
+import dev.matswuuu.simulator.world.payload.OpenTeleportWorldMenuPayload.WorldData;
 import gg.cristalix.enginex.animation.Animation;
 import gg.cristalix.enginex.animation.simple.SimpleAnimation;
 import gg.cristalix.enginex.color.palette.Palette;

@@ -1,5 +1,6 @@
 package dev.matswuuu.simulator;
 
+import dev.matswuuu.simulator.awakening.AwakeningManager;
 import dev.matswuuu.simulator.awakening.AwakeningTargetData;
 import dev.matswuuu.simulator.element.HudService;
 import dev.matswuuu.simulator.game.GameObject;
@@ -15,7 +16,6 @@ import dev.matswuuu.simulator.stat.range.StatRange;
 import dev.matswuuu.simulator.tutorial.TutorialService;
 import dev.matswuuu.simulator.util.MessageUtils;
 import dev.matswuuu.simulator.visual.VisualObjectService;
-import dev.matswuuu.simulator.awakening.AwakeningManager;
 import dev.matswuuu.simulator.visual.beam.BeamManager;
 import dev.matswuuu.simulator.visual.beam.GuardianBeamData;
 import dev.matswuuu.simulator.visual.display.Display;
@@ -23,6 +23,7 @@ import dev.matswuuu.simulator.visual.display.item.ClientItemDisplay;
 import dev.matswuuu.simulator.visual.display.item.ItemDisplay;
 import dev.matswuuu.simulator.visual.worlddisplay.WorldDisplayData;
 import dev.matswuuu.simulator.visual.worlddisplay.WorldDisplayManager;
+import dev.matswuuu.simulator.world.WorldTeleportMenuManager;
 import gg.cristalix.enginex.Enginex;
 import gg.cristalix.enginex.JavaMod;
 import gg.cristalix.enginex.transfer.ModTransfer;
@@ -59,6 +60,7 @@ public abstract class SimulatorMod extends JavaMod {
         registerBean(new InventoryMenuManager());
         registerBean(new LootBoxMenuManager());
         registerBean(new RebirthMenuManager());
+        registerBean(new WorldTeleportMenuManager());
 
         visualObjectService.registerVisualType(GuardianBeamData.TYPE, GuardianBeamData.class);
         visualObjectService.registerVisualType(AwakeningTargetData.TYPE, AwakeningTargetData.class);

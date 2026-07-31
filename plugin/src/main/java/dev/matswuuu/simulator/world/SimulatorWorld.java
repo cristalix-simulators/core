@@ -1,5 +1,6 @@
 package dev.matswuuu.simulator.world;
 
+import dev.matswuuu.simulator.visual.display.texture.TextureDisplay;
 import dev.matswuuu.world.BaseWorld;
 import lombok.Builder;
 import lombok.Data;
@@ -12,6 +13,8 @@ public class SimulatorWorld {
 
     private final String id;
     private final String displayName;
+    private final String description;
+    private final TextureDisplay previewTexture;
     private final BaseWorld map;
     @Builder.Default
     private final long constantTime = NO_CONSTANT_TIME;
