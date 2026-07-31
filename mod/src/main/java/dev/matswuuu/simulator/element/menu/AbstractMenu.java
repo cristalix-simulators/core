@@ -124,6 +124,8 @@ public abstract class AbstractMenu extends GuiScreenResize<VerticalLayout> imple
     public void open() {
         super.open();
 
+        errorModal.closeInstant();
+
         if (tryOpenTutorial()) {
             tutorialSequence.next();
         }

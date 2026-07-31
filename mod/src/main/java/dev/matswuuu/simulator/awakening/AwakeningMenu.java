@@ -9,6 +9,7 @@ import dev.matswuuu.simulator.element.menu.AbstractMenu;
 import dev.matswuuu.simulator.element.scroll.LazyVerticalScroll;
 import dev.matswuuu.simulator.game.GameObject;
 import dev.matswuuu.simulator.game.IdentifiableGameObject;
+import dev.matswuuu.simulator.game.resource.GameResource;
 import dev.matswuuu.simulator.rare.HasRarity;
 import gg.cristalix.enginex.color.palette.ButtonColor;
 import gg.cristalix.enginex.element.AbstractElement;
@@ -93,7 +94,7 @@ public class AwakeningMenu extends AbstractMenu {
 
         this.warningText = new Text("\uE311 §cВыберите нужный предмет");
 
-        this.buyButton = new Button("За %s чего-то там")
+        this.buyButton = new Button("За %s ядер пробуждения")
                 .setButtonColorInstant(ButtonColor.GREEN);
         buyButton.registerEvent(ButtonLeftActionEvent.class, event -> proceedPurchase());
         this.buyDonateButton = new Button("За %s \uE03B")
@@ -257,10 +258,13 @@ public class AwakeningMenu extends AbstractMenu {
         MessageService.get().sendJson(AwakeningMenuPayload.SELECT_ITEM, payload);
     }
 
-    public void open(String donateId, Map<String, String> categories) {
+    public void open(Map<String, String> categories,
+                     Collection<GameResource> balance,
+                     String donateId) {
         this.categories = new ArrayList<>(categories.keySet());
-
         this.donateId = donateId;
+
+        balanceLayout.setBalance(balance);
 
         categorySwitcher.setNames(new ArrayList<>(categories.values()));
         categorySwitcher.setSelectedInstant(0, true);

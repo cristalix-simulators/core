@@ -16,10 +16,14 @@ public class AwakeningManager implements VisualManager<AwakeningTargetData, Worl
 
     @Override
     public void init() {
-//        MessageService.registerListener(
-//                AwakeningMenuPayload.class, "sim:awaken-open",
-//                payload -> awakeningMenu.open(payload.getCategories())
-//        );
+        MessageService.registerListener(
+                AwakeningMenuPayload.class, "sim:awaken-open",
+                payload -> awakeningMenu.open(
+                        payload.getCategories(),
+                        payload.getBalance(),
+                        payload.getDonateId()
+                )
+        );
     }
 
     @Override

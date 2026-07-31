@@ -208,7 +208,7 @@ public abstract class SelectablePage<T extends GameObject> extends InventoryPage
                     .filter(SelectableItemElement::isSelected)
                     .count();
             if (selectedElementsCount >= maxSelected) {
-                menu.raiseError(String.format("Выбрано максимальное количество: %s!", maxSelected));
+                menu.raiseError(String.format("Выбрано максимальное количество: §a%s§r!", maxSelected));
                 return;
             }
         }
