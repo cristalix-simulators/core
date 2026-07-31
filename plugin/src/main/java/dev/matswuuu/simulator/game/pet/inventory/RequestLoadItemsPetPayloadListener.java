@@ -5,7 +5,9 @@ import dev.matswuuu.message.PayloadListener;
 import dev.matswuuu.simulator.game.pet.PetService;
 import dev.matswuuu.simulator.pet.Pet;
 import dev.matswuuu.simulator.player.SimulatorPlayer;
+import dev.matswuuu.simulator.player.inventory.InventoryMenu;
 import dev.matswuuu.simulator.player.inventory.RequestLoadItemsPayload;
+import dev.matswuuu.simulator.util.LazyLoadingUtils;
 import org.bukkit.entity.Player;
 import org.jetbrains.annotations.NotNull;
 import org.jspecify.annotations.NonNull;
@@ -15,15 +17,13 @@ import java.util.List;
 public class RequestLoadItemsPetPayloadListener
         implements PayloadListener<RequestLoadItemsPayload> {
 
-    private static final int BATCH_SIZE = 100;
-
     private final PetService petService;
-    private final MessageService messageService;
+    private final InventoryMenu inventoryMenu;
 
     public RequestLoadItemsPetPayloadListener(PetService petService,
-                                              MessageService messageService) {
+                                              InventoryMenu inventoryMenu) {
         this.petService = petService;
-        this.messageService = messageService;
+        this.inventoryMenu = inventoryMenu;
     }
 
     @Override
@@ -36,11 +36,8 @@ public class RequestLoadItemsPetPayloadListener
         if (!"pet".equals(payload.getPageId())) return;
 
         SimulatorPlayer simulatorPlayer = player.getBungeePlayer();
-        List<Pet> pets = simulatorPlayer.getPets();
-        payload.setMaxSelected(petService.getMaxActivePets(simulatorPlayer));
-        payload.setCount(pets.size());
-        payload.setItems(pets.subList(Math.max(0, payload.getOffset() - 1), Math.min(pets.size(), payload.getOffset() + BATCH_SIZE)));
-        messageService.send(player, "sim:inv-items-res", payload);
+        int maxSelected = petService.getMaxActivePets(simulatorPlayer);
+        inventoryMenu.loadItems(simulatorPlayer, payload.getPageId(), maxSelected);
     }
 
 }

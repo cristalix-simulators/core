@@ -68,14 +68,13 @@ public abstract class SimulatorPlayerInitializer<T extends SimulatorPlayer> {
         Map<String, Double> initialResources = resourceConfig.get().getInitialResources();
         for (GameResourceDefinition definition : gameObjectService.getAllDefinitions(GameResourceDefinition.class)) {
             String resourceName = definition.getName();
-            if (simulatorPlayer.getResource(resourceName) == null) {
+            if (simulatorPlayer.getResource(resourceName).isEmpty()) {
                 GameResource resource = gameObjectService.create(definition);
                 resource.setValue(new BigNumber(initialResources.getOrDefault(resourceName, 0D)));
                 simulatorPlayer.addResource(resource);
             }
         }
 
-        gameObjectService.normalize(simulatorPlayer.getResources().values());
         for (GameObject gameObject : simulatorPlayer.getInventory().getItems().values()) {
             gameObjectService.normalize(gameObject);
         }

@@ -28,6 +28,7 @@ import dev.matswuuu.simulator.visual.VisualObjectDataMixin;
 import dev.matswuuu.simulator.visual.beam.GuardianBeamData;
 import dev.matswuuu.simulator.visual.display.Display;
 import dev.matswuuu.simulator.visual.display.DisplayMixin;
+import dev.matswuuu.simulator.visual.worlddisplay.WorldDisplayData;
 import dev.matswuuu.simulator.visual.display.item.BukkitItemDisplay;
 import dev.matswuuu.wada.menu.donate.data.DonateCategoryData;
 import dev.matswuuu.wada.menu.donate.data.DonateSettings;
@@ -79,6 +80,7 @@ public class ObjectMapperModule implements AppModule {
 
                     new NamedType(GuardianBeamData.class, GuardianBeamData.TYPE),
                     new NamedType(AwakeningTargetData.class, AwakeningTargetData.TYPE),
+                    new NamedType(WorldDisplayData.class, WorldDisplayData.TYPE),
 
                     new NamedType(GameResource.class, GameResource.TYPE),
                     new NamedType(Aura.class, Aura.TYPE),

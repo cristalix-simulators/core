@@ -8,6 +8,7 @@ import dev.matswuuu.simulator.visual.display.model.ModelDisplay;
 import dev.matswuuu.simulator.visual.display.texture.TextureDisplay;
 import dev.xdark.clientapi.item.ItemStack;
 import dev.xdark.clientapi.resource.ResourceLocation;
+import gg.cristalix.enginex.Enginex;
 import gg.cristalix.enginex.element.AbstractElement;
 import gg.cristalix.enginex.element.Image;
 import gg.cristalix.enginex.element.item.ItemRender;
@@ -92,7 +93,6 @@ public class WorldCompoundDisplay extends AbstractElement<WorldCompoundDisplay> 
             removeChild(image);
         }
 
-        setScale(model.getSizeX() / modelDisplay.getBaseSize());
 
         if (modelDisplay.getPath() != null) {
             model.setModelPath(modelDisplay.getPath());
@@ -102,6 +102,9 @@ public class WorldCompoundDisplay extends AbstractElement<WorldCompoundDisplay> 
         }
         if (modelDisplay.getAnimation() != null) {
             model.setAnimation(modelDisplay.getAnimation());
+        }
+        if (modelDisplay.getScale() > 0) {
+            model.setScale(modelDisplay.getScale());
         }
 
         return this;

@@ -3,7 +3,9 @@ package dev.matswuuu.simulator.game.resource;
 import dev.matswuuu.simulator.TypeRegistry;
 import dev.matswuuu.simulator.game.GameObject;
 import dev.matswuuu.simulator.number.BigNumber;
+import dev.matswuuu.simulator.util.NumberUtils;
 import dev.matswuuu.simulator.visual.display.Display;
+import dev.matswuuu.simulator.visual.display.text.TextDisplay;
 import dev.matswuuu.simulator.visual.display.texture.TextureDisplay;
 import lombok.Data;
 
@@ -19,7 +21,8 @@ public class GameResource implements GameObject {
     private String displayName;
     private String description;
     private TextureDisplay textureDisplay;
-    private String emoji;
+    private TextDisplay textDisplay;
+    private boolean shortFormat;
     private BigNumber value;
 
     @Override
@@ -40,6 +43,10 @@ public class GameResource implements GameObject {
     @Override
     public Display getDisplay() {
         return textureDisplay;
+    }
+
+    public String getFormattedValue() {
+        return shortFormat ? value.getFormatted() : NumberUtils.formatWithDot(value.toDouble());
     }
 
 }

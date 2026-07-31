@@ -1,6 +1,7 @@
 package dev.matswuuu.simulator.awakening;
 
 import dev.matswuuu.simulator.player.SimulatorPlayer;
+import dev.matswuuu.simulator.util.MessageUtils;
 import dev.matswuuu.simulator.visual.RotatableWorldObject;
 import dev.matswuuu.simulator.visual.VisualObjectData;
 import dev.matswuuu.simulator.visual.WorldVisualObject;
@@ -24,12 +25,22 @@ public class AwakeningTarget extends WorldVisualObject implements RotatableWorld
     }
 
     @Override
+    public void setLocation(Location location) {
+        super.setLocation(location);
+        data.setPos(MessageUtils.toArray(location));
+    }
+
+    @Override
     public void setRotation(double[] rotation) {
-        data.setPos(rotation);
+        data.setRotation(rotation);
     }
 
     public void setDisplay(Display display) {
         data.setDisplay(display);
+    }
+
+    public void setScale(double scale) {
+        data.setScale(scale);
     }
 
 }

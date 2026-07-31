@@ -1,14 +1,14 @@
 package dev.matswuuu.simulator.awakening;
 
 import dev.matswuuu.simulator.game.GameObject;
+import dev.matswuuu.simulator.game.GameObjectDefinition;
 import dev.matswuuu.simulator.game.IdentifiableGameObject;
+import dev.matswuuu.simulator.game.resource.GameResource;
 import lombok.AllArgsConstructor;
 import lombok.Data;
 import lombok.NoArgsConstructor;
 
-import java.util.List;
-import java.util.Map;
-import java.util.UUID;
+import java.util.*;
 
 @NoArgsConstructor
 @AllArgsConstructor
@@ -22,6 +22,8 @@ public class AwakeningMenuPayload {
 
     // Open menu
     private Map<String, String> categories;
+    private Collection<GameResource> balance;
+    private String donateId;
 
     // Items request
     private String category;

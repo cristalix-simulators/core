@@ -17,6 +17,7 @@ import dev.matswuuu.simulator.visual.display.texture.TextureDisplay;
 @JsonSubTypes({
         @JsonSubTypes.Type(value = TextureDisplay.class, name = TextureDisplay.TYPE),
         @JsonSubTypes.Type(value = ModelDisplay.class, name = ModelDisplay.TYPE),
+        @JsonSubTypes.Type(value = TextureDisplay.class, name = TextureDisplay.TYPE),
         @JsonSubTypes.Type(value = BukkitItemDisplay.class, name = BukkitItemDisplay.TYPE),
         @JsonSubTypes.Type(value = EntityModelDisplay.class, name = EntityModelDisplay.TYPE)
 })
