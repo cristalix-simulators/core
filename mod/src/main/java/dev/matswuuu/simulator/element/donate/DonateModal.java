@@ -19,6 +19,9 @@ import gg.cristalix.enginex.sound.SoundPlayer;
 import lombok.Getter;
 import lombok.Setter;
 
+import java.util.concurrent.CompletableFuture;
+import java.util.function.Supplier;
+
 @Setter
 public class DonateModal extends GuiModal {
 
@@ -28,6 +31,8 @@ public class DonateModal extends GuiModal {
 
     private String productId;
     private int count;
+    private String requestChannel = "sim:donate-buy";
+    private Supplier<Object> requestPaylodSupplier = () -> new BuyDonateProductPayload(productId, count);
     private Runnable onSuccessPurchase;
 
     @Getter
@@ -76,8 +81,8 @@ public class DonateModal extends GuiModal {
 
     private void proceedPurchase() {
         MessageService.get().sendAndAwait(
-                "sim:donate-buy",
-                new BuyDonateProductPayload(productId, count),
+                requestChannel,
+                requestPaylodSupplier.get(),
                 "sim:donate-buy-r",
                 BuyDonateProductPayload.class
         ).whenComplete((response, throwable) -> {
@@ -126,7 +131,7 @@ public class DonateModal extends GuiModal {
         paymentElement.setEnabled(false);
     }
 
-    public void load(String productId, int count) {
+    public CompletableFuture<RequestDonateProductPayload> load(String productId, int count) {
         this.productId = productId;
         this.count = count;
 
@@ -134,7 +139,7 @@ public class DonateModal extends GuiModal {
         confirmationElement.setEnabled(false);
         paymentElement.setEnabled(false);
 
-        MessageService.get().sendAndAwait(
+        return MessageService.get().sendAndAwait(
                 "sim:req-don-prod",
                 new RequestDonateProductPayload(productId, count),
                 "sim:res-don-prod",
@@ -154,8 +159,8 @@ public class DonateModal extends GuiModal {
         });
     }
 
-    public void load(String productId) {
-        load(productId, 1);
+    public CompletableFuture<RequestDonateProductPayload> load(String productId) {
+        return load(productId, 1);
     }
 
 }

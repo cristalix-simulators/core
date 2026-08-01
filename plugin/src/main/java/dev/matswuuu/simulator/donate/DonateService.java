@@ -20,7 +20,7 @@ public class DonateService {
     public static final String DONATE_KEY = "donate";
     private static final InvoiceResult BYPASS_RESULT;
 
-    private final Set<DonateProcessor<?>> donateProcessors = new HashSet<>();
+    private final Set<DonateProcessor<?, ?>> donateProcessors = new HashSet<>();
     private final Set<DonateProductProperties> runtimeProducts = new HashSet<>();
 
     private final IInvoiceService invoiceService;
@@ -50,7 +50,7 @@ public class DonateService {
         this.donateConfig = donateConfig;
     }
 
-    public void registerProcessor(DonateProcessor<?> processor) {
+    public void registerProcessor(DonateProcessor<?, ?> processor) {
         donateProcessors.add(processor);
     }
 
@@ -122,13 +122,20 @@ public class DonateService {
     public CompletableFuture<InvoiceResult> proceedPurchase(SimulatorPlayer simulatorPlayer,
                                                             String id,
                                                             int count) {
+        return proceedPurchase(simulatorPlayer, id, count, null);
+    }
+
+    public CompletableFuture<InvoiceResult> proceedPurchase(SimulatorPlayer simulatorPlayer,
+                                                            String id,
+                                                            int count,
+                                                            Object data) {
         Invoice invoice = createInvoice(simulatorPlayer, id, count);
-        PurchaseData purchaseData = new PurchaseData(id, count, invoice);
+        PurchaseData<?> purchaseData = new PurchaseData<>(id, count, invoice, data);
         return proceedPurchase(simulatorPlayer, purchaseData);
     }
 
     public CompletableFuture<InvoiceResult> proceedPurchase(SimulatorPlayer simulatorPlayer,
-                                                            PurchaseData purchaseData) {
+                                                            PurchaseData<?> purchaseData) {
         UUID playerId = simulatorPlayer.getId();
 
         Player player = simulatorPlayer.getPlayer();

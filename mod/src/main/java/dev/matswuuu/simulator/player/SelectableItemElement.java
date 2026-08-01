@@ -1,11 +1,14 @@
 package dev.matswuuu.simulator.player;
 
+import dev.matswuuu.simulator.element.CompoundDisplay;
 import dev.matswuuu.simulator.element.HasRarityElement;
+import dev.matswuuu.simulator.element.tooltip.Tooltip;
 import dev.matswuuu.simulator.game.GameObject;
 import dev.matswuuu.simulator.rare.HasRarity;
 import gg.cristalix.enginex.animation.Animation;
 import gg.cristalix.enginex.color.palette.ButtonColor;
 import gg.cristalix.enginex.element.Text;
+import gg.cristalix.enginex.element.button.Button;
 import gg.cristalix.enginex.event.HoverEvent;
 import gg.cristalix.enginex.event.element.ButtonActionEvent;
 import gg.cristalix.enginex.event.element.ButtonLeftActionEvent;
@@ -16,32 +19,45 @@ import gg.cristalix.enginex.math.Relative;
 import gg.cristalix.enginex.math.V3;
 import gg.cristalix.enginex.sound.SoundPlayer;
 import lombok.Getter;
+import lombok.Setter;
 import org.lwjgl.input.Keyboard;
 import org.lwjgl.input.Mouse;
 
-public class SelectableItemElement<T extends GameObject> extends HasRarityElement {
+public class SelectableItemElement<T extends GameObject> extends Button {
 
     private static final ButtonColor DELETION_COLOR = ButtonColor.RED_62;
 
+    private final CompoundDisplay display;
     private final SelectablePage<T> page;
     private final Text lockText;
+    @Getter
+    private T item;
 
     @Getter
-    private boolean markedForDeletion;
+    private boolean selected;
     @Getter
     private boolean locked;
+    @Getter
+    private boolean markedForDeletion;
 
     public SelectableItemElement(SelectablePage<T> page, T item) {
         this.page = page;
+
+        this.display = new CompoundDisplay()
+                .setSize(new V3(52, 52))
+                .setOriginAndAlign(Relative.CENTER);
         this.lockText = new Text("\uE347")
                 .setPos(new V3(-8, -8))
                 .setOriginAndAlign(Relative.BOTTOM_RIGHT)
                 .setEnabled(false);
 
+        setOutlineGradientHeight(0.6);
+        setButtonColor(HasRarityElement.COLOR);
         setSize(new V3(68, 68));
-        addChild(lockText);
+        addChild(display, lockText);
 
         setItem(item);
+        Tooltip.add(this, () -> Tooltip.update(item));
     }
 
     @Override
@@ -106,14 +122,25 @@ public class SelectableItemElement<T extends GameObject> extends HasRarityElemen
         });
     }
 
-    @SuppressWarnings("unchecked")
-    public T getItem() {
-        return (T) getHasRarity();
+    public void setItem(T item) {
+        this.item = item;
+        display.apply(item);
+
+        if (item instanceof HasRarity) {
+            HasRarity hasRarity = (HasRarity) item;
+            setOutlineGradientColor(HasRarityElement.fromRarity(hasRarity.getRarity()));
+        }
     }
 
-    public SelectableItemElement<T> setItem(T item) {
-        super.setItem((HasRarity) item);
-        return this;
+    public void setSelected(boolean selected) {
+        this.selected = selected;
+        setActiveInstant(!selected);
+    }
+
+    public void setLocked(boolean locked) {
+        if (!page.isLockEnabled()) return;
+        this.locked = locked;
+        lockText.setEnabled(locked);
     }
 
     public void setMarkedForDeletion(boolean markedForDeletion) {
@@ -122,14 +149,8 @@ public class SelectableItemElement<T extends GameObject> extends HasRarityElemen
         if (markedForDeletion) {
             setButtonColorInstant(DELETION_COLOR);
         } else {
-            setButtonColorInstant(COLOR);
+            setButtonColorInstant(HasRarityElement.COLOR);
         }
-    }
-
-    public void setLocked(boolean locked) {
-        if (!page.isLockEnabled()) return;
-        this.locked = locked;
-        lockText.setEnabled(locked);
     }
 
 }

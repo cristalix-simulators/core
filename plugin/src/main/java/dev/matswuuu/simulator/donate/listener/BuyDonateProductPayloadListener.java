@@ -37,10 +37,6 @@ public class BuyDonateProductPayloadListener implements PayloadListener<BuyDonat
                     var response = new BuyDonateProductPayload(productId, count);
                     response.setErrorMessage(result.getErrorMessage());
                     messageService.send(player, "sim:donate-buy-r", response);
-                })
-                .exceptionally(e -> {
-                    log.error("Unexpected error occurred while proceeding purchase", e);
-                    return null;
                 });
     }
 

@@ -27,10 +27,10 @@ public class AuraPage extends SelectablePage<Aura> {
     protected SelectableItemElement<Aura> createElement(Aura item) {
         return new SelectableItemElement<Aura>(this, item){
             @Override
-            public SelectableItemElement<Aura> setItem(Aura item) {
+            public void setItem(Aura item) {
+                super.setItem(item);
                 setSelected(item.isSelected());
                 setLocked(item.isLocked());
-                return super.setItem(item);
             }
         };
     }

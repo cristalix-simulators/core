@@ -21,6 +21,7 @@ public class OpenTeleportWorldMenuPayload {
         private String displayName;
         private String description;
         private TextureDisplay previewTexture;
+        private boolean available;
 
     }
 

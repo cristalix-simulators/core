@@ -151,6 +151,7 @@ public abstract class SelectablePage<T extends GameObject> extends InventoryPage
         ).whenComplete((response, throwable) -> {
             if (throwable != null) {
                 renderItems();
+                menu.raiseError("§cПроизошла непредвиденная ошибка");
                 LoggerUtils.error("Unexpected error while loading items", throwable);
                 return;
             }
@@ -223,15 +224,21 @@ public abstract class SelectablePage<T extends GameObject> extends InventoryPage
     }
 
     private void renderItems() {
-        List<SelectableItemElement<T>> elements = sort(items).stream()
-                .map(this::createElement)
-                .collect(Collectors.toList());
-        scroll.clearChildren().onBatchReceived(elements);
-        scroll.getLoadingElement().setEnabled(hasMoreData());
+        try {
+            List<SelectableItemElement<T>> elements = sort(items).stream()
+                    .map(this::createElement)
+                    .collect(Collectors.toList());
+            scroll.clearChildren().onBatchReceived(elements);
+            scroll.getLoadingElement().setEnabled(hasMoreData());
 
-        boolean empty = elements.isEmpty();
-        emptyTextElement.setEnabled(empty);
-        scroll.setEnabled(!empty);
+            boolean empty = elements.isEmpty();
+            emptyTextElement.setEnabled(empty);
+            scroll.setEnabled(!empty);
+        } catch (Exception e) {
+            e.printStackTrace();
+        }
+
+
     }
 
     @Override

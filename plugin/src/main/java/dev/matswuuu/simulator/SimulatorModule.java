@@ -6,10 +6,12 @@ import dev.matswuuu.message.MessageServiceImpl;
 import dev.matswuuu.message.queue.DeferredMessageHandler;
 import dev.matswuuu.message.queue.QueueInfo;
 import dev.matswuuu.simulator.aura.Aura;
+import dev.matswuuu.simulator.awakening.AwakeningDonateProcessor;
 import dev.matswuuu.simulator.awakening.AwakeningMenu;
 import dev.matswuuu.simulator.awakening.AwakeningService;
-import dev.matswuuu.simulator.awakening.listener.AwakeningItemSelectListener;
 import dev.matswuuu.simulator.awakening.listener.AwakeningItemsRequestListener;
+import dev.matswuuu.simulator.awakening.listener.AwakeningPurchaseListener;
+import dev.matswuuu.simulator.awakening.listener.BuyDonateAwakeningPayloadListener;
 import dev.matswuuu.simulator.awakening.listener.PlayerFlexibleNpcInteractAwakeningEventListener;
 import dev.matswuuu.simulator.config.ConfigModule;
 import dev.matswuuu.simulator.config.command.ReloadConfigCommand;
@@ -21,6 +23,7 @@ import dev.matswuuu.simulator.donate.command.GiveFakeBalanceCommand;
 import dev.matswuuu.simulator.donate.command.OpenDonateMenuCommand;
 import dev.matswuuu.simulator.donate.listener.BuyDonateProductPayloadListener;
 import dev.matswuuu.simulator.donate.listener.PlayerDonateEventListener;
+import dev.matswuuu.simulator.donate.listener.PlayerFlexibleNpcInteractDonateEventListener;
 import dev.matswuuu.simulator.donate.listener.RequestDonateProductPayloadListener;
 import dev.matswuuu.simulator.game.GameObject;
 import dev.matswuuu.simulator.game.GameObjectService;
@@ -75,6 +78,7 @@ import dev.matswuuu.simulator.settings.PlayerSettingsService;
 import dev.matswuuu.simulator.settings.listener.PlayerSettingsRequestListener;
 import dev.matswuuu.simulator.settings.listener.PlayerSettingsUpdateListener;
 import dev.matswuuu.simulator.stat.StatService;
+import dev.matswuuu.simulator.tutorial.listener.PlayerFlexibleNpcInteractTutorialEventListener;
 import dev.matswuuu.simulator.visual.VisualObjectListener;
 import dev.matswuuu.simulator.visual.VisualObjectService;
 import dev.matswuuu.simulator.visual.worlddisplay.WorldDisplayManager;
@@ -83,8 +87,10 @@ import dev.matswuuu.simulator.world.SimulatorWorldService;
 import dev.matswuuu.simulator.world.TeleportWorldMenu;
 import dev.matswuuu.simulator.world.command.OpenWorldTeleportMenuCommand;
 import dev.matswuuu.simulator.world.command.WorldTeleportCommand;
+import dev.matswuuu.simulator.world.listener.PlayerFlexibleNpcInteractWorldEventListener;
 import dev.matswuuu.simulator.world.listener.WorldListener;
 import dev.matswuuu.wada.WadaAddons;
+import dev.matswuuu.wada.menu.IAddonsMenuManager;
 import dev.matswuuu.wada.menu.donate.IDonateMenuModule;
 import gg.cristalix.wada.Wada;
 import org.bukkit.Bukkit;
@@ -183,6 +189,11 @@ public abstract class SimulatorModule<T extends ConfigModule> implements AppModu
 
         pluginManager.registerEvents(new PlayerFlexibleNpcInteractRebirthEventListener(rebirthMenu), plugin);
         pluginManager.registerEvents(new PlayerFlexibleNpcInteractAwakeningEventListener(awakeningMenu), plugin);
+        pluginManager.registerEvents(new PlayerFlexibleNpcInteractWorldEventListener(teleportWorldMenu), plugin);
+
+        IAddonsMenuManager menuManager = WadaAddons.get().getMenuManager();
+        pluginManager.registerEvents(new PlayerFlexibleNpcInteractDonateEventListener(menuManager.getDonateMenu()), plugin);
+        pluginManager.registerEvents(new PlayerFlexibleNpcInteractTutorialEventListener(menuManager.getTutorialMenu()), plugin);
 
         DeferredMessageHandler messageHandler = new DeferredMessageHandler(plugin, "sim:mod-loaded");
         messageHandler.addQueueInfo(new QueueInfo("sim", Set.of("simulator-mod"), QueueInfo.Action.PASS));
@@ -202,7 +213,8 @@ public abstract class SimulatorModule<T extends ConfigModule> implements AppModu
         messageService.registerListener(new BanLootBoxRewardPayloadListener(lootBoxService));
         messageService.registerListener(new PlayerRebornPayloadListener(rebirthService));
         messageService.registerListener(new AwakeningItemsRequestListener(messageService));
-        messageService.registerListener(new AwakeningItemSelectListener(awakeningService));
+        messageService.registerListener(new AwakeningPurchaseListener(awakeningService, playerService, menuService, messageService));
+        messageService.registerListener(new BuyDonateAwakeningPayloadListener(awakeningService, donateService, messageService));
         messageService.registerListener(new PlayerSettingsRequestListener(messageService));
         messageService.registerListener(new PlayerSettingsUpdateListener(settingsService));
     }
@@ -292,13 +304,14 @@ public abstract class SimulatorModule<T extends ConfigModule> implements AppModu
         Bukkit.getScheduler().runTaskTimer(plugin, () -> playerStatisticsService.updatePlaytime(1000), 0, 20);
 
         donateService.registerProcessor(new LootBoxDonateProcessor(lootBoxService));
+        donateService.registerProcessor(new AwakeningDonateProcessor(awakeningService, configModule.getAwakeningConfig()));
 
         this.inventoryMenu = new InventoryMenu(permissionService, tabService, messageService, configModule.getInventoryConfig());
         this.lootBoxMenu = new LootBoxMenu(lootBoxService, messageService);
         this.rebirthMenu = new RebirthMenu(rebirthService, messageService);
         this.awakeningMenu = new AwakeningMenu(awakeningService, playerService, messageService);
         this.hudUpdater = new HudUpdater(messageService);
-        this.teleportWorldMenu = new TeleportWorldMenu(worldService, configModule.getWorldConfig(), messageService, menuService);
+        this.teleportWorldMenu = new TeleportWorldMenu(worldService, messageService);
         Bukkit.getScheduler().runTaskTimer(plugin, () -> hudUpdater.updateHud(), 0, 20);
 
         registerBeans();

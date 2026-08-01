@@ -64,6 +64,13 @@ public abstract class AbstractMenu extends GuiScreenResize<VerticalLayout> imple
                 .addChild(layout);
     }
 
+    public static VerticalLayout getBlock(AbstractElement<?> title,
+                                          AbstractElement<?> content) {
+        return new VerticalLayout()
+                .setSpacing(8)
+                .addChild(title, content);
+    }
+
     protected void addModals(GuiModal... modals) {
         for (GuiModal modal : modals) {
             addModal(modal);

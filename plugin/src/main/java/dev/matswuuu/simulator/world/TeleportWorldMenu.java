@@ -10,18 +10,12 @@ import dev.matswuuu.simulator.world.payload.OpenTeleportWorldMenuPayload;
 public class TeleportWorldMenu {
 
     private final SimulatorWorldService worldService;
-    private final ConfigSupplier<WorldConfig> worldConfig;
     private final MessageService messageService;
-    private final MenuService menuService;
 
     public TeleportWorldMenu(SimulatorWorldService worldService,
-                             ConfigSupplier<WorldConfig> worldConfig,
-                             MessageService messageService,
-                             MenuService menuService) {
+                             MessageService messageService) {
         this.worldService = worldService;
-        this.worldConfig = worldConfig;
         this.messageService = messageService;
-        this.menuService = menuService;
     }
     public void open(SimulatorPlayer simulatorPlayer) {
         var worlds = worldService.getWorlds().stream()
@@ -31,20 +25,13 @@ public class TeleportWorldMenu {
                     worldData.setDisplayName(world.getDisplayName());
                     worldData.setDescription(world.getDescription());
                     worldData.setPreviewTexture(world.getPreviewTexture());
+                    worldData.setAvailable(worldService.isAvailable(simulatorPlayer, world));
                     return worldData;
                 })
                 .toList();
 
         var payload = new OpenTeleportWorldMenuPayload(worlds);
         messageService.send(simulatorPlayer.getPlayer(), "sim:world-open-menu", payload);
-    }
-
-    public void teleport(SimulatorPlayer simulatorPlayer, String worldId) {
-        worldService.getWorld(worldId)
-                .ifPresentOrElse(
-                        world -> worldService.teleport(simulatorPlayer, world),
-                        () -> menuService.showError(simulatorPlayer, "Локация не найдена")
-                );
     }
 
 }

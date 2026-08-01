@@ -17,7 +17,7 @@ public class AwakeningMachine {
     @NotEmpty
     private Set<@NotBlank String> objectTypes;
     @NotEmpty
-    private Set<@NotBlank String> paymentResources;
+    private Map<@NotBlank String, Integer> paymentResources;
     private String donateId;
 
 }

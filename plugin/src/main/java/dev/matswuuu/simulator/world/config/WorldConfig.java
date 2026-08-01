@@ -2,6 +2,7 @@ package dev.matswuuu.simulator.world.config;
 
 import jakarta.validation.constraints.NotBlank;
 import jakarta.validation.constraints.NotEmpty;
+import jakarta.validation.constraints.NotNull;
 import lombok.Data;
 
 import java.util.Set;
@@ -12,6 +13,6 @@ public class WorldConfig {
     @NotBlank
     private String startingWorldId;
     @NotEmpty
-    private Set<SimulatorWorldDefinition> worlds;
+    private Set<@NotNull SimulatorWorldDefinition> worlds;
 
 }
