@@ -3,8 +3,8 @@ package dev.matswuuu.simulator.world.config;
 import dev.matswuuu.simulator.visual.display.texture.TextureDisplay;
 import dev.matswuuu.simulator.world.SimulatorWorld;
 import jakarta.validation.constraints.NotBlank;
+import jakarta.validation.constraints.NotNull;
 import lombok.Data;
-import org.jetbrains.annotations.NotNull;
 
 @Data
 public class SimulatorWorldDefinition {

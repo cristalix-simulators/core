@@ -153,6 +153,10 @@ public class SimulatorWorldService {
         return Collections.unmodifiableCollection(worlds.values());
     }
 
+    public boolean isAvailable(SimulatorPlayer simulatorPlayer, SimulatorWorld simulatorWorld) {
+        return true;
+    }
+
     private void processTeleport(SimulatorPlayer simulatorPlayer, SimulatorWorld simulatorWorld) {
         BaseWorld world = simulatorWorld.getMap();
         Location location = world.requirePoint("spawn").getAdjustedLocation();

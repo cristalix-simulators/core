@@ -1,5 +1,6 @@
 package dev.matswuuu.simulator.world;
 
+import dev.matswuuu.simulator.SimulatorMod;
 import dev.matswuuu.simulator.element.Wrapper;
 import dev.matswuuu.simulator.element.menu.AbstractMenu;
 import dev.matswuuu.simulator.world.payload.OpenTeleportWorldMenuPayload.WorldData;
@@ -28,6 +29,7 @@ public class TeleportWorldMenu extends AbstractMenu {
 
     private Text selectedTitleText;
     private Text selectedDescriptionText;
+    private Button teleportButton;
     private WorldInfoElement worldInfoElement;
 
     public TeleportWorldMenu(WorldInfoElement worldInfoElement) {
@@ -42,12 +44,13 @@ public class TeleportWorldMenu extends AbstractMenu {
         getRootElement()
                 .addChild(layout);
         setHeader("Выбор локации");
+        setCloseKeys(SimulatorMod.OPEN_WORLD_TELEPORT);
     }
 
     private VerticalLayout leftBlock(double y) {
         VerticalLayout topPreview = topPreview(y);
 
-        Button teleportButton = new Button()
+        this.teleportButton = new Button("Телепортироваться")
                 .setSize(new V3(508, 38));
         teleportButton.registerEvent(ButtonLeftActionEvent.class, event -> {
             WorldData world = selectedWorld;
@@ -112,10 +115,22 @@ public class TeleportWorldMenu extends AbstractMenu {
                 .addChild(firstWorldElement, new Wrapper(worldScroll));
     }
 
-    public void select(WorldData world) {
-        this.selectedWorld = world;
-        selectedTitleText.setValue(world.getId());
-        selectedDescriptionText.setValue(world.getDescription());
+    public void select(WorldElement worldElement) {
+        this.selectedWorld = worldElement.getWorld();
+        selectedTitleText.setValue(selectedWorld.getId());
+        selectedDescriptionText.setValue(selectedWorld.getDescription());
+
+        if (selectedWorld.isAvailable()) {
+            teleportButton.setActiveInstant(true);
+            teleportButton.setText("Телепортироваться");
+        } else {
+            teleportButton.setActiveInstant(false);
+            teleportButton.setText("Недоступно");
+        }
+
+        firstWorldElement.setSelected(false);
+        worldScroll.getChildren(WorldElement.class).forEach(element -> element.setSelected(false));
+        worldElement.setSelected(true);
     }
 
     public void setWorlds(List<WorldData> worlds) {
@@ -135,6 +150,8 @@ public class TeleportWorldMenu extends AbstractMenu {
             element.setTexture(world.getPreviewTexture());
             worldScroll.addChild(element);
         }
+
+        select(firstWorldElement);
     }
 
 }

@@ -21,8 +21,11 @@ public class WorldElement extends Image {
 
     private final Text titleText;
     private final Text descriptionText;
+    private final Text teleportText;
+    private final CarvedRectangle tintCarved;
     @Setter
     private WorldData world;
+    private boolean selected;
 
     public WorldElement(TeleportWorldMenu worldMenu,
                         V3 size,
@@ -40,10 +43,10 @@ public class WorldElement extends Image {
                 .setOriginAndAlign(Relative.BOTTOM_LEFT)
                 .addChild(titleText, descriptionText);
 
-        Text teleportText = new Text("Выбрать")
+        this.teleportText = new Text()
                 .setScale(2)
                 .setOriginAndAlign(Relative.CENTER);
-        CarvedRectangle tintCarved = new CarvedRectangle()
+        this.tintCarved = new CarvedRectangle()
                 .setColor(Palette.BLACK_62)
                 .setSize(size)
                 .addChild(teleportText)
@@ -55,6 +58,7 @@ public class WorldElement extends Image {
         setOutlineColor(Palette.WHITE_28);
         addChild(descriptionCarved, tintCarved);
         registerEvent(HoverEvent.class, event -> {
+            if (selected) return;
             SimpleAnimation.playAlpha(
                     tintCarved,
                     event.isHover() ? 1 : 0,
@@ -62,22 +66,7 @@ public class WorldElement extends Image {
                     Animation.DEFAULT_OUT_ANIMATION
             );
         });
-        registerEvent(MouseLeftClickEvent.class, event -> {
-            worldMenu.select(world);
-            SimpleAnimation.playColor(
-                    tintCarved,
-                    Palette.BLACK_28,
-                    0.06,
-                    Animation.DEFAULT_OUT_ANIMATION
-            ).onComplete(__ -> {
-                SimpleAnimation.playColor(
-                        tintCarved,
-                        Palette.BLACK_62,
-                        0.06,
-                        Animation.DEFAULT_IN_ANIMATION
-                );
-            });
-        });
+        registerEvent(MouseLeftClickEvent.class, event -> worldMenu.select(this));
     }
 
     public void setTitle(String title) {
@@ -91,6 +80,14 @@ public class WorldElement extends Image {
 
     public void setTexture(TextureDisplay textureDisplay) {
         setTexture(textureDisplay.getPath());
+    }
+
+    public void setSelected(boolean selected) {
+        this.selected = selected;
+        Animation.stop(this, "change_color");
+        setOutlineColor(selected ? Palette.BLUE : Palette.WHITE_28);
+        teleportText.setValue(selected ? "Выбрано" : "Выбрать");
+        tintCarved.setAlpha(selected ? 1 : 0);
     }
 
 }

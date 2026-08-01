@@ -19,8 +19,10 @@ public class AwakeningManager implements VisualManager<AwakeningTargetData, Worl
         MessageService.registerListener(
                 AwakeningMenuPayload.class, "sim:awaken-open",
                 payload -> awakeningMenu.open(
+                        payload.getMachineId(),
                         payload.getCategories(),
                         payload.getBalance(),
+                        payload.getRezonitPrice(),
                         payload.getDonateId()
                 )
         );

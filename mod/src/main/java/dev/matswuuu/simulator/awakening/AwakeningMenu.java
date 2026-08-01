@@ -11,6 +11,8 @@ import dev.matswuuu.simulator.game.GameObject;
 import dev.matswuuu.simulator.game.IdentifiableGameObject;
 import dev.matswuuu.simulator.game.resource.GameResource;
 import dev.matswuuu.simulator.rare.HasRarity;
+import dev.matswuuu.simulator.util.Humanizer;
+import dev.matswuuu.simulator.util.NumberUtils;
 import gg.cristalix.enginex.color.palette.ButtonColor;
 import gg.cristalix.enginex.element.AbstractElement;
 import gg.cristalix.enginex.element.Text;
@@ -35,6 +37,7 @@ public class AwakeningMenu extends AbstractMenu {
     private static final int COLUMNS = 7;
     private static final int ROWS = 4;
 
+    private final DonateModal donateModal;
     private final BalanceLayout balanceLayout;
     private final LazyVerticalScroll scroll;
     private final Switcher categorySwitcher;
@@ -45,6 +48,8 @@ public class AwakeningMenu extends AbstractMenu {
     private final Map<String, List<IdentifiableGameObject>> items = new HashMap<>();
     private final Map<String, Integer> totalCount = new HashMap<>();
     private List<String> categories = Collections.emptyList();
+    private String machineId;
+    private int rezonitPrice;
     private String donateId;
 
     private String selectedCategory;
@@ -54,7 +59,14 @@ public class AwakeningMenu extends AbstractMenu {
     private int requestGeneration;
 
     public AwakeningMenu() {
-        DonateModal donateModal = new DonateModal();
+        this.donateModal = new DonateModal();
+        donateModal.setRequestChannel(AwakeningMenuPayload.DONATE_PURCHASE_REQUEST);
+        donateModal.setRequestPaylodSupplier(() -> {
+            AwakeningMenuPayload payload = new AwakeningMenuPayload();
+            payload.setMachineId(machineId);
+            payload.setItemId(selectedObject.getId());
+            return payload;
+        });
 
         this.balanceLayout = new BalanceLayout();
         balanceLayout.setPos(new V3(-14, 0))
@@ -224,7 +236,6 @@ public class AwakeningMenu extends AbstractMenu {
 
     private void updateState() {
         boolean hasMoreData = hasMoreData();
-
         boolean empty = getLoadedItemCount(selectedCategory) == 0
                 && totalCount.containsKey(selectedCategory)
                 && !hasMoreData;
@@ -241,6 +252,12 @@ public class AwakeningMenu extends AbstractMenu {
         buyButton.setSize(new V3(buttonX, 38));
         buyDonateButton.setSize(new V3(buttonX, 38));
         buyDonateButton.setEnabled(donateId != null);
+
+        buyButton.setText(String.format("За %s %s",
+                NumberUtils.prettyFormat(rezonitPrice),
+                Humanizer.plural(rezonitPrice, "резонит", "резонита", "резонита")));
+        buyDonateButton.setText(String.format("За %s ",
+                NumberUtils.formatPrice("\uE03B", donateModal.getPrice(), donateModal.getDiscount())));
     }
 
     private void reset() {
@@ -254,14 +271,38 @@ public class AwakeningMenu extends AbstractMenu {
     private void proceedPurchase() {
         close();
         AwakeningMenuPayload payload = new AwakeningMenuPayload();
+        payload.setMachineId(machineId);
         payload.setItemId(selectedObject.getId());
-        MessageService.get().sendJson(AwakeningMenuPayload.SELECT_ITEM, payload);
+        MessageService.get().sendAndAwait(
+                AwakeningMenuPayload.PURCHASE_REQUEST,
+                payload,
+                AwakeningMenuPayload.DONATE_PURCHASE_REQUEST,
+                AwakeningMenuPayload.class
+        ).whenComplete((response, throwable) -> {
+            if (throwable != null) {
+                ((AbstractMenu) getScreen()).raiseError("§cПроизошла непредвиденная ошибка");
+                LoggerUtils.error("Unexpected error while loading donate product", throwable);
+                return;
+            }
+
+            String errorMessage = response.getErrorMessage();
+            if (errorMessage == null || errorMessage.isEmpty()) {
+                close();
+            } else {
+                raiseError(errorMessage);
+            }
+        });
+        MessageService.get().sendJson(AwakeningMenuPayload.PURCHASE_REQUEST, payload);
     }
 
-    public void open(Map<String, String> categories,
+    public void open(String machineId,
+                     Map<String, String> categories,
                      Collection<GameResource> balance,
+                     int rezonitPrice,
                      String donateId) {
+        this.machineId = machineId;
         this.categories = new ArrayList<>(categories.keySet());
+        this.rezonitPrice = rezonitPrice;
         this.donateId = donateId;
 
         balanceLayout.setBalance(balance);
@@ -276,6 +317,7 @@ public class AwakeningMenu extends AbstractMenu {
         reset();
         scroll.manualLoading();
         updateButtonsState();
+        donateModal.load(donateId).thenAccept(response -> updateButtonsState());
     }
 
 }

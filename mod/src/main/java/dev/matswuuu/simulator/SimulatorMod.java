@@ -37,7 +37,6 @@ public abstract class SimulatorMod extends JavaMod {
     private static SimulatorMod INSTANCE;
     public static KeyBind OPEN_INVENTORY;
     public static KeyBind OPEN_WORLD_TELEPORT;
-    public static KeyBind OPEN_REBIRTH_MENU;
 
     private final Map<Class<?>, Bean> beans = new HashMap<>();
 
@@ -80,13 +79,6 @@ public abstract class SimulatorMod extends JavaMod {
                 "Меню локаций",
                 Keyboard.KEY_Q,
                 () -> Enginex.getChat().sendChatMessage("/worlds")
-        );
-        OPEN_REBIRTH_MENU = KeyBind.of(
-                "Меню перерождений",
-                Keyboard.KEY_H,
-                () -> {
-
-                }
         );
     }
 

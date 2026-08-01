@@ -28,10 +28,10 @@ public class PetPage extends SelectablePage<Pet> {
     protected SelectableItemElement<Pet> createElement(Pet item) {
         return new SelectableItemElement<Pet>(this, item){
             @Override
-            public SelectableItemElement<Pet> setItem(Pet item) {
+            public void setItem(Pet item) {
+                super.setItem(item);
                 setSelected(item.isSelected());
                 setLocked(item.isLocked());
-                return super.setItem(item);
             }
         };
     }

@@ -7,7 +7,7 @@ import dev.matswuuu.simulator.player.SimulatorPlayer;
 
 import java.util.Set;
 
-public class LootBoxDonateProcessor implements DonateProcessor<SimulatorPlayer> {
+public class LootBoxDonateProcessor implements DonateProcessor<SimulatorPlayer, Void> {
 
     private static final Set<String> IDS = Set.of(
             LootBoxConfig.X3_OPEN_ID,
@@ -23,7 +23,7 @@ public class LootBoxDonateProcessor implements DonateProcessor<SimulatorPlayer> 
     }
 
     @Override
-    public boolean process(SimulatorPlayer simulatorPlayer, PurchaseData purchaseData) {
+    public boolean process(SimulatorPlayer simulatorPlayer, PurchaseData<Void> purchaseData) {
         String donateProductId = purchaseData.id();
         if (IDS.contains(donateProductId)) return true;
 
