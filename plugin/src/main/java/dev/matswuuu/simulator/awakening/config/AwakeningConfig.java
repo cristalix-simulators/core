@@ -1,14 +1,12 @@
 package dev.matswuuu.simulator.awakening.config;
 
-import dev.matswuuu.simulator.visual.display.model.EntityModelDisplay;
-import dev.matswuuu.simulator.visual.display.model.ModelDisplay;
 import dev.matswuuu.simulator.visual.worlddisplay.WorldDisplayDefinition;
 import gg.cristalix.wada.color.Color;
 import gg.cristalix.wada.color.palette.Palette;
-import jakarta.validation.constraints.Min;
 import jakarta.validation.constraints.NotBlank;
 import jakarta.validation.constraints.NotEmpty;
 import jakarta.validation.constraints.NotNull;
+import jakarta.validation.constraints.Positive;
 import lombok.Data;
 import org.hibernate.validator.constraints.time.DurationMin;
 
@@ -26,12 +24,24 @@ public class AwakeningConfig {
     private Color defaultBeamColor = Palette.RED;
     @NotNull
     private WorldDisplayDefinition lazerDisplay;
+
     @DurationMin(millis = 1)
     @NotNull
     private Duration firstPhaseDuration;
     @DurationMin(millis = 1)
     @NotNull
     private Duration secondPhaseDuration;
+    @DurationMin(millis = 1)
+    @NotNull
+    private Duration successPhaseDuration;
+    @DurationMin(millis = 1)
+    @NotNull
+    private Duration failedPhaseDuration;
+
+    @NotBlank
+    private String successAnimation;
+    @NotBlank
+    private String failedAnimation;
     @NotEmpty
     private Set<AwakeningMachine> machines;
 

@@ -28,6 +28,8 @@ public class StatRangeSet {
         statLoop: for (Stat stat : stats) {
             for (StatRange range : this.stats) {
                 if (range.supports(stat)) {
+                    stat.setDisplayName(range.getDisplayName());
+                    stat.setTextureDisplay(range.getTextureDisplay());
                     range.normalize(stat);
                     continue statLoop;
                 }

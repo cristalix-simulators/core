@@ -14,4 +14,12 @@ public class EntityModelDisplay extends ModelDisplay {
     @NotBlank
     private String versionNbt = "bedrockModel2";
 
+    @Override
+    public EntityModelDisplay copy() {
+        EntityModelDisplay display = new EntityModelDisplay();
+        copyTo(display);
+        display.setVersionNbt(getVersionNbt());
+        return display;
+    }
+
 }

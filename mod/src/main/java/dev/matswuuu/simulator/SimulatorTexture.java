@@ -4,6 +4,7 @@ import dev.xdark.clientapi.resource.ResourceLocation;
 import dev.xdark.clientapi.texture.RenderEngine;
 import dev.xdark.clientapi.texture.Texture;
 import gg.cristalix.enginex.Enginex;
+import gg.cristalix.enginex.element.Image;
 import lombok.experimental.UtilityClass;
 
 import java.util.HashSet;
@@ -25,6 +26,7 @@ public class SimulatorTexture {
     public final ResourceLocation INVENTORY_SETTINGS = register(BASE + "menu/menu_settings.png");
     public final ResourceLocation BAN = register(BASE + "cases/ban.png");
     public final ResourceLocation SPIN = register(BASE + "cases/spin.png");
+    public final ResourceLocation LOCK = register(BASE + "menu/lock.png");
 
     static {
         Enginex.getClientApi().resourceManager().registerReloadListener(resourceManager -> reload());
@@ -36,20 +38,27 @@ public class SimulatorTexture {
         return location;
     }
 
+    private void reload(ResourceLocation location) {
+        RenderEngine renderEngine = Enginex.getClientApi().renderEngine();
+        Texture texture = renderEngine.getTexture(location);
+
+        Enginex.getMinecraft().execute(() -> {
+            if (texture != null) {
+                renderEngine.deleteTexture(location);
+            }
+
+            Texture newTexture = renderEngine.newSimpleTexture(location);
+            renderEngine.loadTexture(location, newTexture);
+        });
+    }
+
     public void reload() {
-        for (ResourceLocation location : TEXTURES) {
-            RenderEngine renderEngine = Enginex.getClientApi().renderEngine();
-            Texture texture = renderEngine.getTexture(location);
+        TEXTURES.forEach(SimulatorTexture::reload);
+    }
 
-            Enginex.getMinecraft().execute(() -> {
-                if (texture != null) {
-                    renderEngine.deleteTexture(location);
-                }
-
-                Texture newTexture = renderEngine.newSimpleTexture(location);
-                renderEngine.loadTexture(location, newTexture);
-            });
-        }
+    public Image image(ResourceLocation location) {
+        reload(location);
+        return new Image(location);
     }
 
 }

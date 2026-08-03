@@ -1,5 +1,6 @@
 package dev.matswuuu.simulator;
 
+import dev.matswuuu.config.ConfigSupplier;
 import dev.matswuuu.config.wada.world.LocationProvider;
 import dev.matswuuu.message.MessageService;
 import dev.matswuuu.message.MessageServiceImpl;
@@ -25,7 +26,13 @@ import dev.matswuuu.simulator.donate.listener.BuyDonateProductPayloadListener;
 import dev.matswuuu.simulator.donate.listener.PlayerDonateEventListener;
 import dev.matswuuu.simulator.donate.listener.PlayerFlexibleNpcInteractDonateEventListener;
 import dev.matswuuu.simulator.donate.listener.RequestDonateProductPayloadListener;
+import dev.matswuuu.simulator.event.EventMenu;
+import dev.matswuuu.simulator.event.EventService;
+import dev.matswuuu.simulator.event.command.StartEventCommand;
+import dev.matswuuu.simulator.event.listener.EventRegisterRequestPayloadListener;
+import dev.matswuuu.simulator.event.listener.PlayerFlexibleNpcInteractEventEventListener;
 import dev.matswuuu.simulator.game.GameObject;
+import dev.matswuuu.simulator.game.GameObjectConfig;
 import dev.matswuuu.simulator.game.GameObjectService;
 import dev.matswuuu.simulator.game.aura.AuraFactory;
 import dev.matswuuu.simulator.game.aura.AuraService;
@@ -71,6 +78,7 @@ import dev.matswuuu.simulator.rebirth.RebirthMenu;
 import dev.matswuuu.simulator.rebirth.RebirthService;
 import dev.matswuuu.simulator.rebirth.listener.PlayerFlexibleNpcInteractRebirthEventListener;
 import dev.matswuuu.simulator.rebirth.listener.PlayerRebornPayloadListener;
+import dev.matswuuu.simulator.rebirth.listener.RequestOpenRebirthUpgradeTreePayloadListener;
 import dev.matswuuu.simulator.rebirth.requirement.ResourceRequirementHandler;
 import dev.matswuuu.simulator.rebirth.upgrade.StatRebirthUpgradeHandler;
 import dev.matswuuu.simulator.resourcepack.ResourcePackService;
@@ -93,6 +101,7 @@ import dev.matswuuu.wada.WadaAddons;
 import dev.matswuuu.wada.menu.IAddonsMenuManager;
 import dev.matswuuu.wada.menu.donate.IDonateMenuModule;
 import gg.cristalix.wada.Wada;
+import gg.cristalix.wada.component.keybinding.data.KeyBinding;
 import org.bukkit.Bukkit;
 import org.bukkit.plugin.Plugin;
 import org.bukkit.plugin.PluginManager;
@@ -138,6 +147,7 @@ public abstract class SimulatorModule<T extends ConfigModule> implements AppModu
     protected LootBoxService lootBoxService;
     protected RebirthService rebirthService;
     protected AwakeningService awakeningService;
+    protected EventService eventService;
     protected VisualObjectService visualObjectService;
     protected WorldDisplayManager worldDisplayManager;
     protected MenuService menuService;
@@ -149,6 +159,7 @@ public abstract class SimulatorModule<T extends ConfigModule> implements AppModu
     protected LootBoxMenu lootBoxMenu;
     protected RebirthMenu rebirthMenu;
     protected AwakeningMenu awakeningMenu;
+    protected EventMenu eventMenu;
     protected HudUpdater hudUpdater;
     protected TeleportWorldMenu teleportWorldMenu;
 
@@ -189,6 +200,7 @@ public abstract class SimulatorModule<T extends ConfigModule> implements AppModu
 
         pluginManager.registerEvents(new PlayerFlexibleNpcInteractRebirthEventListener(rebirthMenu), plugin);
         pluginManager.registerEvents(new PlayerFlexibleNpcInteractAwakeningEventListener(awakeningMenu), plugin);
+        pluginManager.registerEvents(new PlayerFlexibleNpcInteractEventEventListener(eventMenu), plugin);
         pluginManager.registerEvents(new PlayerFlexibleNpcInteractWorldEventListener(teleportWorldMenu), plugin);
 
         IAddonsMenuManager menuManager = WadaAddons.get().getMenuManager();
@@ -212,11 +224,13 @@ public abstract class SimulatorModule<T extends ConfigModule> implements AppModu
         messageService.registerListener(new RollLootBoxPayloadListener(lootBoxService, menuService, messageService));
         messageService.registerListener(new BanLootBoxRewardPayloadListener(lootBoxService));
         messageService.registerListener(new PlayerRebornPayloadListener(rebirthService));
+        messageService.registerListener(new RequestOpenRebirthUpgradeTreePayloadListener(configModule.getWadaConfigModule().getUpgradeTreeCustomizer()));
         messageService.registerListener(new AwakeningItemsRequestListener(messageService));
         messageService.registerListener(new AwakeningPurchaseListener(awakeningService, playerService, menuService, messageService));
         messageService.registerListener(new BuyDonateAwakeningPayloadListener(awakeningService, donateService, messageService));
         messageService.registerListener(new PlayerSettingsRequestListener(messageService));
         messageService.registerListener(new PlayerSettingsUpdateListener(settingsService));
+        messageService.registerListener(new EventRegisterRequestPayloadListener(eventService, menuService));
     }
 
     protected void registerCommands(IBukkitCommanderService commanderService) {
@@ -229,6 +243,7 @@ public abstract class SimulatorModule<T extends ConfigModule> implements AppModu
         commanderService.registerCommand(new AddResourceCommand());
         commanderService.registerCommand(new OpenWorldTeleportMenuCommand(teleportWorldMenu));
         commanderService.registerCommand(new WorldTeleportCommand(worldService));
+        commanderService.registerCommand(new StartEventCommand(eventService));
     }
 
     @Override
@@ -273,8 +288,8 @@ public abstract class SimulatorModule<T extends ConfigModule> implements AppModu
         this.statService = new StatService(configModule.getStatConfig());
         this.gameObjectService = new GameObjectService();
         gameObjectService.registerConfig(configModule.getGameResourceConfig());
-        gameObjectService.registerConfig(configModule.getAuraConfig());
-        gameObjectService.registerConfig(configModule.getPetConfig());
+        registerStatConfig(configModule.getAuraConfig());
+        registerStatConfig(configModule.getPetConfig());
         gameObjectService.registerFactory(new GameResourceFactory());
         gameObjectService.registerFactory(new AuraFactory());
         gameObjectService.registerFactory(new PetFactory());
@@ -297,6 +312,13 @@ public abstract class SimulatorModule<T extends ConfigModule> implements AppModu
 
         this.awakeningService = new AwakeningService(visualObjectService, plugin, configModule.getAwakeningConfig());
 
+        this.eventService = new EventService(worldService, configModule.getEventConfig());
+        Bukkit.getScheduler().runTaskTimer(plugin, () -> {
+            eventService.checkEventStart();
+            eventService.checkPortalIntersection(eventMenu);
+            eventService.updateTexts();
+        }, 0, 20);
+
         this.settingsService = new PlayerSettingsService(messageService);
         settingsService.registerUpdateHandler(new PetSettingsHandler(messageService));
 
@@ -310,6 +332,7 @@ public abstract class SimulatorModule<T extends ConfigModule> implements AppModu
         this.lootBoxMenu = new LootBoxMenu(lootBoxService, messageService);
         this.rebirthMenu = new RebirthMenu(rebirthService, messageService);
         this.awakeningMenu = new AwakeningMenu(awakeningService, playerService, messageService);
+        this.eventMenu = new EventMenu(eventService, messageService);
         this.hudUpdater = new HudUpdater(messageService);
         this.teleportWorldMenu = new TeleportWorldMenu(worldService, messageService);
         Bukkit.getScheduler().runTaskTimer(plugin, () -> hudUpdater.updateHud(), 0, 20);
@@ -318,6 +341,26 @@ public abstract class SimulatorModule<T extends ConfigModule> implements AppModu
 
         this.playerFactory = getPlayerFactory();
         this.playerInitializer = getPlayerInitializer();
+        playerInitializer.addKeyBindings(
+                KeyBinding.builder()
+                        .category(playerInitializer.getBindCategory())
+                        .defaultKey(0x16) // U
+                        .description("Механики")
+                        .onPlayerPressed((player, _) -> WadaAddons.get().getMenuManager().getTutorialMenu().openArchive(player))
+                        .build(),
+                KeyBinding.builder()
+                        .category(playerInitializer.getBindCategory())
+                        .defaultKey(0x22) // G
+                        .description("Глоссарий")
+//                        .onPlayerPressed((player, _) -> )
+                        .build(),
+                KeyBinding.builder()
+                        .category(playerInitializer.getBindCategory())
+                        .defaultKey(0x17) // I
+                        .description("Донат-магазин")
+                        .onPlayerPressed((player, _) -> WadaAddons.get().getMenuManager().getDonateMenu().open(player))
+                        .build()
+        );
 
         new RealmInitializer(realmService, configModule.getRealmConfig());
 
@@ -336,6 +379,12 @@ public abstract class SimulatorModule<T extends ConfigModule> implements AppModu
     @Override
     public void destroy() {
         executor.shutdownNow();
+    }
+
+    private void registerStatConfig(ConfigSupplier<? extends GameObjectConfig> config) {
+        gameObjectService.registerConfig(config);
+        statService.enrich(config.get());
+        config.onReload(statService::enrich);
     }
 
 }

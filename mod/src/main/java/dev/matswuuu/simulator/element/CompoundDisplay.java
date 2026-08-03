@@ -1,5 +1,6 @@
 package dev.matswuuu.simulator.element;
 
+import dev.matswuuu.simulator.SimulatorTexture;
 import dev.matswuuu.simulator.game.GameObject;
 import dev.matswuuu.simulator.util.MessageUtils;
 import dev.matswuuu.simulator.visual.display.Display;
@@ -8,6 +9,7 @@ import dev.matswuuu.simulator.visual.display.model.ModelDisplay;
 import dev.matswuuu.simulator.visual.display.texture.TextureDisplay;
 import dev.xdark.clientapi.item.ItemStack;
 import dev.xdark.clientapi.resource.ResourceLocation;
+import gg.cristalix.enginex.Enginex;
 import gg.cristalix.enginex.element.AbstractElement;
 import gg.cristalix.enginex.element.Image;
 import gg.cristalix.enginex.element.item.ItemRender;
@@ -35,13 +37,19 @@ public class CompoundDisplay extends AbstractElement<CompoundDisplay> {
     }
 
     public CompoundDisplay setTexture(String texture) {
-        return setTexture(ResourceLocation.of(texture));
+        if (texture.startsWith("http")) {
+            Enginex.getMinecraft().execute(() ->
+                    Enginex.getTextureManager().loadStaticTextureFromUrl(texture, texture).thenAccept(this::setTexture)
+            );
+            return this;
+        } else {
+            return setTexture(ResourceLocation.of(texture));
+        }
     }
 
     public CompoundDisplay setTexture(ResourceLocation texture) {
         if (image == null) {
-            image = new Image()
-                    .setSkipRenderIfTextureNotLoaded(true)
+            image = SimulatorTexture.image(texture)
                     .setSize(getSize());
         }
         image.setTexture(texture);

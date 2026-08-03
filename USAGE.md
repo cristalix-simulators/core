@@ -1113,7 +1113,6 @@ definitions:
       stats:
         - type: flat
           name: "damage"
-          displayName: "Урон"
           value:
             min: 10
             max: 25
@@ -1121,11 +1120,15 @@ definitions:
           maxValue: 100
         - type: percent
           name: "speed"
-          displayName: "Скорость"
           value:
             min: 0.05
             max: 0.15
 ```
+
+> `name` references a stat registered in `simulator.stat`. The stat's `displayName`
+> and optional `textureDisplay` are resolved from that config server-side, so ranges
+> no longer repeat them.
+
 
 ---
 

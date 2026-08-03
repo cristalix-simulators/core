@@ -6,11 +6,7 @@ import dev.matswuuu.simulator.stat.Stat;
 import lombok.Data;
 import lombok.EqualsAndHashCode;
 
-@EqualsAndHashCode(callSuper = true)
-@Data
 public class FlatStatRange extends StatRange<FlatStat> {
-
-    private DoubleRange value;
 
     @Override
     public boolean supports(Stat stat) {
@@ -21,6 +17,8 @@ public class FlatStatRange extends StatRange<FlatStat> {
     public FlatStat random() {
         FlatStat stat = new FlatStat();
         stat.setName(getName());
+        stat.setDisplayName(getDisplayName());
+        stat.setTextureDisplay(getTextureDisplay());
         stat.setValue(getValue().random());
         return stat;
     }
@@ -35,7 +33,7 @@ public class FlatStatRange extends StatRange<FlatStat> {
         DoubleRange value = getValue();
         String min = FlatStat.getDisplayValue(value.getMin());
         String max = FlatStat.getDisplayValue(value.getMax());
-        return String.format("от %s до %s", min, max);
+        return String.format("от §a%s§r до §a%s§r", min, max);
     }
 
 }

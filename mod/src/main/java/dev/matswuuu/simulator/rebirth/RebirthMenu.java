@@ -13,6 +13,7 @@ import gg.cristalix.enginex.element.button.Button;
 import gg.cristalix.enginex.element.carved.ProgressBar;
 import gg.cristalix.enginex.element.layout.LayoutPriority;
 import gg.cristalix.enginex.element.layout.type.Flex;
+import gg.cristalix.enginex.element.layout.type.HorizontalLayout;
 import gg.cristalix.enginex.element.layout.type.VerticalLayout;
 import gg.cristalix.enginex.element.mask.Mask;
 import gg.cristalix.enginex.event.element.ButtonLeftActionEvent;
@@ -72,17 +73,27 @@ public class RebirthMenu extends AbstractMenu {
 
         this.rebornButton = new Button()
                 .setButtonColor(ButtonColor.GREEN)
-                .setSize(new V3(518, 38));
+                .setSize(new V3(254, 38));
         rebornButton.registerEvent(ButtonLeftActionEvent.class, event -> {
             MessageService.get().sendJson("sim:reborn", null);
             close();
         });
+        Button upgradeTreeButton = new Button("\uE0E9 Дерево прокачек")
+                .setButtonColor(ButtonColor.PURPLE)
+                .setSize(new V3(254, 38));
+        upgradeTreeButton.registerEvent(ButtonLeftActionEvent.class, event -> {
+            MessageService.get().sendJson("sim:reborn-tree-r", null);
+            close();
+        });
+        HorizontalLayout buttonLayout = new HorizontalLayout()
+                .setSpacing(10)
+                .addChild(rebornButton, upgradeTreeButton);
 
         VerticalLayout layout = new VerticalLayout()
                 .setInset(14)
                 .setSpacing(14)
                 .setColor(AbstractMenu.BACKGROUND_COLOR)
-                .addChild(progressLayout, requirementsGroup, upgradesGroup, rebornButton);
+                .addChild(progressLayout, requirementsGroup, upgradesGroup, buttonLayout);
 
         getRootElement().addChild(layout);
         setHeader("Перерождение");

@@ -48,6 +48,7 @@ public class FlatStat extends Stat {
         FlatStat stat = new FlatStat();
         stat.setName(getName());
         stat.setDisplayName(getDisplayName());
+        stat.setTextureDisplay(getTextureDisplay());
         stat.setValue(getValue());
         stat.setMinValue(getMinValue());
         stat.setMaxValue(getMaxValue());

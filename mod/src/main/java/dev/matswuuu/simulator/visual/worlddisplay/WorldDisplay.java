@@ -16,8 +16,7 @@ public class WorldDisplay extends WorldCompoundDisplay implements VisualObject {
     private UUID objectId;
 
     public WorldDisplay() {
-        setFrustumCulling(false);
-        setSize(new V3(1, 1, 1));
+
     }
 
     public void apply(WorldDisplayData data) {

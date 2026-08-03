@@ -1,9 +1,11 @@
 package dev.matswuuu.simulator.stat.range;
 
 import dev.matswuuu.simulator.TypeRegistry;
+import dev.matswuuu.simulator.random.DoubleRange;
 import dev.matswuuu.simulator.stat.FlatStat;
 import dev.matswuuu.simulator.stat.PercentStat;
 import dev.matswuuu.simulator.stat.Stat;
+import dev.matswuuu.simulator.visual.display.texture.TextureDisplay;
 import lombok.Data;
 
 @Data
@@ -16,6 +18,9 @@ public abstract class StatRange<T extends Stat> {
     });
 
     protected String name;
+    protected String displayName;
+    protected DoubleRange value;
+    protected TextureDisplay textureDisplay;
 
     public StatRange() {
 

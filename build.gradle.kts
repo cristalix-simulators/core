@@ -7,6 +7,7 @@ plugins {
 val publishedModules = listOf(
     "plugin",
     "commons",
+    "event-plugin",
     "aura:aura-commons",
     "aura:aura-mod",
 //    "aura:aura-plugin",

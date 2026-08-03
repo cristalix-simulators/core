@@ -47,7 +47,7 @@ public class WorldCompoundDisplay extends AbstractElement<WorldCompoundDisplay> 
 
     public WorldCompoundDisplay setTexture(ResourceLocation texture) {
         if (image == null) {
-            image = new Image()
+            image = SimulatorTexture.image(texture)
                     .setSize(getSize());
         }
         image.setTexture(SimulatorTexture.BAN);

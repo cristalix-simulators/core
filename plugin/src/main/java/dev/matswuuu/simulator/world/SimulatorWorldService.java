@@ -8,6 +8,7 @@ import dev.matswuuu.simulator.world.config.SimulatorWorldDefinition;
 import dev.matswuuu.simulator.world.config.WorldConfig;
 import dev.matswuuu.world.BaseWorld;
 import dev.matswuuu.world.WorldPoint;
+import jakarta.validation.constraints.NotNull;
 import net.minecraft.server.v1_12_R1.BlockPosition;
 import net.minecraft.server.v1_12_R1.MinecraftServer;
 import net.minecraft.server.v1_12_R1.PacketPlayOutBlockChange;
@@ -25,6 +26,7 @@ import ru.cristalix.core.tinyprotocol.ProtocolInjector;
 import java.util.*;
 import java.util.concurrent.CompletableFuture;
 import java.util.concurrent.ConcurrentHashMap;
+import java.util.stream.IntStream;
 
 public class SimulatorWorldService {
 
@@ -86,16 +88,20 @@ public class SimulatorWorldService {
     }
 
     private void loadWorlds(WorldConfig worldConfig) {
-        CompletableFuture<?>[] futures = worldConfig.getWorlds().stream()
-                .map(worldDefinition ->
-                    loadMap(worldDefinition.getMap())
-                            .thenAcceptAsync(world -> loadWorld(worldDefinition, world), MinecraftServer.SERVER::postToMainThread)
-                )
+        List<SimulatorWorldDefinition> worlds = worldConfig.getWorlds();
+        CompletableFuture<?>[] futures = IntStream.range(0, worlds.size())
+                .mapToObj(i -> {
+                    SimulatorWorldDefinition worldDefinition = worlds.get(i);
+                    return loadMap(worldDefinition.getMap())
+                            .thenAcceptAsync(world -> loadWorld(i, worldDefinition, world), MinecraftServer.SERVER::postToMainThread);
+                })
                 .toArray(CompletableFuture[]::new);
         CompletableFuture.allOf(futures).join();
     }
 
-    private void loadWorld(SimulatorWorldDefinition worldDefinition, BaseWorld map) {
+    private void loadWorld(int index,
+                           SimulatorWorldDefinition worldDefinition,
+                           BaseWorld map) {
         World world = map.getWorld();
         var nmsWorld = WorldUtils.getNMSWorld(world);
 
@@ -130,6 +136,7 @@ public class SimulatorWorldService {
                 .previewTexture(worldDefinition.getPreviewTexture())
                 .map(map)
                 .constantTime(worldDefinition.getConstantTime())
+                .index(index)
                 .build();
         worlds.put(id, simulatorWorld);
     }

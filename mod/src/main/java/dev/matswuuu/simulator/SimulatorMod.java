@@ -3,6 +3,7 @@ package dev.matswuuu.simulator;
 import dev.matswuuu.simulator.awakening.AwakeningManager;
 import dev.matswuuu.simulator.awakening.AwakeningTargetData;
 import dev.matswuuu.simulator.element.HudService;
+import dev.matswuuu.simulator.event.EventMenuManager;
 import dev.matswuuu.simulator.game.GameObject;
 import dev.matswuuu.simulator.game.IdentifiableGameObject;
 import dev.matswuuu.simulator.lootbox.LootBoxMenuManager;
@@ -21,6 +22,7 @@ import dev.matswuuu.simulator.visual.beam.GuardianBeamData;
 import dev.matswuuu.simulator.visual.display.Display;
 import dev.matswuuu.simulator.visual.display.item.ClientItemDisplay;
 import dev.matswuuu.simulator.visual.display.item.ItemDisplay;
+import dev.matswuuu.simulator.visual.display.texture.TextureDisplay;
 import dev.matswuuu.simulator.visual.worlddisplay.WorldDisplayData;
 import dev.matswuuu.simulator.visual.worlddisplay.WorldDisplayManager;
 import dev.matswuuu.simulator.world.WorldTeleportMenuManager;
@@ -60,6 +62,7 @@ public abstract class SimulatorMod extends JavaMod {
         registerBean(new LootBoxMenuManager());
         registerBean(new RebirthMenuManager());
         registerBean(new WorldTeleportMenuManager());
+        registerBean(new EventMenuManager());
 
         visualObjectService.registerVisualType(GuardianBeamData.TYPE, GuardianBeamData.class);
         visualObjectService.registerVisualType(AwakeningTargetData.TYPE, AwakeningTargetData.class);
@@ -107,6 +110,7 @@ public abstract class SimulatorMod extends JavaMod {
     public void asyncOnLoad() {
         Display.REGISTRY.registerSubtype("bukkit-item", ClientItemDisplay.class);
         ItemDisplay.REGISTRY.registerSubtype("bukkit-item", ClientItemDisplay.class);
+        Display.REGISTRY.registerSubtype("aura-texture", TextureDisplay.class);
 
         MessageUtils.registerDeserializer(Stat.REGISTRY);
         MessageUtils.registerDeserializer(StatRange.REGISTRY);

@@ -1,5 +1,7 @@
 package dev.matswuuu.simulator.game;
 
+import dev.matswuuu.simulator.visual.display.Display;
+
 import java.util.Objects;
 
 public interface GameObjectDefinition<T extends GameObject> {
@@ -12,6 +14,10 @@ public interface GameObjectDefinition<T extends GameObject> {
 
     default boolean supports(GameObject object) {
         return Objects.equals(object.getName(), getName());
+    }
+
+    default Display getDisplay() {
+        return null;
     }
 
 }

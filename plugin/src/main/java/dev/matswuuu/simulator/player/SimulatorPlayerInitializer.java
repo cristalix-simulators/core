@@ -15,16 +15,21 @@ import dev.matswuuu.simulator.stat.StatService;
 import dev.matswuuu.simulator.visual.VisualObjectService;
 import dev.matswuuu.simulator.visual.WorldVisualObject;
 import dev.matswuuu.simulator.world.SimulatorWorldService;
+import gg.cristalix.wada.Wada;
+import gg.cristalix.wada.component.keybinding.data.KeyBinding;
+import lombok.Getter;
 import org.bukkit.GameMode;
 import org.bukkit.attribute.Attribute;
 import org.bukkit.entity.Player;
 
-import java.util.Collection;
-import java.util.Map;
-import java.util.Set;
+import java.util.*;
 import java.util.stream.Collectors;
 
 public abstract class SimulatorPlayerInitializer<T extends SimulatorPlayer> {
+
+    private final List<KeyBinding> keyBindings = new ArrayList<>();
+    @Getter
+    private final String bindCategory;
 
     protected final SimulatorWorldService worldService;
     protected final SimulatorPlayerService<?> playerService;
@@ -37,7 +42,8 @@ public abstract class SimulatorPlayerInitializer<T extends SimulatorPlayer> {
     protected final VisualObjectService visualObjectService;
     protected final ConfigSupplier<GameResourceConfig> resourceConfig;
 
-    protected SimulatorPlayerInitializer(SimulatorWorldService worldService,
+    protected SimulatorPlayerInitializer(String bindCategory,
+                                         SimulatorWorldService worldService,
                                          SimulatorPlayerService<?> playerService,
                                          ResourcePackService resourcePackService,
                                          StatService statService,
@@ -47,6 +53,7 @@ public abstract class SimulatorPlayerInitializer<T extends SimulatorPlayer> {
                                          PlayerSettingsService settingsService,
                                          VisualObjectService visualObjectService,
                                          ConfigSupplier<GameResourceConfig> resourceConfig) {
+        this.bindCategory = bindCategory;
         this.worldService = worldService;
         this.playerService = playerService;
         this.resourcePackService = resourcePackService;
@@ -57,6 +64,10 @@ public abstract class SimulatorPlayerInitializer<T extends SimulatorPlayer> {
         this.settingsService = settingsService;
         this.visualObjectService = visualObjectService;
         this.resourceConfig = resourceConfig;
+    }
+
+    public void addKeyBindings(KeyBinding... keyBindings) {
+        this.keyBindings.addAll(Arrays.asList(keyBindings));
     }
 
     public void initializeData(T simulatorPlayer) {
@@ -93,6 +104,8 @@ public abstract class SimulatorPlayerInitializer<T extends SimulatorPlayer> {
                 .ifPresent(activeAura -> auraService.setSelected(simulatorPlayer, activeAura, true));
         simulatorPlayer.getActivePets()
                 .forEach(activePet -> petService.setSelected(simulatorPlayer, activePet, true));
+
+        Wada.get().getKeyBindingManager().add(player, keyBindings);
     }
 
     public void initializeMods(T simulatorPlayer) {

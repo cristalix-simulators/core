@@ -1,6 +1,7 @@
 package dev.matswuuu.simulator.stat.config;
 
 import dev.matswuuu.simulator.stat.Stat;
+import dev.matswuuu.simulator.visual.display.texture.TextureDisplay;
 import jakarta.validation.constraints.NotBlank;
 import lombok.Data;
 
@@ -13,6 +14,7 @@ public abstract class StatDefinition {
     private String displayName;
     @NotBlank
     private String description;
+    private TextureDisplay textureDisplay;
 
     public abstract Stat createStat();
 

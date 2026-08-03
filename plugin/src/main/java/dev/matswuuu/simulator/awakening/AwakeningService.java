@@ -1,18 +1,17 @@
 package dev.matswuuu.simulator.awakening;
 
-import com.google.common.collect.Sets;
 import dev.matswuuu.config.ConfigSupplier;
 import dev.matswuuu.simulator.awakening.config.AwakeningConfig;
 import dev.matswuuu.simulator.awakening.config.AwakeningMachine;
 import dev.matswuuu.simulator.game.IdentifiableGameObject;
 import dev.matswuuu.simulator.player.SimulatorPlayer;
 import dev.matswuuu.simulator.rare.HasRarity;
-import dev.matswuuu.simulator.util.ModelDisplayUtils;
+import dev.matswuuu.simulator.rare.Rarity;
 import dev.matswuuu.simulator.util.RarityUtils;
-import dev.matswuuu.simulator.util.TimeUtils;
-import dev.matswuuu.simulator.visual.VisualObject;
 import dev.matswuuu.simulator.visual.VisualObjectService;
 import dev.matswuuu.simulator.visual.beam.GuardianBeam;
+import dev.matswuuu.simulator.visual.display.Display;
+import dev.matswuuu.simulator.visual.display.model.ModelDisplay;
 import dev.matswuuu.simulator.visual.worlddisplay.WorldDisplay;
 import dev.matswuuu.simulator.visual.worlddisplay.WorldDisplayDefinition;
 import dev.matswuuu.simulator.world.SimulatorWorld;
@@ -20,15 +19,13 @@ import dev.matswuuu.world.BaseWorld;
 import dev.matswuuu.world.WorldPoint;
 import gg.cristalix.wada.color.Color;
 import gg.cristalix.wada.color.palette.Palette;
-import gg.cristalix.wada.color.util.ColorUtil;
 import lombok.extern.slf4j.Slf4j;
-import net.minecraft.server.v1_12_R1.EntityArmorStand;
 import org.bukkit.Bukkit;
-import org.bukkit.Location;
 import org.bukkit.plugin.Plugin;
 
 import java.time.Duration;
 import java.util.*;
+import java.util.concurrent.ThreadLocalRandom;
 import java.util.stream.Collectors;
 import java.util.stream.Stream;
 
@@ -53,17 +50,11 @@ public class AwakeningService {
                 .findFirst();
     }
 
-    private void run(Runnable action, Duration delay) {
-        Bukkit.getScheduler().runTaskLater(plugin, action, delay.toMillis() / 50);
-    }
-
-    public void awake(SimulatorPlayer simulatorPlayer, IdentifiableGameObject gameObject) {
-        SimulatorWorld simulatorWorld = simulatorPlayer.getCurrentWorld();
-        BaseWorld map = simulatorWorld.getMap();
-
+    private Set<GuardianBeam> getBeams(BaseWorld map,
+                                       WorldPoint targetPoint,
+                                       IdentifiableGameObject gameObject) {
         AwakeningConfig config = awakeningConfig.get();
-        WorldPoint targetPoint = map.requirePoint(config.getTargetObjectPoint());
-        Set<GuardianBeam> beams = map.getPoints(config.getBeamSourcePoint()).stream()
+        return map.getPoints(config.getBeamSourcePoint()).stream()
                 .map(point -> {
                     Color color = gameObject instanceof HasRarity hasRarity
                             ? RarityUtils.getColor(hasRarity.getRarity()) : config.getDefaultBeamColor();
@@ -79,26 +70,66 @@ public class AwakeningService {
                 })
                 .collect(Collectors.toSet());
 
+    }
+
+    private void run(Runnable action, Duration delay) {
+        Bukkit.getScheduler().runTaskLater(plugin, action, delay.toMillis() / 50);
+    }
+
+    public void awake(SimulatorPlayer simulatorPlayer,
+                      AwakeningMachine machine,
+                      IdentifiableGameObject gameObject) {
+        AwakeningConfig config = awakeningConfig.get();
+        SimulatorWorld simulatorWorld = simulatorPlayer.getCurrentWorld();
+        BaseWorld map = simulatorWorld.getMap();
+
+        double probability = machine.getProbability(gameObject instanceof HasRarity hasRarity
+                ? hasRarity.getRarity() : Rarity.COMMON);
+        boolean success = ThreadLocalRandom.current().nextDouble() < probability;
+        // TODO: Finish logic
+
+        WorldPoint targetPoint = map.requirePoint(config.getTargetObjectPoint());
+        Set<GuardianBeam> beams = getBeams(map, targetPoint, gameObject);
+
         AwakeningTarget awakeningTarget = new AwakeningTarget(targetPoint.getAdjustedLocation());
-        awakeningTarget.setDisplay(gameObject.getDisplay());
-        awakeningTarget.setScale(3);
+        Display display = gameObject.getDisplay().copy();
+        awakeningTarget.setDisplay(display);
+        awakeningTarget.setScale(2.6);
 
         visualObjectService.addViewers(simulatorPlayer, Stream.concat(Stream.of(awakeningTarget), beams.stream()).toList());
 
         WorldDisplayDefinition lazerDefinition = config.getLazerDisplay();
         WorldPoint worldPoint = map.requirePoint(lazerDefinition.getLocation());
-        WorldDisplay worldDisplay = new WorldDisplay(worldPoint.getAdjustedLocation());
-        worldDisplay.setModelDisplay(lazerDefinition.getDisplay());
-        worldDisplay.setScale(lazerDefinition.getScale());
-        worldDisplay.setSize(lazerDefinition.getSize());
+        WorldDisplay lazerDisplay = new WorldDisplay(worldPoint.getAdjustedLocation());
+        lazerDisplay.setModelDisplay(lazerDefinition.getDisplay());
+        lazerDisplay.setScale(lazerDefinition.getScale());
+        lazerDisplay.setSize(lazerDefinition.getSize());
 
+        Duration nextPhaseDuration = config.getFirstPhaseDuration();
         run(() -> {
             visualObjectService.removeViewers(simulatorPlayer, beams);
-            visualObjectService.addViewers(simulatorPlayer, worldDisplay);
-        }, config.getFirstPhaseDuration());
+            visualObjectService.addViewers(simulatorPlayer, lazerDisplay);
+        }, nextPhaseDuration);
+
+        if (display instanceof ModelDisplay modelDisplay) {
+            nextPhaseDuration = nextPhaseDuration.plus(config.getSecondPhaseDuration());
+            run(() -> {
+                visualObjectService.removeViewers(simulatorPlayer, lazerDisplay);
+                modelDisplay.setAnimation(success ? config.getSuccessAnimation() : config.getFailedAnimation());
+                System.out.println(modelDisplay.getAnimation());
+                System.out.println(modelDisplay.getAnimation());
+                System.out.println(modelDisplay.getAnimation());
+                System.out.println(modelDisplay.getAnimation());
+                System.out.println(modelDisplay.getAnimation());
+                visualObjectService.updateViewers(simulatorPlayer, awakeningTarget);
+            }, nextPhaseDuration);
+        }
+
+        Duration resultDuration = success ? config.getSuccessPhaseDuration() : config.getFailedPhaseDuration();
+        nextPhaseDuration = nextPhaseDuration.plus(resultDuration);
         run(() -> {
-            visualObjectService.removeViewers(simulatorPlayer, awakeningTarget, worldDisplay);
-        }, config.getFirstPhaseDuration().plus(config.getSecondPhaseDuration()));
+            visualObjectService.removeViewers(simulatorPlayer, awakeningTarget, lazerDisplay);
+        }, nextPhaseDuration);
 
         log.info("Player {} awakened object {}", simulatorPlayer.getId(), gameObject.getId());
     }

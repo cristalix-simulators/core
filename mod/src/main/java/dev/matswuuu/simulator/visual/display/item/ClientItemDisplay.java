@@ -14,4 +14,11 @@ public class ClientItemDisplay implements ItemDisplay {
         return (T) item;
     }
 
+    @Override
+    public ClientItemDisplay copy() {
+        ClientItemDisplay display = new ClientItemDisplay();
+        display.setItem(item);
+        return display;
+    }
+
 }

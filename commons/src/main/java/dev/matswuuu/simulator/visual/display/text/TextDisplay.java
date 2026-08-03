@@ -10,4 +10,11 @@ public class TextDisplay implements Display {
 
     private String text;
 
+    @Override
+    public TextDisplay copy() {
+        TextDisplay display = new TextDisplay();
+        display.setText(getText());
+        return display;
+    }
+
 }

@@ -486,11 +486,15 @@ aliens:
       stats:
         - type: flat
           name: "production-amount"
-          displayName: "Добыча"
           value: { min: 1, max: 5 }
           minValue: 0
           maxValue: 100
 ```
+
+> `name` references a stat registered in `simulator.stat`; its `displayName` and
+> optional `textureDisplay` are resolved from there server-side, so ranges no
+> longer repeat them.
+
 
 ### 4.4 How It Wires in ConfigModule
 

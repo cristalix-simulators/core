@@ -2,6 +2,7 @@ package dev.matswuuu.simulator.awakening.listener;
 
 import dev.matswuuu.message.MessageService;
 import dev.matswuuu.message.PayloadListener;
+import dev.matswuuu.simulator.awakening.AwakeningDonateProcessor;
 import dev.matswuuu.simulator.awakening.AwakeningMenuPayload;
 import dev.matswuuu.simulator.awakening.AwakeningService;
 import dev.matswuuu.simulator.awakening.config.AwakeningMachine;
@@ -47,7 +48,8 @@ public class BuyDonateAwakeningPayloadListener implements PayloadListener<Awaken
                 .orElseThrow(() -> new IllegalStateException("No item found for: %s".formatted(itemId)));
 
         String productId = awakeningMachine.getDonateId();
-        donateService.proceedPurchase(simulatorPlayer, productId, 1, gameObject)
+        var awakeningData = new AwakeningDonateProcessor.AwakeningData(awakeningMachine, gameObject);
+        donateService.proceedPurchase(simulatorPlayer, productId, 1, awakeningData)
                 .thenAccept(result -> {
                     var response = new BuyDonateProductPayload(productId, 1);
                     response.setErrorMessage(result.getErrorMessage());

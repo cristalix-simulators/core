@@ -23,19 +23,17 @@ public class RewardPreviewElement extends Button {
     public static final V3 SIZE = new V3(108, 138);
 
     private final LootBoxMenu menu;
-    private final LootBoxReward reward;
     private final Image banImage;
 
     private boolean banned;
 
     public RewardPreviewElement(LootBoxMenu menu, LootBoxReward reward) {
         this.menu = menu;
-        this.reward = reward;
 
         CompoundDisplay compoundDisplay = new CompoundDisplay()
                 .apply(reward.getGameObject())
                 .setSize(new V3(64, 64))
-                .setPosY(36)
+                .setPosY(28)
                 .setOriginAndAlign(Relative.TOP);
         this.banImage = new Image(SimulatorTexture.BAN)
                 .setSize(new V3(72, 72))

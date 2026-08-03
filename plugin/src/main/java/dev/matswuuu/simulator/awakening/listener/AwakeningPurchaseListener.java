@@ -55,7 +55,7 @@ public class AwakeningPurchaseListener implements PayloadListener<AwakeningMenuP
         }
 
         playerService.takeItems(simulatorPlayer, items);
-        awakeningService.awake(simulatorPlayer, gameObject);
+        awakeningService.awake(simulatorPlayer, awakeningMachine, gameObject);
 
         var response = new AwakeningMenuPayload();
         response.setErrorMessage(null);
