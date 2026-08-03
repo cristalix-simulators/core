@@ -21,4 +21,21 @@ public class ModelDisplay implements Display {
         return path != null && !path.isEmpty();
     }
 
+    @Override
+    public ModelDisplay copy() {
+        ModelDisplay display = new ModelDisplay();
+        copyTo(display);
+        return display;
+    }
+
+    protected void copyTo(ModelDisplay target) {
+        target.setPath(getPath());
+        target.setTexturePath(getTexturePath());
+        target.setAnimation(getAnimation());
+        target.setScale(getScale());
+        target.setBaseSize(getBaseSize());
+        target.setPos(getPos().clone());
+        target.setRotation(getRotation().clone());
+    }
+
 }

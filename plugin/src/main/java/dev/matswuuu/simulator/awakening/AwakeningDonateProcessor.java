@@ -10,7 +10,7 @@ import dev.matswuuu.simulator.player.SimulatorPlayer;
 
 import java.util.Objects;
 
-public class AwakeningDonateProcessor implements DonateProcessor<SimulatorPlayer, IdentifiableGameObject> {
+public class AwakeningDonateProcessor implements DonateProcessor<SimulatorPlayer, AwakeningDonateProcessor.AwakeningData> {
 
     private final AwakeningService awakeningService;
     private final ConfigSupplier<AwakeningConfig> awakeningConfig;
@@ -23,15 +23,22 @@ public class AwakeningDonateProcessor implements DonateProcessor<SimulatorPlayer
 
     @Override
     public boolean process(SimulatorPlayer simulatorPlayer,
-                           PurchaseData<IdentifiableGameObject> purchaseData) {
+                           PurchaseData<AwakeningData> purchaseData) {
         boolean match = awakeningConfig.get().getMachines().stream()
                 .map(AwakeningMachine::getDonateId)
                 .anyMatch(purchaseData.id()::equals);
         if (match) {
+            AwakeningData awakeningData = purchaseData.data();
+            awakeningService.awake(simulatorPlayer, awakeningData.machine(), awakeningData.gameObject());
             return true;
         }
-        awakeningService.awake(simulatorPlayer, purchaseData.data());
+
         return false;
+    }
+
+    public record AwakeningData(AwakeningMachine machine,
+                                IdentifiableGameObject gameObject) {
+
     }
 
 }

@@ -16,4 +16,16 @@ public class TextureDisplay implements Display {
         return path != null && !path.isEmpty();
     }
 
+    @Override
+    public TextureDisplay copy() {
+        TextureDisplay display = new TextureDisplay();
+        copyTo(display);
+        return display;
+    }
+
+    protected void copyTo(TextureDisplay target) {
+        target.setPath(getPath());
+        target.setHash(getHash());
+    }
+
 }

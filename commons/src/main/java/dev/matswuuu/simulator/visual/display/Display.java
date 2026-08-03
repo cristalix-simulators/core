@@ -13,4 +13,6 @@ public interface Display {
         map.put(TextDisplay.TYPE, TextureDisplay.class);
     });
 
+    Display copy();
+
 }

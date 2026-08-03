@@ -8,6 +8,16 @@ import lombok.EqualsAndHashCode;
 @Data
 public class AuraTextureDisplay extends TextureDisplay {
 
+    public static final String TYPE = "aura-texture";
+
     private String name;
+
+    @Override
+    public AuraTextureDisplay copy() {
+        AuraTextureDisplay display = new AuraTextureDisplay();
+        copyTo(display);
+        display.setName(getName());
+        return display;
+    }
 
 }

@@ -15,6 +15,7 @@ import dev.matswuuu.simulator.game.pet.config.PetConfig;
 import dev.matswuuu.simulator.core.realm.RealmConfig;
 import dev.matswuuu.simulator.database.MongoConfig;
 import dev.matswuuu.simulator.donate.config.DonateConfig;
+import dev.matswuuu.simulator.event.config.EventConfig;
 import dev.matswuuu.simulator.game.resource.config.GameResourceConfig;
 import dev.matswuuu.simulator.leaderboard.LeaderboardConfig;
 import dev.matswuuu.simulator.lootbox.config.LootBoxConfig;
@@ -73,6 +74,8 @@ public abstract class ConfigModule implements AppModule {
     @Getter
     private ConfigSupplier<AwakeningConfig> awakeningConfig;
     @Getter
+    private ConfigSupplier<EventConfig> eventConfig;
+    @Getter
     private ConfigSupplier<WorldDisplayConfig> worldDisplayConfig;
 
     @Getter
@@ -122,6 +125,7 @@ public abstract class ConfigModule implements AppModule {
         this.petConfig = service.registerConfig(PetConfig.class, "simulator.pet");
         this.rebirthConfig = service.registerConfig(RebirthConfig.class, "simulator.rebirth");
         this.awakeningConfig = service.registerConfig(AwakeningConfig.class, "simulator.awakening");
+        this.eventConfig = service.registerConfig(EventConfig.class, "simulator.event");
         this.worldDisplayConfig = service.registerConfig(WorldDisplayConfig.class, "simulator.visual.worldDisplay");
     }
 

@@ -24,4 +24,11 @@ public class BukkitItemDisplay implements ItemDisplay {
         return itemStack;
     }
 
+    @Override
+    public BukkitItemDisplay copy() {
+        BukkitItemDisplay display = new BukkitItemDisplay();
+        display.setItemStack(itemStack);
+        return display;
+    }
+
 }

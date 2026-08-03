@@ -1,0 +1,156 @@
+package dev.matswuuu.simulator.event;
+
+import dev.matswuuu.config.ConfigSupplier;
+import dev.matswuuu.simulator.event.config.EventConfig;
+import dev.matswuuu.simulator.player.SimulatorPlayer;
+import dev.matswuuu.simulator.world.SimulatorWorld;
+import dev.matswuuu.simulator.world.SimulatorWorldService;
+import dev.matswuuu.world.BaseWorld;
+import dev.matswuuu.world.zone.WorldZone;
+import gg.cristalix.wada.Wada;
+import gg.cristalix.wada.component.alert.data.ItemTitle;
+import gg.cristalix.wada.component.worldtext.IWorldTextManager;
+import gg.cristalix.wada.component.worldtext.data.WorldText;
+import org.bukkit.Bukkit;
+import org.bukkit.Location;
+import org.bukkit.entity.Player;
+import ru.cristalix.core.multiarena.ArenaStatus;
+
+import java.time.Duration;
+import java.time.LocalTime;
+import java.util.*;
+import java.util.stream.Collectors;
+
+public class EventService {
+
+    private static final String TEXT_METADATA = "event-text";
+    private static final String PORTAL_ZONE = "event-portal";
+    private static final int START_TOLERANCE_SECONDS = 60;
+
+    private final Map<UUID, WorldZone> portalZones = new HashMap<>();
+    private final Set<UUID> portalPlayers = new HashSet<>();
+
+    private final SimulatorWorldService worldService;
+    private final ConfigSupplier<EventConfig> eventConfig;
+    private EventData currentEvent;
+
+    public EventService(SimulatorWorldService worldService,
+                        ConfigSupplier<EventConfig> eventConfig) {
+        this.worldService = worldService;
+        this.eventConfig = eventConfig;
+        init(eventConfig.get());
+    }
+
+    private void init(EventConfig eventConfig) {
+        for (SimulatorWorld world : worldService.getWorlds()) {
+            BaseWorld map = world.getMap();
+            map.getZone(PORTAL_ZONE)
+                    .ifPresent(zone -> portalZones.put(map.getWorld().getUID(), zone));
+        }
+    }
+
+    public void checkEventStart() {
+        LocalTime now = LocalTime.now();
+        eventConfig.get().getEvents().stream()
+                .filter(event -> event.getTime().stream()
+                        .anyMatch(time -> Duration.between(time, now).abs().getSeconds() <= START_TOLERANCE_SECONDS))
+                .findFirst()
+                .ifPresent(this::startEvent);
+    }
+
+    public void checkPortalIntersection(EventMenu eventMenu) {
+        Set<UUID> portalPlayers = new HashSet<>();
+        for (Player player : Bukkit.getOnlinePlayers()) {
+            SimulatorPlayer simulatorPlayer = player.getBungeePlayer();
+            Location location = player.getLocation();
+            UUID worldId = location.getWorld().getUID();
+            WorldZone worldZone = portalZones.get(worldId);
+
+            if (worldZone != null && worldZone.contains(location)) {
+                UUID playerId = simulatorPlayer.getId();
+                portalPlayers.add(playerId);
+                if (!this.portalPlayers.contains(playerId)) {
+                    this.portalPlayers.add(playerId);
+                    eventMenu.open(simulatorPlayer);
+                }
+            }
+        }
+
+        this.portalPlayers.retainAll(portalPlayers);
+    }
+
+    public void updateTexts() {
+        String text;
+        if (currentEvent != null) {
+            EventProperties eventProperties = currentEvent.getProperties();
+            int waiting = currentEvent.getOnline(ArenaStatus.WAITING_PLAYERS);
+            int playing = currentEvent.getOnline(ArenaStatus.STARTED);
+            text = "§e%s\n§rОжидают §a%s\n§rОнлайн §a%s".formatted(eventProperties.getDisplayName(), waiting, playing);
+        } else {
+            text = getNextEvent()
+                    .map(eventProperties -> {
+                        long timeLeft = Duration.between(LocalTime.now(), eventProperties.getNextTime()).toSeconds();
+                        long hours = timeLeft / 3600;
+                        long minutes = (timeLeft % 3600) / 60;
+                        long seconds = timeLeft % 60;
+                        return "§e%s\nДо начала: §a%02d:%02d:%02d".formatted(
+                                eventProperties.getDisplayName(), hours, minutes, seconds);
+                    })
+                    .orElse("");
+        }
+
+        IWorldTextManager worldTextManager = Wada.get().getWorldTextManager();
+        worldTextManager.getWorldTextsById().values().stream()
+                .filter(worldText -> worldText.getBoolean(TEXT_METADATA))
+                .forEach(worldText -> worldTextManager.setText(worldText, text));
+    }
+
+    public Optional<EventProperties> getEventProperties(String eventId) {
+        return eventConfig.get().getEvents().stream()
+                .filter(event -> event.getId().equals(eventId))
+                .findFirst();
+    }
+
+    public Set<String> getEventIds() {
+        return eventConfig.get().getEvents().stream()
+                .map(EventProperties::getId)
+                .collect(Collectors.toSet());
+    }
+
+    public Optional<EventData> getCurrentEvent() {
+        return Optional.ofNullable(currentEvent);
+    }
+
+    public Optional<EventProperties> getNextEvent() {
+        int now = LocalTime.now().toSecondOfDay();
+        EventProperties found = null;
+        int minDiff = Integer.MAX_VALUE;
+        for (EventProperties event : eventConfig.get().getEvents()) {
+            for (LocalTime time : event.getTime()) {
+                int diff = (time.toSecondOfDay() - now + 86400) % 86400;
+                if (diff < minDiff) {
+                    minDiff = diff;
+                    found = event;
+                }
+            }
+        }
+        return Optional.ofNullable(found);
+    }
+
+    public void startEvent(EventProperties eventProperties) {
+        this.currentEvent = new EventData(eventProperties);
+
+        ItemTitle itemTitle = ItemTitle.builder()
+                .itemStack(eventProperties.getTitleItemStack().getItemStack())
+                .title("§e" + eventProperties.getDisplayName())
+                .subTitle("§aВперед к порталу!")
+                .build();
+        Wada.get().getAlertManager().sendItemTitle(itemTitle, Bukkit.getOnlinePlayers());
+    }
+
+    public Optional<String> register(SimulatorPlayer simulatorPlayer, String eventId) {
+
+        return Optional.empty();
+    }
+
+}

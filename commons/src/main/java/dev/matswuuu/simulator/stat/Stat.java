@@ -2,6 +2,7 @@ package dev.matswuuu.simulator.stat;
 
 import dev.matswuuu.simulator.TypeRegistry;
 import dev.matswuuu.simulator.number.BigNumber;
+import dev.matswuuu.simulator.visual.display.texture.TextureDisplay;
 import lombok.Data;
 
 @Data
@@ -14,6 +15,7 @@ public abstract class Stat implements Comparable<Stat> {
 
     private String name;
     private String displayName;
+    private TextureDisplay textureDisplay;
 
     public abstract double getValue();
 
@@ -31,7 +33,6 @@ public abstract class Stat implements Comparable<Stat> {
     }
 
     public String getWithName() {
-        // TODO: i18n
         return displayName + " " + getDisplayValue();
     }
 

@@ -18,5 +18,6 @@ public class SimulatorWorld {
     private final BaseWorld map;
     @Builder.Default
     private final long constantTime = NO_CONSTANT_TIME;
+    private final int index;
 
 }

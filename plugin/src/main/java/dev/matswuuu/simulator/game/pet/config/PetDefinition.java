@@ -5,14 +5,16 @@ import dev.matswuuu.simulator.game.GameObjectDefinition;
 import dev.matswuuu.simulator.pet.Pet;
 import dev.matswuuu.simulator.rare.HasRarityDefinition;
 import dev.matswuuu.simulator.rare.Rarity;
+import dev.matswuuu.simulator.stat.HasStatsDefinition;
 import dev.matswuuu.simulator.stat.range.StatRangeSet;
+import dev.matswuuu.simulator.visual.display.Display;
 import dev.matswuuu.simulator.visual.display.model.ModelDisplay;
 import jakarta.validation.constraints.NotBlank;
 import jakarta.validation.constraints.NotNull;
 import lombok.Data;
 
 @Data
-public class PetDefinition implements GameObjectDefinition<Pet>, HasRarityDefinition {
+public class PetDefinition implements GameObjectDefinition<Pet>, HasRarityDefinition, HasStatsDefinition {
 
     @NotBlank
     private String name;
@@ -40,6 +42,11 @@ public class PetDefinition implements GameObjectDefinition<Pet>, HasRarityDefini
     @Override
     public String getDescription() {
         return description;
+    }
+
+    @Override
+    public Display getDisplay() {
+        return modelDisplay;
     }
 
     @Override
