@@ -5,10 +5,7 @@ import dev.matswuuu.simulator.visual.VisualObjectService;
 import dev.matswuuu.simulator.world.SimulatorWorldService;
 import org.bukkit.Location;
 
-import java.util.HashMap;
-import java.util.Map;
-import java.util.Optional;
-import java.util.UUID;
+import java.util.*;
 
 public class WorldDisplayManager {
 
@@ -31,8 +28,8 @@ public class WorldDisplayManager {
             WorldDisplay display = new WorldDisplay(location);
             display.setLocationAndRotation(location);
             display.setModelDisplay(definition.getDisplay());
-            display.setScale(definition.getScale());
             display.setSize(definition.getSize());
+            display.setScale(definition.getScale());
             visualObjectService.addVisualObjects(display);
             displays.put(display.getId(), display);
         }

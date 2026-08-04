@@ -9,6 +9,7 @@ import dev.matswuuu.simulator.lootbox.PlayerLootBoxStore;
 import dev.matswuuu.simulator.number.BigNumber;
 import dev.matswuuu.simulator.pet.Pet;
 import dev.matswuuu.simulator.player.persistence.SimulatorPlayerDocument;
+import dev.matswuuu.simulator.rebirth.PlayerRebirthStore;
 import dev.matswuuu.simulator.rebirth.RebornPlayer;
 import dev.matswuuu.simulator.stat.Stat;
 import dev.matswuuu.simulator.stat.StatHolder;
@@ -30,12 +31,12 @@ public abstract class SimulatorPlayer
     protected SimulatorPlayerInventory inventory;
     protected Map<String, Integer> purchasedDonate = new HashMap<>();
     protected Map<String, BigNumber> statistics = new HashMap<>();
-    protected int rebirth;
-    protected int rebirthPoints;
     protected UUID activeAuraId;
     protected Set<UUID> activePetIds = new LinkedHashSet<>();
     protected PlayerLootBoxStore lootBoxStore = new PlayerLootBoxStore();
     protected SimulatorPlayerSettings settings = new SimulatorPlayerSettings();
+    protected PlayerRebirthStore rebirthStore = new PlayerRebirthStore();
+    protected long lastJoinTime = System.currentTimeMillis();
 
     private boolean modsLoaded;
     private SimulatorWorld currentWorld;
@@ -120,12 +121,20 @@ public abstract class SimulatorPlayer
 
     @Override
     public int getRebirth() {
-        return rebirth;
+        return rebirthStore.getRebirth();
     }
 
     @Override
     public int getRebirthPoints() {
-        return rebirthPoints;
+        return rebirthStore.getRebirthPoints();
+    }
+
+    public void setRebirth(int rebirth) {
+        rebirthStore.setRebirth(rebirth);
+    }
+
+    public void setRebirthPoints(int rebirthPoints) {
+        rebirthStore.setRebirthPoints(rebirthPoints);
     }
 
     @Override

@@ -4,8 +4,10 @@ import dev.matswuuu.simulator.player.SimulatorPlayer;
 import dev.matswuuu.simulator.player.SimulatorPlayerInitializer;
 import org.bukkit.entity.Player;
 import org.bukkit.event.EventHandler;
+import org.bukkit.event.EventPriority;
 import org.bukkit.event.Listener;
 import org.bukkit.event.player.PlayerJoinEvent;
+import org.bukkit.event.player.PlayerQuitEvent;
 
 @SuppressWarnings({"unchecked", "rawtypes"})
 public class PlayerJoinEventListener implements Listener {
@@ -17,10 +19,17 @@ public class PlayerJoinEventListener implements Listener {
     }
 
     @EventHandler
-    public void onEvent(PlayerJoinEvent event) {
+    public void onPlayerJoin(PlayerJoinEvent event) {
         Player player = event.getPlayer();
         SimulatorPlayer simulatorPlayer = player.getBungeePlayer();
         simulatorPlayerInitializer.initializePlayer(simulatorPlayer);
+    }
+
+    @EventHandler(priority = EventPriority.LOWEST)
+    public void onPlayerQuit(PlayerQuitEvent event) {
+        Player player = event.getPlayer();
+        SimulatorPlayer simulatorPlayer = player.getBungeePlayer();
+        simulatorPlayer.setLastJoinTime(System.currentTimeMillis());
     }
 
 }

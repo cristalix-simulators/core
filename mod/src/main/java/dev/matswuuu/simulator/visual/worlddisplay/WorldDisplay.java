@@ -16,7 +16,7 @@ public class WorldDisplay extends WorldCompoundDisplay implements VisualObject {
     private UUID objectId;
 
     public WorldDisplay() {
-
+        setSize(new V3(10, 10, 10));
     }
 
     public void apply(WorldDisplayData data) {

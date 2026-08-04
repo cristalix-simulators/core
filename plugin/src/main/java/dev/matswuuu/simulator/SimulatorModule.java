@@ -78,7 +78,6 @@ import dev.matswuuu.simulator.rebirth.RebirthMenu;
 import dev.matswuuu.simulator.rebirth.RebirthService;
 import dev.matswuuu.simulator.rebirth.listener.PlayerFlexibleNpcInteractRebirthEventListener;
 import dev.matswuuu.simulator.rebirth.listener.PlayerRebornPayloadListener;
-import dev.matswuuu.simulator.rebirth.listener.RequestOpenRebirthUpgradeTreePayloadListener;
 import dev.matswuuu.simulator.rebirth.requirement.ResourceRequirementHandler;
 import dev.matswuuu.simulator.rebirth.upgrade.StatRebirthUpgradeHandler;
 import dev.matswuuu.simulator.resourcepack.ResourcePackService;
@@ -86,6 +85,10 @@ import dev.matswuuu.simulator.settings.PlayerSettingsService;
 import dev.matswuuu.simulator.settings.listener.PlayerSettingsRequestListener;
 import dev.matswuuu.simulator.settings.listener.PlayerSettingsUpdateListener;
 import dev.matswuuu.simulator.stat.StatService;
+import dev.matswuuu.simulator.upgradetree.UpgradeTreeService;
+import dev.matswuuu.simulator.upgradetree.listener.OpenUpgradeTreeListener;
+import dev.matswuuu.simulator.upgradetree.listener.UpgradeTreeNodeUpgradeListener;
+import dev.matswuuu.simulator.upgradetree.listener.UpgradeTreeResetListener;
 import dev.matswuuu.simulator.tutorial.listener.PlayerFlexibleNpcInteractTutorialEventListener;
 import dev.matswuuu.simulator.visual.VisualObjectListener;
 import dev.matswuuu.simulator.visual.VisualObjectService;
@@ -146,6 +149,7 @@ public abstract class SimulatorModule<T extends ConfigModule> implements AppModu
     protected PetService petService;
     protected LootBoxService lootBoxService;
     protected RebirthService rebirthService;
+    protected UpgradeTreeService upgradeTreeService;
     protected AwakeningService awakeningService;
     protected EventService eventService;
     protected VisualObjectService visualObjectService;
@@ -224,7 +228,9 @@ public abstract class SimulatorModule<T extends ConfigModule> implements AppModu
         messageService.registerListener(new RollLootBoxPayloadListener(lootBoxService, menuService, messageService));
         messageService.registerListener(new BanLootBoxRewardPayloadListener(lootBoxService));
         messageService.registerListener(new PlayerRebornPayloadListener(rebirthService));
-        messageService.registerListener(new RequestOpenRebirthUpgradeTreePayloadListener(configModule.getWadaConfigModule().getUpgradeTreeCustomizer()));
+        messageService.registerListener(new OpenUpgradeTreeListener(upgradeTreeService));
+        messageService.registerListener(new UpgradeTreeNodeUpgradeListener(upgradeTreeService));
+        messageService.registerListener(new UpgradeTreeResetListener(upgradeTreeService));
         messageService.registerListener(new AwakeningItemsRequestListener(messageService));
         messageService.registerListener(new AwakeningPurchaseListener(awakeningService, playerService, menuService, messageService));
         messageService.registerListener(new BuyDonateAwakeningPayloadListener(awakeningService, donateService, messageService));
@@ -244,6 +250,12 @@ public abstract class SimulatorModule<T extends ConfigModule> implements AppModu
         commanderService.registerCommand(new OpenWorldTeleportMenuCommand(teleportWorldMenu));
         commanderService.registerCommand(new WorldTeleportCommand(worldService));
         commanderService.registerCommand(new StartEventCommand(eventService));
+    }
+
+    protected void registerStatConfig(ConfigSupplier<? extends GameObjectConfig> config) {
+        gameObjectService.registerConfig(config);
+        statService.enrich(config.get());
+        config.onReload(statService::enrich);
     }
 
     @Override
@@ -304,6 +316,12 @@ public abstract class SimulatorModule<T extends ConfigModule> implements AppModu
         this.rebirthService = new RebirthService(configModule.getRebirthConfig());
         rebirthService.registerRequirementHandler(new ResourceRequirementHandler(gameObjectService));
         rebirthService.registerUpgradeHandler(new StatRebirthUpgradeHandler());
+
+        this.upgradeTreeService = new UpgradeTreeService(
+                configModule.getUpgradeTreeConfig(),
+                playerService,
+                messageService
+        );
 
         this.visualObjectService = new VisualObjectService(messageService);
         this.worldDisplayManager = new WorldDisplayManager(visualObjectService, worldService, configModule.getWorldDisplayConfig());
@@ -379,12 +397,6 @@ public abstract class SimulatorModule<T extends ConfigModule> implements AppModu
     @Override
     public void destroy() {
         executor.shutdownNow();
-    }
-
-    private void registerStatConfig(ConfigSupplier<? extends GameObjectConfig> config) {
-        gameObjectService.registerConfig(config);
-        statService.enrich(config.get());
-        config.onReload(statService::enrich);
     }
 
 }

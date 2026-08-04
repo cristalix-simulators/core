@@ -50,7 +50,6 @@ public class WorldCompoundDisplay extends AbstractElement<WorldCompoundDisplay> 
             image = SimulatorTexture.image(texture)
                     .setSize(getSize());
         }
-        image.setTexture(SimulatorTexture.BAN);
         addChild(image);
 
         if (model != null) {
