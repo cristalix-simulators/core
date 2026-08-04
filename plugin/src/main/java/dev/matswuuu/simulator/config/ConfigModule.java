@@ -25,6 +25,7 @@ import dev.matswuuu.simulator.player.inventory.InventoryConfig;
 import dev.matswuuu.simulator.rebirth.config.RebirthConfig;
 import dev.matswuuu.simulator.resourcepack.ResourcePackConfig;
 import dev.matswuuu.simulator.stat.config.StatConfig;
+import dev.matswuuu.simulator.upgradetree.config.UpgradeTreeConfig;
 import dev.matswuuu.simulator.visual.worlddisplay.WorldDisplayConfig;
 import dev.matswuuu.simulator.world.config.WorldConfig;
 import lombok.Getter;
@@ -77,6 +78,8 @@ public abstract class ConfigModule implements AppModule {
     private ConfigSupplier<EventConfig> eventConfig;
     @Getter
     private ConfigSupplier<WorldDisplayConfig> worldDisplayConfig;
+    @Getter
+    private ConfigSupplier<UpgradeTreeConfig> upgradeTreeConfig;
 
     @Getter
     private WadaConfigModule wadaConfigModule;
@@ -127,6 +130,7 @@ public abstract class ConfigModule implements AppModule {
         this.awakeningConfig = service.registerConfig(AwakeningConfig.class, "simulator.awakening");
         this.eventConfig = service.registerConfig(EventConfig.class, "simulator.event");
         this.worldDisplayConfig = service.registerConfig(WorldDisplayConfig.class, "simulator.visual.worldDisplay");
+        this.upgradeTreeConfig = service.registerConfig(UpgradeTreeConfig.class, "simulator.upgradeTree");
     }
 
     @Override

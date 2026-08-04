@@ -8,6 +8,7 @@ import dev.matswuuu.simulator.lootbox.persistent.PlayerLootBoxStoreDocument;
 import dev.matswuuu.simulator.number.BigNumber;
 import dev.matswuuu.simulator.pet.Pet;
 import dev.matswuuu.simulator.player.SimulatorPlayer;
+import dev.matswuuu.simulator.rebirth.persistent.PlayerRebirthStoreDocument;
 import dev.matswuuu.simulator.settings.persistence.SimulatorPlayerSettingsDocument;
 import lombok.Data;
 
@@ -22,7 +23,9 @@ public abstract class SimulatorPlayerDocument<T extends SimulatorPlayer> {
     private Map<String, BigNumber> statistics = new HashMap<>();
     private PlayerLootBoxStoreDocument lootBoxStore;
     private SimulatorPlayerSettingsDocument settings;
+    private PlayerRebirthStoreDocument rebirthStore;
     private SimulatorPlayerInventoryDocument inventory;
+    private long lastJoinTime;
 
     protected abstract T createPlayer(UUID playerId);
 
@@ -33,6 +36,8 @@ public abstract class SimulatorPlayerDocument<T extends SimulatorPlayer> {
         setStatistics(simulatorPlayer.getStatistics());
         setLootBoxStore(PlayerLootBoxStoreDocument.from(simulatorPlayer.getLootBoxStore()));
         setSettings(SimulatorPlayerSettingsDocument.from(simulatorPlayer.getSettings()));
+        setRebirthStore(PlayerRebirthStoreDocument.from(simulatorPlayer.getRebirthStore()));
+        setLastJoinTime(simulatorPlayer.getLastJoinTime());
     }
 
     public T read() {
@@ -48,6 +53,9 @@ public abstract class SimulatorPlayerDocument<T extends SimulatorPlayer> {
         if (settings != null) {
             simulatorPlayer.setSettings(SimulatorPlayerSettingsDocument.to(settings));
         }
+        if (rebirthStore != null) {
+            simulatorPlayer.setRebirthStore(PlayerRebirthStoreDocument.to(rebirthStore));
+        }
 
         simulatorPlayer.getInventory().getItems(Aura.class).stream()
                 .filter(Aura::isSelected)
@@ -58,6 +66,8 @@ public abstract class SimulatorPlayerDocument<T extends SimulatorPlayer> {
                 .map(Pet::getId)
                 .collect(Collectors.toSet());
         simulatorPlayer.setActivePetIds(petIds);
+
+        simulatorPlayer.setLastJoinTime(lastJoinTime);
 
         return simulatorPlayer;
     }
