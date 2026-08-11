@@ -28,6 +28,9 @@ public class SimulatorTexture {
     public final ResourceLocation BAN = register(BASE + "cases/ban.png");
     public final ResourceLocation SPIN = register(BASE + "cases/spin.png");
     public final ResourceLocation LOCK = register(BASE + "menu/lock.png");
+    public final ResourceLocation BACKGROUND_0 = register(BASE + "menu/background/0.png");
+    public final ResourceLocation BACKGROUND_1 = register(BASE + "menu/background/1.png");
+    public final ResourceLocation BACKGROUND_2 = register(BASE + "menu/background/2.png");
 
     static {
         Enginex.getClientApi().resourceManager().registerReloadListener(resourceManager -> reload());
@@ -40,10 +43,17 @@ public class SimulatorTexture {
     }
 
     private void reload(ResourceLocation location) {
-        RenderEngine renderEngine = Enginex.getClientApi().renderEngine();
-        Texture texture = renderEngine.getTexture(location);
+        if (location.getNamespace().equals("storage")) {
+            return;
+        }
 
         Enginex.getMinecraft().execute(() -> {
+            RenderEngine renderEngine = Enginex.getClientApi().renderEngine();
+            Texture texture = renderEngine.getTexture(location);
+            if (texture != null && texture.isLoaded()) {
+                return;
+            }
+
             if (texture != null) {
                 renderEngine.deleteTexture(location);
             }

@@ -1,12 +1,15 @@
 package dev.matswuuu.simulator;
 
+import com.destroystokyo.paper.PaperConfig;
+import dev.matswuuu.fakeentity.FakeEntityAPI;
 import net.cristalix.paper.DefaultChunkData;
 import net.cristalix.paper.biome.EmptyChunkBiome;
 import net.cristalix.paper.light.FixedChunkLight;
-import net.minecraft.server.v1_12_R1.DedicatedServer;
-import net.minecraft.server.v1_12_R1.MinecraftServer;
-import net.minecraft.server.v1_12_R1.PropertyManager;
+import net.diamondden.fix.ItemNbtDataFixer;
+import net.minecraft.server.v1_12_R1.*;
+import org.bukkit.Bukkit;
 import org.bukkit.plugin.java.JavaPlugin;
+import org.spigotmc.SpigotConfig;
 
 import java.util.HashSet;
 import java.util.Set;
@@ -14,8 +17,12 @@ import java.util.Set;
 public abstract class SimulatorPlugin extends JavaPlugin {
 
     public static final String PROFILE = System.getenv().getOrDefault("PROFILE", "dev");
-
     private final Set<AppModule> modules = new HashSet<>();
+    private FakeEntityAPI fakeEntityApi;
+
+    public SimulatorPlugin() {
+
+    }
 
     public abstract void init();
 
@@ -30,6 +37,18 @@ public abstract class SimulatorPlugin extends JavaPlugin {
         MinecraftServer.DISABLE_TIME_UPDATE = true;
         DefaultChunkData.biome = EmptyChunkBiome.INSTANCE;
         DefaultChunkData.chunkLight = new FixedChunkLight((byte) 15);
+        ItemNbtDataFixer.DISABLE_LACH_CRASH_FIX = true;
+        World.DISABLE_BLOCK_PHYSICS = true;
+        Chunk.DISABLE_LIGHT_PROCESSING = true;
+        PaperConfig.savePlayerData = false;
+        PaperConfig.disableChunkLight = true;
+        EntityHuman.DISABLE_ATTACK_CRIT = true;
+        EntityHuman.DISABLE_ATTACK_SWEEP = true;
+        AdvancementDataWorld.REGISTRY.a();
+        Bukkit.getServer().clearRecipes();
+
+        ((AttributeRanged) GenericAttributes.maxHealth).b = Double.MAX_VALUE;
+        SpigotConfig.maxHealth = Double.MAX_VALUE;
 
         PropertyManager propertyManager = DedicatedServer.SERVER.getPropertyManager();
         // Allow interactions by non-op players in spawn area
@@ -42,6 +61,7 @@ public abstract class SimulatorPlugin extends JavaPlugin {
 
     @Override
     public final void onEnable() {
+        fakeEntityApi = FakeEntityAPI.init(this);
         init();
     }
 
@@ -50,6 +70,7 @@ public abstract class SimulatorPlugin extends JavaPlugin {
         for (AppModule module : modules) {
             module.destroy();
         }
+        fakeEntityApi.shutdown();
     }
 
 }

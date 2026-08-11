@@ -38,8 +38,9 @@ public class CompoundDisplay extends AbstractElement<CompoundDisplay> {
 
     public CompoundDisplay setTexture(String texture) {
         if (texture.startsWith("http")) {
+            String path = "storage:" + texture;
             Enginex.getMinecraft().execute(() ->
-                    Enginex.getTextureManager().loadStaticTextureFromUrl(texture, texture).thenAccept(this::setTexture)
+                    Enginex.getTextureManager().loadDynamicTextureFromUrl(texture, path).thenAccept(this::setTexture)
             );
             return this;
         } else {
@@ -85,11 +86,18 @@ public class CompoundDisplay extends AbstractElement<CompoundDisplay> {
 
     public CompoundDisplay setModel(ModelDisplay modelDisplay) {
         this.modelDisplay = modelDisplay;
-
-        if (model == null) {
-            model = new UIBedrockModel(modelDisplay.getPath())
-                    .setSize(getSize());
+        if (model != null) {
+            removeChild(model);
         }
+
+        model = new UIBedrockModel(modelDisplay.getPath()){
+            @Override
+            public String getForceTexture() {
+                return modelDisplay.getTexturePath();
+            }
+        };
+        model.setSize(getSize());
+
         addChild(model);
         if (itemRender != null) {
             removeChild(itemRender);
@@ -102,9 +110,6 @@ public class CompoundDisplay extends AbstractElement<CompoundDisplay> {
 
         if (modelDisplay.getPath() != null) {
             model.setModelPath(modelDisplay.getPath());
-        }
-        if (modelDisplay.getTexturePath() != null) {
-            model.replaceTexture(modelDisplay.getTexturePath());
         }
         if (modelDisplay.getAnimation() != null) {
             model.setAnimation(modelDisplay.getAnimation());

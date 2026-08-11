@@ -78,7 +78,7 @@ public class RebirthMenu extends AbstractMenu {
             MessageService.get().sendJson("sim:reborn", null);
             close();
         });
-        Button upgradeTreeButton = new Button("\uE0E9 Дерево прокачек")
+        Button upgradeTreeButton = new Button("\uE0E9 Дерево улучшений")
                 .setButtonColor(ButtonColor.PURPLE)
                 .setSize(new V3(254, 38));
         upgradeTreeButton.registerEvent(ButtonLeftActionEvent.class, event -> {

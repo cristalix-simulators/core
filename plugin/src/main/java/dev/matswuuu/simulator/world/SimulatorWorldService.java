@@ -8,6 +8,7 @@ import dev.matswuuu.simulator.world.config.SimulatorWorldDefinition;
 import dev.matswuuu.simulator.world.config.WorldConfig;
 import dev.matswuuu.world.BaseWorld;
 import dev.matswuuu.world.WorldPoint;
+import dev.matswuuu.world.exception.MalformedTagException;
 import jakarta.validation.constraints.NotNull;
 import net.minecraft.server.v1_12_R1.BlockPosition;
 import net.minecraft.server.v1_12_R1.MinecraftServer;
@@ -195,15 +196,22 @@ public class SimulatorWorldService {
             Optional<WorldPoint> worldPoint = map.getPoint(location);
             if (worldPoint.isPresent()) {
                 if (foundPoint != null) {
+                    String firstId = getWorld(foundPoint.getWorld()).map(SimulatorWorld::getId).orElse(null);
+                    String secondId = world.getId();
                     throw new IllegalStateException(
-                            "Duplicate point %s and %s:%s".formatted(foundPoint, world.getId(), worldPoint));
+                            "Duplicate point %s:%s and %s:%s".formatted(firstId, foundPoint, secondId, worldPoint.get()));
                 }
                 foundPoint = worldPoint.get();
             }
         }
 
         if (foundPoint != null) {
-            return foundPoint.getAdjustedLocation();
+            try {
+                return foundPoint.getAdjustedLocation();
+            } catch (MalformedTagException e) {
+                String worldId = getWorld(foundPoint.getWorld()).map(SimulatorWorld::getId).orElse(null);
+                throw new IllegalStateException("Malformed tag for: %s:%s".formatted(worldId, foundPoint.getLocation()), e);
+            }
         }
 
         throw new IllegalStateException("No location found for %s".formatted(location));
