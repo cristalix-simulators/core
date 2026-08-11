@@ -10,22 +10,10 @@ bukkit-api = "1.15.16"
 wada = "4.13.4"
 wada-addons = "0.0.57"
 
-gson = "2.13.2"
-jackson = "3.1.1"
-
-hibernate = "9.1.0.Final"
-
-classgraph = "4.8.184"
-jgit = "7.5.0.202512021534-r"
-lang3 = "3.20.0"
-commons-io = "2.21.0"
-guava = "33.5.0-jre"
-jakarta-inject = "2.0.1"
-javax-inject = "1"
-
 config = "1.0.0-SNAPSHOT"
 world = "1.0.0-SNAPSHOT"
 message = "1.0.0-SNAPSHOT"
+fakeentity = "1.0.0-SNAPSHOT"
 tutorial-mod = "0.0.1"
 
 [plugins]
@@ -37,23 +25,6 @@ annotations = { group = "org.jetbrains", name = "annotations", version.ref = "an
 
 enginex = { group = "gg.cristalix", name = "enginex", version.ref = "enginex"}
 
-gson = { group = "com.google.code.gson", name = "gson", version.ref = "gson" }
-jackson-yaml = { group = "tools.jackson.dataformat", name = "jackson-dataformat-yaml", version.ref = "jackson" }
-jackson-databind = { group = "tools.jackson.core", name = "jackson-databind", version.ref = "jackson" }
-jackson-guava = { group = "tools.jackson.datatype", name = "jackson-datatype-guava", version.ref = "jackson" }
-
-jakarta-validation = { group = "jakarta.validation", name = "jakarta.validation-api", version = "3.1.1" }
-jakarta-el = { group = "org.glassfish", name = "jakarta.el", version = "4.0.2" }
-hibernate-validator = { group = "org.hibernate.validator", name = "hibernate-validator", version.ref = "hibernate" }
-
-classgraph = { group = "io.github.classgraph", name = "classgraph", version.ref = "classgraph" }
-jgit = { group = "org.eclipse.jgit", name = "org.eclipse.jgit", version.ref = "jgit" }
-commons-io = { group = "commons-io", name = "commons-io", version.ref = "commons-io" }
-lang3 = { group = "org.apache.commons", name = "commons-lang3", version.ref = "lang3"}
-guava = { group = "com.google.guava", name = "guava", version.ref = "guava" }
-jakarta-inject = { group = "jakarta.inject", name = "jakarta.inject-api", version.ref = "jakarta-inject" }
-javax-inject = { group = "javax.inject", name = "javax.inject", version.ref = "javax-inject" }
-
 config-core = { group = "dev.matswuuu.config", name = "core", version.ref = "config" }
 config-bukkit = { group = "dev.matswuuu.config", name = "bukkit", version.ref = "config" }
 config-wada = { group = "dev.matswuuu.config", name = "wada", version.ref = "config" }
@@ -61,6 +32,7 @@ config-wada-addons = { group = "dev.matswuuu.config", name = "wada-addons", vers
 world = { group = "dev.matswuuu.world", name = "world", version.ref = "world" }
 message-plugin = { group = "dev.matswuuu.message", name = "plugin", version.ref = "message" }
 message-mod = { group = "dev.matswuuu.message", name = "mod", version.ref = "message" }
+fakeentity-plugin = { group = "dev.matswuuu.fakeentity", name = "plugin", version.ref = "fakeentity" }
 tutorial-mod = { group = "dev.matswuuu.wada", name = "tutorial", version.ref = "tutorial-mod"}
 
 diamondpaper = { group = "gg.cristalix", name = "diamondpaper", version.ref = "diamondpaper" }

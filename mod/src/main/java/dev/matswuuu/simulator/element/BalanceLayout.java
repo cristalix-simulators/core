@@ -10,7 +10,7 @@ import java.util.Collection;
 public class BalanceLayout extends HorizontalLayout {
 
     @Setter
-    private boolean preferTexture = true;
+    private boolean useTexture = true;
 
     public BalanceLayout() {
         setSpacing(10);
@@ -20,7 +20,7 @@ public class BalanceLayout extends HorizontalLayout {
         clearChildren();
         for (GameResource resource : balance) {
             CompoundDisplay display = new CompoundDisplay()
-                    .apply(preferTexture ? resource.getTextureDisplay() : resource.getTextDisplay());
+                    .apply(useTexture ? resource.getTextureDisplay() : resource.getTextDisplay());
             Text text = new Text(resource.getFormattedValue());
 
             HorizontalLayout layout = new HorizontalLayout()

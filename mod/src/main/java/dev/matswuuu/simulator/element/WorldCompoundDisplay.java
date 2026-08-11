@@ -16,6 +16,7 @@ import gg.cristalix.enginex.color.palette.Palette;
 import gg.cristalix.enginex.element.AbstractElement;
 import gg.cristalix.enginex.element.Image;
 import gg.cristalix.enginex.element.item.ItemRender;
+import gg.cristalix.enginex.element.model.type.UIBedrockModel;
 import gg.cristalix.enginex.element.model.type.WorldBedrockModel;
 import gg.cristalix.enginex.math.V3;
 import lombok.Data;
@@ -103,11 +104,18 @@ public class WorldCompoundDisplay extends AbstractElement<WorldCompoundDisplay> 
 
     public WorldCompoundDisplay setModel(ModelDisplay modelDisplay) {
         this.modelDisplay = modelDisplay;
-
-        if (model == null) {
-            model = new WorldBedrockModel(modelDisplay.getPath())
-                    .setSize(getSize());
+        if (model != null) {
+            removeChild(model);
         }
+
+        model = new WorldBedrockModel(modelDisplay.getPath()){
+            @Override
+            public String getForceTexture() {
+                return modelDisplay.getTexturePath();
+            }
+        };
+        model.setSize(getSize());
+
         addChild(model);
         if (itemRender != null) {
             removeChild(itemRender);

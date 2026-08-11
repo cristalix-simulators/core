@@ -17,6 +17,7 @@ dependencies {
     api(rootProject.libs.config.wada.addons)
     api(rootProject.libs.world)
     api(rootProject.libs.message.plugin)
+    api(rootProject.libs.fakeentity.plugin)
 
     compileOnlyApi(rootProject.libs.diamondpaper)
     compileOnlyApi(rootProject.libs.bukkit.api)

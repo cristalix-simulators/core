@@ -173,18 +173,18 @@ public abstract class SimulatorPlayer
     }
 
     @Override
-    public void addResource(GameResource resource) {
+    public GameResource addResource(GameResource resource) {
         String name = resource.getName();
-        getResource(name).ifPresentOrElse(
-                existing -> {
-                    BigNumber existingValue = existing.getValue();
-                    existingValue.add(resource.getValue());
-                    existingValue.setMin(BigNumber.ZERO);
-                },
-                () -> {
-                    inventory.addItem(resource);
-                }
-        );
+        Optional<GameResource> existingResource = getResource(name);
+        if (existingResource.isPresent()) {
+            BigNumber existingValue = existingResource.get().getValue();
+            existingValue.add(resource.getValue());
+            existingValue.setMin(BigNumber.ZERO);
+            return existingResource.get();
+        } else {
+            inventory.addItem(resource);
+            return resource;
+        }
     }
 
     public void incrementStatistic(String key, BigNumber amount) {

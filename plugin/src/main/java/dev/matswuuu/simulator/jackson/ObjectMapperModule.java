@@ -1,5 +1,6 @@
 package dev.matswuuu.simulator.jackson;
 
+import dev.matswuuu.config.json.StringArrayToStringDeserializer;
 import dev.matswuuu.config.wada.addons.donate.mixin.*;
 import dev.matswuuu.config.wada.color.ColorDeserializer;
 import dev.matswuuu.message.serializer.json.ItemStackJsonSerializer;
@@ -52,6 +53,7 @@ public class ObjectMapperModule implements AppModule {
         configure(b -> {
             SimpleModule module = new SimpleModule();
             module.setSerializerModifier(new BackingFieldSerializerModifier());
+            module.addDeserializer(String.class, new StringArrayToStringDeserializer());
             module.addSerializer(BigNumber.class, new BidNumberSerializer());
             module.addDeserializer(BigNumber.class, new BidNumberDeserializer());
             module.addSerializer(ItemStack.class, new ItemStackJsonSerializer());

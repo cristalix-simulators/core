@@ -50,6 +50,28 @@ public abstract class SimulatorMod extends JavaMod {
 
     public abstract String getBindCategory();
 
+    protected <T extends Bean> T registerBean(T bean) {
+        beans.put(bean.getClass(), bean);
+        return bean;
+    }
+
+    @SuppressWarnings("unchecked")
+    public <T extends Bean> T getBean(Class<T> beanClass) {
+        return (T) beans.get(beanClass);
+    }
+
+    private void initBeans() {
+        for (Bean bean : beans.values()) {
+            bean.init();
+        }
+    }
+
+    private void destroyBeans() {
+        for (Bean bean : beans.values()) {
+            bean.destroy();
+        }
+    }
+
     protected void registerBeans() {
         registerBean(new TutorialService());
         VisualObjectService visualObjectService = registerBean(new VisualObjectService());
@@ -87,16 +109,6 @@ public abstract class SimulatorMod extends JavaMod {
         );
     }
 
-    protected <T extends Bean> T registerBean(T bean) {
-        beans.put(bean.getClass(), bean);
-        return bean;
-    }
-
-    @SuppressWarnings("unchecked")
-    public <T extends Bean> T getBean(Class<T> beanClass) {
-        return (T) beans.get(beanClass);
-    }
-
     public void init() {
 
     }
@@ -130,18 +142,6 @@ public abstract class SimulatorMod extends JavaMod {
         new ModTransfer()
                 .writeString("simulator-mod")
                 .send("sim:mod-loaded");
-    }
-
-    private void initBeans() {
-        for (Bean bean : beans.values()) {
-            bean.init();
-        }
-    }
-
-    private void destroyBeans() {
-        for (Bean bean : beans.values()) {
-            bean.destroy();
-        }
     }
 
 }

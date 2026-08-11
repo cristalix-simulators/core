@@ -17,12 +17,8 @@ public class UpgradeTreeConfig {
     private String description;
     private boolean resetButtonEnabled;
     private boolean resetButtonActive;
-//    @NotEmpty
-//    private Set<UpgradeTreeNodeConfig> nodes;
-
-    public Set<UpgradeTreeNodeConfig> getNodes() {
-        return Collections.emptyNavigableSet();
-    }
+    @NotEmpty
+    private Set<UpgradeTreeNodeConfig> nodes;
 
     @Data
     public static class UpgradeTreeNodeConfig {

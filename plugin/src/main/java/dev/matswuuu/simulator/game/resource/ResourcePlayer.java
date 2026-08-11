@@ -14,17 +14,18 @@ public interface ResourcePlayer {
                 .orElseThrow(() -> new IllegalStateException("No resource was found for: %s".formatted(name)));
     }
 
-    void addResource(GameResource resource);
+    GameResource addResource(GameResource resource);
 
-    default void addResource(String name, double value) {
-        addResource(name, new BigNumber(value));
-    }
-
-    default void addResource(String name, BigNumber value) {
+    default GameResource addResource(String name, BigNumber value) {
         GameResource resource = requireResource(name);
         BigNumber existingValue = resource.getValue();
         existingValue.add(value);
         existingValue.setMin(BigNumber.ZERO);
+        return resource;
+    }
+
+    default GameResource addResource(String name, double value) {
+        return addResource(name, new BigNumber(value));
     }
 
     default void subtractResource(String name, double value) {
