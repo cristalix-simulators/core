@@ -132,6 +132,12 @@ public class SelectableItemElement<T extends GameObject> extends Button {
         }
     }
 
+    @Override
+    public Button setActiveInstant(boolean isActive) {
+        Animation.stop(genericThis, "change_color");
+        return super.setActiveInstant(isActive);
+    }
+
     public void setSelected(boolean selected) {
         this.selected = selected;
         setActiveInstant(!selected);
@@ -146,6 +152,7 @@ public class SelectableItemElement<T extends GameObject> extends Button {
     public void setMarkedForDeletion(boolean markedForDeletion) {
         if (!page.isDeletionEnabled() || locked) return;
         this.markedForDeletion = markedForDeletion;
+        Animation.stop(genericThis, "change_color");
         if (markedForDeletion) {
             setButtonColorInstant(DELETION_COLOR);
         } else {

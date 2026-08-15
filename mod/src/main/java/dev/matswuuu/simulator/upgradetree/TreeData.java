@@ -9,6 +9,7 @@ import java.util.Map;
 
 public class TreeData {
 
+    private final List<UpgradeTreeNode> nodes;
     private final Map<String, UpgradeElement> elements = new HashMap<>();
     @Getter
     private boolean coloredLines;
@@ -20,6 +21,7 @@ public class TreeData {
     private boolean resetButtonActive;
 
     public TreeData(List<UpgradeTreeNode> nodes, boolean coloredLines, String description) {
+        this.nodes = nodes;
         this.coloredLines = coloredLines;
         this.description = description;
         for (UpgradeTreeNode node : nodes) {
@@ -29,6 +31,10 @@ public class TreeData {
         for (UpgradeElement element : elements.values()) {
             element.updateParentsFromMap(elements);
         }
+    }
+
+    public List<UpgradeTreeNode> getNodes() {
+        return nodes;
     }
 
     public void updateState(UpgradeTreePayload payload) {
@@ -54,6 +60,10 @@ public class TreeData {
 
     public AbstractElement<?>[] getElements() {
         return elements.values().toArray(new AbstractElement<?>[0]);
+    }
+
+    public UpgradeElement getElementById(String id) {
+        return elements.get(id);
     }
 
     public int getElementsCount() {

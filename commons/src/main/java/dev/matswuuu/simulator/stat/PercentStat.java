@@ -18,7 +18,7 @@ public class PercentStat extends Stat {
 
     public static String getDisplayValue(double value) {
         String prefix = value < 0 ? "" : "+";
-        return prefix + (NumberUtils.prettyFormat(value * 100)) + "%";
+        return prefix + (NumberUtils.prettyFormat(Math.floor(value * 100))) + "%";
     }
 
     @Override

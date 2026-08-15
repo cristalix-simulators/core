@@ -98,6 +98,7 @@ public abstract class SelectablePage<T extends GameObject> extends InventoryPage
                     .collect(Collectors.toSet());
             DeleteItemsUpdatePayload payload = new DeleteItemsUpdatePayload(pageId, itemIds);
             MessageService.get().sendJson("sim:inv-delete", payload);
+            updateDeleteButton();
         });
         ConfirmationModal confirmationModal = new ConfirmationModal(confirmationElement);
         menu.addModal(confirmationModal);
@@ -108,6 +109,8 @@ public abstract class SelectablePage<T extends GameObject> extends InventoryPage
                 .setPos(new V3(14 + 14, 14))
                 .setOrigin(Relative.BOTTOM_LEFT)
                 .setAlign(Relative.BOTTOM_RIGHT);
+        deleteButton.getTextElement()
+                .setScale(2);
         deleteButton.registerEvent(ButtonLeftActionEvent.class, event -> confirmationModal.open());
 
         return deleteButton;
@@ -224,21 +227,15 @@ public abstract class SelectablePage<T extends GameObject> extends InventoryPage
     }
 
     private void renderItems() {
-        try {
-            List<SelectableItemElement<T>> elements = sort(items).stream()
-                    .map(this::createElement)
-                    .collect(Collectors.toList());
-            scroll.clearChildren().onBatchReceived(elements);
-            scroll.getLoadingElement().setEnabled(hasMoreData());
+        List<SelectableItemElement<T>> elements = sort(items).stream()
+                .map(this::createElement)
+                .collect(Collectors.toList());
+        scroll.clearChildren().onBatchReceived(elements);
+        scroll.getLoadingElement().setEnabled(hasMoreData());
 
-            boolean empty = elements.isEmpty();
-            emptyTextElement.setEnabled(empty);
-            scroll.setEnabled(!empty);
-        } catch (Exception e) {
-            e.printStackTrace();
-        }
-
-
+        boolean empty = elements.isEmpty();
+        emptyTextElement.setEnabled(empty);
+        scroll.setEnabled(!empty);
     }
 
     @Override

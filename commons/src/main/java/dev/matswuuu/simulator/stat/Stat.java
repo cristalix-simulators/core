@@ -33,7 +33,7 @@ public abstract class Stat implements Comparable<Stat> {
     }
 
     public String getWithName() {
-        return displayName + " " + getDisplayValue();
+        return displayName + " §a" + getDisplayValue();
     }
 
 }
