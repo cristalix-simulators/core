@@ -18,8 +18,6 @@ public class DraggableContainer<T> extends Mask {
     private final Container context;
 
     @Setter
-    private Function<T, AbstractElement<?>> nodeFactory = o -> new Container();
-    @Setter
     private double minScale = 0.1;
     @Setter
     private double maxScale = 1.4;
@@ -100,10 +98,6 @@ public class DraggableContainer<T> extends Mask {
     public void render(double partialTicks, double mouseX, double mouseY) {
         updateMove();
         super.render(partialTicks, mouseX, mouseY);
-    }
-
-    public void setNodes(List<Node<T>> nodes) {
-
     }
 
 }
