@@ -4,7 +4,9 @@ import dev.matswuuu.simulator.util.NumberUtils;
 import lombok.Data;
 import lombok.EqualsAndHashCode;
 import lombok.NonNull;
+import lombok.ToString;
 
+@ToString(callSuper = true)
 @EqualsAndHashCode(callSuper = true)
 @Data
 public class FlatStat extends Stat {
@@ -12,8 +14,6 @@ public class FlatStat extends Stat {
     public static final String TYPE = "flat";
 
     private double value;
-    private double minValue;
-    private double maxValue;
 
     public static String getDisplayValue(double value) {
         String prefix = value < 0 ? "" : "+";
@@ -22,7 +22,7 @@ public class FlatStat extends Stat {
 
     @Override
     public double getValue() {
-        return Math.min(maxValue, Math.max(minValue, value));
+        return value;
     }
 
     @Override
@@ -50,8 +50,6 @@ public class FlatStat extends Stat {
         stat.setDisplayName(getDisplayName());
         stat.setTextureDisplay(getTextureDisplay());
         stat.setValue(getValue());
-        stat.setMinValue(getMinValue());
-        stat.setMaxValue(getMaxValue());
         return stat;
     }
 

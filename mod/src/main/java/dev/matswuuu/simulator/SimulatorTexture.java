@@ -50,10 +50,6 @@ public class SimulatorTexture {
         Enginex.getMinecraft().execute(() -> {
             RenderEngine renderEngine = Enginex.getClientApi().renderEngine();
             Texture texture = renderEngine.getTexture(location);
-            if (texture != null && texture.isLoaded()) {
-                return;
-            }
-
             if (texture != null) {
                 renderEngine.deleteTexture(location);
             }

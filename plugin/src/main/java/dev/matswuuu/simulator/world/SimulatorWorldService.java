@@ -152,6 +152,16 @@ public class SimulatorWorldService {
                 .findFirst();
     }
 
+    public SimulatorWorld requireWorld(String worldId) {
+        return getWorld(worldId)
+                .orElseThrow(() -> new IllegalStateException("No world found for %s".formatted(worldId)));
+    }
+
+    public SimulatorWorld requireWorld(World world) {
+        return getWorld(world)
+                .orElseThrow(() -> new IllegalStateException("No world found for %s".formatted(world.getName())));
+    }
+
     public SimulatorWorld getStartingWorld() {
         return getWorld(worldConfig.get().getStartingWorldId())
                 .orElseThrow(() -> new IllegalStateException("Starting world is missing"));

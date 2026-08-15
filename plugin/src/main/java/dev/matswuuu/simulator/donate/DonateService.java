@@ -145,13 +145,16 @@ public class DonateService {
         }
 
         return invoiceService.bill(playerId, purchaseData.invoice())
-                .whenComplete((_, error) -> {
-                    if (error != null) {
-                        log.error("Failed to proceed donate purchase. PlayerId={}, purchaseData={}", playerId, purchaseData, error);
-                        return;
+                .whenComplete((result, e) -> {
+                    if (e != null) {
+                        log.error("Failed to proceed donate purchase. PlayerId={}, purchaseData={}", playerId, purchaseData, e);
                     }
 
-                    processPurchase(simulatorPlayer, purchaseData);
+                    if (result.isSuccess()) {
+                        processPurchase(simulatorPlayer, purchaseData);
+                    } else {
+                        log.warn("Donate purchase declined. playerId={}, purchaseData={}, result={}", playerId, purchaseData, result);
+                    }
                 });
     }
 
