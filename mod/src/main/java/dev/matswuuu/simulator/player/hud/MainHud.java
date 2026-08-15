@@ -20,7 +20,7 @@ public class MainHud extends VerticalLayout {
     private static final ButtonColor BLACK_62 = new ButtonColor(
             Palette.BLACK_62,
             Palette.GRAY_DARK_86,
-            Palette.WHITE_62,
+            Palette.GRAY_MIDDLE_62,
             Palette.GRAY_62
     );
     private static final int SPACING = 4;

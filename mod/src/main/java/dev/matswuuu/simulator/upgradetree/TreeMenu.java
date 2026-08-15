@@ -1,6 +1,10 @@
 package dev.matswuuu.simulator.upgradetree;
 
 import dev.matswuuu.message.MessageService;
+import dev.matswuuu.simulator.element.tree.DraggableContainer;
+import dev.matswuuu.simulator.element.tree.Node;
+import dev.matswuuu.simulator.util.MessageUtils;
+import dev.xdark.clientapi.game.Minecraft;
 import dev.xdark.clientapi.gui.Screen;
 import dev.xdark.clientapi.opengl.GlStateManager;
 import dev.xdark.clientapi.render.BufferBuilder;
@@ -8,34 +12,32 @@ import dev.xdark.clientapi.render.DefaultVertexFormats;
 import dev.xdark.clientapi.render.Tessellator;
 import gg.cristalix.enginex.Enginex;
 import gg.cristalix.enginex.animation.Animation;
+import gg.cristalix.enginex.color.Color;
 import gg.cristalix.enginex.color.palette.Palette;
 import gg.cristalix.enginex.element.AbstractElement;
-import gg.cristalix.enginex.element.Container;
 import gg.cristalix.enginex.element.Text;
 import gg.cristalix.enginex.element.button.Button;
 import gg.cristalix.enginex.element.layout.type.VerticalLayout;
 import gg.cristalix.enginex.element.screen.AbstractGuiScreen;
 import gg.cristalix.enginex.event.input.MouseLeftClickEvent;
-import gg.cristalix.enginex.event.input.MouseWheelEvent;
-import gg.cristalix.enginex.event.tick.PreRenderEvent;
 import gg.cristalix.enginex.math.Relative;
 import gg.cristalix.enginex.math.V3;
-import gg.cristalix.enginex.render.util.GLUtils;
 import org.lwjgl.input.Keyboard;
-import org.lwjgl.input.Mouse;
 import org.lwjgl.opengl.GL11;
+
+import java.util.ArrayList;
+import java.util.Collections;
+import java.util.HashMap;
+import java.util.List;
+import java.util.Map;
 
 public class TreeMenu extends AbstractGuiScreen {
 
     private final TreeData data;
-    private final Container context;
-    private final Text counter;
-    private final Button resetButton;
+    private final DraggableContainer<UpgradeTreeNode> tree;
 
-    private V3 minPos, maxPos;
-    private V3 pressOffset = new V3();
-    private V3 pressMousePos = new V3();
-    private boolean isPressed;
+    private Text counter;
+    private Button resetButton;
 
     private double lineOffset;
     private double animationHeight;
@@ -43,32 +45,13 @@ public class TreeMenu extends AbstractGuiScreen {
     public TreeMenu(TreeData data) {
         this.data = data;
 
-        context = new Container();
-        context.setOriginAndAlign(Relative.CENTER);
-        context.setScale(new V3(0.8, 0.8, 0.8));
-        addChild(context);
-        context.addChild(data.getElements());
-        updateTreeSize();
-
-        context.registerEvent(PreRenderEvent.class, event -> {
-            lineOffset -= 0.02 * Enginex.getPartialTicks();
-            if (lineOffset <= 0) {
-                lineOffset++;
-            }
-            for (AbstractElement<?> element : data.getElements()) {
-                ((UpgradeElement) element).renderParentLines(lineOffset);
-            }
-        });
-
-        registerEvent(MouseWheelEvent.class, event -> {
-            if (isPressed) {
-                return;
-            }
-            double scale = context.getScale().getX();
-            scale += event.getDWheel() / 1200d;
-            scale = Math.min(Math.max(scale, 0.4), 1.2);
-            context.setScale(new V3(scale, scale, scale));
-        });
+        tree = new DraggableContainer<>();
+        tree.setNodeFactory(node -> data.getElementById(node.getId()));
+        tree.setLineRenderer((parent, child) -> renderUpgradeLine((UpgradeElement) parent, (UpgradeElement) child));
+        tree.setContextScale(0.8);
+        tree.setSize(getSize());
+        addChild(tree);
+        tree.setNodes(buildNodes());
 
         double sideBarWidth = 400;
 
@@ -107,98 +90,99 @@ public class TreeMenu extends AbstractGuiScreen {
         exitButton.registerEvent(MouseLeftClickEvent.class, event -> close());
     }
 
-    private void reset() {
-        MessageService.get().sendJson(UpgradeTreePayload.RESET_REQUEST_CHANNEL, new UpgradeTreePayload());
+    private List<Node<UpgradeTreeNode>> buildNodes() {
+        Map<String, List<String>> childrenMap = new HashMap<>();
+        for (UpgradeTreeNode node : data.getNodes()) {
+            if (node.getParents() == null) {
+                continue;
+            }
+            for (String parentId : node.getParents()) {
+                childrenMap.computeIfAbsent(parentId, k -> new ArrayList<>()).add(node.getId());
+            }
+        }
+
+        List<Node<UpgradeTreeNode>> nodes = new ArrayList<>();
+        for (UpgradeTreeNode node : data.getNodes()) {
+            Node<UpgradeTreeNode> treeNode = new Node<>();
+            treeNode.setId(node.getId());
+            treeNode.setData(node);
+            treeNode.setPos(MessageUtils.from(node.getPos()));
+            treeNode.setSize(MessageUtils.from(node.getSize()));
+            treeNode.setChildren(childrenMap.getOrDefault(node.getId(), Collections.emptyList()));
+            nodes.add(treeNode);
+        }
+        return nodes;
     }
 
-    public void updateState(UpgradeTreePayload payload) {
-        data.updateState(payload);
-        updateCounter();
-        updateResetButton();
-    }
-
-    private void updateCounter() {
-        counter.setValue("Открыто " + data.countUpgraded() + " из " + data.getElementsCount());
-    }
-
-    private void updateResetButton() {
-        resetButton.setEnabled(data.isResetButtonEnabled());
-        resetButton.setActive(data.isResetButtonActive());
-    }
-
-    @Override
-    public void open() {
-        if (Animation.hasAnimation(this, "play")) {
+    private void renderUpgradeLine(UpgradeElement parent, UpgradeElement child) {
+        V3 start = tree.getNodeCenter(parent);
+        V3 end = tree.getNodeCenter(child);
+        V3 vector = end.subtract(start);
+        int count = (int) (vector.getLength() / (child.isUpgraded() ? 12 : 15.0d));
+        if (count <= 0) {
             return;
         }
-        super.open();
-        setAlpha(0.05);
-        Animation.play(this, "play", 0.4, (element, progress) -> setAlpha(0.05 + 0.95 * progress));
-    }
+        V3 step = vector.divide(count);
+        double segmentSize = 3;
 
-    @Override
-    public void close() {
-        if (Animation.hasAnimation(this, "play")) {
-            return;
+        double alpha = tree.getAbsoluteAlpha();
+        Color color;
+        if (data.isColoredLines()) {
+            if (child.isUpgraded() && parent.isUpgraded()) {
+                color = parent.getColorBase().alpha(alpha);
+            } else if (child.isCanUpgrade()) {
+                color = parent.getColorBase().alpha(0.62 * alpha);
+            } else {
+                color = Palette.GREY_DARK.alpha(alpha);
+            }
+        } else {
+            if (child.isUpgraded() && parent.isUpgraded()) {
+                color = Palette.GREY_MIDDLE.alpha(alpha);
+            } else {
+                color = Palette.GREY_DARK.alpha(alpha);
+            }
         }
-        super.close();
+
+        GlStateManager.enableBlend();
+        GlStateManager.blendFunc(GL11.GL_SRC_ALPHA, GL11.GL_ONE_MINUS_SRC_ALPHA);
+        GlStateManager.disableTexture2D();
+        color.apply();
+
+        GlStateManager.pushMatrix();
+        GlStateManager.translate(start.getX(), start.getY(), 0);
+        if (parent.isUpgraded() && !child.isUpgraded()) {
+            GlStateManager.translate(step.getX() * lineOffset, step.getY() * lineOffset, 0);
+        }
+
+        Tessellator tessellator = Enginex.getTessellator();
+        BufferBuilder buffer = tessellator.getBufferBuilder();
+
+        buffer.begin(GL11.GL_QUADS, DefaultVertexFormats.POSITION);
+        for (int i = 0; i < count; i++) {
+            double x = step.getX() * i;
+            double y = step.getY() * i;
+
+            buffer.pos(x - segmentSize, y + segmentSize, 0).endVertex();
+            buffer.pos(x + segmentSize, y + segmentSize, 0).endVertex();
+            buffer.pos(x + segmentSize, y - segmentSize, 0).endVertex();
+            buffer.pos(x - segmentSize, y - segmentSize, 0).endVertex();
+        }
+        tessellator.draw();
+
+        GlStateManager.popMatrix();
+        GlStateManager.enableTexture2D();
+        GlStateManager.disableBlend();
+        GlStateManager.color(1, 1, 1, 1);
     }
 
     @Override
     public void render(double partialTicks, double mouseX, double mouseY) {
-        updateMove();
+        lineOffset -= 0.02 * Enginex.getPartialTicks();
+        if (lineOffset <= 0) {
+            lineOffset++;
+        }
         super.render(partialTicks, mouseX, mouseY);
         drawBackground(partialTicks);
-    }
-
-    @Override
-    public void keyTyped(Screen screen, char c, int code) {
-        if (code == Keyboard.KEY_ESCAPE) {
-            close();
-        } else {
-            super.keyTyped(screen, c, code);
-        }
-    }
-
-    private void updateTreeSize() {
-        double minX = -150, minY = -150, maxX = 150, maxY = 150;
-        for (AbstractElement<?> element : data.getElements()) {
-            V3 pos = element.getPos();
-            minX = Math.min(pos.getX(), minX);
-            minY = Math.min(pos.getY(), minY);
-            maxX = Math.max(pos.getX(), maxX);
-            maxY = Math.max(pos.getY(), maxY);
-        }
-
-        double scaleFactor = 1 / context.getScale().getX();
-        V3 min = new V3(minX, minY, 0).multiply(scaleFactor).add(-50, -50, 0);
-        V3 max = new V3(maxX, maxY, 0).multiply(scaleFactor).add(50, 50, 0);
-
-        minPos = max.multiply(-1);
-        maxPos = min.multiply(-1);
-    }
-
-    private void updateMove() {
-        V3 mouse = GLUtils.getMousePos();
-        V3 scale = new V3(1, 1, 1).divide(context.getAbsoluteScale());
-
-        if (Mouse.isButtonDown(0) && !isPressed) {
-            isPressed = true;
-            pressMousePos = mouse.clone();
-            pressOffset = context.getPos().clone();
-        } else if (!Mouse.isButtonDown(0) && isPressed) {
-            isPressed = false;
-        }
-
-        if (isPressed) {
-            V3 offset = mouse.subtract(pressMousePos)
-                    .multiply(scale)
-                    .multiply(context.getScale())
-                    .add(pressOffset);
-            offset = offset.setX(Math.max(Math.min(offset.getX(), maxPos.getX()), minPos.getX()));
-            offset = offset.setY(Math.max(Math.min(offset.getY(), maxPos.getY()), minPos.getY()));
-            context.setPos(offset);
-        }
     }
 
     private void drawBackground(double partialTicks) {
@@ -234,11 +218,11 @@ public class TreeMenu extends AbstractGuiScreen {
 
         Palette.WHITE.apply();
 
-        V3 contextOrigin = getSize().multiply(context.getAlign()).add(context.getPos());
+        V3 contextOrigin = getSize().multiply(Relative.CENTER).add(tree.getContextPos());
         buffer.begin(GL11.GL_QUADS, DefaultVertexFormats.POSITION);
         for (AbstractElement<?> element : data.getElements()) {
             V3 center = contextOrigin
-                    .add(element.getPos().clone().multiply(context.getScale()))
+                    .add(element.getPos().clone().multiply(tree.getContextScale()))
                     .subtract(80, 80, 0);
             buffer.pos(center.getX(), center.getY() + 160, 0).endVertex();
             buffer.pos(center.getX() + 160, center.getY() + 160, 0).endVertex();
@@ -253,7 +237,7 @@ public class TreeMenu extends AbstractGuiScreen {
         GlStateManager.stencilMask(0);
 
         Palette.GREY_MIDDLE.alpha(0.62).apply(getAbsoluteAlpha());
-        GlStateManager.translate(context.getPos().getX() % space, context.getPos().getY() % space, 0);
+        GlStateManager.translate(tree.getContextPos().getX() % space, tree.getContextPos().getY() % space, 0);
 
         for (int y = -1; y <= pointsY; y++) {
             double posY = y * space;
@@ -273,6 +257,61 @@ public class TreeMenu extends AbstractGuiScreen {
         GlStateManager.disableBlend();
         GlStateManager.enableTexture2D();
         GlStateManager.color(1, 1, 1, 1);
+    }
+
+    @Override
+    public void resize(Screen screen, Minecraft mc, int w, int h) {
+        super.resize(screen, mc, w, h);
+        if (tree == null) {
+            return;
+        }
+        tree.setSize(getSize());
+    }
+
+    @Override
+    public void keyTyped(Screen screen, char c, int code) {
+        if (code == Keyboard.KEY_ESCAPE) {
+            close();
+        } else {
+            super.keyTyped(screen, c, code);
+        }
+    }
+
+    @Override
+    public void open() {
+        if (Animation.hasAnimation(this, "play")) {
+            return;
+        }
+        super.open();
+        setAlpha(0.05);
+        Animation.play(this, "play", 0.4, (element, progress) -> setAlpha(0.05 + 0.95 * progress));
+    }
+
+    @Override
+    public void close() {
+        if (Animation.hasAnimation(this, "play")) {
+            return;
+        }
+        super.close();
+    }
+
+    public void updateState(UpgradeTreePayload payload) {
+        data.updateState(payload);
+        updateCounter();
+        updateResetButton();
+    }
+
+    private void reset() {
+        MessageService.get().sendJson(UpgradeTreePayload.RESET_REQUEST_CHANNEL, new UpgradeTreePayload());
+    }
+
+    private void updateCounter() {
+        counter.setValue("Открыто " + data.countUpgraded() + " из " + data.getElementsCount());
+    }
+
+    private void updateResetButton() {
+        resetButton.setEnabled(data.isResetButtonEnabled());
+        resetButton.setActive(data.isResetButtonActive());
     }
 
 }

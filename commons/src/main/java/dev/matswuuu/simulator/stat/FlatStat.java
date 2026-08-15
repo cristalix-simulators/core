@@ -17,7 +17,7 @@ public class FlatStat extends Stat {
 
     public static String getDisplayValue(double value) {
         String prefix = value < 0 ? "" : "+";
-        return prefix + NumberUtils.prettyFormat(value);
+        return prefix + NumberUtils.prettyFormat(Math.floor(value));
     }
 
     @Override
