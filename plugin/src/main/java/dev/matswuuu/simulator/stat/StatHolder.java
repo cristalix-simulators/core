@@ -8,6 +8,8 @@ public interface StatHolder {
 
     void registerStatProvider(StatProvider statProvider);
 
+    void setStatNormalizer(StatNormalizer statNormalizer);
+
     BigNumber getStatValue(String statName);
 
     default BigNumber calculate(BigNumber value, String... statNames) {

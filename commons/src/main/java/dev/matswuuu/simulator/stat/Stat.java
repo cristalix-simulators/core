@@ -29,7 +29,7 @@ public abstract class Stat implements Comparable<Stat> {
         if (getClass() != other.getClass()) {
             return false;
         }
-        return other.getName().equals(getName());
+        return other.getName().equalsIgnoreCase(getName());
     }
 
     public String getWithName() {

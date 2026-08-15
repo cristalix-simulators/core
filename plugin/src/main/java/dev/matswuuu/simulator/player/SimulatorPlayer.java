@@ -13,6 +13,7 @@ import dev.matswuuu.simulator.rebirth.PlayerRebirthStore;
 import dev.matswuuu.simulator.rebirth.RebornPlayer;
 import dev.matswuuu.simulator.stat.Stat;
 import dev.matswuuu.simulator.stat.StatHolder;
+import dev.matswuuu.simulator.stat.StatNormalizer;
 import dev.matswuuu.simulator.stat.StatProvider;
 import dev.matswuuu.simulator.world.*;
 import it.unimi.dsi.fastutil.objects.Object2ObjectOpenHashMap;
@@ -44,6 +45,7 @@ public abstract class SimulatorPlayer
     private Map<String, Stat> stats = new HashMap<>();
     private Set<StatProvider> statProviders = new HashSet<>();
     private Map<String, BigNumber> statValueCache = new Object2ObjectOpenHashMap<>();
+    private StatNormalizer statNormalizer = (stat, _) -> new BigNumber(stat.getValue());
     private Map<UUID, CustomWorldData> worldDataMap = new HashMap<>();
 
     protected SimulatorPlayer(UUID id) {
@@ -102,7 +104,7 @@ public abstract class SimulatorPlayer
 
         Stat baseStat = stats.get(statName);
         if (baseStat == null) {
-            throw new IllegalStateException("Stat %s is not registered".formatted(statName));
+            throw new IllegalStateException("Stat '%s' is not registered".formatted(statName));
         }
 
         double result = baseStat.getValue();
@@ -114,7 +116,7 @@ public abstract class SimulatorPlayer
             }
         }
 
-        BigNumber value = new BigNumber(result);
+        BigNumber value = statNormalizer.getNormalizedValue(baseStat, new BigNumber(result));
         statValueCache.put(statName, value);
         return value;
     }

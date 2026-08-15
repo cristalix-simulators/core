@@ -76,7 +76,7 @@ public class LootBoxMenu extends AbstractMenu {
         openButton.setSizeX(settingsElement.getSizeX());
         this.rewardPreviewLayout = new RewardPreviewLayout(this);
 
-        Text footerText = new Text("\uE3FF Заблокировать")
+        Text footerText = new Text("\uE3FE Заблокировать")
                 .setPos(new V3(14, 0))
                 .setOriginAndAlign(Relative.LEFT);
         this.footer = new CarvedRectangle()

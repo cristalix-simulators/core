@@ -15,6 +15,9 @@ public abstract class StatDefinition {
     @NotBlank
     private String description;
     private TextureDisplay textureDisplay;
+    private double defaultValue;
+    private double minValue = Double.MIN_VALUE;
+    private double maxValue = Double.MAX_VALUE;
 
     public abstract Stat createStat();
 
