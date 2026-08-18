@@ -25,6 +25,12 @@ import dev.matswuuu.simulator.visual.display.Display;
 import dev.matswuuu.simulator.visual.display.item.ClientItemDisplay;
 import dev.matswuuu.simulator.visual.display.item.ItemDisplay;
 import dev.matswuuu.simulator.visual.display.texture.TextureDisplay;
+import dev.matswuuu.simulator.visual.donate.DonateButtonData;
+import dev.matswuuu.simulator.visual.donate.DonateButtonManager;
+import dev.matswuuu.simulator.visual.text.WorldTextData;
+import dev.matswuuu.simulator.visual.text.WorldTextManager;
+import dev.matswuuu.simulator.visual.tutorial.TutorialButtonData;
+import dev.matswuuu.simulator.visual.tutorial.TutorialButtonManager;
 import dev.matswuuu.simulator.visual.worlddisplay.WorldDisplayData;
 import dev.matswuuu.simulator.visual.worlddisplay.WorldDisplayManager;
 import dev.matswuuu.simulator.world.WorldTeleportMenuManager;
@@ -44,6 +50,9 @@ public abstract class SimulatorMod extends Mod {
     protected void registerBeans() {
         registerBean(new TutorialService());
         VisualObjectService visualObjectService = registerBean(new VisualObjectService());
+        DonateButtonManager donateButtonManager = registerBean(new DonateButtonManager());
+        WorldTextManager worldTextManager = registerBean(new WorldTextManager());
+        TutorialButtonManager tutorialButtonManager = registerBean(new TutorialButtonManager());
         BeamManager beamManager = registerBean(new BeamManager());
         AwakeningManager awakeningTargetManager = registerBean(new AwakeningManager());
         WorldDisplayManager worldDisplayManager = registerBean(new WorldDisplayManager());
@@ -58,9 +67,15 @@ public abstract class SimulatorMod extends Mod {
         registerBean(new TreeManager());
         registerBean(new QuestMenuManager());
 
+        visualObjectService.registerVisualType(DonateButtonData.TYPE, DonateButtonData.class);
+        visualObjectService.registerVisualType(WorldTextData.TYPE, WorldTextData.class);
+        visualObjectService.registerVisualType(TutorialButtonData.TYPE, TutorialButtonData.class);
         visualObjectService.registerVisualType(GuardianBeamData.TYPE, GuardianBeamData.class);
         visualObjectService.registerVisualType(AwakeningTargetData.TYPE, AwakeningTargetData.class);
         visualObjectService.registerVisualType(WorldDisplayData.TYPE, WorldDisplayData.class);
+        visualObjectService.registerManager(donateButtonManager);
+        visualObjectService.registerManager(worldTextManager);
+        visualObjectService.registerManager(tutorialButtonManager);
         visualObjectService.registerManager(beamManager);
         visualObjectService.registerManager(awakeningTargetManager);
         visualObjectService.registerManager(worldDisplayManager);

@@ -29,6 +29,9 @@ import dev.matswuuu.simulator.visual.VisualObjectDataMixin;
 import dev.matswuuu.simulator.visual.beam.GuardianBeamData;
 import dev.matswuuu.simulator.visual.display.Display;
 import dev.matswuuu.simulator.visual.display.DisplayMixin;
+import dev.matswuuu.simulator.visual.donate.DonateButtonData;
+import dev.matswuuu.simulator.visual.text.WorldTextData;
+import dev.matswuuu.simulator.visual.tutorial.TutorialButtonData;
 import dev.matswuuu.simulator.visual.worlddisplay.WorldDisplayData;
 import dev.matswuuu.simulator.visual.display.item.BukkitItemDisplay;
 import dev.matswuuu.wada.menu.donate.data.DonateCategoryData;
@@ -80,6 +83,9 @@ public class ObjectMapperModule implements AppModule {
             b.registerSubtypes(
                     new NamedType(BukkitItemDisplay.class, BukkitItemDisplay.TYPE),
 
+                    new NamedType(DonateButtonData.class, DonateButtonData.TYPE),
+                    new NamedType(WorldTextData.class, WorldTextData.TYPE),
+                    new NamedType(TutorialButtonData.class, TutorialButtonData.TYPE),
                     new NamedType(GuardianBeamData.class, GuardianBeamData.TYPE),
                     new NamedType(AwakeningTargetData.class, AwakeningTargetData.TYPE),
                     new NamedType(WorldDisplayData.class, WorldDisplayData.TYPE),

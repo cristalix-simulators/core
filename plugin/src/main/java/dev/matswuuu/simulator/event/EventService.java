@@ -15,7 +15,6 @@ import org.bukkit.Bukkit;
 import org.bukkit.Location;
 import org.bukkit.entity.Player;
 import ru.cristalix.core.multiarena.ArenaStatus;
-import ru.cristalix.core.multiarena.IMultiArenaService;
 
 import java.time.Duration;
 import java.time.LocalTime;
@@ -107,7 +106,8 @@ public class EventService {
                 .forEach(worldText -> worldTextManager.setText(worldText, text));
     }
 
-    public void registerMetadataProvider(String arenaType, EventPlayerMetadataProvider<?> provider) {
+    public void registerMetadataProvider(String arenaType,
+                                         EventPlayerMetadataProvider<?> provider) {
         playerMetadataProviders.put(arenaType, provider);
     }
 

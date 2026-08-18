@@ -26,6 +26,9 @@ import dev.matswuuu.simulator.rebirth.config.RebirthConfig;
 import dev.matswuuu.simulator.resourcepack.ResourcePackConfig;
 import dev.matswuuu.simulator.stat.config.StatConfig;
 import dev.matswuuu.simulator.upgradetree.config.UpgradeTreeConfig;
+import dev.matswuuu.simulator.visual.donate.DonateButtonConfig;
+import dev.matswuuu.simulator.visual.text.VisualTextConfig;
+import dev.matswuuu.simulator.visual.tutorial.TutorialButtonConfig;
 import dev.matswuuu.simulator.visual.worlddisplay.WorldDisplayConfig;
 import dev.matswuuu.simulator.world.config.WorldConfig;
 import lombok.Getter;
@@ -34,43 +37,28 @@ import tools.jackson.databind.ObjectMapper;
 import java.nio.file.Path;
 import java.util.function.Predicate;
 
+@Getter
 public abstract class ConfigModule extends BaseConfigModule {
 
-    @Getter
-    private ConfigurationService configService;
-
-    @Getter
     private ConfigSupplier<MongoConfig> mongoConfig;
-    @Getter
     private ConfigSupplier<PlayerConfig> playerConfig;
-    @Getter
     private ConfigSupplier<DonateConfig> donateConfig;
-    @Getter
     private ConfigSupplier<LeaderboardConfig> leaderboardConfig;
-    @Getter
     private ConfigSupplier<WorldConfig> worldConfig;
-    @Getter
     private ConfigSupplier<InventoryConfig> inventoryConfig;
-    @Getter
     private ConfigSupplier<LootBoxConfig> lootBoxConfig;
-    @Getter
     private ConfigSupplier<StatConfig> statConfig;
-    @Getter
     private ConfigSupplier<GameResourceConfig> gameResourceConfig;
-    @Getter
     private ConfigSupplier<AuraConfig> auraConfig;
-    @Getter
     private ConfigSupplier<PetConfig> petConfig;
-    @Getter
     private ConfigSupplier<RebirthConfig> rebirthConfig;
-    @Getter
     private ConfigSupplier<AwakeningConfig> awakeningConfig;
-    @Getter
     private ConfigSupplier<EventConfig> eventConfig;
-    @Getter
     private ConfigSupplier<WorldDisplayConfig> worldDisplayConfig;
-    @Getter
     private ConfigSupplier<UpgradeTreeConfig> upgradeTreeConfig;
+    private ConfigSupplier<DonateButtonConfig> donateButtonConfig;
+    private ConfigSupplier<TutorialButtonConfig> tutorialButtonConfig;
+    private ConfigSupplier<VisualTextConfig> visualTextConfig;
 
     public ConfigModule(ObjectMapper objectMapper,
                         String username,
@@ -111,6 +99,9 @@ public abstract class ConfigModule extends BaseConfigModule {
         this.eventConfig = service.registerConfig(EventConfig.class, "simulator.event");
         this.worldDisplayConfig = service.registerConfig(WorldDisplayConfig.class, "simulator.visual.worldDisplay");
         this.upgradeTreeConfig = service.registerConfig(UpgradeTreeConfig.class, "simulator.upgradeTree");
+        this.donateButtonConfig = service.registerConfig(DonateButtonConfig.class, "simulator.visual.donateButton");
+        this.tutorialButtonConfig = service.registerConfig(TutorialButtonConfig.class, "simulator.visual.tutorialButton");
+        this.visualTextConfig = service.registerConfig(VisualTextConfig.class, "simulator.visual.text");
     }
 
 }

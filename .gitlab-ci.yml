@@ -1,0 +1,54 @@
+stages:
+  - build
+  - docker
+
+variables:
+  GRADLE_USER_HOME: "$CI_PROJECT_DIR/.gradle"
+  DOCKER_IMAGE: "$CI_REGISTRY_IMAGE:$CI_COMMIT_SHORT_SHA"
+
+cache:
+  key: gradle
+  paths:
+    - .gradle/wrapper
+    - .gradle/caches
+
+build:
+  stage: build
+  image: gradle:8.10-jdk21
+  script:
+    - chmod +x ./gradlew
+    - ./gradlew :event-service:jar
+  artifacts:
+    paths:
+      - event-service/build/libs/*.jar
+    expire_in: 1 hour
+
+docker:
+  stage: docker
+  image: docker:27
+  services:
+    - name: docker:27-dind
+      command: ["--tls=false"]
+  variables:
+    DOCKER_HOST: tcp://docker:2375
+    DOCKER_TLS_CERTDIR: ""
+  dependencies:
+    - build
+  before_script:
+    - echo "$CI_REGISTRY_PASSWORD" |
+      docker login "$CI_REGISTRY"
+      -u "$CI_REGISTRY_USER"
+      --password-stdin
+  script:
+    # Build image
+    - docker build -t "$DOCKER_IMAGE" .
+
+    # Push commit-specific image
+    - docker push "$DOCKER_IMAGE"
+
+    # Also tag default branch as latest
+    - |
+      if [ "$CI_COMMIT_BRANCH" = "$CI_DEFAULT_BRANCH" ]; then
+        docker tag "$DOCKER_IMAGE" "$CI_REGISTRY_IMAGE:latest"
+        docker push "$CI_REGISTRY_IMAGE:latest"
+      fi

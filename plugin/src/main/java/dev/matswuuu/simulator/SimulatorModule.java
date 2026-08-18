@@ -93,6 +93,11 @@ import dev.matswuuu.simulator.upgradetree.listener.UpgradeTreeResetListener;
 import dev.matswuuu.simulator.tutorial.listener.PlayerFlexibleNpcInteractTutorialEventListener;
 import dev.matswuuu.simulator.visual.VisualObjectListener;
 import dev.matswuuu.simulator.visual.VisualObjectService;
+import dev.matswuuu.simulator.visual.donate.DonateButtonManager;
+import dev.matswuuu.simulator.visual.donate.listener.ClickDonateButtonPayloadListener;
+import dev.matswuuu.simulator.visual.text.VisualTextManager;
+import dev.matswuuu.simulator.visual.tutorial.TutorialButtonManager;
+import dev.matswuuu.simulator.visual.tutorial.listener.ClickTutorialButtonPayloadListener;
 import dev.matswuuu.simulator.visual.worlddisplay.WorldDisplayManager;
 import dev.matswuuu.simulator.world.SimulatorWorldService;
 import dev.matswuuu.simulator.world.TeleportWorldMenu;
@@ -151,6 +156,9 @@ public abstract class SimulatorModule<T extends ConfigModule> extends AbstractMo
     protected NotificationService notificationService;
     protected PlayerSettingsService settingsService;
     protected PlayerStatisticsService playerStatisticsService;
+    protected DonateButtonManager donateButtonManager;
+    protected TutorialButtonManager tutorialButtonManager;
+    protected VisualTextManager visualTextManager;
 
     protected InventoryMenu inventoryMenu;
     protected LootBoxMenu lootBoxMenu;
@@ -229,6 +237,8 @@ public abstract class SimulatorModule<T extends ConfigModule> extends AbstractMo
         messageService.registerListener(new PlayerSettingsRequestListener(messageService));
         messageService.registerListener(new PlayerSettingsUpdateListener(settingsService));
         messageService.registerListener(new EventRegisterRequestPayloadListener(eventService, menuService));
+        messageService.registerListener(new ClickDonateButtonPayloadListener(donateButtonManager));
+        messageService.registerListener(new ClickTutorialButtonPayloadListener(tutorialButtonManager));
     }
 
     @Override
@@ -338,6 +348,10 @@ public abstract class SimulatorModule<T extends ConfigModule> extends AbstractMo
 
         donateService.registerProcessor(new LootBoxDonateProcessor(lootBoxService));
         donateService.registerProcessor(new AwakeningDonateProcessor(awakeningService, configModule.getAwakeningConfig()));
+
+        this.donateButtonManager = new DonateButtonManager(visualObjectService, worldService, donateService, configModule.getDonateButtonConfig());
+        this.tutorialButtonManager = new TutorialButtonManager(visualObjectService, worldService, configModule.getTutorialButtonConfig());
+        this.visualTextManager = new VisualTextManager(visualObjectService, worldService, configModule.getVisualTextConfig());
 
         this.inventoryMenu = new InventoryMenu(permissionService, tabService, messageService, configModule.getInventoryConfig());
         this.lootBoxMenu = new LootBoxMenu(lootBoxService, messageService);
