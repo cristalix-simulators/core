@@ -74,6 +74,7 @@ import dev.matswuuu.simulator.player.listener.CancellablePlayerListener;
 import dev.matswuuu.simulator.player.listener.ModLoadedEventListener;
 import dev.matswuuu.simulator.player.listener.PlayerDataLoadEventListener;
 import dev.matswuuu.simulator.player.listener.PlayerJoinEventListener;
+import dev.matswuuu.simulator.quest.QuestMenu;
 import dev.matswuuu.simulator.rebirth.RebirthMenu;
 import dev.matswuuu.simulator.rebirth.RebirthService;
 import dev.matswuuu.simulator.rebirth.listener.PlayerFlexibleNpcInteractRebirthEventListener;
@@ -93,7 +94,6 @@ import dev.matswuuu.simulator.tutorial.listener.PlayerFlexibleNpcInteractTutoria
 import dev.matswuuu.simulator.visual.VisualObjectListener;
 import dev.matswuuu.simulator.visual.VisualObjectService;
 import dev.matswuuu.simulator.visual.worlddisplay.WorldDisplayManager;
-import dev.matswuuu.simulator.world.MultiMapLocationProvider;
 import dev.matswuuu.simulator.world.SimulatorWorldService;
 import dev.matswuuu.simulator.world.TeleportWorldMenu;
 import dev.matswuuu.simulator.world.command.OpenWorldTeleportMenuCommand;
@@ -108,9 +108,7 @@ import gg.cristalix.wada.component.keybinding.data.KeyBinding;
 import org.bukkit.Bukkit;
 import org.bukkit.plugin.Plugin;
 import org.bukkit.plugin.PluginManager;
-import ru.cristalix.core.BukkitCorePlugin;
 import ru.cristalix.core.CoreApi;
-import ru.cristalix.core.autohelper.IAutoHelperService;
 import ru.cristalix.core.commander.IBukkitCommanderService;
 import ru.cristalix.core.coupons.CouponsService;
 import ru.cristalix.core.coupons.ICouponsService;
@@ -127,16 +125,9 @@ import ru.cristalix.core.tab.ITabService;
 import tools.jackson.databind.ObjectMapper;
 
 import java.util.Set;
-import java.util.concurrent.Executors;
-import java.util.concurrent.ScheduledExecutorService;
 import java.util.concurrent.TimeUnit;
 
-public abstract class SimulatorModule<T extends ConfigModule> implements AppModule {
-
-    protected final Plugin plugin;
-    protected final ScheduledExecutorService executor;
-    protected final ObjectMapper objectMapper;
-    protected final T configModule;
+public abstract class SimulatorModule<T extends ConfigModule> extends AbstractModule<T> {
 
     protected MessageService messageService;
     protected PermissionService permissionService;
@@ -166,6 +157,7 @@ public abstract class SimulatorModule<T extends ConfigModule> implements AppModu
     protected RebirthMenu rebirthMenu;
     protected AwakeningMenu awakeningMenu;
     protected EventMenu eventMenu;
+    protected QuestMenu questMenu;
     protected HudUpdater hudUpdater;
     protected TeleportWorldMenu teleportWorldMenu;
 
@@ -176,10 +168,7 @@ public abstract class SimulatorModule<T extends ConfigModule> implements AppModu
     public SimulatorModule(Plugin plugin,
                            ObjectMapper objectMapper,
                            T configModule) {
-        this.plugin = plugin;
-        this.executor = Executors.newScheduledThreadPool(0, Thread.ofVirtual().factory());
-        this.objectMapper = objectMapper;
-        this.configModule = configModule;
+        super(plugin, objectMapper, configModule);
     }
 
     protected abstract SimulatorPlayerFactory<?> getPlayerFactory();
@@ -188,9 +177,9 @@ public abstract class SimulatorModule<T extends ConfigModule> implements AppModu
 
     protected abstract SimulatorPlayerService<?> getPlayerService();
 
-    protected abstract void registerBeans();
-
-    protected void registerEventListeners(PluginManager pluginManager) {
+    @Override
+    protected void registerEventListeners() {
+        PluginManager pluginManager = plugin.getServer().getPluginManager();
         pluginManager.registerEvents(new PlayerDataLoadEventListener(
                 playerFactory, playerInitializer, objectMapper), plugin);
         pluginManager.registerEvents(new PlayerJoinEventListener(playerInitializer), plugin);
@@ -218,7 +207,8 @@ public abstract class SimulatorModule<T extends ConfigModule> implements AppModu
         pluginManager.registerEvents(messageHandler, plugin);
     }
 
-    protected void registerMessageListeners(MessageService messageService) {
+    @Override
+    protected void registerMessageListeners() {
         messageService.registerListener(new RequestLoadItemsOtherPayloadListener(inventoryMenu));
         messageService.registerListener(new RequestLoadItemsAuraPayloadListener(inventoryMenu));
         messageService.registerListener(new RequestLoadItemsPetPayloadListener(petService, inventoryMenu));
@@ -241,7 +231,9 @@ public abstract class SimulatorModule<T extends ConfigModule> implements AppModu
         messageService.registerListener(new EventRegisterRequestPayloadListener(eventService, menuService));
     }
 
-    protected void registerCommands(IBukkitCommanderService commanderService) {
+    @Override
+    protected void registerCommands() {
+        IBukkitCommanderService commanderService = CoreApi.get().getService(IBukkitCommanderService.class);
         commanderService.registerCommand(new ReloadConfigCommand(configModule.getConfigService()));
         commanderService.registerCommand(new LeaderboardCommand(leaderboardService));
         commanderService.registerCommand(new ClearPlayerDataCommand());
@@ -261,7 +253,7 @@ public abstract class SimulatorModule<T extends ConfigModule> implements AppModu
     }
 
     @Override
-    public void init() {
+    public void preInit() {
         GameObject.REGISTRY.registerSubtype(GameResource.TYPE, GameResource.class);
         GameObject.REGISTRY.registerSubtype(Aura.TYPE, Aura.class);
         GameObject.REGISTRY.registerSubtype(Pet.TYPE, Pet.class);
@@ -276,18 +268,17 @@ public abstract class SimulatorModule<T extends ConfigModule> implements AppModu
         ICouponsService couponsService = new CouponsService(socketClient);
         coreApi.registerService(ICouponsService.class, couponsService);
 
-        IRealmService realmService = coreApi.getService(IRealmService.class);
         IPermissionService permissionService = coreApi.getService(IPermissionService.class);
         ITabService tabService = coreApi.getService(ITabService.class);
         IPlayerDataService playerDataService = coreApi.getService(IPlayerDataService.class);
-        IBukkitCommanderService commanderService = coreApi.getService(IBukkitCommanderService.class);
 
         this.messageService = new MessageServiceImpl(plugin, objectMapper);
 
         this.worldService = new SimulatorWorldService(plugin, mapService, configModule.getWorldConfig());
         this.fakeMiningService = new FakeMiningService();
         Bukkit.getScheduler().runTaskTimer(plugin, fakeMiningService::tick, 0, FakeMiningService.TICKS_INTERVAL);
-        LocationProvider locationProvider = new MultiMapLocationProvider(worldService);
+
+        LocationProvider locationProvider = properties -> worldService.requireLocation(properties.getLocation());
         configModule.getWadaConfigModule().init(locationProvider, Wada.get());
         configModule.getWadaAddonsConfigModule().init(WadaAddons.get());
 
@@ -353,12 +344,14 @@ public abstract class SimulatorModule<T extends ConfigModule> implements AppModu
         this.rebirthMenu = new RebirthMenu(rebirthService, messageService);
         this.awakeningMenu = new AwakeningMenu(awakeningService, playerService, messageService);
         this.eventMenu = new EventMenu(eventService, messageService);
+        this.questMenu = new QuestMenu();
         this.hudUpdater = new HudUpdater(messageService);
         this.teleportWorldMenu = new TeleportWorldMenu(worldService, messageService);
         Bukkit.getScheduler().runTaskTimer(plugin, () -> hudUpdater.updateHud(), 0, 20);
+    }
 
-        registerBeans();
-
+    @Override
+    public void postInit() {
         this.playerFactory = getPlayerFactory();
         this.playerInitializer = getPlayerInitializer();
         playerInitializer.addKeyBindings(
@@ -382,23 +375,19 @@ public abstract class SimulatorModule<T extends ConfigModule> implements AppModu
                         .build()
         );
 
-        new RealmInitializer(realmService, configModule.getRealmConfig());
+        IInvoiceService invoiceService = CoreApi.get().getService(IInvoiceService.class);
 
         IDonateMenuModule donateMenu = WadaAddons.get().getMenuManager().getDonateMenu();
         donateMenu.setBalanceProvider(new SimulatorBalanceProvider(invoiceService));
         donateMenu.setDonateCustomizer(new SimulatorDonateCustomizer(donateService));
-
-        PluginManager pluginManager = plugin.getServer().getPluginManager();
-        registerEventListeners(pluginManager);
-        registerMessageListeners(messageService);
-        registerCommands(commanderService);
-
-        realmService.getCurrentRealmInfo().setStatus(RealmStatus.WAITING_FOR_PLAYERS);
     }
 
     @Override
-    public void destroy() {
-        executor.shutdownNow();
+    public void init() {
+        IRealmService realmService = IRealmService.get();
+        new RealmInitializer(realmService, configModule.getRealmConfig());
+        super.init();
+        realmService.getCurrentRealmInfo().setStatus(RealmStatus.WAITING_FOR_PLAYERS);
     }
 
 }

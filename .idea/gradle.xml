@@ -16,6 +16,7 @@
             <option value="$PROJECT_DIR$/commons" />
             <option value="$PROJECT_DIR$/event-plugin" />
             <option value="$PROJECT_DIR$/mod" />
+            <option value="$PROJECT_DIR$/mod-core" />
             <option value="$PROJECT_DIR$/pet" />
             <option value="$PROJECT_DIR$/pet/commons" />
             <option value="$PROJECT_DIR$/pet/mod" />

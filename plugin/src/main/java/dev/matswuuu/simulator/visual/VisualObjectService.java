@@ -3,7 +3,6 @@ package dev.matswuuu.simulator.visual;
 import com.google.common.collect.HashBasedTable;
 import com.google.common.collect.Table;
 import dev.matswuuu.message.MessageService;
-import dev.matswuuu.simulator.player.SimulatorPlayer;
 import dev.matswuuu.simulator.util.TableUtils;
 import dev.matswuuu.simulator.visual.payload.AddVisualObjectsPayload;
 import dev.matswuuu.simulator.visual.payload.RemoveVisualObjectsPayload;
@@ -31,21 +30,21 @@ public class VisualObjectService {
         return objects == null ? Collections.emptySet() : objects;
     }
 
-    public Collection<WorldVisualObject> getWorldObjects(Chunk chunk, SimulatorPlayer simulatorPlayer) {
+    public Collection<WorldVisualObject> getWorldObjects(Chunk chunk, VisualViewer visualViewer) {
         return getWorldObjects(chunk).stream()
-                .filter(visualObject -> visualObject.isCanView(simulatorPlayer.getId()))
+                .filter(visualObject -> visualObject.isCanView(visualViewer.getId()))
                 .collect(Collectors.toSet());
     }
 
-    public Collection<WorldVisualObject> getWorldObjects(SimulatorPlayer simulatorPlayer) {
+    public Collection<WorldVisualObject> getWorldObjects(VisualViewer visualViewer) {
         return worldObjects.values().stream()
                 .flatMap(Collection::stream)
-                .filter(worldObject -> worldObject.hasViewer(simulatorPlayer.getId()))
+                .filter(worldObject -> worldObject.hasViewer(visualViewer.getId()))
                 .collect(Collectors.toSet());
     }
 
     public void addVisualObjects(Collection<? extends VisualObject> visualObjects) {
-        Set<SimulatorPlayer> allViewers = new HashSet<>();
+        Set<VisualViewer> allViewers = new HashSet<>();
         for (VisualObject visualObject : visualObjects) {
             if (visualObject instanceof WorldVisualObject worldObject) {
                 UUID worldId = worldObject.getWorldId();
@@ -66,7 +65,7 @@ public class VisualObjectService {
     }
 
     public void removeVisualObjects(Collection<? extends VisualObject> visualObjects) {
-        Set<SimulatorPlayer> allViewers = new HashSet<>();
+        Set<VisualViewer> allViewers = new HashSet<>();
         for (VisualObject visualObject : visualObjects) {
             if (visualObject instanceof WorldVisualObject worldObject) {
                 UUID worldId = worldObject.getWorldId();
@@ -79,7 +78,7 @@ public class VisualObjectService {
             visualObject.getViewers().stream()
                     .map(Bukkit::getPlayer)
                     .filter(Objects::nonNull)
-                    .map(Player::<SimulatorPlayer>getBungeePlayer)
+                    .map(Player::<VisualViewer>getBungeePlayer)
                     .filter(Objects::nonNull)
                     .forEach(allViewers::add);
         }
@@ -91,11 +90,11 @@ public class VisualObjectService {
     }
 
     public void updateVisualObjects(Collection<? extends VisualObject> visualObjects) {
-        Set<SimulatorPlayer> allViewers = visualObjects.stream()
+        Set<VisualViewer> allViewers = visualObjects.stream()
                 .flatMap(visualObject -> visualObject.getViewers().stream())
                 .map(Bukkit::getPlayer)
                 .filter(Objects::nonNull)
-                .map(Player::<SimulatorPlayer>getBungeePlayer)
+                .map(Player::<VisualViewer>getBungeePlayer)
                 .collect(Collectors.toSet());
         updateViewers(allViewers, visualObjects);
     }
@@ -113,86 +112,86 @@ public class VisualObjectService {
                 .map(worldObject -> (T) worldObject);
     }
 
-    public void addViewers(SimulatorPlayer simulatorPlayer, VisualObject... visualObjects) {
-        addViewers(simulatorPlayer, Arrays.asList(visualObjects));
+    public void addViewers(VisualViewer visualViewer, VisualObject... visualObjects) {
+        addViewers(visualViewer, Arrays.asList(visualObjects));
     }
 
-    public void addViewers(SimulatorPlayer simulatorPlayer, Collection<? extends VisualObject> visualObjects) {
-        addViewers(Set.of(simulatorPlayer), visualObjects);
+    public void addViewers(VisualViewer visualViewer, Collection<? extends VisualObject> visualObjects) {
+        addViewers(Set.of(visualViewer), visualObjects);
     }
 
-    public void addViewers(Collection<SimulatorPlayer> simulatorPlayers, VisualObject... visualObjects) {
-        addViewers(simulatorPlayers, Arrays.asList(visualObjects));
+    public void addViewers(Collection<VisualViewer> visualViewers, VisualObject... visualObjects) {
+        addViewers(visualViewers, Arrays.asList(visualObjects));
     }
 
-    public void addViewers(Collection<SimulatorPlayer> simulatorPlayers,
+    public void addViewers(Collection<VisualViewer> visualViewers,
                            Collection<? extends VisualObject> visualObjects) {
-        for (SimulatorPlayer simulatorPlayer : simulatorPlayers) {
-            if (!simulatorPlayer.isModsLoaded()) continue;
+        for (VisualViewer visualViewer : visualViewers) {
+            if (!visualViewer.isModsLoaded()) continue;
 
             Set<VisualObjectData> send = visualObjects.stream()
-                    .filter(visualObject -> visualObject.isCanView(simulatorPlayer.getId()))
-                    .filter(visualObject -> visualObject.addViewer(simulatorPlayer.getId()))
-                    .map(visualObject -> visualObject.serialize(simulatorPlayer))
+                    .filter(visualObject -> visualObject.isCanView(visualViewer.getId()))
+                    .filter(visualObject -> visualObject.addViewer(visualViewer.getId()))
+                    .map(visualObject -> visualObject.serialize(visualViewer))
                     .collect(Collectors.toSet());
             if (send.isEmpty()) continue;
 
             var payload = new AddVisualObjectsPayload(send);
-            messageService.send(simulatorPlayer.getPlayer(), "sim:add-vis-objects", payload);
+            messageService.send(visualViewer.getPlayer(), "sim:add-vis-objects", payload);
         }
     }
 
-    public void removeViewers(SimulatorPlayer simulatorPlayer, VisualObject... visualObjects) {
-        removeViewers(simulatorPlayer, Arrays.asList(visualObjects));
+    public void removeViewers(VisualViewer visualViewer, VisualObject... visualObjects) {
+        removeViewers(visualViewer, Arrays.asList(visualObjects));
     }
 
-    public void removeViewers(SimulatorPlayer simulatorPlayer, Collection<? extends VisualObject> visualObjects) {
-        removeViewers(Set.of(simulatorPlayer), visualObjects);
+    public void removeViewers(VisualViewer visualViewer, Collection<? extends VisualObject> visualObjects) {
+        removeViewers(Set.of(visualViewer), visualObjects);
     }
 
-    public void removeViewers(Collection<SimulatorPlayer> simulatorPlayers, VisualObject... visualObjects) {
-        removeViewers(simulatorPlayers, Arrays.asList(visualObjects));
+    public void removeViewers(Collection<VisualViewer> visualViewers, VisualObject... visualObjects) {
+        removeViewers(visualViewers, Arrays.asList(visualObjects));
     }
 
-    public void removeViewers(Collection<SimulatorPlayer> simulatorPlayers,
+    public void removeViewers(Collection<VisualViewer> visualViewers,
                               Collection<? extends VisualObject> visualObjects) {
-        for (SimulatorPlayer simulatorPlayer : simulatorPlayers) {
-            if (!simulatorPlayer.isModsLoaded()) continue;
+        for (VisualViewer visualViewer : visualViewers) {
+            if (!visualViewer.isModsLoaded()) continue;
 
             Set<UUID> send = visualObjects.stream()
-                    .filter(visualObject -> visualObject.removeViewer(simulatorPlayer.getId()))
+                    .filter(visualObject -> visualObject.removeViewer(visualViewer.getId()))
                     .map(VisualObject::getId)
                     .collect(Collectors.toSet());
             if (send.isEmpty()) continue;
 
             var payload = new RemoveVisualObjectsPayload(send);
-            messageService.send(simulatorPlayer.getPlayer(), "sim:rem-vis-objects", payload);
+            messageService.send(visualViewer.getPlayer(), "sim:rem-vis-objects", payload);
         }
     }
 
-    public void updateViewers(SimulatorPlayer simulatorPlayer,
+    public void updateViewers(VisualViewer visualViewer,
                               VisualObject... visualObjects) {
-        updateViewers(simulatorPlayer, Arrays.asList(visualObjects));
+        updateViewers(visualViewer, Arrays.asList(visualObjects));
     }
 
-    public void updateViewers(SimulatorPlayer simulatorPlayer,
+    public void updateViewers(VisualViewer visualViewer,
                               Collection<? extends VisualObject> visualObjects) {
-        updateViewers(Set.of(simulatorPlayer), visualObjects);
+        updateViewers(Set.of(visualViewer), visualObjects);
     }
 
-    public void updateViewers(Collection<SimulatorPlayer> simulatorPlayers,
+    public void updateViewers(Collection<VisualViewer> visualViewers,
                               Collection<? extends VisualObject> visualObjects) {
-        for (SimulatorPlayer simulatorPlayer : simulatorPlayers) {
-            if (!simulatorPlayer.isModsLoaded()) continue;
+        for (VisualViewer visualViewer : visualViewers) {
+            if (!visualViewer.isModsLoaded()) continue;
 
             Set<VisualObjectData> send = visualObjects.stream()
-                    .filter(visualObject -> visualObject.isViewing(simulatorPlayer.getId()))
-                    .map(visualObject -> visualObject.serialize(simulatorPlayer))
+                    .filter(visualObject -> visualObject.isViewing(visualViewer.getId()))
+                    .map(visualObject -> visualObject.serialize(visualViewer))
                     .collect(Collectors.toSet());
             if (send.isEmpty()) continue;
 
             var payload = new UpdateVisualObjectsPayload(send);
-            messageService.send(simulatorPlayer.getPlayer(), "sim:upd-vis-objects", payload);
+            messageService.send(visualViewer.getPlayer(), "sim:upd-vis-objects", payload);
         }
     }
 

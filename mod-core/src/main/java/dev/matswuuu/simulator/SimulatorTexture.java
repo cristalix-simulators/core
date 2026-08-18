@@ -1,6 +1,5 @@
 package dev.matswuuu.simulator;
 
-import dev.matswuuu.simulator.element.CompoundDisplay;
 import dev.xdark.clientapi.resource.ResourceLocation;
 import dev.xdark.clientapi.texture.RenderEngine;
 import dev.xdark.clientapi.texture.Texture;

@@ -65,7 +65,7 @@ public abstract class WorldVisualObject extends VisualObject {
         return location.getChunk().getChunkKey();
     }
 
-    public Set<SimulatorPlayer> getChunkViewers() {
+    public Set<VisualViewer> getChunkViewers() {
         Location location = getLocation();
         Chunk chunk = location.getChunk();
         World world = location.getWorld();
@@ -79,7 +79,7 @@ public abstract class WorldVisualObject extends VisualObject {
         } else {
             return playerChunk.c.stream()
                     .filter(e -> isCanView(e.getUniqueID()))
-                    .map(e -> e.getBukkitEntity().<SimulatorPlayer>getBungeePlayer())
+                    .map(e -> e.getBukkitEntity().<VisualViewer>getBungeePlayer())
                     .collect(Collectors.toSet());
         }
     }

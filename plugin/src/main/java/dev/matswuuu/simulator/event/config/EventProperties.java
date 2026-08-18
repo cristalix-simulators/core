@@ -1,9 +1,11 @@
-package dev.matswuuu.simulator.event;
+package dev.matswuuu.simulator.event.config;
 
+import com.fasterxml.jackson.annotation.JsonTypeInfo;
 import dev.matswuuu.config.bukkit.itemstack.ItemStackProperties;
 import jakarta.validation.constraints.NotBlank;
 import jakarta.validation.constraints.NotEmpty;
 import jakarta.validation.constraints.NotNull;
+import jakarta.validation.constraints.Positive;
 import lombok.Data;
 import lombok.NonNull;
 
@@ -14,8 +16,12 @@ import java.util.Comparator;
 import java.util.List;
 import java.util.Set;
 
+@JsonTypeInfo(
+        use = JsonTypeInfo.Id.NAME,
+        property = "type"
+)
 @Data
-public class EventProperties {
+public abstract class EventProperties {
 
     @NotBlank
     private String id;
@@ -23,6 +29,11 @@ public class EventProperties {
     private String displayName;
     @NotBlank
     private String description;
+    @Positive
+    private int minPlayers;
+    @Positive
+    private int maxPlayers;
+
     @NotBlank
     private String previewTexture;
     @NotEmpty
@@ -31,18 +42,6 @@ public class EventProperties {
     private Set<@NonNull LocalTime> time;
     @NotNull
     private ItemStackProperties titleItemStack;
-
-    public int getMinDifference() {
-        int now = LocalTime.now().toSecondOfDay();
-        int minDiff = Integer.MAX_VALUE;
-        for (LocalTime time : time) {
-            int diff = (time.toSecondOfDay() - now + 86400) % 86400;
-            if (diff < minDiff) {
-                minDiff = diff;
-            }
-        }
-        return minDiff;
-    }
 
     public LocalTime getNextTime() {
         LocalTime now = LocalTime.now();

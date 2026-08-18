@@ -31,24 +31,16 @@ import dev.matswuuu.simulator.world.config.WorldConfig;
 import lombok.Getter;
 import tools.jackson.databind.ObjectMapper;
 
-public abstract class ConfigModule implements AppModule {
+import java.nio.file.Path;
+import java.util.function.Predicate;
 
-    private final ObjectMapper objectMapper;
-    private final String username;
-    private final String token;
-    private final String gitUrl;
-    private final String branch;
+public abstract class ConfigModule extends BaseConfigModule {
 
     @Getter
     private ConfigurationService configService;
 
     @Getter
-    private ConfigSupplier<RealmConfig> realmConfig;
-
-    @Getter
     private ConfigSupplier<MongoConfig> mongoConfig;
-    @Getter
-    private ConfigSupplier<PermissionConfig> permissionConfig;
     @Getter
     private ConfigSupplier<PlayerConfig> playerConfig;
     @Getter
@@ -57,8 +49,6 @@ public abstract class ConfigModule implements AppModule {
     private ConfigSupplier<LeaderboardConfig> leaderboardConfig;
     @Getter
     private ConfigSupplier<WorldConfig> worldConfig;
-    @Getter
-    private ConfigSupplier<ResourcePackConfig> resourcePackConfig;
     @Getter
     private ConfigSupplier<InventoryConfig> inventoryConfig;
     @Getter
@@ -82,21 +72,12 @@ public abstract class ConfigModule implements AppModule {
     @Getter
     private ConfigSupplier<UpgradeTreeConfig> upgradeTreeConfig;
 
-    @Getter
-    private WadaConfigModule wadaConfigModule;
-    @Getter
-    private WadaAddonsConfigModule wadaAddonsConfigModule;
-
     public ConfigModule(ObjectMapper objectMapper,
                         String username,
                         String token,
                         String gitUrl,
                         String branch) {
-        this.objectMapper = objectMapper;
-        this.username = username;
-        this.token = token;
-        this.gitUrl = gitUrl;
-        this.branch = branch;
+        super(objectMapper, username, token, gitUrl, branch);;
     }
 
     public ConfigModule(ObjectMapper objectMapper) {
@@ -109,22 +90,17 @@ public abstract class ConfigModule implements AppModule {
         );
     }
 
-    protected void registerConfigs(ConfigurationService service) {
-        this.realmConfig = service.registerConfig(RealmConfig.class, "core.realm");
+    public abstract Predicate<Path> getConfigFilter();
 
-        this.wadaConfigModule = new WadaConfigModule();
-        wadaConfigModule.register(service);
-        this.wadaAddonsConfigModule = new WadaAddonsConfigModule();
-        wadaAddonsConfigModule.register(service);
+    protected void registerConfigs(ConfigurationService service) {
+        super.registerConfigs(service);
 
         this.mongoConfig = service.registerConfig(MongoConfig.class, "simulator.database.mongo");
-        this.permissionConfig = service.registerConfig(PermissionConfig.class, "simulator.permission");
         this.playerConfig = service.registerConfig(PlayerConfig.class, "simulator.player");
         this.donateConfig = service.registerConfig(DonateConfig.class, "simulator.donate");
         this.leaderboardConfig = service.registerConfig(LeaderboardConfig.class, "simulator.leaderboard");
         this.worldConfig = service.registerConfig(WorldConfig.class, "simulator.world");
         this.inventoryConfig = service.registerConfig(InventoryConfig.class, "simulator.inventory");
-        this.resourcePackConfig = service.registerConfig(ResourcePackConfig.class, "simulator.resourcePack");
         this.lootBoxConfig = service.registerConfig(LootBoxConfig.class, "simulator.lootBox");
         this.statConfig = service.registerConfig(StatConfig.class, "simulator.stat");
         this.gameResourceConfig = service.registerConfig(GameResourceConfig.class, "simulator.resource");
@@ -135,25 +111,6 @@ public abstract class ConfigModule implements AppModule {
         this.eventConfig = service.registerConfig(EventConfig.class, "simulator.event");
         this.worldDisplayConfig = service.registerConfig(WorldDisplayConfig.class, "simulator.visual.worldDisplay");
         this.upgradeTreeConfig = service.registerConfig(UpgradeTreeConfig.class, "simulator.upgradeTree");
-    }
-
-    @Override
-    public void init() {
-        ConfigFormatRegistry formatRegistry = ConfigFormatRegistry.defaultRegistry();
-        this.configService = new ConfigurationService(objectMapper, formatRegistry);
-        configService.registerProvider(new ClasspathConfigProvider("config", formatRegistry));
-        configService.registerProvider(
-                GitConfigProvider.builder()
-                        .formatRegistry(formatRegistry)
-                        .username(username)
-                        .token(token)
-                        .gitUrl(gitUrl)
-                        .branch(branch)
-                        .build()
-        );
-        configService.setProfiles(SimulatorPlugin.PROFILE);
-        registerConfigs(configService);
-        configService.reload();
     }
 
 }

@@ -1,0 +1,86 @@
+package dev.matswuuu.simulator.event;
+
+import dev.matswuuu.config.wada.world.LocationProvider;
+import dev.matswuuu.simulator.AbstractModule;
+import dev.matswuuu.simulator.event.world.EventWorldService;
+import dev.matswuuu.message.ArenaMessageService;
+import dev.matswuuu.simulator.event.arena.EventArena;
+import dev.matswuuu.simulator.event.config.ArenaConfigModule;
+import dev.matswuuu.simulator.event.player.EventPlayerInitializer;
+import dev.matswuuu.simulator.event.player.listener.ModLoadedEventListener;
+import dev.matswuuu.simulator.event.player.listener.PlayerJoinEventListener;
+import dev.matswuuu.simulator.resourcepack.ResourcePackService;
+import dev.matswuuu.simulator.visual.VisualObjectService;
+import dev.matswuuu.simulator.world.*;
+import dev.matswuuu.wada.WadaAddons;
+import gg.cristalix.wada.Wada;
+import ru.cristalix.core.event.EventContext;
+import ru.cristalix.core.map.IMapService;
+import tools.jackson.databind.ObjectMapper;
+
+public abstract class ArenaModule<
+        T extends ArenaConfigModule,
+        A extends EventArena> extends AbstractModule<T> {
+
+    protected final A arena;
+    protected ArenaMessageService messageService;
+    protected EventWorldService worldService;
+    protected ResourcePackService resourcePackService;
+    protected VisualObjectService visualObjectService;
+
+    protected EventPlayerInitializer<?> playerInitializer;
+
+    public ArenaModule(A arena,
+                       ObjectMapper objectMapper,
+                       T configModule) {
+        super(arena.getPlugin(), objectMapper, configModule);
+        this.arena = arena;
+    }
+
+    protected abstract EventPlayerInitializer<?> getPlayerInitializer();
+
+    @Override
+    protected void registerBeans() {
+        super.registerBeans();
+    }
+
+    @Override
+    protected void registerEventListeners() {
+        super.registerEventListeners();
+        EventContext context = arena.getContext();
+        context.subscribe(new PlayerJoinEventListener(playerInitializer));
+        context.subscribe(new ModLoadedEventListener(playerInitializer));
+    }
+
+    @Override
+    protected void registerMessageListeners() {
+        super.registerMessageListeners();
+    }
+
+    @Override
+    protected void registerCommands() {
+        super.registerCommands();
+    }
+
+    @Override
+    public void preInit() {
+        this.messageService = new ArenaMessageService(arena, plugin, objectMapper);
+        this.worldService = new EventWorldService(arena, new WorldLoader(IMapService.get()), configModule.getWorldConfig());
+        this.resourcePackService = new ResourcePackService(configModule.getResourcePackConfig());
+        this.visualObjectService = new VisualObjectService(messageService);
+
+        LocationProvider locationProvider = properties -> worldService.requireLocation(properties.getLocation());
+        configModule.getWadaConfigModule().init(locationProvider, Wada.get());
+        if (WadaAddons.get() != null) {
+            configModule.getWadaAddonsConfigModule().init(WadaAddons.get());
+        }
+
+        this.playerInitializer = getPlayerInitializer();
+    }
+
+    @Override
+    public void postInit() {
+
+    }
+
+}

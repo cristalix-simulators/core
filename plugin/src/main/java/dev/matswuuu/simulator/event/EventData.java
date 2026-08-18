@@ -1,11 +1,11 @@
 package dev.matswuuu.simulator.event;
 
+import dev.matswuuu.simulator.event.config.EventProperties;
 import lombok.Data;
 import ru.cristalix.core.multiarena.ArenaStatus;
 
 import java.util.HashSet;
 import java.util.Set;
-import java.util.UUID;
 
 @Data
 public class EventData {

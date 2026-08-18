@@ -15,6 +15,7 @@ import dev.matswuuu.simulator.stat.Stat;
 import dev.matswuuu.simulator.stat.StatHolder;
 import dev.matswuuu.simulator.stat.StatNormalizer;
 import dev.matswuuu.simulator.stat.StatProvider;
+import dev.matswuuu.simulator.visual.VisualViewer;
 import dev.matswuuu.simulator.world.*;
 import it.unimi.dsi.fastutil.objects.Object2ObjectOpenHashMap;
 import lombok.Data;
@@ -25,8 +26,14 @@ import java.util.*;
 import java.util.stream.Collectors;
 
 @Data
-public abstract class SimulatorPlayer
-        implements StatHolder, RebornPlayer, ResourcePlayer, AuraPlayer, PetPlayer {
+public abstract class SimulatorPlayer implements
+        CustomWorldHolder,
+        VisualViewer,
+        StatHolder,
+        RebornPlayer,
+        ResourcePlayer,
+        AuraPlayer,
+        PetPlayer {
 
     protected final UUID id;
     protected SimulatorPlayerInventory inventory;
@@ -197,6 +204,7 @@ public abstract class SimulatorPlayer
         return statistics.getOrDefault(key, BigNumber.ZERO);
     }
 
+    @Override
     public Optional<CustomWorldData> getWorldData(UUID worldId) {
         return Optional.ofNullable(worldDataMap.get(worldId));
     }

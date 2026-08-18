@@ -12,6 +12,8 @@ import java.util.List;
 @Data
 public class QuestMenuPayload {
 
+    public static final String OPEN_MENU = "sim:quest-open";
+
     private List<QuestBranch> branches;
 
 }
