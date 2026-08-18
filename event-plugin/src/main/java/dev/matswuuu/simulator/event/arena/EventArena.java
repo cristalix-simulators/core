@@ -1,0 +1,78 @@
+package dev.matswuuu.simulator.event.arena;
+
+import com.google.gson.JsonObject;
+import dev.matswuuu.simulator.AppModule;
+import dev.matswuuu.simulator.event.EventArenaMetadata;
+import dev.matswuuu.simulator.event.EventPlugin;
+import lombok.Getter;
+import lombok.Setter;
+import org.bukkit.Location;
+import ru.cristalix.core.multiarena.Arena;
+import ru.cristalix.core.multiarena.ArenaData;
+import tools.jackson.databind.ObjectMapper;
+
+import java.lang.reflect.ParameterizedType;
+import java.lang.reflect.Type;
+import java.util.HashSet;
+import java.util.Set;
+
+public abstract class EventArena<M extends EventArenaMetadata> extends Arena {
+
+    private final Set<AppModule> modules = new HashSet<>();
+    @Getter
+    protected final EventPlugin plugin;
+    protected final ObjectMapper objectMapper;
+    @Getter
+    protected final M eventMetadata;
+
+    @Setter
+    private Location spawnLocation;
+
+    public EventArena(EventPlugin plugin,
+                      ArenaData data,
+                      ObjectMapper objectMapper) {
+        super(plugin, data);
+        this.plugin = plugin;
+        this.objectMapper = objectMapper;
+
+        JsonObject settings = getData().getInfo().getSettings();
+        this.eventMetadata = objectMapper.readValue(settings.toString(), getMetadataClass());
+    }
+
+    @SuppressWarnings("unchecked")
+    private Class<M> getMetadataClass() {
+        Type superType = getClass().getGenericInterfaces()[0];
+        if (superType instanceof ParameterizedType parameterized) {
+            return (Class<M>) parameterized.getActualTypeArguments()[0];
+        }
+
+        throw new IllegalStateException("Can not determine metadata class");
+    }
+
+    public abstract void init();
+
+    public <T extends AppModule> T registerModule(T module) {
+        modules.add(module);
+        module.init();
+        return module;
+    }
+
+    @Override
+    public Location getSpawnLocation() {
+        return spawnLocation;
+    }
+
+    @Override
+    public final void initialize() {
+        init();
+    }
+
+    @Override
+    protected final void onClose() {
+        super.onClose();
+        for (AppModule module : modules) {
+            module.destroy();
+        }
+    }
+
+}

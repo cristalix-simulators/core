@@ -2,6 +2,7 @@ package dev.matswuuu.simulator.event;
 
 import dev.matswuuu.config.ConfigSupplier;
 import dev.matswuuu.simulator.event.config.EventConfig;
+import dev.matswuuu.simulator.event.config.EventProperties;
 import dev.matswuuu.simulator.player.SimulatorPlayer;
 import dev.matswuuu.simulator.world.SimulatorWorld;
 import dev.matswuuu.simulator.world.SimulatorWorldService;
@@ -10,11 +11,11 @@ import dev.matswuuu.world.zone.WorldZone;
 import gg.cristalix.wada.Wada;
 import gg.cristalix.wada.component.alert.data.ItemTitle;
 import gg.cristalix.wada.component.worldtext.IWorldTextManager;
-import gg.cristalix.wada.component.worldtext.data.WorldText;
 import org.bukkit.Bukkit;
 import org.bukkit.Location;
 import org.bukkit.entity.Player;
 import ru.cristalix.core.multiarena.ArenaStatus;
+import ru.cristalix.core.multiarena.IMultiArenaService;
 
 import java.time.Duration;
 import java.time.LocalTime;
@@ -27,6 +28,7 @@ public class EventService {
     private static final String PORTAL_ZONE = "event-portal";
     private static final int START_TOLERANCE_SECONDS = 60;
 
+    private final Map<String, EventPlayerMetadataProvider<?>> playerMetadataProviders = new HashMap<>();
     private final Map<UUID, WorldZone> portalZones = new HashMap<>();
     private final Set<UUID> portalPlayers = new HashSet<>();
 
@@ -103,6 +105,10 @@ public class EventService {
         worldTextManager.getWorldTextsById().values().stream()
                 .filter(worldText -> worldText.getBoolean(TEXT_METADATA))
                 .forEach(worldText -> worldTextManager.setText(worldText, text));
+    }
+
+    public void registerMetadataProvider(String arenaType, EventPlayerMetadataProvider<?> provider) {
+        playerMetadataProviders.put(arenaType, provider);
     }
 
     public Optional<EventProperties> getEventProperties(String eventId) {

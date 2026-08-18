@@ -1,6 +1,7 @@
 package dev.matswuuu.simulator.event;
 
 import dev.matswuuu.message.MessageService;
+import dev.matswuuu.simulator.event.config.EventProperties;
 import dev.matswuuu.simulator.event.payload.EventMenuPayload;
 import dev.matswuuu.simulator.player.SimulatorPlayer;
 

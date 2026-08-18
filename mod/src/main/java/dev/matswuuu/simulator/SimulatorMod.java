@@ -10,6 +10,7 @@ import dev.matswuuu.simulator.lootbox.LootBoxMenuManager;
 import dev.matswuuu.simulator.lootbox.option.LootBoxOption;
 import dev.matswuuu.simulator.notification.NotificationService;
 import dev.matswuuu.simulator.player.InventoryMenuManager;
+import dev.matswuuu.simulator.quest.QuestMenuManager;
 import dev.matswuuu.simulator.rebirth.RebirthMenuManager;
 import dev.matswuuu.simulator.settings.KeyBind;
 import dev.matswuuu.simulator.stat.Stat;
@@ -35,42 +36,10 @@ import org.lwjgl.input.Keyboard;
 import java.util.HashMap;
 import java.util.Map;
 
-public abstract class SimulatorMod extends JavaMod {
+public abstract class SimulatorMod extends Mod {
 
-    private static SimulatorMod INSTANCE;
     public static KeyBind OPEN_INVENTORY;
     public static KeyBind OPEN_WORLD_TELEPORT;
-
-    private final Map<Class<?>, Bean> beans = new HashMap<>();
-
-    @SuppressWarnings("unchecked")
-    public static <T extends SimulatorMod> T get() {
-        return (T) INSTANCE;
-    }
-
-    public abstract String getBindCategory();
-
-    protected <T extends Bean> T registerBean(T bean) {
-        beans.put(bean.getClass(), bean);
-        return bean;
-    }
-
-    @SuppressWarnings("unchecked")
-    public <T extends Bean> T getBean(Class<T> beanClass) {
-        return (T) beans.get(beanClass);
-    }
-
-    private void initBeans() {
-        for (Bean bean : beans.values()) {
-            bean.init();
-        }
-    }
-
-    private void destroyBeans() {
-        for (Bean bean : beans.values()) {
-            bean.destroy();
-        }
-    }
 
     protected void registerBeans() {
         registerBean(new TutorialService());
@@ -87,6 +56,7 @@ public abstract class SimulatorMod extends JavaMod {
         registerBean(new WorldTeleportMenuManager());
         registerBean(new EventMenuManager());
         registerBean(new TreeManager());
+        registerBean(new QuestMenuManager());
 
         visualObjectService.registerVisualType(GuardianBeamData.TYPE, GuardianBeamData.class);
         visualObjectService.registerVisualType(AwakeningTargetData.TYPE, AwakeningTargetData.class);
@@ -109,17 +79,6 @@ public abstract class SimulatorMod extends JavaMod {
         );
     }
 
-    public void init() {
-
-    }
-
-    @Override
-    public void onLoad() {
-        INSTANCE = this;
-        onDisable.add(this::destroyBeans);
-        registerBinds();
-    }
-
     @Override
     public void asyncOnLoad() {
         Display.REGISTRY.registerSubtype("bukkit-item", ClientItemDisplay.class);
@@ -134,14 +93,7 @@ public abstract class SimulatorMod extends JavaMod {
         MessageUtils.registerDeserializer(IdentifiableGameObject.class, GameObject.REGISTRY);
         MessageUtils.registerDeserializer(LootBoxOption.REGISTRY);
 
-        registerBeans();
-        initBeans();
-        init();
-
-        SimulatorTexture.reload();
-        new ModTransfer()
-                .writeString("simulator-mod")
-                .send("sim:mod-loaded");
+        super.asyncOnLoad();
     }
 
 }

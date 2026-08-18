@@ -45,7 +45,10 @@ public class WorldUtils {
     }
 
     public void unloadWorld(String worldName, boolean removeDir) {
-        unloadWorld(Bukkit.getWorld(worldName), removeDir);
+        var world = Bukkit.getWorld(worldName);
+        if (world != null) {
+            unloadWorld(world, removeDir);
+        }
     }
 
     public long getBlockKey(int x, int y, int z) {

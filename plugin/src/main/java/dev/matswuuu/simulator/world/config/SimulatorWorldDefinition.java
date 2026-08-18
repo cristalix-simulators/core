@@ -5,9 +5,13 @@ import dev.matswuuu.simulator.world.SimulatorWorld;
 import jakarta.validation.constraints.NotBlank;
 import jakarta.validation.constraints.NotNull;
 import lombok.Data;
+import lombok.EqualsAndHashCode;
+import lombok.ToString;
 
+@ToString(callSuper = true)
+@EqualsAndHashCode(callSuper = true)
 @Data
-public class SimulatorWorldDefinition {
+public class SimulatorWorldDefinition extends AbstractWorldDefinition {
 
     @NotBlank
     private String id;
@@ -17,8 +21,5 @@ public class SimulatorWorldDefinition {
     private String description;
     @NotNull
     private TextureDisplay previewTexture;
-    @NotNull
-    private MapProperties map;
-    private long constantTime = SimulatorWorld.NO_CONSTANT_TIME;
 
 }

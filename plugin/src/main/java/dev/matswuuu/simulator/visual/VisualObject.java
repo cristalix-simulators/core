@@ -18,7 +18,7 @@ public abstract class VisualObject {
     public VisualObject() {
     }
 
-    public abstract VisualObjectData serialize(SimulatorPlayer simulatorPlayer);
+    public abstract VisualObjectData serialize(VisualViewer visualViewer);
 
     public boolean isCanView(UUID playerId) {
         return (whoCanView.isEmpty() && visibleWhenEmpty) || whoCanView.contains(playerId);

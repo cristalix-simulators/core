@@ -20,7 +20,7 @@ The expected runtime flow is:
 
 1. A concrete plugin extends `SimulatorPlugin` and registers app modules in `init()`.
 2. `SimulatorPlugin` applies global Minecraft server setup in `onLoad()`, calls the concrete plugin `init()` in `onEnable()`, and destroys registered modules in `onDisable()`.
-3. A concrete server module extends `SimulatorModule`, provides a `SimulatorPlayerFactory` and `SimulatorPlayerInitializer`, and optionally overrides listener/message/command registration hooks.
+3. A concrete server module extends `SimulatorModule`, provides a `EventPlayerFactory` and `EventPlayerInitializer`, and optionally overrides listener/message/command registration hooks.
 4. `SimulatorModule.init()` registers Core services, builds `MessageService`, initializes Wada config, creates service objects, starts leaderboard scheduling, creates the server-side inventory menu bridge, initializes realm metadata, then registers Bukkit listeners and commands.
 5. A concrete mod extends `SimulatorMod`, defines bind categories, and can override bean/keybind registration.
 6. `SimulatorMod` stores a static instance, registers keybinds during `onLoad()`, then registers and initializes local `Bean` instances during `asyncOnLoad()`.

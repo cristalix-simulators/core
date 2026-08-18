@@ -1,5 +1,6 @@
-package dev.matswuuu.simulator;
+package dev.matswuuu.simulator.event;
 
+import dev.matswuuu.simulator.SimulatorPlugin;
 import dev.matswuuu.simulator.config.ConfigModule;
 import dev.matswuuu.simulator.database.MongoModule;
 import dev.matswuuu.simulator.jackson.ObjectMapperModule;
@@ -8,9 +9,5 @@ import tools.jackson.databind.ObjectMapper;
 import tools.jackson.databind.jsontype.NamedType;
 
 public abstract class EventPlugin extends SimulatorPlugin {
-
-    public abstract ObjectMapper getObjectMapper();
-
-    public abstract ConfigModule getConfigModule();
 
 }

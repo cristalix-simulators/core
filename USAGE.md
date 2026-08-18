@@ -192,56 +192,56 @@ public class MyConfigModule extends ConfigModule {
 package my.simulator;
 
 import dev.matswuuu.simulator.SimulatorModule;
-import dev.matswuuu.simulator.player.SimulatorPlayerFactory;
-import dev.matswuuu.simulator.player.SimulatorPlayerInitializer;
+import dev.matswuuu.simulator.player.EventPlayerInitializer;
 import dev.matswuuu.simulator.player.SimulatorPlayerService;
 import tools.jackson.databind.ObjectMapper;
 import org.bukkit.plugin.Plugin;
 
 public class MySimulatorModule extends SimulatorModule<MyConfigModule> {
 
-    public MySimulatorModule(Plugin plugin, ObjectMapper objectMapper,
-                             MyConfigModule configModule) {
-        super(plugin, objectMapper, configModule);
-    }
+   public MySimulatorModule(Plugin plugin, ObjectMapper objectMapper,
+                            MyConfigModule configModule) {
+      super(plugin, objectMapper, configModule);
+   }
 
-    @Override
-    protected SimulatorPlayerFactory<?> getPlayerFactory() {
-        return new MyPlayerFactory();
-    }
+   @Override
+   protected SimulatorPlayerFactory<?> getPlayerFactory() {
+      return new MyPlayerFactory();
+   }
 
-    @Override
-    protected SimulatorPlayerInitializer<?> getPlayerInitializer() {
-        return new MyPlayerInitializer(/* services */);
-    }
+   @Override
+   protected SimulatorPlayerInitializer<?> getPlayerInitializer() {
+      return new MyPlayerInitializer(/* services */);
+   }
 
-    @Override
-    protected SimulatorPlayerService<?> getPlayerService() {
-        return new MyPlayerService(/* ... */);
-    }
+   @Override
+   protected SimulatorPlayerService<?> getPlayerService() {
+      return new MyPlayerService(/* ... */);
+   }
 
-    @Override
-    protected void registerBeans() {
-        // nothing for server-side; this is called before player factory init
-    }
+   @Override
+   protected void registerBeans() {
+      // nothing for server-side; this is called before player factory init
+   }
 
-    @Override
-    protected void registerEventListeners(PluginManager pluginManager) {
-        super.registerEventListeners(pluginManager);
-        // your own Bukkit listeners
-    }
+   @Override
+   protected void registerEventListeners(PluginManager pluginManager) {
+      super.registerEventListeners(pluginManager);
+      // your own Bukkit listeners
+   }
 
-    @Override
-    protected void registerMessageListeners(MessageService messageService) {
-        super.registerMessageListeners(messageService);
-        // your own message payload listeners
-    }
+   @Override
+   protected void registerMessageListeners(MessageService messageService) {
+      super.registerMessageListeners(messageService);
+      // your own message payload listeners
+   }
 
-    @Override
-    protected void registerCommands(IBukkitCommanderService commanderService) {
-        super.registerCommands(commanderService);
-        // your own commands
-    }
+   @Override
+   protected void registerCommands(IBukkitCommanderService commanderService) {
+      super.registerCommands(commanderService);
+      // your own commands
+   }
+
 }
 ```
 

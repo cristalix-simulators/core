@@ -3,6 +3,7 @@ package dev.matswuuu.simulator.visual.beam;
 import dev.matswuuu.simulator.player.SimulatorPlayer;
 import dev.matswuuu.simulator.util.MessageUtils;
 import dev.matswuuu.simulator.visual.VisualObjectData;
+import dev.matswuuu.simulator.visual.VisualViewer;
 import dev.matswuuu.simulator.visual.WorldVisualObject;
 import gg.cristalix.wada.color.Color;
 import org.bukkit.Location;
@@ -21,7 +22,7 @@ public class GuardianBeam extends WorldVisualObject {
     }
 
     @Override
-    public VisualObjectData serialize(SimulatorPlayer simulatorPlayer) {
+    public VisualObjectData serialize(VisualViewer visualViewer) {
         return data;
     }
 
