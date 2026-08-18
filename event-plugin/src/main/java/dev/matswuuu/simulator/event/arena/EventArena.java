@@ -41,7 +41,7 @@ public abstract class EventArena<M extends EventArenaMetadata> extends Arena {
 
     @SuppressWarnings("unchecked")
     private Class<M> getMetadataClass() {
-        Type superType = getClass().getGenericInterfaces()[0];
+        Type superType = getClass().getGenericSuperclass();
         if (superType instanceof ParameterizedType parameterized) {
             return (Class<M>) parameterized.getActualTypeArguments()[0];
         }

@@ -11,6 +11,13 @@ public class CooldownUtils {
 
     private final Map<String, Long> cooldownMap = new HashMap<>();
 
+    private void clear(String id) {
+        long time = cooldownMap.getOrDefault(id, 0L);
+        if (System.currentTimeMillis() - time > TimeUnit.MINUTES.toMillis(5)) {
+            cooldownMap.remove(id);
+        }
+    }
+
     public void setOnCooldown(String id, long cooldown, TimeUnit timeUnit) {
         cooldownMap.put(id, System.currentTimeMillis() + timeUnit.toMillis(cooldown));
     }
@@ -20,6 +27,7 @@ public class CooldownUtils {
     }
 
     public boolean isOnCooldown(String id) {
+        clear(id);
         return cooldownMap.getOrDefault(id, 0L) > System.currentTimeMillis();
     }
 

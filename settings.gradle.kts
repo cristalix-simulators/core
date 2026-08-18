@@ -27,3 +27,4 @@ project(":pet:plugin").name = "pet-plugin"
 include("mod")
 include("event-plugin")
 include("mod-core")
+include("event-service")
