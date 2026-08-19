@@ -20,7 +20,6 @@ dependencies {
 
 tasks {
     named<com.github.jengelman.gradle.plugins.shadow.tasks.ShadowJar>("shadowJar") {
-        archiveFileName.set(ext.get("sourcePath") as String)
         archiveClassifier.set("")
         mergeServiceFiles()
 
