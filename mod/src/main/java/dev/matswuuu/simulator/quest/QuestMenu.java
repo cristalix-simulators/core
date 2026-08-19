@@ -33,6 +33,7 @@ public class QuestMenu extends AbstractMenu {
 
     public QuestMenu() {
         this.container = new DraggableContainer<>();
+        container.setSize(getSize());
         container.setNodeFactory(this::createElement);
         container.setSize(getSize());
         addChild(container);
@@ -94,12 +95,6 @@ public class QuestMenu extends AbstractMenu {
             return rewardElementFactory.apply((QuestReward) data);
         }
         return new Container();
-    }
-
-    @Override
-    public void resize(Screen screen, Minecraft mc, int w, int h) {
-        super.resize(screen, mc, w, h);
-        container.setSize(getSize());
     }
 
 }

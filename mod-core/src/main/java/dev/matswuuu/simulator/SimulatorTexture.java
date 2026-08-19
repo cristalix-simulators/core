@@ -67,4 +67,15 @@ public class SimulatorTexture {
         return new Image(location);
     }
 
+    public void setTexture(Image image, String texture) {
+        if (texture.startsWith("http")) {
+            String path = "storage:" + texture;
+            Enginex.getMinecraft().execute(() ->
+                    Enginex.getTextureManager().loadDynamicTextureFromUrl(texture, path).thenAccept(image::setTexture)
+            );
+        } else {
+            image.setTexture(texture);
+        }
+    }
+
 }

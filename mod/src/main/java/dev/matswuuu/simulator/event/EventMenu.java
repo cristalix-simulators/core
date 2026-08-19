@@ -1,5 +1,7 @@
 package dev.matswuuu.simulator.event;
 
+import dev.matswuuu.message.MessageService;
+import dev.matswuuu.simulator.SimulatorTexture;
 import dev.matswuuu.simulator.element.menu.AbstractMenu;
 import dev.matswuuu.simulator.event.payload.EventMenuPayload;
 import gg.cristalix.enginex.color.palette.ButtonColor;
@@ -10,6 +12,7 @@ import gg.cristalix.enginex.element.button.Button;
 import gg.cristalix.enginex.element.layout.LayoutPriority;
 import gg.cristalix.enginex.element.layout.type.Flex;
 import gg.cristalix.enginex.element.layout.type.VerticalLayout;
+import gg.cristalix.enginex.event.element.ButtonLeftActionEvent;
 import gg.cristalix.enginex.event.element.LayoutRescaleEvent;
 import gg.cristalix.enginex.event.tick.PreTickEvent;
 import gg.cristalix.enginex.math.Relative;
@@ -22,6 +25,8 @@ public class EventMenu extends AbstractMenu {
     private final Text descriptionText;
     private final Flex tagsLayout;
     private final Button button;
+
+    private String eventId;
     private long lastUpdateTime;
     private long timeLeft;
 
@@ -60,6 +65,11 @@ public class EventMenu extends AbstractMenu {
             long seconds = timeLeft % 60;
             button.setText(String.format("Событие начнется через %02d:%02d:%02d", hours, minutes, seconds));
         });
+        button.registerEvent(ButtonLeftActionEvent.class, event -> {
+            EventMenuPayload payload = new EventMenuPayload();
+            payload.setEventId(eventId);
+            MessageService.get().sendJson(EventMenuPayload.REGISTER_REQUEST, payload);
+        });
 
         getRootElement()
                 .addChild(previewImage, descriptionLayout, button);
@@ -79,11 +89,13 @@ public class EventMenu extends AbstractMenu {
     public void setData(EventMenuPayload payload) {
         nameText.setValue(payload.getDisplayName());
         descriptionText.setValue(payload.getDescription());
-        previewImage.setTexture(payload.getPreviewTexture());
+        SimulatorTexture.setTexture(previewImage, payload.getPreviewTexture());
         tagsLayout.clearChildren();
         payload.getTags().stream()
                 .map(this::createTagElement)
                 .forEach(tagsLayout::addChild);
+
+        this.eventId = payload.getEventId();
         this.lastUpdateTime = System.currentTimeMillis();
         this.timeLeft = payload.getTimeLeft();
 

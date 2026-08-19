@@ -17,6 +17,7 @@ import lombok.Setter;
 import lombok.experimental.Accessors;
 
 import java.util.Set;
+import java.util.concurrent.ThreadLocalRandom;
 
 @Accessors(chain = true)
 public class RollElement extends HorizontalScrollView<HorizontalLayout> {
@@ -49,7 +50,7 @@ public class RollElement extends HorizontalScrollView<HorizontalLayout> {
 
     private void addRewards(Set<LootBoxReward> rewards, int count) {
         for (int i = 0; i < count; i++) {
-            addReward(RandomUtils.getRandom(rewards), 0);
+            addReward(RandomUtils.choice(rewards), 0);
         }
     }
 
@@ -77,7 +78,7 @@ public class RollElement extends HorizontalScrollView<HorizontalLayout> {
         double layoutX = layout.getSizeX();
 
         double totalOffset = (winningIndex * (slotX + spacing)) - x / 2;
-        double randomOffset = RandomUtils.nextDouble(2, slotX - 2);
+        double randomOffset = ThreadLocalRandom.current().nextDouble(2, slotX - 2);
         double finalOffset = (totalOffset + randomOffset) / (layoutX - x);
         double backOffset = (randomOffset - slotX / 2) / (layoutX - x);
 

@@ -26,7 +26,8 @@ public class RealmInitializer {
 
         String readableName = realmConfig.getReadableName();
         if (readableName != null && readableName.contains(ID_PLACEHOLDER)) {
-            String idString = id.getId() < 0 ? "TEST-" + id.getId() : String.valueOf(id.getId());
+            String idString = id.getId() < 0
+                    ? "TEST-" + Math.abs(id.getId()) : String.valueOf(id.getId());
             readableName = readableName.replace(ID_PLACEHOLDER, idString);
         }
         realmInfo.setReadableName(readableName);
