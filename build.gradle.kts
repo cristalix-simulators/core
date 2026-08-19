@@ -76,11 +76,11 @@ subprojects {
 }
 
 fun getValue(key: String): String {
-    return providers.gradleProperty(key)
+    val keys = providers.gradleProperty(key)
         .map { it.split(",") }.get()
-        .firstNotNullOfOrNull {
-                key -> System.getenv(key) ?: findProperty(key) as? String
-        } ?: throw IllegalArgumentException("Value not found for key: $key")
+    return keys.firstNotNullOfOrNull {
+        key -> System.getenv(key) ?: findProperty(key) as? String
+    } ?: throw IllegalArgumentException("Value not found for keys: $keys")
 }
 
 tasks {
