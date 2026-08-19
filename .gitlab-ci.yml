@@ -17,7 +17,7 @@ build:
   image: gradle:8.10-jdk21
   script:
     - chmod +x ./gradlew
-    - ./gradlew :event-service:shadowJar
+    - ./gradlew :event-service:jar
   artifacts:
     paths:
       - event-service/build/libs/*.jar
