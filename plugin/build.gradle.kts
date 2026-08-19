@@ -8,6 +8,7 @@ java {
 
 dependencies {
     api(project(":commons"))
+    api(project(":tower-payload"))
     api(project(":pet:pet-commons"))
 //    api(project(":aura:aura-plugin"))
     api(project(":aura:aura-commons"))

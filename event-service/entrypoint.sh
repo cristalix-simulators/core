@@ -4,7 +4,7 @@ set -a
 . /run/secrets/app_secrets
 set +a
 
-echo "Running on port ${SERVER_PORT}. Realm type: ${REALM_TYPE}, id: ${REALM_ID}"
+echo "Realm type: ${REALM_TYPE}, id: ${REALM_ID}"
 : "${JVM_OPTS:=-Xms1G -Xmx1G}"
 echo "JVM opts: ${JVM_OPTS}"
 

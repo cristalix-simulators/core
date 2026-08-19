@@ -44,7 +44,7 @@ public class RollLootBoxPayloadListener implements PayloadListener<RollLootBoxPa
         SpeedRollOption.RollSpeed speed = payload.getSpeed();
 
         ServerLootBox lootBox = lootBoxService.getLootBox(lootBoxId).orElseThrow();
-        lootBoxService.roll(simulatorPlayer, lootBox, count, speed)
+        var future = lootBoxService.roll(simulatorPlayer, lootBox, count, speed)
                 .thenCompose(rewards -> {
                     lootBoxService.giveRewards(simulatorPlayer, lootBox, rewards);
                     return lootBoxService.getPlayerData(simulatorPlayer, lootBox)
@@ -57,16 +57,8 @@ public class RollLootBoxPayloadListener implements PayloadListener<RollLootBoxPa
                                 response.setUpdatedData(playerData);
                                 messageService.send(player, "sim:lb-roll-res", response);
                             });
-                })
-                .exceptionally(e -> {
-                    if (e instanceof CompletionException completionException &&
-                            completionException.getCause() instanceof MenuException menuException) {
-                        menuService.showError(simulatorPlayer, menuException.getMessage());
-                    } else {
-                        log.error("Unexpected error while rolling loot box for player {}", simulatorPlayer.getId(), e);
-                    }
-                    return null;
                 });
+        menuService.handleError(simulatorPlayer, future);
     }
 
 }

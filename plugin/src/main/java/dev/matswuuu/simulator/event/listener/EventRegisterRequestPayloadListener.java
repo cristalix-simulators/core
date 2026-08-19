@@ -4,13 +4,12 @@ import dev.matswuuu.message.PayloadListener;
 import dev.matswuuu.simulator.event.EventService;
 import dev.matswuuu.simulator.event.payload.EventMenuPayload;
 import dev.matswuuu.simulator.menu.MenuService;
-import dev.matswuuu.simulator.notification.NotificationService;
 import dev.matswuuu.simulator.player.SimulatorPlayer;
+import lombok.extern.slf4j.Slf4j;
 import org.bukkit.entity.Player;
 import org.jetbrains.annotations.NotNull;
 
-import java.util.Optional;
-
+@Slf4j
 public class EventRegisterRequestPayloadListener implements PayloadListener<EventMenuPayload> {
 
     private final EventService eventService;
@@ -30,14 +29,8 @@ public class EventRegisterRequestPayloadListener implements PayloadListener<Even
     @Override
     public void onMessage(@NotNull Player player, EventMenuPayload payload) {
         SimulatorPlayer simulatorPlayer = player.getBungeePlayer();
-
-        Optional<String> error = eventService.register(simulatorPlayer, payload.getEventId());
-        if (error.isPresent()) {
-            menuService.showError(simulatorPlayer, error.get());
-            return;
-        }
-
-        NotificationService.send(simulatorPlayer, "Вы успешно зарегистрировались на событие");
+        var future = eventService.register(simulatorPlayer, payload.getEventId());
+        menuService.handleError(simulatorPlayer, future);
     }
 
 }
