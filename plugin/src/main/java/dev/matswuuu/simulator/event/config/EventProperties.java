@@ -8,6 +8,7 @@ import jakarta.validation.constraints.NotNull;
 import jakarta.validation.constraints.Positive;
 import lombok.Data;
 import lombok.NonNull;
+import org.hibernate.validator.constraints.time.DurationMin;
 
 import java.time.Duration;
 import java.time.LocalTime;
@@ -40,6 +41,8 @@ public abstract class EventProperties {
     private List<@NotBlank String> tags;
     @NotEmpty
     private Set<@NonNull LocalTime> time;
+    @DurationMin(minutes = 1)
+    private Duration duration;
     @NotNull
     private ItemStackProperties titleItemStack;
 
