@@ -23,6 +23,7 @@
             <option value="$PROJECT_DIR$/pet/mod" />
             <option value="$PROJECT_DIR$/pet/plugin" />
             <option value="$PROJECT_DIR$/plugin" />
+            <option value="$PROJECT_DIR$/tower-payload" />
           </set>
         </option>
       </GradleProjectSettings>

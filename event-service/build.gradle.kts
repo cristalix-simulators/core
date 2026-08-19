@@ -7,9 +7,10 @@ java {
 }
 
 dependencies {
-    api(project(":commons"))
-    implementation("ru.cristalix.core:microservice:1.15.16")
+    api(project(":tower-payload"))
+    implementation("ru.cristalix.core:microservice:1.15.19")
     implementation("org.apache.logging.log4j:log4j-core:2.26.1")
+    implementation("org.apache.logging.log4j:log4j-slf4j2-impl:2.26.1")
 }
 
 tasks {

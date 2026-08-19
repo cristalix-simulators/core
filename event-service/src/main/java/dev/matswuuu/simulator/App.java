@@ -1,5 +1,6 @@
 package dev.matswuuu.simulator;
 
+import dev.matswuuu.simulator.queue.QueueService;
 import ru.cristalix.core.CoreApi;
 import ru.cristalix.core.EventBus;
 import ru.cristalix.core.microservice.MicroServicePlatform;
@@ -14,6 +15,7 @@ import ru.cristalix.core.transfer.TransferService;
 
 public class App {
 
+    public static final String PROFILE = System.getenv("PROFILE");
     public static final String NAMESPACE = System.getenv("SIMULATOR_NAMESPACE");
 
     private CoreApi coreApi;
@@ -24,17 +26,13 @@ public class App {
         MicroServicePlatform platform = new MicroServicePlatform(1);
         MicroserviceBootstrap.bootstrap(platform);
         ISocketClient socketClient = coreApi.getSocketClient();
-        EventBus<Class<?>> eventBus = coreApi.bus();
 
-        RealmService realmService = new RealmService(eventBus, socketClient);
-        coreApi.registerService(IRealmService.class, realmService);
         TransferService transferService = new TransferService(socketClient);
         coreApi.registerService(ITransferService.class, transferService);
         MultiArenaService multiArenaService = new MultiArenaService(socketClient);
         coreApi.registerService(IMultiArenaService.class, multiArenaService);
 
-        QueueServiceImpl queueService = new QueueServiceImpl(
-                socketClient, realmService, transferService, multiArenaService);
+        QueueService queueService = new QueueService(socketClient, multiArenaService, transferService);
         queueService.init();
     }
 

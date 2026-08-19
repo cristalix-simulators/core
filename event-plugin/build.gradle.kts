@@ -8,4 +8,5 @@ java {
 
 dependencies {
     api(project(":plugin"))
+    api(project(":tower-payload"))
 }
