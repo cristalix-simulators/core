@@ -5,7 +5,15 @@ rootProject.name = "simulator-core"
 
 include(
     "commons",
+    "tower-payload",
+
     "plugin",
+
+    "mod-core",
+    "mod",
+
+    "event-plugin",
+    "event-service",
 
     "aura:commons",
     "aura:mod",
@@ -23,9 +31,3 @@ project(":aura:plugin").name = "aura-plugin"
 project(":pet:commons").name = "pet-commons"
 project(":pet:mod").name = "pet-mod"
 project(":pet:plugin").name = "pet-plugin"
-
-include("mod")
-include("event-plugin")
-include("mod-core")
-include("event-service")
-include("tower-payload")
