@@ -41,7 +41,7 @@ docker:
       --password-stdin
   script:
     # Build image
-    - docker build -t "$DOCKER_IMAGE" .
+    - docker build -t "$DOCKER_IMAGE" ./event-service
 
     # Push commit-specific image
     - docker push "$DOCKER_IMAGE"
