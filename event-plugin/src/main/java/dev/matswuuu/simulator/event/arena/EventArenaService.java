@@ -1,6 +1,7 @@
 package dev.matswuuu.simulator.event.arena;
 
 import dev.matswuuu.simulator.SimulatorPlugin;
+import dev.matswuuu.simulator.event.EventSettings;
 import ru.cristalix.core.multiarena.ArenaData;
 import ru.cristalix.core.multiarena.ArenaInfo;
 import ru.cristalix.core.multiarena.IArenaController;
@@ -24,7 +25,7 @@ public class EventArenaService {
     }
 
     private void init() {
-        arenaController.setCreateHandler("mtsw-simulator-event-" + SimulatorPlugin.PROFILE, arenaData -> {
+        arenaController.setCreateHandler(EventSettings.getArenaName(SimulatorPlugin.PROFILE), arenaData -> {
             ArenaInfo arenaInfo = arenaData.getInfo();
             String arenaType = arenaInfo.getType();
             var factory = factories.get(arenaType);
