@@ -14,6 +14,10 @@ dependencies {
 }
 
 tasks {
+    build {
+        dependsOn(":tower-payload:jar")
+    }
+
     jar {
         manifest {
             attributes["Main-Class"] = "dev.matswuuu.simulator.Main"
