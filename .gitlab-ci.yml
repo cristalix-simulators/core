@@ -46,9 +46,5 @@ docker:
     # Push commit-specific image
     - docker push "$DOCKER_IMAGE"
 
-    # Also tag default branch as latest
-    - |
-      if [ "$CI_COMMIT_BRANCH" = "$CI_DEFAULT_BRANCH" ]; then
-        docker tag "$DOCKER_IMAGE" "$CI_REGISTRY_IMAGE:latest"
-        docker push "$CI_REGISTRY_IMAGE:latest"
-      fi
+    - docker tag "$DOCKER_IMAGE" "$CI_REGISTRY_IMAGE/event-service:latest"
+    - docker push "$CI_REGISTRY_IMAGE/event-service:latest"
