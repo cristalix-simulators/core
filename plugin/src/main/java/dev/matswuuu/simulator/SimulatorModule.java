@@ -28,10 +28,8 @@ import dev.matswuuu.simulator.donate.listener.PlayerFlexibleNpcInteractDonateEve
 import dev.matswuuu.simulator.donate.listener.RequestDonateProductPayloadListener;
 import dev.matswuuu.simulator.event.EventMenu;
 import dev.matswuuu.simulator.event.EventService;
-import dev.matswuuu.simulator.event.EventStartPayload;
 import dev.matswuuu.simulator.event.command.StartEventCommand;
 import dev.matswuuu.simulator.event.listener.EventRegisterRequestPayloadListener;
-import dev.matswuuu.simulator.event.listener.EventStartPayloadListener;
 import dev.matswuuu.simulator.event.listener.PlayerFlexibleNpcInteractEventEventListener;
 import dev.matswuuu.simulator.game.GameObject;
 import dev.matswuuu.simulator.game.GameObjectConfig;
@@ -124,7 +122,6 @@ import ru.cristalix.core.invoice.IInvoiceService;
 import ru.cristalix.core.invoice.InvoiceService;
 import ru.cristalix.core.map.IMapService;
 import ru.cristalix.core.map.MapService;
-import ru.cristalix.core.network.Capability;
 import ru.cristalix.core.network.ISocketClient;
 import ru.cristalix.core.permissions.IPermissionService;
 import ru.cristalix.core.realm.IRealmService;
@@ -338,15 +335,6 @@ public abstract class SimulatorModule<T extends ConfigModule> extends AbstractMo
         this.awakeningService = new AwakeningService(visualObjectService, plugin, configModule.getAwakeningConfig());
 
         this.eventService = new EventService(socketClient, objectMapper, worldService, configModule.getEventConfig());
-        EventStartPayloadListener eventStartListener = new EventStartPayloadListener(eventService);
-        socketClient.registerCapabilities(
-                Capability.builder()
-                        .className(EventStartPayload.class.getName())
-                        .namespace(SimulatorPlugin.NAMESPACE)
-                        .notification(true)
-                        .build()
-        );
-        socketClient.addListener(EventStartPayload.class, (_, payload) -> eventStartListener.handle(payload));
         Bukkit.getScheduler().runTaskTimer(plugin, () -> {
             eventService.checkPortalIntersection(eventMenu);
             eventService.updateTexts();
