@@ -333,7 +333,7 @@ public abstract class SimulatorModule<T extends ConfigModule> extends AbstractMo
 
         this.awakeningService = new AwakeningService(visualObjectService, plugin, configModule.getAwakeningConfig());
 
-        this.eventService = new EventService(worldService, configModule.getEventConfig());
+        this.eventService = new EventService(socketClient, objectMapper, worldService, configModule.getEventConfig());
         Bukkit.getScheduler().runTaskTimer(plugin, () -> {
             eventService.checkEventStart();
             eventService.checkPortalIntersection(eventMenu);

@@ -17,6 +17,7 @@ import java.util.Set;
 public abstract class SimulatorPlugin extends JavaPlugin {
 
     public static final String PROFILE = System.getenv().getOrDefault("PROFILE", "dev");
+    public static final String NAMESPACE = System.getenv().getOrDefault("SIMULATOR_NAMESPACE", "mtsw-simulator-dev");
     private final Set<AppModule> modules = new HashSet<>();
     private FakeEntityAPI fakeEntityApi;
 

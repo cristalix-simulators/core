@@ -1,6 +1,9 @@
 package dev.matswuuu.simulator.event;
 
+import com.google.gson.JsonObject;
+import com.google.gson.JsonParser;
 import dev.matswuuu.config.ConfigSupplier;
+import dev.matswuuu.simulator.SimulatorPlugin;
 import dev.matswuuu.simulator.event.config.EventConfig;
 import dev.matswuuu.simulator.event.config.EventProperties;
 import dev.matswuuu.simulator.player.SimulatorPlayer;
@@ -11,16 +14,22 @@ import dev.matswuuu.world.zone.WorldZone;
 import gg.cristalix.wada.Wada;
 import gg.cristalix.wada.component.alert.data.ItemTitle;
 import gg.cristalix.wada.component.worldtext.IWorldTextManager;
+import lombok.extern.slf4j.Slf4j;
 import org.bukkit.Bukkit;
 import org.bukkit.Location;
 import org.bukkit.entity.Player;
+import ru.cristalix.core.GlobalSerializers;
 import ru.cristalix.core.multiarena.ArenaStatus;
+import ru.cristalix.core.network.ISocketClient;
+import tools.jackson.databind.ObjectMapper;
 
 import java.time.Duration;
 import java.time.LocalTime;
 import java.util.*;
+import java.util.concurrent.CompletableFuture;
 import java.util.stream.Collectors;
 
+@Slf4j
 public class EventService {
 
     private static final String TEXT_METADATA = "event-text";
@@ -31,12 +40,18 @@ public class EventService {
     private final Map<UUID, WorldZone> portalZones = new HashMap<>();
     private final Set<UUID> portalPlayers = new HashSet<>();
 
+    private final ISocketClient socketClient;
+    private final ObjectMapper objectMapper;
     private final SimulatorWorldService worldService;
     private final ConfigSupplier<EventConfig> eventConfig;
     private EventData currentEvent;
 
-    public EventService(SimulatorWorldService worldService,
+    public EventService(ISocketClient socketClient,
+                        ObjectMapper objectMapper,
+                        SimulatorWorldService worldService,
                         ConfigSupplier<EventConfig> eventConfig) {
+        this.socketClient = socketClient;
+        this.objectMapper = objectMapper;
         this.worldService = worldService;
         this.eventConfig = eventConfig;
         init(eventConfig.get());
@@ -111,10 +126,19 @@ public class EventService {
         playerMetadataProviders.put(arenaType, provider);
     }
 
+    public Optional<EventPlayerMetadataProvider<?>> getMetadataProvider(String arenaType) {
+        return Optional.ofNullable(playerMetadataProviders.get(arenaType));
+    }
+
     public Optional<EventProperties> getEventProperties(String eventId) {
         return eventConfig.get().getEvents().stream()
                 .filter(event -> event.getId().equals(eventId))
                 .findFirst();
+    }
+
+    public EventProperties requireEventProperties(String eventId) {
+        return getEventProperties(eventId)
+                .orElseThrow(() -> new IllegalStateException("Event not found: %s".formatted(eventId)));
     }
 
     public Set<String> getEventIds() {
@@ -154,9 +178,27 @@ public class EventService {
         Wada.get().getAlertManager().sendItemTitle(itemTitle, Bukkit.getOnlinePlayers());
     }
 
-    public Optional<String> register(SimulatorPlayer simulatorPlayer, String eventId) {
+    @SuppressWarnings({"unchecked", "rawtypes"})
+    public CompletableFuture<Void> register(SimulatorPlayer simulatorPlayer, String eventId) {
+        EventProperties eventProperties = requireEventProperties(eventId);
+        EventSettings eventSettings = EventSettings.builder()
+                .type(eventId)
+                .minPlayers(eventProperties.getMinPlayers())
+                .maxPlayers(eventProperties.getMaxPlayers())
+                .metadata(new JsonObject())
+                .build();
+        JsonObject playerMetadata = getMetadataProvider(eventId)
+                .map(provider -> ((EventPlayerMetadataProvider) provider).getMetadata(simulatorPlayer))
+                .map(objectMapper::writeValueAsString)
+                .map(json -> GlobalSerializers.fromJson(json, JsonObject.class))
+                .orElse(new JsonObject());
 
-        return Optional.empty();
+        Map<UUID, JsonObject> players = Map.of(simulatorPlayer.getId(), playerMetadata);
+        var payload = new PlayersJoinEventPayload(eventSettings, players);
+        socketClient.write(SimulatorPlugin.NAMESPACE, payload);
+
+        log.info("Send event queue join payload. players={}", players);
+        return CompletableFuture.completedFuture(null);
     }
 
 }

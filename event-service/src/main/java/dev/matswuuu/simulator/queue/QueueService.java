@@ -66,6 +66,8 @@ public class QueueService {
         EventData eventData = queues.computeIfAbsent(
                 eventSettings.getType(), _ -> new EventData(eventSettings));
 
+        log.info("Added player to event queue. eventSettings={}, players={}", eventSettings, players);
+
         Map<UUID, JsonObject> leftover = eventData.addPlayers(players);
         if (eventData.canStart()) {
             startArena(eventData);
@@ -157,6 +159,7 @@ public class QueueService {
                 Map.of("arenaId", arenaData.getId().toString()),
                 playerMetadata
         );
+        log.info("Moved players to existing arena. arenaId={}, players={}", arenaData.getId(), players);
     }
 
 }
