@@ -1,3 +1,7 @@
+plugins {
+    id("com.gradleup.shadow") version "9.2.2"
+}
+
 java {
     targetCompatibility = JavaVersion.VERSION_25
     sourceCompatibility = JavaVersion.VERSION_25
@@ -15,14 +19,30 @@ dependencies {
 }
 
 tasks {
-    jar {
-        dependsOn(":tower-payload:jar")
+    named<com.github.jengelman.gradle.plugins.shadow.tasks.ShadowJar>("shadowJar") {
+        archiveFileName.set(ext.get("sourcePath") as String)
+        archiveClassifier.set("")
+        mergeServiceFiles()
 
         manifest {
             attributes["Main-Class"] = "dev.matswuuu.simulator.Main"
         }
-        duplicatesStrategy = DuplicatesStrategy.EXCLUDE
-        exclude("META-INF/*.SF", "META-INF/*.DSA", "META-INF/*.RSA")
-        from(configurations.runtimeClasspath.get().map { if (it.isDirectory) it else zipTree(it) })
+
+        val lib = "${project.group}.lib"
+        relocate("com.fasterxml", "$lib.com.fasterxml")
+        relocate("tools.jackson", "$lib.tools.jackson")
+        relocate("jakarta", "$lib.jakarta")
+    }
+
+    compileJava {
+        dependsOn("clean")
+    }
+
+    build {
+        dependsOn(shadowJar)
+    }
+
+    jar {
+        dependsOn(":tower-payload:jar")
     }
 }

@@ -19,6 +19,7 @@ import org.bukkit.Location;
 import org.bukkit.entity.Player;
 import ru.cristalix.core.GlobalSerializers;
 import ru.cristalix.core.multiarena.ArenaStatus;
+import ru.cristalix.core.network.Capability;
 import ru.cristalix.core.network.ISocketClient;
 import tools.jackson.databind.ObjectMapper;
 
@@ -56,6 +57,21 @@ public class EventService {
     }
 
     private void init(EventConfig eventConfig) {
+        socketClient.registerCapabilities(
+                Capability.builder()
+                        .className(EventStartPayload.class.getName())
+                        .namespace(SimulatorPlugin.NAMESPACE)
+                        .notification(true)
+                        .build()
+        );
+        socketClient.addListener(EventStartPayload.class, (_, payload) -> {
+            String eventId = payload.getEventId();
+            getEventProperties(eventId).ifPresentOrElse(
+                this::startEvent,
+                () -> log.warn("Received start for unknown event. eventId={}", eventId)
+            );
+        });
+
         for (SimulatorWorld world : worldService.getWorlds()) {
             BaseWorld map = world.getMap();
             map.getZone(PORTAL_ZONE)
