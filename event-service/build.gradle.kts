@@ -16,9 +16,7 @@ dependencies {
 
 configurations.all {
     resolutionStrategy {
-        force("com.fasterxml.jackson.core:jackson-annotations:2.17.0")
-        force("com.fasterxml.jackson.core:jackson-databind:2.17.0")
-        force("com.fasterxml.jackson.core:jackson-core:2.17.0")
+        force("com.fasterxml.jackson.core:jackson-annotations:3.0-rc5")
     }
 }
 
