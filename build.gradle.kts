@@ -80,7 +80,7 @@ fun getValue(key: String): String {
         .map { it.split(",") }.get()
         .firstNotNullOfOrNull {
                 key -> System.getenv(key) ?: findProperty(key) as? String
-        } ?: throw IllegalArgumentException("Value not found for keys: keys")
+        } ?: throw IllegalArgumentException("Value not found for key: $key")
 }
 
 tasks {
