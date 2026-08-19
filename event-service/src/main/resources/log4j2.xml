@@ -2,9 +2,7 @@
 <Configuration status="WARN">
     <Properties>
         <Property name="LOG_PATTERN">
-            %style{%d{yyyy-MM-dd HH:mm:ss}}{cyan} %highlight{%-5level}{FATAL=red blink, ERROR=red, WARN=yellow bold,
-            INFO=green, DEBUG=blue, TRACE=black} %style{%pid}{magenta} %style{---}{white} %style{[%15.15t]}{blue}
-            %style{%-0.0c{1.}}{cyan} %style{:}{white} %msg%n
+            %style{%d{yyyy-MM-dd HH:mm:ss}}{cyan} %highlight{%-5level}{FATAL=red blink, ERROR=red, WARN=yellow bold, INFO=green, DEBUG=blue, TRACE=black} %style{%pid}{magenta} %style{---}{white} %style{[%15.15t]}{blue} %style{%-0.0c{1.}}{cyan} %style{:}{white} %msg%n
         </Property>
     </Properties>
 
