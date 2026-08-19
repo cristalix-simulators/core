@@ -1,7 +1,6 @@
 package dev.matswuuu.simulator.event;
 
 import com.google.gson.JsonObject;
-import com.google.gson.JsonParser;
 import dev.matswuuu.config.ConfigSupplier;
 import dev.matswuuu.simulator.SimulatorPlugin;
 import dev.matswuuu.simulator.event.config.EventConfig;
@@ -34,7 +33,6 @@ public class EventService {
 
     private static final String TEXT_METADATA = "event-text";
     private static final String PORTAL_ZONE = "event-portal";
-    private static final int START_TOLERANCE_SECONDS = 60;
 
     private final Map<String, EventPlayerMetadataProvider<?>> playerMetadataProviders = new HashMap<>();
     private final Map<UUID, WorldZone> portalZones = new HashMap<>();
@@ -63,15 +61,6 @@ public class EventService {
             map.getZone(PORTAL_ZONE)
                     .ifPresent(zone -> portalZones.put(map.getWorld().getUID(), zone));
         }
-    }
-
-    public void checkEventStart() {
-        LocalTime now = LocalTime.now();
-        eventConfig.get().getEvents().stream()
-                .filter(event -> event.getTime().stream()
-                        .anyMatch(time -> Duration.between(time, now).abs().getSeconds() <= START_TOLERANCE_SECONDS))
-                .findFirst()
-                .ifPresent(this::startEvent);
     }
 
     public void checkPortalIntersection(EventMenu eventMenu) {
