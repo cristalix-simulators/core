@@ -66,6 +66,7 @@ public class EventMenu extends AbstractMenu {
             button.setText(String.format("Событие начнется через %02d:%02d:%02d", hours, minutes, seconds));
         });
         button.registerEvent(ButtonLeftActionEvent.class, event -> {
+            button.setActiveInstant(false);
             EventMenuPayload payload = new EventMenuPayload();
             payload.setEventId(eventId);
             MessageService.get().sendJson(EventMenuPayload.REGISTER_REQUEST, payload);
