@@ -16,6 +16,7 @@ import ru.cristalix.core.network.ISocketClient;
 import ru.cristalix.core.transfer.ITransferService;
 import ru.cristalix.core.transfer.TransferService;
 import tools.jackson.databind.ObjectMapper;
+import tools.jackson.databind.json.JsonMapper;
 
 public class App {
 
@@ -27,6 +28,8 @@ public class App {
 
     public void init() {
         this.coreApi = CoreApi.get();
+
+        ConfigSupplier<EventConfig> scheduleConfig = loadScheduleConfig();
 
         MicroServicePlatform platform = new MicroServicePlatform(1);
         MicroserviceBootstrap.bootstrap(platform);
@@ -40,7 +43,6 @@ public class App {
         QueueService queueService = new QueueService(socketClient, multiArenaService, transferService);
         queueService.init();
 
-        ConfigSupplier<EventConfig> scheduleConfig = loadScheduleConfig();
         this.schedulerService = new EventSchedulerService(socketClient, scheduleConfig);
         schedulerService.init();
     }
@@ -53,7 +55,7 @@ public class App {
     }
 
     private ConfigSupplier<EventConfig> loadScheduleConfig() {
-        ObjectMapper objectMapper = new ObjectMapper();
+        ObjectMapper objectMapper = new JsonMapper();
         ConfigFormatRegistry formatRegistry = ConfigFormatRegistry.defaultRegistry();
         ConfigurationService configService = new ConfigurationService(objectMapper, formatRegistry);
         configService.registerProvider(
@@ -63,7 +65,6 @@ public class App {
                         .token(System.getenv("CONFIG_GIT_TOKEN"))
                         .gitUrl(System.getenv("CONFIG_GIT_URL"))
                         .branch(System.getenv("CONFIG_GIT_BRANCH"))
-                        .filter(path -> path.toString().contains("event-schedule"))
                         .build()
         );
 
