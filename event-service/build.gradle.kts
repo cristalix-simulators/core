@@ -14,21 +14,28 @@ dependencies {
     implementation("org.apache.logging.log4j:log4j-slf4j2-impl:2.26.1")
 }
 
-configurations.all {
-    resolutionStrategy {
-        force("com.fasterxml.jackson.core:jackson-annotations:3.0-rc5")
-    }
-}
-
 tasks {
     jar {
         dependsOn(":tower-payload:jar")
 
+        duplicatesStrategy = DuplicatesStrategy.EXCLUDE
+
         manifest {
             attributes["Main-Class"] = "dev.matswuuu.simulator.Main"
         }
-        duplicatesStrategy = DuplicatesStrategy.EXCLUDE
         exclude("META-INF/*.SF", "META-INF/*.DSA", "META-INF/*.RSA")
-        from(configurations.runtimeClasspath.get().map { if (it.isDirectory) it else zipTree(it) })
+        from(sourceSets.main.get().output)
+        from(
+            configurations.runtimeClasspath.get()
+                .filterNot { file -> file.path.contains("ru.cristalix.core") }
+                .map { file -> if (file.isDirectory) file else zipTree(file) }
+        )
+        from(
+            configurations.runtimeClasspath.get()
+                .filter { it.name.contains("microservice") }
+                .map { zipTree(it) }
+        ) {
+            exclude("com/fasterxml/jackson/**")
+        }
     }
 }
