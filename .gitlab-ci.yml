@@ -17,7 +17,7 @@ build:
   image: gradle:9.7.1-jdk25-ubi10
   script:
     - chmod +x ./gradlew
-    - ./gradlew :event-service:jar
+    - ./gradlew :event-service:build
   artifacts:
     paths:
       - event-service/build/libs/*.jar
