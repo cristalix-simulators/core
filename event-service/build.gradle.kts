@@ -10,6 +10,7 @@ dependencies {
     implementation(project(":tower-payload"))
     implementation("ru.cristalix.core:microservice:1.15.19")
     implementation(rootProject.libs.config.core)
+    implementation("com.fasterxml.jackson.core:jackson-annotations:3.0-rc5")
     implementation("org.apache.logging.log4j:log4j-core:2.26.1")
     implementation("org.apache.logging.log4j:log4j-slf4j2-impl:2.26.1")
 }
