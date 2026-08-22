@@ -19,6 +19,7 @@ public abstract class EventPlayer implements CustomWorldHolder, VisualViewer {
 
     private final UUID id;
     private final Map<StatisticsKey, BigNumber> statistics = new HashMap<>();
+    private int points;
 
     private boolean modsLoaded;
 

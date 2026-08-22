@@ -3,6 +3,7 @@ package dev.matswuuu.simulator.event;
 import dev.matswuuu.config.wada.world.LocationProvider;
 import dev.matswuuu.simulator.AbstractModule;
 import dev.matswuuu.simulator.event.lifecycle.EventLifecycleService;
+import dev.matswuuu.simulator.event.top.TopService;
 import dev.matswuuu.simulator.event.world.EventWorldService;
 import dev.matswuuu.message.ArenaMessageService;
 import dev.matswuuu.simulator.event.arena.EventArena;
@@ -29,6 +30,7 @@ public abstract class ArenaModule<
     protected EventWorldService worldService;
     protected ResourcePackService resourcePackService;
     protected EventLifecycleService lifecycleService;
+    protected TopService topService;
     protected VisualObjectService visualObjectService;
 
     protected EventPlayerInitializer<?> playerInitializer;
@@ -72,6 +74,7 @@ public abstract class ArenaModule<
         this.resourcePackService = new ResourcePackService(configModule.getResourcePackConfig());
         this.lifecycleService = new EventLifecycleService(configModule.getLifecycleConfig());
         arena.getContext().after(20 * 5, _ -> lifecycleService.prepare(arena));
+        this.topService = new TopService();
         this.visualObjectService = new VisualObjectService(messageService);
 
         LocationProvider locationProvider = properties -> worldService.requireLocation(properties.getLocation());
