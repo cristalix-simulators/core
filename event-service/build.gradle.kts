@@ -29,15 +29,15 @@ tasks {
         from(sourceSets.main.get().output)
         from(
             configurations.runtimeClasspath.get()
-//                .filterNot { file -> file.path.contains("ru.cristalix.core") }
+                .filterNot { file -> file.path.contains("ru.cristalix.core") }
                 .map { file -> if (file.isDirectory) file else zipTree(file) }
         )
-//        from(
-//            configurations.runtimeClasspath.get()
-//                .filter { it.name.contains("microservice") }
-//                .map { zipTree(it) }
-//        ) {
-//            exclude("com/fasterxml/jackson/**")
-//        }
+        from(
+            configurations.runtimeClasspath.get()
+                .filter { it.name.contains("microservice") }
+                .map { zipTree(it) }
+        ) {
+            exclude("com/fasterxml/jackson/**")
+        }
     }
 }
