@@ -3,20 +3,24 @@ package dev.matswuuu.simulator.event.command;
 import dev.matswuuu.simulator.event.EventService;
 import dev.matswuuu.simulator.event.ManualStartPayload;
 import ru.cristalix.core.commander.BukkitCommand;
+import ru.cristalix.core.commander.argument.BooleanArgument;
 import ru.cristalix.core.commander.argument.StringArgument;
 import ru.cristalix.core.commander.execution.BukkitCommandExecution;
 import ru.cristalix.core.network.ISocketClient;
 
+import java.util.concurrent.CompletableFuture;
+
 public class StartEventCommand extends BukkitCommand {
 
+    private static final String SERVICE_UNAVAILABLE = "Event service unavailable";
+
     private final StringArgument eventArgument;
-    private final EventService eventService;
+    private final BooleanArgument forceArgument;
     private final ISocketClient socketClient;
     private final String namespace;
 
     public StartEventCommand(EventService eventService, ISocketClient socketClient, String namespace) {
         super("start-event");
-        this.eventService = eventService;
         this.socketClient = socketClient;
         this.namespace = namespace;
 
@@ -26,23 +30,24 @@ public class StartEventCommand extends BukkitCommand {
                         .filter(id -> id.startsWith(input.toLowerCase()))
                         .toList())
                 .build();
+        this.forceArgument = BooleanArgument.builder()
+                .name("force")
+                .required(false)
+                .build();
 
         setPermission("simulator.event.start");
-        setArguments(eventArgument);
+        setArguments(eventArgument, forceArgument);
     }
 
     @Override
     protected void onHandle(BukkitCommandExecution execution) {
         String eventId = execution.getArgumentValue(eventArgument);
-        eventService.getEventProperties(eventId)
-                .ifPresentOrElse(
-                        eventProperties -> {
-                            ManualStartPayload payload = new ManualStartPayload(eventId);
-                            socketClient.write(namespace, payload);
-                            execution.getSender().sendMessage("Event %s start requested".formatted(eventId));
-                        },
-                        () -> execution.getSender().sendMessage("Event %s not found".formatted(eventId))
-                );
+        boolean force = Boolean.TRUE.equals(execution.getArgumentValue(forceArgument));
+        ManualStartPayload payload = new ManualStartPayload(eventId, force);
+        CompletableFuture<ManualStartPayload> future =
+                socketClient.writeAndAwaitResponse(namespace, payload);
+        future.whenComplete((response, ex) -> execution.getSender().sendMessage(
+                ex != null ? SERVICE_UNAVAILABLE : response.getResponseMessage()));
     }
 
 }

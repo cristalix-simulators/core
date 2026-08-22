@@ -23,6 +23,7 @@ public class EventProperties {
     @Positive
     private int maxPlayers;
     @DurationMin(minutes = 1)
+    @NotNull
     private Duration duration;
 
 }
