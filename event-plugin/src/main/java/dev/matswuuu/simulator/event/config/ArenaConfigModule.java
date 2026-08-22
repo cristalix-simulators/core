@@ -3,6 +3,7 @@ package dev.matswuuu.simulator.event.config;
 import dev.matswuuu.config.ConfigSupplier;
 import dev.matswuuu.config.ConfigurationService;
 import dev.matswuuu.simulator.config.BaseConfigModule;
+import dev.matswuuu.simulator.event.lifecycle.EventLifecycleConfig;
 import dev.matswuuu.simulator.resourcepack.ResourcePackConfig;
 import dev.matswuuu.simulator.event.world.config.EventWorldConfig;
 import dev.matswuuu.wada.WadaAddons;
@@ -16,6 +17,8 @@ public abstract class ArenaConfigModule extends BaseConfigModule {
 
     @Getter
     private ConfigSupplier<EventWorldConfig> worldConfig;
+    @Getter
+    private ConfigSupplier<EventLifecycleConfig> lifecycleConfig;
 
     public ArenaConfigModule() {
         super(null);
@@ -28,6 +31,7 @@ public abstract class ArenaConfigModule extends BaseConfigModule {
 
         String path = "simulator.event.%s.".formatted(getPath());
         this.worldConfig = service.registerConfig(EventWorldConfig.class, path + "world");
+        this.lifecycleConfig = service.registerConfig(EventLifecycleConfig.class, path + "lifecycle");
 
         wadaConfigModule.register(path, service);
         if (WadaAddons.get() != null) {

@@ -43,7 +43,7 @@ public class MenuService {
             } else if (e != null) {
                 log.error("Unexpected error. playerId={}", simulatorPlayer.getId(), e);
             } else {
-                NotificationService.send(simulatorPlayer, "Вы успешно зарегистрировались на событие");
+                NotificationService.success(simulatorPlayer, "Вы успешно зарегистрировались на событие");
             }
         });
     }

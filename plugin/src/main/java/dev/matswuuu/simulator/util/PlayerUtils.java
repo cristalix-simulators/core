@@ -4,18 +4,40 @@ import dev.matswuuu.simulator.world.CustomBlockData;
 import dev.matswuuu.simulator.world.CustomChunkData;
 import lombok.experimental.UtilityClass;
 import net.minecraft.server.v1_12_R1.Chunk;
+import net.minecraft.server.v1_12_R1.EntityPlayer;
 import net.minecraft.server.v1_12_R1.Packet;
 import net.minecraft.server.v1_12_R1.PacketPlayOutMultiBlockChange;
 import org.bukkit.craftbukkit.v1_12_R1.entity.CraftPlayer;
 import org.bukkit.entity.Player;
+import ru.cristalix.core.display.IDisplayService;
+import ru.cristalix.core.display.messages.MovementInput;
 
 import java.util.*;
 
 @UtilityClass
 public class PlayerUtils {
 
+    public EntityPlayer getPlayer(Player player) {
+        return ((CraftPlayer) player).getHandle();
+    }
+
+    public void changeLockState(Player player, boolean locked) {
+        EntityPlayer nmsPlayer = getPlayer(player);
+        nmsPlayer.setFrozen(locked);
+        MovementInput movementInput = MovementInput.builder()
+                .allowForward(locked)
+                .allowBackwards(locked)
+                .allowLeft(locked)
+                .allowRight(locked)
+                .allowJumps(locked)
+                .allowShift(locked)
+                .allowSprint(locked)
+                .build();
+        IDisplayService.get().sendMovementInput(player.getUniqueId(), movementInput);
+    }
+
     public void send(Player player, Packet<?> packet) {
-        ((CraftPlayer) player).getHandle().playerConnection.sendPacket(packet);
+        getPlayer(player).playerConnection.sendPacket(packet);
     }
 
     public void sendBlockChanges(Player player, org.bukkit.World world, Collection<CustomBlockData> blocks) {

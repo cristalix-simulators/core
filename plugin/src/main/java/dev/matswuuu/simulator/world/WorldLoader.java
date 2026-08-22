@@ -35,9 +35,9 @@ public class WorldLoader {
 
         ProtocolInjector.getInstance().register(PacketPlayOutBlockChange.class, event -> {
             Player player = event.getPlayer();
-            SimulatorPlayer simulatorPlayer = player.getBungeePlayer();
+            CustomWorldHolder worldHolder = player.getBungeePlayer();
             UUID worldId = player.getWorld().getUID();
-            Optional<CustomWorldData> worldData = simulatorPlayer.getWorldData(worldId);
+            Optional<CustomWorldData> worldData = worldHolder.getWorldData(worldId);
             if (worldData.isEmpty()) {
                 return;
             }
