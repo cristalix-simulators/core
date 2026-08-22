@@ -1,12 +1,14 @@
 package dev.matswuuu.simulator.event.player;
 
 import dev.matswuuu.simulator.resourcepack.ResourcePackService;
+import dev.matswuuu.simulator.util.PlayerUtils;
 import dev.matswuuu.simulator.visual.VisualObjectService;
 import dev.matswuuu.simulator.visual.WorldVisualObject;
 import dev.matswuuu.simulator.event.world.EventWorldService;
 import gg.cristalix.wada.Wada;
 import gg.cristalix.wada.component.keybinding.data.KeyBinding;
 import lombok.Getter;
+import net.minecraft.server.v1_12_R1.EntityPlayer;
 import org.bukkit.GameMode;
 import org.bukkit.attribute.Attribute;
 import org.bukkit.entity.Player;
@@ -46,6 +48,7 @@ public abstract class EventPlayerInitializer<T extends EventPlayer> {
         player.setFoodLevel(20);
         player.setGameMode(GameMode.ADVENTURE);
 
+        PlayerUtils.changeLockState(player, false);
         player.teleport(worldService.getNextSpawnLocation());
         resourcePackService.setResourcePack(player);
 

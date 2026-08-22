@@ -4,6 +4,7 @@ import com.google.gson.JsonObject;
 import dev.matswuuu.simulator.App;
 import dev.matswuuu.simulator.event.EventData;
 import dev.matswuuu.simulator.event.EventSettings;
+import dev.matswuuu.simulator.event.EventState;
 import dev.matswuuu.simulator.event.PlayersJoinEventPayload;
 import lombok.extern.slf4j.Slf4j;
 import ru.cristalix.core.multiarena.*;
@@ -73,13 +74,14 @@ public class QueueService {
             startArena(eventData);
         }
         if (!leftover.isEmpty()) {
+            queues.remove(eventSettings.getType(), eventData);
             addPlayers(eventSettings, leftover);
         }
     }
 
     private void startArena(EventData eventData) {
         EventSettings eventSettings = eventData.getSettings();
-        queues.remove(eventSettings.getType());
+        eventData.setState(EventState.INITIALIZING);
         events.put(eventData.getId(), eventData);
 
         JsonObject playersMetadata = new JsonObject();
@@ -97,7 +99,16 @@ public class QueueService {
                 .settings(settings)
                 .build();
         arenaService.createArenaRequest(arenaInfo, eventData.getPlayers().keySet())
-                .thenAccept(realmId -> log.info("Created event arena. eventData={}, realmId={}", eventData, realmId));
+                .whenComplete((realmId, ex) -> {
+                    if (ex != null) {
+                        log.error("Failed to create event arena. eventData={}", eventData, ex);
+                        eventData.setState(EventState.WAITING_FOR_PLAYERS);
+                        queues.putIfAbsent(eventSettings.getType(), eventData);
+                        return;
+                    }
+                    queues.remove(eventSettings.getType(), eventData);
+                    log.info("Created event arena. eventData={}, realmId={}", eventData, realmId);
+                });
     }
 
     private void clearEvents(Collection<ArenaData> arenas) {
@@ -105,7 +116,7 @@ public class QueueService {
         for (ArenaData arena : arenas) {
             ArenaInfo arenaInfo = arena.getInfo();
             JsonObject settings = arenaInfo.getSettings();
-            if (settings.has(EVENT_ID)) continue;
+            if (!settings.has(EVENT_ID)) continue;
 
             UUID eventId = UUID.fromString(settings.get(EVENT_ID).getAsString());
             activeEvents.add(eventId);
