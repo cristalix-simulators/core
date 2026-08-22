@@ -2,16 +2,14 @@ package dev.matswuuu.simulator.schedule;
 
 import dev.matswuuu.config.ConfigSupplier;
 import dev.matswuuu.simulator.App;
+import dev.matswuuu.simulator.event.EventEndPayload;
 import dev.matswuuu.simulator.event.EventStartPayload;
 import dev.matswuuu.simulator.event.ManualStartPayload;
 import lombok.extern.slf4j.Slf4j;
 import ru.cristalix.core.network.Capability;
 import ru.cristalix.core.network.ISocketClient;
 
-import java.time.Duration;
 import java.time.LocalTime;
-import java.util.HashSet;
-import java.util.Set;
 import java.util.concurrent.Executors;
 import java.util.concurrent.ScheduledExecutorService;
 import java.util.concurrent.TimeUnit;
@@ -19,13 +17,11 @@ import java.util.concurrent.TimeUnit;
 @Slf4j
 public class EventSchedulerService {
 
-    private static final int START_TOLERANCE_SECONDS = 60;
-
     private final ISocketClient socketClient;
     private final ConfigSupplier<EventConfig> scheduleConfig;
     private final ScheduledExecutorService scheduler = Executors.newSingleThreadScheduledExecutor();
 
-    private final Set<String> startedEventIds = new HashSet<>();
+    private String currentEventId;
 
     public EventSchedulerService(ISocketClient socketClient,
                                  ConfigSupplier<EventConfig> scheduleConfig) {
@@ -36,20 +32,15 @@ public class EventSchedulerService {
     public void init() {
         socketClient.registerCapabilities(
                 Capability.builder()
-                        .className(EventStartPayload.class.getName())
-                        .namespace(App.NAMESPACE)
-                        .notification(true)
-                        .build()
-        );
-        socketClient.registerCapabilities(
-                Capability.builder()
                         .className(ManualStartPayload.class.getName())
                         .namespace(App.NAMESPACE)
-                        .notification(true)
+                        .notification(false)
                         .build()
         );
-        socketClient.addListener(ManualStartPayload.class, (_, payload) ->
-                handleManualStart(payload.getEventId()));
+        socketClient.addListener(ManualStartPayload.class, (_, payload) -> {
+            handleManualStart(payload);
+            socketClient.write(App.NAMESPACE, payload);
+        });
 
         scheduler.scheduleAtFixedRate(this::checkEventStart, 0, 1, TimeUnit.MINUTES);
     }
@@ -59,34 +50,76 @@ public class EventSchedulerService {
     }
 
     private void checkEventStart() {
-        LocalTime now = LocalTime.now();
-        startedEventIds.removeIf(id -> scheduleConfig.get().getEvents().stream()
-                .noneMatch(schedule -> schedule.getId().equals(id)
-                        && schedule.getTimes().stream()
-                        .anyMatch(time -> Duration.between(time, now).abs().getSeconds() <= START_TOLERANCE_SECONDS)));
+        if (currentEventId != null && !isRegistrationOpen(currentEventId)) {
+            writeEnd(currentEventId);
+            currentEventId = null;
+        }
+        if (currentEventId != null) {
+            return;
+        }
+
         scheduleConfig.get().getEvents().stream()
-                .filter(schedule -> !startedEventIds.contains(schedule.getId()))
-                .filter(schedule -> schedule.getTimes().stream()
-                        .anyMatch(time -> Duration.between(time, now).abs().getSeconds() <= START_TOLERANCE_SECONDS))
+                .filter(schedule -> isRegistrationOpen(schedule.getId()))
                 .findFirst()
-                .ifPresent(this::startEvent);
+                .ifPresent(schedule -> {
+                    currentEventId = schedule.getId();
+                    writeStart(schedule.getId());
+                });
     }
 
-    private void startEvent(EventProperties schedule) {
-        startedEventIds.add(schedule.getId());
-        EventStartPayload payload = new EventStartPayload(schedule.getId());
-        socketClient.write(App.NAMESPACE, payload);
-        log.info("Sent event start payload. eventId={}", schedule.getId());
-    }
-
-    private void handleManualStart(String eventId) {
-        scheduleConfig.get().getEvents().stream()
+    private boolean isRegistrationOpen(String eventId) {
+        return scheduleConfig.get().getEvents().stream()
                 .filter(schedule -> schedule.getId().equals(eventId))
-                .findFirst()
-                .ifPresentOrElse(
-                        this::startEvent,
-                        () -> log.warn("Manual start failed: event not found in schedule. eventId={}", eventId)
-                );
+                .anyMatch(this::isRegistrationOpen);
+    }
+
+    private boolean isRegistrationOpen(EventProperties schedule) {
+        long durationSeconds = schedule.getDuration().getSeconds();
+        int nowSecond = LocalTime.now().toSecondOfDay();
+        return schedule.getTimes().stream()
+                .anyMatch(time -> (nowSecond - time.toSecondOfDay() + 86400) % 86400 < durationSeconds);
+    }
+
+    private void handleManualStart(ManualStartPayload payload) {
+        String eventId = payload.getEventId();
+        boolean exists = scheduleConfig.get().getEvents().stream()
+                .anyMatch(schedule -> schedule.getId().equals(eventId));
+        if (!exists) {
+            log.warn("Manual start failed: event not found in schedule. eventId={}", eventId);
+            payload.setResponseMessage("Event '%s' not found in schedule".formatted(eventId));
+            return;
+        }
+
+        boolean busyWithOther = currentEventId != null && !currentEventId.equals(eventId);
+        if (busyWithOther && !payload.isForce()) {
+            log.warn("Manual start blocked: another event is running. currentEventId={}, eventId={}",
+                    currentEventId, eventId);
+            payload.setResponseMessage("Manual start blocked: another event is running ('%s'). Use force=true"
+                    .formatted(currentEventId));
+            return;
+        }
+
+        if (busyWithOther) {
+            writeEnd(currentEventId);
+            payload.setResponseMessage("Event started (replaced running event '%s')".formatted(currentEventId));
+        } else {
+            payload.setResponseMessage("Event started");
+        }
+
+        currentEventId = eventId;
+        writeStart(eventId);
+    }
+
+    private void writeStart(String eventId) {
+        EventStartPayload payload = new EventStartPayload(eventId);
+        socketClient.write(App.NAMESPACE, payload);
+        log.info("Sent event start payload. eventId={}", eventId);
+    }
+
+    private void writeEnd(String eventId) {
+        EventEndPayload payload = new EventEndPayload(eventId);
+        socketClient.write(App.NAMESPACE, payload);
+        log.info("Sent event end payload. eventId={}", eventId);
     }
 
 }

@@ -11,5 +11,7 @@ import ru.cristalix.core.network.CorePackage;
 public class ManualStartPayload extends CorePackage {
 
     private final String eventId;
+    private final boolean force;
+    private String responseMessage;
 
 }

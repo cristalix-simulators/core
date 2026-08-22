@@ -5,6 +5,7 @@ import dev.matswuuu.config.ConfigSupplier;
 import dev.matswuuu.simulator.SimulatorPlugin;
 import dev.matswuuu.simulator.event.config.EventConfig;
 import dev.matswuuu.simulator.event.config.EventProperties;
+import dev.matswuuu.simulator.menu.exception.MenuException;
 import dev.matswuuu.simulator.player.SimulatorPlayer;
 import dev.matswuuu.simulator.world.SimulatorWorld;
 import dev.matswuuu.simulator.world.SimulatorWorldService;
@@ -70,6 +71,22 @@ public class EventService {
                 this::startEvent,
                 () -> log.warn("Received start for unknown event. eventId={}", eventId)
             );
+        });
+        socketClient.registerCapabilities(
+                Capability.builder()
+                        .className(EventEndPayload.class.getName())
+                        .namespace(SimulatorPlugin.NAMESPACE)
+                        .notification(true)
+                        .build()
+        );
+        socketClient.addListener(EventEndPayload.class, (_, payload) -> {
+            String eventId = payload.getEventId();
+            if (currentEvent == null || !currentEvent.getProperties().getId().equals(eventId)) {
+                log.warn("Received end for inactive event. eventId={}", eventId);
+                return;
+            }
+            this.currentEvent = null;
+            log.info("Event registration closed. eventId={}", eventId);
         });
 
         for (SimulatorWorld world : worldService.getWorlds()) {
@@ -185,6 +202,11 @@ public class EventService {
 
     @SuppressWarnings({"unchecked", "rawtypes"})
     public CompletableFuture<Void> register(SimulatorPlayer simulatorPlayer, String eventId) {
+        if (currentEvent == null || !currentEvent.getProperties().getId().equals(eventId)) {
+            CompletableFuture<Void> failed = new CompletableFuture<>();
+            failed.completeExceptionally(new MenuException("Регистрация на событие закрыта"));
+            return failed;
+        }
         EventProperties eventProperties = requireEventProperties(eventId);
         EventSettings eventSettings = EventSettings.builder()
                 .type(eventId)
