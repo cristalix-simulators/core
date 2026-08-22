@@ -24,14 +24,16 @@ public class PlayerUtils {
     public void changeLockState(Player player, boolean locked) {
         EntityPlayer nmsPlayer = getPlayer(player);
         nmsPlayer.setFrozen(locked);
+
+        boolean canMove = !locked;
         MovementInput movementInput = MovementInput.builder()
-                .allowForward(locked)
-                .allowBackwards(locked)
-                .allowLeft(locked)
-                .allowRight(locked)
-                .allowJumps(locked)
-                .allowShift(locked)
-                .allowSprint(locked)
+                .allowForward(canMove)
+                .allowBackwards(canMove)
+                .allowLeft(canMove)
+                .allowRight(canMove)
+                .allowJumps(canMove)
+                .allowShift(canMove)
+                .allowSprint(canMove)
                 .build();
         IDisplayService.get().sendMovementInput(player.getUniqueId(), movementInput);
     }
