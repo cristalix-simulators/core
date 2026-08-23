@@ -147,7 +147,6 @@ virtual threads) in Java 8 modules.
 package my.simulator;
 
 import dev.matswuuu.simulator.SimulatorPlugin;
-import dev.matswuuu.simulator.config.ConfigModule;
 import tools.jackson.databind.ObjectMapper;
 
 public class MyPlugin extends SimulatorPlugin {
@@ -159,6 +158,7 @@ public class MyPlugin extends SimulatorPlugin {
         registerModule(configModule);
         registerModule(new MySimulatorModule(this, objectMapper, configModule));
     }
+
 }
 ```
 
@@ -167,7 +167,6 @@ public class MyPlugin extends SimulatorPlugin {
 ```java
 package my.simulator;
 
-import dev.matswuuu.simulator.config.ConfigModule;
 import tools.jackson.databind.ObjectMapper;
 
 public class MyConfigModule extends ConfigModule {
@@ -183,6 +182,7 @@ public class MyConfigModule extends ConfigModule {
         // register your own configs:
         // this.myCustomConfig = service.registerConfig(MyConfig.class, "my.feature");
     }
+
 }
 ```
 

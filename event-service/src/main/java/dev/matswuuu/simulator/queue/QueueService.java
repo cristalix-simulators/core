@@ -10,6 +10,9 @@ import lombok.extern.slf4j.Slf4j;
 import ru.cristalix.core.multiarena.*;
 import ru.cristalix.core.network.Capability;
 import ru.cristalix.core.network.ISocketClient;
+import ru.cristalix.core.realm.IRealmService;
+import ru.cristalix.core.realm.RealmId;
+import ru.cristalix.core.realm.RealmInfo;
 import ru.cristalix.core.transfer.ITransferService;
 
 import java.util.*;
@@ -19,18 +22,23 @@ import java.util.stream.Collectors;
 @Slf4j
 public class QueueService {
 
+    private static final String ARENA_ID = "arenaId";
     private static final String EVENT_ID = "eventId";
+    private static final String BACK_REALM = "backRealmId";
 
     private final Map<UUID, EventData> events = new HashMap<>();
     private final Map<String, EventData> queues = new HashMap<>();
     private final ISocketClient socketClient;
+    private final IRealmService realmService;
     private final IMultiArenaService arenaService;
     private final ITransferService transferService;
 
     public QueueService(ISocketClient socketClient,
+                        IRealmService realmService,
                         IMultiArenaService arenaService,
                         ITransferService transferService) {
         this.socketClient = socketClient;
+        this.realmService = realmService;
         this.arenaService = arenaService;
         this.transferService = transferService;
         init();
@@ -44,14 +52,21 @@ public class QueueService {
                         .notification(true)
                         .build()
         );
-        socketClient.addListener(PlayersJoinEventPayload.class, (_, payload) -> {
+        socketClient.addListener(PlayersJoinEventPayload.class, (realmId, payload) -> {
             EventSettings settings = payload.getSettings();
             Map<UUID, JsonObject> players = payload.getPlayers();
-            processPlayers(settings, players);
+            processPlayers(settings, realmId, players);
         });
     }
 
-    public void processPlayers(EventSettings settings, Map<UUID, JsonObject> players) {
+    public void processPlayers(EventSettings settings,
+                               RealmId sourceRealmId,
+                               Map<UUID, JsonObject> players) {
+        RealmId backRealm = getBackRealm(sourceRealmId);
+        for (JsonObject data : players.values()) {
+            data.addProperty(BACK_REALM, backRealm.getRealmName());
+        }
+
         tryMovePlayers(settings, players)
                 .whenComplete((moved, ex) -> {
                     if (ex != null) {
@@ -167,10 +182,28 @@ public class QueueService {
         transferService.transferBatch(
                 players.keySet(),
                 arenaData.getRealmId(),
-                Map.of("arenaId", arenaData.getId().toString()),
+                Map.of(ARENA_ID, arenaData.getId().toString()),
                 playerMetadata
         );
         log.info("Moved players to existing arena. arenaId={}, players={}", arenaData.getId(), players);
+    }
+
+    private RealmId getBackRealm(RealmId sourceRealmId) {
+        RealmInfo realmInfo = realmService.getRealmById(sourceRealmId);
+        if (realmInfo == null) {
+            return sourceRealmId;
+        }
+
+        RealmId lobby = realmInfo.getLobbyFallback();
+        if (lobby == null) {
+            return sourceRealmId;
+        }
+
+        if (realmService.getRealmById(lobby) != null) {
+            return lobby;
+        }
+
+        return sourceRealmId;
     }
 
 }

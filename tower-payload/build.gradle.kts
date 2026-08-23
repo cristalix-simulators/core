@@ -7,6 +7,7 @@ java {
 }
 
 dependencies {
+    compileOnlyApi(rootProject.libs.config.core)
     api("com.google.code.gson:gson:2.14.0")
     compileOnly("ru.cristalix.core:common:1.15.19")
 }

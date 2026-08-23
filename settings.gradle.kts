@@ -31,3 +31,5 @@ project(":aura:plugin").name = "aura-plugin"
 project(":pet:commons").name = "pet-commons"
 project(":pet:mod").name = "pet-mod"
 project(":pet:plugin").name = "pet-plugin"
+
+include("queue-plugin")

@@ -31,6 +31,9 @@ public abstract class EventArena<M extends EventArenaMetadata> extends Arena {
     protected final long startTime = System.currentTimeMillis();
 
     @Setter
+    @Getter
+    private GameState gameState = GameState.WAITING;
+    @Setter
     private Location spawnLocation;
 
     public EventArena(EventPlugin plugin,

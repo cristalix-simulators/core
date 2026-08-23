@@ -1,5 +1,7 @@
 package dev.matswuuu.simulator.event.player;
 
+import com.destroystokyo.paper.profile.PlayerProfile;
+import dev.matswuuu.simulator.event.EventPlayerMetadata;
 import dev.matswuuu.simulator.resourcepack.ResourcePackService;
 import dev.matswuuu.simulator.util.PlayerUtils;
 import dev.matswuuu.simulator.visual.VisualObjectService;
@@ -12,6 +14,8 @@ import net.minecraft.server.v1_12_R1.EntityPlayer;
 import org.bukkit.GameMode;
 import org.bukkit.attribute.Attribute;
 import org.bukkit.entity.Player;
+import ru.cristalix.core.realm.RealmId;
+import ru.cristalix.core.util.ProfileUtil;
 
 import java.util.*;
 import java.util.stream.Collectors;
@@ -38,6 +42,8 @@ public abstract class EventPlayerInitializer<T extends EventPlayer> {
 
     public abstract T createPlayer(UUID playerId);
 
+    public abstract EventPlayerMetadata getPlayerMetadata(Player player);
+
     public void addKeyBindings(KeyBinding... keyBindings) {
         this.keyBindings.addAll(Arrays.asList(keyBindings));
     }
@@ -48,7 +54,7 @@ public abstract class EventPlayerInitializer<T extends EventPlayer> {
         player.setFoodLevel(20);
         player.setGameMode(GameMode.ADVENTURE);
 
-        PlayerUtils.changeLockState(player, false);
+        PlayerUtils.changeLockState(player, true);
         player.teleport(worldService.getNextSpawnLocation());
         resourcePackService.setResourcePack(player);
 
@@ -57,15 +63,7 @@ public abstract class EventPlayerInitializer<T extends EventPlayer> {
 
     public void initializeMods(T eventPlayer) {
         eventPlayer.setModsLoaded(true);
-        Player player = eventPlayer.getPlayer();
-
-        Collection<WorldVisualObject> viewedObjects = visualObjectService.getWorldObjects(eventPlayer);
-        visualObjectService.removeViewers(Set.of(eventPlayer), viewedObjects);
-
-        Set<WorldVisualObject> visualObjects = WorldVisualObject.getVisibleChunks(player).stream()
-                .flatMap(chunk -> visualObjectService.getWorldObjects(chunk, eventPlayer).stream())
-                .collect(Collectors.toSet());
-        visualObjectService.addViewers(Set.of(eventPlayer), visualObjects);
+        visualObjectService.refreshVisualObjects(eventPlayer);
     }
 
 }

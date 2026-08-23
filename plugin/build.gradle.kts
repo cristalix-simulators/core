@@ -25,3 +25,10 @@ dependencies {
     api(rootProject.libs.wada)
     api(rootProject.libs.wada.addons)
 }
+
+tasks {
+    jar {
+        dependsOn(":commons:jar")
+        dependsOn(":tower-payload:jar")
+    }
+}

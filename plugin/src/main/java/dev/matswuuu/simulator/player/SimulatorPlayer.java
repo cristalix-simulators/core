@@ -44,6 +44,7 @@ public abstract class SimulatorPlayer implements
     protected PlayerLootBoxStore lootBoxStore = new PlayerLootBoxStore();
     protected SimulatorPlayerSettings settings = new SimulatorPlayerSettings();
     protected PlayerRebirthStore rebirthStore = new PlayerRebirthStore();
+    protected long eventPoints;
     protected long lastJoinTime = System.currentTimeMillis();
 
     private boolean modsLoaded;
