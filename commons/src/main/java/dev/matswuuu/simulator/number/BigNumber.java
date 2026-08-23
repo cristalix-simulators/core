@@ -81,6 +81,45 @@ public final class BigNumber implements Comparable<BigNumber> {
         throw new IllegalArgumentException("Unknown suffix: " + suffix);
     }
 
+    public static String formatWithDots(BigNumber num) {
+        if (num == null || num.mantissa == 0) {
+            return "0";
+        }
+
+        boolean negative = num.mantissa < 0;
+        double absMantissa = Math.abs(num.mantissa);
+        long exponent = num.exponent;
+
+        if (exponent < 3) {
+            String value = String.valueOf(Math.abs(num.toDouble()));
+            String[] parts = value.split("\\.");
+            String integer = parts[0];
+            String decimal = parts.length > 1 ? "." + parts[1] : "";
+            integer = addDots(integer);
+            return (negative ? "-" : "") + integer + decimal;
+        }
+
+        String raw = String.format("%.0f", absMantissa * Math.pow(10, exponent));
+        return (negative ? "-" : "") + addDots(raw);
+    }
+
+    private static String addDots(String value) {
+        StringBuilder result = new StringBuilder();
+
+        int count = 0;
+        for (int i = value.length() - 1; i >= 0; i--) {
+            result.append(value.charAt(i));
+            count++;
+
+            if (count == 3 && i != 0) {
+                result.append('.');
+                count = 0;
+            }
+        }
+
+        return result.reverse().toString();
+    }
+
     private void normalize() {
         if (mantissa == 0) {
             exponent = 0;
@@ -275,6 +314,10 @@ public final class BigNumber implements Comparable<BigNumber> {
 
     public String getFormatted() {
         return format(this);
+    }
+
+    public String getFormattedWithDots() {
+        return formatWithDots(this);
     }
 
     @Override

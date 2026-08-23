@@ -67,6 +67,8 @@ public class EventMenu extends AbstractMenu {
         });
         button.registerEvent(ButtonLeftActionEvent.class, event -> {
             button.setActiveInstant(false);
+            close();
+
             EventMenuPayload payload = new EventMenuPayload();
             payload.setEventId(eventId);
             MessageService.get().sendJson(EventMenuPayload.REGISTER_REQUEST, payload);

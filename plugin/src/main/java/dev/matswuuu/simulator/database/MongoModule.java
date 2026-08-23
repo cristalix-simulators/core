@@ -2,6 +2,7 @@ package dev.matswuuu.simulator.database;
 
 import dev.matswuuu.config.ConfigSupplier;
 import dev.matswuuu.simulator.AppModule;
+import dev.matswuuu.simulator.mongo.MongoConfig;
 import dev.matswuuu.simulator.player.SimulatorPlayer;
 import dev.matswuuu.simulator.player.persistence.SimulatorPlayerDocument;
 import org.bukkit.Bukkit;
@@ -17,8 +18,6 @@ import tools.jackson.databind.ObjectMapper;
 import java.util.UUID;
 
 public class MongoModule implements AppModule {
-
-    private static final String STRING = "mongodb://%s:%s@%s/%s?replicaSet=cri0";
 
     private final Plugin plugin;
     private final ObjectMapper objectMapper;
@@ -55,14 +54,8 @@ public class MongoModule implements AppModule {
 
     @Override
     public void init() {
-        String user = mongoConfig.getUser();
-        String password = mongoConfig.getPassword();
-        String databaseName = mongoConfig.getDatabase();
-        String hosts = String.join(",", mongoConfig.getHosts());
-        String connectionString = String.format(STRING, user, password, hosts, databaseName);
-
         this.c7xDatabase = new MongoDatabase();
-        c7xDatabase.connect(connectionString).join();
+        c7xDatabase.connect(mongoConfig.getConnectionString()).join();
 
         String playerCollection = mongoConfig.getPlayerCollection();
         PlayerDataService playerDataService = new PlayerDataService(c7xDatabase, playerCollection);

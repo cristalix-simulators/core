@@ -65,13 +65,6 @@ public class EventService {
                         .notification(true)
                         .build()
         );
-        socketClient.addListener(EventStartPayload.class, (_, payload) -> {
-            String eventId = payload.getEventId();
-            getEventProperties(eventId).ifPresentOrElse(
-                this::startEvent,
-                () -> log.warn("Received start for unknown event. eventId={}", eventId)
-            );
-        });
         socketClient.registerCapabilities(
                 Capability.builder()
                         .className(EventEndPayload.class.getName())
@@ -79,6 +72,21 @@ public class EventService {
                         .notification(true)
                         .build()
         );
+        socketClient.registerCapabilities(
+                Capability.builder()
+                        .className(ManualStartPayload.class.getName())
+                        .namespace(SimulatorPlugin.NAMESPACE)
+                        .notification(true)
+                        .build()
+        );
+
+        socketClient.addListener(EventStartPayload.class, (_, payload) -> {
+            String eventId = payload.getEventId();
+            getEventProperties(eventId).ifPresentOrElse(
+                this::startEvent,
+                () -> log.warn("Received start for unknown event. eventId={}", eventId)
+            );
+        });
         socketClient.addListener(EventEndPayload.class, (_, payload) -> {
             String eventId = payload.getEventId();
             if (currentEvent == null || !currentEvent.getProperties().getId().equals(eventId)) {
@@ -226,6 +234,29 @@ public class EventService {
 
         log.info("Send event queue join payload. players={}", players);
         return CompletableFuture.completedFuture(null);
+    }
+
+    public void givePoints(SimulatorPlayer simulatorPlayer) {
+        UUID playerId = simulatorPlayer.getId();
+        var payload = new RetrieveUngivenEventRewardPayload(playerId);
+        socketClient.<RetrieveUngivenEventRewardPayload>writeAndAwaitResponse(SimulatorPlugin.NAMESPACE, payload)
+                .whenComplete((response, ex) -> {
+                    if (ex != null) {
+                        log.error("Failed to retrieve ungiven event points. playerId={}", playerId);
+                        return;
+                    }
+
+                    Player player = simulatorPlayer.getPlayer();
+                    if (!player.isOnline()) {
+                        log.warn("Player left during retrieving ungiven event points. playerId={}", playerId);
+                        // Save points again because they were removed
+                        var savePayload = new SaveEventRewardPayload(Map.of(playerId, response.getPoints()));
+                        socketClient.write(SimulatorPlugin.NAMESPACE, savePayload);
+                        return;
+                    }
+
+                    simulatorPlayer.setEventPoints(simulatorPlayer.getEventPoints() + response.getPoints());
+                });
     }
 
 }

@@ -32,7 +32,6 @@ public class StartEventCommand extends BukkitCommand {
                 .build();
         this.forceArgument = BooleanArgument.builder()
                 .name("force")
-                .required(false)
                 .build();
 
         setPermission("simulator.event.start");
@@ -42,12 +41,12 @@ public class StartEventCommand extends BukkitCommand {
     @Override
     protected void onHandle(BukkitCommandExecution execution) {
         String eventId = execution.getArgumentValue(eventArgument);
-        boolean force = Boolean.TRUE.equals(execution.getArgumentValue(forceArgument));
+        boolean force = execution.getArgumentValue(forceArgument);
         ManualStartPayload payload = new ManualStartPayload(eventId, force);
-        CompletableFuture<ManualStartPayload> future =
-                socketClient.writeAndAwaitResponse(namespace, payload);
-        future.whenComplete((response, ex) -> execution.getSender().sendMessage(
-                ex != null ? SERVICE_UNAVAILABLE : response.getResponseMessage()));
+        socketClient.<ManualStartPayload>writeAndAwaitResponse(namespace, payload)
+                .whenComplete((response, ex) -> {
+                    execution.getSender().sendMessage(ex != null ? SERVICE_UNAVAILABLE : response.getResponseMessage());
+                });
     }
 
 }

@@ -195,4 +195,15 @@ public class VisualObjectService {
         }
     }
 
+    public void refreshVisualObjects(VisualViewer visualViewer) {
+        Collection<WorldVisualObject> viewedObjects = getWorldObjects(visualViewer);
+        removeViewers(Set.of(visualViewer), viewedObjects);
+
+        Player player = visualViewer.getPlayer();
+        Set<WorldVisualObject> visualObjects = WorldVisualObject.getVisibleChunks(player).stream()
+                .flatMap(chunk -> getWorldObjects(chunk, visualViewer).stream())
+                .collect(Collectors.toSet());
+        addViewers(Set.of(visualViewer), visualObjects);
+    }
+
 }

@@ -3,7 +3,7 @@ package dev.matswuuu.simulator.event;
 import dev.matswuuu.config.wada.world.LocationProvider;
 import dev.matswuuu.simulator.AbstractModule;
 import dev.matswuuu.simulator.event.lifecycle.EventLifecycleService;
-import dev.matswuuu.simulator.event.top.TopService;
+import dev.matswuuu.simulator.event.player.PlayerService;
 import dev.matswuuu.simulator.event.world.EventWorldService;
 import dev.matswuuu.message.ArenaMessageService;
 import dev.matswuuu.simulator.event.arena.EventArena;
@@ -17,8 +17,16 @@ import dev.matswuuu.simulator.visual.VisualObjectService;
 import dev.matswuuu.simulator.world.*;
 import dev.matswuuu.wada.WadaAddons;
 import gg.cristalix.wada.Wada;
+import org.bukkit.block.Block;
+import org.bukkit.event.block.Action;
+import org.bukkit.event.entity.FoodLevelChangeEvent;
+import org.bukkit.event.player.PlayerInteractEvent;
+import org.bukkit.inventory.InventoryHolder;
+import ru.cristalix.core.CoreApi;
 import ru.cristalix.core.event.EventContext;
 import ru.cristalix.core.map.IMapService;
+import ru.cristalix.core.network.ISocketClient;
+import ru.cristalix.core.transfer.ITransferService;
 import tools.jackson.databind.ObjectMapper;
 
 public abstract class ArenaModule<
@@ -30,7 +38,7 @@ public abstract class ArenaModule<
     protected EventWorldService worldService;
     protected ResourcePackService resourcePackService;
     protected EventLifecycleService lifecycleService;
-    protected TopService topService;
+    protected PlayerService playerService;
     protected VisualObjectService visualObjectService;
 
     protected EventPlayerInitializer<?> playerInitializer;
@@ -53,7 +61,13 @@ public abstract class ArenaModule<
     protected void registerEventListeners() {
         super.registerEventListeners();
         EventContext context = arena.getContext();
-        context.subscribe(new PlayerJoinEventListener(playerInitializer));
+        context.cancel(FoodLevelChangeEvent.class);
+        context.filter(PlayerInteractEvent.class, event -> {
+            Block block = event.getClickedBlock();
+            return event.getAction() != Action.RIGHT_CLICK_BLOCK
+                    || !(block.getState() instanceof InventoryHolder);
+        });
+        context.subscribe(new PlayerJoinEventListener(arena.getEventMetadata(), playerInitializer));
         context.subscribe(new ModLoadedEventListener(playerInitializer));
     }
 
@@ -69,12 +83,20 @@ public abstract class ArenaModule<
 
     @Override
     public void preInit() {
+        CoreApi coreApi = CoreApi.get();
+        ISocketClient socketClient = coreApi.getSocketClient();
+        ITransferService transferService = coreApi.getService(ITransferService.class);
+
         this.messageService = new ArenaMessageService(arena, plugin, objectMapper);
         this.worldService = new EventWorldService(arena, new WorldLoader(IMapService.get()), configModule.getWorldConfig());
         this.resourcePackService = new ResourcePackService(configModule.getResourcePackConfig());
-        this.lifecycleService = new EventLifecycleService(configModule.getLifecycleConfig());
-        arena.getContext().after(20 * 5, _ -> lifecycleService.prepare(arena));
-        this.topService = new TopService();
+        this.lifecycleService = new EventLifecycleService(socketClient, transferService, arena, configModule.getLifecycleConfig());
+        arena.getContext().after(20 * 5, _ -> lifecycleService.prepare());
+        this.playerService = new PlayerService(worldService, arena, configModule.getPlayerConfig());
+        arena.getContext().every(20, _ -> {
+            playerService.updateAlivePlayers();
+            playerService.updateTop();
+        });
         this.visualObjectService = new VisualObjectService(messageService);
 
         LocationProvider locationProvider = properties -> worldService.requireLocation(properties.getLocation());

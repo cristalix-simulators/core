@@ -1,6 +1,7 @@
 package dev.matswuuu.simulator.player;
 
 import dev.matswuuu.config.ConfigSupplier;
+import dev.matswuuu.simulator.event.EventService;
 import dev.matswuuu.simulator.game.GameObject;
 import dev.matswuuu.simulator.game.aura.AuraService;
 import dev.matswuuu.simulator.game.GameObjectService;
@@ -38,6 +39,7 @@ public abstract class SimulatorPlayerInitializer<T extends SimulatorPlayer> {
     protected final GameObjectService gameObjectService;
     protected final AuraService auraService;
     protected final PetService petService;
+    protected final EventService eventService;
     protected final PlayerSettingsService settingsService;
     protected final VisualObjectService visualObjectService;
     protected final ConfigSupplier<GameResourceConfig> resourceConfig;
@@ -50,6 +52,7 @@ public abstract class SimulatorPlayerInitializer<T extends SimulatorPlayer> {
                                          GameObjectService gameObjectService,
                                          AuraService auraService,
                                          PetService petService,
+                                         EventService eventService,
                                          PlayerSettingsService settingsService,
                                          VisualObjectService visualObjectService,
                                          ConfigSupplier<GameResourceConfig> resourceConfig) {
@@ -61,6 +64,7 @@ public abstract class SimulatorPlayerInitializer<T extends SimulatorPlayer> {
         this.gameObjectService = gameObjectService;
         this.auraService = auraService;
         this.petService = petService;
+        this.eventService = eventService;
         this.settingsService = settingsService;
         this.visualObjectService = visualObjectService;
         this.resourceConfig = resourceConfig;
@@ -73,6 +77,7 @@ public abstract class SimulatorPlayerInitializer<T extends SimulatorPlayer> {
     public void initializeData(T simulatorPlayer) {
         SimulatorPlayerInventory playerInventory = simulatorPlayer.getInventory();
         playerService.initializeInventory(playerInventory);
+        eventService.givePoints(simulatorPlayer);
 
         statService.registerStats(simulatorPlayer);
 
@@ -110,16 +115,7 @@ public abstract class SimulatorPlayerInitializer<T extends SimulatorPlayer> {
 
     public void initializeMods(T simulatorPlayer) {
         simulatorPlayer.setModsLoaded(true);
-        Player player = simulatorPlayer.getPlayer();
-
-        Collection<WorldVisualObject> viewedObjects = visualObjectService.getWorldObjects(simulatorPlayer);
-        visualObjectService.removeViewers(Set.of(simulatorPlayer), viewedObjects);
-
-        Set<WorldVisualObject> visualObjects = WorldVisualObject.getVisibleChunks(player).stream()
-                .flatMap(chunk -> visualObjectService.getWorldObjects(chunk, simulatorPlayer).stream())
-                .collect(Collectors.toSet());
-        visualObjectService.addViewers(Set.of(simulatorPlayer), visualObjects);
-
+        visualObjectService.refreshVisualObjects(simulatorPlayer);
         settingsService.updateSettings(simulatorPlayer, simulatorPlayer.getSettings());
     }
 

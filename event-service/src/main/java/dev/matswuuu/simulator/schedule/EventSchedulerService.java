@@ -37,9 +37,9 @@ public class EventSchedulerService {
                         .notification(false)
                         .build()
         );
-        socketClient.addListener(ManualStartPayload.class, (_, payload) -> {
+        socketClient.addListener(ManualStartPayload.class, (realmId, payload) -> {
             handleManualStart(payload);
-            socketClient.write(App.NAMESPACE, payload);
+            socketClient.forward(realmId, payload);
         });
 
         scheduler.scheduleAtFixedRate(this::checkEventStart, 0, 1, TimeUnit.MINUTES);
@@ -94,8 +94,7 @@ public class EventSchedulerService {
         if (busyWithOther && !payload.isForce()) {
             log.warn("Manual start blocked: another event is running. currentEventId={}, eventId={}",
                     currentEventId, eventId);
-            payload.setResponseMessage("Manual start blocked: another event is running ('%s'). Use force=true"
-                    .formatted(currentEventId));
+            payload.setResponseMessage("Manual start blocked: another event is running ('%s'). Use force=true".formatted(currentEventId));
             return;
         }
 

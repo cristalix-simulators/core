@@ -1,6 +1,7 @@
 package dev.matswuuu.simulator.event;
 
 import dev.matswuuu.simulator.AbstractModule;
+import dev.matswuuu.simulator.config.command.ReloadConfigCommand;
 import dev.matswuuu.simulator.event.arena.EventArena;
 import dev.matswuuu.simulator.event.arena.EventArenaService;
 import dev.matswuuu.simulator.config.BaseConfigModule;
@@ -10,6 +11,7 @@ import dev.matswuuu.simulator.permission.PermissionService;
 import org.bukkit.plugin.Plugin;
 import org.bukkit.plugin.PluginManager;
 import ru.cristalix.core.CoreApi;
+import ru.cristalix.core.commander.IBukkitCommanderService;
 import ru.cristalix.core.map.IMapService;
 import ru.cristalix.core.map.MapService;
 import ru.cristalix.core.multiarena.IArenaController;
@@ -34,6 +36,13 @@ public abstract class EventModule<T extends BaseConfigModule> extends AbstractMo
         super.registerEventListeners();
         PluginManager pluginManager = plugin.getServer().getPluginManager();
         pluginManager.registerEvents(new PermissionListener(permissionService), plugin);
+    }
+
+    @Override
+    protected void registerCommands() {
+        super.registerCommands();
+        IBukkitCommanderService commanderService = CoreApi.get().getService(IBukkitCommanderService.class);
+        commanderService.registerCommand(new ReloadConfigCommand(configModule.getConfigService()));
     }
 
     @Override
