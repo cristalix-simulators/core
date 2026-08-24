@@ -1,5 +1,7 @@
 package dev.matswuuu.simulator.util;
 
+import com.mojang.authlib.GameProfile;
+import com.mojang.authlib.properties.Property;
 import dev.matswuuu.simulator.world.CustomBlockData;
 import dev.matswuuu.simulator.world.CustomChunkData;
 import lombok.experimental.UtilityClass;
@@ -19,6 +21,25 @@ public class PlayerUtils {
 
     public EntityPlayer getPlayer(Player player) {
         return ((CraftPlayer) player).getHandle();
+    }
+
+    public GameProfile getGameProfile(Player player) {
+        return getPlayer(player).g;
+    }
+
+    public String getProfileProperty(Player player, String key) {
+        return getGameProfile(player).properties.get(key).stream()
+                .findFirst()
+                .orElse(new Property("", ""))
+                .getValue();
+    }
+
+    public Map<String, String> getProfileProperties(Player player) {
+        Map<String, String> properties = new HashMap<>();
+        for (Map.Entry<String, Property> entry : getGameProfile(player).properties.entries()) {
+            properties.put(entry.getKey(), entry.getValue().getValue());
+        }
+        return properties;
     }
 
     public void changeLockState(Player player, boolean locked) {

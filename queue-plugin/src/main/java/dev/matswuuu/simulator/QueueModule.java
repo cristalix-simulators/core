@@ -1,13 +1,32 @@
 package dev.matswuuu.simulator;
 
 import dev.matswuuu.simulator.config.QueueConfigModule;
+import dev.matswuuu.simulator.config.command.ReloadConfigCommand;
 import dev.matswuuu.simulator.core.realm.RealmInitializer;
+import dev.matswuuu.simulator.queue.QueueService;
+import dev.matswuuu.simulator.queue.command.BlockQueueCommand;
+import dev.matswuuu.simulator.queue.command.BlockRealmCommand;
+import dev.matswuuu.simulator.queue.command.TransferCommand;
+import dev.matswuuu.simulator.queue.initializer.WorldInitializer;
+import dev.matswuuu.simulator.queue.listener.CancellableQueueListener;
+import dev.matswuuu.simulator.queue.listener.PlayerListener;
 import org.bukkit.plugin.Plugin;
+import org.bukkit.plugin.PluginManager;
+import ru.cristalix.core.CoreApi;
+import ru.cristalix.core.commander.IBukkitCommanderService;
 import ru.cristalix.core.realm.IRealmService;
 import ru.cristalix.core.realm.RealmStatus;
+import ru.cristalix.core.transfer.ITransferService;
 import tools.jackson.databind.ObjectMapper;
 
+import java.util.concurrent.TimeUnit;
+
 public class QueueModule extends AbstractModule<QueueConfigModule> {
+
+    private static final int TICK_PERIOD_SECONDS = 3;
+
+    private IRealmService realmService;
+    private QueueService queueService;
 
     public QueueModule(Plugin plugin,
                        ObjectMapper objectMapper,
@@ -17,7 +36,12 @@ public class QueueModule extends AbstractModule<QueueConfigModule> {
 
     @Override
     public void preInit() {
+        new WorldInitializer();
 
+        this.realmService = IRealmService.get();
+        this.queueService = new QueueService(realmService, ITransferService.get(), configModule.getQueueConfig());
+        executor.scheduleAtFixedRate(queueService::tick,
+                TICK_PERIOD_SECONDS, TICK_PERIOD_SECONDS, TimeUnit.SECONDS);
     }
 
     @Override
@@ -26,11 +50,27 @@ public class QueueModule extends AbstractModule<QueueConfigModule> {
     }
 
     @Override
+    protected void registerEventListeners() {
+        PluginManager pluginManager = plugin.getServer().getPluginManager();
+        pluginManager.registerEvents(new PlayerListener(plugin, queueService), plugin);
+        pluginManager.registerEvents(new CancellableQueueListener(), plugin);
+    }
+
+    @Override
+    protected void registerCommands() {
+        IBukkitCommanderService commanderService = CoreApi.get().getService(IBukkitCommanderService.class);
+        commanderService.registerCommand(new ReloadConfigCommand(configModule.getConfigService()));
+        commanderService.registerCommand(new TransferCommand());
+        commanderService.registerCommand(new BlockQueueCommand(queueService));
+        commanderService.registerCommand(new BlockRealmCommand(queueService));
+    }
+
+    @Override
     public void init() {
-        IRealmService realmService = IRealmService.get();
         new RealmInitializer(realmService, configModule.getRealmConfig());
         super.init();
         realmService.getCurrentRealmInfo().setStatus(RealmStatus.WAITING_FOR_PLAYERS);
+        queueService.init();
     }
 
 }
