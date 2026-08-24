@@ -8,6 +8,7 @@ import lombok.Data;
 @Data
 public class DonateButtonDefinition {
 
+    private String key;
     @Min(1)
     private int price;
     @Size(min = 2, max = 2)
