@@ -17,6 +17,7 @@ import dev.matswuuu.simulator.awakening.listener.PlayerFlexibleNpcInteractAwaken
 import dev.matswuuu.simulator.config.ConfigModule;
 import dev.matswuuu.simulator.config.command.ReloadConfigCommand;
 import dev.matswuuu.simulator.core.realm.RealmInitializer;
+import dev.matswuuu.simulator.core.realm.command.BlockRealmCommand;
 import dev.matswuuu.simulator.donate.DonateService;
 import dev.matswuuu.simulator.donate.SimulatorBalanceProvider;
 import dev.matswuuu.simulator.donate.SimulatorDonateCustomizer;
@@ -74,6 +75,8 @@ import dev.matswuuu.simulator.player.listener.CancellablePlayerListener;
 import dev.matswuuu.simulator.player.listener.ModLoadedEventListener;
 import dev.matswuuu.simulator.player.listener.PlayerDataLoadEventListener;
 import dev.matswuuu.simulator.player.listener.PlayerJoinEventListener;
+import dev.matswuuu.simulator.restart.RestartService;
+import dev.matswuuu.simulator.restart.command.QueueRestartCommand;
 import dev.matswuuu.simulator.quest.QuestMenu;
 import dev.matswuuu.simulator.rebirth.RebirthMenu;
 import dev.matswuuu.simulator.rebirth.RebirthService;
@@ -125,6 +128,7 @@ import ru.cristalix.core.map.MapService;
 import ru.cristalix.core.network.ISocketClient;
 import ru.cristalix.core.permissions.IPermissionService;
 import ru.cristalix.core.realm.IRealmService;
+import ru.cristalix.core.transfer.ITransferService;
 import ru.cristalix.core.realm.RealmStatus;
 import ru.cristalix.core.tab.ITabService;
 import tools.jackson.databind.ObjectMapper;
@@ -150,6 +154,7 @@ public abstract class SimulatorModule<T extends ConfigModule> extends AbstractMo
     protected UpgradeTreeService upgradeTreeService;
     protected AwakeningService awakeningService;
     protected EventService eventService;
+    protected RestartService restartService;
     protected VisualObjectService visualObjectService;
     protected WorldDisplayManager worldDisplayManager;
     protected MenuService menuService;
@@ -245,6 +250,8 @@ public abstract class SimulatorModule<T extends ConfigModule> extends AbstractMo
     protected void registerCommands() {
         IBukkitCommanderService commanderService = CoreApi.get().getService(IBukkitCommanderService.class);
         commanderService.registerCommand(new ReloadConfigCommand(configModule.getConfigService()));
+        commanderService.registerCommand(new BlockRealmCommand(IRealmService.get()));
+        commanderService.registerCommand(new QueueRestartCommand(CoreApi.get().getSocketClient()));
         commanderService.registerCommand(new LeaderboardCommand(leaderboardService));
         commanderService.registerCommand(new ClearPlayerDataCommand());
         commanderService.registerCommand(new OpenInventoryCommand(inventoryMenu));
@@ -339,6 +346,10 @@ public abstract class SimulatorModule<T extends ConfigModule> extends AbstractMo
             eventService.checkPortalIntersection(eventMenu);
             eventService.updateTexts();
         }, 0, 20);
+
+        this.restartService = new RestartService(socketClient,
+                IRealmService.get(), ITransferService.get(), worldService, plugin);
+        executor.scheduleAtFixedRate(restartService::tick, 1, 1, TimeUnit.SECONDS);
 
         this.settingsService = new PlayerSettingsService(messageService);
         settingsService.registerUpdateHandler(new PetSettingsHandler(messageService));

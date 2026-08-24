@@ -2,6 +2,7 @@ package dev.matswuuu.simulator.queue;
 
 import dev.matswuuu.config.ConfigSupplier;
 import dev.matswuuu.simulator.queue.config.QueueConfig;
+import dev.matswuuu.simulator.queue.QueueTransferKeys;
 import lombok.extern.slf4j.Slf4j;
 import org.bukkit.entity.Player;
 import ru.cristalix.core.realm.IRealmService;
@@ -16,9 +17,7 @@ import java.util.HashMap;
 import java.util.Iterator;
 import java.util.List;
 import java.util.Map;
-import java.util.Set;
 import java.util.UUID;
-import java.util.concurrent.ConcurrentHashMap;
 import java.util.concurrent.PriorityBlockingQueue;
 import java.util.stream.Collectors;
 
@@ -29,7 +28,6 @@ public class QueueService {
 
     private final PriorityBlockingQueue<QueueData> queue = new PriorityBlockingQueue<>(
             INITIAL_CAPACITY, Comparator.comparingInt(QueueData::priority).reversed());
-    private final Set<Integer> blockedRealms = ConcurrentHashMap.newKeySet();
 
     private final IRealmService realmService;
     private final ITransferService transferService;
@@ -59,7 +57,6 @@ public class QueueService {
                 .filter(realmInfo -> realmInfo.getStatus() == RealmStatus.WAITING_FOR_PLAYERS)
                 .filter(realmInfo -> config.getGroupName().equals(realmInfo.getGroupName()))
                 .filter(realmInfo -> isInBounds(config, realmInfo))
-                .filter(realmInfo -> !blockedRealms.contains(realmInfo.getRealmId().getId()))
                 .sorted(Comparator.comparingInt(RealmInfo::getCurrentPlayers))
                 .collect(Collectors.toList());
         if (availableRealms.isEmpty()) {
@@ -77,16 +74,6 @@ public class QueueService {
             log.info("Could not transfer {} players. Returning them to queue", untransferredPlayers.size());
         }
         queue.addAll(untransferredPlayers);
-    }
-
-    public boolean toggleBlockedRealm(int realmId) {
-        if (blockedRealms.remove(realmId)) {
-            log.info("Unblocked realm {}", realmId);
-            return false;
-        }
-        blockedRealms.add(realmId);
-        log.info("Blocked realm {}", realmId);
-        return true;
     }
 
     public void setQueueBlocked(boolean blocked) {
@@ -150,7 +137,7 @@ public class QueueService {
             }
 
             log.info("Transferring {} players to {}", ids.size(), realmId);
-            transferService.transferBatch(ids, realmId, Map.of(QueueConstants.QUEUE_KEY, "true"), playerMetadata);
+            transferService.transferBatch(ids, realmId, Map.of(QueueTransferKeys.QUEUE_KEY, "true"), playerMetadata);
         }
 
         return untransferredPlayers;

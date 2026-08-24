@@ -71,7 +71,7 @@ public class PlayerListener implements Listener {
         IPermissionService.get().getPermissionContext(playerId).thenAccept(context -> {
             int priority = context.getBestGroup().getPriority();
             Map<String, String> transferProperties = PlayerUtils.getProfileProperties(player);
-            queueService.addToQueue(player, new QueueData(playerId, priority, transferProperties));
+            queueService.addToQueue(new QueueData(playerId, priority, transferProperties));
         });
     }
 

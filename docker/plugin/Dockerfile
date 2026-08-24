@@ -21,19 +21,6 @@ RUN --mount=type=secret,id=repo_user,env=C7X_USERNAME \
     && mvn dependency:resolve --no-transfer-progress
 RUN mvn dependency:copy-dependencies -DoutputDirectory=libs -DstripVersion=true --no-transfer-progress
 
-FROM gradle:9-jdk25 AS build
-ARG MODULE
-RUN apt-get update && \
-    apt-get install -y openjdk-8-jdk
-WORKDIR /plugin
-COPY gradle/ gradle/
-COPY settings.gradle.kts build.gradle.kts gradle.properties deployment.gradle ./
-COPY commons/ commons/
-COPY ${MODULE}/ ${MODULE}/
-RUN --mount=type=secret,id=repo_user,env=C7X_USERNAME \
-    --mount=type=secret,id=repo_password,env=C7X_PASSWORD \
-    gradle :${MODULE}:build --parallel
-
 FROM eclipse-temurin:25-jre-alpine AS runtime
 
 ARG MODULE
@@ -44,9 +31,9 @@ WORKDIR /server
 COPY docker/plugin/entrypoint.sh entrypoint.sh
 COPY docker/plugin/jvm.options jvm.options
 COPY ${MODULE}/server-config/ ./
+COPY ${MODULE}/build/libs/*.jar ./plugins/app-plugin.jar
 COPY --from=dependencies-pull /dependencies/libs/diamondpaper-*.jar paper.jar
 COPY --from=dependencies-pull /dependencies/libs/bukkit-api-*.jar ./plugins/CoreAPI.jar
-COPY --from=build /plugin/${MODULE}/build/libs/*.jar ./plugins/app-plugin.jar
 
 RUN chmod +x entrypoint.sh
 

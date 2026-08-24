@@ -10,12 +10,12 @@ public record QueueData(UUID playerId,
                         Map<String, String> transferProperties) {
 
     public RealmId getTargetRealm() {
-        String realm = transferProperties.get(QueueConstants.TARGET_REALM);
+        String realm = transferProperties.get(QueueTransferKeys.TARGET_REALM);
         return realm == null ? null : RealmId.of(realm);
     }
 
     public long getAllowTime() {
-        return Long.parseLong(transferProperties.getOrDefault(QueueConstants.ALLOW_TIME, "0"));
+        return Long.parseLong(transferProperties.getOrDefault(QueueTransferKeys.ALLOW_TIME, "0"));
     }
 
 }
