@@ -30,6 +30,7 @@ public class WorldDisplayManager {
             display.setModelDisplay(definition.getDisplay());
             display.setSize(definition.getSize());
             display.setScale(definition.getScale());
+            display.setKey(definition.getKey());
             visualObjectService.addVisualObjects(display);
             displays.put(display.getId(), display);
         }

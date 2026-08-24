@@ -16,6 +16,7 @@ import dev.matswuuu.simulator.player.inventory.InventoryConfig;
 import dev.matswuuu.simulator.rebirth.config.RebirthConfig;
 import dev.matswuuu.simulator.stat.config.StatConfig;
 import dev.matswuuu.simulator.upgradetree.config.UpgradeTreeConfig;
+import dev.matswuuu.simulator.visual.VisualObjectConfig;
 import dev.matswuuu.simulator.visual.donate.DonateButtonConfig;
 import dev.matswuuu.simulator.visual.text.VisualTextConfig;
 import dev.matswuuu.simulator.visual.tutorial.TutorialButtonConfig;
@@ -49,6 +50,7 @@ public abstract class ConfigModule extends BaseConfigModule {
     private ConfigSupplier<DonateButtonConfig> donateButtonConfig;
     private ConfigSupplier<TutorialButtonConfig> tutorialButtonConfig;
     private ConfigSupplier<VisualTextConfig> visualTextConfig;
+    private ConfigSupplier<VisualObjectConfig> visualObjectConfig;
 
     public ConfigModule(ObjectMapper objectMapper,
                         String username,
@@ -92,6 +94,7 @@ public abstract class ConfigModule extends BaseConfigModule {
         this.donateButtonConfig = service.registerConfig(DonateButtonConfig.class, "simulator.visual.donateButton");
         this.tutorialButtonConfig = service.registerConfig(TutorialButtonConfig.class, "simulator.visual.tutorialButton");
         this.visualTextConfig = service.registerConfig(VisualTextConfig.class, "simulator.visual.text");
+        this.visualObjectConfig = service.registerConfig(VisualObjectConfig.class, "simulator.visual.object");
     }
 
 }

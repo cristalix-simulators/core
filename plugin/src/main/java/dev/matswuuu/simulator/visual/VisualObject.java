@@ -10,8 +10,11 @@ public abstract class VisualObject {
 
     protected final UUID id = UUID.randomUUID();
 
+    protected String key;
+
     protected Set<UUID> whoCanView = new HashSet<>();
     protected boolean visibleWhenEmpty = true;
+    protected boolean hidden;
 
     protected Set<UUID> viewers = new HashSet<>();
 
@@ -21,7 +24,7 @@ public abstract class VisualObject {
     public abstract VisualObjectData serialize(VisualViewer visualViewer);
 
     public boolean isCanView(UUID playerId) {
-        return (whoCanView.isEmpty() && visibleWhenEmpty) || whoCanView.contains(playerId);
+        return !hidden && ((whoCanView.isEmpty() && visibleWhenEmpty) || whoCanView.contains(playerId));
     }
 
     public boolean isViewing(UUID playerId) {

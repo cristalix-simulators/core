@@ -5,8 +5,7 @@ import dev.matswuuu.simulator.config.command.ReloadConfigCommand;
 import dev.matswuuu.simulator.core.realm.RealmInitializer;
 import dev.matswuuu.simulator.queue.QueueService;
 import dev.matswuuu.simulator.queue.command.BlockQueueCommand;
-import dev.matswuuu.simulator.queue.command.RestartCancelCommand;
-import dev.matswuuu.simulator.queue.command.RestartScheduleCommand;
+import dev.matswuuu.simulator.queue.command.RestartCommand;
 import dev.matswuuu.simulator.queue.command.TransferCommand;
 import dev.matswuuu.simulator.queue.initializer.WorldInitializer;
 import dev.matswuuu.simulator.queue.listener.CancellableQueueListener;
@@ -71,8 +70,7 @@ public class QueueModule extends AbstractModule<QueueConfigModule> {
         commanderService.registerCommand(new ReloadConfigCommand(configModule.getConfigService()));
         commanderService.registerCommand(new TransferCommand());
         commanderService.registerCommand(new BlockQueueCommand(queueService));
-        commanderService.registerCommand(new RestartScheduleCommand(restartService));
-        commanderService.registerCommand(new RestartCancelCommand(restartService));
+        commanderService.registerCommand(new RestartCommand(restartService));
     }
 
     @Override

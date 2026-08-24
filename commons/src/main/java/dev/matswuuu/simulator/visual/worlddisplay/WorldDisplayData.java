@@ -12,6 +12,7 @@ public class WorldDisplayData implements VisualObjectData {
     public static final String TYPE = "world-display";
 
     private UUID id;
+    private String key;
     private Display display;
     private double[] size = {};
     private double[] pos;
@@ -26,6 +27,11 @@ public class WorldDisplayData implements VisualObjectData {
     @Override
     public String getType() {
         return TYPE;
+    }
+
+    @Override
+    public String getKey() {
+        return key;
     }
 
 }

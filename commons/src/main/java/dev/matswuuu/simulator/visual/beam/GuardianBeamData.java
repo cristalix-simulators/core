@@ -13,6 +13,7 @@ public class GuardianBeamData implements VisualObjectData {
     public static final String TYPE = "guardian-beam";
 
     private UUID id;
+    private String key;
     private double[] startPos;
     private double[] endPos;
     private String texture = "textures/entity/guardian_beam.png";
@@ -28,6 +29,11 @@ public class GuardianBeamData implements VisualObjectData {
     @Override
     public String getType() {
         return TYPE;
+    }
+
+    @Override
+    public String getKey() {
+        return key;
     }
 
 }
