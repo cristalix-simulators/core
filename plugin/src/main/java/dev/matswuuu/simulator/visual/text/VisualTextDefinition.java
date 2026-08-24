@@ -13,5 +13,6 @@ public class VisualTextDefinition {
     private double scale;
     @NotBlank
     private String location;
+    private String key;
 
 }

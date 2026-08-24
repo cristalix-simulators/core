@@ -32,6 +32,7 @@ public class TutorialButtonManager {
             Location location = worldService.requireLocation(button.getLocation());
             TutorialButton tutorialButton = new TutorialButton(location);
             tutorialButton.setLocationAndRotation(location);
+            tutorialButton.setKey(button.getKey());
             visualObjectService.addVisualObjects(tutorialButton);
             buttons.put(tutorialButton.getId(), tutorialButton);
         }

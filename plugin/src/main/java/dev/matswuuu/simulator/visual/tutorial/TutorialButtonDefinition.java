@@ -8,5 +8,6 @@ public class TutorialButtonDefinition {
 
     @NotBlank
     private String location;
+    private String key;
 
 }

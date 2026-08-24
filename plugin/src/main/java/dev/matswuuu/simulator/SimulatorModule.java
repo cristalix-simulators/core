@@ -76,7 +76,7 @@ import dev.matswuuu.simulator.player.listener.ModLoadedEventListener;
 import dev.matswuuu.simulator.player.listener.PlayerDataLoadEventListener;
 import dev.matswuuu.simulator.player.listener.PlayerJoinEventListener;
 import dev.matswuuu.simulator.restart.RestartService;
-import dev.matswuuu.simulator.restart.command.QueueRestartCommand;
+import dev.matswuuu.simulator.restart.command.RestartCommand;
 import dev.matswuuu.simulator.quest.QuestMenu;
 import dev.matswuuu.simulator.rebirth.RebirthMenu;
 import dev.matswuuu.simulator.rebirth.RebirthService;
@@ -96,6 +96,7 @@ import dev.matswuuu.simulator.upgradetree.listener.UpgradeTreeResetListener;
 import dev.matswuuu.simulator.tutorial.listener.PlayerFlexibleNpcInteractTutorialEventListener;
 import dev.matswuuu.simulator.visual.VisualObjectListener;
 import dev.matswuuu.simulator.visual.VisualObjectService;
+import dev.matswuuu.simulator.visual.VisualObjectSwitcher;
 import dev.matswuuu.simulator.visual.donate.DonateButtonManager;
 import dev.matswuuu.simulator.visual.donate.listener.ClickDonateButtonPayloadListener;
 import dev.matswuuu.simulator.visual.text.VisualTextManager;
@@ -164,6 +165,7 @@ public abstract class SimulatorModule<T extends ConfigModule> extends AbstractMo
     protected DonateButtonManager donateButtonManager;
     protected TutorialButtonManager tutorialButtonManager;
     protected VisualTextManager visualTextManager;
+    protected VisualObjectSwitcher visualObjectSwitcher;
 
     protected InventoryMenu inventoryMenu;
     protected LootBoxMenu lootBoxMenu;
@@ -251,7 +253,7 @@ public abstract class SimulatorModule<T extends ConfigModule> extends AbstractMo
         IBukkitCommanderService commanderService = CoreApi.get().getService(IBukkitCommanderService.class);
         commanderService.registerCommand(new ReloadConfigCommand(configModule.getConfigService()));
         commanderService.registerCommand(new BlockRealmCommand(IRealmService.get()));
-        commanderService.registerCommand(new QueueRestartCommand(CoreApi.get().getSocketClient()));
+        commanderService.registerCommand(new RestartCommand(CoreApi.get().getSocketClient()));
         commanderService.registerCommand(new LeaderboardCommand(leaderboardService));
         commanderService.registerCommand(new ClearPlayerDataCommand());
         commanderService.registerCommand(new OpenInventoryCommand(inventoryMenu));
@@ -363,6 +365,7 @@ public abstract class SimulatorModule<T extends ConfigModule> extends AbstractMo
         this.donateButtonManager = new DonateButtonManager(visualObjectService, worldService, donateService, configModule.getDonateButtonConfig());
         this.tutorialButtonManager = new TutorialButtonManager(visualObjectService, worldService, configModule.getTutorialButtonConfig());
         this.visualTextManager = new VisualTextManager(visualObjectService, worldService, configModule.getVisualTextConfig());
+        this.visualObjectSwitcher = new VisualObjectSwitcher(visualObjectService, plugin, configModule.getVisualObjectConfig());
 
         this.inventoryMenu = new InventoryMenu(permissionService, tabService, messageService, configModule.getInventoryConfig());
         this.lootBoxMenu = new LootBoxMenu(lootBoxService, messageService);

@@ -25,6 +25,7 @@ public class VisualTextManager {
             visualText.setLocationAndRotation(location);
             visualText.setText(text.getText());
             visualText.setScale(text.getScale());
+            visualText.setKey(text.getKey());
             visualObjectService.addVisualObjects(visualText);
         }
     }

@@ -11,6 +11,7 @@ public class WorldTextData implements VisualObjectData {
     public static final String TYPE = "text";
 
     private UUID id;
+    private String key;
     private String text;
     private double scale = 2.5;
     private double[] pos;
@@ -24,6 +25,11 @@ public class WorldTextData implements VisualObjectData {
     @Override
     public String getType() {
         return TYPE;
+    }
+
+    @Override
+    public String getKey() {
+        return key;
     }
 
 }

@@ -8,4 +8,6 @@ public interface VisualObjectData {
 
     String getType();
 
+    String getKey();
+
 }

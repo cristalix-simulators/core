@@ -11,6 +11,7 @@ public class DonateButtonData implements VisualObjectData {
     public static final String TYPE = "donate-button";
 
     private UUID id;
+    private String key;
     private int price;
     private double discount;
     private double[] size;
@@ -28,9 +29,15 @@ public class DonateButtonData implements VisualObjectData {
         return TYPE;
     }
 
+    @Override
+    public String getKey() {
+        return key;
+    }
+
     public DonateButtonData copy() {
         DonateButtonData data = new DonateButtonData();
         data.setId(getId());
+        data.setKey(getKey());
         data.setPrice(getPrice());
         data.setDiscount(getDiscount());
         data.setSize(getSize());

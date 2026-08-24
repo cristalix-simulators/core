@@ -11,6 +11,7 @@ public class TutorialButtonData implements VisualObjectData {
     public static final String TYPE = "tutorial-button";
 
     private UUID id;
+    private String key;
     private double[] size = new double[] {14, 14};
     private double[] pos;
     private double[] rotation;
@@ -23,6 +24,11 @@ public class TutorialButtonData implements VisualObjectData {
     @Override
     public String getType() {
         return TYPE;
+    }
+
+    @Override
+    public String getKey() {
+        return key;
     }
 
 }

@@ -45,7 +45,10 @@ public class VisualObjectService {
 
     public void addVisualObjects(Collection<? extends VisualObject> visualObjects) {
         Set<VisualViewer> allViewers = new HashSet<>();
+        Set<String> batchKeys = new HashSet<>();
         for (VisualObject visualObject : visualObjects) {
+            checkUniqueKey(visualObject, batchKeys);
+
             if (visualObject instanceof WorldVisualObject worldObject) {
                 UUID worldId = worldObject.getWorldId();
                 long chunkKey = worldObject.getChunkKey();
@@ -62,6 +65,23 @@ public class VisualObjectService {
 
     public void addVisualObjects(VisualObject... visualObjects) {
         addVisualObjects(Arrays.asList(visualObjects));
+    }
+
+    private void checkUniqueKey(VisualObject visualObject, Set<String> batchKeys) {
+        String key = visualObject.getKey();
+        if (key == null) return;
+
+        if (!batchKeys.add(key)) {
+            throw new IllegalStateException(String.format("Duplicated visual object key '%s'", key));
+        }
+
+        getVisualObject(key)
+                .filter(registered -> registered != visualObject)
+                .ifPresent(registered -> {
+                    throw new IllegalStateException(String.format(
+                            "Visual object key '%s' is already used by %s", key, registered.getId()
+                    ));
+                });
     }
 
     public void removeVisualObjects(Collection<? extends VisualObject> visualObjects) {
@@ -108,6 +128,15 @@ public class VisualObjectService {
         return worldObjects.values().stream()
                 .flatMap(Collection::stream)
                 .filter(worldObject -> worldObject.getId().equals(id))
+                .findFirst()
+                .map(worldObject -> (T) worldObject);
+    }
+
+    @SuppressWarnings("unchecked")
+    public <T extends VisualObject> Optional<T> getVisualObject(String key) {
+        return worldObjects.values().stream()
+                .flatMap(Collection::stream)
+                .filter(worldObject -> Objects.equals(worldObject.getKey(), key))
                 .findFirst()
                 .map(worldObject -> (T) worldObject);
     }

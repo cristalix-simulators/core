@@ -18,5 +18,6 @@ public class WorldDisplayDefinition {
     private double scale = 1;
     @Size(min = 2, max = 3)
     private double[] size = {};
+    private String key;
 
 }

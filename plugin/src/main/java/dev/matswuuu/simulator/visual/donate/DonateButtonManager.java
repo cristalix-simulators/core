@@ -45,6 +45,7 @@ public class DonateButtonManager {
                 IDonateMenuModule donateMenu = WadaAddons.get().getMenuManager().getDonateMenu();
                 donateMenu.openItem(button.getDonateItemKey(), simulatorPlayer.getPlayer());
             });
+            donateButton.setKey(button.getKey());
             visualObjectService.addVisualObjects(donateButton);
             buttons.put(donateButton.getId(), donateButton);
         }
