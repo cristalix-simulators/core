@@ -13,7 +13,7 @@ public class RestartScheduleCommand extends BukkitCommand {
     private final RestartService restartService;
 
     public RestartScheduleCommand(RestartService restartService) {
-        super("restart-schedule");
+        super("schedule");
         this.restartService = restartService;
         this.durationArgument = TimeArgument.builder()
                 .name("duration")

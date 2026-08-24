@@ -15,7 +15,7 @@ public class QueueRestartCommand extends BukkitCommand {
     private final ISocketClient socketClient;
 
     public QueueRestartCommand(ISocketClient socketClient) {
-        super("queue-restart");
+        super("schedule");
         this.socketClient = socketClient;
         this.durationArgument = TimeArgument.builder()
                 .name("duration")

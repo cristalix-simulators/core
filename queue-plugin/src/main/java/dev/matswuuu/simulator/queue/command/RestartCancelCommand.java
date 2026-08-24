@@ -9,7 +9,7 @@ public class RestartCancelCommand extends BukkitCommand {
     private final RestartService restartService;
 
     public RestartCancelCommand(RestartService restartService) {
-        super("restart-cancel");
+        super("cancel");
         this.restartService = restartService;
         setPermission("simulator.command.restart");
     }
