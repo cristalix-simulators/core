@@ -1,18 +1,26 @@
 package dev.matswuuu.simulator.player.hud;
 
+import dev.matswuuu.message.MessageService;
+import dev.matswuuu.simulator.element.CompoundDisplay;
+import dev.matswuuu.simulator.player.ShowHudInfoPayload;
 import dev.matswuuu.simulator.settings.KeyBind;
+import dev.matswuuu.simulator.visual.display.Display;
 import dev.xdark.clientapi.resource.ResourceLocation;
+import gg.cristalix.enginex.animation.Animation;
+import gg.cristalix.enginex.animation.simple.SimpleAnimation;
 import gg.cristalix.enginex.color.palette.ButtonColor;
 import gg.cristalix.enginex.color.palette.Palette;
 import gg.cristalix.enginex.element.Image;
 import gg.cristalix.enginex.element.Text;
 import gg.cristalix.enginex.element.button.Button;
+import gg.cristalix.enginex.element.carved.CarvedRectangle;
 import gg.cristalix.enginex.element.layout.type.HorizontalLayout;
 import gg.cristalix.enginex.element.layout.type.VerticalLayout;
 import gg.cristalix.enginex.event.element.ButtonLeftActionEvent;
 import gg.cristalix.enginex.math.Relative;
 import gg.cristalix.enginex.math.V3;
 
+import java.time.Duration;
 import java.util.*;
 
 public class MainHud extends VerticalLayout {
@@ -25,13 +33,31 @@ public class MainHud extends VerticalLayout {
     );
     private static final int SPACING = 4;
 
+    private final CarvedRectangle infoCarved;
+    private final CompoundDisplay infoDisplay;
+    private final Text infoText;
+
     private final Map<Integer, List<ValueElement>> valueElements = new HashMap<>();
     private Button bind1;
     private Button bind2;
 
     public MainHud() {
+        this.infoDisplay = new CompoundDisplay()
+                .setSize(new V3(96, 96))
+                .setPos(new V3(14, 0))
+                .setOriginAndAlign(Relative.LEFT);
+        this.infoText = new Text()
+                .setClientAutoSkip((364 - (14 + 96 + 14 + 14)) / 2D)
+                .setPos(new V3(14 + 96 + 14, 0))
+                .setOriginAndAlign(Relative.LEFT);
+        this.infoCarved = new CarvedRectangle()
+                .setColor(Palette.BLACK_62)
+                .setSize(new V3(364, 28 + 96))
+                .addChild(infoDisplay, infoText);
+
         setPos(new V3(0, -4));
         setOriginAndAlign(Relative.BOTTOM);
+        addChild(infoCarved);
     }
 
     private void regroup() {
@@ -118,7 +144,8 @@ public class MainHud extends VerticalLayout {
 
         if (bind1 == null) bind1 = button;
         else if (bind2 == null) bind2 = button;
-        else throw new IllegalStateException("bind1 and bind2 are already defined");
+        else
+            throw new IllegalStateException("bind1 and bind2 are already defined");
 
         regroup();
         return this;
@@ -137,6 +164,34 @@ public class MainHud extends VerticalLayout {
                 .filter(element -> element.getId().equals(id))
                 .findFirst()
                 .ifPresent(element -> element.updateValue(text));
+    }
+
+    public void setInfo(Display display, String text, Duration lifetime) {
+        infoDisplay.apply(display);
+        infoText.setValue(text);
+
+        boolean shown = infoCarved.isEnabled();
+        if (!lifetime.isNegative()) {
+            if (shown) {
+                Animation.stop(infoCarved);
+            }
+
+            SimpleAnimation.playAlpha(
+                    infoCarved,
+                    1,
+                    shown ? 0 : Animation.DEFAULT_ANIMATION_SPEED,
+                    Animation.DEFAULT_OUT_ANIMATION
+            )
+                    .playAfter(lifetime.toMillis() / 1000D, (e, p) -> {})
+                    .playAfter(
+                            SimpleAnimation.clipAlpha(
+                                    infoCarved,
+                                    1,
+                                    Animation.DEFAULT_ANIMATION_SPEED,
+                                    Animation.DEFAULT_OUT_ANIMATION
+                            )
+                    );
+        }
     }
 
 }

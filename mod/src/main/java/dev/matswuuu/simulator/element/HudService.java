@@ -4,6 +4,7 @@ import com.google.gson.JsonElement;
 import dev.matswuuu.message.JsonUtils;
 import dev.matswuuu.message.MessageService;
 import dev.matswuuu.simulator.Bean;
+import dev.matswuuu.simulator.player.ShowHudInfoPayload;
 import dev.matswuuu.simulator.player.hud.MainHud;
 import dev.matswuuu.simulator.player.hud.TopHud;
 import dev.matswuuu.simulator.player.hud.UpdateHudPayload;
@@ -38,6 +39,10 @@ public class HudService implements Bean {
                         invokeUpdater(updater, e.getValue());
                     }
                 }
+        );
+        MessageService.registerListener(
+                ShowHudInfoPayload.class, "sim:show-hud",
+                payload -> mainHud.setInfo(payload.getDisplay(), payload.getText(), payload.getLifetime())
         );
 
         enableHud(mainHud);
