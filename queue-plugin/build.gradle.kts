@@ -25,7 +25,7 @@ dependencies {
 
 tasks {
     jar {
-        dependsOn(":plugin:jar")
+        dependsOn(configurations.runtimeClasspath)
 
         duplicatesStrategy = DuplicatesStrategy.EXCLUDE
 

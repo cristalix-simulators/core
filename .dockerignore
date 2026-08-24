@@ -1,0 +1,19 @@
+# Whitelist: the queue image only needs the plugin docker assets,
+# the prebuilt fat jar, and the server config directory.
+
+*
+
+!docker
+
+!queue-plugin
+queue-plugin/**
+
+!queue-plugin/build
+queue-plugin/build/**
+
+!queue-plugin/build/libs
+queue-plugin/build/libs/**
+!queue-plugin/build/libs/*.jar
+
+!queue-plugin/server-config
+!queue-plugin/server-config/**

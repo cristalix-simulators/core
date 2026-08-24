@@ -10,16 +10,21 @@ import dev.matswuuu.simulator.game.resource.GameResource;
 import dev.matswuuu.simulator.game.resource.config.GameResourceConfig;
 import dev.matswuuu.simulator.game.resource.config.GameResourceDefinition;
 import dev.matswuuu.simulator.number.BigNumber;
+import dev.matswuuu.simulator.queue.QueueTransferKeys;
 import dev.matswuuu.simulator.resourcepack.ResourcePackService;
+import dev.matswuuu.simulator.restart.RestartConstants;
 import dev.matswuuu.simulator.settings.PlayerSettingsService;
 import dev.matswuuu.simulator.stat.StatService;
+import dev.matswuuu.simulator.util.PlayerUtils;
 import dev.matswuuu.simulator.visual.VisualObjectService;
 import dev.matswuuu.simulator.visual.WorldVisualObject;
+import dev.matswuuu.simulator.world.SimulatorWorld;
 import dev.matswuuu.simulator.world.SimulatorWorldService;
 import gg.cristalix.wada.Wada;
 import gg.cristalix.wada.component.keybinding.data.KeyBinding;
 import lombok.Getter;
 import org.bukkit.GameMode;
+import org.bukkit.Location;
 import org.bukkit.attribute.Attribute;
 import org.bukkit.entity.Player;
 
@@ -102,7 +107,9 @@ public abstract class SimulatorPlayerInitializer<T extends SimulatorPlayer> {
         player.setFoodLevel(20);
         player.setGameMode(GameMode.ADVENTURE);
 
-        worldService.teleport(simulatorPlayer, worldService.getStartingWorld());
+        if (!teleportFromQueue(simulatorPlayer)) {
+            worldService.teleport(simulatorPlayer, worldService.getStartingWorld());
+        }
         resourcePackService.setResourcePack(player);
 
         simulatorPlayer.getActiveAura()
@@ -117,6 +124,37 @@ public abstract class SimulatorPlayerInitializer<T extends SimulatorPlayer> {
         simulatorPlayer.setModsLoaded(true);
         visualObjectService.refreshVisualObjects(simulatorPlayer);
         settingsService.updateSettings(simulatorPlayer, simulatorPlayer.getSettings());
+    }
+
+    private boolean teleportFromQueue(T simulatorPlayer) {
+        Player player = simulatorPlayer.getPlayer();
+        String queueFlag = PlayerUtils.getProfileProperty(player, QueueTransferKeys.QUEUE_KEY);
+        String locationKey = PlayerUtils.getProfileProperty(player, RestartConstants.LOCATION);
+        if (queueFlag == null || queueFlag.isBlank() || locationKey == null || locationKey.isBlank()) {
+            return false;
+        }
+
+        String[] parts = locationKey.split(";", 6);
+        if (parts.length < 6) {
+            return false;
+        }
+
+        return worldService.getWorld(parts[0]).map(simulatorWorld -> {
+            try {
+                Location location = new Location(
+                        simulatorWorld.getMap().getWorld(),
+                        Double.parseDouble(parts[1]),
+                        Double.parseDouble(parts[2]),
+                        Double.parseDouble(parts[3]),
+                        Float.parseFloat(parts[4]),
+                        Float.parseFloat(parts[5]));
+                worldService.teleport(simulatorPlayer, simulatorWorld);
+                player.teleport(location);
+                return true;
+            } catch (NumberFormatException e) {
+                return false;
+            }
+        }).orElse(false);
     }
 
 }
