@@ -5,8 +5,13 @@ import dev.matswuuu.simulator.visual.VisualObjectService;
 import dev.matswuuu.simulator.world.SimulatorWorldService;
 import org.bukkit.Location;
 
+import java.util.HashMap;
+import java.util.Map;
+import java.util.UUID;
+
 public class VisualTextManager {
 
+    private final Map<UUID, VisualText> texts = new HashMap<>();
     private final VisualObjectService visualObjectService;
     private final SimulatorWorldService worldService;
 
@@ -16,6 +21,7 @@ public class VisualTextManager {
         this.visualObjectService = visualObjectService;
         this.worldService = worldService;
         init(visualTextConfig.get());
+        visualTextConfig.onReload(this::clean, this::init);
     }
 
     private void init(VisualTextConfig visualTextConfig) {
@@ -27,7 +33,13 @@ public class VisualTextManager {
             visualText.setScale(text.getScale());
             visualText.setKey(text.getKey());
             visualObjectService.addVisualObjects(visualText);
+            texts.put(visualText.getId(), visualText);
         }
+    }
+
+    private void clean(VisualTextConfig config) {
+        visualObjectService.removeVisualObjects(texts.values());
+        texts.clear();
     }
 
 }

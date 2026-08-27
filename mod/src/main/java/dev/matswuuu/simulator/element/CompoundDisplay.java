@@ -6,12 +6,14 @@ import dev.matswuuu.simulator.util.MessageUtils;
 import dev.matswuuu.simulator.visual.display.Display;
 import dev.matswuuu.simulator.visual.display.item.ItemDisplay;
 import dev.matswuuu.simulator.visual.display.model.ModelDisplay;
+import dev.matswuuu.simulator.visual.display.text.TextDisplay;
 import dev.matswuuu.simulator.visual.display.texture.TextureDisplay;
 import dev.xdark.clientapi.item.ItemStack;
 import dev.xdark.clientapi.resource.ResourceLocation;
 import gg.cristalix.enginex.Enginex;
 import gg.cristalix.enginex.element.AbstractElement;
 import gg.cristalix.enginex.element.Image;
+import gg.cristalix.enginex.element.Text;
 import gg.cristalix.enginex.element.item.ItemRender;
 import gg.cristalix.enginex.element.model.type.UIBedrockModel;
 import gg.cristalix.enginex.math.V3;
@@ -25,6 +27,7 @@ public class CompoundDisplay extends AbstractElement<CompoundDisplay> {
     private Image image;
     private ItemRender itemRender;
     private UIBedrockModel model;
+    private Text text;
 
     private ModelDisplay modelDisplay;
 
@@ -33,7 +36,7 @@ public class CompoundDisplay extends AbstractElement<CompoundDisplay> {
     }
 
     public void reset() {
-        removeChild(image, itemRender, model);
+        removeChild(image, itemRender, model, text);
     }
 
     public CompoundDisplay setTexture(String texture) {
@@ -62,6 +65,9 @@ public class CompoundDisplay extends AbstractElement<CompoundDisplay> {
         if (itemRender != null) {
             removeChild(itemRender);
         }
+        if (text != null) {
+            removeChild(text);
+        }
 
         return this;
     }
@@ -76,6 +82,33 @@ public class CompoundDisplay extends AbstractElement<CompoundDisplay> {
 
         if (model != null) {
             removeChild(model);
+        }
+        if (image != null) {
+            removeChild(image);
+        }
+        if (text != null) {
+            removeChild(text);
+        }
+
+        return this;
+    }
+
+    public CompoundDisplay setText(TextDisplay textDisplay) {
+        if (text == null) {
+            text = new Text()
+                    .setSize(getSize());
+        }
+        text.setValue(textDisplay.getText());
+        if (textDisplay.getFont() != null) {
+            text.setFont(textDisplay.getFont());
+        }
+        addChild(text);
+
+        if (model != null) {
+            removeChild(model);
+        }
+        if (itemRender != null) {
+            removeChild(itemRender);
         }
         if (image != null) {
             removeChild(image);
@@ -104,6 +137,9 @@ public class CompoundDisplay extends AbstractElement<CompoundDisplay> {
         }
         if (image != null) {
             removeChild(image);
+        }
+        if (text != null) {
+            removeChild(text);
         }
 
         model.setModelScale((float) (model.getSizeX() / modelDisplay.getBaseSize()));
@@ -145,6 +181,11 @@ public class CompoundDisplay extends AbstractElement<CompoundDisplay> {
             if (itemDisplay.isValid()) {
                 setItem(itemDisplay.getItem());
             }
+        } else if (display instanceof TextDisplay) {
+            TextDisplay textDisplay = (TextDisplay) display;
+            if (textDisplay.isValid()) {
+                setText(textDisplay);
+            }
         }
         return this;
     }
@@ -160,6 +201,9 @@ public class CompoundDisplay extends AbstractElement<CompoundDisplay> {
         if (model != null) {
             model.setSize(size);
             setModel(modelDisplay);
+        }
+        if (text != null) {
+            text.setClientAutoSkip(size.getX() / 2);
         }
         return super.setSize(size);
     }
