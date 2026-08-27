@@ -6,6 +6,7 @@ import dev.matswuuu.simulator.visual.display.Display;
 import dev.matswuuu.simulator.visual.display.item.ItemDisplay;
 import dev.matswuuu.simulator.visual.display.model.ModelDisplay;
 import dev.matswuuu.simulator.visual.display.texture.TextureDisplay;
+import dev.matswuuu.simulator.visual.display.text.TextDisplay;
 import dev.xdark.clientapi.item.ItemStack;
 import dev.xdark.clientapi.opengl.GlStateManager;
 import dev.xdark.clientapi.render.RenderItem;
@@ -15,6 +16,7 @@ import gg.cristalix.enginex.Enginex;
 import gg.cristalix.enginex.color.palette.Palette;
 import gg.cristalix.enginex.element.AbstractElement;
 import gg.cristalix.enginex.element.Image;
+import gg.cristalix.enginex.element.Text;
 import gg.cristalix.enginex.element.item.ItemRender;
 import gg.cristalix.enginex.element.model.type.UIBedrockModel;
 import gg.cristalix.enginex.element.model.type.WorldBedrockModel;
@@ -31,6 +33,7 @@ public class WorldCompoundDisplay extends AbstractElement<WorldCompoundDisplay> 
     private Image image;
     private ItemRender itemRender;
     private WorldBedrockModel model;
+    private Text text;
 
     private ModelDisplay modelDisplay;
 
@@ -39,7 +42,7 @@ public class WorldCompoundDisplay extends AbstractElement<WorldCompoundDisplay> 
     }
 
     public void reset() {
-        removeChild(image, itemRender, model);
+        removeChild(image, itemRender, model, text);
     }
 
     public WorldCompoundDisplay setTexture(String texture) {
@@ -58,6 +61,9 @@ public class WorldCompoundDisplay extends AbstractElement<WorldCompoundDisplay> 
         }
         if (itemRender != null) {
             removeChild(itemRender);
+        }
+        if (text != null) {
+            removeChild(text);
         }
 
         return this;
@@ -98,25 +104,27 @@ public class WorldCompoundDisplay extends AbstractElement<WorldCompoundDisplay> 
         if (image != null) {
             removeChild(image);
         }
+        if (text != null) {
+            removeChild(text);
+        }
 
         return this;
     }
 
-    public WorldCompoundDisplay setModel(ModelDisplay modelDisplay) {
-        this.modelDisplay = modelDisplay;
+    public WorldCompoundDisplay setText(TextDisplay textDisplay) {
+        if (text == null) {
+            text = new Text()
+                    .setSize(getSize());
+        }
+        text.setValue(textDisplay.getText());
+        if (textDisplay.getFont() != null) {
+            text.setFont(textDisplay.getFont());
+        }
+        addChild(text);
+
         if (model != null) {
             removeChild(model);
         }
-
-        model = new WorldBedrockModel(modelDisplay.getPath()){
-            @Override
-            public String getForceTexture() {
-                return modelDisplay.getTexturePath();
-            }
-        };
-        model.setSize(getSize());
-
-        addChild(model);
         if (itemRender != null) {
             removeChild(itemRender);
         }
@@ -124,6 +132,16 @@ public class WorldCompoundDisplay extends AbstractElement<WorldCompoundDisplay> 
             removeChild(image);
         }
 
+        return this;
+    }
+
+    public static WorldBedrockModel createModel(ModelDisplay modelDisplay) {
+        WorldBedrockModel model = new WorldBedrockModel(modelDisplay.getPath()){
+            @Override
+            public String getForceTexture() {
+                return modelDisplay.getTexturePath();
+            }
+        };
 
         if (modelDisplay.getPath() != null) {
             model.setModelPath(modelDisplay.getPath());
@@ -136,6 +154,29 @@ public class WorldCompoundDisplay extends AbstractElement<WorldCompoundDisplay> 
         }
         if (modelDisplay.getScale() > 0) {
             model.setScale(modelDisplay.getScale());
+        }
+
+        return model;
+    }
+
+    public WorldCompoundDisplay setModel(ModelDisplay modelDisplay) {
+        this.modelDisplay = modelDisplay;
+        if (model != null) {
+            removeChild(model);
+        }
+
+        model = createModel(modelDisplay);
+        model.setSize(getSize());
+
+        addChild(model);
+        if (itemRender != null) {
+            removeChild(itemRender);
+        }
+        if (image != null) {
+            removeChild(image);
+        }
+        if (text != null) {
+            removeChild(text);
         }
 
         return this;
@@ -161,6 +202,11 @@ public class WorldCompoundDisplay extends AbstractElement<WorldCompoundDisplay> 
             if (itemDisplay.isValid()) {
                 setItem(itemDisplay.getItem());
             }
+        } else if (display instanceof TextDisplay) {
+            TextDisplay textDisplay = (TextDisplay) display;
+            if (textDisplay.isValid()) {
+                setText(textDisplay);
+            }
         }
         return this;
     }
@@ -176,6 +222,9 @@ public class WorldCompoundDisplay extends AbstractElement<WorldCompoundDisplay> 
         if (model != null) {
             model.setSize(size);
             setModel(modelDisplay);
+        }
+        if (text != null) {
+            text.setClientAutoSkip(size.getX() / 2);
         }
         setRenderSize(size);
         return super.setSize(size);

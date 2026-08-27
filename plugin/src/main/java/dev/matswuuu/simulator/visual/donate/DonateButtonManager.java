@@ -29,6 +29,7 @@ public class DonateButtonManager {
         this.worldService = worldService;
         this.donateService = donateService;
         init(donateButtonConfig.get());
+        donateButtonConfig.onReload(this::clean, this::init);
     }
 
     private void init(DonateButtonConfig donateButtonConfig) {
@@ -49,6 +50,11 @@ public class DonateButtonManager {
             visualObjectService.addVisualObjects(donateButton);
             buttons.put(donateButton.getId(), donateButton);
         }
+    }
+
+    private void clean(DonateButtonConfig config) {
+        visualObjectService.removeVisualObjects(buttons.values());
+        buttons.clear();
     }
 
     public Optional<DonateButton> getButton(UUID buttonId) {

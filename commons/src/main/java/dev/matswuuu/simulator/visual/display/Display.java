@@ -10,7 +10,7 @@ public interface Display {
     TypeRegistry<Display> REGISTRY = new TypeRegistry<>(Display.class, map -> {
         map.put(TextureDisplay.TYPE, TextureDisplay.class);
         map.put(ModelDisplay.TYPE, ModelDisplay.class);
-        map.put(TextDisplay.TYPE, TextureDisplay.class);
+        map.put(TextDisplay.TYPE, TextDisplay.class);
     });
 
     Display copy();
