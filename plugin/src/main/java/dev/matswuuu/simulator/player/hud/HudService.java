@@ -1,21 +1,29 @@
 package dev.matswuuu.simulator.player.hud;
 
 import dev.matswuuu.message.MessageService;
+import dev.matswuuu.simulator.player.ShowHudInfoPayload;
 import dev.matswuuu.simulator.player.SimulatorPlayer;
+import dev.matswuuu.simulator.visual.display.Display;
 import org.bukkit.Bukkit;
 import org.bukkit.entity.Player;
 
+import java.time.Duration;
 import java.util.*;
 import java.util.function.Function;
 
-public class HudUpdater {
+public class HudService {
 
     private final Map<UUID, Cache> caches = new HashMap<>();
     private final Map<String, Function<SimulatorPlayer, ?>> providers = new HashMap<>();
     private final MessageService messageService;
 
-    public HudUpdater(MessageService messageService) {
+    public HudService(MessageService messageService) {
         this.messageService = messageService;
+    }
+
+    @SuppressWarnings("unchecked")
+    public <T extends SimulatorPlayer> void registerDataProvider(String id, Function<T, ?> provider) {
+        providers.put(id, simulatorPlayer -> provider.apply((T) simulatorPlayer));
     }
 
     public void updateHud() {
@@ -48,9 +56,25 @@ public class HudUpdater {
         }
     }
 
-    @SuppressWarnings("unchecked")
-    public <T extends SimulatorPlayer> void registerDataProvider(String id, Function<T, ?> provider) {
-        providers.put(id, simulatorPlayer -> provider.apply((T) simulatorPlayer));
+    public void setHudInfo(SimulatorPlayer simulatorPlayer,
+                           Display display,
+                           String text,
+                           Duration lifetime) {
+        var payload = new ShowHudInfoPayload();
+        payload.setDisplay(display);
+        payload.setLifetime(lifetime);
+        payload.setText(text);
+        messageService.send(simulatorPlayer.getPlayer(), "sim:show-hud", payload);
+    }
+
+    public void setHudInfo(SimulatorPlayer simulatorPlayer,
+                           Display display,
+                           String text) {
+        setHudInfo(simulatorPlayer, display, text, Duration.ZERO);
+    }
+
+    public void removeHudInfo(SimulatorPlayer simulatorPlayer) {
+        setHudInfo(simulatorPlayer, null, null, Duration.ZERO);
     }
 
     private record Cache(Map<String, Object> data) {

@@ -783,7 +783,7 @@ Built-in binds: `E` = Inventory, `Q` = Location menu, `H` = Rebirth menu.
 
 ### 7.4 HUD & Notifications
 
-**HUD**: `HudService` renders HUD elements.  The `HudUpdater` on the server
+**HUD**: `HudService` renders HUD elements.  The `HudService` on the server
 sends HUD data via `sim:hud-update` every second.
 
 **Notifications**: `NotificationService` displays `NotificationElement` popups.

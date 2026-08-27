@@ -1434,7 +1434,7 @@ public void init() {
 
 ### 11.1 Server-Driven HUD
 
-The server updates the HUD via a scheduled task (`HudUpdater`) that runs every
+The server updates the HUD via a scheduled task (`HudService`) that runs every
 second.  The framework provides `HudUpdater.registerDataProvider(key, function)`
 to associate a string key with a data-fetching function from `SimulatorPlayer`:
 

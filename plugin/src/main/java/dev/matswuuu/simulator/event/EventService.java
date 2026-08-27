@@ -15,6 +15,7 @@ import gg.cristalix.wada.Wada;
 import gg.cristalix.wada.component.alert.data.ItemTitle;
 import gg.cristalix.wada.component.worldtext.IWorldTextManager;
 import lombok.extern.slf4j.Slf4j;
+import net.minecraft.server.v1_12_R1.MinecraftServer;
 import org.bukkit.Bukkit;
 import org.bukkit.Location;
 import org.bukkit.entity.Player;
@@ -240,23 +241,29 @@ public class EventService {
         UUID playerId = simulatorPlayer.getId();
         var payload = new RetrieveUngivenEventRewardPayload(playerId);
         socketClient.<RetrieveUngivenEventRewardPayload>writeAndAwaitResponse(SimulatorPlugin.NAMESPACE, payload)
-                .whenComplete((response, ex) -> {
+                .whenCompleteAsync((response, ex) -> {
                     if (ex != null) {
-                        log.error("Failed to retrieve ungiven event points. playerId={}", playerId);
+                        log.error("Failed to retrieve ungiven event points. playerId={}", playerId, ex);
                         return;
                     }
 
                     Player player = simulatorPlayer.getPlayer();
+                    int points = response.getPoints();
                     if (!player.isOnline()) {
                         log.warn("Player left during retrieving ungiven event points. playerId={}", playerId);
                         // Save points again because they were removed
-                        var savePayload = new SaveEventRewardPayload(Map.of(playerId, response.getPoints()));
+                        var savePayload = new SaveEventRewardPayload(Map.of(playerId, points));
                         socketClient.write(SimulatorPlugin.NAMESPACE, savePayload);
                         return;
                     }
 
-                    simulatorPlayer.setEventPoints(simulatorPlayer.getEventPoints() + response.getPoints());
-                });
+                    if (points > 0) {
+                        simulatorPlayer.setEventPoints(simulatorPlayer.getEventPoints() + points);
+                        log.info("Gave event points. playerId={}, points={}", playerId, points);
+                    } else {
+                        log.info("Player has no pending event points. playerId={}", playerId);
+                    }
+                }, MinecraftServer.SERVER::postToMainThread);
     }
 
 }

@@ -68,7 +68,7 @@ import dev.matswuuu.simulator.pet.Pet;
 import dev.matswuuu.simulator.player.*;
 import dev.matswuuu.simulator.player.command.ClearPlayerDataCommand;
 import dev.matswuuu.simulator.player.command.OpenInventoryCommand;
-import dev.matswuuu.simulator.player.hud.HudUpdater;
+import dev.matswuuu.simulator.player.hud.HudService;
 import dev.matswuuu.simulator.player.inventory.InventoryMenu;
 import dev.matswuuu.simulator.player.inventory.RequestLoadItemsOtherPayloadListener;
 import dev.matswuuu.simulator.player.listener.CancellablePlayerListener;
@@ -173,7 +173,7 @@ public abstract class SimulatorModule<T extends ConfigModule> extends AbstractMo
     protected AwakeningMenu awakeningMenu;
     protected EventMenu eventMenu;
     protected QuestMenu questMenu;
-    protected HudUpdater hudUpdater;
+    protected HudService hudService;
     protected TeleportWorldMenu teleportWorldMenu;
 
     protected SimulatorPlayerService<?> playerService;
@@ -373,9 +373,9 @@ public abstract class SimulatorModule<T extends ConfigModule> extends AbstractMo
         this.awakeningMenu = new AwakeningMenu(awakeningService, playerService, messageService);
         this.eventMenu = new EventMenu(eventService, messageService);
         this.questMenu = new QuestMenu();
-        this.hudUpdater = new HudUpdater(messageService);
+        this.hudService = new HudService(messageService);
         this.teleportWorldMenu = new TeleportWorldMenu(worldService, messageService);
-        Bukkit.getScheduler().runTaskTimer(plugin, () -> hudUpdater.updateHud(), 0, 20);
+        Bukkit.getScheduler().runTaskTimer(plugin, () -> hudService.updateHud(), 0, 20);
     }
 
     @Override

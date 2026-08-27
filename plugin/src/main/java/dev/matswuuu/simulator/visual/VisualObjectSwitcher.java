@@ -37,7 +37,7 @@ public class VisualObjectSwitcher {
 
         long now = System.currentTimeMillis();
         for (VisualObjectGroup group : config.getGroups()) {
-            GroupState state = states.computeIfAbsent(group, key -> new GroupState());
+            GroupState state = states.computeIfAbsent(group, _ -> new GroupState());
             if (!state.initialized) {
                 if (!applyInitial(group)) continue;
                 state.initialized = true;

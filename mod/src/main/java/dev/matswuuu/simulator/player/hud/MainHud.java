@@ -167,11 +167,11 @@ public class MainHud extends VerticalLayout {
     }
 
     public void setInfo(Display display, String text, Duration lifetime) {
-        infoDisplay.apply(display);
-        infoText.setValue(text);
-
         boolean shown = infoCarved.isEnabled();
         if (!lifetime.isNegative()) {
+            infoDisplay.apply(display);
+            infoText.setValue(text);
+
             if (shown) {
                 Animation.stop(infoCarved);
             }
@@ -186,11 +186,18 @@ public class MainHud extends VerticalLayout {
                     .playAfter(
                             SimpleAnimation.clipAlpha(
                                     infoCarved,
-                                    1,
+                                    0,
                                     Animation.DEFAULT_ANIMATION_SPEED,
                                     Animation.DEFAULT_OUT_ANIMATION
                             )
                     );
+        } else {
+            SimpleAnimation.clipAlpha(
+                    infoCarved,
+                    0,
+                    Animation.DEFAULT_ANIMATION_SPEED,
+                    Animation.DEFAULT_OUT_ANIMATION
+            );
         }
     }
 
