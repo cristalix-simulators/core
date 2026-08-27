@@ -1,5 +1,6 @@
 package dev.matswuuu.simulator.jackson;
 
+import dev.matswuuu.config.bukkit.vector.VectorDeserializer;
 import dev.matswuuu.config.json.StringArrayToStringDeserializer;
 import dev.matswuuu.config.wada.addons.donate.mixin.*;
 import dev.matswuuu.config.wada.color.ColorDeserializer;
@@ -41,6 +42,7 @@ import dev.matswuuu.wada.menu.donate.data.item.DonateItemData;
 import dev.matswuuu.wada.menu.donate.data.price.ItemPrice;
 import gg.cristalix.wada.color.Color;
 import org.bukkit.inventory.ItemStack;
+import org.bukkit.util.Vector;
 import ru.cristalix.core.realm.RealmId;
 import tools.jackson.databind.json.JsonMapper;
 import tools.jackson.databind.jsontype.NamedType;
@@ -62,6 +64,7 @@ public class ObjectMapperModule implements AppModule {
             module.addSerializer(ItemStack.class, new ItemStackJsonSerializer());
             module.addDeserializer(RealmId.class, new RealmIdDeserializer());
             module.addDeserializer(Color.class, new ColorDeserializer());
+            module.addDeserializer(Vector.class, new VectorDeserializer());
             b.addModule(module);
 
             b.addMixIn(Display.class, DisplayMixin.class);

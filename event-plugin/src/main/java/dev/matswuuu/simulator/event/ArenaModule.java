@@ -2,6 +2,8 @@ package dev.matswuuu.simulator.event;
 
 import dev.matswuuu.config.wada.world.LocationProvider;
 import dev.matswuuu.simulator.AbstractModule;
+import dev.matswuuu.simulator.event.booster.BoosterService;
+import dev.matswuuu.simulator.event.booster.handler.EffectBoosterHandler;
 import dev.matswuuu.simulator.event.lifecycle.EventLifecycleService;
 import dev.matswuuu.simulator.event.player.PlayerService;
 import dev.matswuuu.simulator.event.world.EventWorldService;
@@ -40,6 +42,7 @@ public abstract class ArenaModule<
     protected EventLifecycleService lifecycleService;
     protected PlayerService playerService;
     protected VisualObjectService visualObjectService;
+    protected BoosterService boosterService;
 
     protected EventPlayerInitializer<?> playerInitializer;
 
@@ -98,6 +101,8 @@ public abstract class ArenaModule<
             playerService.updateTop();
         });
         this.visualObjectService = new VisualObjectService(messageService);
+        this.boosterService = new BoosterService(arena, worldService, configModule.getBoosterConfig());
+        boosterService.registerHandler(new EffectBoosterHandler());
 
         LocationProvider locationProvider = properties -> worldService.requireLocation(properties.getLocation());
         configModule.getWadaConfigModule().init(locationProvider, Wada.get());
