@@ -2,7 +2,7 @@
 lombok = "1.18.46"
 annotations = "26.1.0"
 
-enginex = "5.16.5"
+enginex = "5.16.11-TEST-3"
 
 cristalix-bundler = "6.1.6"
 diamondpaper = "1.4.16"

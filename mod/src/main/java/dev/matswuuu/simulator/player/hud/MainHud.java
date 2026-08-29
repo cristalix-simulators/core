@@ -6,7 +6,9 @@ import dev.matswuuu.simulator.player.ShowHudInfoPayload;
 import dev.matswuuu.simulator.settings.KeyBind;
 import dev.matswuuu.simulator.visual.display.Display;
 import dev.xdark.clientapi.resource.ResourceLocation;
+import gg.cristalix.enginex.Enginex;
 import gg.cristalix.enginex.animation.Animation;
+import gg.cristalix.enginex.animation.AnimationClip;
 import gg.cristalix.enginex.animation.simple.SimpleAnimation;
 import gg.cristalix.enginex.color.palette.ButtonColor;
 import gg.cristalix.enginex.color.palette.Palette;
@@ -43,21 +45,23 @@ public class MainHud extends VerticalLayout {
 
     public MainHud() {
         this.infoDisplay = new CompoundDisplay()
-                .setSize(new V3(96, 96))
-                .setPos(new V3(14, 0))
+                .setSize(new V3(64, 64))
+                .setPos(new V3(10, 0))
                 .setOriginAndAlign(Relative.LEFT);
         this.infoText = new Text()
-                .setClientAutoSkip((364 - (14 + 96 + 14 + 14)) / 2D)
-                .setPos(new V3(14 + 96 + 14, 0))
+                .setClientAutoSkip((364 - (10 + infoDisplay.getSizeX() + 10 + 10)) / 2D)
+                .setPos(new V3(10 + infoDisplay.getSizeX() + 10, 0))
                 .setOriginAndAlign(Relative.LEFT);
         this.infoCarved = new CarvedRectangle()
+                .setCarveSize(2)
                 .setColor(Palette.BLACK_62)
-                .setSize(new V3(364, 28 + 96))
-                .addChild(infoDisplay, infoText);
+                .setSize(new V3(364, 20 + infoDisplay.getSizeX()))
+                .addChild(infoDisplay, infoText)
+                .setAlpha(0);
 
+        setSpacing(8);
         setPos(new V3(0, -4));
         setOriginAndAlign(Relative.BOTTOM);
-        addChild(infoCarved);
     }
 
     private void regroup() {
@@ -108,7 +112,7 @@ public class MainHud extends VerticalLayout {
                 .addChild(bind1, innerLayout, bind2);
 
         clearChildren();
-        addChild(topLayout, bottomLayout);
+        addChild(infoCarved, topLayout, bottomLayout);
     }
 
     private static V3 getSize(int version) {
@@ -167,37 +171,50 @@ public class MainHud extends VerticalLayout {
     }
 
     public void setInfo(Display display, String text, Duration lifetime) {
-        boolean shown = infoCarved.isEnabled();
-        if (!lifetime.isNegative()) {
-            infoDisplay.apply(display);
-            infoText.setValue(text);
-
-            if (shown) {
-                Animation.stop(infoCarved);
-            }
-
+        if (lifetime.isNegative()) {
             SimpleAnimation.playAlpha(
                     infoCarved,
-                    1,
-                    shown ? 0 : Animation.DEFAULT_ANIMATION_SPEED,
-                    Animation.DEFAULT_OUT_ANIMATION
-            )
-                    .playAfter(lifetime.toMillis() / 1000D, (e, p) -> {})
+                    0,
+                    Animation.DEFAULT_ANIMATION_SPEED,
+                    Animation.DEFAULT_IN_ANIMATION
+            );
+            return;
+        }
+
+        if (display == null) {
+            infoDisplay.reset();
+            infoText.setClientAutoSkip(364 / 2D)
+                    .setPos(new V3(10, 0));
+
+        } else {
+            infoDisplay.apply(display);
+            infoText.setClientAutoSkip((364 - (10 + infoDisplay.getSizeX() + 10 + 10)) / 2D)
+                    .setPos(new V3(10 + infoDisplay.getSizeX() + 10, 0));
+        }
+
+        infoText.setValue(text);
+
+        boolean shown = infoCarved.getAlpha() == 1;
+        if (shown) {
+            Animation.stop(infoCarved);
+        }
+
+        AnimationClip<CarvedRectangle> clip = SimpleAnimation.playAlpha(
+                infoCarved,
+                1,
+                shown ? 0 : Animation.DEFAULT_ANIMATION_SPEED,
+                Animation.DEFAULT_OUT_ANIMATION
+        );
+        if (!lifetime.isZero()) {
+            clip.playAfter(lifetime.toMillis() / 1000D, (e, p) -> {})
                     .playAfter(
                             SimpleAnimation.clipAlpha(
                                     infoCarved,
                                     0,
                                     Animation.DEFAULT_ANIMATION_SPEED,
-                                    Animation.DEFAULT_OUT_ANIMATION
+                                    Animation.DEFAULT_IN_ANIMATION
                             )
                     );
-        } else {
-            SimpleAnimation.clipAlpha(
-                    infoCarved,
-                    0,
-                    Animation.DEFAULT_ANIMATION_SPEED,
-                    Animation.DEFAULT_OUT_ANIMATION
-            );
         }
     }
 

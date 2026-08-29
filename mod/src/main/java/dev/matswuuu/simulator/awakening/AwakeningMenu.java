@@ -2,7 +2,7 @@ package dev.matswuuu.simulator.awakening;
 
 import dev.matswuuu.message.LoggerUtils;
 import dev.matswuuu.message.MessageService;
-import dev.matswuuu.simulator.element.BalanceLayout;
+import dev.matswuuu.simulator.element.ResourceLayout;
 import dev.matswuuu.simulator.element.HasRarityElement;
 import dev.matswuuu.simulator.element.donate.DonateModal;
 import dev.matswuuu.simulator.element.menu.AbstractMenu;
@@ -38,7 +38,7 @@ public class AwakeningMenu extends AbstractMenu {
     private static final int ROWS = 4;
 
     private final DonateModal donateModal;
-    private final BalanceLayout balanceLayout;
+    private final ResourceLayout resourceLayout;
     private final LazyVerticalScroll scroll;
     private final Switcher categorySwitcher;
     private final Text warningText;
@@ -68,8 +68,8 @@ public class AwakeningMenu extends AbstractMenu {
             return payload;
         });
 
-        this.balanceLayout = new BalanceLayout();
-        balanceLayout.setPos(new V3(-14, 0))
+        this.resourceLayout = new ResourceLayout();
+        resourceLayout.setPos(new V3(-14, 0))
                 .setOriginAndAlign(Relative.RIGHT);
 
         this.scroll = new LazyVerticalScroll()
@@ -135,7 +135,7 @@ public class AwakeningMenu extends AbstractMenu {
     @Override
     public void setHeader(String title) {
         super.setHeader(title);
-        header.getBackgroundCarved().addChild(balanceLayout);
+        header.getBackgroundCarved().addChild(resourceLayout);
     }
 
     private boolean hasMoreData() {
@@ -305,7 +305,7 @@ public class AwakeningMenu extends AbstractMenu {
         this.rezonitPrice = rezonitPrice;
         this.donateId = donateId;
 
-        balanceLayout.setBalance(balance);
+        resourceLayout.setResources(balance);
 
         categorySwitcher.setNames(new ArrayList<>(categories.values()));
         categorySwitcher.setSelectedInstant(0, true);

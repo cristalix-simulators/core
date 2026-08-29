@@ -304,11 +304,27 @@ public final class BigNumber implements Comparable<BigNumber> {
         return greaterThan(new BigNumber(other));
     }
 
+    public boolean greaterThanOrEqual(BigNumber other) {
+        return compareTo(other) >= 0;
+    }
+
+    public boolean greaterThanOrEqual(double other) {
+        return greaterThan(new BigNumber(other));
+    }
+
     public boolean lessThan(BigNumber other) {
         return compareTo(other) < 0;
     }
 
     public boolean lessThan(double other) {
+        return lessThan(new BigNumber(other));
+    }
+
+    public boolean lessThanOrEqual(BigNumber other) {
+        return compareTo(other) <= 0;
+    }
+
+    public boolean lessThanOrEqual(double other) {
         return lessThan(new BigNumber(other));
     }
 

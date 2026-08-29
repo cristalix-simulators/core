@@ -30,6 +30,7 @@ public class SimulatorTexture {
     public final ResourceLocation BACKGROUND_0 = register(BASE + "menu/background/0.png");
     public final ResourceLocation BACKGROUND_1 = register(BASE + "menu/background/1.png");
     public final ResourceLocation BACKGROUND_2 = register(BASE + "menu/background/2.png");
+    public final ResourceLocation BACKGROUND_3 = register(BASE + "menu/background/3.png");
 
     static {
         Enginex.getClientApi().resourceManager().registerReloadListener(resourceManager -> reload());

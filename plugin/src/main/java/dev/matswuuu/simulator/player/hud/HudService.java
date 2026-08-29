@@ -1,6 +1,7 @@
 package dev.matswuuu.simulator.player.hud;
 
 import dev.matswuuu.message.MessageService;
+import dev.matswuuu.simulator.notification.NotificationService;
 import dev.matswuuu.simulator.player.ShowHudInfoPayload;
 import dev.matswuuu.simulator.player.SimulatorPlayer;
 import dev.matswuuu.simulator.visual.display.Display;
@@ -59,22 +60,24 @@ public class HudService {
     public void setHudInfo(SimulatorPlayer simulatorPlayer,
                            Display display,
                            String text,
-                           Duration lifetime) {
+                           Duration lifetime,
+                           Object... args) {
         var payload = new ShowHudInfoPayload();
         payload.setDisplay(display);
         payload.setLifetime(lifetime);
-        payload.setText(text);
+        payload.setText(NotificationService.format(text, args));
         messageService.send(simulatorPlayer.getPlayer(), "sim:show-hud", payload);
     }
 
     public void setHudInfo(SimulatorPlayer simulatorPlayer,
                            Display display,
-                           String text) {
-        setHudInfo(simulatorPlayer, display, text, Duration.ZERO);
+                           String text,
+                           Object... args) {
+        setHudInfo(simulatorPlayer, display, text, Duration.ZERO, args);
     }
 
     public void removeHudInfo(SimulatorPlayer simulatorPlayer) {
-        setHudInfo(simulatorPlayer, null, null, Duration.ZERO);
+        setHudInfo(simulatorPlayer, null, "", Duration.ofSeconds(-1));
     }
 
     private record Cache(Map<String, Object> data) {

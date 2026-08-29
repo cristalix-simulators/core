@@ -58,17 +58,7 @@ public class CompoundDisplay extends AbstractElement<CompoundDisplay> {
         }
         image.setTexture(texture);
         addChild(image);
-
-        if (model != null) {
-            removeChild(model);
-        }
-        if (itemRender != null) {
-            removeChild(itemRender);
-        }
-        if (text != null) {
-            removeChild(text);
-        }
-
+        removeChild(model, itemRender, text);
         return this;
     }
 
@@ -79,17 +69,7 @@ public class CompoundDisplay extends AbstractElement<CompoundDisplay> {
         }
         itemRender.setItem(itemStack);
         addChild(itemRender);
-
-        if (model != null) {
-            removeChild(model);
-        }
-        if (image != null) {
-            removeChild(image);
-        }
-        if (text != null) {
-            removeChild(text);
-        }
-
+        removeChild(model, image, text);
         return this;
     }
 
@@ -98,21 +78,9 @@ public class CompoundDisplay extends AbstractElement<CompoundDisplay> {
             text = new Text()
                     .setSize(getSize());
         }
-        text.setValue(textDisplay.getText());
-        if (textDisplay.getFont() != null) {
-            text.setFont(textDisplay.getFont());
-        }
+        applyText(text, textDisplay);
         addChild(text);
-
-        if (model != null) {
-            removeChild(model);
-        }
-        if (itemRender != null) {
-            removeChild(itemRender);
-        }
-        if (image != null) {
-            removeChild(image);
-        }
+        removeChild(model, itemRender, image);
 
         return this;
     }
@@ -132,15 +100,7 @@ public class CompoundDisplay extends AbstractElement<CompoundDisplay> {
         model.setSize(getSize());
 
         addChild(model);
-        if (itemRender != null) {
-            removeChild(itemRender);
-        }
-        if (image != null) {
-            removeChild(image);
-        }
-        if (text != null) {
-            removeChild(text);
-        }
+        removeChild(itemRender, image, text);
 
         model.setModelScale((float) (model.getSizeX() / modelDisplay.getBaseSize()));
 
@@ -192,6 +152,8 @@ public class CompoundDisplay extends AbstractElement<CompoundDisplay> {
 
     @Override
     public CompoundDisplay setSize(V3 size) {
+        super.setSize(size);
+
         if (image != null) {
             image.setSize(size);
         }
@@ -205,12 +167,21 @@ public class CompoundDisplay extends AbstractElement<CompoundDisplay> {
         if (text != null) {
             text.setClientAutoSkip(size.getX() / 2);
         }
-        return super.setSize(size);
+
+        return this;
     }
 
     @Override
     public void render(double partialTicks, double mouseX, double mouseY) {
 
+    }
+
+    public static Text applyText(Text text, TextDisplay display) {
+        text.setValue(display.getText());
+        if (display.getFont() != null) {
+            text.setFont(display.getFont());
+        }
+        return text;
     }
 
 }

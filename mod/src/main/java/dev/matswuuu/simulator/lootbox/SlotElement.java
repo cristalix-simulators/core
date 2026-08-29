@@ -2,9 +2,11 @@ package dev.matswuuu.simulator.lootbox;
 
 import dev.matswuuu.simulator.SimulatorTexture;
 import dev.matswuuu.simulator.element.CompoundDisplay;
+import dev.matswuuu.simulator.element.RarityHighlight;
 import dev.matswuuu.simulator.element.menu.AbstractMenu;
 import dev.matswuuu.simulator.element.tooltip.Tooltip;
 import gg.cristalix.enginex.Enginex;
+import gg.cristalix.enginex.color.Color;
 import gg.cristalix.enginex.element.Image;
 import gg.cristalix.enginex.element.carved.CarvedRectangle;
 import gg.cristalix.enginex.event.tick.PreRenderEvent;
@@ -19,7 +21,7 @@ public class SlotElement extends CarvedRectangle {
     @Getter
     private final Image spinImage;
 
-    public SlotElement(LootBoxMenu lootBox, LootBoxReward reward) {
+    public SlotElement(LootBoxMenu menu, LootBoxReward reward) {
         this.spinImage = new Image(SimulatorTexture.SPIN)
                 .setSize(new V3(128, 128))
                 .setOriginAndAlign(Relative.CENTER)
@@ -34,11 +36,19 @@ public class SlotElement extends CarvedRectangle {
                 .setSize(new V3(64, 64))
                 .setOriginAndAlign(Relative.CENTER);
 
-        setOutlineGradientHeight(0.5);
-        setOutlineGradientColor(lootBox.getRarityColorProvider().apply(reward));
+        RarityHighlight rarityHighlight = new RarityHighlight();
+        rarityHighlight.setSize(SIZE);
+        Color rarityColor = menu.getRarityColorProvider().apply(reward);
+        rarityHighlight.getImage()
+                .setTexture(SimulatorTexture.BACKGROUND_3)
+                .setColor(rarityColor)
+                .setSize(new V3(250, 100));
+
+        setOutlineGradientHeight(0.15);
+        setOutlineGradientColor(rarityColor);
         setColor(AbstractMenu.BACKGROUND_COLOR);
         setSize(SIZE);
-        addChild(spinImage, compoundDisplay);
+        addChild(spinImage, compoundDisplay, rarityHighlight);
         Tooltip.add(this, () -> Tooltip.update(reward.getGameObject()));
     }
 

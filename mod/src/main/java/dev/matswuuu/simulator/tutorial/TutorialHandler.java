@@ -22,7 +22,7 @@ public interface TutorialHandler {
 
     default boolean tryOpenTutorial() {
         String tutorialId = getTutorialId();
-        if (!tutorialId.isEmpty()) {
+        if (tutorialId != null && !tutorialId.isEmpty()) {
             return TutorialService.get().open(tutorialId, false);
         } else {
             return false;

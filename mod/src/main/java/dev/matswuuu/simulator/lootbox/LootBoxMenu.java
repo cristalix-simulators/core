@@ -26,6 +26,8 @@ import java.util.function.Function;
 
 public class LootBoxMenu extends AbstractMenu {
 
+    private static final String TUTORIAL_ID = "loot-box-menu";
+
     @Getter
     private LootBox lootBox;
     @Getter
@@ -76,7 +78,7 @@ public class LootBoxMenu extends AbstractMenu {
         openButton.setSizeX(settingsElement.getSizeX());
         this.rewardPreviewLayout = new RewardPreviewLayout(this);
 
-        Text footerText = new Text("\uE3FE Заблокировать")
+        Text footerText = new Text("\uE3FF Заблокировать")
                 .setPos(new V3(14, 0))
                 .setOriginAndAlign(Relative.LEFT);
         this.footer = new CarvedRectangle()
@@ -85,7 +87,7 @@ public class LootBoxMenu extends AbstractMenu {
                 .addChild(footerText);
 
         this.rewardPreviewTutorial = new TutorialHintElement(rewardPreviewLayout)
-                .setText("%color%Здесь Вы можете увидеть все награды, которые могут выпасть.\n%color%Нажав §r\uE3FF%color%, Вы можете заблокировать награду - она не попадет к Вам в инвентарь")
+                .setText("%color%Здесь Вы можете увидеть все награды, которые могут выпасть.\n%color%Нажав §r\uE3FF %color%ЛКМ, Вы можете заблокировать награду - она не попадет к Вам в инвентарь")
                 .setTextOriginAndAlign(Relative.LEFT, Relative.RIGHT);
         tutorialSequence.addHint(0, rewardPreviewTutorial);
 
@@ -100,6 +102,11 @@ public class LootBoxMenu extends AbstractMenu {
     public void setHeader(String title) {
         super.setHeader(title);
         header.getBackgroundCarved().addChild(balanceText);
+    }
+
+    @Override
+    public String getTutorialId() {
+        return TUTORIAL_ID;
     }
 
     protected void setUnboxing(boolean unboxing) {
