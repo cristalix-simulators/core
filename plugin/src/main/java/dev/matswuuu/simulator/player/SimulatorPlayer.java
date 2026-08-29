@@ -2,6 +2,7 @@ package dev.matswuuu.simulator.player;
 
 import dev.matswuuu.simulator.aura.Aura;
 import dev.matswuuu.simulator.game.aura.AuraPlayer;
+import dev.matswuuu.simulator.game.perk.Perk;
 import dev.matswuuu.simulator.game.pet.PetPlayer;
 import dev.matswuuu.simulator.game.resource.GameResource;
 import dev.matswuuu.simulator.game.resource.ResourcePlayer;
@@ -55,6 +56,7 @@ public abstract class SimulatorPlayer implements
     private Map<String, BigNumber> statValueCache = new Object2ObjectOpenHashMap<>();
     private StatNormalizer statNormalizer = (stat, _) -> new BigNumber(stat.getValue());
     private Map<UUID, CustomWorldData> worldDataMap = new HashMap<>();
+    private Set<Perk> perks = new HashSet<>();
 
     protected SimulatorPlayer(UUID id) {
         this.id = id;

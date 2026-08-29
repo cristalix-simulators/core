@@ -17,8 +17,7 @@ public class PercentStat extends Stat {
     private double value; // Процент /100
 
     public static String getDisplayValue(double value) {
-        String prefix = value < 0 ? "" : "+";
-        return prefix + (NumberUtils.prettyFormat(Math.floor(value * 100))) + "%";
+        return Stat.getPrefix(value * 100) + (NumberUtils.prettyFormat(Math.floor(value * 100))) + "%";
     }
 
     @Override
@@ -28,7 +27,7 @@ public class PercentStat extends Stat {
 
     @Override
     public String getDisplayValue() {
-        return getDisplayValue(value);
+        return getDisplayValue(getValue());
     }
 
     @Override
@@ -52,6 +51,16 @@ public class PercentStat extends Stat {
         stat.setTextureDisplay(getTextureDisplay());
         stat.setValue(getValue());
         return stat;
+    }
+
+    @Override
+    public String getColor() {
+        return getColor(getValue() * 100);
+    }
+
+    @Override
+    public String getPrefix() {
+        return getPrefix(getValue() * 100);
     }
 
     @Override

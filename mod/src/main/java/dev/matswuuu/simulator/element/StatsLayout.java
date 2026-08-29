@@ -53,7 +53,7 @@ public class StatsLayout extends BlockElement<Mask> {
     }
 
     protected AbstractElement<?> getEntry(Stat stat) {
-        return getEntry(stat.getDisplayName(), stat.getDisplayValue());
+        return getEntry(stat.getDisplayName(), stat.getColor() + stat.getDisplayValue());
     }
 
     protected AbstractElement<?> getEntry(StatRange<?> stat) {

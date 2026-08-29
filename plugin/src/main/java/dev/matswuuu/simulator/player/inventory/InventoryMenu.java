@@ -39,7 +39,8 @@ public class InventoryMenu {
                                 var payload = new OpenPlayerInventoryPayload(
                                         playerId,
                                         component.toLegacyText(),
-                                        context.getTextures()
+                                        context.getTextures(),
+                                        simulatorPlayer.getPerks()
                                 );
                                 messageService.send(simulatorPlayer.getPlayer(), "sim:open-inv", payload);
                             })

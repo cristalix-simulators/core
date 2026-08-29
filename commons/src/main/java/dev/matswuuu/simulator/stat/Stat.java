@@ -17,6 +17,18 @@ public abstract class Stat implements Comparable<Stat> {
     private String displayName;
     private TextureDisplay textureDisplay;
 
+    public static String getColor(double value) {
+        double rounded = Math.floor(value);
+        if (rounded == 0) return "§7";
+        return rounded < 0 ? "§c" : "§a";
+    }
+
+    public static String getPrefix(double value) {
+        double rounded = Math.floor(value);
+        if (rounded == 0) return "";
+        return rounded < 0 ? "" : "+";
+    }
+
     public abstract double getValue();
 
     public abstract String getDisplayValue();
@@ -32,8 +44,16 @@ public abstract class Stat implements Comparable<Stat> {
         return other.getName().equalsIgnoreCase(getName());
     }
 
+    public String getColor() {
+        return getColor(getValue());
+    }
+
+    public String getPrefix() {
+        return getPrefix(getValue());
+    }
+
     public String getWithName() {
-        return displayName + " §a" + getDisplayValue();
+        return displayName + " " + getColor() + getDisplayValue();
     }
 
 }
