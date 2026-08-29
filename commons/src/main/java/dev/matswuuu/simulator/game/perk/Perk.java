@@ -1,14 +1,19 @@
 package dev.matswuuu.simulator.game.perk;
 
 import dev.matswuuu.simulator.game.GameObject;
+import dev.matswuuu.simulator.visual.display.Display;
+import dev.matswuuu.simulator.visual.display.texture.TextureDisplay;
 import lombok.Data;
 
 @Data
-public abstract class Perk implements GameObject {
+public class Perk implements GameObject {
+
+    public static final String TYPE = "perk";
 
     private String name;
     private String displayName;
     private String description;
+    private TextureDisplay textureDisplay;
 
     @Override
     public String getName() {
@@ -23,6 +28,11 @@ public abstract class Perk implements GameObject {
     @Override
     public String getDescription() {
         return description;
+    }
+
+    @Override
+    public Display getDisplay() {
+        return textureDisplay;
     }
 
 }

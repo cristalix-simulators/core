@@ -2,7 +2,10 @@ package dev.matswuuu.simulator.player;
 
 import com.mojang.authlib.GameProfile;
 import dev.matswuuu.simulator.SimulatorMod;
+import dev.matswuuu.simulator.element.CompoundDisplay;
 import dev.matswuuu.simulator.element.menu.AbstractMenu;
+import dev.matswuuu.simulator.element.tooltip.Tooltip;
+import dev.matswuuu.simulator.game.perk.Perk;
 import dev.xdark.clientapi.entity.FakeEntityPlayer;
 import gg.cristalix.enginex.element.Text;
 import gg.cristalix.enginex.element.carved.CarvedRectangle;
@@ -15,6 +18,7 @@ import gg.cristalix.enginex.util.EntityUtil;
 import lombok.Getter;
 import lombok.Setter;
 
+import java.util.Collection;
 import java.util.UUID;
 
 public class InventoryMenu extends AbstractMenu {
@@ -24,6 +28,7 @@ public class InventoryMenu extends AbstractMenu {
     private final VerticalLayout pageIconLayout;
     private final VerticalLayout pageLayout;
     private Text nameText;
+    private HorizontalLayout perkLayout;
     private PlayerModel playerModel;
 
     @Getter
@@ -37,7 +42,7 @@ public class InventoryMenu extends AbstractMenu {
         this.pageIconLayout = categoryLayout();
         this.pageLayout = pageLayout();
 
-        CarvedRectangle leftBlock = leftBlock();
+        VerticalLayout leftBlock = leftBlock();
         CarvedRectangle rightBlock = rightBlock();
 
         HorizontalLayout horizontalLayout = new HorizontalLayout()
@@ -48,15 +53,19 @@ public class InventoryMenu extends AbstractMenu {
         setCloseKeys(SimulatorMod.OPEN_INVENTORY);
     }
 
-    private CarvedRectangle leftBlock() {
+    private VerticalLayout leftBlock() {
         this.nameText = new Text("\uF03A")
                 .setPos(new V3(14, 14));
-        CarvedRectangle nickCarved = new CarvedRectangle()
-                .setSize(new V3(436 - 28, 16 + 14 * 2))
+        CarvedRectangle nameBlock = new CarvedRectangle()
+                .setCarveCorners(true, true, false, false)
+                .setCarveOutlines(false, false, true, false)
+                .setSize(new V3(436, 16 + 14 * 2))
                 .setColor(BACKGROUND_COLOR)
-                .setPos(new V3(0, 14))
                 .setOriginAndAlign(Relative.TOP)
                 .addChild(nameText);
+
+        this.perkLayout = new HorizontalLayout()
+                .setPos(new V3(0, nameBlock.getPosY() + nameBlock.getSizeY() + 10));
 
         this.playerModel = new PlayerModel()
                 .setOriginAndAlign(Relative.BOTTOM)
@@ -65,10 +74,14 @@ public class InventoryMenu extends AbstractMenu {
                 .p13nRender(true)
                 .setPosition(new V3(0, -28));
 
-        return new CarvedRectangle()
+        CarvedRectangle carved = new CarvedRectangle()
                 .setColor(BACKGROUND_COLOR)
                 .setSize(new V3(436, 552))
-                .addChild(nickCarved, playerModel);
+                .addChild(nameBlock, perkLayout, playerModel);
+
+        return new VerticalLayout()
+                .setSpacing(10)
+                .addChild(carved);
     }
 
     private CarvedRectangle rightBlock() {
@@ -95,13 +108,23 @@ public class InventoryMenu extends AbstractMenu {
 
     public void setPlayer(UUID playerId,
                           String playerName,
-                          GameProfile gameProfile) {
+                          GameProfile gameProfile,
+                          Collection<Perk> perks) {
         this.playerId = playerId;
         nameText.setValue(playerName);
 
         if (ENTITY == null) {
             ENTITY = EntityUtil.createFakePlayer();
             playerModel.setEntityPlayer(ENTITY);
+        }
+
+        perkLayout.clearChildren();
+        for (Perk perk : perks) {
+            CompoundDisplay display = new CompoundDisplay()
+                    .setSize(new V3(32, 32))
+                    .apply(perk.getTextureDisplay());
+            Tooltip.add(display, () -> Tooltip.update(perk));
+            perkLayout.addChild(display);
         }
 
         ENTITY.setUniqueId(playerId);

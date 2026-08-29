@@ -12,6 +12,7 @@ import dev.matswuuu.simulator.core.realm.RealmIdDeserializer;
 import dev.matswuuu.simulator.game.GameObject;
 import dev.matswuuu.simulator.game.GameObjectMixin;
 import dev.matswuuu.simulator.game.aura.persistent.AuraDocument;
+import dev.matswuuu.simulator.game.perk.Perk;
 import dev.matswuuu.simulator.game.pet.persistent.PetDocument;
 import dev.matswuuu.simulator.game.resource.GameResource;
 import dev.matswuuu.simulator.game.resource.persistent.GameResourceDocument;
@@ -96,6 +97,7 @@ public class ObjectMapperModule implements AppModule {
                     new NamedType(GameResource.class, GameResource.TYPE),
                     new NamedType(Aura.class, Aura.TYPE),
                     new NamedType(Pet.class, Pet.TYPE),
+                    new NamedType(Perk.class, Perk.TYPE),
 
                     new NamedType(FlatStatDocument.class, FlatStat.TYPE),
                     new NamedType(PercentStatDocument.class, PercentStat.TYPE),

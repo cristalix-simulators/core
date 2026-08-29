@@ -5,6 +5,7 @@ import dev.matswuuu.simulator.event.EventService;
 import dev.matswuuu.simulator.game.GameObject;
 import dev.matswuuu.simulator.game.aura.AuraService;
 import dev.matswuuu.simulator.game.GameObjectService;
+import dev.matswuuu.simulator.game.perk.PerkService;
 import dev.matswuuu.simulator.game.pet.PetService;
 import dev.matswuuu.simulator.game.resource.GameResource;
 import dev.matswuuu.simulator.game.resource.config.GameResourceConfig;
@@ -44,6 +45,7 @@ public abstract class SimulatorPlayerInitializer<T extends SimulatorPlayer> {
     protected final GameObjectService gameObjectService;
     protected final AuraService auraService;
     protected final PetService petService;
+    protected final PerkService perkService;
     protected final EventService eventService;
     protected final PlayerSettingsService settingsService;
     protected final VisualObjectService visualObjectService;
@@ -57,6 +59,7 @@ public abstract class SimulatorPlayerInitializer<T extends SimulatorPlayer> {
                                          GameObjectService gameObjectService,
                                          AuraService auraService,
                                          PetService petService,
+                                         PerkService perkService,
                                          EventService eventService,
                                          PlayerSettingsService settingsService,
                                          VisualObjectService visualObjectService,
@@ -69,6 +72,7 @@ public abstract class SimulatorPlayerInitializer<T extends SimulatorPlayer> {
         this.gameObjectService = gameObjectService;
         this.auraService = auraService;
         this.petService = petService;
+        this.perkService = perkService;
         this.eventService = eventService;
         this.settingsService = settingsService;
         this.visualObjectService = visualObjectService;
@@ -83,8 +87,8 @@ public abstract class SimulatorPlayerInitializer<T extends SimulatorPlayer> {
         SimulatorPlayerInventory playerInventory = simulatorPlayer.getInventory();
         playerService.initializeInventory(playerInventory);
         eventService.givePoints(simulatorPlayer);
-
         statService.registerStats(simulatorPlayer);
+        perkService.initializePerks(simulatorPlayer);
 
         Map<String, Double> initialResources = resourceConfig.get().getInitialResources();
         for (GameResourceDefinition definition : gameObjectService.getAllDefinitions(GameResourceDefinition.class)) {

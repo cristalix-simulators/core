@@ -4,6 +4,7 @@ import dev.matswuuu.config.ConfigSupplier;
 import dev.matswuuu.config.ConfigurationService;
 import dev.matswuuu.simulator.awakening.config.AwakeningConfig;
 import dev.matswuuu.simulator.game.aura.config.AuraConfig;
+import dev.matswuuu.simulator.game.perk.config.PerkConfig;
 import dev.matswuuu.simulator.game.pet.config.PetConfig;
 import dev.matswuuu.simulator.donate.config.DonateConfig;
 import dev.matswuuu.simulator.event.config.EventConfig;
@@ -42,6 +43,7 @@ public abstract class ConfigModule extends BaseConfigModule {
     private ConfigSupplier<GameResourceConfig> gameResourceConfig;
     private ConfigSupplier<AuraConfig> auraConfig;
     private ConfigSupplier<PetConfig> petConfig;
+    private ConfigSupplier<PerkConfig> perkConfig;
     private ConfigSupplier<RebirthConfig> rebirthConfig;
     private ConfigSupplier<AwakeningConfig> awakeningConfig;
     private ConfigSupplier<EventConfig> eventConfig;
@@ -86,6 +88,7 @@ public abstract class ConfigModule extends BaseConfigModule {
         this.gameResourceConfig = service.registerConfig(GameResourceConfig.class, "simulator.resource");
         this.auraConfig = service.registerConfig(AuraConfig.class, "simulator.aura");
         this.petConfig = service.registerConfig(PetConfig.class, "simulator.pet");
+        this.perkConfig = service.registerConfig(PerkConfig.class, "simulator.perk");
         this.rebirthConfig = service.registerConfig(RebirthConfig.class, "simulator.rebirth");
         this.awakeningConfig = service.registerConfig(AwakeningConfig.class, "simulator.awakening");
         this.eventConfig = service.registerConfig(EventConfig.class, "simulator.event");

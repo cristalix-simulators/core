@@ -31,9 +31,11 @@ public class FlatStatRange extends StatRange<FlatStat> {
     @Override
     public String getDisplayValue() {
         DoubleRange value = getValue();
+        String minColor = Stat.getColor(value.getMin());
         String min = FlatStat.getDisplayValue(value.getMin());
+        String maxColor = Stat.getColor(value.getMax());
         String max = FlatStat.getDisplayValue(value.getMax());
-        return String.format("от §a%s§r до §a%s§r", min, max);
+        return String.format("от %s%s§r до %s%s§r", minColor, min, maxColor, max);
     }
 
 }

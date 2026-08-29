@@ -3,6 +3,7 @@ package dev.matswuuu.simulator.player;
 import com.mojang.authlib.GameProfile;
 import dev.matswuuu.message.MessageService;
 import dev.matswuuu.simulator.Bean;
+import dev.matswuuu.simulator.game.perk.Perk;
 import dev.matswuuu.simulator.player.inventory.OpenPlayerInventoryPayload;
 import dev.xdark.clientapi.event.gui.ScreenDisplay;
 import dev.xdark.clientapi.gui.ingame.InventorySurvivalScreen;
@@ -10,6 +11,8 @@ import gg.cristalix.enginex.Enginex;
 import gg.cristalix.enginex.util.EntityUtil;
 import lombok.Getter;
 
+import java.util.Collection;
+import java.util.Set;
 import java.util.UUID;
 
 public class InventoryMenuManager implements Bean {
@@ -31,21 +34,15 @@ public class InventoryMenuManager implements Bean {
                     UUID playerId = payload.getPlayerId();
                     String playerName = payload.getPlayerName();
                     GameProfile gameProfile = EntityUtil.createFakeGameProfile(payload.getSkinTextures(), playerId);
-                    if (Enginex.getCurrentScreen() instanceof InventoryMenu) {
-                        InventoryMenu inventoryMenu = (InventoryMenu) Enginex.getCurrentScreen();
-                        inventoryMenu.setPlayer(playerId, playerName, gameProfile);
-                    } else {
-                        open(playerId, playerName, gameProfile);
+                    Collection<Perk> perks = payload.getPerks();
+
+                    inventoryMenu.setPlayer(playerId, playerName, gameProfile, perks);
+
+                    if (!(Enginex.getCurrentScreen() instanceof InventoryMenu)) {
+                        inventoryMenu.open();
                     }
                 }
         );
-    }
-
-    public void open(UUID playerId,
-                     String playerName,
-                     GameProfile gameProfile) {
-        inventoryMenu.setPlayer(playerId, playerName, gameProfile);
-        inventoryMenu.open();
     }
 
     public void open(UUID playerId) {

@@ -1,6 +1,7 @@
 package dev.matswuuu.simulator.stat.range;
 
 import dev.matswuuu.simulator.random.DoubleRange;
+import dev.matswuuu.simulator.stat.FlatStat;
 import dev.matswuuu.simulator.stat.PercentStat;
 import dev.matswuuu.simulator.stat.Stat;
 import lombok.Data;
@@ -31,9 +32,11 @@ public class PercentStatRange extends StatRange<PercentStat> {
     @Override
     public String getDisplayValue() {
         DoubleRange value = getValue();
+        String minColor = Stat.getColor(value.getMin() * 100);
         String min = PercentStat.getDisplayValue(value.getMin());
+        String maxColor = Stat.getColor(value.getMax() * 100);
         String max = PercentStat.getDisplayValue(value.getMax());
-        return String.format("от §a%s§r до §a%s§r", min, max);
+        return String.format("от %s%s§r до %s%s§r", minColor, min, maxColor, max);
     }
 
 }
