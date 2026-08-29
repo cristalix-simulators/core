@@ -73,6 +73,11 @@ public abstract class SimulatorPlayer implements
         );
     }
 
+    public static <T extends SimulatorPlayer> T get(UUID playerId) {
+        Player player = Bukkit.getPlayer(playerId);
+        return player == null ? null : player.getBungeePlayer();
+    }
+
     public abstract SimulatorPlayerInventory createInventory();
 
     public abstract SimulatorPlayerDocument<? extends SimulatorPlayer> toDocument();

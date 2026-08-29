@@ -48,8 +48,7 @@ public class Tooltip extends AbstractTooltip<VerticalLayout> {
         nameText = new Text()
                 .setScale(1.16)
                 .setFont(Font.MINECRAFT_FIVE)
-                .setPos(new V3(14, 14))
-                .setOriginAndAlign(Relative.TOP_LEFT);
+                .setPos(new V3(14, 14));
         nameCarved = new CarvedRectangle()
                 .setCarveCorners(true, true, false, false)
                 .setColor(Palette.GREY_MIDDLE)
@@ -109,9 +108,9 @@ public class Tooltip extends AbstractTooltip<VerticalLayout> {
 
     private void resize() {
         descriptionText.setAutoSkip(1);
-        double x = Math.max(nameText.getSize().getX(), layout.getSize().getX());
+        double x = Math.max(nameText.getScaledSizeX(), layout.getSize().getX());
         x = Math.max(x, MIN_SIZE.getX());
-        nameCarved.setSize(new V3(x + 28, nameText.getSize().getY() + 28));
+        nameCarved.setSize(new V3(x + 28, nameText.getScaledSizeY() + 28));
         descriptionText.setAutoSkip(x);
     }
 

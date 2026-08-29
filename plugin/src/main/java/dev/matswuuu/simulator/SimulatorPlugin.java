@@ -2,6 +2,7 @@ package dev.matswuuu.simulator;
 
 import com.destroystokyo.paper.PaperConfig;
 import dev.matswuuu.fakeentity.FakeEntityAPI;
+import dev.matswuuu.simulator.world.zone.ZoneIntersectionListener;
 import net.cristalix.paper.DefaultChunkData;
 import net.cristalix.paper.biome.EmptyChunkBiome;
 import net.cristalix.paper.light.FixedChunkLight;
