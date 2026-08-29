@@ -9,6 +9,8 @@ import dev.matswuuu.simulator.game.perk.Perk;
 import dev.xdark.clientapi.entity.FakeEntityPlayer;
 import gg.cristalix.enginex.element.Text;
 import gg.cristalix.enginex.element.carved.CarvedRectangle;
+import gg.cristalix.enginex.element.layout.LayoutPriority;
+import gg.cristalix.enginex.element.layout.type.Flex;
 import gg.cristalix.enginex.element.layout.type.HorizontalLayout;
 import gg.cristalix.enginex.element.layout.type.VerticalLayout;
 import gg.cristalix.enginex.element.player.PlayerModel;
@@ -28,7 +30,7 @@ public class InventoryMenu extends AbstractMenu {
     private final VerticalLayout pageIconLayout;
     private final VerticalLayout pageLayout;
     private Text nameText;
-    private HorizontalLayout perkLayout;
+    private Flex perkLayout;
     private PlayerModel playerModel;
 
     @Getter
@@ -64,8 +66,9 @@ public class InventoryMenu extends AbstractMenu {
                 .setOriginAndAlign(Relative.TOP)
                 .addChild(nameText);
 
-        this.perkLayout = new HorizontalLayout()
-                .setPos(new V3(0, nameBlock.getPosY() + nameBlock.getSizeY() + 10));
+        this.perkLayout = new Flex(LayoutPriority.HORIZONTAL, 436 - 20)
+                .setSpacing(8)
+                .setPos(new V3(10, nameBlock.getPosY() + nameBlock.getSizeY() + 10));
 
         this.playerModel = new PlayerModel()
                 .setOriginAndAlign(Relative.BOTTOM)
@@ -121,7 +124,7 @@ public class InventoryMenu extends AbstractMenu {
         perkLayout.clearChildren();
         for (Perk perk : perks) {
             CompoundDisplay display = new CompoundDisplay()
-                    .setSize(new V3(32, 32))
+                    .setSize(new V3(42, 42))
                     .apply(perk.getTextureDisplay());
             Tooltip.add(display, () -> Tooltip.update(perk));
             perkLayout.addChild(display);

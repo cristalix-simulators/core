@@ -17,7 +17,6 @@ public class UpgradeTreeConfig {
     private String description;
     private boolean resetButtonEnabled;
     private boolean resetButtonActive;
-    @NotEmpty
     private Set<UpgradeTreeNodeConfig> nodes;
 
     @Data

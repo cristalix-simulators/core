@@ -112,6 +112,7 @@ import dev.matswuuu.simulator.world.command.OpenWorldTeleportMenuCommand;
 import dev.matswuuu.simulator.world.command.WorldTeleportCommand;
 import dev.matswuuu.simulator.world.listener.PlayerFlexibleNpcInteractWorldEventListener;
 import dev.matswuuu.simulator.world.listener.WorldListener;
+import dev.matswuuu.simulator.world.zone.ZoneIntersectionService;
 import dev.matswuuu.wada.WadaAddons;
 import dev.matswuuu.wada.menu.IAddonsMenuManager;
 import dev.matswuuu.wada.menu.donate.IDonateMenuModule;
@@ -146,6 +147,7 @@ public abstract class SimulatorModule<T extends ConfigModule> extends AbstractMo
     protected PermissionService permissionService;
     protected DonateService donateService;
     protected SimulatorWorldService worldService;
+    protected ZoneIntersectionService zoneIntersectionService;
     protected FakeMiningService fakeMiningService;
     protected ResourcePackService resourcePackService;
     protected LeaderboardService leaderboardService;
@@ -199,6 +201,7 @@ public abstract class SimulatorModule<T extends ConfigModule> extends AbstractMo
     @Override
     protected void registerEventListeners() {
         PluginManager pluginManager = plugin.getServer().getPluginManager();
+        pluginManager.registerEvents(zoneIntersectionService, plugin);
         pluginManager.registerEvents(new PlayerDataLoadEventListener(
                 playerFactory, playerInitializer, objectMapper), plugin);
         pluginManager.registerEvents(new PlayerJoinEventListener(playerInitializer), plugin);
@@ -300,6 +303,8 @@ public abstract class SimulatorModule<T extends ConfigModule> extends AbstractMo
         this.messageService = new MessageServiceImpl(plugin, objectMapper);
 
         this.worldService = new SimulatorWorldService(plugin, mapService, configModule.getWorldConfig());
+        this.zoneIntersectionService = new ZoneIntersectionService();
+        Bukkit.getScheduler().runTaskTimer(plugin, zoneIntersectionService::updateStates, 0, 4);
         this.fakeMiningService = new FakeMiningService();
         Bukkit.getScheduler().runTaskTimer(plugin, fakeMiningService::tick, 0, FakeMiningService.TICKS_INTERVAL);
 
