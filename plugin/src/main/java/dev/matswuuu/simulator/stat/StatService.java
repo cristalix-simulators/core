@@ -51,8 +51,8 @@ public class StatService {
 
     public void enrich(GameObjectConfig config) {
         for (GameObjectDefinition<?> definition : config.getDefinitions()) {
-            if (definition instanceof HasStatsDefinition) {
-                enrich((HasStatsDefinition) definition);
+            if (definition instanceof HasStatsDefinition hasStatsDefinition) {
+                enrich(hasStatsDefinition);
             }
         }
     }
@@ -60,17 +60,19 @@ public class StatService {
     public void enrich(HasStatsDefinition definition) {
         StatRangeSet stats = definition.getStats();
         for (StatRange<?> range : stats.getStats()) {
-            resolve(range);
+            getStatDefinition(range.getName()).ifPresent(statDefinition -> {
+                range.setDisplayName(statDefinition.getDisplayName());
+                range.setTextureDisplay(statDefinition.getTextureDisplay());
+            });
         }
     }
 
-    public void resolve(StatRange<?> range) {
-        for (StatDefinition statDefinition : statConfig.get().getStats()) {
-            if (statDefinition.getName().equals(range.getName())) {
-                range.setDisplayName(statDefinition.getDisplayName());
-                range.setTextureDisplay(statDefinition.getTextureDisplay());
-                return;
-            }
+    public void enrich(HasStats hasStats) {
+        for (Stat stat : hasStats.getStats()) {
+            getStatDefinition(stat.getName()).ifPresent(statDefinition -> {
+                stat.setDisplayName(statDefinition.getDisplayName());
+                stat.setTextureDisplay(statDefinition.getTextureDisplay());
+            });
         }
     }
 

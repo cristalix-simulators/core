@@ -3,14 +3,17 @@ package dev.matswuuu.simulator.game.aura;
 import dev.matswuuu.simulator.aura.Aura;
 import dev.matswuuu.simulator.game.GameObjectFactory;
 import dev.matswuuu.simulator.game.aura.config.AuraDefinition;
-import dev.matswuuu.simulator.game.aura.config.AuraTextureDisplay;
-import dev.matswuuu.simulator.visual.display.texture.TextureDisplay;
-import gg.cristalix.wada.component.aura.data.AuraTexture;
+import dev.matswuuu.simulator.stat.StatService;
 
-import java.util.Optional;
 import java.util.UUID;
 
 public class AuraFactory implements GameObjectFactory<AuraDefinition, Aura> {
+
+    private final StatService statService;
+
+    public AuraFactory(StatService statService) {
+        this.statService = statService;
+    }
 
     @Override
     public Class<?> getDefinitionType() {
@@ -35,6 +38,7 @@ public class AuraFactory implements GameObjectFactory<AuraDefinition, Aura> {
             aura.setTextureDisplay(definition.getTextureDisplay());
             aura.setRarity(definition.getRarity());
             definition.getStats().normalize(aura.getStats());
+            statService.enrich(aura);
         }
     }
 

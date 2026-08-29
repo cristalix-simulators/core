@@ -5,6 +5,7 @@ import dev.matswuuu.simulator.AppModule;
 import dev.matswuuu.simulator.mongo.MongoConfig;
 import dev.matswuuu.simulator.player.SimulatorPlayer;
 import dev.matswuuu.simulator.player.persistence.SimulatorPlayerDocument;
+import lombok.extern.slf4j.Slf4j;
 import org.bukkit.Bukkit;
 import org.bukkit.entity.Player;
 import org.bukkit.plugin.Plugin;
@@ -16,7 +17,11 @@ import ru.cristalix.core.database.nosql.mongo.MongoDatabase;
 import tools.jackson.databind.ObjectMapper;
 
 import java.util.UUID;
+import java.util.concurrent.CompletionException;
+import java.util.concurrent.TimeUnit;
+import java.util.concurrent.TimeoutException;
 
+@Slf4j
 public class MongoModule implements AppModule {
 
     private final Plugin plugin;
@@ -55,7 +60,18 @@ public class MongoModule implements AppModule {
     @Override
     public void init() {
         this.c7xDatabase = new MongoDatabase();
-        c7xDatabase.connect(mongoConfig.getConnectionString()).join();
+        try {
+            c7xDatabase
+                    .connect(mongoConfig.getConnectionString())
+                    .orTimeout(10, TimeUnit.SECONDS)
+                    .join();
+        } catch (CompletionException e) {
+            if (e.getCause() instanceof TimeoutException) {
+                log.error("MongoDB connection timed out", e);
+            } else {
+                log.error("MongoDB connection failed", e);
+            }
+        }
 
         String playerCollection = mongoConfig.getPlayerCollection();
         PlayerDataService playerDataService = new PlayerDataService(c7xDatabase, playerCollection);

@@ -316,8 +316,8 @@ public abstract class SimulatorModule<T extends ConfigModule> extends AbstractMo
         registerStatConfig(configModule.getAuraConfig());
         registerStatConfig(configModule.getPetConfig());
         gameObjectService.registerFactory(new GameResourceFactory());
-        gameObjectService.registerFactory(new AuraFactory());
-        gameObjectService.registerFactory(new PetFactory());
+        gameObjectService.registerFactory(new AuraFactory(statService));
+        gameObjectService.registerFactory(new PetFactory(statService));
         this.auraService = new AuraService();
         this.petService = new PetService(playerService, configModule.getPetConfig());
 

@@ -1,10 +1,13 @@
 package dev.matswuuu.simulator.element.menu;
 
+import dev.matswuuu.simulator.element.block.BlockElement;
+import dev.matswuuu.simulator.element.block.TitleElement;
 import dev.matswuuu.simulator.element.error.ErrorModal;
 import dev.matswuuu.simulator.element.header.Footer;
 import dev.matswuuu.simulator.element.header.Header;
 import dev.matswuuu.simulator.settings.KeyBind;
 import dev.matswuuu.simulator.tutorial.TutorialMenu;
+import dev.matswuuu.simulator.tutorial.TutorialModal;
 import dev.matswuuu.simulator.tutorial.TutorialSequence;
 import dev.xdark.clientapi.gui.Screen;
 import dev.xdark.clientapi.render.font.Font;
@@ -48,20 +51,20 @@ public abstract class AbstractMenu extends GuiScreenResize<VerticalLayout> imple
         addModals(errorModal);
     }
 
-    public static AbstractElement<?> getTitleElement(String title, double sizeX) {
-        Text text = new Text(title.toUpperCase())
-                .setId("title_text")
-                .setFont(Font.MINECRAFT_FIVE);
-        Rectangle line = new Rectangle()
-                .setColor(Palette.GRAY_28)
-                .setSize(new V3(sizeX / 2, 2));
-        HorizontalLayout layout = new HorizontalLayout()
-                .setSpacing(14)
-                .setOriginAndAlign(Relative.CENTER)
-                .addChild(line.clone(), text, line.clone());
-        return new Mask()
-                .setSize(new V3(sizeX, 16))
-                .addChild(layout);
+    public static <T extends AbstractElement<?>> BlockElement<T> getBlock(String title,
+                                                                          double maxWidth,
+                                                                          T content) {
+        BlockElement<T> blockElement = new BlockElement<>(content)
+                .setMaxWidth(maxWidth);
+        blockElement.getTitleElement()
+                .setTitle(title);
+        return blockElement;
+    }
+
+    public static TitleElement getTitleElement(String title, double maxWidth) {
+        return new TitleElement()
+                .setTitle(title)
+                .setMaxWidth(maxWidth);
     }
 
     public static VerticalLayout getBlock(AbstractElement<?> title,
@@ -103,6 +106,12 @@ public abstract class AbstractMenu extends GuiScreenResize<VerticalLayout> imple
     @Override
     public TutorialSequence getTutorialSequence() {
         return tutorialSequence;
+    }
+
+    @Override
+    public void init() {
+        TutorialMenu.super.init();
+        addModals(new TutorialModal());
     }
 
     @Override

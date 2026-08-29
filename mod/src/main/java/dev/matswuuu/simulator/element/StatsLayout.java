@@ -1,0 +1,83 @@
+package dev.matswuuu.simulator.element;
+
+import dev.matswuuu.simulator.element.block.BlockElement;
+import dev.matswuuu.simulator.element.menu.AbstractMenu;
+import dev.matswuuu.simulator.random.IntRange;
+import dev.matswuuu.simulator.stat.Stat;
+import dev.matswuuu.simulator.stat.range.StatRange;
+import dev.matswuuu.simulator.stat.range.StatRangeSet;
+import gg.cristalix.enginex.color.palette.Palette;
+import gg.cristalix.enginex.element.AbstractElement;
+import gg.cristalix.enginex.element.Rectangle;
+import gg.cristalix.enginex.element.Text;
+import gg.cristalix.enginex.element.layout.LayoutPriority;
+import gg.cristalix.enginex.element.layout.type.GridLayout;
+import gg.cristalix.enginex.element.layout.type.VerticalLayout;
+import gg.cristalix.enginex.element.mask.Mask;
+import gg.cristalix.enginex.event.element.LayoutRescaleEvent;
+import gg.cristalix.enginex.math.Relative;
+import gg.cristalix.enginex.math.V3;
+import lombok.Getter;
+
+import java.util.Collection;
+
+public class StatsLayout extends BlockElement<Mask> {
+
+    @Getter
+    private final GridLayout layout;
+    private boolean autoUpdateTitle = true;
+
+    public StatsLayout() {
+        super(new Mask());
+        this.layout = new GridLayout(LayoutPriority.VERTICAL);
+
+        Mask mask = getContent()
+                .setOutlineColor(Palette.getOutlineColor(AbstractMenu.BACKGROUND_COLOR))
+                .addChild(layout);
+        layout.registerEvent(LayoutRescaleEvent.class, event -> mask.setSize(layout.getSize()));
+    }
+
+    private Rectangle getEntry(String displayName, String displayValue) {
+        int index = layout.getChildCount();
+
+        Text keyText = new Text(displayName)
+                .setPos(new V3(8, 0))
+                .setOriginAndAlign(Relative.LEFT);
+        Text valueText = new Text(displayValue)
+                .setPos(new V3(-8, 0))
+                .setOriginAndAlign(Relative.RIGHT);
+        return new Rectangle()
+                .setSize(new V3(titleElement.getMaxWidth(), 32))
+                .setColor(index % 2 == 0 ? Palette.GRAY_DARK_62 : Palette.GRAY_62)
+                .addChild(keyText, valueText);
+    }
+
+    protected AbstractElement<?> getEntry(Stat stat) {
+        return getEntry(stat.getDisplayName(), stat.getDisplayValue());
+    }
+
+    protected AbstractElement<?> getEntry(StatRange<?> stat) {
+        return getEntry(stat.getDisplayName(), stat.getDisplayValue());
+    }
+
+    public StatsLayout setStats(Collection<Stat> stats) {
+        if (autoUpdateTitle) {
+            titleElement.setTitle("Статы");
+        }
+        layout.clearChildren();
+        stats.stream().map(this::getEntry).forEach(layout::addChild);
+        return this;
+    }
+
+    public StatsLayout setStats(StatRangeSet stats) {
+        if (autoUpdateTitle) {
+            IntRange statsCount = stats.getCount();
+            titleElement.setTitle(String.format("Статы (от %s до %s)", statsCount.getMin(), statsCount.getMax()));
+        }
+
+        layout.clearChildren();
+        stats.getStats().stream().map(this::getEntry).forEach(layout::addChild);
+        return this;
+    }
+
+}

@@ -102,6 +102,7 @@ public class Tooltip extends AbstractTooltip<VerticalLayout> {
         }
         characteristicsLayout.setEnabled(characteristicsLayout.getChildCount() > 0);
         descriptionText.setValue(description);
+        descriptionText.setEnabled(description != null && !description.isEmpty());
 
         resize();
     }

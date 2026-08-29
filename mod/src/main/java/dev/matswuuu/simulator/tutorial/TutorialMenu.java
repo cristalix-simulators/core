@@ -20,7 +20,9 @@ public interface TutorialMenu extends TutorialHandler {
         if (screen instanceof GuiScreenResize) {
             GuiScreenResize<?> resize = (GuiScreenResize<?>) screen;
             AbstractButton<?> button = resize.getElementById("tutorial-button", AbstractButton.class);
-            if (button != null) resize.updateResize(button, false);
+            if (button != null) {
+                resize.updateResize(button, false);
+            }
         }
 
         return TutorialHandler.super.tryOpenTutorial();

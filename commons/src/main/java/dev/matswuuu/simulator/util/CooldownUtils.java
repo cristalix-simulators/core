@@ -13,7 +13,8 @@ public class CooldownUtils {
 
     private void clear(String id) {
         long time = cooldownMap.getOrDefault(id, 0L);
-        if (System.currentTimeMillis() - time > TimeUnit.MINUTES.toMillis(5)) {
+        long now = System.currentTimeMillis();
+        if (now > time || now - time > TimeUnit.MINUTES.toMillis(5)) {
             cooldownMap.remove(id);
         }
     }

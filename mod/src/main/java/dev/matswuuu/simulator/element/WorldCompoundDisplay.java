@@ -55,17 +55,7 @@ public class WorldCompoundDisplay extends AbstractElement<WorldCompoundDisplay> 
                     .setSize(getSize());
         }
         addChild(image);
-
-        if (model != null) {
-            removeChild(model);
-        }
-        if (itemRender != null) {
-            removeChild(itemRender);
-        }
-        if (text != null) {
-            removeChild(text);
-        }
-
+        removeChild(model, itemRender, text);
         return this;
     }
 
@@ -97,17 +87,7 @@ public class WorldCompoundDisplay extends AbstractElement<WorldCompoundDisplay> 
         }
         itemRender.setItem(itemStack);
         addChild(itemRender);
-
-        if (model != null) {
-            removeChild(model);
-        }
-        if (image != null) {
-            removeChild(image);
-        }
-        if (text != null) {
-            removeChild(text);
-        }
-
+        removeChild(model, image, text);
         return this;
     }
 
@@ -116,21 +96,9 @@ public class WorldCompoundDisplay extends AbstractElement<WorldCompoundDisplay> 
             text = new Text()
                     .setSize(getSize());
         }
-        text.setValue(textDisplay.getText());
-        if (textDisplay.getFont() != null) {
-            text.setFont(textDisplay.getFont());
-        }
+        CompoundDisplay.applyText(text, textDisplay);
         addChild(text);
-
-        if (model != null) {
-            removeChild(model);
-        }
-        if (itemRender != null) {
-            removeChild(itemRender);
-        }
-        if (image != null) {
-            removeChild(image);
-        }
+        removeChild(model, itemRender, image);
 
         return this;
     }
@@ -169,15 +137,7 @@ public class WorldCompoundDisplay extends AbstractElement<WorldCompoundDisplay> 
         model.setSize(getSize());
 
         addChild(model);
-        if (itemRender != null) {
-            removeChild(itemRender);
-        }
-        if (image != null) {
-            removeChild(image);
-        }
-        if (text != null) {
-            removeChild(text);
-        }
+        removeChild(itemRender, image, text);
 
         return this;
     }

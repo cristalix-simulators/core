@@ -36,4 +36,8 @@ public abstract class StatRange<T extends Stat> {
         return stat.getName().equals(name);
     }
 
+    public String getWithName() {
+        return displayName + " " + getDisplayValue();
+    }
+
 }

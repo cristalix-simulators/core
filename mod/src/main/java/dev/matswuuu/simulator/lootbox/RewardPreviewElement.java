@@ -3,8 +3,11 @@ package dev.matswuuu.simulator.lootbox;
 import dev.matswuuu.message.MessageService;
 import dev.matswuuu.simulator.SimulatorTexture;
 import dev.matswuuu.simulator.element.CompoundDisplay;
+import dev.matswuuu.simulator.element.RarityHighlight;
+import dev.matswuuu.simulator.element.menu.AbstractMenu;
 import dev.matswuuu.simulator.element.tooltip.Tooltip;
 import dev.matswuuu.simulator.lootbox.payload.BanLootBoxRewardPayload;
+import gg.cristalix.enginex.color.Color;
 import gg.cristalix.enginex.color.palette.ButtonColor;
 import gg.cristalix.enginex.color.palette.Palette;
 import gg.cristalix.enginex.element.Image;
@@ -47,18 +50,27 @@ public class RewardPreviewElement extends Button {
         CarvedRectangle probabilityCarved = new CarvedRectangle()
                 .setCarveCorners(false, false, true, true)
                 .setCarveOutlines(false, false, false, false)
-                .setColor(Palette.BLACK_28)
+                .setColor(Palette.BLACK_62)
                 .setSize(new V3(SIZE.getX() - 4, 30))
                 .setPosY(-2)
                 .setOriginAndAlign(Relative.BOTTOM)
                 .addChild(probabilityText);
 
-        setOutlineGradientHeight(0.5);
-        setOutlineGradientColor(menu.getRarityColorProvider().apply(reward));
+        Color rarityColor = menu.getRarityColorProvider().apply(reward);
+        RarityHighlight rarityHighlight = new RarityHighlight();
+        rarityHighlight.setSize(SIZE);
+        rarityHighlight.getImage()
+                .setTexture(SimulatorTexture.BACKGROUND_3)
+                .setColor(rarityColor)
+                .setSize(new V3(250, 100))
+                .setOriginAndAlign(Relative.BOTTOM);
+
+        setOutlineGradientHeight(0.15);
+        setOutlineGradientColor(rarityColor);
         setButtonColor(ButtonColor.GRAY_62);
         setSize(SIZE);
         setOriginAndAlign(Relative.CENTER);
-        addChild(compoundDisplay, probabilityCarved, banImage);
+        addChild(compoundDisplay, probabilityCarved, banImage, rarityHighlight);
 
         registerEvent(ButtonRightActionEvent.class, event -> {
             setBanned(!banned);

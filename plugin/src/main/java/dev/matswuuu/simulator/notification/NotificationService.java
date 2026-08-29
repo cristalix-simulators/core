@@ -18,13 +18,20 @@ public class NotificationService {
         this.messageService = messageService;
     }
 
+    public static String format(String message, Object... args) {
+        if (message == null) {
+            return null;
+        }
+        return message.startsWith("i18n") ? I18n.of(message, args) : message.formatted(args);
+    }
+
     public static void send(SimulatorPlayer simulatorPlayer, Notification notification) {
         INSTANCE.messageService.send(simulatorPlayer.getPlayer(), "sim:show-notif", notification);
     }
 
     public static void send(SimulatorPlayer simulatorPlayer, String message, Object... args) {
         Notification notification = new Notification();
-        notification.setMessage(message.startsWith("i18n") ? I18n.of(message, args) : message.formatted(args));
+        notification.setMessage(format(message, args));
         send(simulatorPlayer, notification);
     }
 

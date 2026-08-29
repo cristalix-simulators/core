@@ -3,10 +3,17 @@ package dev.matswuuu.simulator.game.pet;
 import dev.matswuuu.simulator.game.GameObjectFactory;
 import dev.matswuuu.simulator.game.pet.config.PetDefinition;
 import dev.matswuuu.simulator.pet.Pet;
+import dev.matswuuu.simulator.stat.StatService;
 
 import java.util.UUID;
 
 public class PetFactory implements GameObjectFactory<PetDefinition, Pet> {
+
+    private final StatService statService;
+
+    public PetFactory(StatService statService) {
+        this.statService = statService;
+    }
 
     @Override
     public Class<?> getDefinitionType() {
@@ -31,6 +38,7 @@ public class PetFactory implements GameObjectFactory<PetDefinition, Pet> {
             pet.setModelDisplay(definition.getModelDisplay());
             pet.setRarity(definition.getRarity());
             definition.getStats().normalize(pet.getStats());
+            statService.enrich(pet);
         }
     }
 
