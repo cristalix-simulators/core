@@ -1,6 +1,7 @@
 stages:
   - build
   - docker
+  - publish
 
 variables:
   GRADLE_USER_HOME: "$CI_PROJECT_DIR/.gradle"
@@ -85,3 +86,11 @@ docker-queue:
 
     - docker tag "$QUEUE_IMAGE" "$CI_REGISTRY_IMAGE/queue:latest"
     - docker push "$CI_REGISTRY_IMAGE/queue:latest"
+
+publish:
+  stage: publish
+  image: gradle:9-jdk25
+  script:
+    - apt-get update && apt-get install -y openjdk-8-jdk-headless
+    - chmod +x ./gradlew
+    - ./gradlew publishModules --parallel

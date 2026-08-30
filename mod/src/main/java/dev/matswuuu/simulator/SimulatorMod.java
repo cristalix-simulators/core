@@ -18,7 +18,6 @@ import dev.matswuuu.simulator.settings.KeyBind;
 import dev.matswuuu.simulator.stat.Stat;
 import dev.matswuuu.simulator.stat.range.StatRange;
 import dev.matswuuu.simulator.tutorial.TutorialService;
-import dev.matswuuu.simulator.upgradetree.TreeManager;
 import dev.matswuuu.simulator.util.MessageUtils;
 import dev.matswuuu.simulator.visual.VisualObjectService;
 import dev.matswuuu.simulator.visual.beam.BeamManager;
@@ -66,7 +65,6 @@ public abstract class SimulatorMod extends Mod {
         registerBean(new RebirthMenuManager());
         registerBean(new WorldTeleportMenuManager());
         registerBean(new EventMenuManager());
-        registerBean(new TreeManager());
         registerBean(new QuestMenuManager());
 
         visualObjectService.registerVisualType(DonateButtonData.TYPE, DonateButtonData.class);

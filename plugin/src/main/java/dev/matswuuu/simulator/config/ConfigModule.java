@@ -16,7 +16,6 @@ import dev.matswuuu.simulator.player.config.PlayerConfig;
 import dev.matswuuu.simulator.player.inventory.InventoryConfig;
 import dev.matswuuu.simulator.rebirth.config.RebirthConfig;
 import dev.matswuuu.simulator.stat.config.StatConfig;
-import dev.matswuuu.simulator.upgradetree.config.UpgradeTreeConfig;
 import dev.matswuuu.simulator.visual.VisualObjectConfig;
 import dev.matswuuu.simulator.visual.donate.DonateButtonConfig;
 import dev.matswuuu.simulator.visual.text.VisualTextConfig;
@@ -48,7 +47,6 @@ public abstract class ConfigModule extends BaseConfigModule {
     private ConfigSupplier<AwakeningConfig> awakeningConfig;
     private ConfigSupplier<EventConfig> eventConfig;
     private ConfigSupplier<WorldDisplayConfig> worldDisplayConfig;
-    private ConfigSupplier<UpgradeTreeConfig> upgradeTreeConfig;
     private ConfigSupplier<DonateButtonConfig> donateButtonConfig;
     private ConfigSupplier<TutorialButtonConfig> tutorialButtonConfig;
     private ConfigSupplier<VisualTextConfig> visualTextConfig;
@@ -93,7 +91,6 @@ public abstract class ConfigModule extends BaseConfigModule {
         this.awakeningConfig = service.registerConfig(AwakeningConfig.class, "simulator.awakening");
         this.eventConfig = service.registerConfig(EventConfig.class, "simulator.event");
         this.worldDisplayConfig = service.registerConfig(WorldDisplayConfig.class, "simulator.visual.worldDisplay");
-        this.upgradeTreeConfig = service.registerConfig(UpgradeTreeConfig.class, "simulator.upgradeTree");
         this.donateButtonConfig = service.registerConfig(DonateButtonConfig.class, "simulator.visual.donateButton");
         this.tutorialButtonConfig = service.registerConfig(TutorialButtonConfig.class, "simulator.visual.tutorialButton");
         this.visualTextConfig = service.registerConfig(VisualTextConfig.class, "simulator.visual.text");

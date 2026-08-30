@@ -5,6 +5,7 @@ import dev.matswuuu.simulator.rebirth.config.upgrade.RebirthUpgrade;
 import jakarta.validation.constraints.Min;
 import jakarta.validation.constraints.NotEmpty;
 import jakarta.validation.constraints.NotNull;
+import jakarta.validation.constraints.Positive;
 import lombok.Data;
 
 import java.util.Collections;
@@ -15,7 +16,7 @@ public class RebirthLevelProperties {
 
     @Min(1)
     private int rebirth;
-    @Min(0)
+    @Positive
     private int rebirthPoints;
     @NotNull
     private RebirthRequirement mainRequirement;
