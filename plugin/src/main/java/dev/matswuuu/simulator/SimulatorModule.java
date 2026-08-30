@@ -92,10 +92,9 @@ import dev.matswuuu.simulator.settings.PlayerSettingsService;
 import dev.matswuuu.simulator.settings.listener.PlayerSettingsRequestListener;
 import dev.matswuuu.simulator.settings.listener.PlayerSettingsUpdateListener;
 import dev.matswuuu.simulator.stat.StatService;
-import dev.matswuuu.simulator.upgradetree.UpgradeTreeService;
-import dev.matswuuu.simulator.upgradetree.listener.OpenUpgradeTreeListener;
-import dev.matswuuu.simulator.upgradetree.listener.UpgradeTreeNodeUpgradeListener;
-import dev.matswuuu.simulator.upgradetree.listener.UpgradeTreeResetListener;
+import dev.matswuuu.simulator.talent.TalentService;
+import dev.matswuuu.simulator.rebirth.listener.OpenRebirthTalentTreeListener;
+import dev.matswuuu.simulator.talent.listener.TalentStateSyncListener;
 import dev.matswuuu.simulator.tutorial.listener.PlayerFlexibleNpcInteractTutorialEventListener;
 import dev.matswuuu.simulator.visual.VisualObjectListener;
 import dev.matswuuu.simulator.visual.VisualObjectService;
@@ -158,7 +157,7 @@ public abstract class SimulatorModule<T extends ConfigModule> extends AbstractMo
     protected PerkService perkService;
     protected LootBoxService lootBoxService;
     protected RebirthService rebirthService;
-    protected UpgradeTreeService upgradeTreeService;
+    protected TalentService talentService;
     protected AwakeningService awakeningService;
     protected EventService eventService;
     protected RestartService restartService;
@@ -210,6 +209,7 @@ public abstract class SimulatorModule<T extends ConfigModule> extends AbstractMo
         pluginManager.registerEvents(new PermissionListener(permissionService), plugin);
         pluginManager.registerEvents(new PlayerJoinLeaderboardEventListener(leaderboardService), plugin);
         pluginManager.registerEvents(new VisualObjectListener(visualObjectService), plugin);
+        pluginManager.registerEvents(new TalentStateSyncListener(talentService), plugin);
 
         pluginManager.registerEvents(new WorldListener(worldService), plugin);
         pluginManager.registerEvents(new PlayerInteractLootBoxEventListener(lootBoxService, lootBoxMenu), plugin);
@@ -242,9 +242,7 @@ public abstract class SimulatorModule<T extends ConfigModule> extends AbstractMo
         messageService.registerListener(new RollLootBoxPayloadListener(lootBoxService, menuService, messageService));
         messageService.registerListener(new BanLootBoxRewardPayloadListener(lootBoxService));
         messageService.registerListener(new PlayerRebornPayloadListener(rebirthService));
-        messageService.registerListener(new OpenUpgradeTreeListener(upgradeTreeService));
-        messageService.registerListener(new UpgradeTreeNodeUpgradeListener(upgradeTreeService));
-        messageService.registerListener(new UpgradeTreeResetListener(upgradeTreeService));
+        messageService.registerListener(new OpenRebirthTalentTreeListener(talentService));
         messageService.registerListener(new AwakeningItemsRequestListener(messageService));
         messageService.registerListener(new AwakeningPurchaseListener(awakeningService, playerService, menuService, messageService));
         messageService.registerListener(new BuyDonateAwakeningPayloadListener(awakeningService, donateService, messageService));
@@ -343,10 +341,9 @@ public abstract class SimulatorModule<T extends ConfigModule> extends AbstractMo
         rebirthService.registerRequirementHandler(new ResourceRequirementHandler(gameObjectService));
         rebirthService.registerUpgradeHandler(new StatRebirthUpgradeHandler());
 
-        this.upgradeTreeService = new UpgradeTreeService(
-                configModule.getUpgradeTreeConfig(),
-                playerService,
-                messageService
+        this.talentService = new TalentService(
+                configModule.getWadaConfigModule().getTalentManagerCustomizer(),
+                playerService
         );
 
         this.visualObjectService = new VisualObjectService(messageService);
