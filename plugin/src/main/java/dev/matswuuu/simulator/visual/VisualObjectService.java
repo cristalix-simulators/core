@@ -1,9 +1,8 @@
 package dev.matswuuu.simulator.visual;
 
-import com.google.common.collect.HashBasedTable;
-import com.google.common.collect.Table;
+import com.google.common.collect.HashMultimap;
+import com.google.common.collect.Multimap;
 import dev.matswuuu.message.MessageService;
-import dev.matswuuu.simulator.util.TableUtils;
 import dev.matswuuu.simulator.visual.payload.AddVisualObjectsPayload;
 import dev.matswuuu.simulator.visual.payload.RemoveVisualObjectsPayload;
 import dev.matswuuu.simulator.visual.payload.UpdateVisualObjectsPayload;
@@ -16,7 +15,7 @@ import java.util.stream.Collectors;
 
 public class VisualObjectService {
 
-    private final Table<UUID, Long, Set<WorldVisualObject>> worldObjects = HashBasedTable.create();
+    private final Multimap<WorldKey, WorldVisualObject> worldObjects = HashMultimap.create();
     private final MessageService messageService;
 
     public VisualObjectService(MessageService messageService) {
@@ -26,8 +25,7 @@ public class VisualObjectService {
     public Collection<WorldVisualObject> getWorldObjects(Chunk chunk) {
         UUID worldId = chunk.getWorld().getUID();
         long chunkKey = chunk.getChunkKey();
-        Set<WorldVisualObject> objects = worldObjects.get(worldId, chunkKey);
-        return objects == null ? Collections.emptySet() : objects;
+        return worldObjects.get(new WorldKey(worldId, chunkKey));
     }
 
     public Collection<WorldVisualObject> getWorldObjects(Chunk chunk, VisualViewer visualViewer) {
@@ -38,21 +36,20 @@ public class VisualObjectService {
 
     public Collection<WorldVisualObject> getWorldObjects(VisualViewer visualViewer) {
         return worldObjects.values().stream()
-                .flatMap(Collection::stream)
                 .filter(worldObject -> worldObject.hasViewer(visualViewer.getId()))
                 .collect(Collectors.toSet());
     }
 
     public void addVisualObjects(Collection<? extends VisualObject> visualObjects) {
         Set<VisualViewer> allViewers = new HashSet<>();
-        Set<String> batchKeys = new HashSet<>();
         for (VisualObject visualObject : visualObjects) {
-            checkUniqueKey(visualObject, batchKeys);
+            checkUniqueKey(visualObject);
 
             if (visualObject instanceof WorldVisualObject worldObject) {
                 UUID worldId = worldObject.getWorldId();
                 long chunkKey = worldObject.getChunkKey();
-                TableUtils.setAdd(worldObjects, worldId, chunkKey, worldObject);
+                System.out.println(worldObject.getKey() + " " + worldId + " " + chunkKey);
+                worldObjects.put(new WorldKey(worldId, chunkKey), worldObject);
 
                 allViewers.addAll(worldObject.getChunkViewers());
             } else {
@@ -67,17 +64,16 @@ public class VisualObjectService {
         addVisualObjects(Arrays.asList(visualObjects));
     }
 
-    private void checkUniqueKey(VisualObject visualObject, Set<String> batchKeys) {
+    private void checkUniqueKey(VisualObject visualObject) {
         String key = visualObject.getKey();
         if (key == null) return;
 
-        if (!batchKeys.add(key)) {
-            throw new IllegalStateException(String.format("Duplicated visual object key '%s'", key));
-        }
-
         getVisualObject(key)
-                .filter(registered -> registered != visualObject)
                 .ifPresent(registered -> {
+                    if (registered == visualObject) {
+                        throw new IllegalStateException("Visual object is registered twice");
+                    }
+
                     throw new IllegalStateException(String.format(
                             "Visual object key '%s' is already used by %s", key, registered.getId()
                     ));
@@ -90,7 +86,9 @@ public class VisualObjectService {
             if (visualObject instanceof WorldVisualObject worldObject) {
                 UUID worldId = worldObject.getWorldId();
                 long chunkKey = worldObject.getChunkKey();
-                TableUtils.collectionRemove(worldObjects, worldId, chunkKey, worldObject);
+                System.out.println(worldObject.getKey() + " " + worldId + " " + chunkKey);
+                worldObjects.values().removeIf(v -> v == worldObject);
+                worldObjects.remove(new WorldKey(worldId, chunkKey), worldObject);
             } else {
                 throw new UnsupportedOperationException();
             }
@@ -126,7 +124,6 @@ public class VisualObjectService {
     @SuppressWarnings("unchecked")
     public <T extends VisualObject> Optional<T> getVisualObject(UUID id) {
         return worldObjects.values().stream()
-                .flatMap(Collection::stream)
                 .filter(worldObject -> worldObject.getId().equals(id))
                 .findFirst()
                 .map(worldObject -> (T) worldObject);
@@ -135,7 +132,6 @@ public class VisualObjectService {
     @SuppressWarnings("unchecked")
     public <T extends VisualObject> Optional<T> getVisualObject(String key) {
         return worldObjects.values().stream()
-                .flatMap(Collection::stream)
                 .filter(worldObject -> Objects.equals(worldObject.getKey(), key))
                 .findFirst()
                 .map(worldObject -> (T) worldObject);
@@ -233,6 +229,10 @@ public class VisualObjectService {
                 .flatMap(chunk -> getWorldObjects(chunk, visualViewer).stream())
                 .collect(Collectors.toSet());
         addViewers(Set.of(visualViewer), visualObjects);
+    }
+
+    private record WorldKey(UUID worldId, long chunkKey) {
+
     }
 
 }

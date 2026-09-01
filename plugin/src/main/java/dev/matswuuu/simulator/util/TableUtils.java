@@ -20,7 +20,6 @@ public class TableUtils {
         values.add(value);
     }
 
-
     public <R, C, V, T extends Collection<V>> void collectionRemove(Table<R, C, T> table,
                                                                     R row, C col, V value) {
         T values = table.get(row, col);

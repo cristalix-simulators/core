@@ -2,13 +2,13 @@
 lombok = "1.18.46"
 annotations = "26.1.0"
 
-enginex = "5.16.11-TEST-3"
+enginex = "5.16.11"
 
 cristalix-bundler = "6.1.6"
 diamondpaper = "1.4.16"
 bukkit-api = "1.15.16"
 wada = "4.17.0"
-wada-addons = "0.0.57"
+wada-addons = "0.0.58-SNAPSHOT"
 
 config = "1.0.0-SNAPSHOT"
 world = "1.0.0-SNAPSHOT"
