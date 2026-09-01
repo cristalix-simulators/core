@@ -1,5 +1,6 @@
 package dev.matswuuu.simulator.world;
 
+import dev.matswuuu.simulator.SimulatorTexture;
 import dev.matswuuu.simulator.visual.display.texture.TextureDisplay;
 import dev.matswuuu.simulator.world.payload.OpenTeleportWorldMenuPayload.WorldData;
 import gg.cristalix.enginex.animation.Animation;
@@ -79,7 +80,7 @@ public class WorldElement extends Image {
     }
 
     public void setTexture(TextureDisplay textureDisplay) {
-        setTexture(textureDisplay.getPath());
+        SimulatorTexture.setTexture(this, textureDisplay.getPath());
     }
 
     public void setSelected(boolean selected) {

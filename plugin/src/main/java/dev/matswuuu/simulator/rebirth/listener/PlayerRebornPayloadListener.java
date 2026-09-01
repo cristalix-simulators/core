@@ -23,6 +23,7 @@ public class PlayerRebornPayloadListener implements PayloadListener<Void> {
     @Override
     public void onMessage(@NotNull Player player, @NonNull Void payload) {
         SimulatorPlayer simulatorPlayer = player.getBungeePlayer();
+        rebirthService.reborn(simulatorPlayer);
     }
 
 }

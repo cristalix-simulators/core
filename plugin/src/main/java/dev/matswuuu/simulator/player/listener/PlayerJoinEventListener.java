@@ -25,11 +25,13 @@ public class PlayerJoinEventListener implements Listener {
         simulatorPlayerInitializer.initializePlayer(simulatorPlayer);
     }
 
-    @EventHandler(priority = EventPriority.LOWEST)
+    @EventHandler(priority = EventPriority.LOW)
     public void onPlayerQuit(PlayerQuitEvent event) {
         Player player = event.getPlayer();
         SimulatorPlayer simulatorPlayer = player.getBungeePlayer();
-        simulatorPlayer.setLastJoinTime(System.currentTimeMillis());
+        if (simulatorPlayer != null) {
+            simulatorPlayerInitializer.destroy(simulatorPlayer);
+        }
     }
 
 }

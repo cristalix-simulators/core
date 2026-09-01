@@ -2,10 +2,11 @@ package dev.matswuuu.simulator.rebirth;
 
 import dev.matswuuu.message.MessageService;
 import dev.matswuuu.simulator.player.SimulatorPlayer;
-import dev.matswuuu.simulator.rebirth.config.requirement.RebirthRequirement;
-import dev.matswuuu.simulator.rebirth.config.upgrade.RebirthUpgrade;
-import dev.matswuuu.simulator.rebirth.requirement.RebirthRequirementHandler;
-import dev.matswuuu.simulator.rebirth.upgrade.RebirthUpgradeHandler;
+import dev.matswuuu.simulator.requriement.Description;
+import dev.matswuuu.simulator.requriement.RequirementHandlerRegistry;
+import dev.matswuuu.simulator.requriement.config.Requirement;
+import dev.matswuuu.simulator.upgrade.UpgradeHandlerRegistry;
+import dev.matswuuu.simulator.upgrade.config.Upgrade;
 
 public class RebirthMenu {
 
@@ -17,28 +18,34 @@ public class RebirthMenu {
         this.messageService = messageService;
     }
 
-    @SuppressWarnings({"unchecked", "rawtypes"})
-    private OpenRebirthMenuPayload.Requirement to(SimulatorPlayer simulatorPlayer, RebirthRequirement requirement) {
-        RebirthRequirementHandler requirementHandler = rebirthService.getRequirementHandler(requirement);
+    private OpenRebirthMenuPayload.Requirement to(RebirthRequirementContext context,
+                                                  Requirement requirement) {
+        RequirementHandlerRegistry requirementHandlerRegistry = rebirthService.getRequirementHandlerRegistry();
+        Description description = requirementHandlerRegistry.getDescription(context, requirement);
+
         var r = new OpenRebirthMenuPayload.Requirement();
-        r.setDisplayName(requirementHandler.getDisplayText(requirement, simulatorPlayer));
-        r.setDetails(requirementHandler.getDetails(requirement, simulatorPlayer));
-        r.setProgress(requirementHandler.getProgress(requirement, simulatorPlayer));
+        r.setDisplayName(description.getDisplayName());
+        r.setDetails(description.getInfo());
+        r.setProgress(requirementHandlerRegistry.getRequirementProgress(context, requirement));
         return r;
     }
 
-    @SuppressWarnings({"unchecked", "rawtypes"})
-    private OpenRebirthMenuPayload.Upgrade to(SimulatorPlayer simulatorPlayer, RebirthUpgrade upgrade) {
-        RebirthUpgradeHandler upgradeHandler = rebirthService.getUpgradeHandler(upgrade);
-        var u = new OpenRebirthMenuPayload.Upgrade();
-        u.setDisplayName(upgradeHandler.getDisplayName(upgrade));
-
-        RebirthUpgrade previousUpgrade = rebirthService.getRebirthLevel(simulatorPlayer.getRebirth())
+    private OpenRebirthMenuPayload.Upgrade to(RebirthUpgradeContext context,
+                                              Upgrade upgrade) {
+        SimulatorPlayer simulatorPlayer = context.getSimulatorPlayer();
+        Upgrade previousUpgrade = rebirthService.getRebirthLevel(simulatorPlayer.getRebirth())
                 .flatMap(rebirthLevelProperties -> rebirthLevelProperties.getUpgrades().stream()
-                .filter(v -> v.isAncestorTo(upgrade))
-                .findFirst()).orElse(null);
-        u.setDisplayValue(upgradeHandler.getDisplayValue(previousUpgrade, upgrade));
+                        .filter(v -> v.isAncestorTo(upgrade))
+                        .findFirst()
+                )
+                .orElse(null);
 
+        UpgradeHandlerRegistry upgradeHandlerRegistry = rebirthService.getUpgradeHandlerRegistry();
+        Description description = upgradeHandlerRegistry.getDescription(context, previousUpgrade, upgrade);
+
+        var u = new OpenRebirthMenuPayload.Upgrade();
+        u.setDisplayName(description.getDisplayName());
+        u.setDisplayValue(description.getInfo());
         return u;
     }
 
@@ -49,14 +56,17 @@ public class RebirthMenu {
         var payload = new OpenRebirthMenuPayload();
         rebirthService.getRebirthLevel(nextRebirth).ifPresentOrElse(
                 rebirthLevel -> {
+                    var requirementContext = new RebirthRequirementContext(simulatorPlayer);
+                    var upgradeContext = new RebirthUpgradeContext(simulatorPlayer);
+
                     payload.setCurrentRebirth(currentRebirth);
                     payload.setApproximateRebirthLeftMillis(rebirthService.getApproximateRebirthTime(simulatorPlayer));
-                    payload.setMainRequirement(to(simulatorPlayer, rebirthLevel.getMainRequirement()));
-                    payload.setRequirements(rebirthLevel.getRequirements().stream()
-                            .map(requirement -> to(simulatorPlayer, requirement))
+                    payload.setMainRequirement(to(requirementContext, rebirthLevel.getMainRequirement()));
+                    payload.setRequirements(rebirthLevel.getSubrequirements().stream()
+                            .map(requirement -> to(requirementContext, requirement))
                             .toList());
                     payload.setUpgrades(rebirthLevel.getUpgrades().stream()
-                            .map(upgrade -> to(simulatorPlayer, upgrade))
+                            .map(upgrade -> to(upgradeContext, upgrade))
                             .toList());
                 },
                 () -> {

@@ -64,7 +64,7 @@ subprojects {
                 maven {
                     val repo = if (version.toString().contains("SNAPSHOT")) "maven-snapshots" else "maven-releases"
                     url = uri("https://repo.c7x.dev/repository/$repo")
-                    name = "c7x-releases"
+                    name = "cristalix"
                     credentials {
                         username = getValue("REPO_USERNAME")
                         password = getValue("REPO_PASSWORD")

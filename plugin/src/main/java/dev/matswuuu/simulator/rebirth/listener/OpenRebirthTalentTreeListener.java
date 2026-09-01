@@ -1,7 +1,8 @@
 package dev.matswuuu.simulator.rebirth.listener;
 
 import dev.matswuuu.message.PayloadListener;
-import dev.matswuuu.simulator.talent.TalentService;
+import dev.matswuuu.simulator.player.SimulatorPlayer;
+import dev.matswuuu.simulator.rebirth.talent.TalentService;
 import org.bukkit.entity.Player;
 import org.jetbrains.annotations.NotNull;
 
@@ -20,7 +21,8 @@ public class OpenRebirthTalentTreeListener implements PayloadListener<Void> {
 
     @Override
     public void onMessage(@NotNull Player player, Void payload) {
-        talentService.open(player);
+        SimulatorPlayer simulatorPlayer = player.getBungeePlayer();
+        talentService.open(simulatorPlayer);
     }
 
 }

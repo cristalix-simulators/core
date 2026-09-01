@@ -1,7 +1,8 @@
-package dev.matswuuu.simulator.rebirth.config.requirement;
+package dev.matswuuu.simulator.requriement.config;
 
 import com.fasterxml.jackson.annotation.JsonSubTypes;
 import com.fasterxml.jackson.annotation.JsonTypeInfo;
+import jakarta.validation.constraints.NotBlank;
 import lombok.Data;
 
 @JsonTypeInfo(
@@ -9,9 +10,9 @@ import lombok.Data;
         property = "type"
 )
 @JsonSubTypes({
-        @JsonSubTypes.Type(value = ResourceRebirthRequirement.class, name = "resource"),
+        @JsonSubTypes.Type(value = ResourceRequirement.class, name = "resource"),
 })
 @Data
-public abstract class RebirthRequirement {
+public abstract class Requirement {
 
 }

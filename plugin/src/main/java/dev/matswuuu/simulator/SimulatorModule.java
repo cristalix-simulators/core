@@ -34,6 +34,7 @@ import dev.matswuuu.simulator.event.listener.EventRegisterRequestPayloadListener
 import dev.matswuuu.simulator.event.listener.PlayerFlexibleNpcInteractEventEventListener;
 import dev.matswuuu.simulator.game.GameObject;
 import dev.matswuuu.simulator.game.GameObjectConfig;
+import dev.matswuuu.simulator.game.GameObjectDefinition;
 import dev.matswuuu.simulator.game.GameObjectService;
 import dev.matswuuu.simulator.game.aura.AuraFactory;
 import dev.matswuuu.simulator.game.aura.AuraService;
@@ -78,6 +79,9 @@ import dev.matswuuu.simulator.player.listener.CancellablePlayerListener;
 import dev.matswuuu.simulator.player.listener.ModLoadedEventListener;
 import dev.matswuuu.simulator.player.listener.PlayerDataLoadEventListener;
 import dev.matswuuu.simulator.player.listener.PlayerJoinEventListener;
+import dev.matswuuu.simulator.rebirth.config.RebirthConfig;
+import dev.matswuuu.simulator.requriement.RequirementHandlerRegistry;
+import dev.matswuuu.simulator.requriement.handler.player.PlayerResourceRequirementHandler;
 import dev.matswuuu.simulator.restart.RestartService;
 import dev.matswuuu.simulator.restart.command.RestartCommand;
 import dev.matswuuu.simulator.quest.QuestMenu;
@@ -85,17 +89,21 @@ import dev.matswuuu.simulator.rebirth.RebirthMenu;
 import dev.matswuuu.simulator.rebirth.RebirthService;
 import dev.matswuuu.simulator.rebirth.listener.PlayerFlexibleNpcInteractRebirthEventListener;
 import dev.matswuuu.simulator.rebirth.listener.PlayerRebornPayloadListener;
-import dev.matswuuu.simulator.rebirth.requirement.ResourceRequirementHandler;
-import dev.matswuuu.simulator.rebirth.upgrade.StatRebirthUpgradeHandler;
 import dev.matswuuu.simulator.resourcepack.ResourcePackService;
 import dev.matswuuu.simulator.settings.PlayerSettingsService;
 import dev.matswuuu.simulator.settings.listener.PlayerSettingsRequestListener;
 import dev.matswuuu.simulator.settings.listener.PlayerSettingsUpdateListener;
+import dev.matswuuu.simulator.stat.EnrichingStatsProvider;
+import dev.matswuuu.simulator.stat.HasStatsDefinition;
+import dev.matswuuu.simulator.stat.Stat;
 import dev.matswuuu.simulator.stat.StatService;
-import dev.matswuuu.simulator.talent.TalentService;
+import dev.matswuuu.simulator.rebirth.talent.TalentService;
 import dev.matswuuu.simulator.rebirth.listener.OpenRebirthTalentTreeListener;
-import dev.matswuuu.simulator.talent.listener.TalentStateSyncListener;
+import dev.matswuuu.simulator.rebirth.talent.listener.TalentStateSyncListener;
+import dev.matswuuu.simulator.stat.range.StatRangeSet;
 import dev.matswuuu.simulator.tutorial.listener.PlayerFlexibleNpcInteractTutorialEventListener;
+import dev.matswuuu.simulator.upgrade.UpgradeHandlerRegistry;
+import dev.matswuuu.simulator.upgrade.handler.player.StatUpgradeHandler;
 import dev.matswuuu.simulator.visual.VisualObjectListener;
 import dev.matswuuu.simulator.visual.VisualObjectService;
 import dev.matswuuu.simulator.visual.VisualObjectSwitcher;
@@ -137,8 +145,10 @@ import ru.cristalix.core.realm.RealmStatus;
 import ru.cristalix.core.tab.ITabService;
 import tools.jackson.databind.ObjectMapper;
 
+import java.util.Collection;
 import java.util.Set;
 import java.util.concurrent.TimeUnit;
+import java.util.stream.Collectors;
 
 public abstract class SimulatorModule<T extends ConfigModule> extends AbstractModule<T> {
 
@@ -273,8 +283,15 @@ public abstract class SimulatorModule<T extends ConfigModule> extends AbstractMo
 
     protected void registerStatConfig(ConfigSupplier<? extends GameObjectConfig> config) {
         gameObjectService.registerConfig(config);
-        statService.enrich(config.get());
-        config.onReload(statService::enrich);
+        statService.registerEnrichingProvider(new EnrichingStatsProvider() {
+            @Override
+            public Collection<StatRangeSet> getStatRanges() {
+                return config.get().getDefinitions().stream()
+                        .filter(definition -> definition instanceof HasStatsDefinition)
+                        .map(definition -> ((HasStatsDefinition) definition).getStats())
+                        .collect(Collectors.toSet());
+            }
+        });
     }
 
     @Override
@@ -338,8 +355,11 @@ public abstract class SimulatorModule<T extends ConfigModule> extends AbstractMo
         lootBoxService.registerCurrencyAdapter(new DonateCurrencyAdapter(donateService));
 
         this.rebirthService = new RebirthService(configModule.getRebirthConfig());
-        rebirthService.registerRequirementHandler(new ResourceRequirementHandler(gameObjectService));
-        rebirthService.registerUpgradeHandler(new StatRebirthUpgradeHandler());
+        statService.registerEnrichingProvider(new RebirthConfig.EnrichingProvider(configModule.getRebirthConfig()));
+        RequirementHandlerRegistry rebirthRequirementHandlerRegistry = rebirthService.getRequirementHandlerRegistry();
+        rebirthRequirementHandlerRegistry.registerHandler(new PlayerResourceRequirementHandler(gameObjectService));
+        UpgradeHandlerRegistry rebirthUpgradeHandlerRegistry = rebirthService.getUpgradeHandlerRegistry();
+        rebirthUpgradeHandlerRegistry.registerHandler(new StatUpgradeHandler());
 
         this.talentService = new TalentService(
                 configModule.getWadaConfigModule().getTalentManagerCustomizer(),
