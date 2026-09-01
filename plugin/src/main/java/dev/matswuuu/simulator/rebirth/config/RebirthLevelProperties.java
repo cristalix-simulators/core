@@ -1,27 +1,51 @@
 package dev.matswuuu.simulator.rebirth.config;
 
-import dev.matswuuu.simulator.rebirth.config.requirement.RebirthRequirement;
-import dev.matswuuu.simulator.rebirth.config.upgrade.RebirthUpgrade;
+import dev.matswuuu.config.ConfigSupplier;
+import dev.matswuuu.simulator.requriement.HasRequirements;
+import dev.matswuuu.simulator.requriement.config.Requirement;
+import dev.matswuuu.simulator.stat.EnrichingStatsProvider;
+import dev.matswuuu.simulator.stat.Stat;
+import dev.matswuuu.simulator.upgrade.HasUpgrades;
+import dev.matswuuu.simulator.upgrade.config.StatUpgrade;
+import dev.matswuuu.simulator.upgrade.config.Upgrade;
 import jakarta.validation.constraints.Min;
 import jakarta.validation.constraints.NotEmpty;
 import jakarta.validation.constraints.NotNull;
 import jakarta.validation.constraints.Positive;
 import lombok.Data;
 
+import java.util.Collection;
 import java.util.Collections;
 import java.util.Set;
+import java.util.stream.Collectors;
+import java.util.stream.Stream;
 
 @Data
-public class RebirthLevelProperties {
+public class RebirthLevelProperties implements HasRequirements, HasUpgrades {
 
     @Min(1)
     private int rebirth;
     @Positive
     private int rebirthPoints;
     @NotNull
-    private RebirthRequirement mainRequirement;
-    private Set<RebirthRequirement> requirements = Collections.emptySet();
+    private Requirement mainRequirement;
+    private Set<Requirement> requirements = Collections.emptySet();
     @NotEmpty
-    private Set<RebirthUpgrade> upgrades;
+    private Set<Upgrade> upgrades;
+
+    @Override
+    public Set<Requirement> getRequirements() {
+        return Stream.concat(Stream.of(mainRequirement), requirements.stream())
+                .collect(Collectors.toUnmodifiableSet());
+    }
+
+    public Set<Requirement> getSubrequirements() {
+        return requirements;
+    }
+
+    @Override
+    public Set<Upgrade> getUpgrades() {
+        return upgrades;
+    }
 
 }

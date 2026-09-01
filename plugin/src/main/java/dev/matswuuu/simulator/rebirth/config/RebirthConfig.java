@@ -1,11 +1,17 @@
 package dev.matswuuu.simulator.rebirth.config;
 
+import dev.matswuuu.config.ConfigSupplier;
+import dev.matswuuu.simulator.stat.EnrichingStatsProvider;
+import dev.matswuuu.simulator.stat.Stat;
+import dev.matswuuu.simulator.upgrade.config.StatUpgrade;
 import it.unimi.dsi.fastutil.ints.Int2ObjectOpenHashMap;
 import jakarta.validation.constraints.NotEmpty;
 import lombok.Data;
 
+import java.util.Collection;
 import java.util.Map;
 import java.util.Set;
+import java.util.stream.Collectors;
 
 @Data
 public class RebirthConfig {
@@ -25,6 +31,25 @@ public class RebirthConfig {
 
     public Map<Integer, RebirthLevelProperties> getLevels() {
         return cacheLevels;
+    }
+
+    public static class EnrichingProvider implements EnrichingStatsProvider {
+
+        private final ConfigSupplier<RebirthConfig> rebirthConfig;
+
+        public EnrichingProvider(ConfigSupplier<RebirthConfig> rebirthConfig) {
+            this.rebirthConfig = rebirthConfig;
+        }
+
+        @Override
+        public Collection<Stat> getStats() {
+            return rebirthConfig.get().getLevels().values().stream()
+                    .flatMap(levelProperties -> levelProperties.getUpgrades().stream())
+                    .filter(upgrade -> upgrade instanceof StatUpgrade)
+                    .map(upgrade -> ((StatUpgrade) upgrade).getStat())
+                    .collect(Collectors.toSet());
+        }
+
     }
 
 }

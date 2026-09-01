@@ -10,14 +10,21 @@ import dev.matswuuu.simulator.stat.config.StatDefinition;
 import dev.matswuuu.simulator.stat.range.StatRange;
 import dev.matswuuu.simulator.stat.range.StatRangeSet;
 
-import java.util.Optional;
+import java.util.*;
 
 public class StatService {
 
+    private final Set<EnrichingStatsProvider> enrichingProviders = new HashSet<>();
     private final ConfigSupplier<StatConfig> statConfig;
 
     public StatService(ConfigSupplier<StatConfig> statConfig) {
         this.statConfig = statConfig;
+        init(statConfig.get());
+        statConfig.onReload(this::init);
+    }
+
+    private void init(StatConfig statConfig) {
+        enrichingProviders.forEach(this::enrich);
     }
 
     public Optional<StatDefinition> getStatDefinition(String statName) {
@@ -49,17 +56,18 @@ public class StatService {
         return result;
     }
 
-    public void enrich(GameObjectConfig config) {
-        for (GameObjectDefinition<?> definition : config.getDefinitions()) {
-            if (definition instanceof HasStatsDefinition hasStatsDefinition) {
-                enrich(hasStatsDefinition);
-            }
-        }
+    public void registerEnrichingProvider(EnrichingStatsProvider provider) {
+        enrichingProviders.add(provider);
+        enrich(provider);
     }
 
-    public void enrich(HasStatsDefinition definition) {
-        StatRangeSet stats = definition.getStats();
-        for (StatRange<?> range : stats.getStats()) {
+    private void enrich(EnrichingStatsProvider provider) {
+        provider.getStats().forEach(this::enrich);
+        provider.getStatRanges().forEach(this::enrich);
+    }
+
+    public void enrich(StatRangeSet statRangeSet) {
+        for (StatRange<?> range : statRangeSet.getStats()) {
             getStatDefinition(range.getName()).ifPresent(statDefinition -> {
                 range.setDisplayName(statDefinition.getDisplayName());
                 range.setTextureDisplay(statDefinition.getTextureDisplay());
@@ -68,12 +76,14 @@ public class StatService {
     }
 
     public void enrich(HasStats hasStats) {
-        for (Stat stat : hasStats.getStats()) {
-            getStatDefinition(stat.getName()).ifPresent(statDefinition -> {
-                stat.setDisplayName(statDefinition.getDisplayName());
-                stat.setTextureDisplay(statDefinition.getTextureDisplay());
-            });
-        }
+        hasStats.getStats().forEach(this::enrich);
+    }
+
+    public void enrich(Stat stat) {
+        getStatDefinition(stat.getName()).ifPresent(statDefinition -> {
+            stat.setDisplayName(statDefinition.getDisplayName());
+            stat.setTextureDisplay(statDefinition.getTextureDisplay());
+        });
     }
 
 }

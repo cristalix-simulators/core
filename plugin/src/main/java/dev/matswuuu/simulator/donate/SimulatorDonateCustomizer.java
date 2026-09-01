@@ -20,8 +20,8 @@ public class SimulatorDonateCustomizer implements DonateObjectCustomizer {
         if (discount == 0) return false;
 
         TagData discountTag = new TagData()
-                .setEmoji("-" + (int) (discount * 100) + "%")
-                .setText("\uE109 Скидка")
+                .setEmoji((int) (discount * 100) + "%")
+                .setText("Скидка")
                 .setTooltip("Скидка");
 
         if (donateObject instanceof DonateItemData donateItemData) {

@@ -47,7 +47,7 @@ public class NumberUtils {
 
     public String formatPrice(String emoji, BigNumber price, double discount) {
         if (discount > 0) {
-            BigNumber discountPrice = price.copy().subtract(price.copy().multiply(discount).floor());
+            BigNumber discountPrice = price.copy().subtract(price.copy().multiply(discount)).floor();
             return String.format("%s§7§m%s§r %s", emoji, price.getFormatted(), discountPrice.getFormatted());
         } else {
             return String.format("%s%s", emoji, price.getFormatted());
@@ -63,7 +63,7 @@ public class NumberUtils {
     }
 
     public String toRoman(int number) {
-        if (number < 1 || number > 3999) {
+        if (!isRoman(number)) {
             throw new IllegalArgumentException(String.format("Invalid number '%s'. Must be between 1 and 3999", number));
         }
         int[] values = {1000, 900, 500, 400, 100, 90, 50, 40, 10, 9, 5, 4, 1};
@@ -76,6 +76,10 @@ public class NumberUtils {
             }
         }
         return sb.toString();
+    }
+
+    public boolean isRoman(int number) {
+        return number >= 1 && number <= 3999;
     }
 
 }

@@ -130,6 +130,10 @@ public abstract class SimulatorPlayerInitializer<T extends SimulatorPlayer> {
         settingsService.updateSettings(simulatorPlayer, simulatorPlayer.getSettings());
     }
 
+    public void destroy(T simulatorPlayer) {
+        simulatorPlayer.setLastJoinTime(System.currentTimeMillis());
+    }
+
     private boolean teleportFromQueue(T simulatorPlayer) {
         Player player = simulatorPlayer.getPlayer();
         String queueFlag = PlayerUtils.getProfileProperty(player, QueueTransferKeys.QUEUE_KEY);

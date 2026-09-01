@@ -33,6 +33,7 @@ public class RebirthMenu extends AbstractMenu {
     private final VerticalLayout upgradesLayout;
     private final VerticalLayout upgradesGroup;
 
+    private final Text cannotRebornText;
     private final Button rebornButton;
 
     public RebirthMenu() {
@@ -71,7 +72,9 @@ public class RebirthMenu extends AbstractMenu {
                 .setOriginAndAlign(Relative.CENTER)
                 .addChild(getTitleElement("улучшения", 518), upgradesMask);
 
+        this.cannotRebornText = new Text("\uE311 §cНе выполнены требования для перерождения");
         this.rebornButton = new Button()
+                .setText("Переродиться")
                 .setButtonColor(ButtonColor.GREEN)
                 .setSize(new V3(254, 38));
         rebornButton.registerEvent(ButtonLeftActionEvent.class, event -> {
@@ -81,10 +84,9 @@ public class RebirthMenu extends AbstractMenu {
         Button upgradeTreeButton = new Button("\uE0E9 Дерево улучшений")
                 .setButtonColor(ButtonColor.PURPLE)
                 .setSize(new V3(254, 38));
-        upgradeTreeButton.registerEvent(ButtonLeftActionEvent.class, event -> {
-            MessageService.get().sendJson("sim:reborn-tree-r", null);
-            close();
-        });
+        upgradeTreeButton.registerEvent(ButtonLeftActionEvent.class, event ->
+                MessageService.get().sendJson("sim:reborn-tree-r", null)
+        );
         HorizontalLayout buttonLayout = new HorizontalLayout()
                 .setSpacing(10)
                 .addChild(rebornButton, upgradeTreeButton);
@@ -93,7 +95,7 @@ public class RebirthMenu extends AbstractMenu {
                 .setInset(14)
                 .setSpacing(14)
                 .setColor(AbstractMenu.BACKGROUND_COLOR)
-                .addChild(progressLayout, requirementsGroup, upgradesGroup, buttonLayout);
+                .addChild(progressLayout, requirementsGroup, upgradesGroup, cannotRebornText, buttonLayout);
 
         getRootElement().addChild(layout);
         setHeader("Перерождение");
@@ -124,8 +126,10 @@ public class RebirthMenu extends AbstractMenu {
     }
 
     public void setCurrentRebirth(int rebirth) {
-        previousRebirthText.setValue(rebirth == 0 ? "" : NumberUtils.toRoman(rebirth));
-        nextRebirthText.setValue(NumberUtils.toRoman(rebirth + 1));
+        previousRebirthText.setValue(NumberUtils.isRoman(rebirth)
+                ? NumberUtils.toRoman(rebirth) : "MAX");
+        nextRebirthText.setValue(NumberUtils.isRoman(rebirth + 1)
+                ? NumberUtils.toRoman(rebirth + 1) : "MAX");
     }
 
     public void setMainRequirement(String text, double progress, long timeLeft) {
@@ -158,8 +162,7 @@ public class RebirthMenu extends AbstractMenu {
 
     public void setCanReborn(boolean canReborn) {
         rebornButton.setActiveInstant(canReborn);
-        rebornButton.setText(canReborn ? "Переродиться" : "Не выполнены требования");
-        rebornButton.setButtonColorInstant(canReborn ? ButtonColor.BLUE : ButtonColor.RED);
+        cannotRebornText.setEnabled(!canReborn);
     }
 
 }

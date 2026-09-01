@@ -1,6 +1,6 @@
-package dev.matswuuu.simulator.talent.listener;
+package dev.matswuuu.simulator.rebirth.talent.listener;
 
-import dev.matswuuu.simulator.talent.TalentService;
+import dev.matswuuu.simulator.rebirth.talent.TalentService;
 import gg.cristalix.wada.component.menu.talent.event.PlayerTalentRefundEvent;
 import gg.cristalix.wada.component.menu.talent.event.PlayerTalentResetEvent;
 import gg.cristalix.wada.component.menu.talent.event.PlayerTalentUpgradeEvent;

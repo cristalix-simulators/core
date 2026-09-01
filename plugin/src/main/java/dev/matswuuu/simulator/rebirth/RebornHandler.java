@@ -6,7 +6,8 @@ import dev.matswuuu.simulator.rebirth.config.RebirthLevelProperties;
 
 public abstract class RebornHandler {
 
-    public void onReborn(SimulatorPlayer simulatorPlayer, RebirthLevelProperties rebirthLevel) {
+    public void onReborn(SimulatorPlayer simulatorPlayer,
+                         RebirthLevelProperties rebirthLevel) {
         int rebirthPoints = rebirthLevel.getRebirthPoints();
         simulatorPlayer.setRebirthPoints(simulatorPlayer.getRebirthPoints() + rebirthPoints);
 

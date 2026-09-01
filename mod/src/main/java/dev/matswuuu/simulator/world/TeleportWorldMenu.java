@@ -1,6 +1,7 @@
 package dev.matswuuu.simulator.world;
 
 import dev.matswuuu.simulator.SimulatorMod;
+import dev.matswuuu.simulator.SimulatorTexture;
 import dev.matswuuu.simulator.element.Wrapper;
 import dev.matswuuu.simulator.element.menu.AbstractMenu;
 import dev.matswuuu.simulator.world.payload.OpenTeleportWorldMenuPayload.WorldData;
@@ -27,6 +28,7 @@ public class TeleportWorldMenu extends AbstractMenu {
     private WorldElement firstWorldElement;
     private WorldData selectedWorld;
 
+    private Image previewImage;
     private Text selectedTitleText;
     private Text selectedDescriptionText;
     private Button teleportButton;
@@ -64,7 +66,7 @@ public class TeleportWorldMenu extends AbstractMenu {
     }
 
     private VerticalLayout topPreview(double y) {
-        Image previewImage = new Image()
+        this.previewImage = new Image()
                 .setCarveSize(4)
                 .setCarveCorners(true, true, false, false)
                 .setSize(new V3(508, 180))
@@ -117,7 +119,7 @@ public class TeleportWorldMenu extends AbstractMenu {
 
     public void select(WorldElement worldElement) {
         this.selectedWorld = worldElement.getWorld();
-        selectedTitleText.setValue(selectedWorld.getId());
+        selectedTitleText.setValue(selectedWorld.getDisplayName());
         selectedDescriptionText.setValue(selectedWorld.getDescription());
 
         if (selectedWorld.isAvailable()) {
@@ -128,6 +130,7 @@ public class TeleportWorldMenu extends AbstractMenu {
             teleportButton.setText("Недоступно");
         }
 
+        SimulatorTexture.setTexture(previewImage, selectedWorld.getPreviewTexture().getPath());
         firstWorldElement.setSelected(false);
         worldScroll.getChildren(WorldElement.class).forEach(element -> element.setSelected(false));
         worldElement.setSelected(true);
