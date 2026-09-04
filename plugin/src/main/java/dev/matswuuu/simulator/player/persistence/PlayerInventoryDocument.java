@@ -11,12 +11,12 @@ import lombok.Data;
 import java.util.*;
 
 @Data
-public class SimulatorPlayerInventoryDocument {
+public class PlayerInventoryDocument {
 
     private Map<String, List<GameObjectDocument<?>>> items = new HashMap<>();
 
-    public static SimulatorPlayerInventoryDocument from(SimulatorPlayerInventory inventory) {
-        SimulatorPlayerInventoryDocument document = new SimulatorPlayerInventoryDocument();
+    public static PlayerInventoryDocument from(SimulatorPlayerInventory inventory) {
+        PlayerInventoryDocument document = new PlayerInventoryDocument();
         inventory.getItems().entries().forEach(entry ->
                 document.getItems().computeIfAbsent(entry.getKey(), _ -> new ArrayList<>())
                         .add(GameObjectDocument.from(entry.getValue())));
@@ -24,7 +24,7 @@ public class SimulatorPlayerInventoryDocument {
     }
 
     public static SimulatorPlayerInventory to(SimulatorPlayer simulatorPlayer,
-                                              SimulatorPlayerInventoryDocument document) {
+                                              PlayerInventoryDocument document) {
         SimulatorPlayerInventory inventory = simulatorPlayer.createInventory();
         Multimap<String, GameObject> items = ArrayListMultimap.create();
         document.getItems().forEach((section, docs) -> docs.stream()

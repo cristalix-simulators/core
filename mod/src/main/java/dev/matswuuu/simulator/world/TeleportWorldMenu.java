@@ -5,6 +5,7 @@ import dev.matswuuu.simulator.SimulatorTexture;
 import dev.matswuuu.simulator.element.Wrapper;
 import dev.matswuuu.simulator.element.menu.AbstractMenu;
 import dev.matswuuu.simulator.world.payload.OpenTeleportWorldMenuPayload.WorldData;
+import dev.xdark.clientapi.render.font.Font;
 import gg.cristalix.enginex.Enginex;
 import gg.cristalix.enginex.color.palette.MinecraftColor;
 import gg.cristalix.enginex.color.palette.Palette;
@@ -69,11 +70,12 @@ public class TeleportWorldMenu extends AbstractMenu {
         this.previewImage = new Image()
                 .setCarveSize(4)
                 .setCarveCorners(true, true, false, false)
-                .setSize(new V3(508, 180))
                 .setOutline(2)
-                .setOutlineColor(Palette.WHITE_28);
+                .setOutlineColor(Palette.WHITE_28)
+                .setSize(new V3(508, 180));
 
-        this.selectedTitleText = new Text();
+        this.selectedTitleText = new Text()
+                .setFont(Font.MINECRAFT_FIVE);
         Rectangle line = new Rectangle()
                 .setColor(Palette.GRAY_28)
                 .setSize(new V3(480, 2));
@@ -84,6 +86,7 @@ public class TeleportWorldMenu extends AbstractMenu {
                 .setInset(14)
                 .setSpacing(8)
                 .setCarveCorners(false, false, true, true)
+                .setCarveOutlines(false, true, true, true)
                 .setColor(AbstractMenu.BACKGROUND_COLOR)
                 .addChild(selectedTitleText, line, selectedDescriptionText);
 

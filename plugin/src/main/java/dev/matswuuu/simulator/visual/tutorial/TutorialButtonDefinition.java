@@ -6,8 +6,10 @@ import lombok.Data;
 @Data
 public class TutorialButtonDefinition {
 
+    private String key;
     @NotBlank
     private String location;
-    private String key;
+    @NotBlank
+    private String tutorialId;
 
 }

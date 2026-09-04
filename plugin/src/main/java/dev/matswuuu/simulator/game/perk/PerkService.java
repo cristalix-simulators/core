@@ -33,11 +33,13 @@ public class PerkService {
 
     @SuppressWarnings({"unchecked"})
     public void initializePerks(SimulatorPlayer simulatorPlayer) {
+        Set<Perk> perks = simulatorPlayer.getPerks();
+        perks.clear();
         perkProviders.stream()
                 .flatMap(perkProvider ->
                         ((PerkProvider<SimulatorPlayer>) perkProvider).createPerks(simulatorPlayer).stream())
                 .filter(Objects::nonNull)
-                .forEach(perk -> simulatorPlayer.getPerks().add(perk));
+                .forEach(perks::add);
     }
 
 }

@@ -67,7 +67,7 @@ public class QueueModule extends AbstractModule<QueueConfigModule> {
     @Override
     protected void registerCommands() {
         IBukkitCommanderService commanderService = CoreApi.get().getService(IBukkitCommanderService.class);
-        commanderService.registerCommand(new ReloadConfigCommand(configModule.getConfigService()));
+        commanderService.registerCommand(new ReloadConfigCommand(executor, configModule.getConfigService()));
         commanderService.registerCommand(new TransferCommand());
         commanderService.registerCommand(new BlockQueueCommand(queueService));
         commanderService.registerCommand(new RestartCommand(restartService));

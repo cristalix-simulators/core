@@ -151,14 +151,7 @@ public abstract class SelectablePage<T extends GameObject> extends InventoryPage
                 new RequestLoadItemsPayload(menu.getPlayerId(), pageId, offset),
                 "sim:inv-items-res",
                 RequestLoadItemsPayload.class
-        ).whenComplete((response, throwable) -> {
-            if (throwable != null) {
-                renderItems();
-                menu.raiseError("§cПроизошла непредвиденная ошибка");
-                LoggerUtils.error("Unexpected error while loading items", throwable);
-                return;
-            }
-
+        ).thenAccept(response -> {
             if (offset > 0 && response.getCount() != totalCount) {
                 reset();
                 load(0);
@@ -169,6 +162,11 @@ public abstract class SelectablePage<T extends GameObject> extends InventoryPage
             this.totalCount = response.getCount();
             items.addAll((Collection<? extends T>) response.getItems());
             renderItems();
+        }).exceptionally(ex -> {
+            renderItems();
+            menu.raiseError("§cПроизошла непредвиденная ошибка");
+            LoggerUtils.error("Unexpected error while loading items", ex);
+            return null;
         });
     }
 

@@ -90,7 +90,10 @@ import dev.matswuuu.simulator.rebirth.RebirthService;
 import dev.matswuuu.simulator.rebirth.listener.PlayerFlexibleNpcInteractRebirthEventListener;
 import dev.matswuuu.simulator.rebirth.listener.PlayerRebornPayloadListener;
 import dev.matswuuu.simulator.resourcepack.ResourcePackService;
+import dev.matswuuu.simulator.settings.AuraSettingsHandler;
+import dev.matswuuu.simulator.settings.HidePlayerSettingsHandler;
 import dev.matswuuu.simulator.settings.PlayerSettingsService;
+import dev.matswuuu.simulator.settings.SpeedSettingsHandler;
 import dev.matswuuu.simulator.settings.listener.PlayerSettingsRequestListener;
 import dev.matswuuu.simulator.settings.listener.PlayerSettingsUpdateListener;
 import dev.matswuuu.simulator.stat.EnrichingStatsProvider;
@@ -140,6 +143,7 @@ import ru.cristalix.core.map.MapService;
 import ru.cristalix.core.network.ISocketClient;
 import ru.cristalix.core.permissions.IPermissionService;
 import ru.cristalix.core.realm.IRealmService;
+import ru.cristalix.core.spectate.ISpectateService;
 import ru.cristalix.core.transfer.ITransferService;
 import ru.cristalix.core.realm.RealmStatus;
 import ru.cristalix.core.tab.ITabService;
@@ -257,7 +261,6 @@ public abstract class SimulatorModule<T extends ConfigModule> extends AbstractMo
         messageService.registerListener(new AwakeningPurchaseListener(awakeningService, playerService, menuService, messageService));
         messageService.registerListener(new BuyDonateAwakeningPayloadListener(awakeningService, donateService, messageService));
         messageService.registerListener(new PlayerSettingsRequestListener(messageService));
-        messageService.registerListener(new PlayerSettingsUpdateListener(settingsService));
         messageService.registerListener(new EventRegisterRequestPayloadListener(eventService, menuService));
         messageService.registerListener(new ClickDonateButtonPayloadListener(donateButtonManager));
         messageService.registerListener(new ClickTutorialButtonPayloadListener(tutorialButtonManager));
@@ -266,7 +269,7 @@ public abstract class SimulatorModule<T extends ConfigModule> extends AbstractMo
     @Override
     protected void registerCommands() {
         IBukkitCommanderService commanderService = CoreApi.get().getService(IBukkitCommanderService.class);
-        commanderService.registerCommand(new ReloadConfigCommand(configModule.getConfigService()));
+        commanderService.registerCommand(new ReloadConfigCommand(executor, configModule.getConfigService()));
         commanderService.registerCommand(new BlockRealmCommand(IRealmService.get()));
         commanderService.registerCommand(new RestartCommand(CoreApi.get().getSocketClient()));
         commanderService.registerCommand(new LeaderboardCommand(leaderboardService));
@@ -327,7 +330,7 @@ public abstract class SimulatorModule<T extends ConfigModule> extends AbstractMo
         configModule.getWadaConfigModule().init(locationProvider, Wada.get());
         configModule.getWadaAddonsConfigModule().init(WadaAddons.get());
 
-        this.resourcePackService = new ResourcePackService(configModule.getResourcePackConfig());
+        this.resourcePackService = new ResourcePackService(executor, configModule.getResourcePackConfig());
         this.permissionService = new PermissionService(configModule.getPermissionConfig());
         this.donateService = new DonateService(invoiceService, couponsService, configModule.getDonateConfig());
         this.leaderboardService = new LeaderboardService(permissionService, playerDataService, configModule.getLeaderboardConfig());
@@ -385,11 +388,14 @@ public abstract class SimulatorModule<T extends ConfigModule> extends AbstractMo
 
         this.settingsService = new PlayerSettingsService(messageService);
         settingsService.registerUpdateHandler(new PetSettingsHandler(messageService));
+        settingsService.registerUpdateHandler(new AuraSettingsHandler());
+        settingsService.registerUpdateHandler(new HidePlayerSettingsHandler(plugin, coreApi.getService(ISpectateService.class)));
+        settingsService.registerUpdateHandler(new SpeedSettingsHandler());
 
         this.playerStatisticsService = new PlayerStatisticsService();
         Bukkit.getScheduler().runTaskTimer(plugin, () -> playerStatisticsService.updatePlaytime(1000), 0, 20);
 
-        donateService.registerProcessor(new LootBoxDonateProcessor(lootBoxService));
+        donateService.registerProcessor(new LootBoxDonateProcessor(lootBoxService, perkService));
         donateService.registerProcessor(new AwakeningDonateProcessor(awakeningService, configModule.getAwakeningConfig()));
 
         this.donateButtonManager = new DonateButtonManager(visualObjectService, worldService, donateService, configModule.getDonateButtonConfig());

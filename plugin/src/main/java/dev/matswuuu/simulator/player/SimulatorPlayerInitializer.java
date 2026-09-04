@@ -18,8 +18,6 @@ import dev.matswuuu.simulator.settings.PlayerSettingsService;
 import dev.matswuuu.simulator.stat.StatService;
 import dev.matswuuu.simulator.util.PlayerUtils;
 import dev.matswuuu.simulator.visual.VisualObjectService;
-import dev.matswuuu.simulator.visual.WorldVisualObject;
-import dev.matswuuu.simulator.world.SimulatorWorld;
 import dev.matswuuu.simulator.world.SimulatorWorldService;
 import gg.cristalix.wada.Wada;
 import gg.cristalix.wada.component.keybinding.data.KeyBinding;
@@ -30,7 +28,6 @@ import org.bukkit.attribute.Attribute;
 import org.bukkit.entity.Player;
 
 import java.util.*;
-import java.util.stream.Collectors;
 
 public abstract class SimulatorPlayerInitializer<T extends SimulatorPlayer> {
 
@@ -127,7 +124,7 @@ public abstract class SimulatorPlayerInitializer<T extends SimulatorPlayer> {
     public void initializeMods(T simulatorPlayer) {
         simulatorPlayer.setModsLoaded(true);
         visualObjectService.refreshVisualObjects(simulatorPlayer);
-        settingsService.updateSettings(simulatorPlayer, simulatorPlayer.getSettings());
+        settingsService.applySettings(simulatorPlayer, simulatorPlayer.getSettings());
     }
 
     public void destroy(T simulatorPlayer) {

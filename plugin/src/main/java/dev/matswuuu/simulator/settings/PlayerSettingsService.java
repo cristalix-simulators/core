@@ -20,8 +20,8 @@ public class PlayerSettingsService {
         handlers.add(handler);
     }
 
-    public void updateSettings(SimulatorPlayer simulatorPlayer,
-                               SimulatorPlayerSettings settings) {
+    public void applySettings(SimulatorPlayer simulatorPlayer,
+                              SimulatorPlayerSettings settings) {
         simulatorPlayer.setSettings(settings);
         handlers.forEach(handler -> handler.onUpdate(simulatorPlayer, settings));
         messageService.send(simulatorPlayer.getPlayer(), "sim:ref-settings", settings);

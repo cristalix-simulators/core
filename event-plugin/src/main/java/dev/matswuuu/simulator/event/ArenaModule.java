@@ -92,7 +92,7 @@ public abstract class ArenaModule<
 
         this.messageService = new ArenaMessageService(arena, plugin, objectMapper);
         this.worldService = new EventWorldService(arena, new WorldLoader(IMapService.get()), configModule.getWorldConfig());
-        this.resourcePackService = new ResourcePackService(configModule.getResourcePackConfig());
+        this.resourcePackService = new ResourcePackService(executor, configModule.getResourcePackConfig());
         this.lifecycleService = new EventLifecycleService(socketClient, transferService, arena, configModule.getLifecycleConfig());
         arena.getContext().after(20 * 5, _ -> lifecycleService.prepare());
         this.playerService = new PlayerService(worldService, arena, configModule.getPlayerConfig());

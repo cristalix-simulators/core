@@ -3,8 +3,11 @@ package dev.matswuuu.simulator.player;
 import dev.matswuuu.simulator.element.CompoundDisplay;
 import dev.matswuuu.simulator.element.HasRarityElement;
 import dev.matswuuu.simulator.element.tooltip.Tooltip;
+import dev.matswuuu.simulator.game.CountableItem;
 import dev.matswuuu.simulator.game.GameObject;
+import dev.matswuuu.simulator.number.BigNumber;
 import dev.matswuuu.simulator.rare.HasRarity;
+import gg.cristalix.enginex.Enginex;
 import gg.cristalix.enginex.animation.Animation;
 import gg.cristalix.enginex.color.palette.ButtonColor;
 import gg.cristalix.enginex.element.Text;
@@ -15,6 +18,7 @@ import gg.cristalix.enginex.event.element.ButtonLeftActionEvent;
 import gg.cristalix.enginex.event.element.ButtonReleaseActionEvent;
 import gg.cristalix.enginex.event.element.ButtonRightActionEvent;
 import gg.cristalix.enginex.event.input.MouseClickEvent;
+import gg.cristalix.enginex.event.tick.PreTickEvent;
 import gg.cristalix.enginex.math.Relative;
 import gg.cristalix.enginex.math.V3;
 import gg.cristalix.enginex.sound.SoundPlayer;
@@ -23,6 +27,8 @@ import lombok.Setter;
 import org.lwjgl.input.Keyboard;
 import org.lwjgl.input.Mouse;
 
+import java.util.function.Function;
+
 public class SelectableItemElement<T extends GameObject> extends Button {
 
     private static final ButtonColor DELETION_COLOR = ButtonColor.RED_62;
@@ -30,6 +36,7 @@ public class SelectableItemElement<T extends GameObject> extends Button {
     private final CompoundDisplay display;
     private final SelectablePage<T> page;
     private final Text lockText;
+    private final Text quantityText;
     @Getter
     private T item;
 
@@ -50,11 +57,15 @@ public class SelectableItemElement<T extends GameObject> extends Button {
                 .setPos(new V3(-8, -8))
                 .setOriginAndAlign(Relative.BOTTOM_RIGHT)
                 .setEnabled(false);
+        this.quantityText = new Text()
+                .setPos(new V3(-8, -8))
+                .setOriginAndAlign(Relative.BOTTOM_RIGHT)
+                .setEnabled(false);
 
         setOutlineGradientHeight(0.6);
         setButtonColor(HasRarityElement.COLOR);
         setSize(new V3(68, 68));
-        addChild(display, lockText);
+        addChild(display, lockText, quantityText);
 
         setItem(item);
         Tooltip.add(this, () -> Tooltip.update(item));
@@ -129,6 +140,17 @@ public class SelectableItemElement<T extends GameObject> extends Button {
         if (item instanceof HasRarity) {
             HasRarity hasRarity = (HasRarity) item;
             setOutlineGradientColor(HasRarityElement.fromRarity(hasRarity.getRarity()));
+        }
+
+        if (item instanceof CountableItem) {
+            CountableItem countableItem = (CountableItem) item;
+            BigNumber quantity = countableItem.getQuantity();
+            if (quantity == null || quantity.lessThanOrEqual(1)) {
+                quantityText.setEnabled(false);
+            } else {
+                quantityText.setValue(quantity.getFormatted());
+                quantityText.setEnabled(true);
+            }
         }
     }
 

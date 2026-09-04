@@ -15,6 +15,7 @@ public class ModelDisplay implements Display {
     private double baseSize = 16;
     private double[] pos = {};
     private double[] rotation = {};
+    private double[] size = {};
 
     public boolean isValid() {
         String path = getPath();

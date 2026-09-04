@@ -33,17 +33,20 @@ public class MenuService {
         showError(simulatorPlayer, null, errorMessage);
     }
 
-    public void handleError(SimulatorPlayer simulatorPlayer, CompletableFuture<?> future) {
-        future.whenComplete((_, e) -> {
+    public CompletableFuture<Boolean> handleError(SimulatorPlayer simulatorPlayer, CompletableFuture<?> future) {
+        return future.handle((_, e) -> {
             if (e instanceof MenuException menuException) {
                 showError(simulatorPlayer, menuException.getMessage());
+                return false;
             } else if (e instanceof CompletionException completionException &&
                     completionException.getCause() instanceof MenuException menuException) {
                 showError(simulatorPlayer, menuException.getMessage());
+                return false;
             } else if (e != null) {
                 log.error("Unexpected error. playerId={}", simulatorPlayer.getId(), e);
+                return false;
             } else {
-                NotificationService.success(simulatorPlayer, "Вы успешно зарегистрировались на событие");
+                return true;
             }
         });
     }

@@ -7,10 +7,15 @@ import gg.cristalix.enginex.color.palette.Palette;
 import gg.cristalix.enginex.element.AbstractElement;
 import gg.cristalix.enginex.element.Container;
 import gg.cristalix.enginex.element.Text;
+import gg.cristalix.enginex.element.layout.type.HorizontalLayout;
 import gg.cristalix.enginex.element.layout.type.VerticalLayout;
 import gg.cristalix.enginex.element.scrollview.type.VerticalScrollView;
 import gg.cristalix.enginex.element.selector.DropDownList;
+import gg.cristalix.enginex.element.selector.Slider;
+import gg.cristalix.enginex.element.selector.Toggle;
 import gg.cristalix.enginex.event.element.DropDownListSelectEvent;
+import gg.cristalix.enginex.event.element.SliderUpdateEvent;
+import gg.cristalix.enginex.event.element.ToggleUpdateEvent;
 import gg.cristalix.enginex.math.Relative;
 import gg.cristalix.enginex.math.V3;
 
@@ -18,11 +23,12 @@ import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.List;
 import java.util.function.BiConsumer;
+import java.util.function.Consumer;
 
-public class SettingsPage extends InventoryPage {
+public abstract class SettingsPage<T extends SimulatorPlayerSettings> extends InventoryPage {
 
     protected final VerticalScrollView<VerticalLayout> scroll;
-    protected SimulatorPlayerSettings settings;
+    protected T settings;
 
     public SettingsPage(InventoryMenu menu) {
         super(menu);
@@ -41,9 +47,11 @@ public class SettingsPage extends InventoryPage {
         addChild(scroll);
     }
 
+    protected abstract Class<T> getSettingsClass();
+
     protected Container row(String text, AbstractElement<?> controlElement) {
         Text textElement = new Text(text)
-                .setAutoSkip(300)
+                .setClientAutoSkip(300)
                 .setOriginAndAlign(Relative.LEFT);
 
         controlElement.setOriginAndAlign(Relative.RIGHT);
@@ -53,8 +61,12 @@ public class SettingsPage extends InventoryPage {
                 .addChild(textElement, controlElement);
     }
 
+    protected void sendSettingsUpdate() {
+        MessageService.get().sendJson("sim:upd-settings", settings);
+    }
+
     protected DropDownList dropList(SimulatorPlayerSettings.Hide value,
-                                    BiConsumer<SimulatorPlayerSettings, SimulatorPlayerSettings.Hide> consumer,
+                                    Consumer<SimulatorPlayerSettings.Hide> consumer,
                                     String none,
                                     String self,
                                     String other,
@@ -62,21 +74,61 @@ public class SettingsPage extends InventoryPage {
         DropDownList dropList = new DropDownList(none, self, other, all)
                 .setSize(new V3(238, 38));
         List<SimulatorPlayerSettings.Hide> list = Arrays.asList(SimulatorPlayerSettings.Hide.values());
-        dropList.registerEvent(DropDownListSelectEvent.class, event -> {
-            SimulatorPlayerSettings.Hide hide = list.get(event.getIndex());
-            consumer.accept(settings, hide);
-            MessageService.get().sendJson("sim:upd-settings", settings);
-        });
         dropList.setSelected(list.indexOf(value), false);
+        dropList.registerEvent(DropDownListSelectEvent.class, event -> {
+            SimulatorPlayerSettings.Hide newValue = list.get(event.getIndex());
+            consumer.accept(newValue);
+            sendSettingsUpdate();
+        });
         return dropList;
     }
 
-    protected List<AbstractElement<?>> build(SimulatorPlayerSettings settings) {
+    protected Toggle toggle(boolean value,
+                            Consumer<Boolean> consumer) {
+        Toggle toggle = new Toggle();
+        toggle.setStatusInstant(value);
+        toggle.registerEvent(ToggleUpdateEvent.class, event -> {
+            boolean newValue = toggle.getBooleanStatus();
+            consumer.accept(newValue);
+            sendSettingsUpdate();
+        });
+        return toggle;
+    }
+
+    protected Slider slider(int steps,
+                            double value,
+                            Consumer<Double> consumer) {
+        Slider slider = new Slider(steps, true)
+                .setSize(new V3(238, 26))
+                .setHandleBounded(true);
+        slider.setStep(steps * value);
+        consumer.accept(value);
+
+        slider.registerEvent(SliderUpdateEvent.class, event -> {
+            double newValue = event.getProgress() / steps;
+            consumer.accept(newValue);
+            sendSettingsUpdate();
+        });
+        return slider;
+    }
+
+    protected List<AbstractElement<?>> build(T settings) {
         List<AbstractElement<?>> rows = new ArrayList<>();
-        rows.add(row("Скрывать ауры", dropList(settings.getAuras(), SimulatorPlayerSettings::setAuras,
-                "Нет", "Только свою", "Только других", "Все")));
-        rows.add(row("Скрывать питомцев", dropList(settings.getPets(), SimulatorPlayerSettings::setPets,
-                "Нет", "Только своих", "Только других", "Все")));
+        rows.add(row("Скрывать игроков",
+                toggle(settings.isHidePlayers(), this.settings::setHidePlayers)));
+        rows.add(row("Скрывать ауры",
+                dropList(settings.getAuras(), this.settings::setAuras, "Нет", "Только свою", "Только других", "Все")));
+        rows.add(row("Скрывать питомцев",
+                dropList(settings.getPets(), this.settings::setPets, "Нет", "Только своих", "Только других", "Все")));
+
+        Text speedText = new Text()
+                .setOriginAndAlign(Relative.RIGHT);
+        Slider speedSlier = slider(10, settings.getSpeedMultiplier(), (multiplier) -> {
+            speedText.setValue(((int) (multiplier * 100)) + "%");
+            this.settings.setSpeedMultiplier(multiplier);
+        }).setSize(new V3(180, 26)).setOriginAndAlign(Relative.LEFT);
+        rows.add(row("Множитель скорости", new Container().setSize(new V3(238, 26)).addChild(speedSlier, speedText)));
+
         return rows;
     }
 
@@ -89,7 +141,7 @@ public class SettingsPage extends InventoryPage {
                 "sim:pla-set-req",
                 null,
                 "sim:pla-set-res",
-                SimulatorPlayerSettings.class
+                getSettingsClass()
         ).whenComplete((response, throwable) -> {
             setLoading(false);
 

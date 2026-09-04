@@ -98,7 +98,7 @@ public class AwakeningService {
 
         visualObjectService.addViewers(simulatorPlayer, Stream.concat(Stream.of(awakeningTarget), beams.stream()).toList());
 
-        WorldDisplayDefinition lazerDefinition = config.getLazerDisplay();
+        WorldDisplayDefinition lazerDefinition = config.getLazerDisplays().get(simulatorWorld.getId());
         WorldPoint worldPoint = map.requirePoint(lazerDefinition.getLocation());
         WorldDisplay lazerDisplay = new WorldDisplay(worldPoint.getAdjustedLocation());
         lazerDisplay.setModelDisplay(lazerDefinition.getDisplay());
@@ -116,12 +116,7 @@ public class AwakeningService {
             run(() -> {
                 visualObjectService.removeViewers(simulatorPlayer, lazerDisplay);
                 modelDisplay.setAnimation(success ? config.getSuccessAnimation() : config.getFailedAnimation());
-                System.out.println(modelDisplay.getAnimation());
-                System.out.println(modelDisplay.getAnimation());
-                System.out.println(modelDisplay.getAnimation());
-                System.out.println(modelDisplay.getAnimation());
-                System.out.println(modelDisplay.getAnimation());
-                visualObjectService.updateViewers(simulatorPlayer, awakeningTarget);
+                visualObjectService.updateVisualObjects(awakeningTarget);
             }, nextPhaseDuration);
         }
 

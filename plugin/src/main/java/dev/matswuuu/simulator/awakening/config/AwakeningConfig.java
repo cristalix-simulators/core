@@ -6,11 +6,11 @@ import gg.cristalix.wada.color.palette.Palette;
 import jakarta.validation.constraints.NotBlank;
 import jakarta.validation.constraints.NotEmpty;
 import jakarta.validation.constraints.NotNull;
-import jakarta.validation.constraints.Positive;
 import lombok.Data;
 import org.hibernate.validator.constraints.time.DurationMin;
 
 import java.time.Duration;
+import java.util.Map;
 import java.util.Set;
 
 @Data
@@ -23,7 +23,7 @@ public class AwakeningConfig {
     @NotNull
     private Color defaultBeamColor = Palette.RED;
     @NotNull
-    private WorldDisplayDefinition lazerDisplay;
+    private Map<String, WorldDisplayDefinition> lazerDisplays;
 
     @DurationMin(millis = 1)
     @NotNull

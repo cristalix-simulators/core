@@ -165,6 +165,7 @@ public class DonateService {
         for (DonateProcessor processor : donateProcessors) {
             if (processor.process(simulatorPlayer, purchaseData)) {
                 simulatorPlayer.getPurchasedDonate().merge(purchaseData.id(), purchaseData.count(), Integer::sum);
+                processor.postProcess(simulatorPlayer, purchaseData);
                 log.info("Succeed purchase. playerId={}, purchaseData={}", simulatorPlayer.getId(), purchaseData);
                 return;
             }

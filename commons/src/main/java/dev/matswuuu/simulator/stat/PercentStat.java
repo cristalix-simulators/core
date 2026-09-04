@@ -26,6 +26,11 @@ public class PercentStat extends Stat {
     }
 
     @Override
+    public void setValue(double value) {
+        this.value = value;
+    }
+
+    @Override
     public String getDisplayValue() {
         return getDisplayValue(getValue());
     }
