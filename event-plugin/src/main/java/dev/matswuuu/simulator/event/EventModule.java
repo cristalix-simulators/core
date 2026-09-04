@@ -42,7 +42,7 @@ public abstract class EventModule<T extends BaseConfigModule> extends AbstractMo
     protected void registerCommands() {
         super.registerCommands();
         IBukkitCommanderService commanderService = CoreApi.get().getService(IBukkitCommanderService.class);
-        commanderService.registerCommand(new ReloadConfigCommand(configModule.getConfigService()));
+        commanderService.registerCommand(new ReloadConfigCommand(executor, configModule.getConfigService()));
     }
 
     @Override

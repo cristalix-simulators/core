@@ -25,6 +25,11 @@ public class FlatStat extends Stat {
     }
 
     @Override
+    public void setValue(double value) {
+        this.value = value;
+    }
+
+    @Override
     public String getDisplayValue() {
         return getDisplayValue(getValue());
     }

@@ -38,12 +38,12 @@ public abstract class SimulatorPlayer implements
 
     protected final UUID id;
     protected SimulatorPlayerInventory inventory;
+    protected SimulatorPlayerSettings settings;
     protected Map<String, Integer> purchasedDonate = new HashMap<>();
     protected Map<String, BigNumber> statistics = new HashMap<>();
     protected UUID activeAuraId;
     protected Set<UUID> activePetIds = new LinkedHashSet<>();
     protected PlayerLootBoxStore lootBoxStore = new PlayerLootBoxStore();
-    protected SimulatorPlayerSettings settings = new SimulatorPlayerSettings();
     protected PlayerRebirthStore rebirthStore = new PlayerRebirthStore();
     protected long eventPoints;
     protected long lastJoinTime = System.currentTimeMillis();
@@ -61,6 +61,7 @@ public abstract class SimulatorPlayer implements
     protected SimulatorPlayer(UUID id) {
         this.id = id;
         this.inventory = createInventory();
+        this.settings = createSettings();
 
         registerStatProvider(() -> {
             Aura aura = getActiveAura().orElse(null);
@@ -80,10 +81,17 @@ public abstract class SimulatorPlayer implements
 
     public abstract SimulatorPlayerInventory createInventory();
 
+    public abstract SimulatorPlayerSettings createSettings();
+
     public abstract SimulatorPlayerDocument<? extends SimulatorPlayer> toDocument();
 
     public Player getPlayer() {
         return Bukkit.getPlayer(id);
+    }
+
+    @SuppressWarnings("unchecked")
+    public <T extends SimulatorPlayerSettings> T getSettings() {
+        return (T) settings;
     }
 
     @Override
@@ -202,6 +210,10 @@ public abstract class SimulatorPlayer implements
             inventory.addItem(resource);
             return resource;
         }
+    }
+
+    public boolean hasPerk(String perkName) {
+        return getPerks().stream().anyMatch(perk -> perk.getName().equals(perkName));
     }
 
     public void incrementStatistic(String key, BigNumber amount) {

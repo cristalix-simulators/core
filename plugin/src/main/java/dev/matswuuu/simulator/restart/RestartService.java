@@ -58,7 +58,6 @@ public class RestartService {
                         .build()
         );
         socketClient.addListener(RestartStatePayload.class, this::handleState);
-        log.info("Restart service initialized");
     }
 
     public boolean isScheduled() {

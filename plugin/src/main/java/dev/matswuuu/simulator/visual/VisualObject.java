@@ -2,12 +2,15 @@ package dev.matswuuu.simulator.visual;
 
 import dev.matswuuu.simulator.player.SimulatorPlayer;
 import lombok.Data;
+import lombok.EqualsAndHashCode;
 
 import java.util.*;
 
+@EqualsAndHashCode(onlyExplicitlyIncluded = true)
 @Data
 public abstract class VisualObject {
 
+    @EqualsAndHashCode.Include
     protected final UUID id = UUID.randomUUID();
 
     protected String key;

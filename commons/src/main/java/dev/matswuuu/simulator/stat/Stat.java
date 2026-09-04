@@ -31,6 +31,8 @@ public abstract class Stat implements Comparable<Stat> {
 
     public abstract double getValue();
 
+    public abstract void setValue(double value);
+
     public abstract String getDisplayValue();
 
     public abstract void merge(Stat stat);

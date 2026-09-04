@@ -3,6 +3,8 @@ package dev.matswuuu.simulator.visual.tutorial;
 import dev.matswuuu.config.ConfigSupplier;
 import dev.matswuuu.simulator.visual.VisualObjectService;
 import dev.matswuuu.simulator.world.SimulatorWorldService;
+import dev.matswuuu.wada.WadaAddons;
+import dev.matswuuu.wada.menu.tutorial.ITutorialMenuModule;
 import org.bukkit.Location;
 
 import java.util.HashMap;
@@ -25,14 +27,16 @@ public class TutorialButtonManager {
     }
 
     private void init(TutorialButtonConfig tutorialButtonConfig) {
-        if (tutorialButtonConfig.getButtons() == null) {
-            return;
-        }
         for (TutorialButtonDefinition button : tutorialButtonConfig.getButtons()) {
             Location location = worldService.requireLocation(button.getLocation());
             TutorialButton tutorialButton = new TutorialButton(location);
             tutorialButton.setLocationAndRotation(location);
             tutorialButton.setKey(button.getKey());
+            tutorialButton.setOnClick(simulatorPlayer -> {
+                ITutorialMenuModule tutorialMenu = WadaAddons.get().getMenuManager().getTutorialMenu();
+                String tutorialId = button.getTutorialId();
+                tutorialMenu.openTutorial(tutorialId, simulatorPlayer.getPlayer());
+            });
             visualObjectService.addVisualObjects(tutorialButton);
             buttons.put(tutorialButton.getId(), tutorialButton);
         }

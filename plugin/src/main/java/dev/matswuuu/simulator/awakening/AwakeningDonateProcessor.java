@@ -24,16 +24,16 @@ public class AwakeningDonateProcessor implements DonateProcessor<SimulatorPlayer
     @Override
     public boolean process(SimulatorPlayer simulatorPlayer,
                            PurchaseData<AwakeningData> purchaseData) {
-        boolean match = awakeningConfig.get().getMachines().stream()
+        return awakeningConfig.get().getMachines().stream()
                 .map(AwakeningMachine::getDonateId)
                 .anyMatch(purchaseData.id()::equals);
-        if (match) {
-            AwakeningData awakeningData = purchaseData.data();
-            awakeningService.awake(simulatorPlayer, awakeningData.machine(), awakeningData.gameObject());
-            return true;
-        }
+    }
 
-        return false;
+    @Override
+    public void postProcess(SimulatorPlayer simulatorPlayer,
+                            PurchaseData<AwakeningData> purchaseData) {
+        AwakeningData awakeningData = purchaseData.data();
+        awakeningService.awake(simulatorPlayer, awakeningData.machine(), awakeningData.gameObject());
     }
 
     public record AwakeningData(AwakeningMachine machine,

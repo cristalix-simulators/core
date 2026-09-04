@@ -65,6 +65,9 @@ public class HasRarityElement extends Button {
     }
 
     public static Color fromRarity(Rarity rarity) {
+        if (rarity == null) {
+            return null;
+        }
         switch (rarity) {
             case RARE:
                 return Palette.BLUE;

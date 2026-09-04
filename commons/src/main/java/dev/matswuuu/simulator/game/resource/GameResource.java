@@ -1,6 +1,7 @@
 package dev.matswuuu.simulator.game.resource;
 
 import dev.matswuuu.simulator.TypeRegistry;
+import dev.matswuuu.simulator.game.CountableItem;
 import dev.matswuuu.simulator.game.GameObject;
 import dev.matswuuu.simulator.number.BigNumber;
 import dev.matswuuu.simulator.util.NumberUtils;
@@ -10,7 +11,7 @@ import dev.matswuuu.simulator.visual.display.texture.TextureDisplay;
 import lombok.Data;
 
 @Data
-public class GameResource implements GameObject {
+public class GameResource implements GameObject, CountableItem {
 
     public static final String TYPE = "resource";
     public static final TypeRegistry<GameResource> REGISTRY = new TypeRegistry<>(GameResource.class, map -> {
@@ -43,6 +44,11 @@ public class GameResource implements GameObject {
     @Override
     public Display getDisplay() {
         return textureDisplay;
+    }
+
+    @Override
+    public BigNumber getQuantity() {
+        return value;
     }
 
     public String getFormattedValue() {

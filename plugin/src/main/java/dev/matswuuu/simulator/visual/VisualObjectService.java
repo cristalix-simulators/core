@@ -48,7 +48,6 @@ public class VisualObjectService {
             if (visualObject instanceof WorldVisualObject worldObject) {
                 UUID worldId = worldObject.getWorldId();
                 long chunkKey = worldObject.getChunkKey();
-                System.out.println(worldObject.getKey() + " " + worldId + " " + chunkKey);
                 worldObjects.put(new WorldKey(worldId, chunkKey), worldObject);
 
                 allViewers.addAll(worldObject.getChunkViewers());
@@ -86,8 +85,6 @@ public class VisualObjectService {
             if (visualObject instanceof WorldVisualObject worldObject) {
                 UUID worldId = worldObject.getWorldId();
                 long chunkKey = worldObject.getChunkKey();
-                System.out.println(worldObject.getKey() + " " + worldId + " " + chunkKey);
-                worldObjects.values().removeIf(v -> v == worldObject);
                 worldObjects.remove(new WorldKey(worldId, chunkKey), worldObject);
             } else {
                 throw new UnsupportedOperationException();

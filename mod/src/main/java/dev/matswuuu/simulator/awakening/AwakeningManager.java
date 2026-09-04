@@ -42,7 +42,7 @@ public class AwakeningManager implements VisualManager<AwakeningTargetData, Worl
     public void add(AwakeningTargetData data) {
         WorldDisplay target = new WorldDisplay();
         target.setObjectId(data.getId());
-        target.apply(data);
+        update(target, data);
 
         WorldContext.add(target);
         targets.put(data.getId(), target);

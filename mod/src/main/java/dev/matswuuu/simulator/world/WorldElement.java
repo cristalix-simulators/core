@@ -3,6 +3,7 @@ package dev.matswuuu.simulator.world;
 import dev.matswuuu.simulator.SimulatorTexture;
 import dev.matswuuu.simulator.visual.display.texture.TextureDisplay;
 import dev.matswuuu.simulator.world.payload.OpenTeleportWorldMenuPayload.WorldData;
+import dev.xdark.clientapi.render.font.Font;
 import gg.cristalix.enginex.animation.Animation;
 import gg.cristalix.enginex.animation.simple.SimpleAnimation;
 import gg.cristalix.enginex.color.palette.Palette;
@@ -32,6 +33,7 @@ public class WorldElement extends Image {
                         V3 size,
                         boolean enableDescription) {
         this.titleText = new Text()
+                .setFont(Font.MINECRAFT_FIVE)
                 .setPos(new V3(14, 14));
         this.descriptionText = new Text()
                 .setPos(new V3(14, -14))

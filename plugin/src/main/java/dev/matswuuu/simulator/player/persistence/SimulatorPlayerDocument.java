@@ -1,15 +1,12 @@
 package dev.matswuuu.simulator.player.persistence;
 
 import dev.matswuuu.simulator.aura.Aura;
-import dev.matswuuu.simulator.game.persistent.GameObjectDocument;
-import dev.matswuuu.simulator.game.resource.GameResource;
-import dev.matswuuu.simulator.game.resource.persistent.GameResourceDocument;
 import dev.matswuuu.simulator.lootbox.persistent.PlayerLootBoxStoreDocument;
 import dev.matswuuu.simulator.number.BigNumber;
 import dev.matswuuu.simulator.pet.Pet;
 import dev.matswuuu.simulator.player.SimulatorPlayer;
 import dev.matswuuu.simulator.rebirth.persistent.PlayerRebirthStoreDocument;
-import dev.matswuuu.simulator.settings.persistence.SimulatorPlayerSettingsDocument;
+import dev.matswuuu.simulator.settings.persistence.PlayerSettingsDocument;
 import lombok.Data;
 
 import java.util.*;
@@ -22,20 +19,22 @@ public abstract class SimulatorPlayerDocument<T extends SimulatorPlayer> {
     private Map<String, Integer> purchasedDonate = new HashMap<>();
     private Map<String, BigNumber> statistics = new HashMap<>();
     private PlayerLootBoxStoreDocument lootBoxStore;
-    private SimulatorPlayerSettingsDocument settings;
+    private PlayerInventoryDocument inventory;
+    private PlayerSettingsDocument<?> settings;
     private PlayerRebirthStoreDocument rebirthStore;
-    private SimulatorPlayerInventoryDocument inventory;
     private long lastJoinTime;
 
     protected abstract T createPlayer(UUID playerId);
 
+    protected abstract PlayerSettingsDocument<?> createSettings();
+
     public void write(T simulatorPlayer) {
         setId(simulatorPlayer.getId());
-        setInventory(SimulatorPlayerInventoryDocument.from(simulatorPlayer.getInventory()));
+        setInventory(PlayerInventoryDocument.from(simulatorPlayer.getInventory()));
         setPurchasedDonate(simulatorPlayer.getPurchasedDonate());
         setStatistics(simulatorPlayer.getStatistics());
         setLootBoxStore(PlayerLootBoxStoreDocument.from(simulatorPlayer.getLootBoxStore()));
-        setSettings(SimulatorPlayerSettingsDocument.from(simulatorPlayer.getSettings()));
+        setSettings(createSettings().write(simulatorPlayer.getSettings()));
         setRebirthStore(PlayerRebirthStoreDocument.from(simulatorPlayer.getRebirthStore()));
         setLastJoinTime(simulatorPlayer.getLastJoinTime());
     }
@@ -43,15 +42,16 @@ public abstract class SimulatorPlayerDocument<T extends SimulatorPlayer> {
     public T read() {
         T simulatorPlayer = createPlayer(id);
         if (inventory != null) {
-            simulatorPlayer.setInventory(SimulatorPlayerInventoryDocument.to(simulatorPlayer, inventory));
+            simulatorPlayer.setInventory(PlayerInventoryDocument.to(simulatorPlayer, inventory));
         }
+        if (settings != null) {
+            simulatorPlayer.setSettings(settings.read(simulatorPlayer));
+        }
+
         simulatorPlayer.setPurchasedDonate(purchasedDonate);
         simulatorPlayer.setStatistics(statistics);
         if (lootBoxStore != null) {
             simulatorPlayer.setLootBoxStore(PlayerLootBoxStoreDocument.to(lootBoxStore));
-        }
-        if (settings != null) {
-            simulatorPlayer.setSettings(SimulatorPlayerSettingsDocument.to(settings));
         }
         if (rebirthStore != null) {
             simulatorPlayer.setRebirthStore(PlayerRebirthStoreDocument.to(rebirthStore));

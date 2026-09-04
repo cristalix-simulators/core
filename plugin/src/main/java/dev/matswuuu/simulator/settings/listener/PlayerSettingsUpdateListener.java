@@ -4,16 +4,21 @@ import dev.matswuuu.message.PayloadListener;
 import dev.matswuuu.simulator.player.SimulatorPlayer;
 import dev.matswuuu.simulator.player.SimulatorPlayerSettings;
 import dev.matswuuu.simulator.settings.PlayerSettingsService;
+import lombok.extern.slf4j.Slf4j;
 import org.bukkit.entity.Player;
 import org.jetbrains.annotations.NotNull;
 import org.jspecify.annotations.NonNull;
 
-public class PlayerSettingsUpdateListener implements PayloadListener<SimulatorPlayerSettings> {
+@Slf4j
+public class PlayerSettingsUpdateListener<T extends SimulatorPlayerSettings> implements PayloadListener<T> {
 
     private final PlayerSettingsService settingsService;
+    private final Class<T> settingsType;
 
-    public PlayerSettingsUpdateListener(PlayerSettingsService settingsService) {
+    public PlayerSettingsUpdateListener(PlayerSettingsService settingsService,
+                                        Class<T> settingsType) {
         this.settingsService = settingsService;
+        this.settingsType = settingsType;
     }
 
     @Override
@@ -22,9 +27,15 @@ public class PlayerSettingsUpdateListener implements PayloadListener<SimulatorPl
     }
 
     @Override
+    public @NotNull Class<T> getPayloadType() {
+        return settingsType;
+    }
+
+    @Override
     public void onMessage(@NotNull Player player, @NonNull SimulatorPlayerSettings settings) {
         SimulatorPlayer simulatorPlayer = player.getBungeePlayer();
-        settingsService.updateSettings(simulatorPlayer, settings);
+        settingsService.applySettings(simulatorPlayer, settings);
+        log.info("Updated player settings. playerId={}. newSettings={}", simulatorPlayer.getId(), settings);
     }
 
 }
