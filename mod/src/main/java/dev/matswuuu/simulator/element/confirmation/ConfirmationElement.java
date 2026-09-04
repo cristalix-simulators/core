@@ -16,9 +16,8 @@ import gg.cristalix.enginex.math.V3;
 import gg.cristalix.enginex.util.TextUtil;
 import lombok.Setter;
 
-public class ConfirmationElement extends AbstractCarvedRectangle<ConfirmationElement> {
+public class ConfirmationElement extends VerticalLayout {
 
-    private final VerticalLayout mainLayout;
     private final Text text;
     private final Button confirmButton;
     private final Button cancelButton;
@@ -53,15 +52,11 @@ public class ConfirmationElement extends AbstractCarvedRectangle<ConfirmationEle
                 .setSpacing(10)
                 .addChild(confirmButton, cancelButton);
 
-        this.mainLayout = new VerticalLayout()
-                .setInset(10)
-                .setSpacing(10)
-                .setOriginAndAlign(Relative.CENTER)
-                .addChild(text, buttonsLayout);
-
+        setInset(10);
+        setSpacing(10);
         setColor(AbstractMenu.BACKGROUND_COLOR);
-        addChild(mainLayout);
         setOriginAndAlign(Relative.CENTER);
+        addChild(text, buttonsLayout);
 
         setConfirmText("general.yes");
         setCancelText("general.no");
@@ -72,7 +67,6 @@ public class ConfirmationElement extends AbstractCarvedRectangle<ConfirmationEle
         double buttonX = (textSize.getX() - 10) / 2;
         confirmButton.setSizeX(buttonX);
         cancelButton.setSizeX(buttonX);
-        setSize(mainLayout.getSize().add(new V3(10, 10)));
     }
 
     private void tryClose() {

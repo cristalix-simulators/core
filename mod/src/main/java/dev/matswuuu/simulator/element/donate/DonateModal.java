@@ -4,10 +4,12 @@ import dev.matswuuu.message.LoggerUtils;
 import dev.matswuuu.message.MessageService;
 import dev.matswuuu.simulator.donate.payload.BuyDonateProductPayload;
 import dev.matswuuu.simulator.donate.payload.RequestDonateProductPayload;
+import dev.matswuuu.simulator.element.CompoundDisplay;
 import dev.matswuuu.simulator.element.confirmation.ConfirmEvent;
 import dev.matswuuu.simulator.element.confirmation.ConfirmationElement;
 import dev.matswuuu.simulator.element.menu.AbstractMenu;
 import dev.matswuuu.simulator.util.NumberUtils;
+import dev.matswuuu.simulator.visual.display.Display;
 import gg.cristalix.enginex.element.Text;
 import gg.cristalix.enginex.element.carved.Payment;
 import gg.cristalix.enginex.element.screen.type.GuiModal;
@@ -26,6 +28,7 @@ import java.util.function.Supplier;
 public class DonateModal extends GuiModal {
 
     private final Text loadingElement;
+    private final CompoundDisplay compoundDisplay;
     private final ConfirmationElement confirmationElement;
     private final Payment paymentElement;
 
@@ -49,7 +52,9 @@ public class DonateModal extends GuiModal {
                 .setOriginAndAlign(Relative.CENTER)
                 .setScale(new V3(4, 4));
 
+        this.compoundDisplay = new CompoundDisplay();
         this.confirmationElement = new ConfirmationElement();
+        confirmationElement.addChild(compoundDisplay);
         confirmationElement.setCloseOnConfirmClick(false);
 
         this.paymentElement = new Payment()
@@ -77,6 +82,15 @@ public class DonateModal extends GuiModal {
 
         addChild(loadingElement, confirmationElement, paymentElement);
         setCloseOnEsc(true);
+    }
+
+    public static CompletableFuture<RequestDonateProductPayload> requestProduct(String productId, int count) {
+        return MessageService.get().sendAndAwait(
+                "sim:req-don-prod",
+                new RequestDonateProductPayload(productId, count),
+                "sim:res-don-prod",
+                RequestDonateProductPayload.class
+        );
     }
 
     private void proceedPurchase() {
@@ -110,7 +124,8 @@ public class DonateModal extends GuiModal {
     public void setData(String displayName,
                         int price,
                         double discount,
-                        int playerBalance) {
+                        int playerBalance,
+                        Display display) {
         this.displayName = displayName;
         this.price = price;
         this.discount = discount;
@@ -125,6 +140,9 @@ public class DonateModal extends GuiModal {
                 NumberUtils.formatPrice(price, discount)
         ));
         confirmationElement.reset();
+        compoundDisplay.setSize(new V3(confirmationElement.getScaledSizeX(), confirmationElement.getScaledSizeX()))
+                .setEnabled(display != null)
+                .apply(display);
 
         loadingElement.setEnabled(false);
         confirmationElement.setEnabled(true);
@@ -139,24 +157,26 @@ public class DonateModal extends GuiModal {
         confirmationElement.setEnabled(false);
         paymentElement.setEnabled(false);
 
-        return MessageService.get().sendAndAwait(
-                "sim:req-don-prod",
-                new RequestDonateProductPayload(productId, count),
-                "sim:res-don-prod",
-                RequestDonateProductPayload.class
-        ).whenComplete((response, throwable) -> {
-            if (!productId.equals(this.productId)) return;
-            if (count != this.count) return;
+        return requestProduct(productId, count)
+                .whenComplete((response, throwable) -> {
+                    if (!productId.equals(this.productId)) return;
+                    if (count != this.count) return;
 
-            if (throwable != null) {
-                closeInstant();
-                ((AbstractMenu) getScreen()).raiseError("§cПроизошла непредвиденная ошибка");
-                LoggerUtils.error("Unexpected error while loading donate product", throwable);
-                return;
-            }
+                    if (throwable != null) {
+                        closeInstant();
+                        ((AbstractMenu) getScreen()).raiseError("§cПроизошла непредвиденная ошибка");
+                        LoggerUtils.error("Unexpected error while loading donate product", throwable);
+                        return;
+                    }
 
-            setData(response.getDisplayName(), response.getPrice(), response.getDiscount(), response.getPlayerBalance());
-        });
+                    setData(
+                            response.getDisplayName(),
+                            response.getPrice(),
+                            response.getDiscount(),
+                            response.getPlayerBalance(),
+                            response.getDisplay()
+                    );
+                });
     }
 
     public CompletableFuture<RequestDonateProductPayload> load(String productId) {

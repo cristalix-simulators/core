@@ -1,5 +1,6 @@
 package dev.matswuuu.simulator.donate.payload;
 
+import dev.matswuuu.simulator.visual.display.Display;
 import lombok.AllArgsConstructor;
 import lombok.Data;
 import lombok.NoArgsConstructor;
@@ -16,6 +17,7 @@ public class RequestDonateProductPayload {
     private int price;
     private double discount;
     private int playerBalance;
+    private Display display;
 
     public RequestDonateProductPayload(String productId, int count) {
         this.productId = productId;
