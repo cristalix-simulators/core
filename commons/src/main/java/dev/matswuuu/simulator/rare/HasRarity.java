@@ -8,7 +8,10 @@ public interface HasRarity {
     Rarity getRarity();
 
     default List<String> getExtraDescription() {
-        return Collections.singletonList("Редкость " + getRarity().getColoredDisplayName());
+        Rarity rarity = getRarity();
+        return rarity == null
+                ? Collections.emptyList()
+                : Collections.singletonList("Редкость " + rarity.getColoredDisplayName());
     }
 
 }

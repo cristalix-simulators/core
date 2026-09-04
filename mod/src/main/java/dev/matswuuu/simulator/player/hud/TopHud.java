@@ -11,7 +11,7 @@ import java.util.List;
 
 public class TopHud extends VerticalLayout {
 
-    private final List<ValueElement> valueElements = new ArrayList<>();
+    private final List<ValueElement<?>> valueElements = new ArrayList<>();
 
     public TopHud() {
         setSpacing(8);
@@ -21,7 +21,7 @@ public class TopHud extends VerticalLayout {
         setSkipRenderWhenPlayerListOpen(true);
     }
 
-    public TopHud addValueElements(ValueElement... elements) {
+    public TopHud addValueElements(ValueElement<?>... elements) {
         HorizontalLayout horizontalLayout = new HorizontalLayout()
                 .setSpacing(8)
                 .addChild(elements);

@@ -9,6 +9,7 @@ import dev.xdark.clientapi.resource.ResourceLocation;
 import gg.cristalix.enginex.Enginex;
 import gg.cristalix.enginex.animation.Animation;
 import gg.cristalix.enginex.animation.AnimationClip;
+import gg.cristalix.enginex.animation.easing.EasingFunc;
 import gg.cristalix.enginex.animation.simple.SimpleAnimation;
 import gg.cristalix.enginex.color.palette.ButtonColor;
 import gg.cristalix.enginex.color.palette.Palette;
@@ -24,6 +25,8 @@ import gg.cristalix.enginex.math.V3;
 
 import java.time.Duration;
 import java.util.*;
+import java.util.function.BiFunction;
+import java.util.function.Function;
 
 public class MainHud extends VerticalLayout {
 
@@ -39,7 +42,7 @@ public class MainHud extends VerticalLayout {
     private final CompoundDisplay infoDisplay;
     private final Text infoText;
 
-    private final Map<Integer, List<ValueElement>> valueElements = new HashMap<>();
+    private final Map<Integer, List<ValueElement<?>>> valueElements = new HashMap<>();
     private Button bind1;
     private Button bind2;
 
@@ -72,7 +75,7 @@ public class MainHud extends VerticalLayout {
         {
             int i = 0;
             HorizontalLayout row = null;
-            for (ValueElement valueElement : valueElements.getOrDefault(0, Collections.emptyList())) {
+            for (ValueElement<?> valueElement : valueElements.getOrDefault(0, Collections.emptyList())) {
                 if (i++ % 2 == 0) {
                     row = new HorizontalLayout(SPACING);
                     row.addChild(valueElement);
@@ -83,7 +86,7 @@ public class MainHud extends VerticalLayout {
             }
         }
         {
-            for (ValueElement valueElement : valueElements.getOrDefault(1, Collections.emptyList())) {
+            for (ValueElement<?> valueElement : valueElements.getOrDefault(1, Collections.emptyList())) {
                 innerLayout.addChild(valueElement);
             }
         }
@@ -92,7 +95,7 @@ public class MainHud extends VerticalLayout {
         {
             int i = 0;
             HorizontalLayout row = null;
-            for (ValueElement valueElement : valueElements.getOrDefault(2, Collections.emptyList())) {
+            for (ValueElement<?> valueElement : valueElements.getOrDefault(2, Collections.emptyList())) {
                 if (i++ % 2 == 0) {
                     row = new HorizontalLayout(SPACING);
                     row.addChild(valueElement);
@@ -103,7 +106,7 @@ public class MainHud extends VerticalLayout {
             }
         }
         {
-            for (ValueElement valueElement : valueElements.getOrDefault(3, Collections.emptyList())) {
+            for (ValueElement<?> valueElement : valueElements.getOrDefault(3, Collections.emptyList())) {
                 topLayout.addChild(valueElement);
             }
         }
@@ -146,16 +149,28 @@ public class MainHud extends VerticalLayout {
                 .addChild(image, bindText);
         button.registerEvent(ButtonLeftActionEvent.class, event -> keyBind.press());
 
-        if (bind1 == null) bind1 = button;
-        else if (bind2 == null) bind2 = button;
-        else
+        if (bind1 == null) {
+            bind1 = button;
+        } else if (bind2 == null) {
+            bind2 = button;
+        } else {
             throw new IllegalStateException("bind1 and bind2 are already defined");
+        }
 
         regroup();
         return this;
     }
 
-    public MainHud addValueElement(int version, ValueElement element) {
+    @SuppressWarnings("unchecked")
+    private <T> Optional<ValueElement<T>> getValueElement(String id) {
+        return valueElements.values().stream()
+                .flatMap(Collection::stream)
+                .filter(element -> element.getId().equals(id))
+                .findFirst()
+                .map(valueElement -> (ValueElement<T>) valueElement);
+    }
+
+    public MainHud addValueElement(int version, ValueElement<?> element) {
         element.setSize(getSize(version));
         valueElements.computeIfAbsent(version, k -> new ArrayList<>()).add(element);
         regroup();
@@ -163,11 +178,25 @@ public class MainHud extends VerticalLayout {
     }
 
     public void updateText(String id, String text) {
-        valueElements.values().stream()
-                .flatMap(Collection::stream)
-                .filter(element -> element.getId().equals(id))
-                .findFirst()
-                .ifPresent(element -> element.updateValue(text));
+        getValueElement(id).ifPresent(element -> element.updateValue(text));
+    }
+
+    public <T> void updateText(String id,
+                               T newValue,
+                               Function<T, String> formatter,
+                               BiFunction<T, T, String> diffFunction) {
+        this.<T>getValueElement(id).ifPresent(element -> {
+            String diff = diffFunction.apply(element.getValue(), newValue);
+            element.setValue(newValue);
+
+            if (diff == null) {
+                element.updateValue(formatter.apply(newValue));
+                return;
+            }
+
+            element.updateValue(formatter.apply(newValue) + " §7(" + diff + ")");
+            Enginex.getTimerManager().after(0.6, task -> element.updateValue(formatter.apply(newValue)));
+        });
     }
 
     public void setInfo(Display display, String text, Duration lifetime) {

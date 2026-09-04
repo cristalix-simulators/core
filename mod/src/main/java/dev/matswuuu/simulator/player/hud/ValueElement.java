@@ -2,17 +2,42 @@ package dev.matswuuu.simulator.player.hud;
 
 import dev.matswuuu.simulator.element.tooltip.Tooltip;
 import dev.matswuuu.simulator.game.GameObject;
+import dev.matswuuu.simulator.number.BigNumber;
 import gg.cristalix.enginex.color.palette.Palette;
 import gg.cristalix.enginex.element.Text;
 import gg.cristalix.enginex.element.carved.CarvedRectangle;
 import gg.cristalix.enginex.math.Relative;
 import gg.cristalix.enginex.math.V3;
+import lombok.Builder;
+import lombok.Getter;
+import lombok.Setter;
 
-public class ValueElement extends CarvedRectangle {
+import java.util.function.BiFunction;
+import java.util.function.Function;
 
+public class ValueElement<T> extends CarvedRectangle {
+
+    public static final Function<BigNumber, String> NUMBER = BigNumber::getFormatted;
+    public static final BiFunction<BigNumber, BigNumber, String> NUMBER_DIFF = (oldNumber, newNumber) -> {
+        if (oldNumber == null) {
+            oldNumber = BigNumber.ZERO;
+        }
+        BigNumber diff = newNumber.copy().subtract(oldNumber);
+        if (diff.equals(BigNumber.ZERO)) {
+            return null;
+        } else {
+            String prefix = diff.lessThan(BigNumber.ZERO) ? "" : "+";
+            return prefix + NUMBER.apply(diff);
+        }
+    };
+
+    @Getter
     private final Text text;
     private final String valueEmoji;
     private final boolean resize;
+    @Setter
+    @Getter
+    private T value;
 
     private ValueElement(String id,
                          String valueEmoji,
@@ -53,15 +78,18 @@ public class ValueElement extends CarvedRectangle {
         this(id, valueEmoji, tooltip, false);
     }
 
-
     public ValueElement(String id,
                         String valueEmoji,
                         GameObject gameObject) {
         this(id, valueEmoji, gameObject, false);
     }
 
+    public String formatValue(String value) {
+        return valueEmoji + " " + value;
+    }
+
     public void updateValue(String value) {
-        text.setValue(valueEmoji + " " + value);
+        text.setValue(formatValue(value));
         if (resize) {
             setSize(new V3(text.getSizeX() + 8 * 2, 32));
         }
