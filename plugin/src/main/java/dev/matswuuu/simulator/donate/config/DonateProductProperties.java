@@ -1,5 +1,6 @@
 package dev.matswuuu.simulator.donate.config;
 
+import dev.matswuuu.simulator.visual.display.Display;
 import jakarta.validation.constraints.*;
 import lombok.Data;
 import ru.cristalix.core.invoice.TransactionCategory;
@@ -18,6 +19,7 @@ public class DonateProductProperties {
     private boolean allowBonuses = true;
     @NotBlank
     private String humanDescription;
+    private Display display;
 
     private boolean isSingle() {
         return price.size() == 1;

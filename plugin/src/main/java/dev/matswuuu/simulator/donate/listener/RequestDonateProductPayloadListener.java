@@ -46,6 +46,7 @@ public class RequestDonateProductPayloadListener implements PayloadListener<Requ
                     response.setPrice(product.getPrice(count));
                     response.setDiscount(donateService.getDiscount(simulatorPlayer));
                     response.setPlayerBalance(balance);
+                    response.setDisplay(product.getDisplay());
                     messageService.send(player, "sim:res-don-prod", response);
                 })
                 .exceptionally(e -> {
