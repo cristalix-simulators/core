@@ -25,8 +25,11 @@ public class WorldTeleportCommand extends BukkitCommand {
         Player player = execution.getSender().getPlayer();
         SimulatorPlayer simulatorPlayer = player.getBungeePlayer();
         String worldId = execution.getArgumentValue(worldArgument);
-        worldService.getWorld(worldId)
-                .ifPresent(world -> worldService.teleport(simulatorPlayer, world));
+        worldService.getWorld(worldId).ifPresent(world -> {
+            if (worldService.isAvailable(simulatorPlayer, world)) {
+                worldService.teleport(simulatorPlayer, world);
+            }
+        });
     }
 
 }

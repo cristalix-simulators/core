@@ -38,7 +38,7 @@ public class TypeRegistry<T> {
         return registry.get(type);
     }
 
-    public String getSubtype(Class<? extends T> structureClass) {
+    public String getSubtype(Class<?> structureClass) {
         for (Map.Entry<String, Class<? extends T>> entry : registry.entrySet()) {
             if (entry.getValue().equals(structureClass)) {
                 return entry.getKey();

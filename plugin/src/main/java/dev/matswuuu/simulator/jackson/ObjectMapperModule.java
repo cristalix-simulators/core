@@ -37,6 +37,8 @@ import dev.matswuuu.simulator.visual.text.WorldTextData;
 import dev.matswuuu.simulator.visual.tutorial.TutorialButtonData;
 import dev.matswuuu.simulator.visual.worlddisplay.WorldDisplayData;
 import dev.matswuuu.simulator.visual.display.item.BukkitItemDisplay;
+import dev.matswuuu.simulator.world.WorldEntity;
+import dev.matswuuu.simulator.world.WorldEntityMixin;
 import dev.matswuuu.wada.menu.donate.data.DonateCategoryData;
 import dev.matswuuu.wada.menu.donate.data.DonateSettings;
 import dev.matswuuu.wada.menu.donate.data.amount.ItemAmount;
@@ -80,6 +82,7 @@ public class ObjectMapperModule implements AppModule {
 
             b.addMixIn(LootBoxOption.class, LootBoxOptionMixin.class);
             b.addMixIn(VisualObjectData.class, VisualObjectDataMixin.class);
+            b.addMixIn(WorldEntity.class, WorldEntityMixin.class);
 
             b.addMixIn(dev.matswuuu.wada.visual.display.Display.class, dev.matswuuu.config.wada.addons.donate.mixin.DisplayMixin.class);
             b.addMixIn(ItemAmount.class, ItemAmountMixin.class);

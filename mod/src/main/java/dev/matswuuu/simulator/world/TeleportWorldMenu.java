@@ -125,6 +125,7 @@ public class TeleportWorldMenu extends AbstractMenu {
         this.selectedWorld = worldElement.getWorld();
         selectedTitleText.setValue(selectedWorld.getDisplayName());
         selectedDescriptionText.setValue(selectedWorld.getDescription());
+        worldInfoElement.setEntities(worldElement.getWorld().getEntities());
 
         if (selectedWorld.isAvailable()) {
             teleportButton.setActiveInstant(true);
