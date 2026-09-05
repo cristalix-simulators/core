@@ -15,18 +15,13 @@ public class TeleportWorldMenu {
 
     private final SimulatorWorldService worldService;
     private final MessageService messageService;
-    private final ConfigSupplier<WorldConfig> worldConfig;
 
     public TeleportWorldMenu(SimulatorWorldService worldService,
-                             MessageService messageService,
-                             ConfigSupplier<WorldConfig> worldConfig) {
+                             MessageService messageService) {
         this.worldService = worldService;
         this.messageService = messageService;
-        this.worldConfig = worldConfig;
     }
     public void open(SimulatorPlayer simulatorPlayer) {
-        Map<String, String> entityGroups = worldConfig.get().getEntityGroups();
-
         var worlds = worldService.getWorlds().stream()
                 .map(simulatorWorld -> {
                     var worldData = new OpenTeleportWorldMenuPayload.WorldData();
@@ -35,8 +30,6 @@ public class TeleportWorldMenu {
                     worldData.setDescription(simulatorWorld.getDescription());
                     worldData.setPreviewTexture(simulatorWorld.getPreviewTexture());
                     worldData.setAvailable(worldService.isAvailable(simulatorPlayer, simulatorWorld));
-                    worldData.setEntities(simulatorWorld.getEntityMetadata().stream()
-                            .collect(Collectors.groupingBy(entity -> entityGroups.get(WorldEntity.REGISTRY.getSubtype(entity.getClass())))));
                     return worldData;
                 })
                 .toList();

@@ -8,6 +8,7 @@ import dev.matswuuu.simulator.game.GameObject;
 import dev.matswuuu.simulator.game.IdentifiableGameObject;
 import dev.matswuuu.simulator.game.perk.Perk;
 import dev.matswuuu.simulator.game.resource.GameResource;
+import dev.matswuuu.simulator.glossary.GlossaryMenuManager;
 import dev.matswuuu.simulator.lootbox.LootBoxMenuManager;
 import dev.matswuuu.simulator.lootbox.option.LootBoxOption;
 import dev.matswuuu.simulator.notification.NotificationService;
@@ -36,6 +37,7 @@ import dev.matswuuu.simulator.visual.worlddisplay.WorldDisplayData;
 import dev.matswuuu.simulator.visual.worlddisplay.WorldDisplayManager;
 import dev.matswuuu.simulator.world.WorldEntity;
 import dev.matswuuu.simulator.world.WorldTeleportMenuManager;
+import dev.matswuuu.simulator.world.WorldEntity;
 import gg.cristalix.enginex.Enginex;
 import gg.cristalix.enginex.JavaMod;
 import gg.cristalix.enginex.transfer.ModTransfer;
@@ -67,6 +69,7 @@ public abstract class SimulatorMod extends Mod {
         registerBean(new WorldTeleportMenuManager());
         registerBean(new EventMenuManager());
         registerBean(new QuestMenuManager());
+        registerBean(new GlossaryMenuManager());
 
         visualObjectService.registerVisualType(DonateButtonData.TYPE, DonateButtonData.class);
         visualObjectService.registerVisualType(WorldTextData.TYPE, WorldTextData.class);
@@ -111,6 +114,7 @@ public abstract class SimulatorMod extends Mod {
         MessageUtils.registerDeserializer(GameObject.REGISTRY);
         MessageUtils.registerDeserializer(IdentifiableGameObject.class, GameObject.REGISTRY);
         MessageUtils.registerDeserializer(LootBoxOption.REGISTRY);
+        MessageUtils.registerDeserializer(WorldEntity.REGISTRY);
         MessageUtils.registerDeserializer(WorldEntity.REGISTRY);
 
         super.asyncOnLoad();

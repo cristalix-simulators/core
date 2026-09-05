@@ -12,6 +12,9 @@ import gg.cristalix.enginex.event.input.MouseLeftClickEvent;
 import gg.cristalix.enginex.math.Relative;
 import gg.cristalix.enginex.math.V3;
 
+import java.time.ZoneId;
+import java.time.ZonedDateTime;
+import java.time.format.DateTimeFormatter;
 import java.util.function.Consumer;
 
 public class NotificationHistoryElement extends NotificationElement {
@@ -41,7 +44,12 @@ public class NotificationHistoryElement extends NotificationElement {
             ).onStop(e -> onRemove.accept(this))
         );
 
-        layout.setInset(14);
+
+        ZonedDateTime moscowTime = ZonedDateTime.now(ZoneId.of("Europe/Moscow"));
+        Text dateText = new Text(moscowTime.format(DateTimeFormatter.ofPattern("yyyy-MM-dd HH:mm:ss")) + " МСК");
+
+        layout.setInset(14)
+                .addChild(dateText);
 
         setCarveSize(4);
         setColor(AbstractMenu.BACKGROUND_COLOR);
