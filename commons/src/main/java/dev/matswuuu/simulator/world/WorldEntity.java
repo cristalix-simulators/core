@@ -9,6 +9,7 @@ public abstract class WorldEntity {
 
     public static final TypeRegistry<WorldEntity> REGISTRY = new TypeRegistry<>(WorldEntity.class, map -> {
         map.put(NpcWorldEntity.TYPE, NpcWorldEntity.class);
+        map.put(LootBoxWorldEntity.TYPE, LootBoxWorldEntity.class);
     });
 
     private String displayName;

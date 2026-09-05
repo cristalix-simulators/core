@@ -34,6 +34,7 @@ import dev.matswuuu.simulator.visual.tutorial.TutorialButtonData;
 import dev.matswuuu.simulator.visual.tutorial.TutorialButtonManager;
 import dev.matswuuu.simulator.visual.worlddisplay.WorldDisplayData;
 import dev.matswuuu.simulator.visual.worlddisplay.WorldDisplayManager;
+import dev.matswuuu.simulator.world.WorldEntity;
 import dev.matswuuu.simulator.world.WorldTeleportMenuManager;
 import gg.cristalix.enginex.Enginex;
 import gg.cristalix.enginex.JavaMod;
@@ -110,6 +111,7 @@ public abstract class SimulatorMod extends Mod {
         MessageUtils.registerDeserializer(GameObject.REGISTRY);
         MessageUtils.registerDeserializer(IdentifiableGameObject.class, GameObject.REGISTRY);
         MessageUtils.registerDeserializer(LootBoxOption.REGISTRY);
+        MessageUtils.registerDeserializer(WorldEntity.REGISTRY);
 
         super.asyncOnLoad();
     }

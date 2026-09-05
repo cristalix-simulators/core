@@ -120,6 +120,7 @@ import dev.matswuuu.simulator.world.command.OpenWorldTeleportMenuCommand;
 import dev.matswuuu.simulator.world.command.WorldTeleportCommand;
 import dev.matswuuu.simulator.world.listener.PlayerFlexibleNpcInteractWorldEventListener;
 import dev.matswuuu.simulator.world.listener.WorldListener;
+import dev.matswuuu.simulator.world.provider.LootBoxEntityProvider;
 import dev.matswuuu.simulator.world.provider.NpcEntityProvider;
 import dev.matswuuu.simulator.world.zone.ZoneIntersectionService;
 import dev.matswuuu.wada.WadaAddons;
@@ -356,6 +357,7 @@ public abstract class SimulatorModule<T extends ConfigModule> extends AbstractMo
         gameObjectService.getAllDefinitions(GameResourceDefinition.class)
                 .forEach(definition -> lootBoxService.registerCurrencyAdapter(new GameResourceCurrencyAdapter(definition)));
         lootBoxService.registerCurrencyAdapter(new DonateCurrencyAdapter(donateService));
+        worldService.registerEntityProvider(new LootBoxEntityProvider(lootBoxService, configModule.getLootBoxConfig()));
 
         this.rebirthService = new RebirthService(configModule.getRebirthConfig());
         statService.registerEnrichingProvider(new RebirthConfig.EnrichingProvider(configModule.getRebirthConfig()));
@@ -414,7 +416,7 @@ public abstract class SimulatorModule<T extends ConfigModule> extends AbstractMo
         this.eventMenu = new EventMenu(eventService, messageService);
         this.questMenu = new QuestMenu();
         this.hudService = new HudService(messageService);
-        this.teleportWorldMenu = new TeleportWorldMenu(worldService, messageService);
+        this.teleportWorldMenu = new TeleportWorldMenu(worldService, messageService, configModule.getWorldConfig());
         Bukkit.getScheduler().runTaskTimer(plugin, () -> hudService.updateHud(), 0, 20);
     }
 

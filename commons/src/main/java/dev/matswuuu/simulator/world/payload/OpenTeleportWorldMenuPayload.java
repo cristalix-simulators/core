@@ -7,6 +7,7 @@ import lombok.Data;
 import lombok.NoArgsConstructor;
 
 import java.util.List;
+import java.util.Map;
 
 @NoArgsConstructor
 @AllArgsConstructor
@@ -23,7 +24,7 @@ public class OpenTeleportWorldMenuPayload {
         private String description;
         private TextureDisplay previewTexture;
         private boolean available;
-        private List<WorldEntity> entities;
+        private Map<String, List<WorldEntity>> entities;
 
     }
 
