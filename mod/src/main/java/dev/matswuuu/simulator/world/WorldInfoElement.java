@@ -1,10 +1,13 @@
 package dev.matswuuu.simulator.world;
 
+import dev.matswuuu.message.MessageService;
 import dev.matswuuu.simulator.element.CompoundDisplay;
 import dev.matswuuu.simulator.element.menu.AbstractMenu;
+import dev.matswuuu.simulator.world.payload.RequestWorldEntitiesPayload;
 import gg.cristalix.enginex.color.palette.ButtonColor;
 import gg.cristalix.enginex.color.palette.Palette;
 import gg.cristalix.enginex.element.AbstractElement;
+import gg.cristalix.enginex.element.Text;
 import gg.cristalix.enginex.element.button.Button;
 import gg.cristalix.enginex.element.carved.CarvedRectangle;
 import gg.cristalix.enginex.element.layout.LayoutPriority;
@@ -35,6 +38,8 @@ public class WorldInfoElement extends CarvedRectangle {
     };
     private final Map<String, Function<WorldEntity, AbstractElement<?>>> factories = new HashMap<>();
     private final VerticalScrollView<VerticalLayout> scroll;
+    private final Text loadingText;
+    private String loadingWorldId;
 
     public WorldInfoElement() {
         this.scroll = new VerticalScrollView<>(VerticalLayout.class)
@@ -44,9 +49,13 @@ public class WorldInfoElement extends CarvedRectangle {
         scroll.getBar()
                 .setColor(Palette.GREY_DARK_62);
 
+        this.loadingText = new Text("\uF03A")
+                .setScale(3)
+                .setOriginAndAlign(Relative.CENTER);
+
         setColor(AbstractMenu.BACKGROUND_COLOR);
         setSize(new V3(508, 0));
-        addChild(scroll);
+        addChild(scroll, loadingText);
     }
 
     @Override
@@ -64,17 +73,32 @@ public class WorldInfoElement extends CarvedRectangle {
         return factories.getOrDefault(type, DEFAULT_FACTORY).apply(entity);
     }
 
-    public void setEntities(Map<String, List<WorldEntity>> entities) {
-        scroll.clearChildren();
-        entities.forEach((group, worldEntities) -> {
-            GridLayout layout = new GridLayout(LayoutPriority.HORIZONTAL)
-                    .setColumns(7)
-                    .setSpacing(8);
-            worldEntities.stream()
-                    .sorted(Comparator.comparing(WorldEntity::getDisplayName))
-                    .forEach(worldEntity -> layout.addChild(createElement(worldEntity)));
+    public void loadEntities(String worldId) {
+        this.loadingWorldId = worldId;
+        loadingText.setEnabled(true);
+        scroll.setEnabled(false);
 
-            scroll.addChild(AbstractMenu.getBlock(group, 468, layout));
+        MessageService.get().sendAndAwait(
+                RequestWorldEntitiesPayload.REQUEST,
+                new RequestWorldEntitiesPayload(worldId),
+                RequestWorldEntitiesPayload.RESPONSE,
+                RequestWorldEntitiesPayload.class
+        ).thenAccept(response -> {
+            if (!worldId.equals(loadingWorldId)) return;
+            loadingText.setEnabled(false);
+            scroll.setEnabled(true);
+            scroll.clearChildren();
+
+            response.getEntities().forEach((group, worldEntities) -> {
+                GridLayout layout = new GridLayout(LayoutPriority.HORIZONTAL)
+                        .setColumns(7)
+                        .setSpacing(8);
+                worldEntities.stream()
+                        .sorted(Comparator.comparing(WorldEntity::getDisplayName))
+                        .forEach(worldEntity -> layout.addChild(createElement(worldEntity)));
+
+                scroll.addChild(AbstractMenu.getBlock(group, 468, layout));
+            });
         });
     }
 

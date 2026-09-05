@@ -52,6 +52,12 @@ import dev.matswuuu.simulator.game.resource.GameResource;
 import dev.matswuuu.simulator.game.resource.GameResourceFactory;
 import dev.matswuuu.simulator.game.resource.command.AddResourceCommand;
 import dev.matswuuu.simulator.game.resource.config.GameResourceDefinition;
+import dev.matswuuu.simulator.glossary.GlossaryMenu;
+import dev.matswuuu.simulator.glossary.GlossaryService;
+import dev.matswuuu.simulator.glossary.LootBoxDetailsProvider;
+import dev.matswuuu.simulator.glossary.command.OpenGlossaryMenuCommand;
+import dev.matswuuu.simulator.glossary.listener.PlayerFlexibleNpcInteractGlossaryEventListener;
+import dev.matswuuu.simulator.glossary.listener.RequestGlossaryItemsPayloadListener;
 import dev.matswuuu.simulator.leaderboard.LeaderboardService;
 import dev.matswuuu.simulator.leaderboard.command.LeaderboardCommand;
 import dev.matswuuu.simulator.leaderboard.listener.PlayerJoinLeaderboardEventListener;
@@ -119,6 +125,7 @@ import dev.matswuuu.simulator.world.TeleportWorldMenu;
 import dev.matswuuu.simulator.world.command.OpenWorldTeleportMenuCommand;
 import dev.matswuuu.simulator.world.command.WorldTeleportCommand;
 import dev.matswuuu.simulator.world.listener.PlayerFlexibleNpcInteractWorldEventListener;
+import dev.matswuuu.simulator.world.listener.RequestWorldEntitiesPayloadListener;
 import dev.matswuuu.simulator.world.listener.WorldListener;
 import dev.matswuuu.simulator.world.provider.LootBoxEntityProvider;
 import dev.matswuuu.simulator.world.provider.NpcEntityProvider;
@@ -194,6 +201,7 @@ public abstract class SimulatorModule<T extends ConfigModule> extends AbstractMo
     protected QuestMenu questMenu;
     protected HudService hudService;
     protected TeleportWorldMenu teleportWorldMenu;
+    protected GlossaryMenu glossaryMenu;
 
     protected SimulatorPlayerService<?> playerService;
     protected SimulatorPlayerFactory<?> playerFactory;
@@ -233,6 +241,7 @@ public abstract class SimulatorModule<T extends ConfigModule> extends AbstractMo
         pluginManager.registerEvents(new PlayerFlexibleNpcInteractAwakeningEventListener(awakeningMenu), plugin);
         pluginManager.registerEvents(new PlayerFlexibleNpcInteractEventEventListener(eventMenu), plugin);
         pluginManager.registerEvents(new PlayerFlexibleNpcInteractWorldEventListener(teleportWorldMenu), plugin);
+        pluginManager.registerEvents(new PlayerFlexibleNpcInteractGlossaryEventListener(glossaryMenu), plugin);
 
         IAddonsMenuManager menuManager = WadaAddons.get().getMenuManager();
         pluginManager.registerEvents(new PlayerFlexibleNpcInteractDonateEventListener(menuManager.getDonateMenu()), plugin);
@@ -261,7 +270,9 @@ public abstract class SimulatorModule<T extends ConfigModule> extends AbstractMo
         messageService.registerListener(new AwakeningPurchaseListener(awakeningService, playerService, menuService, messageService));
         messageService.registerListener(new BuyDonateAwakeningPayloadListener(awakeningService, donateService, messageService));
         messageService.registerListener(new PlayerSettingsRequestListener(messageService));
+        messageService.registerListener(new RequestWorldEntitiesPayloadListener(worldService, messageService, configModule.getWorldConfig()));
         messageService.registerListener(new EventRegisterRequestPayloadListener(eventService, menuService));
+        messageService.registerListener(new RequestGlossaryItemsPayloadListener(glossaryMenu));
         messageService.registerListener(new ClickDonateButtonPayloadListener(donateButtonManager));
         messageService.registerListener(new ClickTutorialButtonPayloadListener(tutorialButtonManager));
     }
@@ -280,6 +291,7 @@ public abstract class SimulatorModule<T extends ConfigModule> extends AbstractMo
         commanderService.registerCommand(new AddResourceCommand());
         commanderService.registerCommand(new OpenWorldTeleportMenuCommand(teleportWorldMenu));
         commanderService.registerCommand(new WorldTeleportCommand(worldService));
+        commanderService.registerCommand(new OpenGlossaryMenuCommand(glossaryMenu));
         commanderService.registerCommand(new StartEventCommand(eventService,
                 CoreApi.get().getSocketClient(), SimulatorPlugin.NAMESPACE));
     }
@@ -416,7 +428,10 @@ public abstract class SimulatorModule<T extends ConfigModule> extends AbstractMo
         this.eventMenu = new EventMenu(eventService, messageService);
         this.questMenu = new QuestMenu();
         this.hudService = new HudService(messageService);
-        this.teleportWorldMenu = new TeleportWorldMenu(worldService, messageService, configModule.getWorldConfig());
+        this.teleportWorldMenu = new TeleportWorldMenu(worldService, messageService);
+        GlossaryService glossaryService = new GlossaryService();
+        glossaryService.registerDetailsProvider(new LootBoxDetailsProvider(lootBoxService, worldService));
+        this.glossaryMenu = new GlossaryMenu(gameObjectService, worldService, messageService, glossaryService);
         Bukkit.getScheduler().runTaskTimer(plugin, () -> hudService.updateHud(), 0, 20);
     }
 
@@ -435,7 +450,7 @@ public abstract class SimulatorModule<T extends ConfigModule> extends AbstractMo
                         .category(playerInitializer.getBindCategory())
                         .defaultKey(0x22) // G
                         .description("Глоссарий")
-//                        .onPlayerPressed((player, _) -> )
+                        .onPlayerPressed((player, _) -> glossaryMenu.open(player))
                         .build(),
                 KeyBinding.builder()
                         .category(playerInitializer.getBindCategory())
