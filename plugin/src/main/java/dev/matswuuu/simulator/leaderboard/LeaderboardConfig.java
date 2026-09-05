@@ -1,5 +1,6 @@
 package dev.matswuuu.simulator.leaderboard;
 
+import jakarta.validation.Valid;
 import jakarta.validation.constraints.NotEmpty;
 import lombok.Data;
 
@@ -9,6 +10,6 @@ import java.util.Set;
 public class LeaderboardConfig {
 
     @NotEmpty
-    private Set<LeaderboardDefinition> leaderboards;
+    private Set<@Valid LeaderboardDefinition> leaderboards;
 
 }

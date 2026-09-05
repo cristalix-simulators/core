@@ -10,6 +10,7 @@ import dev.matswuuu.simulator.game.pet.PetService;
 import dev.matswuuu.simulator.game.resource.GameResource;
 import dev.matswuuu.simulator.game.resource.config.GameResourceConfig;
 import dev.matswuuu.simulator.game.resource.config.GameResourceDefinition;
+import dev.matswuuu.simulator.notification.NotificationService;
 import dev.matswuuu.simulator.number.BigNumber;
 import dev.matswuuu.simulator.queue.QueueTransferKeys;
 import dev.matswuuu.simulator.resourcepack.ResourcePackService;
@@ -45,6 +46,7 @@ public abstract class SimulatorPlayerInitializer<T extends SimulatorPlayer> {
     protected final PerkService perkService;
     protected final EventService eventService;
     protected final PlayerSettingsService settingsService;
+    protected final NotificationService notificationService;
     protected final VisualObjectService visualObjectService;
     protected final ConfigSupplier<GameResourceConfig> resourceConfig;
 
@@ -59,6 +61,7 @@ public abstract class SimulatorPlayerInitializer<T extends SimulatorPlayer> {
                                          PerkService perkService,
                                          EventService eventService,
                                          PlayerSettingsService settingsService,
+                                         NotificationService notificationService,
                                          VisualObjectService visualObjectService,
                                          ConfigSupplier<GameResourceConfig> resourceConfig) {
         this.bindCategory = bindCategory;
@@ -72,6 +75,7 @@ public abstract class SimulatorPlayerInitializer<T extends SimulatorPlayer> {
         this.perkService = perkService;
         this.eventService = eventService;
         this.settingsService = settingsService;
+        this.notificationService = notificationService;
         this.visualObjectService = visualObjectService;
         this.resourceConfig = resourceConfig;
     }
@@ -125,6 +129,7 @@ public abstract class SimulatorPlayerInitializer<T extends SimulatorPlayer> {
         simulatorPlayer.setModsLoaded(true);
         visualObjectService.refreshVisualObjects(simulatorPlayer);
         settingsService.applySettings(simulatorPlayer, simulatorPlayer.getSettings());
+        notificationService.sendPending(simulatorPlayer);
     }
 
     public void destroy(T simulatorPlayer) {

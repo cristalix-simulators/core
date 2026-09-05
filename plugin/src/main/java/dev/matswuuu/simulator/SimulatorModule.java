@@ -34,7 +34,6 @@ import dev.matswuuu.simulator.event.listener.EventRegisterRequestPayloadListener
 import dev.matswuuu.simulator.event.listener.PlayerFlexibleNpcInteractEventEventListener;
 import dev.matswuuu.simulator.game.GameObject;
 import dev.matswuuu.simulator.game.GameObjectConfig;
-import dev.matswuuu.simulator.game.GameObjectDefinition;
 import dev.matswuuu.simulator.game.GameObjectService;
 import dev.matswuuu.simulator.game.aura.AuraFactory;
 import dev.matswuuu.simulator.game.aura.AuraService;
@@ -81,6 +80,7 @@ import dev.matswuuu.simulator.player.listener.PlayerDataLoadEventListener;
 import dev.matswuuu.simulator.player.listener.PlayerJoinEventListener;
 import dev.matswuuu.simulator.rebirth.config.RebirthConfig;
 import dev.matswuuu.simulator.requriement.RequirementHandlerRegistry;
+import dev.matswuuu.simulator.requriement.handler.player.PlayerRebirthRequirementHandler;
 import dev.matswuuu.simulator.requriement.handler.player.PlayerResourceRequirementHandler;
 import dev.matswuuu.simulator.restart.RestartService;
 import dev.matswuuu.simulator.restart.command.RestartCommand;
@@ -95,10 +95,8 @@ import dev.matswuuu.simulator.settings.HidePlayerSettingsHandler;
 import dev.matswuuu.simulator.settings.PlayerSettingsService;
 import dev.matswuuu.simulator.settings.SpeedSettingsHandler;
 import dev.matswuuu.simulator.settings.listener.PlayerSettingsRequestListener;
-import dev.matswuuu.simulator.settings.listener.PlayerSettingsUpdateListener;
 import dev.matswuuu.simulator.stat.EnrichingStatsProvider;
 import dev.matswuuu.simulator.stat.HasStatsDefinition;
-import dev.matswuuu.simulator.stat.Stat;
 import dev.matswuuu.simulator.stat.StatService;
 import dev.matswuuu.simulator.rebirth.talent.TalentService;
 import dev.matswuuu.simulator.rebirth.listener.OpenRebirthTalentTreeListener;
@@ -122,6 +120,7 @@ import dev.matswuuu.simulator.world.command.OpenWorldTeleportMenuCommand;
 import dev.matswuuu.simulator.world.command.WorldTeleportCommand;
 import dev.matswuuu.simulator.world.listener.PlayerFlexibleNpcInteractWorldEventListener;
 import dev.matswuuu.simulator.world.listener.WorldListener;
+import dev.matswuuu.simulator.world.provider.NpcEntityProvider;
 import dev.matswuuu.simulator.world.zone.ZoneIntersectionService;
 import dev.matswuuu.wada.WadaAddons;
 import dev.matswuuu.wada.menu.IAddonsMenuManager;
@@ -321,6 +320,7 @@ public abstract class SimulatorModule<T extends ConfigModule> extends AbstractMo
         this.messageService = new MessageServiceImpl(plugin, objectMapper);
 
         this.worldService = new SimulatorWorldService(plugin, mapService, configModule.getWorldConfig());
+        worldService.registerEntityProvider(new NpcEntityProvider());
         this.zoneIntersectionService = new ZoneIntersectionService();
         Bukkit.getScheduler().runTaskTimer(plugin, zoneIntersectionService::updateStates, 0, 4);
         this.fakeMiningService = new FakeMiningService();
@@ -361,6 +361,10 @@ public abstract class SimulatorModule<T extends ConfigModule> extends AbstractMo
         statService.registerEnrichingProvider(new RebirthConfig.EnrichingProvider(configModule.getRebirthConfig()));
         RequirementHandlerRegistry rebirthRequirementHandlerRegistry = rebirthService.getRequirementHandlerRegistry();
         rebirthRequirementHandlerRegistry.registerHandler(new PlayerResourceRequirementHandler(gameObjectService));
+        rebirthRequirementHandlerRegistry.registerHandler(new PlayerRebirthRequirementHandler());
+        RequirementHandlerRegistry worldRequirementHandlerRegistry = worldService.getRequirementHandlerRegistry();
+        worldRequirementHandlerRegistry.registerHandler(new PlayerResourceRequirementHandler(gameObjectService));
+        worldRequirementHandlerRegistry.registerHandler(new PlayerRebirthRequirementHandler());
         UpgradeHandlerRegistry rebirthUpgradeHandlerRegistry = rebirthService.getUpgradeHandlerRegistry();
         rebirthUpgradeHandlerRegistry.registerHandler(new StatUpgradeHandler());
 
@@ -444,6 +448,8 @@ public abstract class SimulatorModule<T extends ConfigModule> extends AbstractMo
         IDonateMenuModule donateMenu = WadaAddons.get().getMenuManager().getDonateMenu();
         donateMenu.setBalanceProvider(new SimulatorBalanceProvider(invoiceService));
         donateMenu.setDonateCustomizer(new SimulatorDonateCustomizer(donateService));
+
+        worldService.assignEntitiesMetadata();
     }
 
     @Override

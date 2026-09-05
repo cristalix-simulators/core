@@ -1,5 +1,6 @@
 package dev.matswuuu.simulator.donate.config;
 
+import jakarta.validation.Valid;
 import jakarta.validation.constraints.Max;
 import jakarta.validation.constraints.Min;
 import jakarta.validation.constraints.NotEmpty;
@@ -14,6 +15,6 @@ public class DonateConfig {
     @Min(0)
     private double globalDiscount;
     @NotEmpty
-    private Set<DonateProductProperties> products;
+    private Set<@Valid DonateProductProperties> products;
 
 }

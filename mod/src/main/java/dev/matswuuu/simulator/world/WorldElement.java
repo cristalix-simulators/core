@@ -88,9 +88,9 @@ public class WorldElement extends Image {
     public void setSelected(boolean selected) {
         this.selected = selected;
         Animation.stop(this, "change_color");
-        setOutlineColor(selected ? Palette.BLUE : Palette.WHITE_28);
-        teleportText.setValue(selected ? "Выбрано" : "Выбрать");
+        tintCarved.setOutlineColor(selected ? Palette.BLUE : Palette.WHITE_28);
         tintCarved.setAlpha(selected ? 1 : 0);
+        teleportText.setValue(selected ? "Выбрано" : "Выбрать");
     }
 
 }

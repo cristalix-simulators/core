@@ -3,6 +3,7 @@ package dev.matswuuu.simulator.awakening.config;
 import dev.matswuuu.simulator.visual.worlddisplay.WorldDisplayDefinition;
 import gg.cristalix.wada.color.Color;
 import gg.cristalix.wada.color.palette.Palette;
+import jakarta.validation.Valid;
 import jakarta.validation.constraints.NotBlank;
 import jakarta.validation.constraints.NotEmpty;
 import jakarta.validation.constraints.NotNull;
@@ -23,7 +24,7 @@ public class AwakeningConfig {
     @NotNull
     private Color defaultBeamColor = Palette.RED;
     @NotNull
-    private Map<String, WorldDisplayDefinition> lazerDisplays;
+    private Map<String, @Valid WorldDisplayDefinition> lazerDisplays;
 
     @DurationMin(millis = 1)
     @NotNull
@@ -43,6 +44,6 @@ public class AwakeningConfig {
     @NotBlank
     private String failedAnimation;
     @NotEmpty
-    private Set<AwakeningMachine> machines;
+    private Set<@Valid AwakeningMachine> machines;
 
 }

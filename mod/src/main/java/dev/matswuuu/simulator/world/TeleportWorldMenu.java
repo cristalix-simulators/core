@@ -7,6 +7,7 @@ import dev.matswuuu.simulator.element.menu.AbstractMenu;
 import dev.matswuuu.simulator.world.payload.OpenTeleportWorldMenuPayload.WorldData;
 import dev.xdark.clientapi.render.font.Font;
 import gg.cristalix.enginex.Enginex;
+import gg.cristalix.enginex.color.palette.ButtonColor;
 import gg.cristalix.enginex.color.palette.MinecraftColor;
 import gg.cristalix.enginex.color.palette.Palette;
 import gg.cristalix.enginex.element.Image;
@@ -128,9 +129,11 @@ public class TeleportWorldMenu extends AbstractMenu {
         if (selectedWorld.isAvailable()) {
             teleportButton.setActiveInstant(true);
             teleportButton.setText("Телепортироваться");
+            teleportButton.setButtonColorInstant(ButtonColor.BLUE);
         } else {
             teleportButton.setActiveInstant(false);
             teleportButton.setText("Недоступно");
+            teleportButton.setButtonColorInstant(ButtonColor.RED);
         }
 
         SimulatorTexture.setTexture(previewImage, selectedWorld.getPreviewTexture().getPath());

@@ -4,7 +4,6 @@ import dev.matswuuu.message.MessageService;
 import dev.matswuuu.simulator.awakening.config.AwakeningMachine;
 import dev.matswuuu.simulator.player.SimulatorPlayer;
 import dev.matswuuu.simulator.player.SimulatorPlayerService;
-import jakarta.validation.constraints.NotBlank;
 import lombok.extern.slf4j.Slf4j;
 
 import java.util.Collection;

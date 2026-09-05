@@ -5,6 +5,7 @@ import dev.matswuuu.simulator.stat.EnrichingStatsProvider;
 import dev.matswuuu.simulator.stat.Stat;
 import dev.matswuuu.simulator.upgrade.config.StatUpgrade;
 import it.unimi.dsi.fastutil.ints.Int2ObjectOpenHashMap;
+import jakarta.validation.Valid;
 import jakarta.validation.constraints.NotEmpty;
 import lombok.Data;
 
@@ -17,7 +18,7 @@ import java.util.stream.Collectors;
 public class RebirthConfig {
 
     @NotEmpty
-    private Set<RebirthLevelProperties> levels;
+    private Set<@Valid RebirthLevelProperties> levels;
     private Map<Integer, RebirthLevelProperties> cacheLevels;
 
     public void setLevels(Set<RebirthLevelProperties> levels) {

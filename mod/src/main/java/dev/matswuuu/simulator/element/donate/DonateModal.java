@@ -54,7 +54,7 @@ public class DonateModal extends GuiModal {
 
         this.compoundDisplay = new CompoundDisplay();
         this.confirmationElement = new ConfirmationElement();
-        confirmationElement.addChild(compoundDisplay);
+        confirmationElement.addChild(0, compoundDisplay);
         confirmationElement.setCloseOnConfirmClick(false);
 
         this.paymentElement = new Payment()

@@ -3,7 +3,7 @@ package dev.matswuuu.simulator.player;
 import lombok.Data;
 
 @Data
-public abstract class SimulatorPlayerSettings {
+public class SimulatorPlayerSettings {
 
     private boolean hidePlayers = true;
     private Hide auras = Hide.NONE;

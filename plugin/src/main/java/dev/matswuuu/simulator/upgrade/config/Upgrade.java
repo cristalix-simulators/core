@@ -2,7 +2,6 @@ package dev.matswuuu.simulator.upgrade.config;
 
 import com.fasterxml.jackson.annotation.JsonSubTypes;
 import com.fasterxml.jackson.annotation.JsonTypeInfo;
-import jakarta.validation.constraints.NotBlank;
 import lombok.Data;
 
 @JsonTypeInfo(
