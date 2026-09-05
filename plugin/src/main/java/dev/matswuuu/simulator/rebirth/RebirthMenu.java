@@ -2,7 +2,7 @@ package dev.matswuuu.simulator.rebirth;
 
 import dev.matswuuu.message.MessageService;
 import dev.matswuuu.simulator.player.SimulatorPlayer;
-import dev.matswuuu.simulator.requriement.Description;
+import dev.matswuuu.simulator.util.Description;
 import dev.matswuuu.simulator.requriement.RequirementHandlerRegistry;
 import dev.matswuuu.simulator.requriement.config.Requirement;
 import dev.matswuuu.simulator.upgrade.UpgradeHandlerRegistry;

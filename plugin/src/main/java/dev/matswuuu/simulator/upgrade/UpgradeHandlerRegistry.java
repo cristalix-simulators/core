@@ -1,6 +1,6 @@
 package dev.matswuuu.simulator.upgrade;
 
-import dev.matswuuu.simulator.requriement.Description;
+import dev.matswuuu.simulator.util.Description;
 import dev.matswuuu.simulator.upgrade.config.Upgrade;
 import dev.matswuuu.simulator.upgrade.handler.UpgradeHandler;
 import org.jetbrains.annotations.Nullable;

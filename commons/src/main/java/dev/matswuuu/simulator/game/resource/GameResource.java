@@ -51,6 +51,11 @@ public class GameResource implements GameObject, CountableItem {
         return value;
     }
 
+    @Override
+    public void setQuantity(BigNumber quantity) {
+        this.value = quantity;
+    }
+
     public String getFormattedValue() {
         return shortFormat ? value.getFormatted() : NumberUtils.formatWithDot(value.toDouble());
     }

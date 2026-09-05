@@ -6,4 +6,6 @@ public interface CountableItem {
 
     BigNumber getQuantity();
 
+    void setQuantity(BigNumber quantity);
+
 }

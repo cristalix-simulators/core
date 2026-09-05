@@ -1,6 +1,6 @@
 package dev.matswuuu.simulator.upgrade.handler;
 
-import dev.matswuuu.simulator.requriement.Description;
+import dev.matswuuu.simulator.util.Description;
 import dev.matswuuu.simulator.upgrade.UpgradeContext;
 import dev.matswuuu.simulator.upgrade.config.Upgrade;
 import dev.matswuuu.simulator.util.GenericUtils;

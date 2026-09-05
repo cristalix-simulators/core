@@ -125,7 +125,7 @@ import dev.matswuuu.simulator.world.TeleportWorldMenu;
 import dev.matswuuu.simulator.world.command.OpenWorldTeleportMenuCommand;
 import dev.matswuuu.simulator.world.command.WorldTeleportCommand;
 import dev.matswuuu.simulator.world.listener.PlayerFlexibleNpcInteractWorldEventListener;
-import dev.matswuuu.simulator.world.listener.RequestWorldEntitiesPayloadListener;
+import dev.matswuuu.simulator.world.listener.RequestWorldDataPayloadListener;
 import dev.matswuuu.simulator.world.listener.WorldListener;
 import dev.matswuuu.simulator.world.provider.LootBoxEntityProvider;
 import dev.matswuuu.simulator.world.provider.NpcEntityProvider;
@@ -185,6 +185,7 @@ public abstract class SimulatorModule<T extends ConfigModule> extends AbstractMo
     protected VisualObjectService visualObjectService;
     protected WorldDisplayManager worldDisplayManager;
     protected MenuService menuService;
+    protected GlossaryService glossaryService;
     protected NotificationService notificationService;
     protected PlayerSettingsService settingsService;
     protected PlayerStatisticsService playerStatisticsService;
@@ -270,7 +271,7 @@ public abstract class SimulatorModule<T extends ConfigModule> extends AbstractMo
         messageService.registerListener(new AwakeningPurchaseListener(awakeningService, playerService, menuService, messageService));
         messageService.registerListener(new BuyDonateAwakeningPayloadListener(awakeningService, donateService, messageService));
         messageService.registerListener(new PlayerSettingsRequestListener(messageService));
-        messageService.registerListener(new RequestWorldEntitiesPayloadListener(worldService, messageService, configModule.getWorldConfig()));
+        messageService.registerListener(new RequestWorldDataPayloadListener(worldService, messageService, configModule.getWorldConfig()));
         messageService.registerListener(new EventRegisterRequestPayloadListener(eventService, menuService));
         messageService.registerListener(new RequestGlossaryItemsPayloadListener(glossaryMenu));
         messageService.registerListener(new ClickDonateButtonPayloadListener(donateButtonManager));
@@ -390,6 +391,7 @@ public abstract class SimulatorModule<T extends ConfigModule> extends AbstractMo
         this.visualObjectService = new VisualObjectService(messageService);
         this.worldDisplayManager = new WorldDisplayManager(visualObjectService, worldService, configModule.getWorldDisplayConfig());
         this.menuService = new MenuService(messageService);
+        this.glossaryService = new GlossaryService();
         this.notificationService = new NotificationService(messageService);
 
         this.awakeningService = new AwakeningService(visualObjectService, plugin, configModule.getAwakeningConfig());
@@ -429,9 +431,8 @@ public abstract class SimulatorModule<T extends ConfigModule> extends AbstractMo
         this.questMenu = new QuestMenu();
         this.hudService = new HudService(messageService);
         this.teleportWorldMenu = new TeleportWorldMenu(worldService, messageService);
-        GlossaryService glossaryService = new GlossaryService();
-        glossaryService.registerDetailsProvider(new LootBoxDetailsProvider(lootBoxService, worldService));
-        this.glossaryMenu = new GlossaryMenu(gameObjectService, worldService, messageService, glossaryService);
+        this.glossaryService.registerDetailsProvider(new LootBoxDetailsProvider(lootBoxService, worldService));
+        this.glossaryMenu = new GlossaryMenu(gameObjectService, worldService, messageService, this.glossaryService);
         Bukkit.getScheduler().runTaskTimer(plugin, () -> hudService.updateHud(), 0, 20);
     }
 

@@ -2,6 +2,7 @@ package dev.matswuuu.simulator.requriement;
 
 import dev.matswuuu.simulator.requriement.config.Requirement;
 import dev.matswuuu.simulator.requriement.handler.RequirementHandler;
+import dev.matswuuu.simulator.util.Description;
 
 import java.util.HashSet;
 import java.util.Set;
