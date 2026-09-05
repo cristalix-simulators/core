@@ -1,5 +1,7 @@
 package dev.matswuuu.simulator.visual.donate;
 
+import jakarta.validation.Valid;
+import jakarta.validation.constraints.NotEmpty;
 import lombok.Data;
 
 import java.util.Set;
@@ -7,6 +9,7 @@ import java.util.Set;
 @Data
 public class DonateButtonConfig {
 
-    private Set<DonateButtonDefinition> buttons;
+    @NotEmpty
+    private Set<@Valid DonateButtonDefinition> buttons;
 
 }

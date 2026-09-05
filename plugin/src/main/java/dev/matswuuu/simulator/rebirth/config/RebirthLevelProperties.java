@@ -8,6 +8,7 @@ import dev.matswuuu.simulator.stat.Stat;
 import dev.matswuuu.simulator.upgrade.HasUpgrades;
 import dev.matswuuu.simulator.upgrade.config.StatUpgrade;
 import dev.matswuuu.simulator.upgrade.config.Upgrade;
+import jakarta.validation.Valid;
 import jakarta.validation.constraints.Min;
 import jakarta.validation.constraints.NotEmpty;
 import jakarta.validation.constraints.NotNull;
@@ -25,13 +26,12 @@ public class RebirthLevelProperties implements HasRequirements, HasUpgrades {
 
     @Min(1)
     private int rebirth;
-    @Positive
-    private int rebirthPoints;
+    @Valid
     @NotNull
     private Requirement mainRequirement;
-    private Set<Requirement> requirements = Collections.emptySet();
+    private Set<@Valid Requirement> requirements = Collections.emptySet();
     @NotEmpty
-    private Set<Upgrade> upgrades;
+    private Set<@Valid Upgrade> upgrades;
 
     @Override
     public Set<Requirement> getRequirements() {

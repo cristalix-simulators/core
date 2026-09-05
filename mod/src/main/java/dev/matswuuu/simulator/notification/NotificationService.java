@@ -180,7 +180,7 @@ public class NotificationService implements Bean {
 
     public List<Notification> getStoredNotifications(int from, int count) {
         int to = Math.min(from + count, notificationHistory.size());
-        return Collections.unmodifiableList(notificationHistory).subList(from, to);
+        return notificationHistory.subList(from, to);
     }
 
     public boolean removeStoredNotification(Notification notification) {

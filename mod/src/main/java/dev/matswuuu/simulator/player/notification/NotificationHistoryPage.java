@@ -7,6 +7,7 @@ import dev.matswuuu.simulator.notification.NotificationService;
 import dev.matswuuu.simulator.player.PageIconElement;
 import dev.matswuuu.simulator.player.InventoryMenu;
 import dev.matswuuu.simulator.player.InventoryPage;
+import gg.cristalix.enginex.Enginex;
 import gg.cristalix.enginex.color.palette.Palette;
 import gg.cristalix.enginex.element.Text;
 import gg.cristalix.enginex.element.button.Button;
@@ -95,7 +96,7 @@ public class NotificationHistoryPage extends InventoryPage {
         List<Notification> loadedNotifications = notificationService.getStoredNotifications(offset, BATCH_SIZE);
         loadedNotificationsCount = Math.max(loadedNotificationsCount, offset + loadedNotifications.size());
 
-        mergeNotifications(loadedNotifications);
+        notifications.addAll(loadedNotifications);
         renderNotifications();
     }
 
@@ -103,14 +104,6 @@ public class NotificationHistoryPage extends InventoryPage {
         notifications.clear();
         notificationsCount = 0;
         loadedNotificationsCount = 0;
-    }
-
-    private void mergeNotifications(List<Notification> loadedNotifications) {
-        if (loadedNotifications == null || loadedNotifications.isEmpty()) {
-            return;
-        }
-
-        notifications.addAll(loadedNotifications);
     }
 
     private void renderNotifications() {
@@ -136,4 +129,12 @@ public class NotificationHistoryPage extends InventoryPage {
         clearAllButton.setEnabled(!empty);
         scroll.setEnabled(!empty);
     }
+
+    @Override
+    public void open() {
+        super.open();
+        reset();
+        scroll.manualLoading();
+    }
+
 }

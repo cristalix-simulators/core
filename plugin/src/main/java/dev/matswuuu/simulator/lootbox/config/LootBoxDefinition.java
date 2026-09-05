@@ -18,7 +18,7 @@ public class LootBoxDefinition {
     @NotBlank
     private String id;
 
-    @NotBlank
+    @NotNull
     private BukkitItemDisplay itemDisplay;
     @NotBlank
     private String location;

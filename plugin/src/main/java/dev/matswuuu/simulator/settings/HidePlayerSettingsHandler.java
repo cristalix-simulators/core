@@ -36,8 +36,6 @@ public class HidePlayerSettingsHandler implements UpdateSettingsHandler {
                 player.showPlayer(plugin, other);
             }
         }
-
-        log.info("Updated player visibility. playerId={}, hidePlayers={}", simulatorPlayer.getId(), hide);
     }
 
 }

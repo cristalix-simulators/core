@@ -36,8 +36,6 @@ public class SpeedSettingsHandler implements UpdateSettingsHandler {
                 .ifPresent(attribute::removeModifier);
         attribute.setBaseValue(MIN_WALK_SPEED);
         attribute.addModifier(modifier);
-
-        log.info("Updated player speed. playerId={}, multiplier={}", simulatorPlayer.getId(), multiplier);
     }
 
 }

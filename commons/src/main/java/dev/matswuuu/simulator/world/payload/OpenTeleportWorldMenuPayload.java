@@ -1,6 +1,7 @@
 package dev.matswuuu.simulator.world.payload;
 
 import dev.matswuuu.simulator.visual.display.texture.TextureDisplay;
+import dev.matswuuu.simulator.world.WorldEntity;
 import lombok.AllArgsConstructor;
 import lombok.Data;
 import lombok.NoArgsConstructor;
@@ -22,6 +23,7 @@ public class OpenTeleportWorldMenuPayload {
         private String description;
         private TextureDisplay previewTexture;
         private boolean available;
+        private List<WorldEntity> entities;
 
     }
 

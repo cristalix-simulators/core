@@ -242,4 +242,9 @@ public abstract class SimulatorPlayer implements
         worldDataMap.put(worldId, worldData);
     }
 
+    @Override
+    public int hashCode() {
+        return Objects.hash(id);
+    }
+
 }

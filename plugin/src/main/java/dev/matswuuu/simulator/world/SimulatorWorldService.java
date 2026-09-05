@@ -2,12 +2,15 @@ package dev.matswuuu.simulator.world;
 
 import dev.matswuuu.config.ConfigSupplier;
 import dev.matswuuu.simulator.player.SimulatorPlayer;
+import dev.matswuuu.simulator.requriement.PlayerRequirementContext;
+import dev.matswuuu.simulator.requriement.RequirementHandlerRegistry;
 import dev.matswuuu.simulator.world.config.SimulatorWorldDefinition;
 import dev.matswuuu.simulator.world.config.WorldConfig;
+import dev.matswuuu.simulator.world.provider.WorldEntityProvider;
 import dev.matswuuu.world.BaseWorld;
 import dev.matswuuu.world.WorldPoint;
 import dev.matswuuu.world.exception.MalformedTagException;
-import net.minecraft.server.v1_12_R1.MinecraftServer;
+import lombok.Getter;
 import org.bukkit.Bukkit;
 import org.bukkit.Location;
 import org.bukkit.World;
@@ -15,17 +18,18 @@ import org.bukkit.plugin.Plugin;
 import ru.cristalix.core.map.IMapService;
 
 import java.util.*;
-import java.util.concurrent.CompletableFuture;
 import java.util.concurrent.ConcurrentHashMap;
 import java.util.stream.Collectors;
-import java.util.stream.IntStream;
 
 public class SimulatorWorldService {
 
     private final Map<String, SimulatorWorld> worlds = new ConcurrentHashMap<>();
+    private final Set<WorldEntityProvider> entityProviders = new HashSet<>();
     private final Plugin plugin;
     private final WorldLoader worldLoader;
     private final ConfigSupplier<WorldConfig> worldConfig;
+    @Getter
+    private final RequirementHandlerRegistry requirementHandlerRegistry = new RequirementHandlerRegistry();
 
     public SimulatorWorldService(Plugin plugin,
                                  IMapService mapService,
@@ -34,6 +38,7 @@ public class SimulatorWorldService {
         this.worldLoader = new WorldLoader(mapService);
         this.worldConfig = worldConfig;
         loadWorlds(worldConfig.get());
+        worldConfig.onReload(_ -> assignEntitiesMetadata());
         worldLoader.unloadDefaultWorlds();
     }
 
@@ -48,10 +53,26 @@ public class SimulatorWorldService {
                     .previewTexture(worldDefinition.getPreviewTexture())
                     .map(map)
                     .constantTime(worldDefinition.getConstantTime())
+                    .requirements(worldDefinition.getRequirements())
                     .index(index)
                     .build();
             worlds.put(id, simulatorWorld);
         });
+    }
+
+    public void registerEntityProvider(WorldEntityProvider provider) {
+        entityProviders.add(provider);
+    }
+
+    public void assignEntitiesMetadata() {
+        for (SimulatorWorld simulatorWorld : worlds.values()) {
+            SimulatorWorldDefinition worldDefinition = getWorldDefinition(simulatorWorld.getId()).orElseThrow();
+
+            List<? extends WorldEntity> metadata = entityProviders.stream()
+                    .flatMap(provider -> provider.getEntities(worldDefinition, simulatorWorld).stream())
+                    .toList();
+            simulatorWorld.setEntityMetadata(metadata);
+        }
     }
 
     public Optional<SimulatorWorld> getWorld(String id) {
@@ -83,8 +104,15 @@ public class SimulatorWorldService {
         return Collections.unmodifiableCollection(worlds.values());
     }
 
+    public Optional<SimulatorWorldDefinition> getWorldDefinition(String worldId) {
+        return worldConfig.get().getWorlds().stream()
+                .filter(worldDefinition -> worldDefinition.getId().equals(worldId))
+                .findFirst();
+    }
+
     public boolean isAvailable(SimulatorPlayer simulatorPlayer, SimulatorWorld simulatorWorld) {
-        return true;
+        var requirementContext = new PlayerRequirementContext<>(simulatorPlayer);
+        return requirementHandlerRegistry.areRequirementsCompleted(simulatorWorld, requirementContext);
     }
 
     private void processTeleport(SimulatorPlayer simulatorPlayer, SimulatorWorld simulatorWorld) {

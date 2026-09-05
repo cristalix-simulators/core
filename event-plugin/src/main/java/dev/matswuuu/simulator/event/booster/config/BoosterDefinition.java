@@ -13,6 +13,7 @@ public class BoosterDefinition {
     private String id;
     @NotNull
     private EntityModelDisplay modelDisplay;
+    @Valid
     @NotNull
     private BoosterRewardDefinition reward;
 

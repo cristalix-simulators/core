@@ -46,7 +46,7 @@ public class NotificationHistoryElement extends NotificationElement {
         setCarveSize(4);
         setColor(AbstractMenu.BACKGROUND_COLOR);
         setOutlineColor(null);
-        setSize(new V3(674, 152));
+        setSize(new V3(674, layout.getSizeY()));
         setPos(new V3());
         setOriginAndAlign(Relative.TOP_LEFT);
         addChild(closeText);

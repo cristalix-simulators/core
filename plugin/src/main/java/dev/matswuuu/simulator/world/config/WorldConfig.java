@@ -1,5 +1,6 @@
 package dev.matswuuu.simulator.world.config;
 
+import jakarta.validation.Valid;
 import jakarta.validation.constraints.NotBlank;
 import jakarta.validation.constraints.NotEmpty;
 import jakarta.validation.constraints.NotNull;
@@ -14,6 +15,6 @@ public class WorldConfig {
     @NotBlank
     private String startingWorldId;
     @NotEmpty
-    private List<@NotNull SimulatorWorldDefinition> worlds;
+    private List<@Valid @NotNull SimulatorWorldDefinition> worlds;
 
 }

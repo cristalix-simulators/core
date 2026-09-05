@@ -11,6 +11,7 @@ import lombok.Data;
 )
 @JsonSubTypes({
         @JsonSubTypes.Type(value = ResourceRequirement.class, name = "resource"),
+        @JsonSubTypes.Type(value = RebirthRequirement.class, name = "rebirth"),
 })
 @Data
 public abstract class Requirement {

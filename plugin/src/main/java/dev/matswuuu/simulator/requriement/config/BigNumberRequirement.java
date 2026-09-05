@@ -1,6 +1,7 @@
 package dev.matswuuu.simulator.requriement.config;
 
 import dev.matswuuu.simulator.number.BigNumber;
+import jakarta.validation.constraints.NotNull;
 import lombok.Data;
 import lombok.EqualsAndHashCode;
 
@@ -8,6 +9,7 @@ import lombok.EqualsAndHashCode;
 @Data
 public class BigNumberRequirement extends Requirement {
 
+    @NotNull
     private BigNumber value;
 
 }

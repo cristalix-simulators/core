@@ -17,7 +17,7 @@ public abstract class RebornHandler {
                          RebirthLevelProperties rebirthLevel) {
         Player player = simulatorPlayer.getPlayer();
 
-        int rebirthPoints = rebirthLevel.getRebirthPoints();
+        int rebirthPoints = 1;
         simulatorPlayer.setRebirthPoints(simulatorPlayer.getRebirthPoints() + rebirthPoints);
 
         ShapeEffect effect = ParticleShape.LEVEL_UP.create();
