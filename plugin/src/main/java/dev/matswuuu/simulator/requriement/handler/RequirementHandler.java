@@ -1,6 +1,6 @@
 package dev.matswuuu.simulator.requriement.handler;
 
-import dev.matswuuu.simulator.requriement.Description;
+import dev.matswuuu.simulator.util.Description;
 import dev.matswuuu.simulator.requriement.RequirementContext;
 import dev.matswuuu.simulator.requriement.config.Requirement;
 import dev.matswuuu.simulator.util.GenericUtils;

@@ -3,7 +3,7 @@ package dev.matswuuu.simulator.requriement.handler.player;
 import dev.matswuuu.simulator.number.BigNumber;
 import dev.matswuuu.simulator.player.SimulatorPlayer;
 import dev.matswuuu.simulator.rebirth.PlayerRebirthStore;
-import dev.matswuuu.simulator.requriement.Description;
+import dev.matswuuu.simulator.util.Description;
 import dev.matswuuu.simulator.requriement.PlayerRequirementContext;
 import dev.matswuuu.simulator.requriement.config.RebirthRequirement;
 import dev.matswuuu.simulator.requriement.handler.BigNumberRequirementHandler;

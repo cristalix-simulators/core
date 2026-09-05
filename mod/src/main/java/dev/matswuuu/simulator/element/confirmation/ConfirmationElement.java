@@ -16,6 +16,8 @@ import gg.cristalix.enginex.math.V3;
 import gg.cristalix.enginex.util.TextUtil;
 import lombok.Setter;
 
+import java.util.function.Consumer;
+
 public class ConfirmationElement extends VerticalLayout {
 
     private final Text text;
@@ -25,6 +27,8 @@ public class ConfirmationElement extends VerticalLayout {
     @Setter
     private boolean closeOnConfirmClick = true;
     private boolean closeOnCancelClick = true;
+    @Setter
+    private Consumer<Boolean> onClick = __ -> {};
 
     public ConfirmationElement() {
         this.text = new Text();
@@ -36,6 +40,7 @@ public class ConfirmationElement extends VerticalLayout {
         confirmButton.registerEvent(ButtonLeftActionEvent.class, event -> {
             confirmButton.setActive(false);
             fireEvent(new ConfirmEvent(this, true));
+            onClick.accept(true);
             if (closeOnConfirmClick) {
                 tryClose();
             }
@@ -43,6 +48,7 @@ public class ConfirmationElement extends VerticalLayout {
         cancelButton.registerEvent(ButtonLeftActionEvent.class, event -> {
             cancelButton.setActive(false);
             fireEvent(new ConfirmEvent(this, false));
+            onClick.accept(false);
             if (closeOnCancelClick) {
                 tryClose();
             }

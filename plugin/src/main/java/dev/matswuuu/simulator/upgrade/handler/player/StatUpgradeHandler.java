@@ -1,7 +1,7 @@
 package dev.matswuuu.simulator.upgrade.handler.player;
 
 import dev.matswuuu.simulator.player.SimulatorPlayer;
-import dev.matswuuu.simulator.requriement.Description;
+import dev.matswuuu.simulator.util.Description;
 import dev.matswuuu.simulator.upgrade.PlayerUpgradeContext;
 import dev.matswuuu.simulator.upgrade.config.StatUpgrade;
 import dev.matswuuu.simulator.upgrade.handler.UpgradeHandler;

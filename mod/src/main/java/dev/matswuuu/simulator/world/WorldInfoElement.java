@@ -3,7 +3,9 @@ package dev.matswuuu.simulator.world;
 import dev.matswuuu.message.MessageService;
 import dev.matswuuu.simulator.element.CompoundDisplay;
 import dev.matswuuu.simulator.element.menu.AbstractMenu;
-import dev.matswuuu.simulator.world.payload.RequestWorldEntitiesPayload;
+import dev.matswuuu.simulator.util.Description;
+import dev.matswuuu.simulator.world.payload.OpenTeleportWorldMenuPayload;
+import dev.matswuuu.simulator.world.payload.RequestWorldDataPayload;
 import gg.cristalix.enginex.color.palette.ButtonColor;
 import gg.cristalix.enginex.color.palette.Palette;
 import gg.cristalix.enginex.element.AbstractElement;
@@ -19,7 +21,6 @@ import gg.cristalix.enginex.math.V3;
 
 import java.util.Comparator;
 import java.util.HashMap;
-import java.util.List;
 import java.util.Map;
 import java.util.function.Function;
 
@@ -36,7 +37,7 @@ public class WorldInfoElement extends CarvedRectangle {
                 .setTooltip(worldEntity.getDisplayName())
                 .addChild(compoundDisplay);
     };
-    private final Map<String, Function<WorldEntity, AbstractElement<?>>> factories = new HashMap<>();
+    private final Map<String, Function<? extends WorldEntity, AbstractElement<?>>> factories = new HashMap<>();
     private final VerticalScrollView<VerticalLayout> scroll;
     private final Text loadingText;
     private String loadingWorldId;
@@ -64,41 +65,57 @@ public class WorldInfoElement extends CarvedRectangle {
         return super.setSize(size);
     }
 
-    public void addElementFactory(String entityType, Function<WorldEntity, AbstractElement<?>> factory) {
+    public <T extends WorldEntity> void addElementFactory(String entityType,
+                                                          Function<T, AbstractElement<?>> factory) {
         factories.put(entityType, factory);
     }
 
+    @SuppressWarnings("unchecked")
     private AbstractElement<?> createElement(WorldEntity entity) {
         String type = WorldEntity.REGISTRY.getSubtype(entity.getClass());
-        return factories.getOrDefault(type, DEFAULT_FACTORY).apply(entity);
+        Function<WorldEntity, AbstractElement<?>> factory =
+                (Function<WorldEntity, AbstractElement<?>>) factories.getOrDefault(type, DEFAULT_FACTORY);
+        return factory.apply(entity);
     }
 
-    public void loadEntities(String worldId) {
+    public void loadEntities(OpenTeleportWorldMenuPayload.WorldData worldData) {
+        String worldId = worldData.getId();
         this.loadingWorldId = worldId;
         loadingText.setEnabled(true);
         scroll.setEnabled(false);
 
         MessageService.get().sendAndAwait(
-                RequestWorldEntitiesPayload.REQUEST,
-                new RequestWorldEntitiesPayload(worldId),
-                RequestWorldEntitiesPayload.RESPONSE,
-                RequestWorldEntitiesPayload.class
+                RequestWorldDataPayload.REQUEST,
+                new RequestWorldDataPayload(worldId),
+                RequestWorldDataPayload.RESPONSE,
+                RequestWorldDataPayload.class
         ).thenAccept(response -> {
             if (!worldId.equals(loadingWorldId)) return;
             loadingText.setEnabled(false);
             scroll.setEnabled(true);
             scroll.clearChildren();
 
-            response.getEntities().forEach((group, worldEntities) -> {
-                GridLayout layout = new GridLayout(LayoutPriority.HORIZONTAL)
-                        .setColumns(7)
-                        .setSpacing(8);
-                worldEntities.stream()
-                        .sorted(Comparator.comparing(WorldEntity::getDisplayName))
-                        .forEach(worldEntity -> layout.addChild(createElement(worldEntity)));
+            if (worldData.isAvailable()) {
+                response.getEntities().forEach((group, worldEntities) -> {
+                    GridLayout layout = new GridLayout(LayoutPriority.HORIZONTAL)
+                            .setColumns(7)
+                            .setSpacing(8);
+                    worldEntities.stream()
+                            .sorted(Comparator.comparing(WorldEntity::getDisplayName))
+                            .forEach(worldEntity -> layout.addChild(createElement(worldEntity)));
 
-                scroll.addChild(AbstractMenu.getBlock(group, 468, layout));
-            });
+                    scroll.addChild(AbstractMenu.getBlock(group, 468, layout));
+                });
+            } else {
+                for (Description description : response.getRequirements()) {
+                    Text displayNameText = new Text("\uE389" + description.getDisplayName());
+                    Text infoText = new Text("§7" + description.getInfo());
+                    VerticalLayout layout = new VerticalLayout()
+                            .setSpacing(8)
+                            .addChild(displayNameText, infoText);
+                    scroll.addChild(layout);
+                }
+            }
         });
     }
 

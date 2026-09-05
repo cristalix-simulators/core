@@ -18,6 +18,7 @@ public class GenericUtils {
         for (int i = 0; i < args.length; i++) {
             Type type = typeArguments[i];
             Object arg = args[i];
+            if (arg == null) continue;
 
             Class<?> expectedType;
             if (type instanceof Class<?> c) {

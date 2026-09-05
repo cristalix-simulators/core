@@ -1,12 +1,10 @@
 package dev.matswuuu.simulator.world;
 
-import dev.matswuuu.message.MessageService;
 import dev.matswuuu.simulator.SimulatorMod;
 import dev.matswuuu.simulator.SimulatorTexture;
 import dev.matswuuu.simulator.element.Wrapper;
 import dev.matswuuu.simulator.element.menu.AbstractMenu;
 import dev.matswuuu.simulator.world.payload.OpenTeleportWorldMenuPayload.WorldData;
-import dev.matswuuu.simulator.world.payload.RequestWorldEntitiesPayload;
 import dev.xdark.clientapi.render.font.Font;
 import gg.cristalix.enginex.Enginex;
 import gg.cristalix.enginex.color.palette.ButtonColor;
@@ -127,7 +125,7 @@ public class TeleportWorldMenu extends AbstractMenu {
         this.selectedWorld = worldElement.getWorld();
         selectedTitleText.setValue(selectedWorld.getDisplayName());
         selectedDescriptionText.setValue(selectedWorld.getDescription());
-        worldInfoElement.loadEntities(selectedWorld.getId());
+        worldInfoElement.loadEntities(selectedWorld);
 
         if (selectedWorld.isAvailable()) {
             teleportButton.setActiveInstant(true);

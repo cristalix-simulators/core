@@ -1,4 +1,4 @@
-package dev.matswuuu.simulator.requriement;
+package dev.matswuuu.simulator.util;
 
 import lombok.Builder;
 import lombok.Data;
