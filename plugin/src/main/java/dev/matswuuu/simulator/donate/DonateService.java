@@ -107,6 +107,13 @@ public class DonateService {
         return price - (int) (price * discount);
     }
 
+    public boolean isLimitReached(SimulatorPlayer simulatorPlayer, String id) {
+        int boughtQuantity = simulatorPlayer.getPurchasedDonate().getOrDefault(id, 0);
+        return getProduct(id)
+                .map(product -> product.getLimit() > 0 && boughtQuantity >= product.getLimit())
+                .orElse(false);
+    }
+
     public CompletableFuture<BalanceData> getBalance(SimulatorPlayer simulatorPlayer) {
         return invoiceService.getBalanceData(simulatorPlayer.getId())
                 .thenApply(balanceData -> {
@@ -159,7 +166,7 @@ public class DonateService {
     }
 
     @SuppressWarnings({"rawtypes", "unchecked"})
-    private void processPurchase(SimulatorPlayer simulatorPlayer, PurchaseData purchaseData) {
+    public void processPurchase(SimulatorPlayer simulatorPlayer, PurchaseData purchaseData) {
         log.info("Processing purchase. playerId={}, purchaseData={}", simulatorPlayer.getId(), purchaseData);
 
         for (DonateProcessor processor : donateProcessors) {
