@@ -8,6 +8,7 @@ import dev.matswuuu.simulator.element.CompoundDisplay;
 import dev.matswuuu.simulator.element.confirmation.ConfirmEvent;
 import dev.matswuuu.simulator.element.confirmation.ConfirmationElement;
 import dev.matswuuu.simulator.element.menu.AbstractMenu;
+import dev.matswuuu.simulator.element.menu.AbstractModal;
 import dev.matswuuu.simulator.util.NumberUtils;
 import dev.matswuuu.simulator.visual.display.Display;
 import gg.cristalix.enginex.element.Text;
@@ -25,10 +26,8 @@ import java.util.concurrent.CompletableFuture;
 import java.util.function.Supplier;
 
 @Setter
-public class DonateModal extends GuiModal {
+public class DonateModal extends AbstractModal {
 
-    private final Text loadingElement;
-    private final CompoundDisplay compoundDisplay;
     private final ConfirmationElement confirmationElement;
     private final Payment paymentElement;
 
@@ -48,13 +47,7 @@ public class DonateModal extends GuiModal {
     private int playerBalance;
 
     public DonateModal() {
-        this.loadingElement = new Text("\uF03A")
-                .setOriginAndAlign(Relative.CENTER)
-                .setScale(new V3(4, 4));
-
-        this.compoundDisplay = new CompoundDisplay();
         this.confirmationElement = new ConfirmationElement();
-        confirmationElement.addChild(0, compoundDisplay);
         confirmationElement.setCloseOnConfirmClick(false);
 
         this.paymentElement = new Payment()
@@ -72,7 +65,7 @@ public class DonateModal extends GuiModal {
 
             int finalPrice = NumberUtils.getDiscountedPrice(price, discount);
             if (playerBalance < finalPrice) {
-                loadingElement.setEnabled(false);
+                setLoading(false);
                 confirmationElement.setEnabled(false);
                 paymentElement.setEnabled(true);
             } else {
@@ -80,8 +73,7 @@ public class DonateModal extends GuiModal {
             }
         });
 
-        addChild(loadingElement, confirmationElement, paymentElement);
-        setCloseOnEsc(true);
+        root.addChild(confirmationElement, paymentElement);
     }
 
     public static CompletableFuture<RequestDonateProductPayload> requestProduct(String productId, int count) {
@@ -140,11 +132,8 @@ public class DonateModal extends GuiModal {
                 NumberUtils.formatPrice(price, discount)
         ));
         confirmationElement.reset();
-        compoundDisplay.setSize(new V3(confirmationElement.getScaledSizeX(), confirmationElement.getScaledSizeX()))
-                .setEnabled(display != null)
-                .apply(display);
 
-        loadingElement.setEnabled(false);
+        setLoading(false);
         confirmationElement.setEnabled(true);
         paymentElement.setEnabled(false);
     }
@@ -153,7 +142,7 @@ public class DonateModal extends GuiModal {
         this.productId = productId;
         this.count = count;
 
-        loadingElement.setEnabled(true);
+        setLoading(true);
         confirmationElement.setEnabled(false);
         paymentElement.setEnabled(false);
 

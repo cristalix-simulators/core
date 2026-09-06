@@ -32,9 +32,8 @@ public class MenuManager {
                             .map(ErrorModal.class::cast)
                             .findFirst()
                             .ifPresent(modal -> {
-                                String reason = payload.getReason();
                                 String errorMessage = payload.getErrorMessage();
-                                modal.setErrorText(reason, errorMessage);
+                                modal.setErrorText(errorMessage);
                                 modal.open();
                             });
                 }
