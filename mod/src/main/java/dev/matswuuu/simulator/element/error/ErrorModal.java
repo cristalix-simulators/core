@@ -8,7 +8,6 @@ import gg.cristalix.enginex.element.layout.type.VerticalLayout;
 public class ErrorModal extends AbstractModal {
 
     private final Text textElement;
-    private String reason;
 
     public ErrorModal() {
         this.textElement = new Text()
@@ -23,8 +22,7 @@ public class ErrorModal extends AbstractModal {
         setCloseOnEsc(true);
     }
 
-    public ErrorModal setErrorText(String reason, String text) {
-        this.reason = reason;
+    public ErrorModal setErrorText(String text) {
         textElement.setValue(text);
         setHeader("Ошибка");
         return this;

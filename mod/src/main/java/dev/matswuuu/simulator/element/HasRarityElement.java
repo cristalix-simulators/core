@@ -1,7 +1,9 @@
 package dev.matswuuu.simulator.element;
 
 import dev.matswuuu.simulator.element.tooltip.Tooltip;
+import dev.matswuuu.simulator.game.CountableItem;
 import dev.matswuuu.simulator.game.GameObject;
+import dev.matswuuu.simulator.number.BigNumber;
 import dev.matswuuu.simulator.rare.HasRarity;
 import dev.matswuuu.simulator.rare.Rarity;
 import dev.xdark.clientapi.item.Item;
@@ -11,6 +13,7 @@ import gg.cristalix.enginex.color.Color;
 import gg.cristalix.enginex.color.palette.ButtonColor;
 import gg.cristalix.enginex.color.palette.C7xColor;
 import gg.cristalix.enginex.color.palette.Palette;
+import gg.cristalix.enginex.element.Text;
 import gg.cristalix.enginex.element.button.Button;
 import gg.cristalix.enginex.event.HoverEvent;
 import gg.cristalix.enginex.event.element.ButtonActionEvent;
@@ -30,12 +33,8 @@ import java.util.Comparator;
 @Data
 public class HasRarityElement extends Button {
 
-    public static final ButtonColor COLOR = new ButtonColor(
-            C7xColor.GRAY_DARK_62,
-            C7xColor.GRAY_DARK_86,
-            C7xColor.GRAY_MIDDLE_62,
-            C7xColor.BLUE_62
-    );
+    public static final ButtonColor COLOR = ButtonColor.GRAY_62
+            .withNonActiveOutlineColor(Palette.BLUE);
 
     public static final Comparator<GameObject> RARITY_ASC_COMPARATOR =
             Comparator.comparingInt(HasRarityElement::getRarityOrdinal);
@@ -43,6 +42,8 @@ public class HasRarityElement extends Button {
             Comparator.comparingInt(HasRarityElement::getRarityOrdinal).reversed();
 
     private final CompoundDisplay display;
+    private final Text quantityText;
+
     private HasRarity hasRarity;
     private boolean leverMode;
     private boolean selected;
@@ -51,11 +52,15 @@ public class HasRarityElement extends Button {
         this.display = new CompoundDisplay()
                 .setSize(new V3(52, 52))
                 .setOriginAndAlign(Relative.CENTER);
+        this.quantityText = new Text()
+                .setPos(new V3(-8, -8))
+                .setOriginAndAlign(Relative.BOTTOM_RIGHT)
+                .setEnabled(false);
 
         setOutlineGradientHeight(0.6);
         setButtonColor(COLOR);
         setSize(new V3(68, 68));
-        addChild(display);
+        addChild(display, quantityText);
 
         Tooltip.add(this, () -> {
             if (hasRarity != null) {
@@ -81,6 +86,33 @@ public class HasRarityElement extends Button {
                 return new Color("#8cb8ff");
             default:
                 return null;
+        }
+    }
+
+    public static ButtonColor buttonFromRarity(Rarity rarity) {
+        Color defaultColor = fromRarity(rarity);
+        if (defaultColor == null) {
+            return HasRarityElement.COLOR;
+        }
+
+        switch (rarity) {
+            case RARE:
+                return ButtonColor.BLUE;
+            case EPIC:
+                return ButtonColor.PURPLE;
+            case LEGENDARY:
+                return ButtonColor.YELLOW;
+            case MYTHIC:
+                return ButtonColor.RED;
+            case SECRET:
+                return new ButtonColor(
+                        new Color("#8cb8ff"),
+                        new Color("#8cb8ff"),
+                        new Color("#8cb8ff"),
+                        new Color("#8cb8ff")
+                );
+            default:
+                return ButtonColor.GRAY;
         }
     }
 
@@ -138,6 +170,13 @@ public class HasRarityElement extends Button {
         setOutlineGradientColor(fromRarity(hasRarity.getRarity()));
         if (hasRarity instanceof GameObject) {
             display.apply((GameObject) hasRarity);
+        }
+        if (hasRarity instanceof CountableItem) {
+            CountableItem countableItem = (CountableItem) hasRarity;
+            BigNumber quantity = countableItem.getQuantity();
+            quantityText.setValue(quantity == null ? "" : quantity.getFormatted());
+        } else {
+            quantityText.setValue("");
         }
         return this;
     }

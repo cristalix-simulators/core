@@ -2,6 +2,8 @@ package dev.matswuuu.simulator.element.menu;
 
 import dev.matswuuu.simulator.element.block.BlockElement;
 import dev.matswuuu.simulator.element.block.TitleElement;
+import dev.matswuuu.simulator.element.confirmation.ConfirmationElement;
+import dev.matswuuu.simulator.element.confirmation.ConfirmationModal;
 import dev.matswuuu.simulator.element.error.ErrorModal;
 import dev.matswuuu.simulator.element.header.Footer;
 import dev.matswuuu.simulator.element.header.Header;
@@ -11,6 +13,7 @@ import dev.matswuuu.simulator.tutorial.TutorialModal;
 import dev.matswuuu.simulator.tutorial.TutorialSequence;
 import dev.xdark.clientapi.gui.Screen;
 import dev.xdark.clientapi.render.font.Font;
+import gg.cristalix.enginex.Enginex;
 import gg.cristalix.enginex.animation.Animation;
 import gg.cristalix.enginex.color.Color;
 import gg.cristalix.enginex.color.palette.Palette;
@@ -20,6 +23,7 @@ import gg.cristalix.enginex.element.Text;
 import gg.cristalix.enginex.element.layout.type.HorizontalLayout;
 import gg.cristalix.enginex.element.layout.type.VerticalLayout;
 import gg.cristalix.enginex.element.mask.Mask;
+import gg.cristalix.enginex.element.screen.AbstractGuiScreen;
 import gg.cristalix.enginex.element.screen.type.GuiModal;
 import gg.cristalix.enginex.element.screen.type.GuiScreenResize;
 import gg.cristalix.enginex.manager.InteractionManager;
@@ -27,18 +31,18 @@ import gg.cristalix.enginex.math.Relative;
 import gg.cristalix.enginex.math.V3;
 import org.lwjgl.input.Keyboard;
 
-import java.util.Arrays;
-import java.util.HashSet;
-import java.util.List;
-import java.util.Set;
+import java.util.*;
+import java.util.function.Consumer;
 
 public abstract class AbstractMenu extends GuiScreenResize<VerticalLayout> implements TutorialMenu {
 
     public static final Color BACKGROUND_COLOR = Palette.GRAY_DARK_62;
 
+    protected final ConfirmationModal confirmationModal = new ConfirmationModal(new ConfirmationElement());
     protected final ErrorModal errorModal = new ErrorModal();
     protected final Set<KeyBind> keyBinds = new HashSet<>();
     protected final TutorialSequence tutorialSequence = new TutorialSequence(getTutorialId());
+    protected final List<GuiModal> topLevelModals = new ArrayList<>();
     protected Header header;
     protected Footer footer;
     protected boolean enableStack = true;
@@ -48,7 +52,7 @@ public abstract class AbstractMenu extends GuiScreenResize<VerticalLayout> imple
 
         getRootElement()
                 .setSpacing(14);
-        addModals(errorModal);
+        addTopLevelModals(confirmationModal, errorModal);
     }
 
     public static <T extends AbstractElement<?>> BlockElement<T> getBlock(String title,
@@ -74,10 +78,28 @@ public abstract class AbstractMenu extends GuiScreenResize<VerticalLayout> imple
                 .addChild(title, content);
     }
 
+    @Override
+    public AbstractGuiScreen addModal(int index, GuiModal modal) {
+        super.addModal(index, modal);
+
+        topLevelModals.forEach(this::removeModal);
+        for (int i = 0; i < topLevelModals.size(); i++) {
+            GuiModal specialModal = topLevelModals.get(i);
+            super.addModal(i, specialModal);
+        }
+
+        return this;
+    }
+
     protected void addModals(GuiModal... modals) {
         for (GuiModal modal : modals) {
             addModal(modal);
         }
+    }
+
+    protected void addTopLevelModals(GuiModal... modals) {
+        topLevelModals.addAll(Arrays.asList(modals));
+        addModals(modals);
     }
 
     public void setHeader(String title) {
@@ -175,13 +197,16 @@ public abstract class AbstractMenu extends GuiScreenResize<VerticalLayout> imple
         }
     }
 
-    public void raiseError(String reason, String errorText) {
-        errorModal.setErrorText(reason, errorText);
-        errorModal.open();
+    public void confirm(String message, Consumer<Boolean> callback) {
+        ConfirmationElement confirmationElement = confirmationModal.getElement();
+        confirmationElement.setMessage(message);
+        confirmationElement.setOnClick(callback);
+        confirmationModal.open();
     }
 
     public void raiseError(String errorText) {
-        raiseError(null, errorText);
+        errorModal.setErrorText(errorText);
+        errorModal.open();
     }
 
 }
