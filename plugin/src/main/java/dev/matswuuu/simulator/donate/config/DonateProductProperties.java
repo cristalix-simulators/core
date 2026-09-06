@@ -19,6 +19,7 @@ public class DonateProductProperties {
     private boolean allowBonuses = true;
     @NotBlank
     private String humanDescription;
+    private int limit = 1;
     private Display display;
 
     private boolean isSingle() {

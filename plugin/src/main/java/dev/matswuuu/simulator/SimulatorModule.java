@@ -18,6 +18,7 @@ import dev.matswuuu.simulator.config.ConfigModule;
 import dev.matswuuu.simulator.config.command.ReloadConfigCommand;
 import dev.matswuuu.simulator.core.realm.RealmInitializer;
 import dev.matswuuu.simulator.core.realm.command.BlockRealmCommand;
+import dev.matswuuu.simulator.donate.BundleDonateProcessor;
 import dev.matswuuu.simulator.donate.DonateService;
 import dev.matswuuu.simulator.donate.SimulatorBalanceProvider;
 import dev.matswuuu.simulator.donate.SimulatorDonateCustomizer;
@@ -415,6 +416,7 @@ public abstract class SimulatorModule<T extends ConfigModule> extends AbstractMo
         this.playerStatisticsService = new PlayerStatisticsService();
         Bukkit.getScheduler().runTaskTimer(plugin, () -> playerStatisticsService.updatePlaytime(1000), 0, 20);
 
+        donateService.registerProcessor(new BundleDonateProcessor(donateService, configModule.getDonateConfig()));
         donateService.registerProcessor(new LootBoxDonateProcessor(lootBoxService, perkService));
         donateService.registerProcessor(new AwakeningDonateProcessor(awakeningService, configModule.getAwakeningConfig()));
 
@@ -464,7 +466,7 @@ public abstract class SimulatorModule<T extends ConfigModule> extends AbstractMo
         IInvoiceService invoiceService = CoreApi.get().getService(IInvoiceService.class);
 
         IDonateMenuModule donateMenu = WadaAddons.get().getMenuManager().getDonateMenu();
-        donateMenu.setBalanceProvider(new SimulatorBalanceProvider(invoiceService));
+        donateMenu.setBalanceProvider(new SimulatorBalanceProvider(donateService, invoiceService));
         donateMenu.setDonateCustomizer(new SimulatorDonateCustomizer(donateService));
 
         worldService.assignEntitiesMetadata();
