@@ -1,31 +1,45 @@
 package dev.matswuuu.simulator.guide;
 
 import dev.matswuuu.config.ConfigSupplier;
+import dev.matswuuu.simulator.game.GameObjectService;
 import dev.matswuuu.simulator.guide.config.GuideConfig;
 import dev.matswuuu.simulator.guide.config.GuideStage;
 import dev.matswuuu.simulator.guide.progress.ProgressView;
+import dev.matswuuu.simulator.game.resource.GameResource;
+import dev.matswuuu.simulator.number.BigNumber;
 import dev.matswuuu.simulator.player.SimulatorPlayer;
+import dev.matswuuu.simulator.player.SimulatorPlayerService;
 import dev.matswuuu.simulator.requriement.RequirementService;
 import org.bukkit.Bukkit;
 import org.bukkit.entity.Player;
 
 import java.util.ArrayList;
+import java.util.HashSet;
 import java.util.List;
+import java.util.Map;
 import java.util.Optional;
+import java.util.Set;
 
+@SuppressWarnings({"rawtypes", "unchecked"})
 public class GuideService {
 
     private final RequirementService requirementRegistry;
     private final ConfigSupplier<GuideConfig> guideConfig;
     private final ProgressView progressView;
+    private final GameObjectService gameObjectService;
+    private final SimulatorPlayerService playerService;
     private final List<GuideStageHandler<SimulatorPlayer>> stageHandlers = new ArrayList<>();
 
     public GuideService(RequirementService requirementRegistry,
                         ConfigSupplier<GuideConfig> guideConfig,
-                        ProgressView progressView) {
+                        ProgressView progressView,
+                        GameObjectService gameObjectService,
+                        SimulatorPlayerService<?> playerService) {
         this.requirementRegistry = requirementRegistry;
         this.guideConfig = guideConfig;
         this.progressView = progressView;
+        this.gameObjectService = gameObjectService;
+        this.playerService = playerService;
     }
 
     public void registerStageHandler(GuideStageHandler<SimulatorPlayer> stageHandler) {
@@ -39,7 +53,10 @@ public class GuideService {
     }
 
     public void startGuide(SimulatorPlayer simulatorPlayer) {
-        simulatorPlayer.setGuideState(new GuideState());
+        Set<String> completedStageIds = new HashSet<>(simulatorPlayer.getGuideState().getCompletedStageIds());
+        GuideState guideState = new GuideState();
+        guideState.setCompletedStageIds(completedStageIds);
+        simulatorPlayer.setGuideState(guideState);
         nextStage(simulatorPlayer);
     }
 
@@ -53,6 +70,7 @@ public class GuideService {
             });
         }
         GuideState skippedState = new GuideState();
+        skippedState.setCompletedStageIds(new HashSet<>(guideState.getCompletedStageIds()));
         skippedState.setSkipped(true);
         simulatorPlayer.setGuideState(skippedState);
         progressView.hideProgress(simulatorPlayer);
@@ -72,6 +90,14 @@ public class GuideService {
                         .allMatch(requirement -> requirementRegistry.isRequirementCompleted(simulatorPlayer, requirement));
                 if (!completed) {
                     return;
+                }
+                if (!guideState.isStageCompleted(currentStageId)) {
+                    for (Map.Entry<String, BigNumber> entry : stage.getReward().entrySet()) {
+                        GameResource resource = gameObjectService.create(entry.getKey());
+                        resource.setValue(entry.getValue().copy());
+                        playerService.addItem(simulatorPlayer, resource);
+                    }
+                    guideState.markStageCompleted(currentStageId);
                 }
                 for (GuideStageHandler<SimulatorPlayer> stageHandler : stageHandlers) {
                     stageHandler.onStageFinished(simulatorPlayer, stage);

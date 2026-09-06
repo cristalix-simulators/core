@@ -3,6 +3,7 @@ package dev.matswuuu.simulator.guide.progress;
 import com.google.common.cache.Cache;
 import com.google.common.cache.CacheBuilder;
 import dev.matswuuu.simulator.guide.config.GuideStage;
+import dev.matswuuu.simulator.guide.requirement.BuyShopProductRequirement;
 import dev.matswuuu.simulator.guide.requirement.LocationRequirement;
 import dev.matswuuu.simulator.player.SimulatorPlayer;
 import dev.matswuuu.simulator.requriement.RequirementService;
@@ -18,11 +19,12 @@ import java.util.ArrayList;
 import java.util.List;
 import java.util.UUID;
 import java.util.concurrent.TimeUnit;
+import java.util.stream.Collectors;
 
 public class WadaProgressView implements ProgressView {
 
     private final RequirementService requirementRegistry;
-    private final Cache<Integer, String> lastSentByPlayer = CacheBuilder.newBuilder()
+    private final Cache<Integer, TargetDisplay> lastSentByPlayer = CacheBuilder.newBuilder()
             .expireAfterWrite(5, TimeUnit.MINUTES)
             .build();
 
@@ -32,9 +34,19 @@ public class WadaProgressView implements ProgressView {
 
     private TargetType getTargetType(Requirement requirement) {
         return switch (requirement) {
-            case LocationRequirement _ -> TargetType.FLAG;
+            case LocationRequirement _, BuyShopProductRequirement _ -> TargetType.FLAG;
             default -> TargetType.SIMPLE;
         };
+    }
+
+    private String getContent(TargetDisplay display) {
+        StringBuilder builder = new StringBuilder();
+        for (TargetContent content : display.getContents()) {
+            builder.append(content.getDescription())
+                    .append(content.getMaxSteps())
+                    .append(content.getCurrentStep());
+        }
+        return builder.toString();
     }
 
     @Override
@@ -42,7 +54,6 @@ public class WadaProgressView implements ProgressView {
         Player player = simulatorPlayer.getPlayer();
 
         List<TargetContent> contents = new ArrayList<>();
-        StringBuilder signature = new StringBuilder(stage.getDisplayName());
         for (Requirement requirement : stage.getRequirements()) {
             Description description = requirementRegistry.getDescription(simulatorPlayer, requirement);
             int maxSteps = requirementRegistry.getRequired(simulatorPlayer, requirement).toInt();
@@ -55,35 +66,31 @@ public class WadaProgressView implements ProgressView {
                     .currentStep(currentStep)
                     .build();
             contents.add(content);
-            signature.append(';').append(content.getTargetType())
-                    .append('|').append(description.getDisplayName())
-                    .append('|').append(currentStep)
-                    .append('/').append(maxSteps);
         }
-
-        // Store by entity id because if player leaves and rejoins update is not sent
-        int entityId = player.getEntityId();
-        String text = signature.toString();
-        if (text.equals(lastSentByPlayer.getIfPresent(entityId))) {
-            return;
-        }
-        lastSentByPlayer.put(entityId, text);
 
         TargetDisplay targetDisplay = TargetDisplay.builder()
                 .title(stage.getDisplayName())
                 .contents(contents)
                 .build();
-        Wada.get().getTargetView().show(targetDisplay, player);
+
+        // Store by entity id because if player leaves and rejoins update is not sent
+        int entityId = player.getEntityId();
+        TargetDisplay oldText = lastSentByPlayer.getIfPresent(entityId);
+        if (oldText == null || !getContent(oldText).equals(getContent(targetDisplay))) {
+            lastSentByPlayer.put(entityId, targetDisplay);
+            Wada.get().getTargetView().show(targetDisplay, player);
+        }
     }
 
     @Override
     public void hideProgress(SimulatorPlayer simulatorPlayer) {
-        lastSentByPlayer.invalidate(simulatorPlayer.getId());
         Player player = simulatorPlayer.getPlayer();
-        if (player == null) {
-            return;
+        int entityId = player.getEntityId();
+        TargetDisplay display = lastSentByPlayer.getIfPresent(entityId);
+        if (display != null) {
+            lastSentByPlayer.invalidate(entityId);
+            Wada.get().getTargetView().remove(display, player);
         }
-        Wada.get().getTargetView().remove(player);
     }
 
 }

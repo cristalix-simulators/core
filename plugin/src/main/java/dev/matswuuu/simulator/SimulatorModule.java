@@ -398,7 +398,9 @@ public abstract class SimulatorModule<T extends ConfigModule> extends AbstractMo
         this.guideService = new GuideService(
                 requirementService,
                 configModule.getGuideConfig(),
-                new WadaProgressView(requirementService));
+                new WadaProgressView(requirementService),
+                gameObjectService,
+                playerService);
         requirementService.registerListener(new GuideShopRequirementListener(guideService));
         LocationRequirementStageHandler locationStageHandler = new LocationRequirementStageHandler();
         locationStageHandler.registerTargetProvider(GoToPointRequirement.class, goToPointRequirementHandler);
