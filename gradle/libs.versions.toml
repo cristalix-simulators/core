@@ -6,7 +6,7 @@ enginex = "5.16.11"
 
 cristalix-bundler = "6.1.6"
 diamondpaper = "1.4.16"
-bukkit-api = "1.15.16"
+bukkit-api = "1.15.19"
 wada = "4.17.0"
 wada-addons = "0.0.58-SNAPSHOT"
 

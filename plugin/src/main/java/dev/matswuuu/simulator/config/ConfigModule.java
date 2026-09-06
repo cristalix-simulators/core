@@ -9,6 +9,7 @@ import dev.matswuuu.simulator.game.pet.config.PetConfig;
 import dev.matswuuu.simulator.donate.config.DonateConfig;
 import dev.matswuuu.simulator.event.config.EventConfig;
 import dev.matswuuu.simulator.game.resource.config.GameResourceConfig;
+import dev.matswuuu.simulator.guide.config.GuideConfig;
 import dev.matswuuu.simulator.leaderboard.LeaderboardConfig;
 import dev.matswuuu.simulator.lootbox.config.LootBoxConfig;
 import dev.matswuuu.simulator.mongo.MongoConfig;
@@ -44,6 +45,7 @@ public abstract class ConfigModule extends BaseConfigModule {
     private ConfigSupplier<PetConfig> petConfig;
     private ConfigSupplier<PerkConfig> perkConfig;
     private ConfigSupplier<RebirthConfig> rebirthConfig;
+    private ConfigSupplier<GuideConfig> guideConfig;
     private ConfigSupplier<AwakeningConfig> awakeningConfig;
     private ConfigSupplier<EventConfig> eventConfig;
     private ConfigSupplier<WorldDisplayConfig> worldDisplayConfig;
@@ -88,6 +90,7 @@ public abstract class ConfigModule extends BaseConfigModule {
         this.petConfig = service.registerConfig(PetConfig.class, "simulator.pet");
         this.perkConfig = service.registerConfig(PerkConfig.class, "simulator.perk");
         this.rebirthConfig = service.registerConfig(RebirthConfig.class, "simulator.rebirth");
+        this.guideConfig = service.registerConfig(GuideConfig.class, "simulator.guide");
         this.awakeningConfig = service.registerConfig(AwakeningConfig.class, "simulator.awakening");
         this.eventConfig = service.registerConfig(EventConfig.class, "simulator.event");
         this.worldDisplayConfig = service.registerConfig(WorldDisplayConfig.class, "simulator.visual.worldDisplay");

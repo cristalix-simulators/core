@@ -6,12 +6,14 @@ import dev.matswuuu.simulator.game.perk.Perk;
 import dev.matswuuu.simulator.game.pet.PetPlayer;
 import dev.matswuuu.simulator.game.resource.GameResource;
 import dev.matswuuu.simulator.game.resource.ResourcePlayer;
+import dev.matswuuu.simulator.guide.GuideState;
 import dev.matswuuu.simulator.lootbox.PlayerLootBoxStore;
 import dev.matswuuu.simulator.number.BigNumber;
 import dev.matswuuu.simulator.pet.Pet;
 import dev.matswuuu.simulator.player.persistence.SimulatorPlayerDocument;
 import dev.matswuuu.simulator.rebirth.PlayerRebirthStore;
 import dev.matswuuu.simulator.rebirth.RebornPlayer;
+import dev.matswuuu.simulator.requriement.RequirementTarget;
 import dev.matswuuu.simulator.stat.Stat;
 import dev.matswuuu.simulator.stat.StatHolder;
 import dev.matswuuu.simulator.stat.StatNormalizer;
@@ -34,7 +36,8 @@ public abstract class SimulatorPlayer implements
         RebornPlayer,
         ResourcePlayer,
         AuraPlayer,
-        PetPlayer {
+        PetPlayer,
+        RequirementTarget {
 
     protected final UUID id;
     protected SimulatorPlayerInventory inventory;
@@ -45,6 +48,7 @@ public abstract class SimulatorPlayer implements
     protected Set<UUID> activePetIds = new LinkedHashSet<>();
     protected PlayerLootBoxStore lootBoxStore = new PlayerLootBoxStore();
     protected PlayerRebirthStore rebirthStore = new PlayerRebirthStore();
+    protected GuideState guideState = new GuideState();
     protected long eventPoints;
     protected long lastJoinTime = System.currentTimeMillis();
 

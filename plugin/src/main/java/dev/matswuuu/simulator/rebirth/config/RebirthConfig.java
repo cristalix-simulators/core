@@ -12,7 +12,6 @@ import lombok.Data;
 import java.util.Collection;
 import java.util.Map;
 import java.util.Set;
-import java.util.stream.Collectors;
 
 @Data
 public class RebirthConfig {
@@ -48,7 +47,7 @@ public class RebirthConfig {
                     .flatMap(levelProperties -> levelProperties.getUpgrades().stream())
                     .filter(upgrade -> upgrade instanceof StatUpgrade)
                     .map(upgrade -> ((StatUpgrade) upgrade).getStat())
-                    .collect(Collectors.toSet());
+                    .toList();
         }
 
     }

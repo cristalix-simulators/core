@@ -1,0 +1,15 @@
+package dev.matswuuu.simulator.guide.config;
+
+import jakarta.validation.Valid;
+import jakarta.validation.constraints.NotEmpty;
+import lombok.Data;
+
+import java.util.List;
+
+@Data
+public class GuideConfig {
+
+    @NotEmpty
+    private List<@Valid GuideStage> stages;
+
+}

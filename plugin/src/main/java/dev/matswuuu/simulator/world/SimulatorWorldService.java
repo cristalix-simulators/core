@@ -2,8 +2,7 @@ package dev.matswuuu.simulator.world;
 
 import dev.matswuuu.config.ConfigSupplier;
 import dev.matswuuu.simulator.player.SimulatorPlayer;
-import dev.matswuuu.simulator.requriement.PlayerRequirementContext;
-import dev.matswuuu.simulator.requriement.RequirementHandlerRegistry;
+import dev.matswuuu.simulator.requriement.RequirementService;
 import dev.matswuuu.simulator.world.config.SimulatorWorldDefinition;
 import dev.matswuuu.simulator.world.config.WorldConfig;
 import dev.matswuuu.simulator.world.provider.WorldEntityProvider;
@@ -29,12 +28,14 @@ public class SimulatorWorldService {
     private final WorldLoader worldLoader;
     private final ConfigSupplier<WorldConfig> worldConfig;
     @Getter
-    private final RequirementHandlerRegistry requirementHandlerRegistry = new RequirementHandlerRegistry();
+    private final RequirementService requirementService;
 
     public SimulatorWorldService(Plugin plugin,
                                  IMapService mapService,
-                                 ConfigSupplier<WorldConfig> worldConfig) {
+                                 ConfigSupplier<WorldConfig> worldConfig,
+                                 RequirementService requirementService) {
         this.plugin = plugin;
+        this.requirementService = requirementService;
         this.worldLoader = new WorldLoader(mapService);
         this.worldConfig = worldConfig;
         loadWorlds(worldConfig.get());
@@ -111,8 +112,7 @@ public class SimulatorWorldService {
     }
 
     public boolean isAvailable(SimulatorPlayer simulatorPlayer, SimulatorWorld simulatorWorld) {
-        var requirementContext = new PlayerRequirementContext<>(simulatorPlayer);
-        return requirementHandlerRegistry.areRequirementsCompleted(simulatorWorld, requirementContext);
+        return requirementService.areRequirementsCompleted(simulatorWorld, simulatorPlayer);
     }
 
     private void processTeleport(SimulatorPlayer simulatorPlayer, SimulatorWorld simulatorWorld) {
