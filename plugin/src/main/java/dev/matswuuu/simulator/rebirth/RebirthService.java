@@ -4,18 +4,17 @@ import dev.matswuuu.config.ConfigSupplier;
 import dev.matswuuu.simulator.player.SimulatorPlayer;
 import dev.matswuuu.simulator.rebirth.config.RebirthConfig;
 import dev.matswuuu.simulator.rebirth.config.RebirthLevelProperties;
-import dev.matswuuu.simulator.requriement.RequirementHandlerRegistry;
+import dev.matswuuu.simulator.requriement.RequirementService;
 import dev.matswuuu.simulator.upgrade.UpgradeHandlerRegistry;
 import lombok.Getter;
 import lombok.Setter;
 
 import java.util.Optional;
-import java.util.stream.Stream;
 
 public class RebirthService {
 
     @Getter
-    private final RequirementHandlerRegistry requirementHandlerRegistry = new RequirementHandlerRegistry();
+    private final RequirementService requirementService;
     @Getter
     private final UpgradeHandlerRegistry upgradeHandlerRegistry = new UpgradeHandlerRegistry();
 
@@ -23,8 +22,10 @@ public class RebirthService {
     @Setter
     private RebornHandler rebornHandler;
 
-    public RebirthService(ConfigSupplier<RebirthConfig> rebirthConfig) {
+    public RebirthService(ConfigSupplier<RebirthConfig> rebirthConfig,
+                          RequirementService requirementService) {
         this.rebirthConfig = rebirthConfig;
+        this.requirementService = requirementService;
     }
 
     public Optional<RebirthLevelProperties> getRebirthLevel(int rebirth) {
@@ -40,8 +41,7 @@ public class RebirthService {
         RebirthLevelProperties rebirthLevel = getRebirthLevel(nextRebirth)
                 .orElseThrow(() -> new IllegalStateException("No rebirth level for %s".formatted(nextRebirth)));
 
-        var requirementContext = new RebirthRequirementContext(simulatorPlayer);
-        if (requirementHandlerRegistry.areRequirementsCompleted(rebirthLevel, requirementContext)) {
+        if (requirementService.areRequirementsCompleted(rebirthLevel, simulatorPlayer)) {
             return;
         }
 

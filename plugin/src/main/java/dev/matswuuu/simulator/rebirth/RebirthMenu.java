@@ -3,7 +3,7 @@ package dev.matswuuu.simulator.rebirth;
 import dev.matswuuu.message.MessageService;
 import dev.matswuuu.simulator.player.SimulatorPlayer;
 import dev.matswuuu.simulator.util.Description;
-import dev.matswuuu.simulator.requriement.RequirementHandlerRegistry;
+import dev.matswuuu.simulator.requriement.RequirementService;
 import dev.matswuuu.simulator.requriement.config.Requirement;
 import dev.matswuuu.simulator.upgrade.UpgradeHandlerRegistry;
 import dev.matswuuu.simulator.upgrade.config.Upgrade;
@@ -11,22 +11,25 @@ import dev.matswuuu.simulator.upgrade.config.Upgrade;
 public class RebirthMenu {
 
     private final RebirthService rebirthService;
+    private final RequirementService requirementService;
     private final MessageService messageService;
 
-    public RebirthMenu(RebirthService rebirthService, MessageService messageService) {
+    public RebirthMenu(RebirthService rebirthService,
+                       RequirementService requirementService,
+                       MessageService messageService) {
         this.rebirthService = rebirthService;
+        this.requirementService = requirementService;
         this.messageService = messageService;
     }
 
-    private OpenRebirthMenuPayload.Requirement to(RebirthRequirementContext context,
+    private OpenRebirthMenuPayload.Requirement to(SimulatorPlayer simulatorPlayer,
                                                   Requirement requirement) {
-        RequirementHandlerRegistry requirementHandlerRegistry = rebirthService.getRequirementHandlerRegistry();
-        Description description = requirementHandlerRegistry.getDescription(context, requirement);
+        Description description = requirementService.getDescription(simulatorPlayer, requirement);
 
         var r = new OpenRebirthMenuPayload.Requirement();
         r.setDisplayName(description.getDisplayName());
         r.setDetails(description.getInfo());
-        r.setProgress(requirementHandlerRegistry.getRequirementProgress(context, requirement));
+        r.setProgress(requirementService.getRequirementProgress(simulatorPlayer, requirement));
         return r;
     }
 
@@ -56,14 +59,13 @@ public class RebirthMenu {
         var payload = new OpenRebirthMenuPayload();
         rebirthService.getRebirthLevel(nextRebirth).ifPresentOrElse(
                 rebirthLevel -> {
-                    var requirementContext = new RebirthRequirementContext(simulatorPlayer);
                     var upgradeContext = new RebirthUpgradeContext(simulatorPlayer);
 
                     payload.setCurrentRebirth(currentRebirth);
                     payload.setApproximateRebirthLeftMillis(rebirthService.getApproximateRebirthTime(simulatorPlayer));
-                    payload.setMainRequirement(to(requirementContext, rebirthLevel.getMainRequirement()));
+                    payload.setMainRequirement(to(simulatorPlayer, rebirthLevel.getMainRequirement()));
                     payload.setRequirements(rebirthLevel.getSubrequirements().stream()
-                            .map(requirement -> to(requirementContext, requirement))
+                            .map(requirement -> to(simulatorPlayer, requirement))
                             .toList());
                     payload.setUpgrades(rebirthLevel.getUpgrades().stream()
                             .map(upgrade -> to(upgradeContext, upgrade))

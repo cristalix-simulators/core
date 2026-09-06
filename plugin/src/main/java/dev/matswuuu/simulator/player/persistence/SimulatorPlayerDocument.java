@@ -1,6 +1,7 @@
 package dev.matswuuu.simulator.player.persistence;
 
 import dev.matswuuu.simulator.aura.Aura;
+import dev.matswuuu.simulator.guide.persistent.GuideStateDocument;
 import dev.matswuuu.simulator.lootbox.persistent.PlayerLootBoxStoreDocument;
 import dev.matswuuu.simulator.number.BigNumber;
 import dev.matswuuu.simulator.pet.Pet;
@@ -22,6 +23,7 @@ public abstract class SimulatorPlayerDocument<T extends SimulatorPlayer> {
     private PlayerInventoryDocument inventory;
     private PlayerSettingsDocument<?> settings;
     private PlayerRebirthStoreDocument rebirthStore;
+    private GuideStateDocument guideState;
     private long lastJoinTime;
 
     protected abstract T createPlayer(UUID playerId);
@@ -36,6 +38,7 @@ public abstract class SimulatorPlayerDocument<T extends SimulatorPlayer> {
         setLootBoxStore(PlayerLootBoxStoreDocument.from(simulatorPlayer.getLootBoxStore()));
         setSettings(createSettings().write(simulatorPlayer.getSettings()));
         setRebirthStore(PlayerRebirthStoreDocument.from(simulatorPlayer.getRebirthStore()));
+        setGuideState(GuideStateDocument.from(simulatorPlayer.getGuideState()));
         setLastJoinTime(simulatorPlayer.getLastJoinTime());
     }
 
@@ -55,6 +58,9 @@ public abstract class SimulatorPlayerDocument<T extends SimulatorPlayer> {
         }
         if (rebirthStore != null) {
             simulatorPlayer.setRebirthStore(PlayerRebirthStoreDocument.to(rebirthStore));
+        }
+        if (guideState != null) {
+            simulatorPlayer.setGuideState(GuideStateDocument.to(guideState));
         }
 
         simulatorPlayer.getInventory().getItems(Aura.class).stream()

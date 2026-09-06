@@ -5,8 +5,7 @@ import dev.matswuuu.message.MessageService;
 import dev.matswuuu.message.PayloadListener;
 import dev.matswuuu.simulator.player.SimulatorPlayer;
 import dev.matswuuu.simulator.util.Description;
-import dev.matswuuu.simulator.requriement.PlayerRequirementContext;
-import dev.matswuuu.simulator.requriement.RequirementHandlerRegistry;
+import dev.matswuuu.simulator.requriement.RequirementService;
 import dev.matswuuu.simulator.world.SimulatorWorld;
 import dev.matswuuu.simulator.world.SimulatorWorldService;
 import dev.matswuuu.simulator.world.WorldEntity;
@@ -23,13 +22,16 @@ import java.util.stream.Collectors;
 public class RequestWorldDataPayloadListener implements PayloadListener<RequestWorldDataPayload> {
 
     private final SimulatorWorldService worldService;
+    private final RequirementService requirementService;
     private final MessageService messageService;
     private final ConfigSupplier<WorldConfig> worldConfig;
 
     public RequestWorldDataPayloadListener(SimulatorWorldService worldService,
+                                           RequirementService requirementService,
                                            MessageService messageService,
                                            ConfigSupplier<WorldConfig> worldConfig) {
         this.worldService = worldService;
+        this.requirementService = requirementService;
         this.messageService = messageService;
         this.worldConfig = worldConfig;
     }
@@ -48,10 +50,8 @@ public class RequestWorldDataPayloadListener implements PayloadListener<RequestW
         if (worldService.isAvailable(simulatorPlayer, simulatorWorld)) {
             response.setEntities(getEntityGroups(simulatorWorld));
         } else {
-            RequirementHandlerRegistry requirementRegistry = worldService.getRequirementHandlerRegistry();
-            var context = new PlayerRequirementContext<>(simulatorPlayer);
             List<Description> requirements = simulatorWorld.getRequirements().stream()
-                    .map(requirement -> requirementRegistry.getDescription(context, requirement))
+                    .map(requirement -> requirementService.getDescription(simulatorPlayer, requirement))
                     .toList();
             response.setRequirements(requirements);
         }

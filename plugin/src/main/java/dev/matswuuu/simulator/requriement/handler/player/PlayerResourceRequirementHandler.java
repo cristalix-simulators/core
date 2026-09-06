@@ -6,13 +6,11 @@ import dev.matswuuu.simulator.game.resource.config.GameResourceDefinition;
 import dev.matswuuu.simulator.number.BigNumber;
 import dev.matswuuu.simulator.player.SimulatorPlayer;
 import dev.matswuuu.simulator.util.Description;
-import dev.matswuuu.simulator.requriement.PlayerRequirementContext;
 import dev.matswuuu.simulator.requriement.config.ResourceRequirement;
 import dev.matswuuu.simulator.requriement.handler.BigNumberRequirementHandler;
 
-public class PlayerResourceRequirementHandler extends BigNumberRequirementHandler<
-        PlayerRequirementContext<SimulatorPlayer>,
-        ResourceRequirement> {
+public class PlayerResourceRequirementHandler
+        extends BigNumberRequirementHandler<SimulatorPlayer, ResourceRequirement> {
 
     private final GameObjectService gameObjectService;
 
@@ -21,20 +19,18 @@ public class PlayerResourceRequirementHandler extends BigNumberRequirementHandle
     }
 
     @Override
-    protected BigNumber getValue(PlayerRequirementContext<SimulatorPlayer> context,
-                                 ResourceRequirement requirement) {
-        SimulatorPlayer simulatorPlayer = context.getSimulatorPlayer();
-        return simulatorPlayer.getResource(requirement.getResourceName())
+    public BigNumber getCompleted(SimulatorPlayer target,
+                                  ResourceRequirement requirement) {
+        return target.getResource(requirement.getResourceName())
                 .map(GameResource::getValue)
                 .orElse(BigNumber.ZERO);
     }
 
     @Override
-    public Description getDescription(PlayerRequirementContext<SimulatorPlayer> context,
+    public Description getDescription(SimulatorPlayer target,
                                       ResourceRequirement requirement) {
-        SimulatorPlayer simulatorPlayer = context.getSimulatorPlayer();
         GameResourceDefinition definition = gameObjectService.requireDefinition(requirement.getResourceName());
-        GameResource playerResource = simulatorPlayer.requireResource(requirement.getResourceName());
+        GameResource playerResource = target.requireResource(requirement.getResourceName());
 
         return Description.builder()
                 .displayName(definition.getDisplayName())

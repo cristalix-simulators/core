@@ -53,6 +53,15 @@ import dev.matswuuu.simulator.game.resource.GameResource;
 import dev.matswuuu.simulator.game.resource.GameResourceFactory;
 import dev.matswuuu.simulator.game.resource.command.AddResourceCommand;
 import dev.matswuuu.simulator.game.resource.config.GameResourceDefinition;
+import dev.matswuuu.simulator.guide.GuideService;
+import dev.matswuuu.simulator.guide.LocationRequirementStageHandler;
+import dev.matswuuu.simulator.guide.command.GuideCommand;
+import dev.matswuuu.simulator.guide.progress.WadaProgressView;
+import dev.matswuuu.simulator.guide.requirement.GoToPointRequirement;
+import dev.matswuuu.simulator.guide.requirement.InteractEntityRequirement;
+import dev.matswuuu.simulator.guide.requirement.handler.GoToPointRequirementHandler;
+import dev.matswuuu.simulator.guide.requirement.handler.InteractEntityRequirementHandler;
+import dev.matswuuu.simulator.guide.requirement.listener.GuideShopRequirementListener;
 import dev.matswuuu.simulator.glossary.GlossaryMenu;
 import dev.matswuuu.simulator.glossary.GlossaryService;
 import dev.matswuuu.simulator.glossary.LootBoxDetailsProvider;
@@ -86,7 +95,7 @@ import dev.matswuuu.simulator.player.listener.ModLoadedEventListener;
 import dev.matswuuu.simulator.player.listener.PlayerDataLoadEventListener;
 import dev.matswuuu.simulator.player.listener.PlayerJoinEventListener;
 import dev.matswuuu.simulator.rebirth.config.RebirthConfig;
-import dev.matswuuu.simulator.requriement.RequirementHandlerRegistry;
+import dev.matswuuu.simulator.requriement.RequirementService;
 import dev.matswuuu.simulator.requriement.handler.player.PlayerRebirthRequirementHandler;
 import dev.matswuuu.simulator.requriement.handler.player.PlayerResourceRequirementHandler;
 import dev.matswuuu.simulator.restart.RestartService;
@@ -160,11 +169,12 @@ import tools.jackson.databind.ObjectMapper;
 import java.util.Collection;
 import java.util.Set;
 import java.util.concurrent.TimeUnit;
-import java.util.stream.Collectors;
 
 public abstract class SimulatorModule<T extends ConfigModule> extends AbstractModule<T> {
 
     protected MessageService messageService;
+    protected RequirementService requirementService;
+    protected GuideService guideService;
     protected PermissionService permissionService;
     protected DonateService donateService;
     protected SimulatorWorldService worldService;
@@ -272,7 +282,7 @@ public abstract class SimulatorModule<T extends ConfigModule> extends AbstractMo
         messageService.registerListener(new AwakeningPurchaseListener(awakeningService, playerService, menuService, messageService));
         messageService.registerListener(new BuyDonateAwakeningPayloadListener(awakeningService, donateService, messageService));
         messageService.registerListener(new PlayerSettingsRequestListener(messageService));
-        messageService.registerListener(new RequestWorldDataPayloadListener(worldService, messageService, configModule.getWorldConfig()));
+        messageService.registerListener(new RequestWorldDataPayloadListener(worldService, requirementService, messageService, configModule.getWorldConfig()));
         messageService.registerListener(new EventRegisterRequestPayloadListener(eventService, menuService));
         messageService.registerListener(new RequestGlossaryItemsPayloadListener(glossaryMenu));
         messageService.registerListener(new ClickDonateButtonPayloadListener(donateButtonManager));
@@ -296,6 +306,7 @@ public abstract class SimulatorModule<T extends ConfigModule> extends AbstractMo
         commanderService.registerCommand(new OpenGlossaryMenuCommand(glossaryMenu));
         commanderService.registerCommand(new StartEventCommand(eventService,
                 CoreApi.get().getSocketClient(), SimulatorPlugin.NAMESPACE));
+        commanderService.registerCommand(new GuideCommand(guideService));
     }
 
     protected void registerStatConfig(ConfigSupplier<? extends GameObjectConfig> config) {
@@ -306,7 +317,7 @@ public abstract class SimulatorModule<T extends ConfigModule> extends AbstractMo
                 return config.get().getDefinitions().stream()
                         .filter(definition -> definition instanceof HasStatsDefinition)
                         .map(definition -> ((HasStatsDefinition) definition).getStats())
-                        .collect(Collectors.toSet());
+                        .toList();
             }
         });
     }
@@ -334,7 +345,9 @@ public abstract class SimulatorModule<T extends ConfigModule> extends AbstractMo
 
         this.messageService = new MessageServiceImpl(plugin, objectMapper);
 
-        this.worldService = new SimulatorWorldService(plugin, mapService, configModule.getWorldConfig());
+        this.requirementService = new RequirementService();
+
+        this.worldService = new SimulatorWorldService(plugin, mapService, configModule.getWorldConfig(), requirementService);
         worldService.registerEntityProvider(new NpcEntityProvider());
         this.zoneIntersectionService = new ZoneIntersectionService();
         Bukkit.getScheduler().runTaskTimer(plugin, zoneIntersectionService::updateStates, 0, 4);
@@ -373,14 +386,24 @@ public abstract class SimulatorModule<T extends ConfigModule> extends AbstractMo
         lootBoxService.registerCurrencyAdapter(new DonateCurrencyAdapter(donateService));
         worldService.registerEntityProvider(new LootBoxEntityProvider(lootBoxService, configModule.getLootBoxConfig()));
 
-        this.rebirthService = new RebirthService(configModule.getRebirthConfig());
+        this.rebirthService = new RebirthService(configModule.getRebirthConfig(), requirementService);
         statService.registerEnrichingProvider(new RebirthConfig.EnrichingProvider(configModule.getRebirthConfig()));
-        RequirementHandlerRegistry rebirthRequirementHandlerRegistry = rebirthService.getRequirementHandlerRegistry();
-        rebirthRequirementHandlerRegistry.registerHandler(new PlayerResourceRequirementHandler(gameObjectService));
-        rebirthRequirementHandlerRegistry.registerHandler(new PlayerRebirthRequirementHandler());
-        RequirementHandlerRegistry worldRequirementHandlerRegistry = worldService.getRequirementHandlerRegistry();
-        worldRequirementHandlerRegistry.registerHandler(new PlayerResourceRequirementHandler(gameObjectService));
-        worldRequirementHandlerRegistry.registerHandler(new PlayerRebirthRequirementHandler());
+        requirementService.registerHandler(new PlayerResourceRequirementHandler(gameObjectService));
+        requirementService.registerHandler(new PlayerRebirthRequirementHandler());
+        GoToPointRequirementHandler goToPointRequirementHandler = new GoToPointRequirementHandler(worldService);
+        InteractEntityRequirementHandler interactEntityRequirementHandler = new InteractEntityRequirementHandler();
+        requirementService.registerHandler(goToPointRequirementHandler);
+        requirementService.registerHandler(interactEntityRequirementHandler);
+
+        this.guideService = new GuideService(
+                requirementService,
+                configModule.getGuideConfig(),
+                new WadaProgressView(requirementService));
+        requirementService.registerListener(new GuideShopRequirementListener(guideService));
+        LocationRequirementStageHandler locationStageHandler = new LocationRequirementStageHandler();
+        locationStageHandler.registerTargetProvider(GoToPointRequirement.class, goToPointRequirementHandler);
+        locationStageHandler.registerTargetProvider(InteractEntityRequirement.class, interactEntityRequirementHandler);
+        guideService.registerStageHandler(locationStageHandler);
         UpgradeHandlerRegistry rebirthUpgradeHandlerRegistry = rebirthService.getUpgradeHandlerRegistry();
         rebirthUpgradeHandlerRegistry.registerHandler(new StatUpgradeHandler());
 
@@ -427,7 +450,7 @@ public abstract class SimulatorModule<T extends ConfigModule> extends AbstractMo
 
         this.inventoryMenu = new InventoryMenu(permissionService, tabService, messageService, configModule.getInventoryConfig());
         this.lootBoxMenu = new LootBoxMenu(lootBoxService, messageService);
-        this.rebirthMenu = new RebirthMenu(rebirthService, messageService);
+        this.rebirthMenu = new RebirthMenu(rebirthService, requirementService, messageService);
         this.awakeningMenu = new AwakeningMenu(awakeningService, playerService, messageService);
         this.eventMenu = new EventMenu(eventService, messageService);
         this.questMenu = new QuestMenu();
@@ -436,6 +459,7 @@ public abstract class SimulatorModule<T extends ConfigModule> extends AbstractMo
         this.glossaryService.registerDetailsProvider(new LootBoxDetailsProvider(lootBoxService, worldService));
         this.glossaryMenu = new GlossaryMenu(gameObjectService, worldService, messageService, this.glossaryService);
         Bukkit.getScheduler().runTaskTimer(plugin, () -> hudService.updateHud(), 0, 20);
+        Bukkit.getScheduler().runTaskTimer(plugin, guideService::updateAllProgress, 0, 20);
     }
 
     @Override
