@@ -3,8 +3,10 @@ package dev.matswuuu.simulator.guide.progress;
 import com.google.common.cache.Cache;
 import com.google.common.cache.CacheBuilder;
 import dev.matswuuu.simulator.guide.config.GuideStage;
+import dev.matswuuu.simulator.guide.requirement.AwakeObjectRequirement;
 import dev.matswuuu.simulator.guide.requirement.BuyShopProductRequirement;
 import dev.matswuuu.simulator.guide.requirement.LocationRequirement;
+import dev.matswuuu.simulator.guide.requirement.OpenLootBoxRequirement;
 import dev.matswuuu.simulator.player.SimulatorPlayer;
 import dev.matswuuu.simulator.requriement.RequirementService;
 import dev.matswuuu.simulator.requriement.config.Requirement;
@@ -34,7 +36,7 @@ public class WadaProgressView implements ProgressView {
 
     private TargetType getTargetType(Requirement requirement) {
         return switch (requirement) {
-            case LocationRequirement _, BuyShopProductRequirement _ -> TargetType.FLAG;
+            case LocationRequirement _, BuyShopProductRequirement _, OpenLootBoxRequirement _, AwakeObjectRequirement _ -> TargetType.FLAG;
             default -> TargetType.SIMPLE;
         };
     }

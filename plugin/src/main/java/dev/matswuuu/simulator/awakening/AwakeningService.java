@@ -4,9 +4,13 @@ import dev.matswuuu.config.ConfigSupplier;
 import dev.matswuuu.simulator.awakening.config.AwakeningConfig;
 import dev.matswuuu.simulator.awakening.config.AwakeningMachine;
 import dev.matswuuu.simulator.game.IdentifiableGameObject;
+import dev.matswuuu.simulator.guide.requirement.AwakeObjectRequirement;
+import dev.matswuuu.simulator.number.BigNumber;
 import dev.matswuuu.simulator.player.SimulatorPlayer;
 import dev.matswuuu.simulator.rare.HasRarity;
 import dev.matswuuu.simulator.rare.Rarity;
+import dev.matswuuu.simulator.requriement.RequirementListener;
+import dev.matswuuu.simulator.requriement.RequirementService;
 import dev.matswuuu.simulator.util.RarityUtils;
 import dev.matswuuu.simulator.visual.VisualObjectService;
 import dev.matswuuu.simulator.visual.beam.GuardianBeam;
@@ -35,13 +39,16 @@ public class AwakeningService {
     private final VisualObjectService visualObjectService;
     private final Plugin plugin;
     private final ConfigSupplier<AwakeningConfig> awakeningConfig;
+    private final RequirementService requirementService;
 
     public AwakeningService(VisualObjectService visualObjectService,
                             Plugin plugin,
-                            ConfigSupplier<AwakeningConfig> awakeningConfig) {
+                            ConfigSupplier<AwakeningConfig> awakeningConfig,
+                            RequirementService requirementService) {
         this.visualObjectService = visualObjectService;
         this.plugin = plugin;
         this.awakeningConfig = awakeningConfig;
+        this.requirementService = requirementService;
     }
 
     public Optional<AwakeningMachine> getMachine(String machineId) {
@@ -127,6 +134,11 @@ public class AwakeningService {
         }, nextPhaseDuration);
 
         log.info("Player {} awakened object {}", simulatorPlayer.getId(), gameObject.getId());
+
+        String objectType = simulatorPlayer.getInventory().getType(gameObject);
+        requirementService.callListeners(simulatorPlayer, new RequirementListener.Context(Map.of(
+                AwakeObjectRequirement.OBJECT_TYPE, objectType,
+                AwakeObjectRequirement.AWAKE_COUNT, new BigNumber(1))));
     }
 
 }

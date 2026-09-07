@@ -1,0 +1,57 @@
+package dev.matswuuu.simulator.guide.requirement.handler;
+
+import dev.matswuuu.simulator.guide.GuideState;
+import dev.matswuuu.simulator.guide.TargetProvider;
+import dev.matswuuu.simulator.guide.requirement.TalkWithNpcRequirement;
+import dev.matswuuu.simulator.number.BigNumber;
+import dev.matswuuu.simulator.player.SimulatorPlayer;
+import dev.matswuuu.simulator.requriement.handler.RequirementHandler;
+import dev.matswuuu.simulator.util.Description;
+import gg.cristalix.wada.Wada;
+import gg.cristalix.wada.common.world.IWorldObjectManager;
+import gg.cristalix.wada.component.flexiblenpc.common.FlexibleNPC;
+import gg.cristalix.wada.component.flexiblenpc.common.NpcData;
+import org.bukkit.Location;
+
+public class TalkWithNpcRequirementHandler implements
+        RequirementHandler<SimulatorPlayer, TalkWithNpcRequirement>,
+        TargetProvider<TalkWithNpcRequirement> {
+
+    public static FlexibleNPC getNpc(String key) {
+        IWorldObjectManager worldObjectManager = Wada.get().getWorldObjectManager();
+        FlexibleNPC npc = (FlexibleNPC) worldObjectManager.findObjectByKey(key);
+        if (npc == null) {
+            throw new IllegalStateException("No npc found for key: %s".formatted(key));
+        }
+        return npc;
+    }
+
+    @Override
+    public BigNumber getRequired(TalkWithNpcRequirement requirement) {
+        return new BigNumber(1);
+    }
+
+    @Override
+    public BigNumber getCompleted(SimulatorPlayer target,
+                                  TalkWithNpcRequirement requirement) {
+        GuideState guideState = target.getGuideState();
+        return guideState.getProgress(requirement.getId());
+    }
+
+    @Override
+    public Description getDescription(SimulatorPlayer target,
+                                      TalkWithNpcRequirement requirement) {
+        FlexibleNPC npc = getNpc(requirement.getNpcKey());
+        NpcData npcData = npc.getNpcData();
+        return Description.builder()
+                .displayName("Поговорите с %s".formatted(npcData.getCustomName()))
+                .info("Поговорите с %s".formatted(npcData.getCustomName()))
+                .build();
+    }
+
+    @Override
+    public Location getTargetLocation(TalkWithNpcRequirement requirement) {
+        return getNpc(requirement.getNpcKey()).getLocation();
+    }
+
+}

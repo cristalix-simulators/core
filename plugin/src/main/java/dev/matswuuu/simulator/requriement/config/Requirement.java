@@ -2,9 +2,12 @@ package dev.matswuuu.simulator.requriement.config;
 
 import com.fasterxml.jackson.annotation.JsonSubTypes;
 import com.fasterxml.jackson.annotation.JsonTypeInfo;
+import dev.matswuuu.simulator.guide.requirement.AwakeObjectRequirement;
 import dev.matswuuu.simulator.guide.requirement.BuyShopProductRequirement;
 import dev.matswuuu.simulator.guide.requirement.GoToPointRequirement;
 import dev.matswuuu.simulator.guide.requirement.InteractEntityRequirement;
+import dev.matswuuu.simulator.guide.requirement.OpenLootBoxRequirement;
+import dev.matswuuu.simulator.guide.requirement.TalkWithNpcRequirement;
 import jakarta.validation.constraints.NotBlank;
 import lombok.Data;
 
@@ -18,6 +21,9 @@ import lombok.Data;
         @JsonSubTypes.Type(value = InteractEntityRequirement.class, name = "interact-entity"),
         @JsonSubTypes.Type(value = GoToPointRequirement.class, name = "go-to-point"),
         @JsonSubTypes.Type(value = BuyShopProductRequirement.class, name = "buy-shop-product"),
+        @JsonSubTypes.Type(value = TalkWithNpcRequirement.class, name = "talk-with-npc"),
+        @JsonSubTypes.Type(value = OpenLootBoxRequirement.class, name = "open-loot-box"),
+        @JsonSubTypes.Type(value = AwakeObjectRequirement.class, name = "awake-object"),
 })
 @Data
 public abstract class Requirement {
