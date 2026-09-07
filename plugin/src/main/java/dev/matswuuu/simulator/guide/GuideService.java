@@ -98,9 +98,9 @@ public class GuideService {
                         playerService.addItem(simulatorPlayer, resource);
                     }
                     guideState.markStageCompleted(currentStageId);
-                }
-                for (GuideStageHandler<SimulatorPlayer> stageHandler : stageHandlers) {
-                    stageHandler.onStageFinished(simulatorPlayer, stage);
+                    for (GuideStageHandler<SimulatorPlayer> stageHandler : stageHandlers) {
+                        stageHandler.onStageFinished(simulatorPlayer, stage);
+                    }
                 }
             }
             for (int i = 0; i < stages.size(); i++) {
@@ -153,6 +153,9 @@ public class GuideService {
                 continue;
             }
             updateStageProgress(simulatorPlayer);
+            if (simulatorPlayer.getGuideState().getCurrentStageId() != null) {
+                nextStage(simulatorPlayer);
+            }
         }
     }
 

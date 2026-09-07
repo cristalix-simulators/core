@@ -444,7 +444,8 @@ public abstract class SimulatorModule<T extends ConfigModule> extends AbstractMo
         this.shopService = new ShopService(
                 gameObjectService,
                 playerService,
-                configModule.getShopConfig()
+                configModule.getShopConfig(),
+                requirementService
         );
         requirementService.registerHandler(new BuyShopProductRequirementHandler(shopService));
         this.glossaryService = new GlossaryService();

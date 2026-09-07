@@ -4,9 +4,12 @@ import dev.matswuuu.config.ConfigSupplier;
 import dev.matswuuu.simulator.game.GameObject;
 import dev.matswuuu.simulator.game.GameObjectService;
 import dev.matswuuu.simulator.game.resource.GameResource;
+import dev.matswuuu.simulator.guide.requirement.BuyShopProductRequirement;
 import dev.matswuuu.simulator.number.BigNumber;
 import dev.matswuuu.simulator.player.SimulatorPlayer;
 import dev.matswuuu.simulator.player.SimulatorPlayerService;
+import dev.matswuuu.simulator.requriement.RequirementListener;
+import dev.matswuuu.simulator.requriement.RequirementService;
 import dev.matswuuu.simulator.shop.config.ShopCategoryDefinition;
 import dev.matswuuu.simulator.shop.config.ShopConfig;
 import dev.matswuuu.simulator.shop.config.ShopDefinition;
@@ -23,12 +26,15 @@ public class ShopService {
     private final Map<String, Shop> shops = new HashMap<>();
     private final GameObjectService gameObjectService;
     private final SimulatorPlayerService<?> playerService;
+    private final RequirementService requirementService;
 
     public ShopService(GameObjectService gameObjectService,
                        SimulatorPlayerService<?> playerService,
-                       ConfigSupplier<ShopConfig> shopConfig) {
+                       ConfigSupplier<ShopConfig> shopConfig,
+                       RequirementService requirementService) {
         this.gameObjectService = gameObjectService;
         this.playerService = playerService;
+        this.requirementService = requirementService;
         shopConfig.onReload(_ -> shops.clear(), this::init);
     }
 
@@ -81,7 +87,8 @@ public class ShopService {
 
     @SuppressWarnings({"rawtypes", "unchecked"})
     public CompletableFuture<String> buy(SimulatorPlayer simulatorPlayer,
-                                         ShopProduct product) {
+                                          Shop shop,
+                                          ShopProduct product) {
         if (!playerService.hasEnoughItems(simulatorPlayer, product.getResourcePrice())) {
             return CompletableFuture.completedFuture("Недостаточно ресурсов");
         }
@@ -90,6 +97,10 @@ public class ShopService {
             boolean succeed = handler.proceedPurchase(simulatorPlayer, product);
             if (succeed) {
                 playerService.takeItems(simulatorPlayer, product.getResourcePrice());
+                requirementService.callListeners(simulatorPlayer, new RequirementListener.Context(Map.of(
+                        BuyShopProductRequirement.SHOP_NAME, shop.getId(),
+                        BuyShopProductRequirement.PRODUCT_ID, product.getGameObject().getName(),
+                        BuyShopProductRequirement.QUANTITY, product.getQuantity().copy())));
                 return CompletableFuture.completedFuture("");
             }
         }
