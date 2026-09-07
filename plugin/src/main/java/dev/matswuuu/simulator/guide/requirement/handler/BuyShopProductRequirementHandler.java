@@ -45,9 +45,7 @@ public class BuyShopProductRequirementHandler implements RequirementHandler<Simu
 
         GameObject gameObject = product.getGameObject();
         return Description.builder()
-                .displayName("Купите %s«%s»".formatted(
-                        gameObject instanceof HasRarity hasRarity ? hasRarity.getRarity().getTextColor() : "§a",
-                        gameObject.getDisplayName()))
+                .displayName("Купите %s«%s»".formatted(gameObject.getDisplayNameColor(), gameObject.getDisplayName()))
                 .info("Купите " + gameObject.getDisplayName())
                 .build();
     }

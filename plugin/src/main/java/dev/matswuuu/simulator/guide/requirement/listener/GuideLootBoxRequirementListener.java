@@ -7,6 +7,7 @@ import dev.matswuuu.simulator.number.BigNumber;
 import dev.matswuuu.simulator.player.SimulatorPlayer;
 import dev.matswuuu.simulator.requriement.RequirementListener;
 import dev.matswuuu.simulator.requriement.config.Requirement;
+import dev.matswuuu.simulator.requriement.config.Requirement;
 
 public class GuideLootBoxRequirementListener implements RequirementListener<SimulatorPlayer> {
 
@@ -17,7 +18,10 @@ public class GuideLootBoxRequirementListener implements RequirementListener<Simu
     }
 
     @Override
-    public void onCompleted(SimulatorPlayer target, Context context) {
+    public void onCompleted(SimulatorPlayer target, Class<? extends Requirement> targetRequirement, Context context) {
+        if (targetRequirement != OpenLootBoxRequirement.class) {
+            return;
+        }
         String lootBoxId = context.getData(OpenLootBoxRequirement.LOOT_BOX_ID);
         BigNumber count = context.getData(OpenLootBoxRequirement.COUNT);
         if (lootBoxId == null || count == null) {

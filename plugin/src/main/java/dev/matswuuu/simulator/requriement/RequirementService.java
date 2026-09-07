@@ -63,10 +63,12 @@ public class RequirementService {
     }
 
     @SuppressWarnings({"rawtypes", "unchecked"})
-    public void callListeners(RequirementTarget target, RequirementListener.Context context) {
+    public void callListeners(RequirementTarget target,
+                              Class<? extends Requirement> targetRequirement,
+                              RequirementListener.Context context) {
         for (RequirementListener listener : listeners) {
             if (listener.supports(target)) {
-                listener.onCompleted(target, context);
+                listener.onCompleted(target, targetRequirement, context);
             }
         }
     }

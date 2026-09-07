@@ -7,6 +7,7 @@ import dev.matswuuu.simulator.number.BigNumber;
 import dev.matswuuu.simulator.player.SimulatorPlayer;
 import dev.matswuuu.simulator.requriement.RequirementListener;
 import dev.matswuuu.simulator.requriement.config.Requirement;
+import dev.matswuuu.simulator.requriement.config.Requirement;
 
 public class GuideAwakeRequirementListener implements RequirementListener<SimulatorPlayer> {
 
@@ -17,7 +18,10 @@ public class GuideAwakeRequirementListener implements RequirementListener<Simula
     }
 
     @Override
-    public void onCompleted(SimulatorPlayer target, Context context) {
+    public void onCompleted(SimulatorPlayer target, Class<? extends Requirement> targetRequirement, Context context) {
+        if (targetRequirement != AwakeObjectRequirement.class) {
+            return;
+        }
         String objectType = context.getData(AwakeObjectRequirement.OBJECT_TYPE);
         BigNumber awakeCount = context.getData(AwakeObjectRequirement.AWAKE_COUNT);
         if (objectType == null || awakeCount == null) {

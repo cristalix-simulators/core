@@ -266,7 +266,7 @@ public class LootBoxService {
                 log.info("Player '{}' opened loot box '{}' (count={}, speed={}) and got rewards: {}",
                         simulatorPlayer.getId(), lootBox.getId(), count, speed, String.join(", ", ids));
 
-                requirementService.callListeners(simulatorPlayer, new RequirementListener.Context(Map.of(
+                requirementService.callListeners(simulatorPlayer, OpenLootBoxRequirement.class, new RequirementListener.Context(Map.of(
                         OpenLootBoxRequirement.LOOT_BOX_ID, lootBox.getId(),
                         OpenLootBoxRequirement.COUNT, new BigNumber(count))));
 
