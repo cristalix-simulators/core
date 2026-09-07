@@ -7,6 +7,10 @@ public interface HasRarity {
 
     Rarity getRarity();
 
+    default String getDisplayNameColor() {
+        return getRarity().getColoredDisplayName();
+    }
+
     default List<String> getExtraDescription() {
         Rarity rarity = getRarity();
         return rarity == null

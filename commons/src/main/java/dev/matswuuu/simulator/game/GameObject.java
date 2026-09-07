@@ -15,6 +15,10 @@ public interface GameObject {
     // Visible on the client
     String getDisplayName();
 
+    default String getDisplayNameColor() {
+        return "§a";
+    }
+
     String getDescription();
 
     default List<String> getExtraDescription() {

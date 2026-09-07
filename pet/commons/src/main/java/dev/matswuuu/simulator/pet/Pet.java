@@ -46,6 +46,11 @@ public class Pet implements IdentifiableGameObject, HasRarity, HasStats {
     }
 
     @Override
+    public String getDisplayNameColor() {
+        return HasRarity.super.getDisplayNameColor();
+    }
+
+    @Override
     public String getDescription() {
         return description;
     }

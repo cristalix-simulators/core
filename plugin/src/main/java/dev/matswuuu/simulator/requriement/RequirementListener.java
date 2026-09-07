@@ -1,5 +1,6 @@
 package dev.matswuuu.simulator.requriement;
 
+import dev.matswuuu.simulator.requriement.config.Requirement;
 import dev.matswuuu.simulator.util.GenericUtils;
 
 import java.util.Map;
@@ -10,7 +11,7 @@ public interface RequirementListener<C extends RequirementTarget> {
         return GenericUtils.matchByGenericInterface(getClass(), target);
     }
 
-    void onCompleted(C target, Context context);
+    void onCompleted(C target, Class<? extends Requirement> targetRequirement, Context context);
 
     record Context(Map<String, Object> data) {
 

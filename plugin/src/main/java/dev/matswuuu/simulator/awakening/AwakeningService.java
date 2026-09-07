@@ -136,7 +136,7 @@ public class AwakeningService {
         log.info("Player {} awakened object {}", simulatorPlayer.getId(), gameObject.getId());
 
         String objectType = simulatorPlayer.getInventory().getType(gameObject);
-        requirementService.callListeners(simulatorPlayer, new RequirementListener.Context(Map.of(
+        requirementService.callListeners(simulatorPlayer, AwakeObjectRequirement.class, new RequirementListener.Context(Map.of(
                 AwakeObjectRequirement.OBJECT_TYPE, objectType,
                 AwakeObjectRequirement.AWAKE_COUNT, new BigNumber(1))));
     }

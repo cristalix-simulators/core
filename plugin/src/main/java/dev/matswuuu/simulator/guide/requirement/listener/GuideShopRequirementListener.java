@@ -7,6 +7,7 @@ import dev.matswuuu.simulator.number.BigNumber;
 import dev.matswuuu.simulator.player.SimulatorPlayer;
 import dev.matswuuu.simulator.requriement.RequirementListener;
 import dev.matswuuu.simulator.requriement.config.Requirement;
+import dev.matswuuu.simulator.requriement.config.Requirement;
 import jakarta.validation.Valid;
 
 public class GuideShopRequirementListener implements RequirementListener<SimulatorPlayer> {
@@ -18,7 +19,11 @@ public class GuideShopRequirementListener implements RequirementListener<Simulat
     }
 
     @Override
-    public void onCompleted(SimulatorPlayer target, Context context) {
+    public void onCompleted(SimulatorPlayer target, Class<? extends Requirement> targetRequirement, Context context) {
+        if (targetRequirement != BuyShopProductRequirement.class) {
+            return;
+        }
+
         String shopName = context.getData(BuyShopProductRequirement.SHOP_NAME);
         String productId = context.getData(BuyShopProductRequirement.PRODUCT_ID);
         BigNumber quantity = context.getData(BuyShopProductRequirement.QUANTITY);

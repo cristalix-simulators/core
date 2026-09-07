@@ -97,7 +97,7 @@ public class ShopService {
             boolean succeed = handler.proceedPurchase(simulatorPlayer, product);
             if (succeed) {
                 playerService.takeItems(simulatorPlayer, product.getResourcePrice());
-                requirementService.callListeners(simulatorPlayer, new RequirementListener.Context(Map.of(
+                requirementService.callListeners(simulatorPlayer, BuyShopProductRequirement.class, new RequirementListener.Context(Map.of(
                         BuyShopProductRequirement.SHOP_NAME, shop.getId(),
                         BuyShopProductRequirement.PRODUCT_ID, product.getGameObject().getName(),
                         BuyShopProductRequirement.QUANTITY, product.getQuantity().copy())));
