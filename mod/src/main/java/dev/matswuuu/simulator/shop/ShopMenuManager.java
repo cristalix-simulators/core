@@ -25,7 +25,7 @@ public class ShopMenuManager implements Bean {
                     }
 
                     menu.setShop(payload.getShop());
-                    menu.updateBalance(payload.getPlayerResources());
+                    menu.updateBalance(payload.getPlayerResources(), payload.getBoughtProducts());
                     menu.open();
 
                     if (selectedProduct != null) {

@@ -13,6 +13,7 @@ import dev.matswuuu.simulator.pet.Pet;
 import dev.matswuuu.simulator.player.persistence.SimulatorPlayerDocument;
 import dev.matswuuu.simulator.rebirth.PlayerRebirthStore;
 import dev.matswuuu.simulator.rebirth.RebornPlayer;
+import dev.matswuuu.simulator.shop.PlayerShopStore;
 import dev.matswuuu.simulator.requriement.RequirementTarget;
 import dev.matswuuu.simulator.stat.Stat;
 import dev.matswuuu.simulator.stat.StatHolder;
@@ -48,6 +49,7 @@ public abstract class SimulatorPlayer implements
     protected Set<UUID> activePetIds = new LinkedHashSet<>();
     protected PlayerLootBoxStore lootBoxStore = new PlayerLootBoxStore();
     protected PlayerRebirthStore rebirthStore = new PlayerRebirthStore();
+    protected PlayerShopStore shopStore = new PlayerShopStore();
     protected GuideState guideState = new GuideState();
     protected long lastJoinTime = System.currentTimeMillis();
 

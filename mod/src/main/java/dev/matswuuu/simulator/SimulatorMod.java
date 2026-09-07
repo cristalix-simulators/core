@@ -1,5 +1,8 @@
 package dev.matswuuu.simulator;
 
+import com.google.gson.JsonObject;
+import dev.matswuuu.message.JsonUtils;
+import dev.matswuuu.message.LoggerUtils;
 import dev.matswuuu.simulator.awakening.AwakeningManager;
 import dev.matswuuu.simulator.awakening.AwakeningTargetData;
 import dev.matswuuu.simulator.element.HudService;
@@ -39,11 +42,14 @@ import dev.matswuuu.simulator.visual.worlddisplay.WorldDisplayManager;
 import dev.matswuuu.simulator.world.WorldEntity;
 import dev.matswuuu.simulator.world.WorldTeleportMenuManager;
 import dev.matswuuu.simulator.world.WorldEntity;
+import dev.xdark.clientapi.io.ClientPath;
 import gg.cristalix.enginex.Enginex;
 import gg.cristalix.enginex.JavaMod;
 import gg.cristalix.enginex.transfer.ModTransfer;
 import org.lwjgl.input.Keyboard;
 
+import java.io.BufferedReader;
+import java.io.IOException;
 import java.util.HashMap;
 import java.util.Map;
 
@@ -53,6 +59,23 @@ public abstract class SimulatorMod extends Mod {
     public static KeyBind OPEN_WORLD_TELEPORT;
 
     protected void registerBeans() {
+        Display.REGISTRY.registerSubtype("bukkit-item", ClientItemDisplay.class);
+        ItemDisplay.REGISTRY.registerSubtype("bukkit-item", ClientItemDisplay.class);
+        Display.REGISTRY.registerSubtype("aura-texture", TextureDisplay.class);
+
+        GameObject.REGISTRY.registerSubtype(GameResource.TYPE, GameResource.class);
+        GameObject.REGISTRY.registerSubtype(Perk.TYPE, Perk.class);
+
+        MessageUtils.registerDeserializer(Stat.REGISTRY);
+        MessageUtils.registerDeserializer(StatRange.REGISTRY);
+        MessageUtils.registerDeserializer(Display.REGISTRY);
+        MessageUtils.registerDeserializer(ItemDisplay.REGISTRY);
+        MessageUtils.registerDeserializer(GameObject.REGISTRY);
+        MessageUtils.registerDeserializer(IdentifiableGameObject.class, GameObject.REGISTRY);
+        MessageUtils.registerDeserializer(LootBoxOption.REGISTRY);
+        MessageUtils.registerDeserializer(WorldEntity.REGISTRY);
+        MessageUtils.registerDeserializer(WorldEntity.REGISTRY);
+
         registerBean(new TutorialService());
         VisualObjectService visualObjectService = registerBean(new VisualObjectService());
         DonateButtonManager donateButtonManager = registerBean(new DonateButtonManager());
@@ -98,28 +121,6 @@ public abstract class SimulatorMod extends Mod {
                 Keyboard.KEY_Q,
                 () -> Enginex.getChat().sendChatMessage("/worlds")
         );
-    }
-
-    @Override
-    public void asyncOnLoad() {
-        Display.REGISTRY.registerSubtype("bukkit-item", ClientItemDisplay.class);
-        ItemDisplay.REGISTRY.registerSubtype("bukkit-item", ClientItemDisplay.class);
-        Display.REGISTRY.registerSubtype("aura-texture", TextureDisplay.class);
-
-        GameObject.REGISTRY.registerSubtype(GameResource.TYPE, GameResource.class);
-        GameObject.REGISTRY.registerSubtype(Perk.TYPE, Perk.class);
-
-        MessageUtils.registerDeserializer(Stat.REGISTRY);
-        MessageUtils.registerDeserializer(StatRange.REGISTRY);
-        MessageUtils.registerDeserializer(Display.REGISTRY);
-        MessageUtils.registerDeserializer(ItemDisplay.REGISTRY);
-        MessageUtils.registerDeserializer(GameObject.REGISTRY);
-        MessageUtils.registerDeserializer(IdentifiableGameObject.class, GameObject.REGISTRY);
-        MessageUtils.registerDeserializer(LootBoxOption.REGISTRY);
-        MessageUtils.registerDeserializer(WorldEntity.REGISTRY);
-        MessageUtils.registerDeserializer(WorldEntity.REGISTRY);
-
-        super.asyncOnLoad();
     }
 
 }

@@ -2,6 +2,7 @@ package dev.matswuuu.simulator.shop;
 
 import dev.matswuuu.message.MessageService;
 import dev.matswuuu.simulator.game.resource.GameResource;
+import dev.matswuuu.simulator.number.BigNumber;
 import dev.matswuuu.simulator.shop.payload.BuyShopProductPayload;
 import gg.cristalix.enginex.element.Container;
 import gg.cristalix.enginex.element.button.Button;
@@ -45,12 +46,25 @@ public abstract class ShopInfoElement extends Container {
 
     public ShopProductState getState(Collection<GameResource> playerResources,
                                      ShopProduct product) {
-        return product.canBuy(playerResources)
+        return getState(playerResources, product, null);
+    }
+
+    public ShopProductState getState(Collection<GameResource> playerResources,
+                                     ShopProduct product,
+                                     BigNumber boughtQuantity) {
+        if (product.isLimitExceeded(boughtQuantity)) return ShopProductState.LIMIT_EXCEEDED;
+        return product.canBuy(playerResources, boughtQuantity)
                 ? ShopProductState.CAN_BUY : ShopProductState.NOT_ENOUGH_RESOURCES;
     }
 
     public void updateState(Collection<GameResource> playerResources, ShopProduct product) {
-        ShopProductState state = getState(playerResources, product);
+        updateState(playerResources, product, null);
+    }
+
+    public void updateState(Collection<GameResource> playerResources,
+                            ShopProduct product,
+                            BigNumber boughtQuantity) {
+        ShopProductState state = getState(playerResources, product, boughtQuantity);
         buyButton.setButtonColorInstant(state.getButtonColor());
         buyButton.setText(state.getText());
         buyButton.setActiveInstant(state.isActive());

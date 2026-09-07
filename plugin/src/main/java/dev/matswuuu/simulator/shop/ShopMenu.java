@@ -9,6 +9,7 @@ import dev.matswuuu.simulator.shop.payload.OpenShopMenuPayload;
 import lombok.extern.slf4j.Slf4j;
 import org.bukkit.entity.Player;
 
+import java.util.Map;
 import java.util.Set;
 import java.util.stream.Collectors;
 
@@ -43,7 +44,11 @@ public class ShopMenu {
                 .filter(resource -> shop.getPaymentResources().contains(resource.getName()))
                 .collect(Collectors.toSet());
 
-        var payload = new OpenShopMenuPayload(shop, resources);
+        var payload = new OpenShopMenuPayload(
+                shop,
+                resources,
+                Map.copyOf(simulatorPlayer.getShopStore().getBoughtsProducts())
+        );
         messageService.send(simulatorPlayer.getPlayer(), OpenShopMenuPayload.CHANNEL, payload);
     }
 
