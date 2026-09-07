@@ -2,6 +2,7 @@ package dev.matswuuu.simulator.lootbox;
 
 import dev.matswuuu.config.ConfigSupplier;
 import dev.matswuuu.simulator.game.GameObjectService;
+import dev.matswuuu.simulator.guide.requirement.OpenLootBoxRequirement;
 import dev.matswuuu.simulator.lootbox.adapter.LootBoxCurrencyAdapter;
 import dev.matswuuu.simulator.lootbox.config.LootBoxConfig;
 import dev.matswuuu.simulator.lootbox.config.LootBoxDefinition;
@@ -11,6 +12,8 @@ import dev.matswuuu.simulator.number.BigNumber;
 import dev.matswuuu.simulator.player.SimulatorPlayer;
 import dev.matswuuu.simulator.player.SimulatorPlayerInventory;
 import dev.matswuuu.simulator.player.SimulatorPlayerService;
+import dev.matswuuu.simulator.requriement.RequirementListener;
+import dev.matswuuu.simulator.requriement.RequirementService;
 import dev.matswuuu.simulator.util.NumberUtils;
 import dev.matswuuu.simulator.util.WeightedRandomPicker;
 import dev.matswuuu.simulator.world.SimulatorWorldService;
@@ -39,15 +42,18 @@ public class LootBoxService {
     private final SimulatorPlayerService playerService;
     private final GameObjectService gameObjectService;
     private final ConfigSupplier<LootBoxConfig> lootBoxConfig;
+    private final RequirementService requirementService;
 
     public LootBoxService(SimulatorWorldService worldService,
                           SimulatorPlayerService<?> playerService,
                           GameObjectService gameObjectService,
-                          ConfigSupplier<LootBoxConfig> lootBoxConfig) {
+                          ConfigSupplier<LootBoxConfig> lootBoxConfig,
+                          RequirementService requirementService) {
         this.worldService = worldService;
         this.playerService = playerService;
         this.gameObjectService = gameObjectService;
         this.lootBoxConfig = lootBoxConfig;
+        this.requirementService = requirementService;
 
         init(lootBoxConfig.get());
         lootBoxConfig.onReload(this::clean, this::init);
@@ -259,6 +265,10 @@ public class LootBoxService {
 
                 log.info("Player '{}' opened loot box '{}' (count={}, speed={}) and got rewards: {}",
                         simulatorPlayer.getId(), lootBox.getId(), count, speed, String.join(", ", ids));
+
+                requirementService.callListeners(simulatorPlayer, new RequirementListener.Context(Map.of(
+                        OpenLootBoxRequirement.LOOT_BOX_ID, lootBox.getId(),
+                        OpenLootBoxRequirement.COUNT, new BigNumber(count))));
 
                 return rolled;
             });

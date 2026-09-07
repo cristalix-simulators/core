@@ -123,6 +123,23 @@ public class GuideService {
         }
     }
 
+    public void showCurrentStage(SimulatorPlayer simulatorPlayer) {
+        GuideState guideState = simulatorPlayer.getGuideState();
+        if (guideState.isSkipped()) {
+            return;
+        }
+        if (guideState.getCurrentStageId() == null) {
+            startGuide(simulatorPlayer);
+            return;
+        }
+        updateStageProgress(simulatorPlayer);
+        getStage(guideState.getCurrentStageId()).ifPresent(stage -> {
+            for (GuideStageHandler<SimulatorPlayer> stageHandler : stageHandlers) {
+                stageHandler.onStageStarted(simulatorPlayer, stage);
+            }
+        });
+    }
+
     private void updateStageProgress(SimulatorPlayer simulatorPlayer) {
         GuideState guideState = simulatorPlayer.getGuideState();
         getStage(guideState.getCurrentStageId()).ifPresent(stage ->

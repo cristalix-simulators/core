@@ -55,13 +55,21 @@ import dev.matswuuu.simulator.game.resource.command.AddResourceCommand;
 import dev.matswuuu.simulator.game.resource.config.GameResourceDefinition;
 import dev.matswuuu.simulator.guide.GuideService;
 import dev.matswuuu.simulator.guide.LocationRequirementStageHandler;
+import dev.matswuuu.simulator.guide.TalkWithNpcStageHandler;
 import dev.matswuuu.simulator.guide.command.GuideCommand;
 import dev.matswuuu.simulator.guide.progress.WadaProgressView;
 import dev.matswuuu.simulator.guide.requirement.GoToPointRequirement;
 import dev.matswuuu.simulator.guide.requirement.InteractEntityRequirement;
+import dev.matswuuu.simulator.guide.requirement.TalkWithNpcRequirement;
+import dev.matswuuu.simulator.guide.requirement.handler.AwakeObjectRequirementHandler;
 import dev.matswuuu.simulator.guide.requirement.handler.GoToPointRequirementHandler;
 import dev.matswuuu.simulator.guide.requirement.handler.InteractEntityRequirementHandler;
+import dev.matswuuu.simulator.guide.requirement.handler.OpenLootBoxRequirementHandler;
+import dev.matswuuu.simulator.guide.requirement.handler.TalkWithNpcRequirementHandler;
+import dev.matswuuu.simulator.guide.requirement.listener.GuideAwakeRequirementListener;
+import dev.matswuuu.simulator.guide.requirement.listener.GuideLootBoxRequirementListener;
 import dev.matswuuu.simulator.guide.requirement.listener.GuideShopRequirementListener;
+import dev.matswuuu.simulator.guide.requirement.listener.TalkWithNpcInteractListener;
 import dev.matswuuu.simulator.glossary.GlossaryMenu;
 import dev.matswuuu.simulator.glossary.GlossaryService;
 import dev.matswuuu.simulator.glossary.LootBoxDetailsProvider;
@@ -254,6 +262,7 @@ public abstract class SimulatorModule<T extends ConfigModule> extends AbstractMo
         pluginManager.registerEvents(new PlayerFlexibleNpcInteractEventEventListener(eventMenu), plugin);
         pluginManager.registerEvents(new PlayerFlexibleNpcInteractWorldEventListener(teleportWorldMenu), plugin);
         pluginManager.registerEvents(new PlayerFlexibleNpcInteractGlossaryEventListener(glossaryMenu), plugin);
+        pluginManager.registerEvents(new TalkWithNpcInteractListener(guideService), plugin);
 
         IAddonsMenuManager menuManager = WadaAddons.get().getMenuManager();
         pluginManager.registerEvents(new PlayerFlexibleNpcInteractDonateEventListener(menuManager.getDonateMenu()), plugin);
@@ -380,7 +389,7 @@ public abstract class SimulatorModule<T extends ConfigModule> extends AbstractMo
         this.petService = new PetService(playerService, configModule.getPetConfig());
         this.perkService = new PerkService(gameObjectService, configModule.getPerkConfig());
 
-        this.lootBoxService = new LootBoxService(worldService, playerService, gameObjectService, configModule.getLootBoxConfig());
+        this.lootBoxService = new LootBoxService(worldService, playerService, gameObjectService, configModule.getLootBoxConfig(), requirementService);
         gameObjectService.getAllDefinitions(GameResourceDefinition.class)
                 .forEach(definition -> lootBoxService.registerCurrencyAdapter(new GameResourceCurrencyAdapter(definition)));
         lootBoxService.registerCurrencyAdapter(new DonateCurrencyAdapter(donateService));
@@ -390,10 +399,14 @@ public abstract class SimulatorModule<T extends ConfigModule> extends AbstractMo
         statService.registerEnrichingProvider(new RebirthConfig.EnrichingProvider(configModule.getRebirthConfig()));
         requirementService.registerHandler(new PlayerResourceRequirementHandler(gameObjectService));
         requirementService.registerHandler(new PlayerRebirthRequirementHandler());
+        requirementService.registerHandler(new OpenLootBoxRequirementHandler(lootBoxService));
+        requirementService.registerHandler(new AwakeObjectRequirementHandler());
         GoToPointRequirementHandler goToPointRequirementHandler = new GoToPointRequirementHandler(worldService);
         InteractEntityRequirementHandler interactEntityRequirementHandler = new InteractEntityRequirementHandler();
+        TalkWithNpcRequirementHandler talkWithNpcRequirementHandler = new TalkWithNpcRequirementHandler();
         requirementService.registerHandler(goToPointRequirementHandler);
         requirementService.registerHandler(interactEntityRequirementHandler);
+        requirementService.registerHandler(talkWithNpcRequirementHandler);
 
         this.guideService = new GuideService(
                 requirementService,
@@ -402,10 +415,14 @@ public abstract class SimulatorModule<T extends ConfigModule> extends AbstractMo
                 gameObjectService,
                 playerService);
         requirementService.registerListener(new GuideShopRequirementListener(guideService));
+        requirementService.registerListener(new GuideLootBoxRequirementListener(guideService));
+        requirementService.registerListener(new GuideAwakeRequirementListener(guideService));
         LocationRequirementStageHandler locationStageHandler = new LocationRequirementStageHandler();
         locationStageHandler.registerTargetProvider(GoToPointRequirement.class, goToPointRequirementHandler);
         locationStageHandler.registerTargetProvider(InteractEntityRequirement.class, interactEntityRequirementHandler);
+        locationStageHandler.registerTargetProvider(TalkWithNpcRequirement.class, talkWithNpcRequirementHandler);
         guideService.registerStageHandler(locationStageHandler);
+        guideService.registerStageHandler(new TalkWithNpcStageHandler());
         UpgradeHandlerRegistry rebirthUpgradeHandlerRegistry = rebirthService.getUpgradeHandlerRegistry();
         rebirthUpgradeHandlerRegistry.registerHandler(new StatUpgradeHandler());
 
@@ -420,7 +437,7 @@ public abstract class SimulatorModule<T extends ConfigModule> extends AbstractMo
         this.glossaryService = new GlossaryService();
         this.notificationService = new NotificationService(messageService);
 
-        this.awakeningService = new AwakeningService(visualObjectService, plugin, configModule.getAwakeningConfig());
+        this.awakeningService = new AwakeningService(visualObjectService, plugin, configModule.getAwakeningConfig(), requirementService);
 
         this.eventService = new EventService(socketClient, objectMapper, worldService, configModule.getEventConfig());
         Bukkit.getScheduler().runTaskTimer(plugin, () -> {

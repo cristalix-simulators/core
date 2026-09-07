@@ -10,6 +10,7 @@ import dev.matswuuu.simulator.game.pet.PetService;
 import dev.matswuuu.simulator.game.resource.GameResource;
 import dev.matswuuu.simulator.game.resource.config.GameResourceConfig;
 import dev.matswuuu.simulator.game.resource.config.GameResourceDefinition;
+import dev.matswuuu.simulator.guide.GuideService;
 import dev.matswuuu.simulator.notification.NotificationService;
 import dev.matswuuu.simulator.number.BigNumber;
 import dev.matswuuu.simulator.queue.QueueTransferKeys;
@@ -49,6 +50,7 @@ public abstract class SimulatorPlayerInitializer<T extends SimulatorPlayer> {
     protected final NotificationService notificationService;
     protected final VisualObjectService visualObjectService;
     protected final ConfigSupplier<GameResourceConfig> resourceConfig;
+    protected final GuideService guideService;
 
     protected SimulatorPlayerInitializer(String bindCategory,
                                          SimulatorWorldService worldService,
@@ -63,7 +65,8 @@ public abstract class SimulatorPlayerInitializer<T extends SimulatorPlayer> {
                                          PlayerSettingsService settingsService,
                                          NotificationService notificationService,
                                          VisualObjectService visualObjectService,
-                                         ConfigSupplier<GameResourceConfig> resourceConfig) {
+                                         ConfigSupplier<GameResourceConfig> resourceConfig,
+                                         GuideService guideService) {
         this.bindCategory = bindCategory;
         this.worldService = worldService;
         this.playerService = playerService;
@@ -78,6 +81,7 @@ public abstract class SimulatorPlayerInitializer<T extends SimulatorPlayer> {
         this.notificationService = notificationService;
         this.visualObjectService = visualObjectService;
         this.resourceConfig = resourceConfig;
+        this.guideService = guideService;
     }
 
     public void addKeyBindings(KeyBinding... keyBindings) {
@@ -130,6 +134,7 @@ public abstract class SimulatorPlayerInitializer<T extends SimulatorPlayer> {
         visualObjectService.refreshVisualObjects(simulatorPlayer);
         settingsService.applySettings(simulatorPlayer, simulatorPlayer.getSettings());
         notificationService.sendPending(simulatorPlayer);
+        guideService.showCurrentStage(simulatorPlayer);
     }
 
     public void destroy(T simulatorPlayer) {

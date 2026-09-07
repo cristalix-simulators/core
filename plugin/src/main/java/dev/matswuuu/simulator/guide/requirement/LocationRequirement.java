@@ -12,6 +12,7 @@ import dev.matswuuu.simulator.stat.PercentStat;
 @JsonSubTypes({
         @JsonSubTypes.Type(value = InteractEntityRequirement.class, name = "interact-entity"),
         @JsonSubTypes.Type(value = GoToPointRequirement.class, name = "go-to-point"),
+        @JsonSubTypes.Type(value = TalkWithNpcRequirement.class, name = "talk-with-npc"),
 })
 public interface LocationRequirement {
 
