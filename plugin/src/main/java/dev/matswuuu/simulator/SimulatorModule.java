@@ -119,6 +119,9 @@ import dev.matswuuu.simulator.settings.HidePlayerSettingsHandler;
 import dev.matswuuu.simulator.settings.PlayerSettingsService;
 import dev.matswuuu.simulator.settings.SpeedSettingsHandler;
 import dev.matswuuu.simulator.settings.listener.PlayerSettingsRequestListener;
+import dev.matswuuu.simulator.shop.ShopMenu;
+import dev.matswuuu.simulator.shop.ShopService;
+import dev.matswuuu.simulator.shop.listener.PlayerFlexibleNpcInteractShopEventListener;
 import dev.matswuuu.simulator.stat.EnrichingStatsProvider;
 import dev.matswuuu.simulator.stat.HasStatsDefinition;
 import dev.matswuuu.simulator.stat.StatService;
@@ -204,6 +207,7 @@ public abstract class SimulatorModule<T extends ConfigModule> extends AbstractMo
     protected VisualObjectService visualObjectService;
     protected WorldDisplayManager worldDisplayManager;
     protected MenuService menuService;
+    protected ShopService shopService;
     protected GlossaryService glossaryService;
     protected NotificationService notificationService;
     protected PlayerSettingsService settingsService;
@@ -214,6 +218,7 @@ public abstract class SimulatorModule<T extends ConfigModule> extends AbstractMo
     protected VisualObjectSwitcher visualObjectSwitcher;
 
     protected InventoryMenu inventoryMenu;
+    protected ShopMenu shopMenu;
     protected LootBoxMenu lootBoxMenu;
     protected RebirthMenu rebirthMenu;
     protected AwakeningMenu awakeningMenu;
@@ -257,6 +262,7 @@ public abstract class SimulatorModule<T extends ConfigModule> extends AbstractMo
         pluginManager.registerEvents(new PlayerInteractLootBoxEventListener(lootBoxService, lootBoxMenu), plugin);
         pluginManager.registerEvents(new PlayerDonateEventListener(donateService), plugin);
 
+        pluginManager.registerEvents(new PlayerFlexibleNpcInteractShopEventListener(shopMenu), plugin);
         pluginManager.registerEvents(new PlayerFlexibleNpcInteractRebirthEventListener(rebirthMenu), plugin);
         pluginManager.registerEvents(new PlayerFlexibleNpcInteractAwakeningEventListener(awakeningMenu), plugin);
         pluginManager.registerEvents(new PlayerFlexibleNpcInteractEventEventListener(eventMenu), plugin);
@@ -434,6 +440,11 @@ public abstract class SimulatorModule<T extends ConfigModule> extends AbstractMo
         this.visualObjectService = new VisualObjectService(messageService);
         this.worldDisplayManager = new WorldDisplayManager(visualObjectService, worldService, configModule.getWorldDisplayConfig());
         this.menuService = new MenuService(messageService);
+        this.shopService = new ShopService(
+                gameObjectService,
+                playerService,
+                configModule.getShopConfig()
+        );
         this.glossaryService = new GlossaryService();
         this.notificationService = new NotificationService(messageService);
 
@@ -468,6 +479,7 @@ public abstract class SimulatorModule<T extends ConfigModule> extends AbstractMo
         this.visualObjectSwitcher = new VisualObjectSwitcher(visualObjectService, plugin, configModule.getVisualObjectConfig());
 
         this.inventoryMenu = new InventoryMenu(permissionService, tabService, messageService, configModule.getInventoryConfig());
+        this.shopMenu = new ShopMenu(shopService, menuService, messageService);
         this.lootBoxMenu = new LootBoxMenu(lootBoxService, messageService);
         this.rebirthMenu = new RebirthMenu(rebirthService, requirementService, messageService);
         this.awakeningMenu = new AwakeningMenu(awakeningService, playerService, messageService);

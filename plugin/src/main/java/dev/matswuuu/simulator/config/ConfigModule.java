@@ -16,6 +16,7 @@ import dev.matswuuu.simulator.mongo.MongoConfig;
 import dev.matswuuu.simulator.player.config.PlayerConfig;
 import dev.matswuuu.simulator.player.inventory.InventoryConfig;
 import dev.matswuuu.simulator.rebirth.config.RebirthConfig;
+import dev.matswuuu.simulator.shop.config.ShopConfig;
 import dev.matswuuu.simulator.stat.config.StatConfig;
 import dev.matswuuu.simulator.visual.VisualObjectConfig;
 import dev.matswuuu.simulator.visual.donate.DonateButtonConfig;
@@ -44,6 +45,7 @@ public abstract class ConfigModule extends BaseConfigModule {
     private ConfigSupplier<AuraConfig> auraConfig;
     private ConfigSupplier<PetConfig> petConfig;
     private ConfigSupplier<PerkConfig> perkConfig;
+    private ConfigSupplier<ShopConfig> shopConfig;
     private ConfigSupplier<RebirthConfig> rebirthConfig;
     private ConfigSupplier<GuideConfig> guideConfig;
     private ConfigSupplier<AwakeningConfig> awakeningConfig;
@@ -89,6 +91,7 @@ public abstract class ConfigModule extends BaseConfigModule {
         this.auraConfig = service.registerConfig(AuraConfig.class, "simulator.aura");
         this.petConfig = service.registerConfig(PetConfig.class, "simulator.pet");
         this.perkConfig = service.registerConfig(PerkConfig.class, "simulator.perk");
+        this.shopConfig = service.registerConfig(ShopConfig.class, "simulator.shop");
         this.rebirthConfig = service.registerConfig(RebirthConfig.class, "simulator.rebirth");
         this.guideConfig = service.registerConfig(GuideConfig.class, "simulator.guide");
         this.awakeningConfig = service.registerConfig(AwakeningConfig.class, "simulator.awakening");
