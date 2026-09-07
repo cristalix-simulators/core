@@ -62,6 +62,7 @@ import dev.matswuuu.simulator.guide.requirement.GoToPointRequirement;
 import dev.matswuuu.simulator.guide.requirement.InteractEntityRequirement;
 import dev.matswuuu.simulator.guide.requirement.TalkWithNpcRequirement;
 import dev.matswuuu.simulator.guide.requirement.handler.AwakeObjectRequirementHandler;
+import dev.matswuuu.simulator.guide.requirement.handler.BuyShopProductRequirementHandler;
 import dev.matswuuu.simulator.guide.requirement.handler.GoToPointRequirementHandler;
 import dev.matswuuu.simulator.guide.requirement.handler.InteractEntityRequirementHandler;
 import dev.matswuuu.simulator.guide.requirement.handler.OpenLootBoxRequirementHandler;
@@ -445,6 +446,7 @@ public abstract class SimulatorModule<T extends ConfigModule> extends AbstractMo
                 playerService,
                 configModule.getShopConfig()
         );
+        requirementService.registerHandler(new BuyShopProductRequirementHandler(shopService));
         this.glossaryService = new GlossaryService();
         this.notificationService = new NotificationService(messageService);
 
@@ -524,6 +526,7 @@ public abstract class SimulatorModule<T extends ConfigModule> extends AbstractMo
         donateMenu.setBalanceProvider(new SimulatorBalanceProvider(donateService, invoiceService));
         donateMenu.setDonateCustomizer(new SimulatorDonateCustomizer(donateService));
 
+        shopService.init(configModule.getShopConfig().get());
         worldService.assignEntitiesMetadata();
     }
 
