@@ -41,7 +41,6 @@ public class LocationRequirementStageHandler implements GuideStageHandler<Simula
             Location target = getTargetLocation(requirement, locationRequirement);
             if (locationRequirement.isShowPathArrow()) {
                 PathArrow pathArrow = PathArrow.builder()
-                        .startLocation(player.getLocation())
                         .endLocation(target)
                         .color(Palette.YELLOW)
                         .build();
@@ -53,6 +52,7 @@ public class LocationRequirementStageHandler implements GuideStageHandler<Simula
                         .location(target)
                         .color(Palette.YELLOW)
                         .ownerName(stage.getDisplayName())
+                        .hideDistanceThreshold(4)
                         .build();
                 Wada.get().getWorldMarkerManager().show(marker, player);
                 visuals.getMarkers().add(marker);

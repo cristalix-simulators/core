@@ -2,15 +2,15 @@ package dev.matswuuu.simulator.glossary;
 
 import dev.matswuuu.message.MessageService;
 import dev.matswuuu.simulator.Bean;
+import lombok.Getter;
 
 public class GlossaryMenuManager implements Bean {
 
-    private GlossaryMenu menu;
+    @Getter
+    private final GlossaryMenu menu = new GlossaryMenu();
 
     @Override
     public void init() {
-        this.menu = new GlossaryMenu();
-
         MessageService.registerListener(
                 GlossaryMenuPayload.class, GlossaryMenuPayload.OPEN_GLOSSARY_MENU,
                 payload -> {

@@ -29,11 +29,10 @@ public class ShopService {
                        ConfigSupplier<ShopConfig> shopConfig) {
         this.gameObjectService = gameObjectService;
         this.playerService = playerService;
-        init(shopConfig.get());
         shopConfig.onReload(_ -> shops.clear(), this::init);
     }
 
-    private void init(ShopConfig shopConfig) {
+    public void init(ShopConfig shopConfig) {
         for (ShopDefinition shopDefinition : shopConfig.getShops()) {
             Shop shop = new Shop();
             shop.setId(shopDefinition.getId());

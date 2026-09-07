@@ -1,5 +1,7 @@
 package dev.matswuuu.simulator;
 
+import dev.matswuuu.message.LoggerUtils;
+import gg.cristalix.enginex.Enginex;
 import gg.cristalix.enginex.JavaMod;
 import gg.cristalix.enginex.transfer.ModTransfer;
 
@@ -60,14 +62,19 @@ public abstract class Mod extends JavaMod {
 
     @Override
     public void asyncOnLoad() {
-        registerBeans();
-        initBeans();
-        init();
+        try {
+            registerBeans();
+            initBeans();
+            init();
 
-        SimulatorTexture.reload();
-        new ModTransfer()
-                .writeString("simulator-mod")
-                .send("sim:mod-loaded");
+            SimulatorTexture.reload();
+            new ModTransfer()
+                    .writeString("simulator-mod")
+                    .send("sim:mod-loaded");
+        } catch (Exception e) {
+            Enginex.sendChatMessage("Произошла ошибка при загрузке мода");
+            LoggerUtils.error("Unexpected error occurred during mod load", e);
+        }
     }
 
 }

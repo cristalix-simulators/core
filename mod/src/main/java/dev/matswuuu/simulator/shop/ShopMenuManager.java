@@ -9,12 +9,10 @@ import lombok.Getter;
 public class ShopMenuManager implements Bean {
 
     @Getter
-    private ShopMenu menu;
+    private final ShopMenu menu = new ShopMenu();
 
     @Override
     public void init() {
-        this.menu = new ShopMenu();
-
         MessageService.registerListener(
                 OpenShopMenuPayload.class, OpenShopMenuPayload.CHANNEL,
                 payload -> {
