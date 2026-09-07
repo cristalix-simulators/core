@@ -1,17 +1,33 @@
 package dev.matswuuu.simulator;
 
+import com.google.gson.JsonObject;
+import dev.matswuuu.message.JsonUtils;
 import dev.matswuuu.message.LoggerUtils;
+import dev.xdark.clientapi.io.ClientPath;
 import gg.cristalix.enginex.Enginex;
 import gg.cristalix.enginex.JavaMod;
 import gg.cristalix.enginex.transfer.ModTransfer;
+import lombok.Getter;
 
+import java.io.BufferedReader;
+import java.io.BufferedWriter;
+import java.io.IOException;
+import java.io.Writer;
 import java.util.HashMap;
 import java.util.Map;
 
 public abstract class Mod extends JavaMod {
 
+    private static ClientPath DATA_PATH;
     private static Mod INSTANCE;
     private final Map<Class<?>, Bean> beans = new HashMap<>();
+
+    @Getter
+    private JsonObject data;
+
+    public Mod() {
+
+    }
 
     @SuppressWarnings("unchecked")
     public static <T extends Mod> T get() {
@@ -42,6 +58,27 @@ public abstract class Mod extends JavaMod {
         }
     }
 
+    private void loadData() {
+        try (BufferedReader reader = DATA_PATH.openBufferedReader()) {
+            this.data = JsonUtils.GSON.fromJson(reader, JsonObject.class);
+        } catch (Exception e) {
+            LoggerUtils.error("Failed to load client data. Falling back to default data", e);
+            this.data = new JsonObject();
+        }
+
+        LoggerUtils.debug("Loaded client data %s", JsonUtils.PRETTY_GSON.toJson(data));
+    }
+
+    private void saveData() {
+        try (BufferedWriter writer = DATA_PATH.openBufferedWriter()) {
+            String string = JsonUtils.GSON.toJson(data);
+            writer.write(string);
+            LoggerUtils.debug("Saved client data %s", JsonUtils.PRETTY_GSON.toJson(data));
+        } catch (Exception e) {
+            LoggerUtils.error("Failed to save client data", e);
+        }
+    }
+
     protected void registerBeans() {
 
     }
@@ -56,16 +93,21 @@ public abstract class Mod extends JavaMod {
     @Override
     public void onLoad() {
         INSTANCE = this;
-        onDisable.add(this::destroyBeans);
+        DATA_PATH = ClientPath.of(Enginex.getModName() + "-data.json");
+        onDisable.add(0, this::destroyBeans);
         registerBinds();
     }
 
     @Override
     public void asyncOnLoad() {
         try {
+            loadData();
+
             registerBeans();
             initBeans();
             init();
+
+            onDisable.add(this::saveData);
 
             SimulatorTexture.reload();
             new ModTransfer()

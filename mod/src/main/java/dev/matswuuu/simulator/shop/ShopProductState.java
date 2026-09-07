@@ -9,6 +9,7 @@ import lombok.RequiredArgsConstructor;
 public enum ShopProductState {
     CAN_BUY(ButtonColor.GREEN, "Купить", true),
     NOT_ENOUGH_RESOURCES(ButtonColor.RED, "Недостаточно ресурсов", false),
+    LIMIT_EXCEEDED(ButtonColor.RED, "Максимум куплено", false),
     BLOCKED(ButtonColor.RED, "Недоступно", false);
 
     private final ButtonColor buttonColor;

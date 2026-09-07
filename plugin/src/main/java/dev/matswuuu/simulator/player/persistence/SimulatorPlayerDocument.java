@@ -8,6 +8,7 @@ import dev.matswuuu.simulator.pet.Pet;
 import dev.matswuuu.simulator.player.SimulatorPlayer;
 import dev.matswuuu.simulator.rebirth.persistent.PlayerRebirthStoreDocument;
 import dev.matswuuu.simulator.settings.persistence.PlayerSettingsDocument;
+import dev.matswuuu.simulator.shop.persistent.PlayerShopStoreDocument;
 import lombok.Data;
 
 import java.util.*;
@@ -23,6 +24,7 @@ public abstract class SimulatorPlayerDocument<T extends SimulatorPlayer> {
     private PlayerInventoryDocument inventory;
     private PlayerSettingsDocument<?> settings;
     private PlayerRebirthStoreDocument rebirthStore;
+    private PlayerShopStoreDocument shopStore;
     private GuideStateDocument guideState;
     private long lastJoinTime;
 
@@ -38,6 +40,7 @@ public abstract class SimulatorPlayerDocument<T extends SimulatorPlayer> {
         setLootBoxStore(PlayerLootBoxStoreDocument.from(simulatorPlayer.getLootBoxStore()));
         setSettings(createSettings().write(simulatorPlayer.getSettings()));
         setRebirthStore(PlayerRebirthStoreDocument.from(simulatorPlayer.getRebirthStore()));
+        setShopStore(PlayerShopStoreDocument.from(simulatorPlayer.getShopStore()));
         setGuideState(GuideStateDocument.from(simulatorPlayer.getGuideState()));
         setLastJoinTime(simulatorPlayer.getLastJoinTime());
     }
@@ -58,6 +61,9 @@ public abstract class SimulatorPlayerDocument<T extends SimulatorPlayer> {
         }
         if (rebirthStore != null) {
             simulatorPlayer.setRebirthStore(PlayerRebirthStoreDocument.to(rebirthStore));
+        }
+        if (shopStore != null) {
+            simulatorPlayer.setShopStore(PlayerShopStoreDocument.to(shopStore));
         }
         if (guideState != null) {
             simulatorPlayer.setGuideState(GuideStateDocument.to(guideState));

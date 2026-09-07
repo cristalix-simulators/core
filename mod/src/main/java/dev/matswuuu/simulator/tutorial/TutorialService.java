@@ -1,9 +1,15 @@
 package dev.matswuuu.simulator.tutorial;
 
+import com.google.gson.JsonArray;
+import com.google.gson.JsonElement;
+import com.google.gson.JsonObject;
 import dev.matswuuu.simulator.Bean;
+import dev.matswuuu.simulator.SimulatorMod;
 import dev.matswuuu.wada.tutorial.TutorialManager;
 import dev.matswuuu.wada.tutorial.TutorialModal;
 import dev.matswuuu.wada.tutorial.event.ReadTutorialEvent;
+import dev.xdark.clientapi.event.chat.ChatSend;
+import gg.cristalix.enginex.Enginex;
 import gg.cristalix.enginex.element.button.Button;
 import gg.cristalix.enginex.element.screen.AbstractGuiScreen;
 import gg.cristalix.enginex.event.element.ButtonLeftActionEvent;
@@ -26,31 +32,36 @@ public class TutorialService implements Bean {
         return INSTANCE;
     }
 
-//    @Override
-//    public void initialize() {
-//        JsonArray json;
-//        try {
-//            json = JsonUtils.load(CONFIGURATION_PATH, JsonArray.class, new JsonArray());
-//        } catch (Exception e) {
-//            json = new JsonArray();
-//        }
-//
-//        for (val jsonElement : json.asList()) {
-//            readTutorials.add(jsonElement.getAsString());
-//        }
-//
-//        CommandUtils.registerCommand("tt-clear", (args) -> readTutorials.clear());
-//    }
-//
-//    @Override
-//    public void disable() {
-//        try {
-//            val json = JsonUtils.GSON.toJsonTree(readTutorials);
-//            JsonUtils.save(CONFIGURATION_PATH, json);
-//        } catch (Exception e) {
-//            LoggingService.error("Failed to save configuration", e);
-//        }
-//    }
+    @Override
+    public void init() {
+        JsonObject data = SimulatorMod.get().getData();
+        if (data.has("readTutorials")) {
+            data.getAsJsonArray("readTutorials").asList().stream()
+                    .map(JsonElement::getAsString)
+                    .forEach(readTutorials::add);
+        }
+
+        Enginex.registerEvent(ChatSend.class, event -> {
+            if (event.getMessage().equals("/reset-my-tutorials")) {
+                readTutorials.clear();
+                Enginex.sendChatMessage("Done.");
+            }
+        });
+    }
+
+    @Override
+    public void destroy() {
+        JsonObject data = SimulatorMod.get().getData();
+        JsonArray array;
+        if (data.has("readTutorials")) {
+            array = data.getAsJsonArray("readTutorials");
+        } else  {
+            array = new JsonArray();
+        }
+        data.add("readTutorials", array);
+
+        readTutorials.forEach(array::add);
+    }
 
     public TutorialModal tutorialModal(AbstractGuiScreen screen) {
         TutorialModal modal = new TutorialModal(screen);

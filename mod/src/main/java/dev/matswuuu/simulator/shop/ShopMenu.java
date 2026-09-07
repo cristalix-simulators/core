@@ -5,6 +5,7 @@ import dev.matswuuu.simulator.element.Wrapper;
 import dev.matswuuu.simulator.element.menu.AbstractMenu;
 import dev.matswuuu.simulator.game.GameObject;
 import dev.matswuuu.simulator.game.resource.GameResource;
+import dev.matswuuu.simulator.number.BigNumber;
 import dev.matswuuu.simulator.tutorial.TutorialHintElement;
 import gg.cristalix.enginex.color.palette.Palette;
 import gg.cristalix.enginex.element.Container;
@@ -45,6 +46,7 @@ public class ShopMenu extends AbstractMenu {
     private TutorialHintElement infoHint;
 
     private Collection<GameResource> playerResources = Collections.emptyList();
+    private Map<String, BigNumber> boughtProducts = Collections.emptyMap();
     @Getter
     private ShopProductElement selectedElement;
 
@@ -173,7 +175,7 @@ public class ShopMenu extends AbstractMenu {
         }
         rightBlock.setShop(shop);
         rightBlock.select(product);
-        rightBlock.updateState(playerResources, product);
+        rightBlock.updateState(playerResources, product, getBought(product));
 
         rightBlockWrapper.clearChildren();
         rightBlockWrapper.addChild(rightBlock);
@@ -187,12 +189,23 @@ public class ShopMenu extends AbstractMenu {
     }
 
     public void updateBalance(Collection<GameResource> balance) {
+        updateBalance(balance, boughtProducts);
+    }
+
+    public void updateBalance(Collection<GameResource> balance, Map<String, BigNumber> boughtProducts) {
         this.playerResources = balance;
+        this.boughtProducts = boughtProducts == null ? Collections.emptyMap() : boughtProducts;
         balanceLayout.setResources(balance);
         for (ShopProductElement productElement : productScroll.getChildren(ShopProductElement.class)) {
             productElement.updateState(balance);
         }
         setSelectedElement(selectedElement);
+    }
+
+    private BigNumber getBought(ShopProduct product) {
+        if (shop == null || product == null || product.getGameObject() == null) return BigNumber.ZERO;
+        BigNumber bought = boughtProducts.get(shop.getId() + ":" + product.getGameObject().getName());
+        return bought == null ? BigNumber.ZERO : bought;
     }
 
 }

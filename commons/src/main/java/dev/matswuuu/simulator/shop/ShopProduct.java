@@ -15,6 +15,7 @@ public class ShopProduct {
     private GameObject gameObject;
     private BigNumber quantity;
     private Set<GameResource> resourcePrice;
+    private BigNumber limit;
 
     @SuppressWarnings("unchecked")
     public <T extends GameObject> T getGameObject() {
@@ -22,6 +23,11 @@ public class ShopProduct {
     }
 
     public boolean canBuy(Collection<GameResource> resources) {
+        return canBuy(resources, null);
+    }
+
+    public boolean canBuy(Collection<GameResource> resources, BigNumber boughtQuantity) {
+        if (isLimitExceeded(boughtQuantity)) return false;
         for (GameResource priceResource : getResourcePrice()) {
             GameResource gameResource = resources.stream()
                     .filter(resource -> Objects.equals(resource.getName(), priceResource.getName()))
@@ -31,6 +37,13 @@ public class ShopProduct {
         }
 
         return true;
+    }
+
+    public boolean isLimitExceeded(BigNumber boughtQuantity) {
+        if (limit == null) return false;
+        BigNumber bought = boughtQuantity == null ? BigNumber.ZERO : boughtQuantity;
+        BigNumber afterBuy = bought.copy().add(quantity == null ? BigNumber.ZERO : quantity);
+        return afterBuy.greaterThan(limit);
     }
 
 }

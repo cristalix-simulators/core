@@ -64,6 +64,7 @@ public class ShopService {
                     GameObject gameObject = gameObjectService.create(productDefinition.getName());
                     shopProduct.setGameObject(gameObject);
                     shopProduct.setQuantity(productDefinition.getQuantity());
+                    shopProduct.setLimit(productDefinition.getLimit());
                     Set<GameResource> resourcePrice = productDefinition.getPrice().entrySet().stream()
                             .map(e -> {
                                 GameResource resource = gameObjectService.create(e.getKey());
@@ -89,6 +90,11 @@ public class ShopService {
     public CompletableFuture<String> buy(SimulatorPlayer simulatorPlayer,
                                           Shop shop,
                                           ShopProduct product) {
+        String productId = PlayerShopStore.key(shop.getId(), product.getGameObject().getName());
+        BigNumber bought = simulatorPlayer.getShopStore().getBought(productId);
+        if (product.isLimitExceeded(bought)) {
+            return CompletableFuture.completedFuture("Достигнут лимит покупки");
+        }
         if (!playerService.hasEnoughItems(simulatorPlayer, product.getResourcePrice())) {
             return CompletableFuture.completedFuture("Недостаточно ресурсов");
         }
@@ -96,6 +102,7 @@ public class ShopService {
         for (ShopHandler handler : shopHandlers) {
             boolean succeed = handler.proceedPurchase(simulatorPlayer, product);
             if (succeed) {
+                simulatorPlayer.getShopStore().addBought(productId, product.getQuantity().copy());
                 playerService.takeItems(simulatorPlayer, product.getResourcePrice());
                 requirementService.callListeners(simulatorPlayer, BuyShopProductRequirement.class, new RequirementListener.Context(Map.of(
                         BuyShopProductRequirement.SHOP_NAME, shop.getId(),
