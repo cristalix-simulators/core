@@ -258,7 +258,7 @@ public class EventService {
                     }
 
                     if (points > 0) {
-                        simulatorPlayer.setEventPoints(simulatorPlayer.getEventPoints() + points);
+                        simulatorPlayer.addResource("event-points", points);
                         log.info("Gave event points. playerId={}, points={}", playerId, points);
                     } else {
                         log.info("Player has no pending event points. playerId={}", playerId);

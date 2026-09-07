@@ -49,7 +49,6 @@ public abstract class SimulatorPlayer implements
     protected PlayerLootBoxStore lootBoxStore = new PlayerLootBoxStore();
     protected PlayerRebirthStore rebirthStore = new PlayerRebirthStore();
     protected GuideState guideState = new GuideState();
-    protected long eventPoints;
     protected long lastJoinTime = System.currentTimeMillis();
 
     private boolean modsLoaded;
