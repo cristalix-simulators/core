@@ -47,7 +47,7 @@ public class ShopMenu {
         var payload = new OpenShopMenuPayload(
                 shop,
                 resources,
-                Map.copyOf(simulatorPlayer.getShopStore().getBoughtsProducts())
+                Map.copyOf(simulatorPlayer.getShopStore().getBoughtProducts())
         );
         messageService.send(simulatorPlayer.getPlayer(), OpenShopMenuPayload.CHANNEL, payload);
     }
