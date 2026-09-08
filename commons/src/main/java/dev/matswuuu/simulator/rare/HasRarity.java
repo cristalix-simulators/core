@@ -8,7 +8,7 @@ public interface HasRarity {
     Rarity getRarity();
 
     default String getDisplayNameColor() {
-        return getRarity().getColoredDisplayName();
+        return getRarity().getTextColor();
     }
 
     default List<String> getExtraDescription() {

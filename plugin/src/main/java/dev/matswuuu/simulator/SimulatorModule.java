@@ -53,6 +53,7 @@ import dev.matswuuu.simulator.game.resource.GameResource;
 import dev.matswuuu.simulator.game.resource.GameResourceFactory;
 import dev.matswuuu.simulator.game.resource.command.AddResourceCommand;
 import dev.matswuuu.simulator.game.resource.config.GameResourceDefinition;
+import dev.matswuuu.simulator.guide.GuideMenu;
 import dev.matswuuu.simulator.guide.GuideService;
 import dev.matswuuu.simulator.guide.LocationRequirementStageHandler;
 import dev.matswuuu.simulator.guide.TalkWithNpcStageHandler;
@@ -67,6 +68,7 @@ import dev.matswuuu.simulator.guide.requirement.handler.GoToPointRequirementHand
 import dev.matswuuu.simulator.guide.requirement.handler.InteractEntityRequirementHandler;
 import dev.matswuuu.simulator.guide.requirement.handler.OpenLootBoxRequirementHandler;
 import dev.matswuuu.simulator.guide.requirement.handler.TalkWithNpcRequirementHandler;
+import dev.matswuuu.simulator.guide.listener.PlayerFlexibleNpcInteractGuideEventListener;
 import dev.matswuuu.simulator.guide.requirement.listener.GuideAwakeRequirementListener;
 import dev.matswuuu.simulator.guide.requirement.listener.GuideLootBoxRequirementListener;
 import dev.matswuuu.simulator.guide.requirement.listener.GuideShopRequirementListener;
@@ -228,6 +230,7 @@ public abstract class SimulatorModule<T extends ConfigModule> extends AbstractMo
     protected HudService hudService;
     protected TeleportWorldMenu teleportWorldMenu;
     protected GlossaryMenu glossaryMenu;
+    protected GuideMenu guideMenu;
 
     protected SimulatorPlayerService<?> playerService;
     protected SimulatorPlayerFactory<?> playerFactory;
@@ -269,6 +272,7 @@ public abstract class SimulatorModule<T extends ConfigModule> extends AbstractMo
         pluginManager.registerEvents(new PlayerFlexibleNpcInteractEventEventListener(eventMenu), plugin);
         pluginManager.registerEvents(new PlayerFlexibleNpcInteractWorldEventListener(teleportWorldMenu), plugin);
         pluginManager.registerEvents(new PlayerFlexibleNpcInteractGlossaryEventListener(glossaryMenu), plugin);
+        pluginManager.registerEvents(new PlayerFlexibleNpcInteractGuideEventListener(guideMenu), plugin);
         pluginManager.registerEvents(new TalkWithNpcInteractListener(guideService), plugin);
 
         IAddonsMenuManager menuManager = WadaAddons.get().getMenuManager();
@@ -492,6 +496,7 @@ public abstract class SimulatorModule<T extends ConfigModule> extends AbstractMo
         this.teleportWorldMenu = new TeleportWorldMenu(worldService, messageService);
         this.glossaryService.registerDetailsProvider(new LootBoxDetailsProvider(lootBoxService, worldService));
         this.glossaryMenu = new GlossaryMenu(gameObjectService, worldService, messageService, this.glossaryService);
+        this.guideMenu = new GuideMenu();
         Bukkit.getScheduler().runTaskTimer(plugin, () -> hudService.updateHud(), 0, 20);
         Bukkit.getScheduler().runTaskTimer(plugin, guideService::updateAllProgress, 0, 20);
     }

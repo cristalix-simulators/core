@@ -12,6 +12,7 @@ import dev.matswuuu.simulator.game.IdentifiableGameObject;
 import dev.matswuuu.simulator.game.perk.Perk;
 import dev.matswuuu.simulator.game.resource.GameResource;
 import dev.matswuuu.simulator.glossary.GlossaryMenuManager;
+import dev.matswuuu.simulator.guide.GuideMenu;
 import dev.matswuuu.simulator.lootbox.LootBoxMenuManager;
 import dev.matswuuu.simulator.lootbox.option.LootBoxOption;
 import dev.matswuuu.simulator.notification.NotificationService;
@@ -42,6 +43,7 @@ import dev.matswuuu.simulator.visual.worlddisplay.WorldDisplayManager;
 import dev.matswuuu.simulator.world.WorldEntity;
 import dev.matswuuu.simulator.world.WorldTeleportMenuManager;
 import dev.matswuuu.simulator.world.WorldEntity;
+import dev.xdark.clientapi.event.chat.ChatSend;
 import dev.xdark.clientapi.io.ClientPath;
 import gg.cristalix.enginex.Enginex;
 import gg.cristalix.enginex.JavaMod;
@@ -121,6 +123,16 @@ public abstract class SimulatorMod extends Mod {
                 Keyboard.KEY_Q,
                 () -> Enginex.getChat().sendChatMessage("/worlds")
         );
+    }
+
+    @Override
+    public void onLoad() {
+        super.onLoad();
+
+        GuideMenu guideMenu = new GuideMenu();
+        Enginex.registerEvent(ChatSend.class, event -> {
+            if (event.getMessage().equals("/")) guideMenu.open();
+        });
     }
 
 }
