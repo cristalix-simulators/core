@@ -326,7 +326,7 @@ public abstract class SimulatorModule<T extends ConfigModule> extends AbstractMo
         commanderService.registerCommand(new OpenGlossaryMenuCommand(glossaryMenu));
         commanderService.registerCommand(new StartEventCommand(eventService,
                 CoreApi.get().getSocketClient(), SimulatorPlugin.NAMESPACE));
-        commanderService.registerCommand(new GuideCommand(guideService));
+        commanderService.registerCommand(new GuideCommand(guideService, guideMenu));
     }
 
     protected void registerStatConfig(ConfigSupplier<? extends GameObjectConfig> config) {
@@ -496,7 +496,7 @@ public abstract class SimulatorModule<T extends ConfigModule> extends AbstractMo
         this.teleportWorldMenu = new TeleportWorldMenu(worldService, messageService);
         this.glossaryService.registerDetailsProvider(new LootBoxDetailsProvider(lootBoxService, worldService));
         this.glossaryMenu = new GlossaryMenu(gameObjectService, worldService, messageService, this.glossaryService);
-        this.guideMenu = new GuideMenu();
+        this.guideMenu = new GuideMenu(configModule.getGuideConfig(), requirementService, messageService);
         Bukkit.getScheduler().runTaskTimer(plugin, () -> hudService.updateHud(), 0, 20);
         Bukkit.getScheduler().runTaskTimer(plugin, guideService::updateAllProgress, 0, 20);
     }
