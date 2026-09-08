@@ -40,10 +40,9 @@ public class ShopProduct {
     }
 
     public boolean isLimitExceeded(BigNumber boughtQuantity) {
-        if (limit == null) return false;
         BigNumber bought = boughtQuantity == null ? BigNumber.ZERO : boughtQuantity;
         BigNumber afterBuy = bought.copy().add(quantity == null ? BigNumber.ZERO : quantity);
-        return afterBuy.greaterThan(limit);
+        return limit.greaterThan(0) && afterBuy.greaterThan(limit);
     }
 
 }
