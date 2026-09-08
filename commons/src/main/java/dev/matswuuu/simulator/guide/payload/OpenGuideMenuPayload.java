@@ -9,15 +9,7 @@ import java.util.List;
 @Data
 public class OpenGuideMenuPayload {
 
-    private List<Category> categories;
-
-    @Data
-    public static class Category {
-
-        private String displayName;
-        private List<Stage> stages;
-
-    }
+    private List<Stage> stages;
 
     @Data
     public static class Stage {

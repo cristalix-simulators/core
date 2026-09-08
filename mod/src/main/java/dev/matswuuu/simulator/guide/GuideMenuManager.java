@@ -15,7 +15,7 @@ public class GuideMenuManager implements Bean {
         MessageService.registerListener(
                 OpenGuideMenuPayload.class, "sim:guide-open-menu",
                 payload -> {
-                    menu.setCategories(payload.getCategories());
+                    menu.setStages(payload.getStages());
                     menu.open();
                 }
         );
