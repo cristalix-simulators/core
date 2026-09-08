@@ -13,6 +13,7 @@ import dev.matswuuu.simulator.game.perk.Perk;
 import dev.matswuuu.simulator.game.resource.GameResource;
 import dev.matswuuu.simulator.glossary.GlossaryMenuManager;
 import dev.matswuuu.simulator.guide.GuideMenu;
+import dev.matswuuu.simulator.guide.GuideMenuManager;
 import dev.matswuuu.simulator.lootbox.LootBoxMenuManager;
 import dev.matswuuu.simulator.lootbox.option.LootBoxOption;
 import dev.matswuuu.simulator.notification.NotificationService;
@@ -97,6 +98,7 @@ public abstract class SimulatorMod extends Mod {
         registerBean(new QuestMenuManager());
         registerBean(new ShopMenuManager());
         registerBean(new GlossaryMenuManager());
+        registerBean(new GuideMenuManager());
 
         visualObjectService.registerVisualType(DonateButtonData.TYPE, DonateButtonData.class);
         visualObjectService.registerVisualType(WorldTextData.TYPE, WorldTextData.class);
@@ -123,16 +125,6 @@ public abstract class SimulatorMod extends Mod {
                 Keyboard.KEY_Q,
                 () -> Enginex.getChat().sendChatMessage("/worlds")
         );
-    }
-
-    @Override
-    public void onLoad() {
-        super.onLoad();
-
-        GuideMenu guideMenu = new GuideMenu();
-        Enginex.registerEvent(ChatSend.class, event -> {
-            if (event.getMessage().equals("/")) guideMenu.open();
-        });
     }
 
 }

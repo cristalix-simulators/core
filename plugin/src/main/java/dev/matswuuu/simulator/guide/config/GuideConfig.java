@@ -11,5 +11,7 @@ public class GuideConfig {
 
     @NotEmpty
     private List<@Valid GuideStage> stages;
+    @NotEmpty
+    private List<@Valid GuideCategory> categories;
 
 }
