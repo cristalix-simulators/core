@@ -5,11 +5,15 @@ import dev.matswuuu.simulator.game.GameObjectService;
 import dev.matswuuu.simulator.guide.config.GuideConfig;
 import dev.matswuuu.simulator.guide.config.GuideStage;
 import dev.matswuuu.simulator.guide.progress.ProgressView;
+import dev.matswuuu.simulator.guide.requirement.TalkWithNpcRequirement;
+import dev.matswuuu.simulator.guide.requirement.handler.TalkWithNpcRequirementHandler;
 import dev.matswuuu.simulator.game.resource.GameResource;
 import dev.matswuuu.simulator.number.BigNumber;
 import dev.matswuuu.simulator.player.SimulatorPlayer;
 import dev.matswuuu.simulator.player.SimulatorPlayerService;
 import dev.matswuuu.simulator.requriement.RequirementService;
+import dev.matswuuu.simulator.requriement.config.Requirement;
+import gg.cristalix.wada.component.flexiblenpc.common.FlexibleNPC;
 import org.bukkit.Bukkit;
 import org.bukkit.entity.Player;
 

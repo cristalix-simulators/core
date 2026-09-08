@@ -18,6 +18,6 @@ public class ShopProductDefinition {
     private BigNumber quantity = new BigNumber(1);
     @NotEmpty
     private Map<@NotBlank String, @Positive Long> price;
-    private BigNumber limit;
+    private BigNumber limit = new BigNumber(-1);
 
 }

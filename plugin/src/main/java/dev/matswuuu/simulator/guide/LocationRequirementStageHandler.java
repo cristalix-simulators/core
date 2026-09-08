@@ -50,6 +50,7 @@ public class LocationRequirementStageHandler implements GuideStageHandler<Simula
             if (locationRequirement.isShowMarker()) {
                 WorldMarker marker = WorldMarker.builder()
                         .location(target)
+                        .emoji("\uE1F0")
                         .color(Palette.YELLOW)
                         .ownerName(stage.getDisplayName())
                         .hideDistanceThreshold(4)
