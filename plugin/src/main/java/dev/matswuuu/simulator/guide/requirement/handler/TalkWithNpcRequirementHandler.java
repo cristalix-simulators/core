@@ -1,5 +1,6 @@
 package dev.matswuuu.simulator.guide.requirement.handler;
 
+import dev.matswuuu.config.wada.vanilladialog.VanillaDialogProperties;
 import dev.matswuuu.simulator.guide.GuideState;
 import dev.matswuuu.simulator.guide.TargetProvider;
 import dev.matswuuu.simulator.guide.requirement.TalkWithNpcRequirement;
@@ -41,11 +42,18 @@ public class TalkWithNpcRequirementHandler implements
     @Override
     public Description getDescription(SimulatorPlayer target,
                                       TalkWithNpcRequirement requirement) {
-        FlexibleNPC npc = getNpc(requirement.getNpcKey());
-        NpcData npcData = npc.getNpcData();
+        String npcName;
+        if (requirement.getDialog() != null) {
+            npcName = requirement.getDialog().getTitle();
+        } else {
+            VanillaDialogProperties vanillaDialog = requirement.getVanillaDialog();
+            String nameColor = "¨" + vanillaDialog.getSpeakerColor().getHexRGB();
+            npcName = nameColor + vanillaDialog.getSpeakerName();
+        }
+
         return Description.builder()
-                .displayName("Поговорите с %s".formatted(npcData.getCustomName()))
-                .info("Поговорите с %s".formatted(npcData.getCustomName()))
+                .displayName("Поговорите с %s".formatted(npcName))
+                .info("Поговорите с %s".formatted(npcName))
                 .build();
     }
 

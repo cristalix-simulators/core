@@ -3,63 +3,173 @@ package dev.matswuuu.simulator.guide;
 import dev.matswuuu.simulator.element.details.DetailsContentSelectedEvent;
 import dev.matswuuu.simulator.element.details.DetailsElement;
 import dev.matswuuu.simulator.element.menu.AbstractMenu;
+import dev.matswuuu.simulator.guide.payload.OpenGuideMenuPayload;
 import dev.matswuuu.simulator.guide.payload.OpenGuideMenuPayload.Stage;
+import dev.matswuuu.simulator.util.Description;
 import dev.xdark.clientapi.render.font.Font;
 import gg.cristalix.enginex.animation.Animation;
 import gg.cristalix.enginex.animation.simple.SimpleAnimation;
+import gg.cristalix.enginex.color.palette.MinecraftColor;
 import gg.cristalix.enginex.color.palette.Palette;
+import gg.cristalix.enginex.element.Container;
+import gg.cristalix.enginex.element.Rectangle;
 import gg.cristalix.enginex.element.Text;
+import gg.cristalix.enginex.element.carved.CarvedRectangle;
+import gg.cristalix.enginex.element.carved.ProgressBar;
+import gg.cristalix.enginex.element.layout.type.HorizontalLayout;
+import gg.cristalix.enginex.element.scrollview.type.VerticalScrollView;
 import gg.cristalix.enginex.event.HoverEvent;
 import gg.cristalix.enginex.element.layout.type.VerticalLayout;
+import gg.cristalix.enginex.math.Relative;
+import gg.cristalix.enginex.math.V3;
 
 import java.util.List;
 
 public class GuideMenu extends AbstractMenu {
 
-    private final VerticalLayout stagesLayout;
+    private VerticalScrollView<VerticalLayout> stagesScroll;
+    private ProgressBar progressBar;
+    private DetailsElement activeDetails;
 
     public GuideMenu() {
-        this.stagesLayout = new VerticalLayout()
-                .setInset(14)
-                .setSpacing(10)
-                .setColor(AbstractMenu.BACKGROUND_COLOR);
+        CarvedRectangle leftBlock = leftBlock();
+        CarvedRectangle rightBlock = rightBlock();
+        HorizontalLayout layout = new HorizontalLayout()
+                .setSpacing(14)
+                .addChild(leftBlock, rightBlock);
 
         getRootElement()
-                .addChild(stagesLayout);
+                .addChild(layout);
         setHeader("Обучение");
     }
 
-    public void setStages(List<Stage> stages) {
-        stagesLayout.clearChildren();
-        DetailsElement details = new DetailsElement();
-        details.setSummary(
-                new Text("Обучение")
-                        .setFont(Font.MINECRAFT_FIVE)
-        );
-        for (Stage stage : stages) {
-            Text stageText = new Text(stage.getDisplayName());
-            stageText.registerEvent(HoverEvent.class, event -> {
-                if (details.getSelectedContent() == stageText) {
-                    return;
-                }
-                boolean hover = event.isHover();
-                SimpleAnimation.playColor(
-                        stageText,
-                        hover ? Palette.BLUE_LIGHT : Palette.WHITE,
-                        Animation.DEFAULT_ANIMATION_SPEED,
-                        hover ? Animation.DEFAULT_OUT_ANIMATION : Animation.DEFAULT_IN_ANIMATION
-                );
-            });
-            stageText.registerEvent(DetailsContentSelectedEvent.class, event -> {
-                stageText.setColor(event.isSelected() ? Palette.BLUE : (stageText.isHover() ? Palette.BLUE_LIGHT : Palette.WHITE));
-                selectStage(stage);
-            });
-            details.addContent(stageText);
-        }
-        stagesLayout.addChild(details);
+    private CarvedRectangle leftBlock() {
+        this.stagesScroll = new VerticalScrollView<>(VerticalLayout.class)
+                .setSize(new V3(422 - 28 - 14, 606 - 28))
+                .setPos(new V3(14, 14));
+        stagesScroll.getBar().setColor(Palette.GREY_DARK_62);
+        stagesScroll.getHandle().setColor(Palette.GREY_62);
+        stagesScroll.getLayout().setSpacing(10);
+
+        return new CarvedRectangle()
+                .setColor(AbstractMenu.BACKGROUND_COLOR)
+                .setSize(new V3(422, 606))
+                .addChild(stagesScroll);
     }
 
-    private void selectStage(Stage stage) {
+    private CarvedRectangle rightBlock() {
+        this.progressBar = new ProgressBar()
+                .setSize(new V3(808 - 28, 32));
+
+        VerticalLayout layout = new VerticalLayout()
+                .setSpacing(14)
+                .setPos(new V3(14, 14))
+                .addChild(progressBar);
+
+        return new CarvedRectangle()
+                .setColor(AbstractMenu.BACKGROUND_COLOR)
+                .setSize(new V3(808, 606))
+                .addChild(layout);
+    }
+
+    private String getEmoji(double progress) {
+        return progress >= 1 ? "§a\uE3F2§r" : "§c\uE3FB§r";
+    }
+
+    public void setStages(List<Stage> stages) {
+        stagesScroll.clearChildren();
+        activeDetails = null;
+
+        for (Stage stage : stages) {
+            DetailsElement details = createDetails();
+            stagesScroll.addChild(details);
+            setSummaryElement(stage, details);
+
+            Rectangle line = new Rectangle()
+                    .setSize(new V3(422 - 28 - 14 - details.getInset().getX() * 2, 2))
+                    .setColor(Palette.GRAY_62);
+            details.addContent(line);
+
+            for (OpenGuideMenuPayload.Requirement requirement : stage.getRequirements()) {
+                addContentElement(requirement, details);
+            }
+        }
+    }
+
+    private DetailsElement createDetails() {
+        DetailsElement details = new DetailsElement();
+        details.setInset(10);
+        details.setColor(AbstractMenu.BACKGROUND_COLOR);
+        details.setToggleOnClick(false);
+        details.setOnSummaryClick(wasOpen -> {
+            if (wasOpen && activeDetails == details) {
+                details.setOpen(false);
+            } else {
+                if (!wasOpen) {
+                    details.setOpen(true);
+                }
+                activateDetails(details);
+            }
+        });
+        return details;
+    }
+
+    private static void setSummaryElement(Stage stage, DetailsElement details) {
+        long completedRequirements = stage.getRequirements().stream()
+                .filter(requirement -> requirement.getProgress() >= 1)
+                .count();
+        int totalRequirements = stage.getRequirements().size();
+
+        Text stageNameText = new Text(stage.getDisplayName())
+                .setFont(Font.MINECRAFT_FIVE)
+                .setOriginAndAlign(Relative.LEFT);
+        Text requirementsText = new Text(String.format("%s/%s", completedRequirements, totalRequirements))
+                .setColor(MinecraftColor.MINECRAFT_7)
+                .setOriginAndAlign(Relative.RIGHT);
+        Container summaryContainer = new Container()
+                .setSize(new V3(422 - 28 - 14 - (16 + 8) - details.getInset().getX() * 2, 16))
+                .addChild(stageNameText, requirementsText);
+        details.setSummary(summaryContainer);
+    }
+
+    private void addContentElement(OpenGuideMenuPayload.Requirement requirement, DetailsElement details) {
+        Description description = requirement.getDescription();
+        Text requirementText = new Text(getEmoji(requirement.getProgress()) + " " + description.getDisplayName());
+        requirementText.registerEvent(HoverEvent.class, event -> {
+            if (details.getSelectedContent() == requirementText) {
+                return;
+            }
+            boolean hover = event.isHover();
+            SimpleAnimation.playColor(
+                    requirementText,
+                    hover ? Palette.BLUE_LIGHT : Palette.WHITE,
+                    Animation.DEFAULT_ANIMATION_SPEED,
+                    hover ? Animation.DEFAULT_OUT_ANIMATION : Animation.DEFAULT_IN_ANIMATION
+            );
+        });
+        requirementText.registerEvent(DetailsContentSelectedEvent.class, event -> {
+            requirementText.setColor(event.isSelected() ? Palette.BLUE : (requirementText.isHover() ? Palette.BLUE_LIGHT : Palette.WHITE));
+            selectRequirement(requirement);
+        });
+        details.addContent(requirementText);
+    }
+
+    private void selectRequirement(OpenGuideMenuPayload.Requirement requirement) {
+        double progress = requirement.getProgress();
+        progressBar.setProgressInstant(progress);
+        progressBar.setText(((int) (progress * 100)) + "%");
+    }
+
+    private void activateDetails(DetailsElement details) {
+        if (activeDetails == details) {
+            return;
+        }
+        if (activeDetails != null) {
+            activeDetails.setOutlineForced(false);
+            activeDetails.selectContent(null);
+        }
+        activeDetails = details;
+        details.setOutlineForced(null);
     }
 
 }

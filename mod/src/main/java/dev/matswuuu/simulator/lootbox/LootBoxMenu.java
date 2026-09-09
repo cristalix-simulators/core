@@ -87,7 +87,7 @@ public class LootBoxMenu extends AbstractMenu {
                 .addChild(footerText);
 
         this.rewardPreviewTutorial = new TutorialHintElement(rewardPreviewLayout)
-                .setText("%color%Здесь Вы можете увидеть все награды, которые могут выпасть.\n%color%Нажав §r\uE3FF %color%ЛКМ, Вы можете заблокировать награду - она не попадет к Вам в инвентарь")
+                .setText("%color%Здесь Вы можете увидеть все награды, которые могут выпасть.\n%color%Нажав §r\uE3FF %color%ПКМ, Вы можете заблокировать награду - она не попадет к Вам в инвентарь")
                 .setTextOriginAndAlign(Relative.LEFT, Relative.RIGHT);
         tutorialSequence.addHint(0, rewardPreviewTutorial);
 
