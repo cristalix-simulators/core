@@ -22,6 +22,9 @@ import dev.matswuuu.simulator.battlepass.listener.BattlePassPurchaseEventListene
 import dev.matswuuu.simulator.battlepass.listener.BattlePassRewardEventListener;
 import dev.matswuuu.simulator.battlepass.listener.BattlePassSkipLevelEventListener;
 import dev.matswuuu.simulator.battlepass.listener.PlayerFlexibleNpcInteractBattlePassEventListener;
+import dev.matswuuu.simulator.chat.ChatService;
+import dev.matswuuu.simulator.chat.command.SimAlertCommand;
+import dev.matswuuu.simulator.chat.listener.PlayerChatListener;
 import dev.matswuuu.simulator.config.ConfigModule;
 import dev.matswuuu.simulator.config.command.ReloadConfigCommand;
 import dev.matswuuu.simulator.core.realm.RealmInitializer;
@@ -176,6 +179,7 @@ import org.bukkit.Bukkit;
 import org.bukkit.plugin.Plugin;
 import org.bukkit.plugin.PluginManager;
 import ru.cristalix.core.CoreApi;
+import ru.cristalix.core.account.IAccountService;
 import ru.cristalix.core.commander.IBukkitCommanderService;
 import ru.cristalix.core.coupons.CouponsService;
 import ru.cristalix.core.coupons.ICouponsService;
@@ -221,6 +225,7 @@ public abstract class SimulatorModule<T extends ConfigModule> extends AbstractMo
     protected AwakeningService awakeningService;
     protected EventService eventService;
     protected RestartService restartService;
+    protected ChatService chatService;
     protected QuestService questService;
     protected BattlePassService battlePassService;
     protected VisualObjectService visualObjectService;
@@ -279,6 +284,7 @@ public abstract class SimulatorModule<T extends ConfigModule> extends AbstractMo
         pluginManager.registerEvents(new VisualObjectListener(visualObjectService), plugin);
         pluginManager.registerEvents(new TalentStateSyncListener(talentService), plugin);
         pluginManager.registerEvents(new PlayerJoinRewardListener(rebirthService), plugin);
+        pluginManager.registerEvents(new PlayerChatListener(CoreApi.get().getSocketClient()), plugin);
 
         pluginManager.registerEvents(new WorldListener(worldService), plugin);
         pluginManager.registerEvents(new PlayerInteractLootBoxEventListener(lootBoxService, lootBoxMenu), plugin);
@@ -294,7 +300,7 @@ public abstract class SimulatorModule<T extends ConfigModule> extends AbstractMo
         pluginManager.registerEvents(new PlayerFlexibleNpcInteractQuestEventListener(questMenu), plugin);
         pluginManager.registerEvents(new PlayerFlexibleNpcInteractBattlePassEventListener(battlePassMenu), plugin);
         pluginManager.registerEvents(new BattlePassPurchaseEventListener(donateService, configModule.getBattlePassConfig()), plugin);
-        pluginManager.registerEvents(new BattlePassGiftEventListener(donateService), plugin);
+        pluginManager.registerEvents(new BattlePassGiftEventListener(battlePassService, donateService, IAccountService.get()), plugin);
         pluginManager.registerEvents(new BattlePassRewardEventListener(configModule.getBattlePassConfig()), plugin);
         pluginManager.registerEvents(new BattlePassSkipLevelEventListener(donateService, configModule.getBattlePassConfig()), plugin);
         pluginManager.registerEvents(new TalkWithNpcInteractListener(guideService), plugin);
@@ -339,6 +345,7 @@ public abstract class SimulatorModule<T extends ConfigModule> extends AbstractMo
         commanderService.registerCommand(new ReloadConfigCommand(executor, configModule.getConfigService()));
         commanderService.registerCommand(new BlockRealmCommand(IRealmService.get()));
         commanderService.registerCommand(new RestartCommand(CoreApi.get().getSocketClient()));
+        commanderService.registerCommand(new SimAlertCommand(CoreApi.get().getSocketClient()));
         commanderService.registerCommand(new LeaderboardCommand(leaderboardService));
         commanderService.registerCommand(new ClearPlayerDataCommand());
         commanderService.registerCommand(new OpenInventoryCommand(inventoryMenu));
@@ -493,6 +500,8 @@ public abstract class SimulatorModule<T extends ConfigModule> extends AbstractMo
                 IRealmService.get(), ITransferService.get(), worldService, plugin);
         executor.scheduleAtFixedRate(restartService::tick, 1, 1, TimeUnit.SECONDS);
 
+        this.chatService = new ChatService(socketClient, plugin);
+
         this.settingsService = new PlayerSettingsService(messageService);
         settingsService.registerUpdateHandler(new PetSettingsHandler(messageService));
         settingsService.registerUpdateHandler(new AuraSettingsHandler());
@@ -519,7 +528,7 @@ public abstract class SimulatorModule<T extends ConfigModule> extends AbstractMo
         this.eventMenu = new EventMenu(eventService, messageService);
         this.questService = new QuestService();
         this.questMenu = new QuestMenu(questService, messageService);
-        this.battlePassService = new BattlePassService(requirementService, configModule.getBattlePassConfig());
+        this.battlePassService = new BattlePassService(requirementService, configModule.getBattlePassConfig(), socketClient, playerDataService);
         this.battlePassMenu = new BattlePassMenu(requirementService, battlePassService, donateService, configModule.getBattlePassConfig());
         this.hudService = new HudService(messageService);
         this.teleportWorldMenu = new TeleportWorldMenu(worldService, messageService);

@@ -9,6 +9,7 @@ import dev.matswuuu.simulator.player.SimulatorPlayer;
 import dev.matswuuu.simulator.requriement.handler.RequirementHandler;
 import dev.matswuuu.simulator.util.Description;
 import gg.cristalix.wada.Wada;
+import gg.cristalix.wada.color.Color;
 import gg.cristalix.wada.common.world.IWorldObjectManager;
 import gg.cristalix.wada.component.flexiblenpc.common.FlexibleNPC;
 import gg.cristalix.wada.component.flexiblenpc.common.NpcData;
@@ -47,7 +48,8 @@ public class TalkWithNpcRequirementHandler implements
             npcName = requirement.getDialog().getTitle();
         } else {
             VanillaDialogProperties vanillaDialog = requirement.getVanillaDialog();
-            String nameColor = "¨" + vanillaDialog.getSpeakerColor().getHexRGB();
+            Color speakerColor = vanillaDialog.getSpeakerColor();
+            String nameColor = speakerColor == null ? "" : "¨" + speakerColor.getHexRGB();
             npcName = nameColor + vanillaDialog.getSpeakerName();
         }
 
