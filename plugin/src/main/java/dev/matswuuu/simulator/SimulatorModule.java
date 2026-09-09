@@ -140,8 +140,8 @@ import dev.matswuuu.simulator.rebirth.listener.OpenRebirthTalentTreeListener;
 import dev.matswuuu.simulator.rebirth.talent.listener.TalentStateSyncListener;
 import dev.matswuuu.simulator.stat.range.StatRangeSet;
 import dev.matswuuu.simulator.tutorial.listener.PlayerFlexibleNpcInteractTutorialEventListener;
-import dev.matswuuu.simulator.upgrade.UpgradeHandlerRegistry;
-import dev.matswuuu.simulator.upgrade.handler.player.StatUpgradeHandler;
+import dev.matswuuu.simulator.reward.RewardHandlerRegistry;
+import dev.matswuuu.simulator.reward.handler.player.StatRewardHandler;
 import dev.matswuuu.simulator.visual.VisualObjectListener;
 import dev.matswuuu.simulator.visual.VisualObjectService;
 import dev.matswuuu.simulator.visual.VisualObjectSwitcher;
@@ -448,8 +448,8 @@ public abstract class SimulatorModule<T extends ConfigModule> extends AbstractMo
         locationStageHandler.registerTargetProvider(TalkWithNpcRequirement.class, talkWithNpcRequirementHandler);
         guideService.registerStageHandler(locationStageHandler);
         guideService.registerStageHandler(new TalkWithNpcStageHandler());
-        UpgradeHandlerRegistry rebirthUpgradeHandlerRegistry = rebirthService.getUpgradeHandlerRegistry();
-        rebirthUpgradeHandlerRegistry.registerHandler(new StatUpgradeHandler());
+        RewardHandlerRegistry rebirthRewardHandlerRegistry = rebirthService.getRewardHandlerRegistry();
+        rebirthRewardHandlerRegistry.registerHandler(new StatRewardHandler());
 
         this.talentService = new TalentService(
                 configModule.getWadaConfigModule().getTalentManagerCustomizer(),

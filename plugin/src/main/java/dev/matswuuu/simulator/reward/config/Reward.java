@@ -1,4 +1,4 @@
-package dev.matswuuu.simulator.upgrade.config;
+package dev.matswuuu.simulator.reward.config;
 
 import com.fasterxml.jackson.annotation.JsonSubTypes;
 import com.fasterxml.jackson.annotation.JsonTypeInfo;
@@ -9,11 +9,11 @@ import lombok.Data;
         property = "type"
 )
 @JsonSubTypes({
-        @JsonSubTypes.Type(value = StatUpgrade.class, name = "stat")
+        @JsonSubTypes.Type(value = StatReward.class, name = "stat")
 })
 @Data
-public abstract class Upgrade {
+public abstract class Reward {
 
-    public abstract boolean isAncestorTo(Upgrade upgrade);
+    public abstract boolean isAncestorTo(Reward reward);
 
 }

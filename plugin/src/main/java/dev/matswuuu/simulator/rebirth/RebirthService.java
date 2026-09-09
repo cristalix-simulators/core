@@ -5,7 +5,7 @@ import dev.matswuuu.simulator.player.SimulatorPlayer;
 import dev.matswuuu.simulator.rebirth.config.RebirthConfig;
 import dev.matswuuu.simulator.rebirth.config.RebirthLevelProperties;
 import dev.matswuuu.simulator.requriement.RequirementService;
-import dev.matswuuu.simulator.upgrade.UpgradeHandlerRegistry;
+import dev.matswuuu.simulator.reward.RewardHandlerRegistry;
 import lombok.Getter;
 import lombok.Setter;
 
@@ -16,7 +16,7 @@ public class RebirthService {
     @Getter
     private final RequirementService requirementService;
     @Getter
-    private final UpgradeHandlerRegistry upgradeHandlerRegistry = new UpgradeHandlerRegistry();
+    private final RewardHandlerRegistry rewardHandlerRegistry = new RewardHandlerRegistry();
 
     private final ConfigSupplier<RebirthConfig> rebirthConfig;
     @Setter
@@ -45,8 +45,7 @@ public class RebirthService {
             return;
         }
 
-        var upgradeContext = new RebirthUpgradeContext(simulatorPlayer);
-        upgradeHandlerRegistry.upgrade(rebirthLevel, upgradeContext);
+        rewardHandlerRegistry.reward(rebirthLevel, simulatorPlayer);
 
         simulatorPlayer.setRebirth(nextRebirth);
         rebornHandler.onReborn(simulatorPlayer, rebirthLevel);

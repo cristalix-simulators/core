@@ -5,9 +5,8 @@ import dev.matswuuu.simulator.requriement.HasRequirements;
 import dev.matswuuu.simulator.requriement.config.Requirement;
 import dev.matswuuu.simulator.stat.EnrichingStatsProvider;
 import dev.matswuuu.simulator.stat.Stat;
-import dev.matswuuu.simulator.upgrade.HasUpgrades;
-import dev.matswuuu.simulator.upgrade.config.StatUpgrade;
-import dev.matswuuu.simulator.upgrade.config.Upgrade;
+import dev.matswuuu.simulator.reward.HasRewards;
+import dev.matswuuu.simulator.reward.config.Reward;
 import jakarta.validation.Valid;
 import jakarta.validation.constraints.Min;
 import jakarta.validation.constraints.NotEmpty;
@@ -22,7 +21,7 @@ import java.util.stream.Collectors;
 import java.util.stream.Stream;
 
 @Data
-public class RebirthLevelProperties implements HasRequirements, HasUpgrades {
+public class RebirthLevelProperties implements HasRequirements, HasRewards {
 
     @Min(1)
     private int rebirth;
@@ -31,7 +30,7 @@ public class RebirthLevelProperties implements HasRequirements, HasUpgrades {
     private Requirement mainRequirement;
     private Set<@Valid Requirement> requirements = Collections.emptySet();
     @NotEmpty
-    private Set<@Valid Upgrade> upgrades;
+    private Set<@Valid Reward> rewards;
 
     @Override
     public Set<Requirement> getRequirements() {
@@ -44,8 +43,8 @@ public class RebirthLevelProperties implements HasRequirements, HasUpgrades {
     }
 
     @Override
-    public Set<Upgrade> getUpgrades() {
-        return upgrades;
+    public Set<Reward> getRewards() {
+        return rewards;
     }
 
 }

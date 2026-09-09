@@ -30,8 +30,8 @@ public class RebirthMenu extends AbstractMenu {
     private final Flex requirementsLayout;
     private final VerticalLayout requirementsGroup;
 
-    private final VerticalLayout upgradesLayout;
-    private final VerticalLayout upgradesGroup;
+    private final VerticalLayout rewardsLayout;
+    private final VerticalLayout rewardsGroup;
 
     private final Text cannotRebornText;
     private final Button rebornButton;
@@ -61,16 +61,16 @@ public class RebirthMenu extends AbstractMenu {
                 .setOriginAndAlign(Relative.CENTER)
                 .addChild(getTitleElement("требования", 518), requirementsLayout);
 
-        this.upgradesLayout = new VerticalLayout();
-        Mask upgradesMask = new Mask()
+        this.rewardsLayout = new VerticalLayout();
+        Mask rewardsMask = new Mask()
                 .setCarveSize(2)
                 .setOutlineColor(Palette.getOutlineColor(AbstractMenu.BACKGROUND_COLOR))
-                .addChild(upgradesLayout);
-        upgradesLayout.registerEvent(LayoutRescaleEvent.class, event -> upgradesMask.setSize(upgradesLayout.getSize()));
-        this.upgradesGroup = new VerticalLayout()
+                .addChild(rewardsLayout);
+        rewardsLayout.registerEvent(LayoutRescaleEvent.class, event -> rewardsMask.setSize(rewardsLayout.getSize()));
+        this.rewardsGroup = new VerticalLayout()
                 .setSpacing(8)
                 .setOriginAndAlign(Relative.CENTER)
-                .addChild(getTitleElement("улучшения", 518), upgradesMask);
+                .addChild(getTitleElement("награды", 518), rewardsMask);
 
         this.cannotRebornText = new Text("\uE311 §cНе выполнены требования для перерождения");
         this.rebornButton = new Button()
@@ -81,21 +81,21 @@ public class RebirthMenu extends AbstractMenu {
             MessageService.get().sendJson("sim:reborn", null);
             close();
         });
-        Button upgradeTreeButton = new Button("\uE0E9 Дерево улучшений")
+        Button rewardTreeButton = new Button("\uE0E9 Дерево улучшений")
                 .setButtonColor(ButtonColor.PURPLE)
                 .setSize(new V3(254, 38));
-        upgradeTreeButton.registerEvent(ButtonLeftActionEvent.class, event ->
+        rewardTreeButton.registerEvent(ButtonLeftActionEvent.class, event ->
                 MessageService.get().sendJson("sim:reborn-tree-r", null)
         );
         HorizontalLayout buttonLayout = new HorizontalLayout()
                 .setSpacing(10)
-                .addChild(rebornButton, upgradeTreeButton);
+                .addChild(rebornButton, rewardTreeButton);
 
         VerticalLayout layout = new VerticalLayout()
                 .setInset(14)
                 .setSpacing(14)
                 .setColor(AbstractMenu.BACKGROUND_COLOR)
-                .addChild(progressLayout, requirementsGroup, upgradesGroup, cannotRebornText, buttonLayout);
+                .addChild(progressLayout, requirementsGroup, rewardsGroup, cannotRebornText, buttonLayout);
 
         getRootElement().addChild(layout);
         setHeader("Перерождение");
@@ -112,7 +112,7 @@ public class RebirthMenu extends AbstractMenu {
                 .addChild(textElement);
     }
 
-    private Rectangle createUpgrade(String text, String value) {
+    private Rectangle createReward(String text, String value) {
         Text leftText = new Text(text)
                 .setPos(new V3(8, 0))
                 .setOriginAndAlign(Relative.LEFT);
@@ -150,14 +150,14 @@ public class RebirthMenu extends AbstractMenu {
         requirementsGroup.setEnabled(false);
     }
 
-    public void addUpgrade(String displayName, String displayValue) {
-        upgradesLayout.addChild(createUpgrade(displayName, displayValue));
-        upgradesGroup.setEnabled(true);
+    public void addReward(String displayName, String displayValue) {
+        rewardsLayout.addChild(createReward(displayName, displayValue));
+        rewardsGroup.setEnabled(true);
     }
 
-    public void clearUpgrades() {
-        upgradesLayout.clearChildren();
-        upgradesGroup.setEnabled(false);
+    public void clearRewards() {
+        rewardsLayout.clearChildren();
+        rewardsGroup.setEnabled(false);
     }
 
     public void setCanReborn(boolean canReborn) {

@@ -32,10 +32,10 @@ public class RebirthMenuManager implements Bean {
                     }
                     rebirthMenu.setCanReborn(canReborn);
 
-                    List<OpenRebirthMenuPayload.Upgrade> upgrades = payload.getUpgrades();
-                    rebirthMenu.clearUpgrades();
-                    for (OpenRebirthMenuPayload.Upgrade upgrade : upgrades) {
-                        rebirthMenu.addUpgrade(upgrade.getDisplayName(), upgrade.getDisplayValue());
+                    List<OpenRebirthMenuPayload.Reward> rewards = payload.getRewards();
+                    rebirthMenu.clearRewards();
+                    for (OpenRebirthMenuPayload.Reward reward : rewards) {
+                        rebirthMenu.addReward(reward.getDisplayName(), reward.getDisplayValue());
                     }
 
                     rebirthMenu.open();
