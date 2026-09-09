@@ -8,8 +8,11 @@ import dev.matswuuu.simulator.number.BigNumber;
 import dev.matswuuu.simulator.player.SimulatorPlayer;
 import dev.matswuuu.simulator.requriement.handler.RequirementHandler;
 import dev.matswuuu.simulator.util.Description;
+import dev.matswuuu.simulator.world.SimulatorWorld;
 import dev.matswuuu.simulator.world.SimulatorWorldService;
 import org.bukkit.Location;
+
+import java.util.Optional;
 
 public class GoToPointRequirementHandler implements
         RequirementHandler<SimulatorPlayer, GoToPointRequirement>,
@@ -36,6 +39,9 @@ public class GoToPointRequirementHandler implements
     @Override
     public Description getDescription(SimulatorPlayer target,
                                       GoToPointRequirement requirement) {
+        Location location = getTargetLocation(requirement);
+        SimulatorWorld simulatorWorld = worldService.requireWorld(location.getWorld());
+
         return Description.builder()
                 .displayName("дойти до")
                 .info("<мир> <x> <y> <z>")

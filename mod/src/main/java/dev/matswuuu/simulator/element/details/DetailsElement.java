@@ -2,8 +2,11 @@ package dev.matswuuu.simulator.element.details;
 
 import gg.cristalix.enginex.Texture;
 import gg.cristalix.enginex.animation.Animation;
+import gg.cristalix.enginex.color.Color;
+import gg.cristalix.enginex.color.palette.Palette;
 import gg.cristalix.enginex.element.AbstractElement;
 import gg.cristalix.enginex.element.Image;
+import gg.cristalix.enginex.event.HoverEvent;
 import gg.cristalix.enginex.element.layout.type.HorizontalLayout;
 import gg.cristalix.enginex.element.layout.type.VerticalLayout;
 import gg.cristalix.enginex.element.mask.Mask;
@@ -12,9 +15,11 @@ import gg.cristalix.enginex.math.Relative;
 import gg.cristalix.enginex.math.V3;
 import lombok.Getter;
 
+import java.util.function.Consumer;
+
 public class DetailsElement extends VerticalLayout {
 
-    private static final double ANIMATION_DURATION = 0.13;
+    private static final double SPACING = 10;
 
     @Getter
     private AbstractElement<?> summary;
@@ -26,11 +31,17 @@ public class DetailsElement extends VerticalLayout {
     private final Mask contentMask;
     @Getter
     private final VerticalLayout contentLayout;
+
+    private double summaryNaturalWidth;
+
     @Getter
     private boolean open;
     @Getter
     private AbstractElement<?> selectedContent;
-    private double summaryNaturalWidth;
+    private Boolean outlineForced;
+    private Consumer<Boolean> onToggle;
+    private boolean toggleOnClick = true;
+    private Consumer<Boolean> onSummaryClick;
 
     public DetailsElement() {
         this.summaryLayout = new HorizontalLayout(8) {
@@ -51,7 +62,8 @@ public class DetailsElement extends VerticalLayout {
         summaryLayout.addChild(arrow);
 
         this.contentLayout = new VerticalLayout()
-                .setSpacing(8);
+                .setSpacing(8)
+                .setOriginAndAlign(Relative.BOTTOM_LEFT);
         this.contentMask = new Mask() {
             @Override
             protected void childUpdate(AbstractElement<?> child) {
@@ -59,20 +71,24 @@ public class DetailsElement extends VerticalLayout {
                 if (child == contentLayout) {
                     setSizeX(contentLayout.getSize().getX());
                     if (open) {
-                        setSizeY(contentLayout.getSize().getY());
+                        setSizeY(contentLayout.getSize().getY() + SPACING);
                     }
                     applyHeaderWidth();
                 }
             }
         };
+        contentMask.setCarveSize(0);
         contentMask.addChild(contentLayout);
         contentMask.setSize(new V3(0, 0));
-        contentLayout.setEnabled(false);
+        contentMask.setEnabled(false);
 
-        setSpacing(10);
+//        setSpacing(10);
         addChild(summaryLayout, contentMask);
         registerToggleClick(summaryLayout);
         registerToggleClick(arrow);
+        trackHover(this);
+        trackHover(summaryLayout);
+        trackHover(arrow);
     }
 
     public DetailsElement setSummary(AbstractElement<?> summary) {
@@ -84,12 +100,30 @@ public class DetailsElement extends VerticalLayout {
             summaryLayout.removeChild(arrow);
             summaryLayout.addChild(arrow, summary);
             registerToggleClick(summary);
+            trackHover(summary);
         }
         return this;
     }
 
+    public DetailsElement setToggleOnClick(boolean toggleOnClick) {
+        this.toggleOnClick = toggleOnClick;
+        return this;
+    }
+
+    public DetailsElement setOnSummaryClick(Consumer<Boolean> onSummaryClick) {
+        this.onSummaryClick = onSummaryClick;
+        return this;
+    }
+
     private void registerToggleClick(AbstractElement<?> element) {
-        element.registerEvent(MouseLeftClickEvent.class, event -> toggle());
+        element.registerEvent(MouseLeftClickEvent.class, event -> {
+            if (onSummaryClick != null) {
+                onSummaryClick.accept(open);
+            }
+            if (toggleOnClick) {
+                toggle();
+            }
+        });
     }
 
     private void applyHeaderWidth() {
@@ -109,6 +143,7 @@ public class DetailsElement extends VerticalLayout {
             for (AbstractElement<?> child : children) {
                 if (child != null) {
                     child.registerEvent(MouseLeftClickEvent.class, event -> selectContent(child));
+                    trackHover(child);
                 }
             }
         }
@@ -158,19 +193,23 @@ public class DetailsElement extends VerticalLayout {
         }
         this.open = open;
         animateArrow(open);
+        updateOutline();
+        if (onToggle != null) {
+            onToggle.accept(open);
+        }
         if (open) {
             contentMask.setSizeX(contentLayout.getSize().getX());
-            contentLayout.setEnabled(true);
-            double targetY = contentLayout.getSize().getY();
-            Animation.play(contentMask, "expand", ANIMATION_DURATION, Animation.DEFAULT_OUT_ANIMATION,
+            contentMask.setEnabled(true);
+            double targetY = contentLayout.getSize().getY() + SPACING;
+            Animation.play(contentMask, "expand", Animation.DEFAULT_ANIMATION_SPEED, Animation.DEFAULT_OUT_ANIMATION,
                     (element, progress) -> contentMask.setSizeY(targetY * progress));
         } else {
-            double startY = contentMask.getSize().getY();
-            Animation.play(contentMask, "expand", ANIMATION_DURATION, Animation.DEFAULT_OUT_ANIMATION,
+            double startY = contentMask.getSize().getY() + SPACING;
+            Animation.play(contentMask, "expand", Animation.DEFAULT_ANIMATION_SPEED, Animation.DEFAULT_OUT_ANIMATION,
                     (element, progress) -> contentMask.setSizeY(startY - startY * progress))
                     .onComplete(element -> {
                         if (!this.open) {
-                            contentLayout.setEnabled(false);
+                            contentMask.setEnabled(false);
                         }
                     });
         }
@@ -181,12 +220,60 @@ public class DetailsElement extends VerticalLayout {
         return setOpen(!open);
     }
 
+    private void trackHover(AbstractElement<?> element) {
+        element.registerEvent(HoverEvent.class, event -> updateOutline());
+    }
+
+    private boolean hasHoverInSubtree(AbstractElement<?> element) {
+        if (!element.isEnabled()) {
+            return false;
+        }
+        if (element.isHover()) {
+            return true;
+        }
+        for (AbstractElement<?> child : element.getChildren()) {
+            if (hasHoverInSubtree(child)) {
+                return true;
+            }
+        }
+        return false;
+    }
+
+    public DetailsElement setOutlineForced(Boolean outlineForced) {
+        this.outlineForced = outlineForced;
+        updateOutline();
+        return this;
+    }
+
+    public DetailsElement setOnToggle(Consumer<Boolean> onToggle) {
+        this.onToggle = onToggle;
+        return this;
+    }
+
+    private void updateOutline() {
+        boolean highlighted = outlineForced != null
+                ? (outlineForced || hasHoverInSubtree(this))
+                : (open || hasHoverInSubtree(this));
+        Color currentOutline = getOutlineColor() != null
+                ? getOutlineColor()
+                : Palette.getOutlineColor(getColor());
+        Color targetOutline = highlighted ? Palette.BLUE : Palette.getOutlineColor(getColor());
+        if (currentOutline.getDecimal() == targetOutline.getDecimal()) {
+            return;
+        }
+        Animation.stop(this, "change_outline");
+        Animation.play(this, "change_outline", Animation.DEFAULT_ANIMATION_SPEED,
+                        highlighted ? Animation.DEFAULT_OUT_ANIMATION : Animation.DEFAULT_IN_ANIMATION,
+                        (element, progress) -> setOutlineColor(currentOutline.lerpRGB(targetOutline, progress)))
+                .onComplete(element -> setOutlineColor(targetOutline));
+    }
+
     private void animateArrow(boolean open) {
         if (open) {
-            Animation.play(arrow, "rotate", ANIMATION_DURATION, Animation.DEFAULT_OUT_ANIMATION,
+            Animation.play(arrow, "rotate", Animation.DEFAULT_ANIMATION_SPEED, Animation.DEFAULT_OUT_ANIMATION,
                     (element, progress) -> arrow.setRotationZ(-180 * progress));
         } else {
-            Animation.play(arrow, "rotate", ANIMATION_DURATION, Animation.DEFAULT_OUT_ANIMATION,
+            Animation.play(arrow, "rotate", Animation.DEFAULT_ANIMATION_SPEED, Animation.DEFAULT_OUT_ANIMATION,
                     (element, progress) -> arrow.setRotationZ(-180 + 180 * progress));
         }
     }

@@ -38,7 +38,7 @@ public class GuideMenu {
                 requirementData.setDescription(requirementService.getDescription(simulatorPlayer, requirement));
                 requirementData.setRequired(requirementService.getRequired(simulatorPlayer, requirement));
                 requirementData.setCompleted(requirementService.getCompleted(simulatorPlayer, requirement));
-                requirementData.setProgress(requirementService.getRequirementProgress(simulatorPlayer, requirement));
+                requirementData.setProgress(Math.clamp(requirementService.getRequirementProgress(simulatorPlayer, requirement), 0, 1));
                 requirements.add(requirementData);
             }
             stage.setRequirements(requirements);
