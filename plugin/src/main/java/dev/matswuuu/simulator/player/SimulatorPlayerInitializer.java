@@ -1,6 +1,7 @@
 package dev.matswuuu.simulator.player;
 
 import dev.matswuuu.config.ConfigSupplier;
+import dev.matswuuu.simulator.battlepass.BattlePassService;
 import dev.matswuuu.simulator.event.EventService;
 import dev.matswuuu.simulator.game.GameObject;
 import dev.matswuuu.simulator.game.aura.AuraService;
@@ -51,6 +52,7 @@ public abstract class SimulatorPlayerInitializer<T extends SimulatorPlayer> {
     protected final VisualObjectService visualObjectService;
     protected final ConfigSupplier<GameResourceConfig> resourceConfig;
     protected final GuideService guideService;
+    protected final BattlePassService battlePassService;
 
     protected SimulatorPlayerInitializer(String bindCategory,
                                          SimulatorWorldService worldService,
@@ -66,7 +68,8 @@ public abstract class SimulatorPlayerInitializer<T extends SimulatorPlayer> {
                                          NotificationService notificationService,
                                          VisualObjectService visualObjectService,
                                          ConfigSupplier<GameResourceConfig> resourceConfig,
-                                         GuideService guideService) {
+                                         GuideService guideService,
+                                         BattlePassService battlePassService) {
         this.bindCategory = bindCategory;
         this.worldService = worldService;
         this.playerService = playerService;
@@ -82,6 +85,7 @@ public abstract class SimulatorPlayerInitializer<T extends SimulatorPlayer> {
         this.visualObjectService = visualObjectService;
         this.resourceConfig = resourceConfig;
         this.guideService = guideService;
+        this.battlePassService = battlePassService;
     }
 
     public void addKeyBindings(KeyBinding... keyBindings) {
@@ -108,6 +112,8 @@ public abstract class SimulatorPlayerInitializer<T extends SimulatorPlayer> {
         for (GameObject gameObject : simulatorPlayer.getInventory().getItems().values()) {
             gameObjectService.normalize(gameObject);
         }
+
+        battlePassService.resetPlayerQuests(simulatorPlayer);
     }
 
     public void initializePlayer(T simulatorPlayer) {

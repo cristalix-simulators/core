@@ -17,6 +17,10 @@ import dev.matswuuu.simulator.awakening.listener.PlayerFlexibleNpcInteractAwaken
 import dev.matswuuu.simulator.battlepass.BattlePassMenu;
 import dev.matswuuu.simulator.battlepass.BattlePassService;
 import dev.matswuuu.simulator.battlepass.command.BattlePassCommand;
+import dev.matswuuu.simulator.battlepass.listener.BattlePassGiftEventListener;
+import dev.matswuuu.simulator.battlepass.listener.BattlePassPurchaseEventListener;
+import dev.matswuuu.simulator.battlepass.listener.BattlePassRewardEventListener;
+import dev.matswuuu.simulator.battlepass.listener.BattlePassSkipLevelEventListener;
 import dev.matswuuu.simulator.battlepass.listener.PlayerFlexibleNpcInteractBattlePassEventListener;
 import dev.matswuuu.simulator.config.ConfigModule;
 import dev.matswuuu.simulator.config.command.ReloadConfigCommand;
@@ -122,6 +126,7 @@ import dev.matswuuu.simulator.quest.listener.PlayerFlexibleNpcInteractQuestEvent
 import dev.matswuuu.simulator.rebirth.RebirthMenu;
 import dev.matswuuu.simulator.rebirth.RebirthService;
 import dev.matswuuu.simulator.rebirth.listener.PlayerFlexibleNpcInteractRebirthEventListener;
+import dev.matswuuu.simulator.rebirth.listener.PlayerJoinRewardListener;
 import dev.matswuuu.simulator.rebirth.listener.PlayerRebornPayloadListener;
 import dev.matswuuu.simulator.resourcepack.ResourcePackService;
 import dev.matswuuu.simulator.settings.AuraSettingsHandler;
@@ -140,7 +145,8 @@ import dev.matswuuu.simulator.rebirth.listener.OpenRebirthTalentTreeListener;
 import dev.matswuuu.simulator.rebirth.talent.listener.TalentStateSyncListener;
 import dev.matswuuu.simulator.stat.range.StatRangeSet;
 import dev.matswuuu.simulator.tutorial.listener.PlayerFlexibleNpcInteractTutorialEventListener;
-import dev.matswuuu.simulator.reward.RewardHandlerRegistry;
+import dev.matswuuu.simulator.reward.RewardService;
+import dev.matswuuu.simulator.reward.handler.player.GameObjectRewardHandler;
 import dev.matswuuu.simulator.reward.handler.player.StatRewardHandler;
 import dev.matswuuu.simulator.visual.VisualObjectListener;
 import dev.matswuuu.simulator.visual.VisualObjectService;
@@ -195,6 +201,7 @@ public abstract class SimulatorModule<T extends ConfigModule> extends AbstractMo
 
     protected MessageService messageService;
     protected RequirementService requirementService;
+    protected RewardService rewardService;
     protected GuideService guideService;
     protected PermissionService permissionService;
     protected DonateService donateService;
@@ -271,6 +278,7 @@ public abstract class SimulatorModule<T extends ConfigModule> extends AbstractMo
         pluginManager.registerEvents(new PlayerJoinLeaderboardEventListener(leaderboardService), plugin);
         pluginManager.registerEvents(new VisualObjectListener(visualObjectService), plugin);
         pluginManager.registerEvents(new TalentStateSyncListener(talentService), plugin);
+        pluginManager.registerEvents(new PlayerJoinRewardListener(rebirthService), plugin);
 
         pluginManager.registerEvents(new WorldListener(worldService), plugin);
         pluginManager.registerEvents(new PlayerInteractLootBoxEventListener(lootBoxService, lootBoxMenu), plugin);
@@ -285,6 +293,10 @@ public abstract class SimulatorModule<T extends ConfigModule> extends AbstractMo
         pluginManager.registerEvents(new PlayerFlexibleNpcInteractGuideEventListener(guideMenu), plugin);
         pluginManager.registerEvents(new PlayerFlexibleNpcInteractQuestEventListener(questMenu), plugin);
         pluginManager.registerEvents(new PlayerFlexibleNpcInteractBattlePassEventListener(battlePassMenu), plugin);
+        pluginManager.registerEvents(new BattlePassPurchaseEventListener(donateService, configModule.getBattlePassConfig()), plugin);
+        pluginManager.registerEvents(new BattlePassGiftEventListener(donateService), plugin);
+        pluginManager.registerEvents(new BattlePassRewardEventListener(configModule.getBattlePassConfig()), plugin);
+        pluginManager.registerEvents(new BattlePassSkipLevelEventListener(donateService, configModule.getBattlePassConfig()), plugin);
         pluginManager.registerEvents(new TalkWithNpcInteractListener(guideService), plugin);
 
         IAddonsMenuManager menuManager = WadaAddons.get().getMenuManager();
@@ -380,6 +392,7 @@ public abstract class SimulatorModule<T extends ConfigModule> extends AbstractMo
         this.messageService = new MessageServiceImpl(plugin, objectMapper);
 
         this.requirementService = new RequirementService();
+        this.rewardService = new RewardService();
 
         this.worldService = new SimulatorWorldService(plugin, mapService, configModule.getWorldConfig(), requirementService);
         worldService.registerEntityProvider(new NpcEntityProvider());
@@ -420,7 +433,7 @@ public abstract class SimulatorModule<T extends ConfigModule> extends AbstractMo
         lootBoxService.registerCurrencyAdapter(new DonateCurrencyAdapter(donateService));
         worldService.registerEntityProvider(new LootBoxEntityProvider(lootBoxService, configModule.getLootBoxConfig()));
 
-        this.rebirthService = new RebirthService(configModule.getRebirthConfig(), requirementService);
+        this.rebirthService = new RebirthService(configModule.getRebirthConfig(), requirementService, rewardService);
         statService.registerEnrichingProvider(new RebirthConfig.EnrichingProvider(configModule.getRebirthConfig()));
         requirementService.registerHandler(new PlayerResourceRequirementHandler(gameObjectService));
         requirementService.registerHandler(new PlayerRebirthRequirementHandler());
@@ -437,8 +450,7 @@ public abstract class SimulatorModule<T extends ConfigModule> extends AbstractMo
                 requirementService,
                 configModule.getGuideConfig(),
                 new WadaProgressView(requirementService),
-                gameObjectService,
-                playerService);
+                rebirthService.getRewardService());
         requirementService.registerListener(new GuideShopRequirementListener(guideService));
         requirementService.registerListener(new GuideLootBoxRequirementListener(guideService));
         requirementService.registerListener(new GuideAwakeRequirementListener(guideService));
@@ -448,8 +460,8 @@ public abstract class SimulatorModule<T extends ConfigModule> extends AbstractMo
         locationStageHandler.registerTargetProvider(TalkWithNpcRequirement.class, talkWithNpcRequirementHandler);
         guideService.registerStageHandler(locationStageHandler);
         guideService.registerStageHandler(new TalkWithNpcStageHandler());
-        RewardHandlerRegistry rebirthRewardHandlerRegistry = rebirthService.getRewardHandlerRegistry();
-        rebirthRewardHandlerRegistry.registerHandler(new StatRewardHandler());
+        rewardService.registerHandler(new StatRewardHandler());
+        rewardService.registerHandler(new GameObjectRewardHandler(gameObjectService, playerService));
 
         this.talentService = new TalentService(
                 configModule.getWadaConfigModule().getTalentManagerCustomizer(),
@@ -516,6 +528,7 @@ public abstract class SimulatorModule<T extends ConfigModule> extends AbstractMo
         this.guideMenu = new GuideMenu(configModule.getGuideConfig(), requirementService, messageService);
         Bukkit.getScheduler().runTaskTimer(plugin, () -> hudService.updateHud(), 0, 20);
         Bukkit.getScheduler().runTaskTimer(plugin, guideService::updateAllProgress, 0, 20);
+        Bukkit.getScheduler().runTaskTimer(plugin, battlePassService::resetAllQuests, 0, 1200);
     }
 
     @Override

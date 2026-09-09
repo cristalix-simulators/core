@@ -5,7 +5,7 @@ import dev.matswuuu.simulator.player.SimulatorPlayer;
 import dev.matswuuu.simulator.util.Description;
 import dev.matswuuu.simulator.requriement.RequirementService;
 import dev.matswuuu.simulator.requriement.config.Requirement;
-import dev.matswuuu.simulator.reward.RewardHandlerRegistry;
+import dev.matswuuu.simulator.reward.RewardService;
 import dev.matswuuu.simulator.reward.config.Reward;
 
 public class RebirthMenu {
@@ -42,8 +42,8 @@ public class RebirthMenu {
                 )
                 .orElse(null);
 
-        RewardHandlerRegistry rewardHandlerRegistry = rebirthService.getRewardHandlerRegistry();
-        Description description = rewardHandlerRegistry.getDescription(target, previousReward, reward);
+        RewardService rewardService = rebirthService.getRewardService();
+        Description description = rewardService.getDescription(target, previousReward, reward);
 
         var u = new OpenRebirthMenuPayload.Reward();
         u.setDisplayName(description.getDisplayName());

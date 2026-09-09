@@ -5,7 +5,7 @@ import dev.matswuuu.simulator.player.SimulatorPlayer;
 import dev.matswuuu.simulator.rebirth.config.RebirthConfig;
 import dev.matswuuu.simulator.rebirth.config.RebirthLevelProperties;
 import dev.matswuuu.simulator.requriement.RequirementService;
-import dev.matswuuu.simulator.reward.RewardHandlerRegistry;
+import dev.matswuuu.simulator.reward.RewardService;
 import lombok.Getter;
 import lombok.Setter;
 
@@ -16,16 +16,18 @@ public class RebirthService {
     @Getter
     private final RequirementService requirementService;
     @Getter
-    private final RewardHandlerRegistry rewardHandlerRegistry = new RewardHandlerRegistry();
+    private final RewardService rewardService;
 
     private final ConfigSupplier<RebirthConfig> rebirthConfig;
     @Setter
     private RebornHandler rebornHandler;
 
     public RebirthService(ConfigSupplier<RebirthConfig> rebirthConfig,
-                          RequirementService requirementService) {
+                          RequirementService requirementService,
+                          RewardService rewardService) {
         this.rebirthConfig = rebirthConfig;
         this.requirementService = requirementService;
+        this.rewardService = rewardService;
     }
 
     public Optional<RebirthLevelProperties> getRebirthLevel(int rebirth) {
@@ -45,10 +47,21 @@ public class RebirthService {
             return;
         }
 
-        rewardHandlerRegistry.reward(rebirthLevel, simulatorPlayer);
+        rewardService.reward(rebirthLevel, simulatorPlayer);
 
         simulatorPlayer.setRebirth(nextRebirth);
         rebornHandler.onReborn(simulatorPlayer, rebirthLevel);
+    }
+
+    /**
+     * Re-applies persistent (non-one-time) rewards from all achieved rebirth levels.
+     * Called every time a player joins.
+     */
+    public void restoreRewards(SimulatorPlayer simulatorPlayer) {
+        for (int rebirth = 1; rebirth <= simulatorPlayer.getRebirth(); rebirth++) {
+            getRebirthLevel(rebirth).ifPresent(level ->
+                    rewardService.applyPersistent(level, simulatorPlayer));
+        }
     }
 
 }
