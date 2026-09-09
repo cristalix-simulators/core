@@ -19,4 +19,9 @@ public class StatReward extends Reward {
         return statReward.getStat().getName().equals(stat.getName());
     }
 
+    @Override
+    public boolean isOneTime() {
+        return false;
+    }
+
 }

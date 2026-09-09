@@ -8,11 +8,11 @@ import org.jetbrains.annotations.Nullable;
 import java.util.HashSet;
 import java.util.Set;
 
-public class RewardHandlerRegistry {
+public class RewardService {
 
     private final Set<RewardHandler<?, ?>> handlers = new HashSet<>();
 
-    public RewardHandlerRegistry() {
+    public RewardService() {
 
     }
 
@@ -35,6 +35,18 @@ public class RewardHandlerRegistry {
     public void reward(HasRewards hasRewards, RewardTarget target) {
         for (Reward reward : hasRewards.getRewards()) {
             findHandler(target, reward).reward(target, reward);
+        }
+    }
+
+    /**
+     * Applies only persistent rewards ({@code !isOneTime}).
+     * One-time rewards are applied once when given and must not be re-applied here.
+     */
+    public void applyPersistent(HasRewards hasRewards, RewardTarget target) {
+        for (Reward reward : hasRewards.getRewards()) {
+            if (!reward.isOneTime()) {
+                findHandler(target, reward).reward(target, reward);
+            }
         }
     }
 

@@ -16,6 +16,7 @@ import lombok.Data;
 
 import java.util.Collection;
 import java.util.Collections;
+import java.util.List;
 import java.util.Set;
 import java.util.stream.Collectors;
 import java.util.stream.Stream;
@@ -30,7 +31,7 @@ public class RebirthLevelProperties implements HasRequirements, HasRewards {
     private Requirement mainRequirement;
     private Set<@Valid Requirement> requirements = Collections.emptySet();
     @NotEmpty
-    private Set<@Valid Reward> rewards;
+    private List<@Valid Reward> rewards;
 
     @Override
     public Set<Requirement> getRequirements() {
@@ -43,7 +44,7 @@ public class RebirthLevelProperties implements HasRequirements, HasRewards {
     }
 
     @Override
-    public Set<Reward> getRewards() {
+    public List<Reward> getRewards() {
         return rewards;
     }
 

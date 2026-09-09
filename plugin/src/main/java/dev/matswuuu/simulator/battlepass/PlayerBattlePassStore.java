@@ -3,7 +3,12 @@ package dev.matswuuu.simulator.battlepass;
 import com.google.common.collect.HashBasedTable;
 import com.google.common.collect.Table;
 import dev.matswuuu.simulator.number.BigNumber;
+import dev.matswuuu.simulator.reward.config.Reward;
 import lombok.Data;
+
+import java.util.Collection;
+import java.util.HashSet;
+import java.util.Set;
 
 @Data
 public class PlayerBattlePassStore {
@@ -14,6 +19,7 @@ public class PlayerBattlePassStore {
      * value = progress
      */
     private Table<String, String, BigNumber> questProgress = HashBasedTable.create();
+    private Set<String> claimedRewards = new HashSet<>();
     private int level = 1;
     private int xp;
     private boolean premium;
@@ -30,6 +36,21 @@ public class PlayerBattlePassStore {
         } else {
             progress.add(amount);
         }
+    }
+
+    public boolean isClaimed(String rewardId) {
+        return claimedRewards.contains(rewardId);
+    }
+
+    public boolean isAnyClaimed(Collection<Reward> rewards) {
+        return rewards.stream().anyMatch(reward -> isClaimed(reward.getId()));
+    }
+
+    public void addClaimedReward(String rewardId) {
+        if (isClaimed(rewardId)) {
+            throw new IllegalStateException("Already claimed: %s".formatted(rewardId));
+        }
+        claimedRewards.add(rewardId);
     }
 
 }
