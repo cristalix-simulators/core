@@ -41,8 +41,10 @@ public class InventoryMenu extends AbstractMenu {
     private InventoryPage activePage;
 
     public InventoryMenu() {
-        this.pageIconLayout = categoryLayout();
-        this.pageLayout = pageLayout();
+        this.pageIconLayout = new VerticalLayout()
+                .setSpacing(10);
+        this.pageLayout = new VerticalLayout()
+                .setPos(new V3(14, 14));
 
         VerticalLayout leftBlock = leftBlock();
         CarvedRectangle rightBlock = rightBlock();
@@ -92,16 +94,6 @@ public class InventoryMenu extends AbstractMenu {
                 .setColor(BACKGROUND_COLOR)
                 .setSize(new V3(716, 552))
                 .addChild(pageLayout);
-    }
-
-    private VerticalLayout categoryLayout() {
-        return new VerticalLayout()
-                .setSpacing(14);
-    }
-
-    private VerticalLayout pageLayout() {
-        return new VerticalLayout()
-                .setPos(new V3(14, 14));
     }
 
     public void addPage(InventoryPage page) {

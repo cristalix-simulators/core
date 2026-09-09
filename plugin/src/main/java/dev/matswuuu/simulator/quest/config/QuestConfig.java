@@ -10,6 +10,6 @@ import java.util.List;
 public class QuestConfig {
 
     @NotEmpty
-    private List<QuestBranch> branches;
+    private List<QuestBranchDefinition> branches;
 
 }
