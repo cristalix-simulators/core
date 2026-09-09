@@ -7,6 +7,8 @@ variables:
   GRADLE_USER_HOME: "$CI_PROJECT_DIR/.gradle"
   DOCKER_IMAGE: "$CI_REGISTRY_IMAGE:$CI_COMMIT_SHORT_SHA"
   QUEUE_IMAGE: "$CI_REGISTRY_IMAGE/queue:$CI_COMMIT_SHORT_SHA"
+  BOOSTER_IMAGE: "$CI_REGISTRY_IMAGE/booster:$CI_COMMIT_SHORT_SHA"
+  BOT_IMAGE: "$CI_REGISTRY_IMAGE/bot:$CI_COMMIT_SHORT_SHA"
   DOCKER_BUILDKIT: "1"
 
 cache:
@@ -21,10 +23,12 @@ build:
   script:
     - apt-get update && apt-get install -y openjdk-8-jdk-headless
     - chmod +x ./gradlew
-    - ./gradlew :event-service:build :queue-plugin:build --parallel
+    - ./gradlew :event-service:build :booster-service:build :bot-service:build :queue-plugin:build --parallel
   artifacts:
     paths:
       - event-service/build/libs/*.jar
+      - booster-service/build/libs/*.jar
+      - bot-service/build/libs/*.jar
       - queue-plugin/build/libs/*.jar
     expire_in: 1 hour
 
@@ -86,6 +90,58 @@ docker-queue:
 
     - docker tag "$QUEUE_IMAGE" "$CI_REGISTRY_IMAGE/queue:latest"
     - docker push "$CI_REGISTRY_IMAGE/queue:latest"
+
+docker-booster:
+  stage: docker
+  image: docker:27
+  services:
+    - name: docker:27-dind
+      command: ["--tls=false"]
+  variables:
+    DOCKER_HOST: tcp://docker:2375
+    DOCKER_TLS_CERTDIR: ""
+  dependencies:
+    - build
+  before_script:
+    - echo "$CI_REGISTRY_PASSWORD" |
+      docker login "$CI_REGISTRY"
+      -u "$CI_REGISTRY_USER"
+      --password-stdin
+  script:
+    # Build image
+    - docker build -t "$BOOSTER_IMAGE" ./booster-service
+
+    # Push commit-specific image
+    - docker push "$BOOSTER_IMAGE"
+
+    - docker tag "$BOOSTER_IMAGE" "$CI_REGISTRY_IMAGE/booster-service:latest"
+    - docker push "$CI_REGISTRY_IMAGE/booster-service:latest"
+
+docker-bot:
+  stage: docker
+  image: docker:27
+  services:
+    - name: docker:27-dind
+      command: ["--tls=false"]
+  variables:
+    DOCKER_HOST: tcp://docker:2375
+    DOCKER_TLS_CERTDIR: ""
+  dependencies:
+    - build
+  before_script:
+    - echo "$CI_REGISTRY_PASSWORD" |
+      docker login "$CI_REGISTRY"
+      -u "$CI_REGISTRY_USER"
+      --password-stdin
+  script:
+    # Build image
+    - docker build -t "$BOT_IMAGE" ./bot-service
+
+    # Push commit-specific image
+    - docker push "$BOT_IMAGE"
+
+    - docker tag "$BOT_IMAGE" "$CI_REGISTRY_IMAGE/bot-service:latest"
+    - docker push "$CI_REGISTRY_IMAGE/bot-service:latest"
 
 publish:
   stage: publish

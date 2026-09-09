@@ -1,11 +1,11 @@
 package dev.matswuuu.simulator;
 
+import dev.matswuuu.simulator.base.BaseMain;
+
 public class Main {
 
     static void main() {
-        App app = new App();
-        app.init();
-        Runtime.getRuntime().addShutdownHook(new Thread(app::destroy));
+        BaseMain.run(new App());
     }
 
 }

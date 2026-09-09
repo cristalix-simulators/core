@@ -6,6 +6,7 @@ rootProject.name = "simulator-core"
 include(
     "commons",
     "tower-payload",
+    "base-service",
 
     "plugin",
 
@@ -14,6 +15,8 @@ include(
 
     "event-plugin",
     "event-service",
+    "booster-service",
+    "bot-service",
 
     "aura:commons",
     "aura:mod",

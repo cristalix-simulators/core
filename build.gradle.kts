@@ -6,6 +6,8 @@ plugins {
 
 val publishedModules = listOf(
     "commons",
+    "tower-payload",
+    "base-service",
     "mod-core",
     "plugin",
     "mod",

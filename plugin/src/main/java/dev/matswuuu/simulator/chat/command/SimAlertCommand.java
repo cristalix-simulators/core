@@ -1,0 +1,32 @@
+package dev.matswuuu.simulator.chat.command;
+
+import dev.matswuuu.simulator.SimulatorPlugin;
+import dev.matswuuu.simulator.chat.AlertPayload;
+import ru.cristalix.core.commander.BukkitCommand;
+import ru.cristalix.core.commander.argument.FullStringArgument;
+import ru.cristalix.core.commander.execution.BukkitCommandExecution;
+import ru.cristalix.core.network.ISocketClient;
+
+public class SimAlertCommand extends BukkitCommand {
+
+    private final FullStringArgument messageArgument;
+    private final ISocketClient socketClient;
+
+    public SimAlertCommand(ISocketClient socketClient) {
+        super("sim-alert");
+        this.socketClient = socketClient;
+        this.messageArgument = FullStringArgument.builder()
+                .name("message")
+                .build();
+        setArguments(messageArgument);
+        setPermission("simulator.alert");
+    }
+
+    @Override
+    protected void onHandle(BukkitCommandExecution execution) {
+        String message = execution.getArgumentValue(messageArgument);
+        AlertPayload payload = new AlertPayload(execution.getSender().getDelegate().getName(), message);
+        socketClient.write(SimulatorPlugin.NAMESPACE, payload);
+        execution.getSender().sendMessage("Alert sent: " + message);
+    }
+}
