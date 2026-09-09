@@ -28,7 +28,6 @@ dependencies {
 
 tasks {
     jar {
-        dependsOn(":commons:jar")
-        dependsOn(":tower-payload:jar")
+        dependsOn(configurations.runtimeClasspath)
     }
 }

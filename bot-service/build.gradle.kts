@@ -26,7 +26,7 @@ dependencies {
 
 tasks {
     jar {
-        dependsOn(":base-service:jar")
+        dependsOn(configurations.runtimeClasspath)
 
         duplicatesStrategy = DuplicatesStrategy.EXCLUDE
 
