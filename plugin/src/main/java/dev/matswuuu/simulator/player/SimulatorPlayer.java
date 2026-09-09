@@ -1,6 +1,7 @@
 package dev.matswuuu.simulator.player;
 
 import dev.matswuuu.simulator.aura.Aura;
+import dev.matswuuu.simulator.battlepass.PlayerBattlePassStore;
 import dev.matswuuu.simulator.game.aura.AuraPlayer;
 import dev.matswuuu.simulator.game.perk.Perk;
 import dev.matswuuu.simulator.game.pet.PetPlayer;
@@ -50,6 +51,7 @@ public abstract class SimulatorPlayer implements
     protected PlayerLootBoxStore lootBoxStore = new PlayerLootBoxStore();
     protected PlayerRebirthStore rebirthStore = new PlayerRebirthStore();
     protected PlayerShopStore shopStore = new PlayerShopStore();
+    protected PlayerBattlePassStore battlePassStore = new PlayerBattlePassStore();
     protected GuideState guideState = new GuideState();
     protected long lastJoinTime = System.currentTimeMillis();
 

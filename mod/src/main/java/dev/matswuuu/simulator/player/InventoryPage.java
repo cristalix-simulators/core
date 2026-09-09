@@ -3,6 +3,7 @@ package dev.matswuuu.simulator.player;
 import dev.matswuuu.simulator.element.LoadingContainer;
 import gg.cristalix.enginex.math.V3;
 import lombok.Getter;
+import lombok.Setter;
 
 import java.util.Collections;
 import java.util.List;
@@ -10,6 +11,7 @@ import java.util.List;
 public abstract class InventoryPage extends LoadingContainer {
 
     protected final InventoryMenu menu;
+    @Setter
     @Getter
     protected PageIconElement iconElement;
 

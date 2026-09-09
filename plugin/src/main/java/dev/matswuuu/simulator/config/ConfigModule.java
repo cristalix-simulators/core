@@ -3,6 +3,7 @@ package dev.matswuuu.simulator.config;
 import dev.matswuuu.config.ConfigSupplier;
 import dev.matswuuu.config.ConfigurationService;
 import dev.matswuuu.simulator.awakening.config.AwakeningConfig;
+import dev.matswuuu.simulator.battlepass.config.BattlePassConfig;
 import dev.matswuuu.simulator.game.aura.config.AuraConfig;
 import dev.matswuuu.simulator.game.perk.config.PerkConfig;
 import dev.matswuuu.simulator.game.pet.config.PetConfig;
@@ -55,6 +56,7 @@ public abstract class ConfigModule extends BaseConfigModule {
     private ConfigSupplier<TutorialButtonConfig> tutorialButtonConfig;
     private ConfigSupplier<VisualTextConfig> visualTextConfig;
     private ConfigSupplier<VisualObjectConfig> visualObjectConfig;
+    private ConfigSupplier<BattlePassConfig> battlePassConfig;
 
     public ConfigModule(ObjectMapper objectMapper,
                         String username,
@@ -101,6 +103,7 @@ public abstract class ConfigModule extends BaseConfigModule {
         this.tutorialButtonConfig = service.registerConfig(TutorialButtonConfig.class, "simulator.visual.tutorialButton");
         this.visualTextConfig = service.registerConfig(VisualTextConfig.class, "simulator.visual.text");
         this.visualObjectConfig = service.registerConfig(VisualObjectConfig.class, "simulator.visual.object");
+        this.battlePassConfig = service.registerConfig(BattlePassConfig.class, "simulator.battlePass");
     }
 
 }

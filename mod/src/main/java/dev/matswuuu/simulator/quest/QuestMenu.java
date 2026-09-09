@@ -4,6 +4,8 @@ import dev.matswuuu.simulator.element.menu.AbstractMenu;
 import dev.matswuuu.simulator.element.tree.DraggableContainer;
 import dev.matswuuu.simulator.element.tree.Node;
 import dev.matswuuu.simulator.quest.payload.QuestMenuPayload;
+import dev.matswuuu.simulator.quest.payload.QuestMenuPayload.QuestBranch;
+import dev.matswuuu.simulator.quest.payload.QuestMenuPayload.QuestData;
 import dev.matswuuu.simulator.quest.requirement.QuestRequirement;
 import dev.matswuuu.simulator.quest.reward.QuestReward;
 import dev.xdark.clientapi.game.Minecraft;

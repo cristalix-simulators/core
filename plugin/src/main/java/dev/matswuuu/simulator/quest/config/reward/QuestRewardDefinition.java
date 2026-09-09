@@ -2,8 +2,6 @@ package dev.matswuuu.simulator.quest.config.reward;
 
 import com.fasterxml.jackson.annotation.JsonSubTypes;
 import com.fasterxml.jackson.annotation.JsonTypeInfo;
-import dev.matswuuu.simulator.quest.config.requirement.BooleanRequirementDefinition;
-import dev.matswuuu.simulator.quest.config.requirement.NumberRequirementDefinition;
 import lombok.Data;
 
 @JsonTypeInfo(

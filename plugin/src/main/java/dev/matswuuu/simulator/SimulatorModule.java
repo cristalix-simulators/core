@@ -14,6 +14,10 @@ import dev.matswuuu.simulator.awakening.listener.AwakeningItemsRequestListener;
 import dev.matswuuu.simulator.awakening.listener.AwakeningPurchaseListener;
 import dev.matswuuu.simulator.awakening.listener.BuyDonateAwakeningPayloadListener;
 import dev.matswuuu.simulator.awakening.listener.PlayerFlexibleNpcInteractAwakeningEventListener;
+import dev.matswuuu.simulator.battlepass.BattlePassMenu;
+import dev.matswuuu.simulator.battlepass.BattlePassService;
+import dev.matswuuu.simulator.battlepass.command.BattlePassCommand;
+import dev.matswuuu.simulator.battlepass.listener.PlayerFlexibleNpcInteractBattlePassEventListener;
 import dev.matswuuu.simulator.config.ConfigModule;
 import dev.matswuuu.simulator.config.command.ReloadConfigCommand;
 import dev.matswuuu.simulator.core.realm.RealmInitializer;
@@ -112,6 +116,9 @@ import dev.matswuuu.simulator.requriement.handler.player.PlayerResourceRequireme
 import dev.matswuuu.simulator.restart.RestartService;
 import dev.matswuuu.simulator.restart.command.RestartCommand;
 import dev.matswuuu.simulator.quest.QuestMenu;
+import dev.matswuuu.simulator.quest.QuestService;
+import dev.matswuuu.simulator.quest.command.QuestCommand;
+import dev.matswuuu.simulator.quest.listener.PlayerFlexibleNpcInteractQuestEventListener;
 import dev.matswuuu.simulator.rebirth.RebirthMenu;
 import dev.matswuuu.simulator.rebirth.RebirthService;
 import dev.matswuuu.simulator.rebirth.listener.PlayerFlexibleNpcInteractRebirthEventListener;
@@ -207,6 +214,8 @@ public abstract class SimulatorModule<T extends ConfigModule> extends AbstractMo
     protected AwakeningService awakeningService;
     protected EventService eventService;
     protected RestartService restartService;
+    protected QuestService questService;
+    protected BattlePassService battlePassService;
     protected VisualObjectService visualObjectService;
     protected WorldDisplayManager worldDisplayManager;
     protected MenuService menuService;
@@ -227,6 +236,7 @@ public abstract class SimulatorModule<T extends ConfigModule> extends AbstractMo
     protected AwakeningMenu awakeningMenu;
     protected EventMenu eventMenu;
     protected QuestMenu questMenu;
+    protected BattlePassMenu battlePassMenu;
     protected HudService hudService;
     protected TeleportWorldMenu teleportWorldMenu;
     protected GlossaryMenu glossaryMenu;
@@ -273,6 +283,8 @@ public abstract class SimulatorModule<T extends ConfigModule> extends AbstractMo
         pluginManager.registerEvents(new PlayerFlexibleNpcInteractWorldEventListener(teleportWorldMenu), plugin);
         pluginManager.registerEvents(new PlayerFlexibleNpcInteractGlossaryEventListener(glossaryMenu), plugin);
         pluginManager.registerEvents(new PlayerFlexibleNpcInteractGuideEventListener(guideMenu), plugin);
+        pluginManager.registerEvents(new PlayerFlexibleNpcInteractQuestEventListener(questMenu), plugin);
+        pluginManager.registerEvents(new PlayerFlexibleNpcInteractBattlePassEventListener(battlePassMenu), plugin);
         pluginManager.registerEvents(new TalkWithNpcInteractListener(guideService), plugin);
 
         IAddonsMenuManager menuManager = WadaAddons.get().getMenuManager();
@@ -327,6 +339,8 @@ public abstract class SimulatorModule<T extends ConfigModule> extends AbstractMo
         commanderService.registerCommand(new StartEventCommand(eventService,
                 CoreApi.get().getSocketClient(), SimulatorPlugin.NAMESPACE));
         commanderService.registerCommand(new GuideCommand(guideService, guideMenu));
+        commanderService.registerCommand(new QuestCommand(questMenu));
+        commanderService.registerCommand(new BattlePassCommand(battlePassMenu));
     }
 
     protected void registerStatConfig(ConfigSupplier<? extends GameObjectConfig> config) {
@@ -491,7 +505,10 @@ public abstract class SimulatorModule<T extends ConfigModule> extends AbstractMo
         this.rebirthMenu = new RebirthMenu(rebirthService, requirementService, messageService);
         this.awakeningMenu = new AwakeningMenu(awakeningService, playerService, messageService);
         this.eventMenu = new EventMenu(eventService, messageService);
-        this.questMenu = new QuestMenu();
+        this.questService = new QuestService();
+        this.questMenu = new QuestMenu(questService, messageService);
+        this.battlePassService = new BattlePassService(requirementService, configModule.getBattlePassConfig());
+        this.battlePassMenu = new BattlePassMenu(requirementService, battlePassService, donateService, configModule.getBattlePassConfig());
         this.hudService = new HudService(messageService);
         this.teleportWorldMenu = new TeleportWorldMenu(worldService, messageService);
         this.glossaryService.registerDetailsProvider(new LootBoxDetailsProvider(lootBoxService, worldService));
