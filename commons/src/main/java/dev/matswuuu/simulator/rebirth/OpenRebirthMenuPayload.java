@@ -17,7 +17,7 @@ public class OpenRebirthMenuPayload {
     private long approximateRebirthLeftMillis;
     private Requirement mainRequirement;
     private List<Requirement> requirements;
-    private List<Upgrade> upgrades;
+    private List<Reward> rewards;
 
     @Setter
     @Getter
@@ -31,7 +31,7 @@ public class OpenRebirthMenuPayload {
 
     @Setter
     @Getter
-    public static class Upgrade {
+    public static class Reward {
 
         private String displayName;
         private String displayValue;

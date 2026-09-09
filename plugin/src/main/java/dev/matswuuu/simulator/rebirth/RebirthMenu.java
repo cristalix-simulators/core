@@ -5,8 +5,8 @@ import dev.matswuuu.simulator.player.SimulatorPlayer;
 import dev.matswuuu.simulator.util.Description;
 import dev.matswuuu.simulator.requriement.RequirementService;
 import dev.matswuuu.simulator.requriement.config.Requirement;
-import dev.matswuuu.simulator.upgrade.UpgradeHandlerRegistry;
-import dev.matswuuu.simulator.upgrade.config.Upgrade;
+import dev.matswuuu.simulator.reward.RewardHandlerRegistry;
+import dev.matswuuu.simulator.reward.config.Reward;
 
 public class RebirthMenu {
 
@@ -33,20 +33,19 @@ public class RebirthMenu {
         return r;
     }
 
-    private OpenRebirthMenuPayload.Upgrade to(RebirthUpgradeContext context,
-                                              Upgrade upgrade) {
-        SimulatorPlayer simulatorPlayer = context.getSimulatorPlayer();
-        Upgrade previousUpgrade = rebirthService.getRebirthLevel(simulatorPlayer.getRebirth())
-                .flatMap(rebirthLevelProperties -> rebirthLevelProperties.getUpgrades().stream()
-                        .filter(v -> v.isAncestorTo(upgrade))
+    private OpenRebirthMenuPayload.Reward to(SimulatorPlayer target,
+                                              Reward reward) {
+        Reward previousReward = rebirthService.getRebirthLevel(target.getRebirth())
+                .flatMap(rebirthLevelProperties -> rebirthLevelProperties.getRewards().stream()
+                        .filter(v -> v.isAncestorTo(reward))
                         .findFirst()
                 )
                 .orElse(null);
 
-        UpgradeHandlerRegistry upgradeHandlerRegistry = rebirthService.getUpgradeHandlerRegistry();
-        Description description = upgradeHandlerRegistry.getDescription(context, previousUpgrade, upgrade);
+        RewardHandlerRegistry rewardHandlerRegistry = rebirthService.getRewardHandlerRegistry();
+        Description description = rewardHandlerRegistry.getDescription(target, previousReward, reward);
 
-        var u = new OpenRebirthMenuPayload.Upgrade();
+        var u = new OpenRebirthMenuPayload.Reward();
         u.setDisplayName(description.getDisplayName());
         u.setDisplayValue(description.getInfo());
         return u;
@@ -59,16 +58,14 @@ public class RebirthMenu {
         var payload = new OpenRebirthMenuPayload();
         rebirthService.getRebirthLevel(nextRebirth).ifPresentOrElse(
                 rebirthLevel -> {
-                    var upgradeContext = new RebirthUpgradeContext(simulatorPlayer);
-
                     payload.setCurrentRebirth(currentRebirth);
                     payload.setApproximateRebirthLeftMillis(rebirthService.getApproximateRebirthTime(simulatorPlayer));
                     payload.setMainRequirement(to(simulatorPlayer, rebirthLevel.getMainRequirement()));
                     payload.setRequirements(rebirthLevel.getSubrequirements().stream()
                             .map(requirement -> to(simulatorPlayer, requirement))
                             .toList());
-                    payload.setUpgrades(rebirthLevel.getUpgrades().stream()
-                            .map(upgrade -> to(upgradeContext, upgrade))
+                    payload.setRewards(rebirthLevel.getRewards().stream()
+                            .map(reward -> to(simulatorPlayer, reward))
                             .toList());
                 },
                 () -> {
