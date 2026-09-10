@@ -48,12 +48,19 @@ public class ResourcePackService {
 
     public void setResourcePack(Player player) {
         ResourcePackConfig config = configSupplier.get();
+
         String url = config.getUrl();
-        String hash = config.getHash();
-        if (url == null || hash  == null) {
-            log.warn("Resource pack url is not set");
+        if (StringUtils.isBlank(url)) {
+            log.warn("Resource pack URL is not set");
             return;
         }
+
+        String hash = config.getHash();
+        if (StringUtils.isBlank(hash)) {
+            log.info("Resource pack hash is not ready yet");
+            return;
+        }
+
         player.setResourcePack(url, hash);
     }
 
