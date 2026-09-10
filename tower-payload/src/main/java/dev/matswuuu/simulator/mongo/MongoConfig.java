@@ -19,8 +19,7 @@ import static org.bson.codecs.configuration.CodecRegistries.fromRegistries;
 @Data
 public class MongoConfig {
 
-    private static final String REPLICA_SET_NAME = "cri0";
-    public static final String CONNECTION_STRING = "mongodb://%s:%s@%s/%s?replicaSet=%s";
+    public static final String CONNECTION_STRING = "mongodb://%s:%s@%s/%s";
 
     @NotBlank
     private String user;
@@ -33,9 +32,18 @@ public class MongoConfig {
     @NotNull
     private Set<String> hosts = Collections.emptySet();
 
+    private String replicaSet;
+
     public String getConnectionString() {
         String hosts = String.join(",", this.hosts);
-        return CONNECTION_STRING.formatted(user, password, hosts, database, REPLICA_SET_NAME);
+
+        String connectionString = CONNECTION_STRING.formatted(user, password, hosts, database);
+
+        if (replicaSet == null || replicaSet.isBlank()) {
+            return connectionString;
+        }
+
+        return connectionString + "?replicaSet=" + replicaSet;
     }
 
     public MongoClientSettings getClientSettings() {
@@ -47,13 +55,19 @@ public class MongoConfig {
                 .uuidRepresentation(UuidRepresentation.STANDARD)
                 .codecRegistry(codecRegistry)
                 .credential(MongoCredential.createCredential(user, database, password.toCharArray()))
-                .applyToClusterSettings(builder -> builder
-                        .hosts(hosts.stream()
-                                .map(s -> s.split(":"))
-                                .map(s -> new ServerAddress(s[0], Integer.parseInt(s[1])))
-                                .toList())
-                        .requiredReplicaSetName(REPLICA_SET_NAME)
-                )
+                .applyToClusterSettings(builder -> {
+                    builder.hosts(hosts.stream()
+                            .map(host -> host.split(":"))
+                            .map(host -> new ServerAddress(
+                                    host[0],
+                                    Integer.parseInt(host[1])
+                            ))
+                            .toList());
+
+                    if (replicaSet != null && !replicaSet.isBlank()) {
+                        builder.requiredReplicaSetName(replicaSet);
+                    }
+                })
                 .build();
     }
 
