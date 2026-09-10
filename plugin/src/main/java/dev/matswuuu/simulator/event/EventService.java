@@ -29,6 +29,7 @@ import java.time.Duration;
 import java.time.LocalTime;
 import java.util.*;
 import java.util.concurrent.CompletableFuture;
+import java.util.concurrent.TimeoutException;
 import java.util.stream.Collectors;
 
 @Slf4j
@@ -243,7 +244,11 @@ public class EventService {
         socketClient.<RetrieveUngivenEventRewardPayload>writeAndAwaitResponse(SimulatorPlugin.NAMESPACE, payload)
                 .whenCompleteAsync((response, ex) -> {
                     if (ex != null) {
-                        log.error("Failed to retrieve ungiven event points. playerId={}", playerId, ex);
+                        if (ex instanceof TimeoutException) {
+                            log.warn("Event service is unavailable, skipping ungiven rewards. playerId={}", playerId);
+                        } else {
+                            log.error("Failed to retrieve ungiven event points. playerId={}", playerId, ex);
+                        }
                         return;
                     }
 
