@@ -3,6 +3,7 @@ package dev.matswuuu.simulator.chat.command;
 import dev.matswuuu.simulator.SimulatorPlugin;
 import dev.matswuuu.simulator.bot.SendBotNotificationPayload;
 import dev.matswuuu.simulator.chat.AlertPayload;
+import dev.matswuuu.simulator.util.CommandUtils;
 import net.md_5.bungee.api.chat.BaseComponent;
 import net.md_5.bungee.api.chat.TextComponent;
 import ru.cristalix.core.commander.BukkitCommand;
@@ -17,6 +18,7 @@ public class SimAlertCommand extends BukkitCommand {
 
     public SimAlertCommand(ISocketClient socketClient) {
         super("sim-alert");
+        setAliases(CommandUtils.getAllAliases("sim-alert"));
         this.socketClient = socketClient;
         this.messageArgument = FullStringArgument.builder()
                 .name("message")

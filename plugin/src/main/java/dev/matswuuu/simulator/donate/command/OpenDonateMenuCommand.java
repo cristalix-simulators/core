@@ -1,5 +1,6 @@
 package dev.matswuuu.simulator.donate.command;
 
+import dev.matswuuu.simulator.util.CommandUtils;
 import dev.matswuuu.wada.WadaAddons;
 import org.bukkit.entity.Player;
 import ru.cristalix.core.commander.BukkitCommand;
@@ -9,6 +10,7 @@ public class OpenDonateMenuCommand extends BukkitCommand {
 
     public OpenDonateMenuCommand() {
         super("donate");
+        setAliases(CommandUtils.getAllAliases("donate"));
     }
 
     @Override

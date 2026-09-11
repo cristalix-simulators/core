@@ -2,6 +2,7 @@ package dev.matswuuu.simulator.event.command;
 
 import dev.matswuuu.simulator.event.EventService;
 import dev.matswuuu.simulator.event.ManualStartPayload;
+import dev.matswuuu.simulator.util.CommandUtils;
 import ru.cristalix.core.commander.BukkitCommand;
 import ru.cristalix.core.commander.argument.BooleanArgument;
 import ru.cristalix.core.commander.argument.StringArgument;
@@ -21,6 +22,7 @@ public class StartEventCommand extends BukkitCommand {
 
     public StartEventCommand(EventService eventService, ISocketClient socketClient, String namespace) {
         super("start-event");
+        setAliases(CommandUtils.getAllAliases("start-event"));
         this.socketClient = socketClient;
         this.namespace = namespace;
 

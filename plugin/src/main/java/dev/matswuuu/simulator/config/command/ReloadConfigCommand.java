@@ -1,6 +1,7 @@
 package dev.matswuuu.simulator.config.command;
 
 import dev.matswuuu.config.ConfigurationService;
+import dev.matswuuu.simulator.util.CommandUtils;
 import lombok.extern.slf4j.Slf4j;
 import net.minecraft.server.v1_12_R1.MinecraftServer;
 import ru.cristalix.core.commander.BukkitCommand;
@@ -17,6 +18,7 @@ public class ReloadConfigCommand extends BukkitCommand {
     public ReloadConfigCommand(ExecutorService executor,
                                ConfigurationService configService) {
         super("config");
+        setAliases(CommandUtils.getAllAliases("config"));
         this.executor = executor;
         this.configService = configService;
         setPermission("simulator.config.reload");

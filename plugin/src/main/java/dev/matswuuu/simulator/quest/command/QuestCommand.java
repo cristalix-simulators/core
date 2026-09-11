@@ -2,6 +2,7 @@ package dev.matswuuu.simulator.quest.command;
 
 import dev.matswuuu.simulator.player.SimulatorPlayer;
 import dev.matswuuu.simulator.quest.QuestMenu;
+import dev.matswuuu.simulator.util.CommandUtils;
 import org.bukkit.entity.Player;
 import ru.cristalix.core.commander.BukkitCommand;
 import ru.cristalix.core.commander.execution.BukkitCommandExecution;
@@ -13,6 +14,7 @@ public class QuestCommand extends BukkitCommand {
 
     public QuestCommand(QuestMenu questMenu) {
         super("quests");
+        setAliases(CommandUtils.getAllAliases("quests"));
         this.questMenu = questMenu;
         setAllowedExecutors(CommandExecutorType.PLAYER);
     }

@@ -1,6 +1,7 @@
 package dev.matswuuu.simulator.donate.command;
 
 import dev.matswuuu.simulator.player.SimulatorPlayer;
+import dev.matswuuu.simulator.util.CommandUtils;
 import org.bukkit.Bukkit;
 import org.bukkit.entity.Player;
 import ru.cristalix.core.commander.BukkitCommand;
@@ -22,6 +23,7 @@ public class GiveFakeBalanceCommand extends BukkitCommand {
 
     public GiveFakeBalanceCommand() {
         super("fake");
+        setAliases(CommandUtils.getAllAliases("fake"));
         setPermission("simulator.donate.fake-balance");
         setArguments(currencyArgument, amountArgument, targetArgument);
     }

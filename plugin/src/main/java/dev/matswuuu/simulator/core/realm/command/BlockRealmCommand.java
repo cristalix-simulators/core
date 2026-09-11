@@ -1,5 +1,6 @@
 package dev.matswuuu.simulator.core.realm.command;
 
+import dev.matswuuu.simulator.util.CommandUtils;
 import ru.cristalix.core.commander.BukkitCommand;
 import ru.cristalix.core.commander.execution.BukkitCommandExecution;
 import ru.cristalix.core.realm.IRealmService;
@@ -12,6 +13,7 @@ public class BlockRealmCommand extends BukkitCommand {
 
     public BlockRealmCommand(IRealmService realmService) {
         super("block-realm");
+        setAliases(CommandUtils.getAllAliases("block-realm"));
         this.realmService = realmService;
         setPermission("simulator.block-realm");
     }
