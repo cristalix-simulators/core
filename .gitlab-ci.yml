@@ -31,8 +31,6 @@ variables:
       files:
         - gradle/libs.versions.toml
         - settings.gradle.kts
-        - build.gradle.kts
-        - gradle.properties
       prefix: gradle-v1
     fallback_keys:
       - gradle-v1-
