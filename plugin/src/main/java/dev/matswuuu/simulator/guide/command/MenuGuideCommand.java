@@ -2,6 +2,7 @@ package dev.matswuuu.simulator.guide.command;
 
 import dev.matswuuu.simulator.guide.GuideMenu;
 import dev.matswuuu.simulator.player.SimulatorPlayer;
+import dev.matswuuu.simulator.util.CommandUtils;
 import org.bukkit.entity.Player;
 import ru.cristalix.core.commander.BukkitCommand;
 import ru.cristalix.core.commander.execution.BukkitCommandExecution;
@@ -13,6 +14,7 @@ public class MenuGuideCommand extends BukkitCommand {
 
     public MenuGuideCommand(GuideMenu guideMenu) {
         super("menu");
+        setAliases(CommandUtils.getAllAliases("menu"));
         this.guideMenu = guideMenu;
         setAllowedExecutors(CommandExecutorType.PLAYER);
     }

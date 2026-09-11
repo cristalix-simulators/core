@@ -2,6 +2,7 @@ package dev.matswuuu.simulator.world.command;
 
 import dev.matswuuu.simulator.player.SimulatorPlayer;
 import dev.matswuuu.simulator.world.SimulatorWorldService;
+import dev.matswuuu.simulator.util.CommandUtils;
 import org.bukkit.entity.Player;
 import ru.cristalix.core.commander.BukkitCommand;
 import ru.cristalix.core.commander.argument.StringArgument;
@@ -15,6 +16,7 @@ public class WorldTeleportCommand extends BukkitCommand {
 
     public WorldTeleportCommand(SimulatorWorldService worldService) {
         super("world");
+        setAliases(CommandUtils.getAllAliases("world"));
         this.worldService = worldService;
         setAllowedExecutors(CommandExecutorType.PLAYER);
         setArguments(worldArgument);

@@ -1,5 +1,6 @@
 package dev.matswuuu.simulator.queue.command;
 
+import dev.matswuuu.simulator.util.CommandUtils;
 import ru.cristalix.core.commander.BukkitCommand;
 import ru.cristalix.core.commander.argument.IntegerArgument;
 import ru.cristalix.core.commander.argument.StringArgument;
@@ -16,6 +17,7 @@ public class TransferCommand extends BukkitCommand {
 
     public TransferCommand() {
         super("transfer");
+        setAliases(CommandUtils.getAllAliases("transfer"));
         this.typeArgument = StringArgument.builder()
                 .name("type")
                 .build();

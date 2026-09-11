@@ -1,6 +1,7 @@
 package dev.matswuuu.simulator.leaderboard.command;
 
 import dev.matswuuu.simulator.leaderboard.LeaderboardService;
+import dev.matswuuu.simulator.util.CommandUtils;
 import ru.cristalix.core.commander.BukkitCommand;
 import ru.cristalix.core.commander.execution.BukkitCommandExecution;
 
@@ -10,6 +11,7 @@ public class UpdateLeaderboardCommand extends BukkitCommand {
 
     public UpdateLeaderboardCommand(LeaderboardService leaderboardService) {
         super("update");
+        setAliases(CommandUtils.getAllAliases("update"));
         this.leaderboardService = leaderboardService;
         setPermission("leaderboard.update");
     }

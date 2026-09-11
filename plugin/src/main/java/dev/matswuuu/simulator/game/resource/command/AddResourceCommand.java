@@ -2,6 +2,7 @@ package dev.matswuuu.simulator.game.resource.command;
 
 import dev.matswuuu.simulator.number.BigNumber;
 import dev.matswuuu.simulator.player.SimulatorPlayer;
+import dev.matswuuu.simulator.util.CommandUtils;
 import org.bukkit.Bukkit;
 import org.bukkit.entity.Player;
 import ru.cristalix.core.commander.BukkitCommand;
@@ -22,6 +23,7 @@ public class AddResourceCommand extends BukkitCommand {
 
     public AddResourceCommand() {
         super("add-resource");
+        setAliases(CommandUtils.getAllAliases("add-resource"));
         setPermission("simulator.resource.add");
         setArguments(resourceArgument, amountArgument, targetArgument);
     }

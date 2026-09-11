@@ -2,6 +2,7 @@ package dev.matswuuu.simulator.battlepass.command;
 
 import dev.matswuuu.simulator.battlepass.BattlePassMenu;
 import dev.matswuuu.simulator.player.SimulatorPlayer;
+import dev.matswuuu.simulator.util.CommandUtils;
 import org.bukkit.entity.Player;
 import ru.cristalix.core.commander.BukkitCommand;
 import ru.cristalix.core.commander.execution.BukkitCommandExecution;
@@ -14,7 +15,7 @@ public class BattlePassCommand extends BukkitCommand {
     public BattlePassCommand(BattlePassMenu battlePassMenu) {
         super("battlepass");
         this.battlePassMenu = battlePassMenu;
-        setAliases("bp");
+        setAliases(CommandUtils.getAllAliases("battlepass", "bp"));
         setAllowedExecutors(CommandExecutorType.PLAYER);
     }
 

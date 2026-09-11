@@ -1,5 +1,6 @@
 package dev.matswuuu.simulator.player.command;
 
+import dev.matswuuu.simulator.util.CommandUtils;
 import gg.cristalix.wada.Wada;
 import gg.cristalix.wada.component.confimation.data.Confirmation;
 import org.bukkit.Bukkit;
@@ -24,6 +25,7 @@ public class ClearPlayerDataCommand extends BukkitCommand {
 
     public ClearPlayerDataCommand() {
         super("clear-data");
+        setAliases(CommandUtils.getAllAliases("clear-data"));
         setPermission("simulator.clear-player-data");
         setArguments(targetArgument);
     }

@@ -2,6 +2,7 @@ package dev.matswuuu.simulator.world.command;
 
 import dev.matswuuu.simulator.player.SimulatorPlayer;
 import dev.matswuuu.simulator.world.TeleportWorldMenu;
+import dev.matswuuu.simulator.util.CommandUtils;
 import org.bukkit.entity.Player;
 import ru.cristalix.core.commander.BukkitCommand;
 import ru.cristalix.core.commander.execution.BukkitCommandExecution;
@@ -13,6 +14,7 @@ public class OpenWorldTeleportMenuCommand extends BukkitCommand {
 
     public OpenWorldTeleportMenuCommand(TeleportWorldMenu teleportWorldMenu) {
         super("worlds");
+        setAliases(CommandUtils.getAllAliases("worlds"));
         this.teleportWorldMenu = teleportWorldMenu;
         setAllowedExecutors(CommandExecutorType.PLAYER);
     }

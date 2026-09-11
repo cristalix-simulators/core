@@ -2,6 +2,7 @@ package dev.matswuuu.simulator.restart.command;
 
 import dev.matswuuu.simulator.SimulatorPlugin;
 import dev.matswuuu.simulator.restart.ScheduleRestartPayload;
+import dev.matswuuu.simulator.util.CommandUtils;
 import ru.cristalix.core.commander.BukkitCommand;
 import ru.cristalix.core.commander.argument.FullStringArgument;
 import ru.cristalix.core.commander.argument.TimeArgument;
@@ -16,6 +17,7 @@ public class QueueRestartCommand extends BukkitCommand {
 
     public QueueRestartCommand(ISocketClient socketClient) {
         super("schedule");
+        setAliases(CommandUtils.getAllAliases("schedule"));
         this.socketClient = socketClient;
         this.durationArgument = TimeArgument.builder()
                 .name("duration")

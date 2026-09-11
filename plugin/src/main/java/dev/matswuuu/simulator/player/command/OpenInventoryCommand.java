@@ -2,6 +2,7 @@ package dev.matswuuu.simulator.player.command;
 
 import dev.matswuuu.simulator.player.SimulatorPlayer;
 import dev.matswuuu.simulator.player.inventory.InventoryMenu;
+import dev.matswuuu.simulator.util.CommandUtils;
 import org.bukkit.entity.Player;
 import ru.cristalix.core.commander.BukkitCommand;
 import ru.cristalix.core.commander.argument.AsyncUserArgument;
@@ -21,6 +22,7 @@ public class OpenInventoryCommand extends BukkitCommand {
 
     public OpenInventoryCommand(InventoryMenu inventoryMenu) {
         super("inventory");
+        setAliases(CommandUtils.getAllAliases("inventory"));
         this.inventoryMenu = inventoryMenu;
         setAllowedExecutors(CommandExecutorType.PLAYER);
         setArguments(targetArgument);
