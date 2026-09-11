@@ -6,6 +6,7 @@ import com.mongodb.ServerAddress;
 import jakarta.validation.constraints.NotBlank;
 import jakarta.validation.constraints.NotNull;
 import lombok.Data;
+import org.apache.commons.lang3.StringUtils;
 import org.bson.UuidRepresentation;
 import org.bson.codecs.configuration.CodecRegistry;
 import org.bson.codecs.pojo.PojoCodecProvider;
@@ -36,14 +37,13 @@ public class MongoConfig {
 
     public String getConnectionString() {
         String hosts = String.join(",", this.hosts);
-
         String connectionString = CONNECTION_STRING.formatted(user, password, hosts, database);
 
-        if (replicaSet == null || replicaSet.isBlank()) {
-            return connectionString;
+        if (!StringUtils.isEmpty(replicaSet)) {
+            connectionString = connectionString + "?replicaSet=" + replicaSet;
         }
 
-        return connectionString + "?replicaSet=" + replicaSet;
+        return connectionString;
     }
 
     public MongoClientSettings getClientSettings() {
