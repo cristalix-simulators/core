@@ -33,18 +33,6 @@ This is a multi-module Cristalix simulator foundation. Keep changes aligned with
 - `*Payload` for message DTOs.
 - `*Menu`, `*Page`, `*Element`, `*Modal`, and `*Hud` for client UI classes.
 
-## Testing And Verification
-
-There are currently no repository tests under `src/test`.
-
-Do not compile, run tests, or run other build verification commands after writing code or documentation unless the user explicitly asks for that verification. If verification is skipped because of this rule, say so in the final response.
-
-Suggested test targets when adding coverage:
-
-- Pure `commons` logic such as stat ranges, random ranges, `TypeRegistry`, and DTO serialization.
-- Isolated server services such as `GameObjectService`, config reload handling, and persistence document conversion.
-- Message handlers separately from the transport layer.
-
 ## Anti-Patterns
 
 - Do not move runtime-specific code into shared modules.
