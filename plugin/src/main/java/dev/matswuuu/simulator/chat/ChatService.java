@@ -65,6 +65,10 @@ public class ChatService {
     private CompletableFuture<BaseComponent> apply(List<ChatFormatter> formatters,
                                                    UUID playerId,
                                                    Map<String, Object> metadata) {
+        if (formatters.isEmpty()) {
+            return CompletableFuture.completedFuture(new TextComponent(""));
+        }
+
         CompletableFuture<BaseComponent> future = formatters.getFirst()
                 .apply(playerId, metadata)
                 .thenApply(Formatting::join);

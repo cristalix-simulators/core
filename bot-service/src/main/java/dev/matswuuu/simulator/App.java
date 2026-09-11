@@ -40,8 +40,8 @@ public class App extends BaseServiceApp {
                         .notification(true)
                         .build()
         );
-        socketClient.addListener(SendBotNotificationPayload.class, (realmId, payload) ->
-                notificationService.send(payload.getId(), payload.getMessage()));
+        socketClient.addListener(SendBotNotificationPayload.class, (_, payload) ->
+                notificationService.send(payload.getChatId(), payload.getMessage()));
     }
 
     @Override
