@@ -180,6 +180,7 @@ import org.bukkit.plugin.Plugin;
 import org.bukkit.plugin.PluginManager;
 import ru.cristalix.core.CoreApi;
 import ru.cristalix.core.account.IAccountService;
+import ru.cristalix.core.chat.IChatService;
 import ru.cristalix.core.commander.IBukkitCommanderService;
 import ru.cristalix.core.coupons.CouponsService;
 import ru.cristalix.core.coupons.ICouponsService;
@@ -284,7 +285,7 @@ public abstract class SimulatorModule<T extends ConfigModule> extends AbstractMo
         pluginManager.registerEvents(new VisualObjectListener(visualObjectService), plugin);
         pluginManager.registerEvents(new TalentStateSyncListener(talentService), plugin);
         pluginManager.registerEvents(new PlayerJoinRewardListener(rebirthService), plugin);
-        pluginManager.registerEvents(new PlayerChatListener(CoreApi.get().getSocketClient()), plugin);
+        pluginManager.registerEvents(new PlayerChatListener(IRealmService.get(), CoreApi.get().getSocketClient(), chatService), plugin);
 
         pluginManager.registerEvents(new WorldListener(worldService), plugin);
         pluginManager.registerEvents(new PlayerInteractLootBoxEventListener(lootBoxService, lootBoxMenu), plugin);
@@ -500,7 +501,7 @@ public abstract class SimulatorModule<T extends ConfigModule> extends AbstractMo
                 IRealmService.get(), ITransferService.get(), worldService, plugin);
         executor.scheduleAtFixedRate(restartService::tick, 1, 1, TimeUnit.SECONDS);
 
-        this.chatService = new ChatService(socketClient, plugin);
+        this.chatService = new ChatService(socketClient, plugin, IChatService.get());
 
         this.settingsService = new PlayerSettingsService(messageService);
         settingsService.registerUpdateHandler(new PetSettingsHandler(messageService));
