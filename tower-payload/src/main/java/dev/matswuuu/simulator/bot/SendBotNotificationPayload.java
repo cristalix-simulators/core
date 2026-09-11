@@ -14,6 +14,8 @@ import ru.cristalix.core.network.CorePackage;
 @AllArgsConstructor
 public class SendBotNotificationPayload extends CorePackage {
 
+    public static final String NOTIFICATION = "notification";
+
     private String message;
     private String chatId;
 
