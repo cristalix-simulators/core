@@ -56,6 +56,14 @@ variables:
     - echo "$CI_REGISTRY_PASSWORD" | docker login "$CI_REGISTRY" -u "$CI_REGISTRY_USER" --password-stdin
     - docker buildx create --use --driver docker-container || docker buildx use default
 
+# Self-bootstrap: builds/pushes ci-builder on first run (or when missing),
+# so Gradle jobs never fail with "manifest unknown".
+prepare-ci-builder:
+  stage: .pre
+  extends: .docker-job
+  script:
+    - docker pull "$CI_BUILDER_IMAGE" || docker buildx build -f docker/ci-builder/Dockerfile -t "$CI_BUILDER_IMAGE" --push .
+
 build:
   stage: build
   extends: .gradle-job
