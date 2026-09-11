@@ -1,29 +1,69 @@
+workflow:
+  auto_cancel:
+    on_new_commit: interruptible
+  rules:
+    - if: $CI_PIPELINE_SOURCE == "merge_request_event"
+    - if: $CI_COMMIT_BRANCH
+
+default:
+  interruptible: true
+
 stages:
   - build
+  - test
   - docker
   - publish
 
 variables:
   GRADLE_USER_HOME: "$CI_PROJECT_DIR/.gradle"
+  GRADLE_OPTS: "-Dorg.gradle.daemon=false -Dorg.gradle.parallel=true -Dorg.gradle.caching=true"
+  GRADLE_ARGS: "--build-cache --parallel"
+  CI_BUILDER_IMAGE: "$CI_REGISTRY_IMAGE/ci-builder:latest"
   DOCKER_IMAGE: "$CI_REGISTRY_IMAGE:$CI_COMMIT_SHORT_SHA"
   QUEUE_IMAGE: "$CI_REGISTRY_IMAGE/queue:$CI_COMMIT_SHORT_SHA"
   BOOSTER_IMAGE: "$CI_REGISTRY_IMAGE/booster:$CI_COMMIT_SHORT_SHA"
   BOT_IMAGE: "$CI_REGISTRY_IMAGE/bot:$CI_COMMIT_SHORT_SHA"
   DOCKER_BUILDKIT: "1"
 
-cache:
-  key: gradle
-  paths:
-    - .gradle/wrapper
-    - .gradle/caches
+.gradle-cache:
+  cache:
+    key:
+      files:
+        - gradle/libs.versions.toml
+        - settings.gradle.kts
+        - build.gradle.kts
+        - gradle.properties
+      prefix: gradle-v1
+    fallback_keys:
+      - gradle-v1-
+    paths:
+      - .gradle/wrapper
+      - .gradle/caches
+      - .gradle/build-cache
+    policy: pull-push
+
+.gradle-job:
+  image: $CI_BUILDER_IMAGE
+  extends: .gradle-cache
+
+.docker-job:
+  image: docker:27
+  services:
+    - name: docker:27-dind
+      command: ["--tls=false"]
+  variables:
+    DOCKER_HOST: tcp://docker:2375
+    DOCKER_TLS_CERTDIR: ""
+  before_script:
+    - echo "$CI_REGISTRY_PASSWORD" | docker login "$CI_REGISTRY" -u "$CI_REGISTRY_USER" --password-stdin
+    - docker buildx create --use --driver docker-container || docker buildx use default
 
 build:
   stage: build
-  image: gradle:9-jdk25
+  extends: .gradle-job
   script:
-    - apt-get update && apt-get install -y openjdk-8-jdk-headless
     - chmod +x ./gradlew
-    - ./gradlew :event-service:build :booster-service:build :bot-service:build :queue-plugin:build --parallel
+    - ./gradlew :event-service:assemble :booster-service:assemble :bot-service:assemble :queue-plugin:assemble $GRADLE_ARGS -x test -x check
   artifacts:
     paths:
       - event-service/build/libs/*.jar
@@ -32,121 +72,97 @@ build:
       - queue-plugin/build/libs/*.jar
     expire_in: 1 hour
 
+test:
+  stage: test
+  extends: .gradle-job
+  needs:
+    - job: build
+      artifacts: false
+  script:
+    - chmod +x ./gradlew
+    - ./gradlew :event-service:test :event-service:check :booster-service:test :booster-service:check :bot-service:test :bot-service:check :queue-plugin:test :queue-plugin:check $GRADLE_ARGS
+  allow_failure: true
+  artifacts:
+    when: on_failure
+    paths:
+      - "**/build/reports/tests/"
+      - "**/build/test-results/"
+    expire_in: 1 week
+
 docker:
   stage: docker
-  image: docker:27
-  services:
-    - name: docker:27-dind
-      command: ["--tls=false"]
-  variables:
-    DOCKER_HOST: tcp://docker:2375
-    DOCKER_TLS_CERTDIR: ""
-  dependencies:
-    - build
-  before_script:
-    - echo "$CI_REGISTRY_PASSWORD" |
-      docker login "$CI_REGISTRY"
-      -u "$CI_REGISTRY_USER"
-      --password-stdin
+  extends: .docker-job
+  needs:
+    - job: build
+      artifacts: true
   script:
-    # Build image
-    - docker build -t "$DOCKER_IMAGE" ./event-service
-
-    # Push commit-specific image
-    - docker push "$DOCKER_IMAGE"
-
-    - docker tag "$DOCKER_IMAGE" "$CI_REGISTRY_IMAGE/event-service:latest"
-    - docker push "$CI_REGISTRY_IMAGE/event-service:latest"
+    - >
+      docker buildx build
+      --cache-from type=registry,ref=$CI_REGISTRY_IMAGE/event-service:cache
+      --cache-to type=registry,ref=$CI_REGISTRY_IMAGE/event-service:cache,mode=max
+      -t "$DOCKER_IMAGE"
+      -t "$CI_REGISTRY_IMAGE/event-service:latest"
+      --push
+      ./event-service
 
 docker-queue:
   stage: docker
-  image: docker:27
-  services:
-    - name: docker:27-dind
-      command: ["--tls=false"]
-  variables:
-    DOCKER_HOST: tcp://docker:2375
-    DOCKER_TLS_CERTDIR: ""
-  dependencies:
-    - build
-  before_script:
-    - echo "$CI_REGISTRY_PASSWORD" |
-      docker login "$CI_REGISTRY"
-      -u "$CI_REGISTRY_USER"
-      --password-stdin
+  extends: .docker-job
+  needs:
+    - job: build
+      artifacts: true
   script:
-    # Build image (Gradle jar is built by the `build` job and passed as artifact)
     - >
-      docker build
+      docker buildx build
       -f docker/plugin/Dockerfile
       --build-arg MODULE=queue-plugin
       --secret id=repo_user,env=C7X_USERNAME
       --secret id=repo_password,env=C7X_PASSWORD
+      --cache-from type=registry,ref=$CI_REGISTRY_IMAGE/queue:cache
+      --cache-to type=registry,ref=$CI_REGISTRY_IMAGE/queue:cache,mode=max
       -t "$QUEUE_IMAGE"
+      -t "$CI_REGISTRY_IMAGE/queue:latest"
+      --push
       .
-
-    # Push commit-specific image
-    - docker push "$QUEUE_IMAGE"
-
-    - docker tag "$QUEUE_IMAGE" "$CI_REGISTRY_IMAGE/queue:latest"
-    - docker push "$CI_REGISTRY_IMAGE/queue:latest"
 
 docker-booster:
   stage: docker
-  image: docker:27
-  services:
-    - name: docker:27-dind
-      command: ["--tls=false"]
-  variables:
-    DOCKER_HOST: tcp://docker:2375
-    DOCKER_TLS_CERTDIR: ""
-  dependencies:
-    - build
-  before_script:
-    - echo "$CI_REGISTRY_PASSWORD" |
-      docker login "$CI_REGISTRY"
-      -u "$CI_REGISTRY_USER"
-      --password-stdin
+  extends: .docker-job
+  needs:
+    - job: build
+      artifacts: true
   script:
-    # Build image
-    - docker build -t "$BOOSTER_IMAGE" ./booster-service
-
-    # Push commit-specific image
-    - docker push "$BOOSTER_IMAGE"
-
-    - docker tag "$BOOSTER_IMAGE" "$CI_REGISTRY_IMAGE/booster-service:latest"
-    - docker push "$CI_REGISTRY_IMAGE/booster-service:latest"
+    - >
+      docker buildx build
+      --cache-from type=registry,ref=$CI_REGISTRY_IMAGE/booster-service:cache
+      --cache-to type=registry,ref=$CI_REGISTRY_IMAGE/booster-service:cache,mode=max
+      -t "$BOOSTER_IMAGE"
+      -t "$CI_REGISTRY_IMAGE/booster-service:latest"
+      --push
+      ./booster-service
 
 docker-bot:
   stage: docker
-  image: docker:27
-  services:
-    - name: docker:27-dind
-      command: ["--tls=false"]
-  variables:
-    DOCKER_HOST: tcp://docker:2375
-    DOCKER_TLS_CERTDIR: ""
-  dependencies:
-    - build
-  before_script:
-    - echo "$CI_REGISTRY_PASSWORD" |
-      docker login "$CI_REGISTRY"
-      -u "$CI_REGISTRY_USER"
-      --password-stdin
+  extends: .docker-job
+  needs:
+    - job: build
+      artifacts: true
   script:
-    # Build image
-    - docker build -t "$BOT_IMAGE" ./bot-service
-
-    # Push commit-specific image
-    - docker push "$BOT_IMAGE"
-
-    - docker tag "$BOT_IMAGE" "$CI_REGISTRY_IMAGE/bot-service:latest"
-    - docker push "$CI_REGISTRY_IMAGE/bot-service:latest"
+    - >
+      docker buildx build
+      --cache-from type=registry,ref=$CI_REGISTRY_IMAGE/bot-service:cache
+      --cache-to type=registry,ref=$CI_REGISTRY_IMAGE/bot-service:cache,mode=max
+      -t "$BOT_IMAGE"
+      -t "$CI_REGISTRY_IMAGE/bot-service:latest"
+      --push
+      ./bot-service
 
 publish:
   stage: publish
-  image: gradle:9-jdk25
+  extends: .gradle-job
+  needs:
+    - job: build
+      artifacts: false
   script:
-    - apt-get update && apt-get install -y openjdk-8-jdk-headless
     - chmod +x ./gradlew
-    - ./gradlew publishModules --parallel
+    - ./gradlew publishModules $GRADLE_ARGS
