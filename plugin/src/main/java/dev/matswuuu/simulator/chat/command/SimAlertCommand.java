@@ -3,6 +3,8 @@ package dev.matswuuu.simulator.chat.command;
 import dev.matswuuu.simulator.SimulatorPlugin;
 import dev.matswuuu.simulator.bot.SendBotNotificationPayload;
 import dev.matswuuu.simulator.chat.AlertPayload;
+import net.md_5.bungee.api.chat.BaseComponent;
+import net.md_5.bungee.api.chat.TextComponent;
 import ru.cristalix.core.commander.BukkitCommand;
 import ru.cristalix.core.commander.argument.FullStringArgument;
 import ru.cristalix.core.commander.execution.BukkitCommandExecution;
@@ -26,7 +28,8 @@ public class SimAlertCommand extends BukkitCommand {
     @Override
     protected void onHandle(BukkitCommandExecution execution) {
         String message = execution.getArgumentValue(messageArgument);
-        AlertPayload payload = new AlertPayload(execution.getSender().getDelegate().getName(), message);
+        BaseComponent[] components = TextComponent.fromLegacyText(message);
+        AlertPayload payload = new AlertPayload(components);
         socketClient.write(SimulatorPlugin.NAMESPACE, payload);
         socketClient.write(SimulatorPlugin.NAMESPACE, new SendBotNotificationPayload(message, "notification"));
         execution.getSender().sendMessage("Alert sent: " + message);

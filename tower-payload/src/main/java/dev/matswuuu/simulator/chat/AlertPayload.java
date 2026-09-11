@@ -5,6 +5,7 @@ import lombok.Data;
 import lombok.EqualsAndHashCode;
 import lombok.NoArgsConstructor;
 import lombok.ToString;
+import net.md_5.bungee.api.chat.BaseComponent;
 import ru.cristalix.core.network.CorePackage;
 
 @ToString(callSuper = true)
@@ -14,7 +15,6 @@ import ru.cristalix.core.network.CorePackage;
 @AllArgsConstructor
 public class AlertPayload extends CorePackage {
 
-    private String senderName;
-    private String message;
+    private BaseComponent[] message;
 
 }
