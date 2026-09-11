@@ -1,6 +1,7 @@
 package dev.matswuuu.simulator.chat.command;
 
 import dev.matswuuu.simulator.SimulatorPlugin;
+import dev.matswuuu.simulator.bot.SendBotNotificationPayload;
 import dev.matswuuu.simulator.chat.AlertPayload;
 import ru.cristalix.core.commander.BukkitCommand;
 import ru.cristalix.core.commander.argument.FullStringArgument;
@@ -27,6 +28,7 @@ public class SimAlertCommand extends BukkitCommand {
         String message = execution.getArgumentValue(messageArgument);
         AlertPayload payload = new AlertPayload(execution.getSender().getDelegate().getName(), message);
         socketClient.write(SimulatorPlugin.NAMESPACE, payload);
+        socketClient.write(SimulatorPlugin.NAMESPACE, new SendBotNotificationPayload(message, "notification"));
         execution.getSender().sendMessage("Alert sent: " + message);
     }
 }
