@@ -2,6 +2,7 @@ package dev.matswuuu.simulator.util;
 
 import lombok.experimental.UtilityClass;
 
+import java.time.Duration;
 import java.util.concurrent.TimeUnit;
 
 @UtilityClass
@@ -12,6 +13,10 @@ public final class TimeUtils {
     private static final long SECONDS_IN_DAY = 86400;
     private static final long SECONDS_IN_MONTH = 30 * SECONDS_IN_DAY;
     private static final long SECONDS_IN_YEAR = 365 * SECONDS_IN_DAY;
+
+    public static String formatDuration(Duration duration) {
+        return formatDuration(TimeUnit.MILLISECONDS, duration.toMillis());
+    }
 
     public static String formatDuration(TimeUnit unit, long value) {
         long totalSeconds = unit.toSeconds(value);

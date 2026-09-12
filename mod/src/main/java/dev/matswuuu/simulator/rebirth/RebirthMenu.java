@@ -3,7 +3,7 @@ package dev.matswuuu.simulator.rebirth;
 import dev.matswuuu.message.MessageService;
 import dev.matswuuu.simulator.element.menu.AbstractMenu;
 import dev.matswuuu.simulator.util.NumberUtils;
-import gg.cristalix.enginex.Enginex;
+import dev.matswuuu.simulator.util.TimeUtils;
 import gg.cristalix.enginex.color.palette.ButtonColor;
 import gg.cristalix.enginex.color.palette.Palette;
 import gg.cristalix.enginex.element.Container;
@@ -20,6 +20,8 @@ import gg.cristalix.enginex.event.element.ButtonLeftActionEvent;
 import gg.cristalix.enginex.event.element.LayoutRescaleEvent;
 import gg.cristalix.enginex.math.Relative;
 import gg.cristalix.enginex.math.V3;
+
+import java.util.concurrent.TimeUnit;
 
 public class RebirthMenu extends AbstractMenu {
 
@@ -134,7 +136,7 @@ public class RebirthMenu extends AbstractMenu {
 
     public void setMainRequirement(String text, double progress, long timeLeft) {
         if (timeLeft > 0) {
-            text += String.format("(~%s)", Enginex.formatSeconds((int) (timeLeft / 1000)));
+            text += String.format("(~%s)", TimeUtils.formatDuration(TimeUnit.MILLISECONDS, timeLeft));
         }
         progressBar.setText(text);
         progressBar.setProgressInstant(progress);
