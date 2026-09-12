@@ -14,6 +14,7 @@ import org.bukkit.Bukkit;
 import org.bukkit.entity.Entity;
 import org.bukkit.entity.Player;
 import org.bukkit.plugin.Plugin;
+import ru.cristalix.core.GlobalSerializers;
 import ru.cristalix.core.chat.ChatContext;
 import ru.cristalix.core.chat.IChatService;
 import ru.cristalix.core.chat.IChatView;
@@ -22,6 +23,7 @@ import ru.cristalix.core.network.Capability;
 import ru.cristalix.core.network.ISocketClient;
 import ru.cristalix.core.realm.RealmId;
 
+import java.util.Collection;
 import java.util.List;
 import java.util.Map;
 import java.util.Set;
@@ -43,6 +45,11 @@ public class ChatService {
                        IChatService chatService) {
         this.plugin = plugin;
         this.chatService = chatService;
+
+        GlobalSerializers.configure(builder -> {
+            builder.registerTypeAdapter(BaseComponent.class, new BaseComponentAdapter());
+            builder.registerTypeAdapter(BaseComponent[].class, new BaseComponentAdapter.ArrayAdapter());
+        });
 
         socketClient.registerCapabilities(
                 Capability.builder()
@@ -82,31 +89,45 @@ public class ChatService {
     }
 
     public void onMessageReceived(PlayerSendChatMessagePayload event) {
+        UUID playerId = event.getPlayerId();
         boolean multiChat = isMultiChat();
-        IMultiChatManager chatManager = Wada.get().getMultiChatManager();
-        UUID chatId = multiChat
-                ? (event.getChatId() == null || chatManager.getChatById(event.getChatId()) == null
-                        ? chatManager.getGlobalChat().getChatId() : event.getChatId())
-                : null;
-        var chatPlayers = multiChat ? chatManager.getChatPlayers(chatId) : Bukkit.getOnlinePlayers();
 
+        formatMessage(event).thenAccept(v -> {
+            if (v.length == 0) {
+                return;
+            }
+            if (multiChat) {
+                IMultiChatManager chatManager = Wada.get().getMultiChatManager();
+                UUID chatId = getChatId(event, chatManager, multiChat);
+                var chatPlayers = getChatPlayers(chatManager, chatId, multiChat);
+                chatManager.sendChatMessage(chatId, v, chatPlayers);
+            } else {
+                broadcast(v);
+            }
+        }).exceptionally(e -> {
+            log.error("Failed to render chat message from {}", playerId, e);
+            return null;
+        });
+    }
+
+    public CompletableFuture<BaseComponent[]> formatMessage(PlayerSendChatMessagePayload event) {
         String json = event.getJson();
         if (json != null) {
-            BaseComponent[] components = ComponentSerializer.parse(json);
-            if (multiChat) {
-                chatManager.sendChatMessage(chatId, components, chatPlayers);
-            } else {
-                broadcast(components);
-            }
-            return;
+            return CompletableFuture.completedFuture(ComponentSerializer.parse(json));
         }
 
         UUID playerId = event.getPlayerId();
         Map<String, Object> metadata = event.getMetadata() == null ? Map.of() : event.getMetadata();
         String legacy = ChatColor.stripColor(event.getMessage());
         if (legacy == null || legacy.isEmpty()) {
-            return;
+            return CompletableFuture.completedFuture(new BaseComponent[0]);
         }
+
+        boolean multiChat = isMultiChat();
+        IMultiChatManager chatManager = Wada.get().getMultiChatManager();
+        UUID chatId = getChatId(event, chatManager, multiChat);
+        var chatPlayers = getChatPlayers(chatManager, chatId, multiChat);
+
         IChatView chatView = chatService.getChatView(playerId);
         boolean global = legacy.charAt(0) == '!';
 
@@ -116,7 +137,7 @@ public class ChatService {
         ChatContext context = new ChatContext(legacy, global, recipients);
 
         ComponentBuilder builder = new ComponentBuilder(new TextComponent());
-        apply(prefixes, playerId, metadata)
+        return apply(prefixes, playerId, metadata)
                 .thenAccept(builder::append)
                 .thenCompose(_ ->
                         chatView.getFormattedComponent(playerId, context)
@@ -127,24 +148,29 @@ public class ChatService {
                                     String rawMessage = global ? legacy.substring(1) : legacy;
                                     return chatView.format(playerId, rawMessage)
                                             .thenApply(formattedMessage -> builder.append(formattedMessage).create());
-                                })
-                                .thenAccept(v -> {
-                                    if (multiChat) {
-                                        chatManager.sendChatMessage(chatId, v, chatPlayers);
-                                    } else {
-                                        broadcast(v);
-                                    }
-                                })
-                )
-                .exceptionally(e -> {
-                    log.error("Failed to render chat message from {}", playerId, e);
-                    return null;
-                });
+                                }));
     }
 
     private boolean isMultiChat() {
         List<ChatData> chats = Wada.get().getMultiChatManager().getAllChats();
         return chats.size() > 1;
+    }
+
+    private UUID getChatId(PlayerSendChatMessagePayload event, IMultiChatManager chatManager, boolean multiChat) {
+        if (!multiChat) {
+            return null;
+        }
+        if (event.getChatId() == null || chatManager.getChatById(event.getChatId()) == null) {
+            return chatManager.getGlobalChat().getChatId();
+        }
+        return event.getChatId();
+    }
+
+    private Collection<? extends Player> getChatPlayers(IMultiChatManager chatManager, UUID chatId, boolean multiChat) {
+        if (!multiChat) {
+            return Bukkit.getOnlinePlayers();
+        }
+        return chatManager.getChatPlayers(chatId);
     }
 
     private void handleChatMessage(RealmId realmId, PlayerSendChatMessagePayload payload) {
@@ -154,6 +180,9 @@ public class ChatService {
 
     private void handleAlert(RealmId realmId, AlertPayload payload) {
         BaseComponent[] message = payload.getMessage();
+        if (message == null) {
+            return;
+        }
         BaseComponent[] prefix = TextComponent.fromLegacyText("[ВНИМАНИЕ]");
         BaseComponent[] combined = new BaseComponent[prefix.length + message.length];
         System.arraycopy(prefix, 0, combined, 0, prefix.length);
