@@ -4,6 +4,7 @@ import dev.matswuuu.simulator.booster.Booster;
 import dev.matswuuu.simulator.booster.BoosterService;
 import dev.matswuuu.simulator.player.SimulatorPlayer;
 import dev.matswuuu.simulator.util.CommandUtils;
+import dev.matswuuu.simulator.util.CommandUtils;
 import org.bukkit.entity.Player;
 import ru.cristalix.core.commander.BukkitCommand;
 import ru.cristalix.core.commander.argument.*;
@@ -32,8 +33,8 @@ public class BoosterStartCommand extends BukkitCommand {
     private final BoosterService boosterService;
 
     public BoosterStartCommand(BoosterService boosterService) {
-        super("booster-start");
-        setAliases(CommandUtils.getAllAliases("booster-start"));
+        super("start");
+        setAliases(CommandUtils.getAllAliases("start"));
         this.boosterService = boosterService;
         setPermission("simulator.booster.start");
         setAllowedExecutors(CommandExecutorType.PLAYER);
