@@ -24,17 +24,30 @@ import java.util.concurrent.ConcurrentHashMap;
 @Slf4j
 public class BoosterService {
 
+    private final Set<BoosterHandler> boosterHandlers = new HashSet<>();
+    private final Map<String, Booster> runningBoosters = new HashMap<>();
     private final ISocketClient socketClient;
     private final String namespace;
-    private final Set<BoosterHandler> boosterHandlers;
-    private final Map<String, Booster> runningBoosters = new ConcurrentHashMap<>();
 
     public BoosterService(ISocketClient socketClient,
-                          String namespace,
-                          Set<BoosterHandler> boosterHandlers) {
+                          String namespace) {
         this.socketClient = socketClient;
         this.namespace = namespace;
-        this.boosterHandlers = boosterHandlers;
+    }
+
+    public void registerBoosterHandler(BoosterHandler boosterHandler) {
+        boosterHandlers.add(boosterHandler);
+    }
+
+    public <H extends BoosterHandler> Optional<H> getBoosterHandler(Class<H> handlerClass) {
+        return boosterHandlers.stream()
+                .filter(handlerClass::isInstance)
+                .map(handlerClass::cast)
+                .findFirst();
+    }
+
+    public Collection<Booster> getRunningBoosters() {
+        return runningBoosters.values();
     }
 
     public void init() {
@@ -84,7 +97,7 @@ public class BoosterService {
                 .thenAccept(response -> {
                     if ("scheduled".equals(response.getResponse())) {
                         NotificationService.send(simulatorPlayer, new Notification()
-                                .setMessage("§aBooster §f%s §awill start after the running one.".formatted(booster.getLocalizedName()))
+                                .setMessage("§a%s§7 добавлен в очередь".formatted(booster.getLocalizedName()))
                                 .setStoreInHistory(true));
                     }
                 })
@@ -173,15 +186,14 @@ public class BoosterService {
         SimulatorPlayer thanked = SimulatorPlayer.get(thankedId);
         if (thanked != null) {
             NotificationService.send(thanked, new Notification()
-                    .setMessage("§aYou thanked §f%s §afor boosters!".formatted(playerName(buyerId)))
+                    .setMessage("§7Вы поблагодарили игрока §a%s§7 за бустеры!".formatted(playerName(buyerId)))
                     .setStoreInHistory(true));
         }
 
         SimulatorPlayer buyer = SimulatorPlayer.get(buyerId);
         if (buyer != null) {
             NotificationService.send(buyer, new Notification()
-                    .setMessage("§a%s §athanked you for boosters!".formatted(playerName(thankedId)))
-                    .setStoreInHistory(true));
+                    .setMessage("§7Вас поблагодарил игрок §a%s§7 за бустеры!".formatted(playerName(thankedId))));
         }
     }
 
