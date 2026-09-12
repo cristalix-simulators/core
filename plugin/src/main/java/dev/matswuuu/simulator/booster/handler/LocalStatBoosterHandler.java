@@ -5,10 +5,13 @@ import dev.matswuuu.simulator.notification.Notification;
 import dev.matswuuu.simulator.notification.NotificationService;
 import dev.matswuuu.simulator.player.SimulatorPlayer;
 import dev.matswuuu.simulator.stat.StatService;
+import gg.cristalix.wada.color.palette.Palette;
+import gg.cristalix.wada.common.constant.WadaTranslate;
 
 import java.util.Collection;
 import java.util.List;
 import java.util.UUID;
+import java.util.concurrent.CompletableFuture;
 import java.util.function.Supplier;
 
 public class LocalStatBoosterHandler extends StatBoosterHandler {
@@ -26,6 +29,21 @@ public class LocalStatBoosterHandler extends StatBoosterHandler {
     @Override
     public Collection<UUID> getPlayers(Booster booster) {
         return List.of(booster.getBuyer());
+    }
+
+    @Override
+    public CompletableFuture<gg.cristalix.wada.component.booster.data.Booster> buildBooster(Booster booster) {
+        gg.cristalix.wada.component.booster.data.Booster wadaBooster =
+                gg.cristalix.wada.component.booster.data.Booster.builder()
+                        .emoji(booster.getEmoji())
+                        .title("x" + booster.getValue())
+                        .description(booster.getDescription())
+                        .startTimestamp(booster.getStartTime())
+                        .endTimestamp(booster.getEndTime())
+                        .color(Palette.getByName(booster.getType().getColor()))
+                        .ownerName(WadaTranslate.BOOSTER_LOCAL)
+                        .build();
+        return CompletableFuture.completedFuture(wadaBooster);
     }
 
     @Override

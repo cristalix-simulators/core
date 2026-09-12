@@ -11,6 +11,9 @@ import dev.matswuuu.simulator.booster.handler.BoosterHandler;
 import dev.matswuuu.simulator.notification.Notification;
 import dev.matswuuu.simulator.notification.NotificationService;
 import dev.matswuuu.simulator.player.SimulatorPlayer;
+import gg.cristalix.wada.Wada;
+import gg.cristalix.wada.component.booster.data.BoosterSettings;
+import gg.cristalix.wada.transfer.ModTransfer;
 import lombok.extern.slf4j.Slf4j;
 import org.bukkit.Bukkit;
 import org.bukkit.entity.Player;
@@ -26,6 +29,7 @@ public class BoosterService {
 
     private final Set<BoosterHandler> boosterHandlers = new HashSet<>();
     private final Map<String, Booster> runningBoosters = new HashMap<>();
+    private final Map<String, gg.cristalix.wada.component.booster.data.Booster> wadaBoosters = new HashMap<>();
     private final ISocketClient socketClient;
     private final String namespace;
 
@@ -90,6 +94,28 @@ public class BoosterService {
                 thx(thankedId, booster.getBuyer());
             }
         });
+
+        BoosterSettings settings = BoosterSettings.builder()
+                .maxVisible(5)
+                .build();
+        Wada.get().getBoosterManager().setSettings(settings);
+    }
+
+    private void broadcastBoosterEnable(Collection<Player> players, gg.cristalix.wada.component.booster.data.Booster booster) {
+        for (Player player : players) {
+            new ModTransfer()
+                    .writeByte(3)
+                    .modify(booster::serialize)
+                    .writeBoolean(booster.isThanking(player))
+                    .send("w4:b12r:enable", player);
+        }
+    }
+
+    private void broadcastBoosterDisable(Collection<Player> players, gg.cristalix.wada.component.booster.data.Booster booster) {
+        new ModTransfer()
+                .writeByte(1)
+                .writeUUID(booster.getUuid())
+                .send("w4:b12r:disable", players);
     }
 
     public void startBooster(SimulatorPlayer simulatorPlayer, Booster booster) {
@@ -123,14 +149,30 @@ public class BoosterService {
     }
 
     public void applyBooster(Booster booster, Collection<Player> players) {
+        String queueId = booster.getQueueId();
         for (BoosterHandler handler : boosterHandlers) {
             if (!handler.match(booster)) continue;
 
-            for (Player player : players) {
-                SimulatorPlayer simulatorPlayer = player.getBungeePlayer();
-                if (simulatorPlayer == null) continue;
-                if (!handler.getPlayers(booster).contains(simulatorPlayer.getId())) continue;
-                handler.applyBooster(simulatorPlayer, booster);
+            Collection<UUID> handlerPlayerIds = handler.getPlayers(booster);
+            List<Player> relevantPlayers = players.stream()
+                    .filter(player -> {
+                        SimulatorPlayer simulatorPlayer = player.getBungeePlayer();
+                        return simulatorPlayer != null && handlerPlayerIds.contains(simulatorPlayer.getId());
+                    })
+                    .toList();
+            if (relevantPlayers.isEmpty()) continue;
+
+            for (Player player : relevantPlayers) {
+                handler.applyBooster(player.getBungeePlayer(), booster);
+            }
+
+            if (wadaBoosters.containsKey(queueId)) {
+                broadcastBoosterEnable(relevantPlayers, wadaBoosters.get(queueId));
+            } else {
+                handler.buildBooster(booster).thenAccept(wadaBooster -> {
+                    wadaBoosters.put(queueId, wadaBooster);
+                    broadcastBoosterEnable(relevantPlayers, wadaBooster);
+                });
             }
         }
     }
@@ -141,11 +183,18 @@ public class BoosterService {
     }
 
     public void removeBooster(Booster booster) {
-        runningBoosters.remove(booster.getQueueId());
+        String queueId = booster.getQueueId();
+        runningBoosters.remove(queueId);
+        gg.cristalix.wada.component.booster.data.Booster wadaBooster = wadaBoosters.remove(queueId);
+
         for (BoosterHandler handler : boosterHandlers) {
             if (!handler.match(booster)) continue;
 
-            for (Player player : resolvePlayers(booster)) {
+            List<Player> players = resolveHandlerPlayers(handler, booster);
+            if (wadaBooster != null) {
+                broadcastBoosterDisable(players, wadaBooster);
+            }
+            for (Player player : players) {
                 SimulatorPlayer simulatorPlayer = player.getBungeePlayer();
                 if (simulatorPlayer == null) continue;
                 handler.removeBooster(simulatorPlayer, booster);
@@ -157,20 +206,51 @@ public class BoosterService {
         Booster oldBooster = updateBooster(booster);
         if (oldBooster == null) return;
 
+        String queueId = booster.getQueueId();
+        gg.cristalix.wada.component.booster.data.Booster wadaBooster = wadaBoosters.get(queueId);
+
         long milliseconds = booster.getEndTime() - oldBooster.getEndTime();
+        if (wadaBooster != null) {
+            wadaBooster.setTimestamp(booster.getStartTime(), booster.getEndTime());
+        }
         for (BoosterHandler handler : boosterHandlers) {
             if (!handler.match(booster)) continue;
 
-            for (Player player : resolvePlayers(booster)) {
+            List<Player> players = resolveHandlerPlayers(handler, booster);
+            for (Player player : players) {
                 SimulatorPlayer simulatorPlayer = player.getBungeePlayer();
                 if (simulatorPlayer == null) continue;
                 handler.extendBooster(simulatorPlayer, booster, milliseconds);
+            }
+            if (wadaBooster != null) {
+                new ModTransfer()
+                        .writeByte(1)
+                        .writeUUID(wadaBooster.getUuid())
+                        .writeLong(booster.getEndTime())
+                        .send("w4:b12r:time:end", players);
             }
         }
     }
 
     public Booster updateBooster(Booster booster) {
+        new ModTransfer()
+                .writeByte(1)
+                .send("w4:b12r:thx:visual", resolveOnlinePlayers(booster.getThxPlayers()));
         return runningBoosters.put(booster.getQueueId(), booster);
+    }
+
+    private List<Player> resolveHandlerPlayers(BoosterHandler handler, Booster booster) {
+        return handler.getPlayers(booster).stream()
+                .map(Bukkit::getPlayer)
+                .filter(Objects::nonNull)
+                .toList();
+    }
+
+    private Collection<Player> resolveOnlinePlayers(Collection<UUID> playerIds) {
+        return playerIds.stream()
+                .map(Bukkit::getPlayer)
+                .filter(Objects::nonNull)
+                .toList();
     }
 
     private Collection<Player> resolvePlayers(Booster booster) {
