@@ -134,8 +134,8 @@ public class GuideService {
 
     private void updateStageProgress(SimulatorPlayer simulatorPlayer) {
         GuideState guideState = simulatorPlayer.getGuideState();
-        getStage(guideState.getCurrentStageId()).ifPresent(stage ->
-                progressView.updateStageProgress(simulatorPlayer, stage));
+        getStage(guideState.getCurrentStageId())
+                .ifPresent(stage -> progressView.updateStageProgress(simulatorPlayer, stage));
     }
 
     public void updateAllProgress() {
@@ -144,6 +144,7 @@ public class GuideService {
             if (simulatorPlayer.getGuideState().isSkipped()) {
                 continue;
             }
+
             updateStageProgress(simulatorPlayer);
             if (simulatorPlayer.getGuideState().getCurrentStageId() != null) {
                 nextStage(simulatorPlayer);
