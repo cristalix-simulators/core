@@ -24,9 +24,7 @@ import dev.matswuuu.simulator.battlepass.listener.BattlePassSkipLevelEventListen
 import dev.matswuuu.simulator.battlepass.listener.PlayerFlexibleNpcInteractBattlePassEventListener;
 import dev.matswuuu.simulator.booster.BoosterDonateProcessor;
 import dev.matswuuu.simulator.booster.BoosterService;
-import dev.matswuuu.simulator.booster.command.BoosterStartCommand;
-import dev.matswuuu.simulator.booster.command.BoosterStopCommand;
-import dev.matswuuu.simulator.booster.command.BoosterThxCommand;
+import dev.matswuuu.simulator.booster.command.BoosterCommand;
 import dev.matswuuu.simulator.booster.handler.GlobalStatBoosterHandler;
 import dev.matswuuu.simulator.booster.handler.LocalStatBoosterHandler;
 import dev.matswuuu.simulator.chat.ChatService;
@@ -373,9 +371,7 @@ public abstract class SimulatorModule<T extends ConfigModule> extends AbstractMo
         commanderService.registerCommand(new GuideCommand(guideService, guideMenu));
         commanderService.registerCommand(new QuestCommand(questMenu));
         commanderService.registerCommand(new BattlePassCommand(battlePassMenu));
-        commanderService.registerCommand(new BoosterStartCommand(boosterService));
-        commanderService.registerCommand(new BoosterStopCommand(boosterService));
-        commanderService.registerCommand(new BoosterThxCommand(boosterService));
+        commanderService.registerCommand(new BoosterCommand(boosterService));
     }
 
     protected void registerStatConfig(ConfigSupplier<? extends GameObjectConfig> config) {
@@ -534,10 +530,9 @@ public abstract class SimulatorModule<T extends ConfigModule> extends AbstractMo
         donateService.registerProcessor(new LootBoxDonateProcessor(lootBoxService, perkService));
         donateService.registerProcessor(new AwakeningDonateProcessor(awakeningService, configModule.getAwakeningConfig()));
 
-        this.boosterService = new BoosterService(socketClient, SimulatorPlugin.NAMESPACE, Set.of(
-                new GlobalStatBoosterHandler(statService),
-                new LocalStatBoosterHandler(statService)
-        ));
+        this.boosterService = new BoosterService(socketClient, SimulatorPlugin.NAMESPACE);
+        boosterService.registerBoosterHandler(new GlobalStatBoosterHandler(statService, () -> boosterService.getRunningBoosters()));
+        boosterService.registerBoosterHandler(new LocalStatBoosterHandler(statService, () -> boosterService.getRunningBoosters()));
         boosterService.init();
         donateService.registerProcessor(new BoosterDonateProcessor(gameObjectService, playerService));
 

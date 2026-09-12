@@ -7,19 +7,40 @@ import dev.matswuuu.simulator.stat.StatProvider;
 import dev.matswuuu.simulator.stat.StatService;
 
 import java.util.Collection;
-import java.util.Collections;
 import java.util.Map;
 import java.util.Set;
 import java.util.UUID;
 import java.util.concurrent.ConcurrentHashMap;
+import java.util.function.Supplier;
 
 public abstract class StatBoosterHandler implements BoosterHandler {
 
     private final StatService statService;
-    private final Map<String, Map<UUID, BonusStatProvider>> providers = new ConcurrentHashMap<>();
+    private final Supplier<Collection<Booster>> activeBoosters;
+    private final Map<UUID, BoosterStatProvider> providers = new ConcurrentHashMap<>();
 
-    public StatBoosterHandler(StatService statService) {
+    public StatBoosterHandler(StatService statService,
+                              Supplier<Collection<Booster>> activeBoosters) {
         this.statService = statService;
+        this.activeBoosters = activeBoosters;
+    }
+
+    public void registerProvider(SimulatorPlayer simulatorPlayer) {
+        providers.computeIfAbsent(simulatorPlayer.getId(), playerId -> {
+            BoosterStatProvider provider = new BoosterStatProvider(playerId, getBoosterType());
+            simulatorPlayer.registerStatProvider(provider);
+            return provider;
+        });
+    }
+
+    @Override
+    public void applyBooster(SimulatorPlayer simulatorPlayer, Booster booster) {
+        simulatorPlayer.invalidateStatCache(Set.of(booster.getBuff()));
+    }
+
+    @Override
+    public void removeBooster(SimulatorPlayer simulatorPlayer, Booster booster) {
+        simulatorPlayer.invalidateStatCache(Set.of(booster.getBuff()));
     }
 
     protected Stat createBonusStat(Booster booster) {
@@ -29,42 +50,23 @@ public abstract class StatBoosterHandler implements BoosterHandler {
         return stat;
     }
 
-    @Override
-    public void applyBooster(SimulatorPlayer simulatorPlayer, Booster booster) {
-        BonusStatProvider provider = new BonusStatProvider(createBonusStat(booster));
-        providers.computeIfAbsent(booster.getQueueId(), _ -> new ConcurrentHashMap<>())
-                .put(simulatorPlayer.getId(), provider);
-        simulatorPlayer.registerStatProvider(provider);
-        simulatorPlayer.invalidateStatCache(Set.of(booster.getBuff()));
-    }
+    private class BoosterStatProvider implements StatProvider {
 
-    @Override
-    public void removeBooster(SimulatorPlayer simulatorPlayer, Booster booster) {
-        Map<UUID, BonusStatProvider> queueProviders = providers.get(booster.getQueueId());
-        if (queueProviders == null) return;
+        private final UUID playerId;
+        private final Booster.Type boosterType;
 
-        BonusStatProvider provider = queueProviders.remove(simulatorPlayer.getId());
-        if (provider == null) return;
-
-        provider.clear();
-        simulatorPlayer.invalidateStatCache(Set.of(booster.getBuff()));
-    }
-
-    private static class BonusStatProvider implements StatProvider {
-
-        private volatile Collection<Stat> stats;
-
-        BonusStatProvider(Stat stat) {
-            this.stats = Collections.singleton(stat);
-        }
-
-        void clear() {
-            this.stats = Collections.emptySet();
+        BoosterStatProvider(UUID playerId, Booster.Type boosterType) {
+            this.playerId = playerId;
+            this.boosterType = boosterType;
         }
 
         @Override
         public Collection<Stat> getStats() {
-            return stats;
+            return activeBoosters.get().stream()
+                    .filter(booster -> booster.getType() == boosterType)
+                    .filter(booster -> boosterType != Booster.Type.LOCAL || booster.getBuyer().equals(playerId))
+                    .map(StatBoosterHandler.this::createBonusStat)
+                    .toList();
         }
 
     }

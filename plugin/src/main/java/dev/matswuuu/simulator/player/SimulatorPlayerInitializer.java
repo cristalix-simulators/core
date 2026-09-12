@@ -3,6 +3,8 @@ package dev.matswuuu.simulator.player;
 import dev.matswuuu.config.ConfigSupplier;
 import dev.matswuuu.simulator.battlepass.BattlePassService;
 import dev.matswuuu.simulator.booster.BoosterService;
+import dev.matswuuu.simulator.booster.handler.GlobalStatBoosterHandler;
+import dev.matswuuu.simulator.booster.handler.LocalStatBoosterHandler;
 import dev.matswuuu.simulator.event.EventService;
 import dev.matswuuu.simulator.game.GameObject;
 import dev.matswuuu.simulator.game.aura.AuraService;
@@ -96,6 +98,13 @@ public abstract class SimulatorPlayerInitializer<T extends SimulatorPlayer> {
         this.keyBindings.addAll(Arrays.asList(keyBindings));
     }
 
+    private void registerBoosterProviders(SimulatorPlayer simulatorPlayer) {
+        boosterService.getBoosterHandler(GlobalStatBoosterHandler.class)
+                .ifPresent(handler -> handler.registerProvider(simulatorPlayer));
+        boosterService.getBoosterHandler(LocalStatBoosterHandler.class)
+                .ifPresent(handler -> handler.registerProvider(simulatorPlayer));
+    }
+
     public void initializeData(T simulatorPlayer) {
         SimulatorPlayerInventory playerInventory = simulatorPlayer.getInventory();
         playerService.initializeInventory(playerInventory);
@@ -118,6 +127,7 @@ public abstract class SimulatorPlayerInitializer<T extends SimulatorPlayer> {
         }
 
         battlePassService.resetPlayerQuests(simulatorPlayer);
+        registerBoosterProviders(simulatorPlayer);
     }
 
     public void initializePlayer(T simulatorPlayer) {

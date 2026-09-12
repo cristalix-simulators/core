@@ -10,12 +10,14 @@ import org.bukkit.entity.Player;
 
 import java.util.Collection;
 import java.util.UUID;
+import java.util.function.Supplier;
 import java.util.stream.Collectors;
 
 public class GlobalStatBoosterHandler extends StatBoosterHandler {
 
-    public GlobalStatBoosterHandler(StatService statService) {
-        super(statService);
+    public GlobalStatBoosterHandler(StatService statService,
+                                    Supplier<Collection<Booster>> activeBoosters) {
+        super(statService, activeBoosters);
     }
 
     @Override
@@ -34,7 +36,7 @@ public class GlobalStatBoosterHandler extends StatBoosterHandler {
     public void applyBooster(SimulatorPlayer simulatorPlayer, Booster booster) {
         super.applyBooster(simulatorPlayer, booster);
         NotificationService.send(simulatorPlayer, new Notification()
-                .setMessage("§aGlobal booster §f%s §ax%s §aactivated by §f%s§a!".formatted(
+                .setMessage("§a%s §7x%s §7запущен игроком §a%s".formatted(
                         booster.getLocalizedName(), (int) booster.getValue(), playerName(booster.getBuyer())))
                 .setStoreInHistory(true));
     }
@@ -43,14 +45,14 @@ public class GlobalStatBoosterHandler extends StatBoosterHandler {
     public void removeBooster(SimulatorPlayer simulatorPlayer, Booster booster) {
         super.removeBooster(simulatorPlayer, booster);
         NotificationService.send(simulatorPlayer, new Notification()
-                .setMessage("§cGlobal booster §f%s §cended.".formatted(booster.getLocalizedName()))
+                .setMessage("§c%s§7 закончился".formatted(booster.getLocalizedName()))
                 .setStoreInHistory(true));
     }
 
     @Override
     public void extendBooster(SimulatorPlayer simulatorPlayer, Booster booster, long milliseconds) {
         NotificationService.send(simulatorPlayer, new Notification()
-                .setMessage("§aGlobal booster §f%s §aextended.".formatted(booster.getLocalizedName()))
+                .setMessage("§a%s§7 был продлен".formatted(booster.getLocalizedName()))
                 .setStoreInHistory(true));
     }
 
