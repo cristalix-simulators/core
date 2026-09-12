@@ -13,13 +13,19 @@ import java.util.concurrent.CompletableFuture;
 public interface ChatFormatter {
 
     ChatFormatter REALM_FORMATTER = (_, metadata) -> {
-        int realmId = (int) metadata.get(ChatConstant.REALM);
+        int realmId = getInt(metadata.get(ChatConstant.REALM));
         return new ComponentBuilder(new TextComponent(" §8[#%s]".formatted(realmId)))
 //                .event(new HoverEvent(HoverEvent.Action.SHOW_TEXT,
 //                        TextComponent.fromLegacyText("Перейти на реалм #%s".formatted(realmId))))
 //                .event(new ClickEvent(ClickEvent.Action.RUN_COMMAND, "/realm " + realmId))
                 .create();
     };
+
+    static int getInt(Object value) {
+        return value instanceof Number number
+                ? number.intValue()
+                : value instanceof String string ? Integer.parseInt(string) : 0;
+    }
 
     BaseComponent[] format(UUID playerId, Map<String, Object> metadata);
 
