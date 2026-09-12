@@ -47,8 +47,10 @@ public abstract class UseItemHandler<
         T simulatorPlayer = player.getBungeePlayer();
         SimulatorPlayerInventory inventory = simulatorPlayer.getInventory();
         inventory.<O>getItem(payload.getItemName()).ifPresent(item -> {
-            BigNumber usedQuantity = onUseItem(simulatorPlayer, item, quantity);
-            takeItem(simulatorPlayer, item, usedQuantity);
+            if (GenericUtils.matchByGenericSuperClass(getClass(), simulatorPlayer, item)) {
+                BigNumber usedQuantity = onUseItem(simulatorPlayer, item, quantity);
+                takeItem(simulatorPlayer, item, usedQuantity);
+            }
         });
     }
 
