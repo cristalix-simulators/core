@@ -22,7 +22,7 @@ public interface RequirementHandler<C extends RequirementTarget, R extends Requi
     default double getProgress(C target, R requirement) {
         BigNumber required = getRequired(requirement);
         BigNumber completed = getCompleted(target, requirement);
-        return completed.divide(required).toDouble();
+        return completed.copy().divide(required).toDouble();
     }
 
     default boolean isCompleted(C target, R requirement) {
