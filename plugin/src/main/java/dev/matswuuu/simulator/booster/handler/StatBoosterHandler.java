@@ -33,6 +33,10 @@ public abstract class StatBoosterHandler implements BoosterHandler {
         });
     }
 
+    public void invalidateProvider(SimulatorPlayer simulatorPlayer) {
+        providers.remove(simulatorPlayer.getId());
+    }
+
     @Override
     public void applyBooster(SimulatorPlayer simulatorPlayer, Booster booster) {
         simulatorPlayer.invalidateStatCache(Set.of(booster.getBuff()));
