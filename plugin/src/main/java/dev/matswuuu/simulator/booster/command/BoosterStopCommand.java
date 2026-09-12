@@ -2,6 +2,7 @@ package dev.matswuuu.simulator.booster.command;
 
 import dev.matswuuu.simulator.booster.BoosterService;
 import dev.matswuuu.simulator.util.CommandUtils;
+import dev.matswuuu.simulator.util.CommandUtils;
 import ru.cristalix.core.commander.BukkitCommand;
 import ru.cristalix.core.commander.argument.StringArgument;
 import ru.cristalix.core.commander.execution.BukkitCommandExecution;
@@ -15,8 +16,8 @@ public class BoosterStopCommand extends BukkitCommand {
     private final BoosterService boosterService;
 
     public BoosterStopCommand(BoosterService boosterService) {
-        super("booster-stop");
-        setAliases(CommandUtils.getAllAliases("booster-stop"));
+        super("stop");
+        setAliases(CommandUtils.getAllAliases("stop"));
         this.boosterService = boosterService;
         setPermission("simulator.booster.stop");
         setArguments(queueArgument);
