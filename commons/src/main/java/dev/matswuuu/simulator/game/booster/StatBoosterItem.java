@@ -8,7 +8,7 @@ import lombok.EqualsAndHashCode;
 @Data
 public class StatBoosterItem extends BoosterItem {
 
-    public static final String TYPE = BoosterItem.TYPE;
+    public static final String TYPE = "stat-booster";
 
     private Stat stat;
 
