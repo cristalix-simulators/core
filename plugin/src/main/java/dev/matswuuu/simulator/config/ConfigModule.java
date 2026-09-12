@@ -92,7 +92,7 @@ public abstract class ConfigModule extends BaseConfigModule {
         this.lootBoxConfig = service.registerConfig(LootBoxConfig.class, "simulator.lootBox");
         this.statConfig = service.registerConfig(StatConfig.class, "simulator.stat");
         this.gameResourceConfig = service.registerConfig(GameResourceConfig.class, "simulator.resource");
-        this.boosterItemConfig = service.registerConfig(BoosterItemConfig.class, "simulator.boosterItem");
+        this.boosterItemConfig = service.registerConfig(BoosterItemConfig.class, "simulator.booster");
         this.auraConfig = service.registerConfig(AuraConfig.class, "simulator.aura");
         this.petConfig = service.registerConfig(PetConfig.class, "simulator.pet");
         this.perkConfig = service.registerConfig(PerkConfig.class, "simulator.perk");
