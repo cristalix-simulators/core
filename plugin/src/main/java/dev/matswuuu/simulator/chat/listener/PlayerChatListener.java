@@ -1,11 +1,13 @@
 package dev.matswuuu.simulator.chat.listener;
 
 import dev.matswuuu.simulator.SimulatorPlugin;
+import dev.matswuuu.simulator.bot.SendBotNotificationPayload;
 import dev.matswuuu.simulator.chat.ChatConstant;
 import dev.matswuuu.simulator.chat.ChatService;
 import dev.matswuuu.simulator.chat.PlayerSendChatMessagePayload;
 import gg.cristalix.wada.component.multichat.event.PlayerMultiChatEvent;
 import lombok.extern.slf4j.Slf4j;
+import net.md_5.bungee.api.chat.BaseComponent;
 import org.bukkit.entity.Player;
 import org.bukkit.event.EventHandler;
 import org.bukkit.event.Listener;
@@ -40,15 +42,28 @@ public class PlayerChatListener implements Listener {
                 ChatConstant.REALM, realmService.getCurrentRealmInfo().getRealmId().getId()
         );
 
-        PlayerSendChatMessagePayload chatEvent = new PlayerSendChatMessagePayload(
+        var chatPayload = new PlayerSendChatMessagePayload(
                 playerId,
                 message,
                 null,
                 metadata,
                 null
         );
-        socketClient.write(SimulatorPlugin.NAMESPACE, chatEvent);
-        chatService.onMessageReceived(chatEvent);
+        socketClient.write(SimulatorPlugin.NAMESPACE, chatPayload);
+
+        chatService.onMessageReceived(chatPayload);
+        chatService.formatMessage(chatPayload).thenAccept(v -> {
+            if (v.length == 0) {
+                return;
+            }
+            SendBotNotificationPayload notificationPayload = new SendBotNotificationPayload(
+                    "`" + BaseComponent.toLegacyText(v)
+                            .replaceAll("§.", "")
+                            .replaceAll("¨[0-9a-fA-F]{6}", "") + "`",
+                    SendBotNotificationPayload.CHAT
+            );
+            socketClient.write(SimulatorPlugin.NAMESPACE, notificationPayload);
+        });
         log.info("{} chat '{}'", playerId, message);
     }
 
