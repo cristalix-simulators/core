@@ -3,7 +3,11 @@ package dev.matswuuu.simulator.quest;
 import dev.matswuuu.message.MessageService;
 import dev.matswuuu.simulator.player.SimulatorPlayer;
 import dev.matswuuu.simulator.quest.payload.QuestMenuPayload;
-import dev.matswuuu.simulator.quest.requirement.QuestRequirement;
+import dev.matswuuu.simulator.requriement.RequirementService;
+import dev.matswuuu.simulator.requriement.config.Requirement;
+import dev.matswuuu.simulator.reward.RewardService;
+import dev.matswuuu.simulator.reward.config.Reward;
+import dev.matswuuu.simulator.util.Description;
 
 import java.util.ArrayList;
 import java.util.LinkedHashMap;
@@ -13,11 +17,17 @@ import java.util.Map;
 public class QuestMenu {
 
     private final QuestService questService;
+    private final RequirementService requirementService;
+    private final RewardService rewardService;
     private final MessageService messageService;
 
     public QuestMenu(QuestService questService,
+                     RequirementService requirementService,
+                     RewardService rewardService,
                      MessageService messageService) {
         this.questService = questService;
+        this.requirementService = requirementService;
+        this.rewardService = rewardService;
         this.messageService = messageService;
     }
 
@@ -30,18 +40,31 @@ public class QuestMenu {
                     if (quest == null || quest.getId() == null) {
                         continue;
                     }
-                    List<QuestRequirement> requirements = new ArrayList<>();
+                    List<QuestMenuPayload.Requirement> requirements = new ArrayList<>();
                     if (quest.getRequirements() != null) {
-                        quest.getRequirements().forEach(requirement -> {
-                            if (requirement != null && requirement.getId() != null) {
-                                requirements.add(new QuestRequirement(requirement.getId()));
+                        for (Requirement requirement : quest.getRequirements()) {
+                            if (requirement == null) {
+                                continue;
                             }
-                        });
+                            Description description = requirementService.getDescription(simulatorPlayer, requirement);
+                            double progress = requirementService.getRequirementProgress(simulatorPlayer, requirement);
+                            requirements.add(new QuestMenuPayload.Requirement(description, progress));
+                        }
+                    }
+                    List<QuestMenuPayload.Reward> rewards = new ArrayList<>();
+                    if (quest.getRewards() != null) {
+                        for (Reward reward : quest.getRewards()) {
+                            if (reward == null) {
+                                continue;
+                            }
+                            Description description = rewardService.getDescription(simulatorPlayer, null, reward);
+                            rewards.add(new QuestMenuPayload.Reward(description));
+                        }
                     }
                     quests.put(quest.getId(), new QuestMenuPayload.QuestData(
                             quest.getId(),
                             requirements,
-                            quest.getRewards()
+                            rewards
                     ));
                 }
             }

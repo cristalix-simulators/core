@@ -1,7 +1,7 @@
 package dev.matswuuu.simulator.quest.config;
 
-import dev.matswuuu.simulator.quest.config.reward.QuestRewardDefinition;
 import dev.matswuuu.simulator.requriement.config.Requirement;
+import dev.matswuuu.simulator.reward.config.Reward;
 import jakarta.validation.Valid;
 import jakarta.validation.constraints.NotBlank;
 import jakarta.validation.constraints.NotEmpty;
@@ -17,6 +17,6 @@ public class QuestDefinition {
     @NotEmpty
     private List<@Valid Requirement> requirements;
     @NotEmpty
-    private List<@Valid QuestRewardDefinition> rewards;
+    private List<@Valid Reward> rewards;
 
 }
