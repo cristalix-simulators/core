@@ -3,6 +3,7 @@ package dev.matswuuu.simulator.booster;
 import lombok.AllArgsConstructor;
 import lombok.Builder;
 import lombok.Data;
+import lombok.Getter;
 import lombok.NoArgsConstructor;
 
 import java.util.HashSet;
@@ -78,8 +79,15 @@ public class Booster {
     }
 
     public enum Type {
-        LOCAL,
-        GLOBAL
+        LOCAL("CYAN_LIGHT"),
+        GLOBAL("BLUE_LIGHT");
+
+        @Getter
+        private final String color;
+
+        Type(String color) {
+            this.color = color;
+        }
     }
 
 }

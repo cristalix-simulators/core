@@ -9,6 +9,7 @@ import dev.matswuuu.simulator.notification.NotificationService;
 import dev.matswuuu.simulator.player.SimulatorPlayer;
 import dev.matswuuu.simulator.stat.StatService;
 import gg.cristalix.wada.Wada;
+import gg.cristalix.wada.color.palette.Palette;
 import gg.cristalix.wada.component.alert.data.ItemTitle;
 import org.bukkit.Bukkit;
 import org.bukkit.entity.Player;
@@ -48,12 +49,32 @@ public class GlobalStatBoosterHandler extends StatBoosterHandler {
     }
 
     @Override
+    public CompletableFuture<gg.cristalix.wada.component.booster.data.Booster> buildBooster(Booster booster) {
+        UUID buyer = booster.getBuyer();
+        return getPlayerName(buyer).thenApply(playerName -> {
+            gg.cristalix.wada.component.booster.data.Booster wadaBooster =
+                    gg.cristalix.wada.component.booster.data.Booster.builder()
+                            .emoji(booster.getEmoji())
+                            .title("x" + booster.getValue())
+                            .description(booster.getDescription())
+                            .startTimestamp(booster.getStartTime())
+                            .endTimestamp(booster.getEndTime())
+                            .color(Palette.getByName(booster.getType().getColor()))
+                            .ownerName(playerName)
+                            .thankingEnabled(true)
+                            .build();
+            wadaBooster.getThankedPlayers().add(buyer);
+            return wadaBooster;
+        });
+    }
+
+    @Override
     public void applyBooster(SimulatorPlayer simulatorPlayer, Booster booster) {
         super.applyBooster(simulatorPlayer, booster);
         getPlayerName(booster.getBuyer()).thenAccept(playerName -> {
             NotificationService.send(simulatorPlayer, new Notification()
                     .setMessage("§a%s §7x%s §7запущен игроком %s".formatted(
-                            booster.getLocalizedName(), (int) booster.getValue(), playerName))
+                            booster.getLocalizedName(), booster.getValue(), playerName))
                     .setStoreInHistory(true));
             sendBoosterTitle(booster, playerName);
         });

@@ -5,6 +5,7 @@ import dev.matswuuu.simulator.player.SimulatorPlayer;
 
 import java.util.Collection;
 import java.util.UUID;
+import java.util.concurrent.CompletableFuture;
 
 public interface BoosterHandler {
 
@@ -15,6 +16,8 @@ public interface BoosterHandler {
     Booster.Type getBoosterType();
 
     Collection<UUID> getPlayers(Booster booster);
+
+    CompletableFuture<gg.cristalix.wada.component.booster.data.Booster> buildBooster(Booster booster);
 
     void applyBooster(SimulatorPlayer simulatorPlayer, Booster booster);
 
