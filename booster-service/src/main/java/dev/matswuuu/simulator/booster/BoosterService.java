@@ -55,10 +55,18 @@ public class BoosterService {
     }
 
     public static String humanReadableFormat(Duration duration) {
-        return duration.toString()
-                .substring(2)
-                .replaceAll("(\\d[HMS])(?!$)", "$1 ")
-                .toLowerCase();
+        long totalSeconds = duration.getSeconds();
+        long days = totalSeconds / 86400;
+        long hours = (totalSeconds % 86400) / 3600;
+        long minutes = (totalSeconds % 3600) / 60;
+        long seconds = totalSeconds % 60;
+
+        StringBuilder result = new StringBuilder();
+        if (days > 0) result.append(days).append("д ");
+        if (hours > 0) result.append(hours).append("ч ");
+        if (minutes > 0) result.append(minutes).append("мин ");
+        if (seconds > 0 || result.isEmpty()) result.append(seconds).append("с");
+        return result.toString().trim();
     }
 
     private boolean isRunning(String queueId) {
@@ -167,7 +175,7 @@ public class BoosterService {
                 String playerName = context.toDisplayName();
                 Duration duration = Duration.ofMillis(booster.getDuration());
                 var payload = new SendBotNotificationPayload(
-                        "Активирован бустер **%s** от **%s** **x%s** длительностью **%s**!".formatted(
+                        "Активирован бустер **%s** от **%s** **x%s** длительностью **%s**".formatted(
                                 booster.getLocalizedName(),
                                 playerName,
                                 (int) booster.getValue(),
