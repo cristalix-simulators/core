@@ -531,7 +531,7 @@ public abstract class SimulatorModule<T extends ConfigModule> extends AbstractMo
         donateService.registerProcessor(new AwakeningDonateProcessor(awakeningService, configModule.getAwakeningConfig()));
 
         this.boosterService = new BoosterService(socketClient, SimulatorPlugin.NAMESPACE);
-        boosterService.registerBoosterHandler(new GlobalStatBoosterHandler(statService, () -> boosterService.getRunningBoosters()));
+        boosterService.registerBoosterHandler(new GlobalStatBoosterHandler(statService, () -> boosterService.getRunningBoosters(), tabService, gameObjectService));
         boosterService.registerBoosterHandler(new LocalStatBoosterHandler(statService, () -> boosterService.getRunningBoosters()));
         boosterService.init();
         donateService.registerProcessor(new BoosterDonateProcessor(gameObjectService, playerService));
