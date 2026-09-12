@@ -3,6 +3,9 @@ package dev.matswuuu.simulator.game.booster;
 import dev.matswuuu.simulator.booster.Booster;
 import dev.matswuuu.simulator.booster.BoosterService;
 import dev.matswuuu.simulator.game.UseItemHandler;
+import dev.matswuuu.simulator.game.booster.BoosterItem;
+import dev.matswuuu.simulator.notification.Notification;
+import dev.matswuuu.simulator.notification.NotificationService;
 import dev.matswuuu.simulator.number.BigNumber;
 import dev.matswuuu.simulator.player.SimulatorPlayer;
 import dev.matswuuu.simulator.player.SimulatorPlayerService;
@@ -27,11 +30,11 @@ public class UseBoosterItemHandler extends UseItemHandler<SimulatorPlayer, Boost
                 .buyer(buyer)
                 .buff(item.getBuff())
                 .value(item.getValue())
-                .localizedName(item.getDisplayName())
+                .localizedName(item.getLocalizedName())
                 .emoji(item.getEmoji())
                 .description(item.getDescription())
                 .startTime(0)
-                .endTime(item.getDuration().toMillis())
+                .endTime(item.getDurationMillis())
                 .build();
     }
 
