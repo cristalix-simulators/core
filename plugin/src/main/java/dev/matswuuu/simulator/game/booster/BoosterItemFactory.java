@@ -26,6 +26,7 @@ public class BoosterItemFactory implements GameObjectFactory<StatBoosterItemDefi
             item.setDisplayName(definition.getDisplayName());
             item.setDescription(definition.getDescription());
             item.setTextureDisplay(definition.getTextureDisplay());
+            item.setItemDisplay(definition.getItemDisplay());
             item.setBoosterType(definition.getBoosterType());
             item.setStat(definition.getStat().copy());
             item.setDuration(definition.getDuration());

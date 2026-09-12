@@ -3,6 +3,7 @@ package dev.matswuuu.simulator.game.booster.config;
 import dev.matswuuu.simulator.game.GameObjectDefinition;
 import dev.matswuuu.simulator.game.booster.BoosterItem;
 import dev.matswuuu.simulator.visual.display.Display;
+import dev.matswuuu.simulator.visual.display.item.BukkitItemDisplay;
 import dev.matswuuu.simulator.visual.display.texture.TextureDisplay;
 import jakarta.validation.constraints.NotBlank;
 import jakarta.validation.constraints.NotNull;
@@ -20,6 +21,7 @@ public abstract class BoosterItemDefinition implements GameObjectDefinition<Boos
     @NotBlank
     private String description;
     private TextureDisplay textureDisplay;
+    private BukkitItemDisplay itemDisplay;
     @NotBlank
     private String boosterType;
     private Duration duration;
