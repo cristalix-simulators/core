@@ -8,23 +8,18 @@ import lombok.EqualsAndHashCode;
 
 @EqualsAndHashCode(callSuper = true)
 @Data
-public class BoosterItemDocument extends GameObjectDocument<BoosterItem> {
+public abstract class BoosterItemDocument<T extends BoosterItem> extends GameObjectDocument<T> {
 
     private BigNumberDocument quantity;
 
     @Override
-    protected BoosterItem read() {
-        return new BoosterItem();
-    }
-
-    @Override
-    protected void write(BoosterItem object) {
+    protected void write(T object) {
         super.write(object);
         setQuantity(BigNumberDocument.from(object.getQuantity()));
     }
 
     @Override
-    protected void bind(BoosterItem object) {
+    protected void bind(T object) {
         object.setName(getName());
         object.setQuantity(BigNumberDocument.to(getQuantity()));
     }

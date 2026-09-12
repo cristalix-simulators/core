@@ -1,19 +1,19 @@
 package dev.matswuuu.simulator.game.booster;
 
 import dev.matswuuu.simulator.game.GameObjectFactory;
-import dev.matswuuu.simulator.game.booster.config.BoosterItemDefinition;
+import dev.matswuuu.simulator.game.booster.config.StatBoosterItemDefinition;
 import dev.matswuuu.simulator.number.BigNumber;
 
-public class BoosterItemFactory implements GameObjectFactory<BoosterItemDefinition, BoosterItem> {
+public class BoosterItemFactory implements GameObjectFactory<StatBoosterItemDefinition, StatBoosterItem> {
 
     @Override
     public Class<?> getDefinitionType() {
-        return BoosterItemDefinition.class;
+        return StatBoosterItemDefinition.class;
     }
 
     @Override
-    public BoosterItem create(BoosterItemDefinition definition) {
-        BoosterItem item = new BoosterItem();
+    public StatBoosterItem create(StatBoosterItemDefinition definition) {
+        StatBoosterItem item = new StatBoosterItem();
         item.setName(definition.getName());
         item.setQuantity(new BigNumber(0));
         normalize(definition, item);
@@ -21,14 +21,13 @@ public class BoosterItemFactory implements GameObjectFactory<BoosterItemDefiniti
     }
 
     @Override
-    public void normalize(BoosterItemDefinition definition, BoosterItem item) {
+    public void normalize(StatBoosterItemDefinition definition, StatBoosterItem item) {
         if (definition.supports(item)) {
             item.setDisplayName(definition.getDisplayName());
             item.setDescription(definition.getDescription());
             item.setTextureDisplay(definition.getTextureDisplay());
             item.setBoosterType(definition.getBoosterType());
-            item.setBuff(definition.getBuff());
-            item.setValue(definition.getValue());
+            item.setStat(definition.getStat().copy());
             item.setDuration(definition.getDuration());
             item.setEmoji(definition.getEmoji());
         }

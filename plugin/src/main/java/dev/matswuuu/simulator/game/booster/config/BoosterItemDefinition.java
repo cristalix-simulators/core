@@ -11,7 +11,7 @@ import lombok.Data;
 import java.time.Duration;
 
 @Data
-public class BoosterItemDefinition implements GameObjectDefinition<BoosterItem> {
+public abstract class BoosterItemDefinition implements GameObjectDefinition<BoosterItem> {
 
     @NotBlank
     private String name;
@@ -22,9 +22,6 @@ public class BoosterItemDefinition implements GameObjectDefinition<BoosterItem> 
     private TextureDisplay textureDisplay;
     @NotBlank
     private String boosterType;
-    @NotBlank
-    private String buff;
-    private float value;
     private Duration duration;
     private String emoji;
 

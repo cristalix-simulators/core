@@ -54,7 +54,7 @@ import dev.matswuuu.simulator.game.GameObjectConfig;
 import dev.matswuuu.simulator.game.GameObjectService;
 import dev.matswuuu.simulator.game.aura.AuraFactory;
 import dev.matswuuu.simulator.game.aura.AuraService;
-import dev.matswuuu.simulator.game.booster.BoosterItem;
+import dev.matswuuu.simulator.game.booster.StatBoosterItem;
 import dev.matswuuu.simulator.game.booster.BoosterItemFactory;
 import dev.matswuuu.simulator.game.booster.UseBoosterItemHandler;
 import dev.matswuuu.simulator.game.aura.inventory.AuraSelectableItemUpdateListener;
@@ -390,7 +390,7 @@ public abstract class SimulatorModule<T extends ConfigModule> extends AbstractMo
     @Override
     public void preInit() {
         GameObject.REGISTRY.registerSubtype(GameResource.TYPE, GameResource.class);
-        GameObject.REGISTRY.registerSubtype(BoosterItem.TYPE, BoosterItem.class);
+        GameObject.REGISTRY.registerSubtype(StatBoosterItem.TYPE, StatBoosterItem.class);
         GameObject.REGISTRY.registerSubtype(Aura.TYPE, Aura.class);
         GameObject.REGISTRY.registerSubtype(Pet.TYPE, Pet.class);
         GameObject.REGISTRY.registerSubtype(Perk.TYPE, Perk.class);
