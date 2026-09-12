@@ -143,14 +143,13 @@ public class DonateService {
 
     public CompletableFuture<InvoiceResult> proceedPurchase(SimulatorPlayer simulatorPlayer,
                                                             PurchaseData<?> purchaseData) {
-        UUID playerId = simulatorPlayer.getId();
-
         Player player = simulatorPlayer.getPlayer();
         if (player.hasPermission("simulator.donate.free-donate")) {
             processPurchase(simulatorPlayer, purchaseData);
             return CompletableFuture.completedFuture(BYPASS_RESULT);
         }
 
+        UUID playerId = simulatorPlayer.getId();
         return invoiceService.bill(playerId, purchaseData.invoice())
                 .whenComplete((result, e) -> {
                     if (e != null) {
