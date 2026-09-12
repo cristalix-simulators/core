@@ -2,6 +2,7 @@ package dev.matswuuu.simulator.player;
 
 import dev.matswuuu.config.ConfigSupplier;
 import dev.matswuuu.simulator.battlepass.BattlePassService;
+import dev.matswuuu.simulator.booster.BoosterService;
 import dev.matswuuu.simulator.event.EventService;
 import dev.matswuuu.simulator.game.GameObject;
 import dev.matswuuu.simulator.game.aura.AuraService;
@@ -53,6 +54,7 @@ public abstract class SimulatorPlayerInitializer<T extends SimulatorPlayer> {
     protected final ConfigSupplier<GameResourceConfig> resourceConfig;
     protected final GuideService guideService;
     protected final BattlePassService battlePassService;
+    protected final BoosterService boosterService;
 
     protected SimulatorPlayerInitializer(String bindCategory,
                                          SimulatorWorldService worldService,
@@ -67,9 +69,10 @@ public abstract class SimulatorPlayerInitializer<T extends SimulatorPlayer> {
                                          PlayerSettingsService settingsService,
                                          NotificationService notificationService,
                                          VisualObjectService visualObjectService,
-                                         ConfigSupplier<GameResourceConfig> resourceConfig,
-                                         GuideService guideService,
-                                         BattlePassService battlePassService) {
+                                          ConfigSupplier<GameResourceConfig> resourceConfig,
+                                          GuideService guideService,
+                                          BattlePassService battlePassService,
+                                          BoosterService boosterService) {
         this.bindCategory = bindCategory;
         this.worldService = worldService;
         this.playerService = playerService;
@@ -86,6 +89,7 @@ public abstract class SimulatorPlayerInitializer<T extends SimulatorPlayer> {
         this.resourceConfig = resourceConfig;
         this.guideService = guideService;
         this.battlePassService = battlePassService;
+        this.boosterService = boosterService;
     }
 
     public void addKeyBindings(KeyBinding... keyBindings) {
@@ -131,6 +135,8 @@ public abstract class SimulatorPlayerInitializer<T extends SimulatorPlayer> {
                 .ifPresent(activeAura -> auraService.setSelected(simulatorPlayer, activeAura, true));
         simulatorPlayer.getActivePets()
                 .forEach(activePet -> petService.setSelected(simulatorPlayer, activePet, true));
+
+        boosterService.applyActiveBoosters(player);
 
         Wada.get().getKeyBindingManager().add(player, keyBindings);
     }

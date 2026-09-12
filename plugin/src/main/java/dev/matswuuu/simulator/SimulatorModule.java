@@ -22,6 +22,13 @@ import dev.matswuuu.simulator.battlepass.listener.BattlePassPurchaseEventListene
 import dev.matswuuu.simulator.battlepass.listener.BattlePassRewardEventListener;
 import dev.matswuuu.simulator.battlepass.listener.BattlePassSkipLevelEventListener;
 import dev.matswuuu.simulator.battlepass.listener.PlayerFlexibleNpcInteractBattlePassEventListener;
+import dev.matswuuu.simulator.booster.BoosterDonateProcessor;
+import dev.matswuuu.simulator.booster.BoosterService;
+import dev.matswuuu.simulator.booster.command.BoosterStartCommand;
+import dev.matswuuu.simulator.booster.command.BoosterStopCommand;
+import dev.matswuuu.simulator.booster.command.BoosterThxCommand;
+import dev.matswuuu.simulator.booster.handler.GlobalStatBoosterHandler;
+import dev.matswuuu.simulator.booster.handler.LocalStatBoosterHandler;
 import dev.matswuuu.simulator.chat.ChatService;
 import dev.matswuuu.simulator.chat.command.SimAlertCommand;
 import dev.matswuuu.simulator.chat.listener.PlayerChatListener;
@@ -49,6 +56,9 @@ import dev.matswuuu.simulator.game.GameObjectConfig;
 import dev.matswuuu.simulator.game.GameObjectService;
 import dev.matswuuu.simulator.game.aura.AuraFactory;
 import dev.matswuuu.simulator.game.aura.AuraService;
+import dev.matswuuu.simulator.game.booster.BoosterItem;
+import dev.matswuuu.simulator.game.booster.BoosterItemFactory;
+import dev.matswuuu.simulator.game.booster.UseBoosterItemHandler;
 import dev.matswuuu.simulator.game.aura.inventory.AuraSelectableItemUpdateListener;
 import dev.matswuuu.simulator.game.aura.inventory.RequestLoadItemsAuraPayloadListener;
 import dev.matswuuu.simulator.game.perk.Perk;
@@ -229,6 +239,7 @@ public abstract class SimulatorModule<T extends ConfigModule> extends AbstractMo
     protected ChatService chatService;
     protected QuestService questService;
     protected BattlePassService battlePassService;
+    protected BoosterService boosterService;
     protected VisualObjectService visualObjectService;
     protected WorldDisplayManager worldDisplayManager;
     protected MenuService menuService;
@@ -338,6 +349,7 @@ public abstract class SimulatorModule<T extends ConfigModule> extends AbstractMo
         messageService.registerListener(new RequestGlossaryItemsPayloadListener(glossaryMenu));
         messageService.registerListener(new ClickDonateButtonPayloadListener(donateButtonManager));
         messageService.registerListener(new ClickTutorialButtonPayloadListener(tutorialButtonManager));
+        messageService.registerListener(new UseBoosterItemHandler(playerService, boosterService));
     }
 
     @Override
@@ -361,6 +373,9 @@ public abstract class SimulatorModule<T extends ConfigModule> extends AbstractMo
         commanderService.registerCommand(new GuideCommand(guideService, guideMenu));
         commanderService.registerCommand(new QuestCommand(questMenu));
         commanderService.registerCommand(new BattlePassCommand(battlePassMenu));
+        commanderService.registerCommand(new BoosterStartCommand(boosterService));
+        commanderService.registerCommand(new BoosterStopCommand(boosterService));
+        commanderService.registerCommand(new BoosterThxCommand(boosterService));
     }
 
     protected void registerStatConfig(ConfigSupplier<? extends GameObjectConfig> config) {
@@ -379,6 +394,7 @@ public abstract class SimulatorModule<T extends ConfigModule> extends AbstractMo
     @Override
     public void preInit() {
         GameObject.REGISTRY.registerSubtype(GameResource.TYPE, GameResource.class);
+        GameObject.REGISTRY.registerSubtype(BoosterItem.TYPE, BoosterItem.class);
         GameObject.REGISTRY.registerSubtype(Aura.TYPE, Aura.class);
         GameObject.REGISTRY.registerSubtype(Pet.TYPE, Pet.class);
         GameObject.REGISTRY.registerSubtype(Perk.TYPE, Perk.class);
@@ -424,10 +440,12 @@ public abstract class SimulatorModule<T extends ConfigModule> extends AbstractMo
         this.statService = new StatService(configModule.getStatConfig());
         this.gameObjectService = new GameObjectService();
         gameObjectService.registerConfig(configModule.getGameResourceConfig());
+        gameObjectService.registerConfig(configModule.getBoosterItemConfig());
         registerStatConfig(configModule.getAuraConfig());
         registerStatConfig(configModule.getPetConfig());
         gameObjectService.registerConfig(configModule.getPerkConfig());
         gameObjectService.registerFactory(new GameResourceFactory());
+        gameObjectService.registerFactory(new BoosterItemFactory());
         gameObjectService.registerFactory(new AuraFactory(statService));
         gameObjectService.registerFactory(new PetFactory(statService));
         gameObjectService.registerFactory(new PerkFactory());
@@ -515,6 +533,13 @@ public abstract class SimulatorModule<T extends ConfigModule> extends AbstractMo
         donateService.registerProcessor(new BundleDonateProcessor(donateService, configModule.getDonateConfig()));
         donateService.registerProcessor(new LootBoxDonateProcessor(lootBoxService, perkService));
         donateService.registerProcessor(new AwakeningDonateProcessor(awakeningService, configModule.getAwakeningConfig()));
+
+        this.boosterService = new BoosterService(socketClient, SimulatorPlugin.NAMESPACE, Set.of(
+                new GlobalStatBoosterHandler(statService),
+                new LocalStatBoosterHandler(statService)
+        ));
+        boosterService.init();
+        donateService.registerProcessor(new BoosterDonateProcessor(gameObjectService, playerService));
 
         this.donateButtonManager = new DonateButtonManager(visualObjectService, worldService, donateService, configModule.getDonateButtonConfig());
         this.tutorialButtonManager = new TutorialButtonManager(visualObjectService, worldService, configModule.getTutorialButtonConfig());

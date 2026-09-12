@@ -5,6 +5,7 @@ import dev.matswuuu.config.ConfigurationService;
 import dev.matswuuu.simulator.awakening.config.AwakeningConfig;
 import dev.matswuuu.simulator.battlepass.config.BattlePassConfig;
 import dev.matswuuu.simulator.game.aura.config.AuraConfig;
+import dev.matswuuu.simulator.game.booster.config.BoosterItemConfig;
 import dev.matswuuu.simulator.game.perk.config.PerkConfig;
 import dev.matswuuu.simulator.game.pet.config.PetConfig;
 import dev.matswuuu.simulator.donate.config.DonateConfig;
@@ -43,6 +44,7 @@ public abstract class ConfigModule extends BaseConfigModule {
     private ConfigSupplier<LootBoxConfig> lootBoxConfig;
     private ConfigSupplier<StatConfig> statConfig;
     private ConfigSupplier<GameResourceConfig> gameResourceConfig;
+    private ConfigSupplier<BoosterItemConfig> boosterItemConfig;
     private ConfigSupplier<AuraConfig> auraConfig;
     private ConfigSupplier<PetConfig> petConfig;
     private ConfigSupplier<PerkConfig> perkConfig;
@@ -90,6 +92,7 @@ public abstract class ConfigModule extends BaseConfigModule {
         this.lootBoxConfig = service.registerConfig(LootBoxConfig.class, "simulator.lootBox");
         this.statConfig = service.registerConfig(StatConfig.class, "simulator.stat");
         this.gameResourceConfig = service.registerConfig(GameResourceConfig.class, "simulator.resource");
+        this.boosterItemConfig = service.registerConfig(BoosterItemConfig.class, "simulator.boosterItem");
         this.auraConfig = service.registerConfig(AuraConfig.class, "simulator.aura");
         this.petConfig = service.registerConfig(PetConfig.class, "simulator.pet");
         this.perkConfig = service.registerConfig(PerkConfig.class, "simulator.perk");
