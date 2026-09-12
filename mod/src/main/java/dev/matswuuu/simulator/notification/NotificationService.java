@@ -20,6 +20,7 @@ import gg.cristalix.enginex.render.context.type.Overlay;
 import gg.cristalix.enginex.settings.GameSettings;
 
 import java.util.ArrayList;
+import java.util.Collection;
 import java.util.Collections;
 import java.util.List;
 
@@ -124,7 +125,7 @@ public class NotificationService implements Bean {
         }
 
         if (notification.isStoreInHistory()) {
-            notificationHistory.add(notification);
+            notificationHistory.add(0, notification);
         }
 
         NotificationElement notificationElement = new NotificationElement(notification);
