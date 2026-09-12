@@ -9,6 +9,8 @@ import dev.matswuuu.simulator.element.HudService;
 import dev.matswuuu.simulator.event.EventMenuManager;
 import dev.matswuuu.simulator.game.GameObject;
 import dev.matswuuu.simulator.game.IdentifiableGameObject;
+import dev.matswuuu.simulator.game.booster.BoosterItem;
+import dev.matswuuu.simulator.game.booster.StatBoosterItem;
 import dev.matswuuu.simulator.game.perk.Perk;
 import dev.matswuuu.simulator.game.resource.GameResource;
 import dev.matswuuu.simulator.glossary.GlossaryMenuManager;
@@ -68,6 +70,7 @@ public abstract class SimulatorMod extends Mod {
 
         GameObject.REGISTRY.registerSubtype(GameResource.TYPE, GameResource.class);
         GameObject.REGISTRY.registerSubtype(Perk.TYPE, Perk.class);
+        GameObject.REGISTRY.registerSubtype(StatBoosterItem.TYPE, StatBoosterItem.class);
 
         MessageUtils.registerDeserializer(Stat.REGISTRY);
         MessageUtils.registerDeserializer(StatRange.REGISTRY);
