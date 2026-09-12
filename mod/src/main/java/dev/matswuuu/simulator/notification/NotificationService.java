@@ -1,7 +1,12 @@
 package dev.matswuuu.simulator.notification;
 
+import com.google.gson.JsonArray;
+import com.google.gson.JsonElement;
+import com.google.gson.JsonObject;
+import dev.matswuuu.message.JsonUtils;
 import dev.matswuuu.message.MessageService;
 import dev.matswuuu.simulator.Bean;
+import dev.matswuuu.simulator.SimulatorMod;
 import dev.xdark.clientapi.event.lifecycle.GameTickPre;
 import gg.cristalix.enginex.Enginex;
 import gg.cristalix.enginex.animation.Animation;
@@ -38,6 +43,13 @@ public class NotificationService implements Bean {
 
     @Override
     public void init() {
+        JsonObject data = SimulatorMod.get().getData();
+        if (data.has("notificationHistory")) {
+            for (JsonElement element : data.getAsJsonArray("notificationHistory")) {
+                notificationHistory.add(JsonUtils.GSON.fromJson(element, Notification.class));
+            }
+        }
+
         notificationContainer = new Container()
                 .setSize(new V3(CONTAINER_WIDTH, CONTAINER_HEIGHT))
                 .setOriginAndAlign(Relative.TOP_RIGHT)
@@ -61,6 +73,16 @@ public class NotificationService implements Bean {
         notificationContainer.registerEvent(SocialsUpdateStateEvent.class, this::updateSocialsOffset);
 
         Overlay.add(notificationContainer);
+    }
+
+    @Override
+    public void destroy() {
+        JsonObject data = SimulatorMod.get().getData();
+        JsonArray array = new JsonArray();
+        for (Notification notification : notificationHistory) {
+            array.add(JsonUtils.GSON.toJsonTree(notification));
+        }
+        data.add("notificationHistory", array);
     }
 
     private void updateContainerVisibility() {
