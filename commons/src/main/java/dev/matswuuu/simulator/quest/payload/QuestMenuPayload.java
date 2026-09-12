@@ -1,7 +1,6 @@
 package dev.matswuuu.simulator.quest.payload;
 
-import dev.matswuuu.simulator.quest.requirement.QuestRequirement;
-import dev.matswuuu.simulator.quest.reward.QuestReward;
+import dev.matswuuu.simulator.util.Description;
 import lombok.AllArgsConstructor;
 import lombok.Data;
 import lombok.NoArgsConstructor;
@@ -35,8 +34,27 @@ public class QuestMenuPayload {
     public static class QuestData {
 
         private String id;
-        private List<QuestRequirement> requirements;
-        private List<QuestReward> rewards;
+        private List<Requirement> requirements;
+        private List<Reward> rewards;
+
+    }
+
+    @NoArgsConstructor
+    @AllArgsConstructor
+    @Data
+    public static class Requirement {
+
+        private Description description;
+        private double progress;
+
+    }
+
+    @NoArgsConstructor
+    @AllArgsConstructor
+    @Data
+    public static class Reward {
+
+        private Description description;
 
     }
 

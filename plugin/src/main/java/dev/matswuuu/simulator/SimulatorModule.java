@@ -547,8 +547,8 @@ public abstract class SimulatorModule<T extends ConfigModule> extends AbstractMo
         this.rebirthMenu = new RebirthMenu(rebirthService, requirementService, messageService);
         this.awakeningMenu = new AwakeningMenu(awakeningService, playerService, messageService);
         this.eventMenu = new EventMenu(eventService, messageService);
-        this.questService = new QuestService();
-        this.questMenu = new QuestMenu(questService, messageService);
+        this.questService = new QuestService(configModule.getQuestConfig());
+        this.questMenu = new QuestMenu(questService, requirementService, rewardService, messageService);
         this.battlePassService = new BattlePassService(requirementService, configModule.getBattlePassConfig(), socketClient, playerDataService);
         this.battlePassMenu = new BattlePassMenu(requirementService, battlePassService, donateService, configModule.getBattlePassConfig());
         this.hudService = new HudService(messageService);

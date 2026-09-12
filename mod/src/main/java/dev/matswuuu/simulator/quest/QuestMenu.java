@@ -6,13 +6,17 @@ import dev.matswuuu.simulator.element.tree.Node;
 import dev.matswuuu.simulator.quest.payload.QuestMenuPayload;
 import dev.matswuuu.simulator.quest.payload.QuestMenuPayload.QuestBranch;
 import dev.matswuuu.simulator.quest.payload.QuestMenuPayload.QuestData;
-import dev.matswuuu.simulator.quest.requirement.QuestRequirement;
-import dev.matswuuu.simulator.quest.reward.QuestReward;
+import dev.matswuuu.simulator.quest.payload.QuestMenuPayload.Requirement;
+import dev.matswuuu.simulator.quest.payload.QuestMenuPayload.Reward;
 import dev.xdark.clientapi.game.Minecraft;
 import dev.xdark.clientapi.gui.Screen;
+import gg.cristalix.enginex.Enginex;
+import gg.cristalix.enginex.color.palette.Palette;
 import gg.cristalix.enginex.element.AbstractElement;
 import gg.cristalix.enginex.element.Container;
 import gg.cristalix.enginex.element.Text;
+import gg.cristalix.enginex.element.carved.CarvedRectangle;
+import gg.cristalix.enginex.element.screen.AbstractGuiScreen;
 import gg.cristalix.enginex.math.V3;
 import lombok.Setter;
 
@@ -29,16 +33,31 @@ public class QuestMenu extends AbstractMenu {
     private final DraggableContainer<Object> container;
 
     @Setter
-    private Function<QuestRequirement, AbstractElement<?>> requirementElementFactory = requirement -> new Text(requirement.getId());
+    private Function<Requirement, AbstractElement<?>> requirementElementFactory = requirement -> {
+        new Text(requirement.getDescription().getDisplayName());
+        return new CarvedRectangle()
+                .setColor(Palette.BLUE)
+                .setSize(new V3(32, 32));
+    };
+
     @Setter
-    private Function<QuestReward, AbstractElement<?>> rewardElementFactory = reward -> new Text(reward.getId());
+    private Function<Reward, AbstractElement<?>> rewardElementFactory = reward -> {
+//        new Text(reward.getDescription().getDisplayName());
+        return new CarvedRectangle()
+                .setColor(Palette.RED)
+                .setSize(new V3(32, 32));
+    };
 
     public QuestMenu() {
         this.container = new DraggableContainer<>();
-        container.setSize(getSize());
         container.setNodeFactory(this::createElement);
-        container.setSize(getSize());
         addChild(container);
+    }
+
+    @Override
+    public AbstractGuiScreen setSize(V3 size) {
+        container.setSize(size);
+        return super.setSize(size);
     }
 
     public void setPayload(QuestMenuPayload payload) {
@@ -58,21 +77,23 @@ public class QuestMenu extends AbstractMenu {
     private void addQuestNodes(List<Node<Object>> nodes, QuestData quest) {
         List<String> children = new ArrayList<>();
 
-        List<QuestRequirement> requirements = quest.getRequirements();
+        List<Requirement> requirements = quest.getRequirements();
         if (requirements != null) {
             for (int i = 0; i < requirements.size(); i++) {
-                QuestRequirement requirement = requirements.get(i);
-                nodes.add(node(requirement.getId(), requirement, new V3(REQUIREMENT_X, i * ROW_SPACING)));
-                children.add(requirement.getId());
+                Requirement requirement = requirements.get(i);
+                String nodeId = quest.getId() + ":req:" + i;
+                nodes.add(node(nodeId, requirement, new V3(REQUIREMENT_X, i * ROW_SPACING)));
+                children.add(nodeId);
             }
         }
 
-        List<QuestReward> rewards = quest.getRewards();
+        List<Reward> rewards = quest.getRewards();
         if (rewards != null) {
             for (int i = 0; i < rewards.size(); i++) {
-                QuestReward reward = rewards.get(i);
-                nodes.add(node(reward.getId(), reward, new V3(REWARD_X, i * ROW_SPACING)));
-                children.add(reward.getId());
+                Reward reward = rewards.get(i);
+                String nodeId = quest.getId() + ":reward:" + i;
+                nodes.add(node(nodeId, reward, new V3(REWARD_X, i * ROW_SPACING)));
+                children.add(nodeId);
             }
         }
 
@@ -90,11 +111,11 @@ public class QuestMenu extends AbstractMenu {
     }
 
     private AbstractElement<?> createElement(Object data) {
-        if (data instanceof QuestRequirement) {
-            return requirementElementFactory.apply((QuestRequirement) data);
+        if (data instanceof Requirement) {
+            return requirementElementFactory.apply((Requirement) data);
         }
-        if (data instanceof QuestReward) {
-            return rewardElementFactory.apply((QuestReward) data);
+        if (data instanceof Reward) {
+            return rewardElementFactory.apply((Reward) data);
         }
         return new Container();
     }
