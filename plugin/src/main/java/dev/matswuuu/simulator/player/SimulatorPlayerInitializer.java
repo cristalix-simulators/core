@@ -160,6 +160,10 @@ public abstract class SimulatorPlayerInitializer<T extends SimulatorPlayer> {
     }
 
     public void destroy(T simulatorPlayer) {
+        boosterService.getBoosterHandler(GlobalStatBoosterHandler.class)
+                .ifPresent(handler -> handler.invalidateProvider(simulatorPlayer));
+        boosterService.getBoosterHandler(LocalStatBoosterHandler.class)
+                .ifPresent(handler -> handler.invalidateProvider(simulatorPlayer));
         simulatorPlayer.setLastJoinTime(System.currentTimeMillis());
     }
 
