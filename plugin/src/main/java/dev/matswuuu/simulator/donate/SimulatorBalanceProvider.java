@@ -30,7 +30,7 @@ public class SimulatorBalanceProvider implements Function<UUID, CompletableFutur
         Player player = Bukkit.getPlayer(playerId);
         SimulatorPlayer simulatorPlayer = player.getBungeePlayer();
         Set<String> purchasedItems = simulatorPlayer.getPurchasedDonate().keySet().stream()
-                .filter(productId -> !donateService.isLimitReached(simulatorPlayer, productId))
+                .filter(productId -> donateService.isLimitReached(simulatorPlayer, productId))
                 .collect(Collectors.toSet());
         Map<String, Integer> fakeBalance = simulatorPlayer.getFakeBalance();
 
