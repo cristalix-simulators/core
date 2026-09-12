@@ -1,6 +1,7 @@
 package dev.matswuuu.simulator.battlepass.config;
 
 import dev.matswuuu.simulator.reward.config.Reward;
+import gg.cristalix.wada.component.menu.battlepass.data.reward.RewardTier;
 import gg.cristalix.wada.component.menu.battlepass.data.reward.RewardType;
 import jakarta.validation.constraints.NotEmpty;
 import jakarta.validation.constraints.NotNull;
@@ -19,15 +20,27 @@ public class BattlePassLevel {
     @NotNull
     private RewardType rewardType;
     @NotEmpty
-    private List<Reward> rewards;
+    private List<BattlePassReward> rewards;
 
     @NotNull
     private RewardType premiumRewardType;
     @NotEmpty
-    private List<Reward> premiumRewards;
+    private List<BattlePassReward> premiumRewards;
+
+    private List<Reward> getRewards() {
+        return rewards.stream()
+                .map(BattlePassReward::getReward)
+                .toList();
+    }
+
+    private List<Reward> getPremiumRewards() {
+        return premiumRewards.stream()
+                .map(BattlePassReward::getReward)
+                .toList();
+    }
 
     public List<Reward> getRewards(boolean premium) {
-        return premium ? premiumRewards : rewards;
+        return premium ? getPremiumRewards() : getRewards();
     }
 
     public Reward getReward(boolean premium, int index) {
@@ -35,9 +48,9 @@ public class BattlePassLevel {
     }
 
     public List<Reward> getAllRewards(boolean premium) {
-        List<Reward> allRewards = new ArrayList<>(rewards);
+        List<Reward> allRewards = new ArrayList<>(getRewards());
         if (premium) {
-            allRewards.addAll(premiumRewards);
+            allRewards.addAll(getPremiumRewards());
         }
         return allRewards;
     }
@@ -55,7 +68,25 @@ public class BattlePassLevel {
     }
 
     public boolean isPremium(Reward targetReward) {
-        return premiumRewards.contains(targetReward);
+        return getPremiumRewards().contains(targetReward);
+    }
+
+    private RewardTier create(int level,
+                              RewardType rewardType,
+                              List<BattlePassReward> rewards) {
+        return RewardTier.builder()
+                .level(level)
+                .type(rewardType)
+                .rewards(rewards.stream().map(BattlePassReward::create).toList())
+                .build();
+    }
+
+    public RewardTier createDefault(int level) {
+        return create(level, rewardType, rewards);
+    }
+
+    public RewardTier createPremium(int level) {
+        return create(level, premiumRewardType, premiumRewards);
     }
 
 }

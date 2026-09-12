@@ -17,9 +17,7 @@ public class BattlePassQuestCategory {
     private String id;
     @NotBlank
     private String displayName;
-    @DurationMin(minutes = 1)
-    @NotNull
-    private Duration updateInterval;
+    private Duration updateInterval = Duration.ofSeconds(-1);
     @NotEmpty
     private List<@Valid BattlePassQuest> quests;
 
