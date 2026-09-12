@@ -6,10 +6,7 @@ import dev.matswuuu.simulator.player.SimulatorPlayer;
 import dev.matswuuu.simulator.util.CommandUtils;
 import org.bukkit.entity.Player;
 import ru.cristalix.core.commander.BukkitCommand;
-import ru.cristalix.core.commander.argument.EnumArgument;
-import ru.cristalix.core.commander.argument.FloatArgument;
-import ru.cristalix.core.commander.argument.IntegerArgument;
-import ru.cristalix.core.commander.argument.StringArgument;
+import ru.cristalix.core.commander.argument.*;
 import ru.cristalix.core.commander.execution.BukkitCommandExecution;
 import ru.cristalix.core.commander.type.CommandExecutorType;
 
@@ -22,8 +19,8 @@ public class BoosterStartCommand extends BukkitCommand {
             .name("type")
             .enumClass(Booster.Type.class)
             .build();
-    private final IntegerArgument durationArgument = IntegerArgument.builder()
-            .name("duration-minutes")
+    private final TimeArgument durationArgument = TimeArgument.builder()
+            .name("duration")
             .build();
     private final StringArgument buffArgument = StringArgument.builder()
             .name("buff")
@@ -47,7 +44,6 @@ public class BoosterStartCommand extends BukkitCommand {
     protected void onHandle(BukkitCommandExecution execution) {
         Player player = execution.getSender().getPlayer();
         SimulatorPlayer simulatorPlayer = player.getBungeePlayer();
-        if (simulatorPlayer == null) return;
 
         Booster booster = Booster.builder()
                 .name(execution.getArgumentValue(nameArgument))
@@ -56,7 +52,7 @@ public class BoosterStartCommand extends BukkitCommand {
                 .buff(execution.getArgumentValue(buffArgument))
                 .value(execution.getArgumentValue(valueArgument))
                 .startTime(0)
-                .endTime(execution.getArgumentValue(durationArgument) * 60_000L)
+                .endTime(execution.getArgumentValue(durationArgument))
                 .build();
         boosterService.startBooster(simulatorPlayer, booster);
     }
