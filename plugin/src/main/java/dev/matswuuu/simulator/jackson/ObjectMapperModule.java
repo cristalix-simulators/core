@@ -13,8 +13,10 @@ import dev.matswuuu.simulator.core.realm.RealmIdDeserializer;
 import dev.matswuuu.simulator.game.GameObject;
 import dev.matswuuu.simulator.game.GameObjectMixin;
 import dev.matswuuu.simulator.game.aura.persistent.AuraDocument;
-import dev.matswuuu.simulator.game.booster.BoosterItem;
-import dev.matswuuu.simulator.game.booster.persistent.BoosterItemDocument;
+import dev.matswuuu.simulator.game.booster.StatBoosterItem;
+import dev.matswuuu.simulator.game.booster.config.BoosterItemDefinition;
+import dev.matswuuu.simulator.game.booster.config.BoosterItemDefinitionMixin;
+import dev.matswuuu.simulator.game.booster.persistent.StatBoosterItemDocument;
 import dev.matswuuu.simulator.game.perk.Perk;
 import dev.matswuuu.simulator.game.pet.persistent.PetDocument;
 import dev.matswuuu.simulator.game.resource.GameResource;
@@ -78,6 +80,7 @@ public class ObjectMapperModule implements AppModule {
             b.addMixIn(Display.class, DisplayMixin.class);
 
             b.addMixIn(GameObject.class, GameObjectMixin.class);
+            b.addMixIn(BoosterItemDefinition.class, BoosterItemDefinitionMixin.class);
             b.addMixIn(Stat.class, StatMixin.class);
             b.addMixIn(StatRange.class, StatRangeMixin.class);
             b.addMixIn(StatDefinition.class, StatDefinitionMixin.class);
@@ -107,14 +110,14 @@ public class ObjectMapperModule implements AppModule {
                     new NamedType(Aura.class, Aura.TYPE),
                     new NamedType(Pet.class, Pet.TYPE),
                     new NamedType(Perk.class, Perk.TYPE),
-                    new NamedType(BoosterItem.class, BoosterItem.TYPE),
+                    new NamedType(StatBoosterItem.class, StatBoosterItem.TYPE),
 
                     new NamedType(FlatStatDocument.class, FlatStat.TYPE),
                     new NamedType(PercentStatDocument.class, PercentStat.TYPE),
                     new NamedType(GameResourceDocument.class, GameResource.TYPE),
                     new NamedType(AuraDocument.class, Aura.TYPE),
                     new NamedType(PetDocument.class, Pet.TYPE),
-                    new NamedType(BoosterItemDocument.class, BoosterItem.TYPE)
+                    new NamedType(StatBoosterItemDocument.class, StatBoosterItem.TYPE)
             );
         });
     }

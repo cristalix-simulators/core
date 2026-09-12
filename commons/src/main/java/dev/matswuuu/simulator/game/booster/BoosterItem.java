@@ -10,7 +10,7 @@ import lombok.Data;
 import java.time.Duration;
 
 @Data
-public class BoosterItem implements GameObject, CountableItem {
+public abstract class BoosterItem implements GameObject, CountableItem {
 
     public static final String TYPE = "booster";
 
@@ -20,8 +20,6 @@ public class BoosterItem implements GameObject, CountableItem {
     private TextureDisplay textureDisplay;
     private BigNumber quantity;
     private String boosterType;
-    private String buff;
-    private float value;
     private Duration duration;
     private String emoji;
 

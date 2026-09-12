@@ -10,7 +10,7 @@ import dev.matswuuu.simulator.player.SimulatorPlayerService;
 import java.util.UUID;
 
 @SuppressWarnings({"rawtypes", "unchecked"})
-public class UseBoosterItemHandler extends UseItemHandler<SimulatorPlayer, BoosterItem> {
+public class UseBoosterItemHandler extends UseItemHandler<SimulatorPlayer, StatBoosterItem> {
 
     private final BoosterService boosterService;
 
@@ -20,13 +20,13 @@ public class UseBoosterItemHandler extends UseItemHandler<SimulatorPlayer, Boost
         this.boosterService = boosterService;
     }
 
-    private Booster toBooster(BoosterItem item, UUID buyer) {
+    private Booster toBooster(StatBoosterItem item, UUID buyer) {
         return Booster.builder()
                 .name(item.getName())
                 .type(Booster.Type.valueOf(item.getBoosterType()))
                 .buyer(buyer)
-                .buff(item.getBuff())
-                .value(item.getValue())
+                .buff(item.getStat().getName())
+                .value((float) item.getStat().getValue())
                 .localizedName(item.getDisplayName())
                 .emoji(item.getEmoji())
                 .description(item.getDescription())
@@ -36,12 +36,12 @@ public class UseBoosterItemHandler extends UseItemHandler<SimulatorPlayer, Boost
     }
 
     @Override
-    protected BigNumber onUseItem(SimulatorPlayer simulatorPlayer, BoosterItem item, BigNumber quantity) {
+    protected BigNumber onUseItem(SimulatorPlayer simulatorPlayer, StatBoosterItem item, BigNumber quantity) {
         int used = useBoosterItems(simulatorPlayer, item, (int) quantity.toDouble());
         return new BigNumber(used);
     }
 
-    private int useBoosterItems(SimulatorPlayer simulatorPlayer, BoosterItem item, int count) {
+    private int useBoosterItems(SimulatorPlayer simulatorPlayer, StatBoosterItem item, int count) {
         int used = Math.min(count, (int) item.getQuantity().toDouble());
         for (int i = 0; i < used; i++) {
             boosterService.startBooster(simulatorPlayer, toBooster(item, simulatorPlayer.getId()));
