@@ -3,6 +3,7 @@ package dev.matswuuu.simulator.player;
 import com.google.common.collect.ArrayListMultimap;
 import com.google.common.collect.Multimap;
 import dev.matswuuu.simulator.aura.Aura;
+import dev.matswuuu.simulator.game.CountableItem;
 import dev.matswuuu.simulator.game.GameObject;
 import dev.matswuuu.simulator.game.IdentifiableGameObject;
 import dev.matswuuu.simulator.pet.Pet;
@@ -61,7 +62,19 @@ public abstract class SimulatorPlayerInventory {
         int limit = getLimit(item);
         long count = countItem(section, item);
         if (count < limit) {
-            items.put(section, item);
+            if (item instanceof CountableItem countableItem) {
+                items.get(section).stream()
+                        .filter(existing -> existing.getName().equals(item.getName()))
+                        .findFirst()
+                        .map(existing -> (CountableItem) existing)
+                        .ifPresentOrElse(
+                                existing -> existing.setQuantity(existing.getQuantity().copy().add(countableItem.getQuantity())),
+                                () -> items.put(section, item)
+                        );
+
+            } else {
+                items.put(section, item);
+            }
             return AddResult.SUCCESS;
         } else {
             return AddResult.LIMIT_REACHED;

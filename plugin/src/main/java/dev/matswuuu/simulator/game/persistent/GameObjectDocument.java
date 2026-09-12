@@ -5,6 +5,8 @@ import dev.matswuuu.simulator.TypeRegistry;
 import dev.matswuuu.simulator.aura.Aura;
 import dev.matswuuu.simulator.game.GameObject;
 import dev.matswuuu.simulator.game.aura.persistent.AuraDocument;
+import dev.matswuuu.simulator.game.booster.BoosterItem;
+import dev.matswuuu.simulator.game.booster.persistent.BoosterItemDocument;
 import dev.matswuuu.simulator.game.pet.persistent.PetDocument;
 import dev.matswuuu.simulator.game.resource.GameResource;
 import dev.matswuuu.simulator.game.resource.persistent.GameResourceDocument;
@@ -25,6 +27,7 @@ public abstract class GameObjectDocument<T extends GameObject> {
         map.put(GameResource.TYPE, GameResourceDocument.class);
         map.put(Aura.TYPE, AuraDocument.class);
         map.put(Pet.TYPE, PetDocument.class);
+        map.put(BoosterItem.TYPE, BoosterItemDocument.class);
     });
 
     private String name;
