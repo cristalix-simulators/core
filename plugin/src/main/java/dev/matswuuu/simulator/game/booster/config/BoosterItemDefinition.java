@@ -5,9 +5,8 @@ import dev.matswuuu.simulator.game.booster.BoosterItem;
 import dev.matswuuu.simulator.visual.display.Display;
 import dev.matswuuu.simulator.visual.display.texture.TextureDisplay;
 import jakarta.validation.constraints.NotBlank;
+import jakarta.validation.constraints.NotNull;
 import lombok.Data;
-
-import java.time.Duration;
 
 @Data
 public class BoosterItemDefinition implements GameObjectDefinition<BoosterItem> {
@@ -24,7 +23,8 @@ public class BoosterItemDefinition implements GameObjectDefinition<BoosterItem> 
     @NotBlank
     private String buff;
     private float value;
-    private Duration duration;
+    private long durationMillis;
+    private String localizedName;
     private String emoji;
 
     @Override

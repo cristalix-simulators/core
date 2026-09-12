@@ -7,8 +7,6 @@ import dev.matswuuu.simulator.visual.display.Display;
 import dev.matswuuu.simulator.visual.display.texture.TextureDisplay;
 import lombok.Data;
 
-import java.time.Duration;
-
 @Data
 public class BoosterItem implements GameObject, CountableItem {
 
@@ -22,7 +20,8 @@ public class BoosterItem implements GameObject, CountableItem {
     private String boosterType;
     private String buff;
     private float value;
-    private Duration duration;
+    private long durationMillis;
+    private String localizedName;
     private String emoji;
 
     @Override

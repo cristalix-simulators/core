@@ -29,7 +29,8 @@ public class BoosterItemFactory implements GameObjectFactory<BoosterItemDefiniti
             item.setBoosterType(definition.getBoosterType());
             item.setBuff(definition.getBuff());
             item.setValue(definition.getValue());
-            item.setDuration(definition.getDuration());
+            item.setDurationMillis(definition.getDurationMillis());
+            item.setLocalizedName(definition.getLocalizedName());
             item.setEmoji(definition.getEmoji());
         }
     }
