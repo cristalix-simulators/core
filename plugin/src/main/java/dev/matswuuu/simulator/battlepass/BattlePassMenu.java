@@ -18,10 +18,13 @@ import gg.cristalix.wada.component.menu.battlepass.common.BattlePass;
 import gg.cristalix.wada.component.menu.battlepass.common.BattlePassProgress;
 import gg.cristalix.wada.component.menu.battlepass.data.quest.Quest;
 import gg.cristalix.wada.component.menu.battlepass.data.quest.QuestCategory;
+import jakarta.validation.Valid;
 
 import java.time.Duration;
 import java.util.Collection;
+import java.util.Comparator;
 import java.util.List;
+import java.util.stream.IntStream;
 
 public class BattlePassMenu {
 
@@ -89,6 +92,7 @@ public class BattlePassMenu {
         PlayerBattlePassStore battlePassStore = simulatorPlayer.getBattlePassStore();
         BattlePassProgress progress = getProgress(simulatorPlayer);
         BattlePassProperties menuProperties = config.getMenu();
+        List<BattlePassLevel> levels = config.getLevels();
 
         BattlePass menu = menuProperties.battlePass()
                 // Progress
@@ -99,11 +103,20 @@ public class BattlePassMenu {
                 // Economy
                 .discountPercent(donateService.getDiscount(simulatorPlayer) * 100)
                 // Reward
-//                .defaultRewards()
-//                .premiumRewards()
+                .defaultRewards(
+                        IntStream.range(0, levels.size())
+                                .mapToObj(i -> levels.get(i).createDefault(i))
+                                .toList()
+                )
+                .premiumRewards(
+                        IntStream.range(0, levels.size())
+                                .mapToObj(i -> levels.get(i).createPremium(i))
+                                .toList()
+                )
                 // Quests
                 .questCategories(
                         config.getQuestCategories().stream()
+                                .sorted(Comparator.comparing(BattlePassQuestCategory::getUpdateInterval).reversed())
                                 .map(category -> getQuestCategory(simulatorPlayer, category))
                                 .toList()
                 )
