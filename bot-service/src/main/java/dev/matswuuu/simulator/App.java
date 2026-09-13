@@ -6,17 +6,20 @@ import dev.matswuuu.simulator.base.ServiceContext;
 import dev.matswuuu.simulator.bot.SendBotNotificationPayload;
 import dev.matswuuu.simulator.notification.DiscordNotificationConfig;
 import dev.matswuuu.simulator.notification.DiscordNotificationService;
-import dev.matswuuu.simulator.notification.ScheduledMessageConfig;
+import dev.matswuuu.simulator.notification.Message;
+import dev.matswuuu.simulator.notification.MessageConfig;
 import dev.matswuuu.simulator.notification.ScheduledMessageService;
+import lombok.extern.slf4j.Slf4j;
 import net.dv8tion.jda.api.JDA;
 import net.dv8tion.jda.api.JDABuilder;
 import ru.cristalix.core.network.Capability;
 import ru.cristalix.core.network.ISocketClient;
 
+@Slf4j
 public class App extends BaseServiceApp {
 
     private ConfigSupplier<DiscordNotificationConfig> discordConfig;
-    private ConfigSupplier<ScheduledMessageConfig> scheduledMessageConfig;
+    private ConfigSupplier<MessageConfig> scheduledMessageConfig;
     private ScheduledMessageService scheduledMessageService;
     private JDA jda;
 
@@ -26,7 +29,7 @@ public class App extends BaseServiceApp {
 
         initConfigs(configService -> {
             this.discordConfig = configService.registerConfig(DiscordNotificationConfig.class, "simulator.discord");
-            this.scheduledMessageConfig = configService.registerConfig(ScheduledMessageConfig.class, "simulator.discord.schedule");
+            this.scheduledMessageConfig = configService.registerConfig(MessageConfig.class, "simulator.bot.message");
         });
 
         try {
@@ -49,8 +52,26 @@ public class App extends BaseServiceApp {
                         .notification(true)
                         .build()
         );
-        socketClient.addListener(SendBotNotificationPayload.class, (_, payload) ->
-                notificationService.send(payload.getChatId(), payload.getMessage()));
+        socketClient.addListener(SendBotNotificationPayload.class, (_, payload) -> {
+            if (payload.getMessageId() != null) {
+                Message message = scheduledMessageConfig.get().getMessages().get(payload.getMessageId());
+                if (message == null) {
+                    log.warn("Bot message '{}' not found", payload.getMessageId());
+                    return;
+                }
+
+                String text = message.getText();
+                if (payload.getArgs() != null) {
+                    for (var entry : payload.getArgs().entrySet()) {
+                        text = text.replace(entry.getKey(), entry.getValue());
+                    }
+                }
+
+                notificationService.send(message.getChatId(), text);
+            } else {
+                notificationService.send(payload.getChatId(), payload.getMessage());
+            }
+        });
     }
 
     @Override

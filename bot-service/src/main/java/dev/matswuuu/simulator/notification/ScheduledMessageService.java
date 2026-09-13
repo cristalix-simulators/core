@@ -5,6 +5,7 @@ import lombok.extern.slf4j.Slf4j;
 
 import java.time.LocalDate;
 import java.time.LocalTime;
+import java.time.ZoneId;
 import java.time.temporal.ChronoUnit;
 import java.util.List;
 import java.util.Map;
@@ -17,7 +18,7 @@ import java.util.concurrent.TimeUnit;
 public class ScheduledMessageService {
 
     private final NotificationService notificationService;
-    private final ConfigSupplier<ScheduledMessageConfig> config;
+    private final ConfigSupplier<MessageConfig> config;
     private final ScheduledExecutorService scheduler;
 
     private final Map<String, LocalDate> lastSentDates = new ConcurrentHashMap<>();
@@ -25,7 +26,7 @@ public class ScheduledMessageService {
     private ScheduledFuture<?> tick;
 
     public ScheduledMessageService(NotificationService notificationService,
-                                   ConfigSupplier<ScheduledMessageConfig> config,
+                                   ConfigSupplier<MessageConfig> config,
                                    ScheduledExecutorService scheduler) {
         this.notificationService = notificationService;
         this.config = config;
@@ -43,22 +44,14 @@ public class ScheduledMessageService {
     }
 
     private void checkAndSend() {
-        List<ScheduledMessage> messages = config.get().getMessages();
-        if (messages == null || messages.isEmpty()) {
-            return;
-        }
-
-        LocalDate today = LocalDate.now();
-        LocalTime nowMinute = LocalTime.now().truncatedTo(ChronoUnit.MINUTES);
+        List<ScheduledMessage> messages = config.get().getScheduledMessages();
 
         for (ScheduledMessage message : messages) {
-            if (message.getTimes() == null) {
-                continue;
-            }
+            ZoneId zone = message.getZone() != null ? message.getZone() : ZoneId.of("Europe/Moscow");
+            LocalDate today = LocalDate.now(zone);
+            LocalTime nowMinute = LocalTime.now(zone).truncatedTo(ChronoUnit.MINUTES);
+
             for (LocalTime time : message.getTimes()) {
-                if (time == null) {
-                    continue;
-                }
                 if (!nowMinute.equals(time.truncatedTo(ChronoUnit.MINUTES))) {
                     continue;
                 }
