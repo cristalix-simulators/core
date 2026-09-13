@@ -10,7 +10,10 @@ import dev.matswuuu.simulator.player.SimulatorPlayer;
 import dev.matswuuu.simulator.requriement.RequirementService;
 import dev.matswuuu.simulator.requriement.config.Requirement;
 import dev.matswuuu.simulator.reward.RewardService;
+import gg.cristalix.wada.Wada;
+import gg.cristalix.wada.common.world.AbstractWorldObject;
 import gg.cristalix.wada.component.flexiblenpc.common.FlexibleNPC;
+import lombok.extern.slf4j.Slf4j;
 import org.bukkit.Bukkit;
 import org.bukkit.entity.Player;
 
@@ -20,6 +23,7 @@ import java.util.List;
 import java.util.Optional;
 import java.util.Set;
 
+@Slf4j
 public class GuideService {
 
     private final RequirementService requirementRegistry;
@@ -54,6 +58,7 @@ public class GuideService {
         guideState.setCompletedStageIds(completedStageIds);
         simulatorPlayer.setGuideState(guideState);
         nextStage(simulatorPlayer);
+        hideHiddenObjects(simulatorPlayer);
     }
 
     public void skipGuide(SimulatorPlayer simulatorPlayer) {
@@ -70,6 +75,7 @@ public class GuideService {
         skippedState.setSkipped(true);
         simulatorPlayer.setGuideState(skippedState);
         progressView.hideProgress(simulatorPlayer);
+        showHiddenObjects(simulatorPlayer);
     }
 
     public void nextStage(SimulatorPlayer simulatorPlayer) {
@@ -106,6 +112,7 @@ public class GuideService {
         int nextIndex = currentIndex + 1;
         if (nextIndex >= stages.size()) {
             progressView.hideProgress(simulatorPlayer);
+            showHiddenObjects(simulatorPlayer);
             return;
         }
 
@@ -119,10 +126,12 @@ public class GuideService {
     public void showCurrentStage(SimulatorPlayer simulatorPlayer) {
         GuideState guideState = simulatorPlayer.getGuideState();
         if (guideState.isSkipped()) {
+            showHiddenObjects(simulatorPlayer);
             return;
         }
         if (isGuideCompleted(simulatorPlayer)) {
             progressView.hideProgress(simulatorPlayer);
+            showHiddenObjects(simulatorPlayer);
             return;
         }
         if (guideState.getCurrentStageId() == null) {
@@ -130,6 +139,7 @@ public class GuideService {
             return;
         }
         updateStageProgress(simulatorPlayer);
+        hideHiddenObjects(simulatorPlayer);
         getStage(guideState.getCurrentStageId()).ifPresent(stage -> {
             for (GuideStageHandler<SimulatorPlayer> stageHandler : stageHandlers) {
                 stageHandler.onStageStarted(simulatorPlayer, stage);
@@ -155,6 +165,71 @@ public class GuideService {
         return stages.stream().allMatch(stage ->
                 stage.getRequirements().stream().allMatch(requirement ->
                         requirementRegistry.isRequirementCompleted(simulatorPlayer, requirement)));
+    }
+
+    private boolean isGuideActive(SimulatorPlayer simulatorPlayer) {
+        GuideState guideState = simulatorPlayer.getGuideState();
+        return guideState != null
+                && !guideState.isSkipped()
+                && guideState.getCurrentStageId() != null
+                && !isGuideCompleted(simulatorPlayer);
+    }
+
+    private List<AbstractWorldObject> resolveHiddenObjects() {
+        Set<String> keys = guideConfig.get().getHiddenObjectIds();
+        if (keys == null || keys.isEmpty()) {
+            return List.of();
+        }
+        List<AbstractWorldObject> objects = new ArrayList<>();
+        for (String key : keys) {
+            AbstractWorldObject object = Wada.get().getWorldObjectManager().findObjectByKey(key);
+            if (object == null) {
+                log.warn("Hidden guide object '{}' not found", key);
+                continue;
+            }
+            objects.add(object);
+        }
+        return objects;
+    }
+
+    private void hideHiddenObjects(SimulatorPlayer simulatorPlayer) {
+        Player player = simulatorPlayer.getPlayer();
+        if (player == null) {
+            return;
+        }
+        for (AbstractWorldObject object : resolveHiddenObjects()) {
+            ensureAllowlistMode(object, player);
+            object.removeWhoCanView(List.of(player));
+        }
+    }
+
+    private void showHiddenObjects(SimulatorPlayer simulatorPlayer) {
+        Player player = simulatorPlayer.getPlayer();
+        if (player == null) {
+            return;
+        }
+        for (AbstractWorldObject object : resolveHiddenObjects()) {
+            if (!object.isVisibleWhenEmpty()) {
+                object.addWhoCanView(List.of(player));
+            }
+        }
+    }
+
+    private void ensureAllowlistMode(AbstractWorldObject object, Player exclude) {
+        if (!object.isVisibleWhenEmpty()) {
+            return;
+        }
+        object.setVisibleWhenEmpty(false);
+        for (Player online : Bukkit.getOnlinePlayers()) {
+            if (online.getUniqueId().equals(exclude.getUniqueId())) {
+                continue;
+            }
+            SimulatorPlayer viewer = online.getBungeePlayer();
+            if (viewer != null && isGuideActive(viewer)) {
+                continue;
+            }
+            object.addWhoCanView(List.of(online));
+        }
     }
 
     public void updateAllProgress() {
