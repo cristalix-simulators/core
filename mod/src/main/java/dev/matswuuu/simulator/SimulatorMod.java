@@ -62,6 +62,8 @@ public abstract class SimulatorMod extends Mod {
 
     public static KeyBind OPEN_INVENTORY;
     public static KeyBind OPEN_WORLD_TELEPORT;
+    public static KeyBind OPEN_GUIDE;
+    public static KeyBind OPEN_BATTLE_PASS;
 
     protected void registerBeans() {
         Display.REGISTRY.registerSubtype("bukkit-item", ClientItemDisplay.class);
@@ -127,6 +129,16 @@ public abstract class SimulatorMod extends Mod {
                 "Меню локаций",
                 Keyboard.KEY_Q,
                 () -> Enginex.getChat().sendChatMessage("/worlds")
+        );
+        OPEN_GUIDE = KeyBind.of(
+                "Гайд",
+                Keyboard.KEY_G,
+                () -> Enginex.getChat().sendChatMessage("/guide menu")
+        );
+        OPEN_BATTLE_PASS = KeyBind.of(
+                "Боевой пропуск",
+                Keyboard.KEY_B,
+                () -> Enginex.getChat().sendChatMessage("/bp")
         );
     }
 

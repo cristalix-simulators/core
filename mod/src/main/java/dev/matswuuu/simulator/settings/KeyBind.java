@@ -51,7 +51,14 @@ public class KeyBind {
     }
 
     public static String getDisplayString(KeyBinding keyBinding) {
-        return Enginex.getClientApi().settingsManager().getKeyDisplayString(keyBinding.getKeyCode());
+        SettingsManager settingsManager = Enginex.getClientApi().settingsManager();
+        return settingsManager.getKeyDisplayString(keyBinding.getKeyCode());
+    }
+
+    public static String getDisplayString(String description) {
+        SettingsManager settingsManager = Enginex.getClientApi().settingsManager();
+        KeyBinding keyBinding = settingsManager.getBindingByName(description);
+        return keyBinding == null ? "null" : getDisplayString(keyBinding);
     }
 
     public static Text bindText(KeyBind keyBind) {
