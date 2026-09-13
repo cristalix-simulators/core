@@ -496,6 +496,8 @@ public abstract class SimulatorModule<T extends ConfigModule> extends AbstractMo
         locationStageHandler.registerTargetProvider(TalkWithNpcRequirement.class, talkWithNpcRequirementHandler);
         guideService.registerStageHandler(locationStageHandler);
         guideService.registerStageHandler(new TalkWithNpcStageHandler());
+        Bukkit.getScheduler().runTaskTimer(plugin, guideService::updateAllProgress, 0, 20);
+
         rewardService.registerHandler(new StatRewardHandler());
         rewardService.registerHandler(new GameObjectRewardHandler(gameObjectService, playerService));
 
@@ -566,15 +568,14 @@ public abstract class SimulatorModule<T extends ConfigModule> extends AbstractMo
         requirementService.registerHandler(new PlayerCompleteQuestRequirementHandler(questService));
         messageService.registerListener(new ClaimQuestPayloadListener(questService, questMenu));
         this.battlePassService = new BattlePassService(requirementService, configModule.getBattlePassConfig(), socketClient, playerDataService);
+        Bukkit.getScheduler().runTaskTimer(plugin, battlePassService::resetAllQuests, 0, 1200);
         this.battlePassMenu = new BattlePassMenu(requirementService, battlePassService, donateService, configModule.getBattlePassConfig());
         this.hudService = new HudService(messageService);
+        Bukkit.getScheduler().runTaskTimer(plugin, () -> hudService.updateHud(), 0, 20);
         this.teleportWorldMenu = new TeleportWorldMenu(worldService, messageService);
         this.glossaryService.registerDetailsProvider(new LootBoxDetailsProvider(lootBoxService, worldService));
         this.glossaryMenu = new GlossaryMenu(gameObjectService, worldService, messageService, this.glossaryService);
         this.guideMenu = new GuideMenu(configModule.getGuideConfig(), requirementService, messageService);
-        Bukkit.getScheduler().runTaskTimer(plugin, () -> hudService.updateHud(), 0, 20);
-        Bukkit.getScheduler().runTaskTimer(plugin, guideService::updateAllProgress, 0, 20);
-        Bukkit.getScheduler().runTaskTimer(plugin, battlePassService::resetAllQuests, 0, 1200);
 
         this.donateCustomizer = new SimulatorDonateCustomizer();
     }
