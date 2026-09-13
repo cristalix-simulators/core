@@ -12,6 +12,7 @@ import dev.matswuuu.simulator.lootbox.PlayerLootBoxStore;
 import dev.matswuuu.simulator.number.BigNumber;
 import dev.matswuuu.simulator.pet.Pet;
 import dev.matswuuu.simulator.player.persistence.SimulatorPlayerDocument;
+import dev.matswuuu.simulator.quest.PlayerQuestStore;
 import dev.matswuuu.simulator.rebirth.PlayerRebirthStore;
 import dev.matswuuu.simulator.rebirth.RebornPlayer;
 import dev.matswuuu.simulator.shop.PlayerShopStore;
@@ -52,6 +53,7 @@ public abstract class SimulatorPlayer implements
     protected Set<UUID> activePetIds = new LinkedHashSet<>();
     protected PlayerLootBoxStore lootBoxStore = new PlayerLootBoxStore();
     protected PlayerRebirthStore rebirthStore = new PlayerRebirthStore();
+    protected PlayerQuestStore questStore = new PlayerQuestStore();
     protected PlayerShopStore shopStore = new PlayerShopStore();
     protected PlayerBattlePassStore battlePassStore = new PlayerBattlePassStore();
     protected GuideState guideState = new GuideState();
