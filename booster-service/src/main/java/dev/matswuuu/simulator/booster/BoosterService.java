@@ -175,13 +175,13 @@ public class BoosterService {
                 String playerName = context.toDisplayName();
                 Duration duration = Duration.ofMillis(booster.getDuration());
                 var payload = new SendBotNotificationPayload(
-                        "Активирован бустер **%s** от **%s** **x%s** длительностью **%s**".formatted(
-                                booster.getLocalizedName(),
-                                playerName,
-                                (int) booster.getValue(),
-                                humanReadableFormat(duration)
-                        ),
-                        SendBotNotificationPayload.NOTIFICATION
+                        "booster-start",
+                        Map.of(
+                                "%booster_name%", booster.getLocalizedName(),
+                                "%booster_value%", String.valueOf(booster.getValue()),
+                                "%booster_duration%", humanReadableFormat(duration),
+                                "%player_name%", playerName
+                        )
                 );
                 socketClient.write(App.NAMESPACE, payload);
             });
