@@ -1,4 +1,4 @@
-package dev.matswuuu.simulator.notification;
+package dev.matswuuu.simulator.notification.config;
 
 import jakarta.validation.constraints.NotBlank;
 import lombok.Data;

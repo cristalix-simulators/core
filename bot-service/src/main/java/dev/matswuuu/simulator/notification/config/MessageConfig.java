@@ -1,13 +1,10 @@
-package dev.matswuuu.simulator.notification;
+package dev.matswuuu.simulator.notification.config;
 
 import jakarta.validation.Valid;
 import jakarta.validation.constraints.NotNull;
 import lombok.Data;
 
-import java.util.Collections;
-import java.util.HashMap;
-import java.util.List;
-import java.util.Map;
+import java.util.*;
 
 @Data
 public class MessageConfig {
