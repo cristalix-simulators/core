@@ -6,6 +6,7 @@ import jakarta.validation.constraints.NotNull;
 import lombok.Data;
 
 import java.time.LocalTime;
+import java.time.ZoneId;
 import java.util.Set;
 
 @Data
@@ -19,5 +20,7 @@ public class ScheduledMessage {
     private String chatId;
     @NotBlank
     private String message;
+    @NotNull
+    private ZoneId zone = ZoneId.of("Europe/Moscow");
 
 }
