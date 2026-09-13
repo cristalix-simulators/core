@@ -20,6 +20,7 @@ import gg.cristalix.enginex.math.V3;
 import lombok.Getter;
 
 import java.util.Collection;
+import java.util.Comparator;
 
 public class StatsLayout extends BlockElement<Mask> {
 
@@ -65,7 +66,10 @@ public class StatsLayout extends BlockElement<Mask> {
             titleElement.setTitle("Статы");
         }
         layout.clearChildren();
-        stats.stream().map(this::getEntry).forEach(layout::addChild);
+        stats.stream()
+                .sorted(Comparator.comparing(Stat::getName))
+                .map(this::getEntry)
+                .forEach(layout::addChild);
         return this;
     }
 
@@ -76,7 +80,10 @@ public class StatsLayout extends BlockElement<Mask> {
         }
 
         layout.clearChildren();
-        stats.getStats().stream().map(this::getEntry).forEach(layout::addChild);
+        stats.getStats().stream()
+                .sorted(Comparator.comparing(StatRange::getName))
+                .map(this::getEntry)
+                .forEach(layout::addChild);
         return this;
     }
 
