@@ -7,6 +7,7 @@ import dev.matswuuu.simulator.lootbox.persistent.PlayerLootBoxStoreDocument;
 import dev.matswuuu.simulator.number.BigNumber;
 import dev.matswuuu.simulator.pet.Pet;
 import dev.matswuuu.simulator.player.SimulatorPlayer;
+import dev.matswuuu.simulator.quest.persistent.PlayerQuestStoreDocument;
 import dev.matswuuu.simulator.rebirth.persistent.PlayerRebirthStoreDocument;
 import dev.matswuuu.simulator.settings.persistence.PlayerSettingsDocument;
 import dev.matswuuu.simulator.shop.persistent.PlayerShopStoreDocument;
@@ -25,6 +26,7 @@ public abstract class SimulatorPlayerDocument<T extends SimulatorPlayer> {
     private PlayerInventoryDocument inventory;
     private PlayerSettingsDocument<?> settings;
     private PlayerRebirthStoreDocument rebirthStore;
+    private PlayerQuestStoreDocument questStore;
     private PlayerShopStoreDocument shopStore;
     private PlayerBattlePassStoreDocument battlePassStore;
     private GuideStateDocument guideState;
@@ -42,6 +44,7 @@ public abstract class SimulatorPlayerDocument<T extends SimulatorPlayer> {
         setLootBoxStore(PlayerLootBoxStoreDocument.from(simulatorPlayer.getLootBoxStore()));
         setSettings(createSettings().write(simulatorPlayer.getSettings()));
         setRebirthStore(PlayerRebirthStoreDocument.from(simulatorPlayer.getRebirthStore()));
+        setQuestStore(PlayerQuestStoreDocument.from(simulatorPlayer.getQuestStore()));
         setShopStore(PlayerShopStoreDocument.from(simulatorPlayer.getShopStore()));
         setBattlePassStore(PlayerBattlePassStoreDocument.from(simulatorPlayer.getBattlePassStore()));
         setGuideState(GuideStateDocument.from(simulatorPlayer.getGuideState()));
@@ -64,6 +67,9 @@ public abstract class SimulatorPlayerDocument<T extends SimulatorPlayer> {
         }
         if (rebirthStore != null) {
             simulatorPlayer.setRebirthStore(PlayerRebirthStoreDocument.to(rebirthStore));
+        }
+        if (questStore != null) {
+            simulatorPlayer.setQuestStore(PlayerQuestStoreDocument.to(questStore));
         }
         if (shopStore != null) {
             simulatorPlayer.setShopStore(PlayerShopStoreDocument.to(shopStore));
