@@ -37,7 +37,7 @@ public class OpenLootBoxRequirementHandler implements RequirementHandler<Simulat
                         "No loot box found for id: %s".formatted(requirement.getLootBoxId())));
         String title = lootBox.getSettings().getTitle();
         return Description.builder()
-                .displayName("Откройте " + title)
+                .displayName("Откройте кейс «%s»".formatted(title))
                 .info("Откройте " + title)
                 .build();
     }
