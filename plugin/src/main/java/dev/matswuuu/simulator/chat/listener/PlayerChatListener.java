@@ -14,6 +14,7 @@ import org.bukkit.event.Listener;
 import org.bukkit.event.player.AsyncPlayerChatEvent;
 import ru.cristalix.core.network.ISocketClient;
 import ru.cristalix.core.realm.IRealmService;
+import ru.cristalix.core.realm.RealmId;
 
 import java.util.Map;
 import java.util.UUID;
@@ -38,8 +39,10 @@ public class PlayerChatListener implements Listener {
         Player player = event.getPlayer();
         UUID playerId = player.getUniqueId();
         String message = event.getMessage();
+        RealmId currentRealmId = realmService.getCurrentRealmInfo().getRealmId();
+
         Map<String, Object> metadata = Map.of(
-                ChatConstant.REALM, realmService.getCurrentRealmInfo().getRealmId().getId()
+                ChatConstant.REALM, currentRealmId.getId()
         );
 
         var chatPayload = new PlayerSendChatMessagePayload(
@@ -56,10 +59,15 @@ public class PlayerChatListener implements Listener {
             if (v.length == 0) {
                 return;
             }
-            SendBotNotificationPayload notificationPayload = new SendBotNotificationPayload(
-                    "`" + BaseComponent.toLegacyText(v)
-                            .replaceAll("§.", "")
-                            .replaceAll("¨[0-9a-fA-F]{6}", "") + "`",
+
+            var notificationPayload = new SendBotNotificationPayload(
+                    "`%s` `%s` `%s`".formatted(
+                            SimulatorPlugin.PROFILE,
+                            currentRealmId.getRealmName(),
+                            BaseComponent.toLegacyText(v)
+                                    .replaceAll("§.", "")
+                                    .replaceAll("¨[0-9a-fA-F]{6}", "")
+                    ),
                     SendBotNotificationPayload.CHAT
             );
             socketClient.write(SimulatorPlugin.NAMESPACE, notificationPayload);
