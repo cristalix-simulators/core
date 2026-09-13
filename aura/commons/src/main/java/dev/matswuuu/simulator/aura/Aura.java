@@ -1,6 +1,7 @@
 package dev.matswuuu.simulator.aura;
 
 import dev.matswuuu.simulator.TypeRegistry;
+import dev.matswuuu.simulator.awakening.Awakened;
 import dev.matswuuu.simulator.game.IdentifiableGameObject;
 import dev.matswuuu.simulator.rare.HasRarity;
 import dev.matswuuu.simulator.rare.Rarity;
@@ -11,9 +12,10 @@ import dev.matswuuu.simulator.visual.display.texture.TextureDisplay;
 import lombok.Data;
 
 import java.util.*;
+import java.util.stream.Collectors;
 
 @Data
-public class Aura implements IdentifiableGameObject, HasRarity, HasStats {
+public class Aura implements IdentifiableGameObject, HasRarity, HasStats, Awakened {
 
     public static final String TYPE = "aura";
     public static final TypeRegistry<Aura> REGISTRY = new TypeRegistry<>(Aura.class, map -> {
@@ -29,6 +31,8 @@ public class Aura implements IdentifiableGameObject, HasRarity, HasStats {
     private Set<Stat> stats;
     private boolean selected;
     private boolean locked;
+    private int awakeningTimes;
+    private double baseStatUpgradePercent;
 
     @Override
     public UUID getId() {
@@ -75,7 +79,26 @@ public class Aura implements IdentifiableGameObject, HasRarity, HasStats {
 
     @Override
     public Collection<Stat> getStats() {
+        Collection<Stat> stats = this.stats.stream()
+                .map(Stat::copy)
+                .collect(Collectors.toSet());
+        applyStatsBonus(stats);
         return stats;
+    }
+
+    @Override
+    public int getAwakeningTimes() {
+        return awakeningTimes;
+    }
+
+    @Override
+    public void setAwakeningTimes(int awakeningTimes) {
+        this.awakeningTimes = awakeningTimes;
+    }
+
+    @Override
+    public double getBaseStatUpgradePercent() {
+        return baseStatUpgradePercent;
     }
 
 }

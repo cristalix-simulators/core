@@ -1,6 +1,7 @@
 package dev.matswuuu.simulator.pet;
 
 import dev.matswuuu.simulator.TypeRegistry;
+import dev.matswuuu.simulator.awakening.Awakened;
 import dev.matswuuu.simulator.game.IdentifiableGameObject;
 import dev.matswuuu.simulator.rare.HasRarity;
 import dev.matswuuu.simulator.rare.Rarity;
@@ -11,9 +12,10 @@ import dev.matswuuu.simulator.visual.display.model.ModelDisplay;
 import lombok.Data;
 
 import java.util.*;
+import java.util.stream.Collectors;
 
 @Data
-public class Pet implements IdentifiableGameObject, HasRarity, HasStats {
+public class Pet implements IdentifiableGameObject, HasRarity, HasStats, Awakened {
 
     public static final String TYPE = "pet";
     public static final TypeRegistry<Pet> REGISTRY = new TypeRegistry<>(Pet.class, map -> {
@@ -29,6 +31,8 @@ public class Pet implements IdentifiableGameObject, HasRarity, HasStats {
     private ModelDisplay modelDisplay;
     private boolean selected;
     private boolean locked;
+    private int awakeningTimes;
+    private double baseStatUpgradePercent;
 
     @Override
     public UUID getId() {
@@ -70,12 +74,31 @@ public class Pet implements IdentifiableGameObject, HasRarity, HasStats {
 
     @Override
     public Collection<Stat> getStats() {
+        Collection<Stat> stats = this.stats.stream()
+                .map(Stat::copy)
+                .collect(Collectors.toSet());
+        applyStatsBonus(stats);
         return stats;
     }
 
     @Override
     public Display getDisplay() {
         return modelDisplay;
+    }
+
+    @Override
+    public int getAwakeningTimes() {
+        return awakeningTimes;
+    }
+
+    @Override
+    public void setAwakeningTimes(int awakeningTimes) {
+        this.awakeningTimes = awakeningTimes;
+    }
+
+    @Override
+    public double getBaseStatUpgradePercent() {
+        return baseStatUpgradePercent;
     }
 
 }
