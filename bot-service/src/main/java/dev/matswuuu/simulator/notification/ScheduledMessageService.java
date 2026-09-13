@@ -1,6 +1,8 @@
 package dev.matswuuu.simulator.notification;
 
 import dev.matswuuu.config.ConfigSupplier;
+import dev.matswuuu.simulator.notification.config.MessageConfig;
+import dev.matswuuu.simulator.notification.config.ScheduledMessage;
 import lombok.extern.slf4j.Slf4j;
 
 import java.time.LocalDate;
@@ -17,11 +19,11 @@ import java.util.concurrent.TimeUnit;
 @Slf4j
 public class ScheduledMessageService {
 
+    private final Map<String, LocalDate> lastSentDates = new ConcurrentHashMap<>();
+
     private final NotificationService notificationService;
     private final ConfigSupplier<MessageConfig> config;
     private final ScheduledExecutorService scheduler;
-
-    private final Map<String, LocalDate> lastSentDates = new ConcurrentHashMap<>();
 
     private ScheduledFuture<?> tick;
 
@@ -55,10 +57,12 @@ public class ScheduledMessageService {
                 if (!nowMinute.equals(time.truncatedTo(ChronoUnit.MINUTES))) {
                     continue;
                 }
+
                 String key = message.getId() + "@" + time.truncatedTo(ChronoUnit.MINUTES);
                 if (today.equals(lastSentDates.get(key))) {
                     continue;
                 }
+
                 lastSentDates.put(key, today);
                 notificationService.send(message.getChatId(), message.getMessage());
                 log.info("Sent scheduled message '{}' to chat '{}'", message.getId(), message.getChatId());
