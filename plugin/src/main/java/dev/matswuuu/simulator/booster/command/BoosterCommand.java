@@ -11,7 +11,6 @@ public class BoosterCommand extends BukkitCommand {
         setAliases(CommandUtils.getAllAliases("booster"));
         addSubCommand(new BoosterStartCommand(boosterService));
         addSubCommand(new BoosterStopCommand(boosterService));
-        addSubCommand(new BoosterThxCommand(boosterService));
     }
 
 }
