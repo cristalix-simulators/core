@@ -97,9 +97,10 @@ public class ChatService {
                 return;
             }
             if (multiChat) {
+                UUID chatId = getChatId(event, true);
+                var chatPlayers = getChatPlayers(chatId, true);
+
                 IMultiChatManager chatManager = Wada.get().getMultiChatManager();
-                UUID chatId = getChatId(event, chatManager, multiChat);
-                var chatPlayers = getChatPlayers(chatManager, chatId, multiChat);
                 chatManager.sendChatMessage(chatId, v, chatPlayers);
             } else {
                 broadcast(v);
@@ -124,9 +125,8 @@ public class ChatService {
         }
 
         boolean multiChat = isMultiChat();
-        IMultiChatManager chatManager = Wada.get().getMultiChatManager();
-        UUID chatId = getChatId(event, chatManager, multiChat);
-        var chatPlayers = getChatPlayers(chatManager, chatId, multiChat);
+        UUID chatId = getChatId(event, multiChat);
+        var chatPlayers = getChatPlayers(chatId, multiChat);
 
         IChatView chatView = chatService.getChatView(playerId);
         boolean global = legacy.charAt(0) == '!';
@@ -156,7 +156,9 @@ public class ChatService {
         return chats.size() > 1;
     }
 
-    private UUID getChatId(PlayerSendChatMessagePayload event, IMultiChatManager chatManager, boolean multiChat) {
+    private UUID getChatId(PlayerSendChatMessagePayload event,
+                           boolean multiChat) {
+        IMultiChatManager chatManager = Wada.get().getMultiChatManager();
         if (!multiChat) {
             return null;
         }
@@ -166,11 +168,10 @@ public class ChatService {
         return event.getChatId();
     }
 
-    private Collection<? extends Player> getChatPlayers(IMultiChatManager chatManager, UUID chatId, boolean multiChat) {
-        if (!multiChat) {
-            return Bukkit.getOnlinePlayers();
-        }
-        return chatManager.getChatPlayers(chatId);
+    private Collection<? extends Player> getChatPlayers(UUID chatId,
+                                                        boolean multiChat) {
+        IMultiChatManager chatManager = Wada.get().getMultiChatManager();
+        return multiChat ? chatManager.getChatPlayers(chatId) : Bukkit.getOnlinePlayers();
     }
 
     private void handleChatMessage(RealmId realmId, PlayerSendChatMessagePayload payload) {
