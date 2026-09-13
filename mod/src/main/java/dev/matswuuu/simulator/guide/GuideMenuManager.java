@@ -42,6 +42,8 @@ public class GuideMenuManager implements Bean {
                     }
                 }
         );
+
+        guideHud.setEnabled(false);
         Overlay.add(guideHud);
     }
 
