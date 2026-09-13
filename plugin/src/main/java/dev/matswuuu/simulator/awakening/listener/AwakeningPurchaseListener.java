@@ -2,6 +2,7 @@ package dev.matswuuu.simulator.awakening.listener;
 
 import dev.matswuuu.message.MessageService;
 import dev.matswuuu.message.PayloadListener;
+import dev.matswuuu.simulator.awakening.Awakened;
 import dev.matswuuu.simulator.awakening.AwakeningMenuPayload;
 import dev.matswuuu.simulator.awakening.AwakeningService;
 import dev.matswuuu.simulator.awakening.config.AwakeningMachine;
@@ -41,7 +42,7 @@ public class AwakeningPurchaseListener implements PayloadListener<AwakeningMenuP
     public void onMessage(@NotNull Player player, AwakeningMenuPayload payload) {
         SimulatorPlayer simulatorPlayer = player.getBungeePlayer();
         SimulatorPlayerInventory inventory = simulatorPlayer.getInventory();
-        var gameObject = inventory.<IdentifiableGameObject>getItem(payload.getItemId())
+        var gameObject = inventory.getItem(payload.getItemId())
                 .orElseThrow(() -> new IllegalStateException("IdentifiableGameObject with ID %s not found".formatted(payload.getItemId())));
         String machineId = payload.getMachineId();
         AwakeningMachine awakeningMachine = awakeningService.getMachine(machineId)
@@ -55,7 +56,7 @@ public class AwakeningPurchaseListener implements PayloadListener<AwakeningMenuP
         }
 
         playerService.takeItems(simulatorPlayer, items);
-        awakeningService.awake(simulatorPlayer, awakeningMachine, gameObject);
+        awakeningService.awake(simulatorPlayer, awakeningMachine, (Awakened) gameObject);
 
         var response = new AwakeningMenuPayload();
         response.setErrorMessage(null);

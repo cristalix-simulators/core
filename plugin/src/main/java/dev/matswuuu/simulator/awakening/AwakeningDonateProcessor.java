@@ -37,7 +37,7 @@ public class AwakeningDonateProcessor implements DonateProcessor<SimulatorPlayer
     }
 
     public record AwakeningData(AwakeningMachine machine,
-                                IdentifiableGameObject gameObject) {
+                                Awakened gameObject) {
 
     }
 
