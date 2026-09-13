@@ -2,6 +2,7 @@ package dev.matswuuu.simulator.schedule;
 
 import dev.matswuuu.config.ConfigSupplier;
 import dev.matswuuu.simulator.App;
+import dev.matswuuu.simulator.bot.SendBotNotificationPayload;
 import dev.matswuuu.simulator.event.EventEndPayload;
 import dev.matswuuu.simulator.event.EventStartPayload;
 import dev.matswuuu.simulator.event.ManualStartPayload;
@@ -10,6 +11,7 @@ import ru.cristalix.core.network.Capability;
 import ru.cristalix.core.network.ISocketClient;
 
 import java.time.LocalTime;
+import java.util.Map;
 import java.util.concurrent.Executors;
 import java.util.concurrent.ScheduledExecutorService;
 import java.util.concurrent.TimeUnit;
@@ -112,7 +114,20 @@ public class EventSchedulerService {
     private void writeStart(String eventId) {
         EventStartPayload payload = new EventStartPayload(eventId);
         socketClient.write(App.NAMESPACE, payload);
+        socketClient.write(App.NAMESPACE, new SendBotNotificationPayload(
+                "event-start",
+                Map.of("%event_name%", resolveDisplayName(eventId))
+        ));
         log.info("Sent event start payload. eventId={}", eventId);
+    }
+
+    private String resolveDisplayName(String eventId) {
+        return scheduleConfig.get().getEvents().stream()
+                .filter(schedule -> schedule.getId().equals(eventId))
+                .map(EventProperties::getDisplayName)
+                .filter(displayName -> displayName != null && !displayName.isBlank())
+                .findFirst()
+                .orElse(eventId);
     }
 
     private void writeEnd(String eventId) {
