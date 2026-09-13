@@ -6,6 +6,8 @@ import dev.matswuuu.simulator.base.ServiceContext;
 import dev.matswuuu.simulator.bot.SendBotNotificationPayload;
 import dev.matswuuu.simulator.notification.DiscordNotificationConfig;
 import dev.matswuuu.simulator.notification.DiscordNotificationService;
+import dev.matswuuu.simulator.notification.ScheduledMessageConfig;
+import dev.matswuuu.simulator.notification.ScheduledMessageService;
 import net.dv8tion.jda.api.JDA;
 import net.dv8tion.jda.api.JDABuilder;
 import ru.cristalix.core.network.Capability;
@@ -14,6 +16,8 @@ import ru.cristalix.core.network.ISocketClient;
 public class App extends BaseServiceApp {
 
     private ConfigSupplier<DiscordNotificationConfig> discordConfig;
+    private ConfigSupplier<ScheduledMessageConfig> scheduledMessageConfig;
+    private ScheduledMessageService scheduledMessageService;
     private JDA jda;
 
     @Override
@@ -22,6 +26,7 @@ public class App extends BaseServiceApp {
 
         initConfigs(configService -> {
             this.discordConfig = configService.registerConfig(DiscordNotificationConfig.class, "simulator.discord");
+            this.scheduledMessageConfig = configService.registerConfig(ScheduledMessageConfig.class, "simulator.discord.schedule");
         });
 
         try {
@@ -32,6 +37,10 @@ public class App extends BaseServiceApp {
         }
 
         DiscordNotificationService notificationService = new DiscordNotificationService(jda, discordConfig);
+
+        this.scheduledMessageService = new ScheduledMessageService(
+                notificationService, scheduledMessageConfig, context.getExecutor());
+        scheduledMessageService.init();
 
         socketClient.registerCapabilities(
                 Capability.builder()
@@ -46,6 +55,9 @@ public class App extends BaseServiceApp {
 
     @Override
     protected void destroyServices() {
+        if (scheduledMessageService != null) {
+            scheduledMessageService.destroy();
+        }
         if (jda != null) {
             jda.shutdown();
         }
