@@ -25,6 +25,7 @@ import dev.matswuuu.simulator.battlepass.listener.PlayerFlexibleNpcInteractBattl
 import dev.matswuuu.simulator.booster.BoosterDonateProcessor;
 import dev.matswuuu.simulator.booster.BoosterService;
 import dev.matswuuu.simulator.booster.command.BoosterCommand;
+import dev.matswuuu.simulator.booster.command.BoosterThxCommand;
 import dev.matswuuu.simulator.booster.handler.GlobalStatBoosterHandler;
 import dev.matswuuu.simulator.booster.handler.LocalStatBoosterHandler;
 import dev.matswuuu.simulator.chat.ChatService;
@@ -381,6 +382,7 @@ public abstract class SimulatorModule<T extends ConfigModule> extends AbstractMo
         commanderService.registerCommand(new QuestCommand(questMenu));
         commanderService.registerCommand(new BattlePassCommand(battlePassMenu));
         commanderService.registerCommand(new BoosterCommand(boosterService));
+        commanderService.registerCommand(new BoosterThxCommand(boosterService));
     }
 
     protected void registerStatConfig(ConfigSupplier<? extends GameObjectConfig> config) {
