@@ -146,10 +146,13 @@ public class GuideService {
     }
 
     private void updateStageProgress(SimulatorPlayer simulatorPlayer) {
+        if (!simulatorPlayer.isModsLoaded()) return;
+
         if (isGuideCompleted(simulatorPlayer)) {
             progressView.hideProgress(simulatorPlayer);
             return;
         }
+
         GuideState guideState = simulatorPlayer.getGuideState();
         getStage(guideState.getCurrentStageId())
                 .ifPresent(stage -> progressView.updateStageProgress(simulatorPlayer, stage));
