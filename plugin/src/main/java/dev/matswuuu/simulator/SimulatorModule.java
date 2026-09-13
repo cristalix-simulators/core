@@ -37,7 +37,8 @@ import dev.matswuuu.simulator.core.realm.command.BlockRealmCommand;
 import dev.matswuuu.simulator.donate.BundleDonateProcessor;
 import dev.matswuuu.simulator.donate.DonateService;
 import dev.matswuuu.simulator.donate.SimulatorBalanceProvider;
-import dev.matswuuu.simulator.donate.SimulatorDonateCustomizer;
+import dev.matswuuu.simulator.donate.customizer.DiscountDonateCustomizer;
+import dev.matswuuu.simulator.donate.customizer.SimulatorDonateCustomizer;
 import dev.matswuuu.simulator.donate.command.GiveFakeBalanceCommand;
 import dev.matswuuu.simulator.donate.command.OpenDonateMenuCommand;
 import dev.matswuuu.simulator.donate.listener.BuyDonateProductPayloadListener;
@@ -185,6 +186,7 @@ import dev.matswuuu.simulator.world.provider.NpcEntityProvider;
 import dev.matswuuu.simulator.world.zone.ZoneIntersectionService;
 import dev.matswuuu.wada.WadaAddons;
 import dev.matswuuu.wada.menu.IAddonsMenuManager;
+import dev.matswuuu.wada.menu.donate.DonateObjectCustomizer;
 import dev.matswuuu.wada.menu.donate.IDonateMenuModule;
 import gg.cristalix.wada.Wada;
 import gg.cristalix.wada.component.keybinding.data.KeyBinding;
@@ -268,6 +270,8 @@ public abstract class SimulatorModule<T extends ConfigModule> extends AbstractMo
     protected TeleportWorldMenu teleportWorldMenu;
     protected GlossaryMenu glossaryMenu;
     protected GuideMenu guideMenu;
+
+    protected SimulatorDonateCustomizer donateCustomizer;
 
     protected SimulatorPlayerService<?> playerService;
     protected SimulatorPlayerFactory<?> playerFactory;
@@ -569,6 +573,8 @@ public abstract class SimulatorModule<T extends ConfigModule> extends AbstractMo
         Bukkit.getScheduler().runTaskTimer(plugin, () -> hudService.updateHud(), 0, 20);
         Bukkit.getScheduler().runTaskTimer(plugin, guideService::updateAllProgress, 0, 20);
         Bukkit.getScheduler().runTaskTimer(plugin, battlePassService::resetAllQuests, 0, 1200);
+
+        this.donateCustomizer = new SimulatorDonateCustomizer();
     }
 
     @Override
@@ -600,7 +606,8 @@ public abstract class SimulatorModule<T extends ConfigModule> extends AbstractMo
 
         IDonateMenuModule donateMenu = WadaAddons.get().getMenuManager().getDonateMenu();
         donateMenu.setBalanceProvider(new SimulatorBalanceProvider(donateService, invoiceService));
-        donateMenu.setDonateCustomizer(new SimulatorDonateCustomizer(donateService));
+        donateCustomizer.addCustomizer(new DiscountDonateCustomizer(donateService));
+        donateMenu.setDonateCustomizer(donateCustomizer);
 
         shopService.init(configModule.getShopConfig().get());
         worldService.assignEntitiesMetadata();
