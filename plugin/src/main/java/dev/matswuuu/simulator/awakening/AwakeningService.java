@@ -1,8 +1,10 @@
 package dev.matswuuu.simulator.awakening;
 
 import dev.matswuuu.config.ConfigSupplier;
+import dev.matswuuu.simulator.awakening.Awakened;
 import dev.matswuuu.simulator.awakening.config.AwakeningConfig;
 import dev.matswuuu.simulator.awakening.config.AwakeningMachine;
+import dev.matswuuu.simulator.game.GameObject;
 import dev.matswuuu.simulator.game.IdentifiableGameObject;
 import dev.matswuuu.simulator.guide.requirement.AwakeObjectRequirement;
 import dev.matswuuu.simulator.number.BigNumber;
@@ -11,6 +13,7 @@ import dev.matswuuu.simulator.rare.HasRarity;
 import dev.matswuuu.simulator.rare.Rarity;
 import dev.matswuuu.simulator.requriement.RequirementListener;
 import dev.matswuuu.simulator.requriement.RequirementService;
+import dev.matswuuu.simulator.stat.HasStats;
 import dev.matswuuu.simulator.util.RarityUtils;
 import dev.matswuuu.simulator.visual.VisualObjectService;
 import dev.matswuuu.simulator.visual.beam.GuardianBeam;
@@ -57,6 +60,19 @@ public class AwakeningService {
                 .findFirst();
     }
 
+    public double getAwakeningProbability(Awakened awakened, AwakeningMachine machine) {
+        Rarity rarity = awakened instanceof HasRarity hasRarity
+                ? hasRarity.getRarity() : Rarity.COMMON;
+        double baseProbability = machine.getProbability(rarity);
+        double reducedProbability = baseProbability
+                - awakened.getAwakeningTimes() * machine.getSuccessProbabilityReductionPerLevel();
+        return Math.max(reducedProbability, machine.getMinProbability());
+    }
+
+    public double getBaseStatUpgradePercent() {
+        return awakeningConfig.get().getStatUpgradePercent();
+    }
+
     private Set<GuardianBeam> getBeams(BaseWorld map,
                                        WorldPoint targetPoint,
                                        IdentifiableGameObject gameObject) {
@@ -85,15 +101,18 @@ public class AwakeningService {
 
     public void awake(SimulatorPlayer simulatorPlayer,
                       AwakeningMachine machine,
-                      IdentifiableGameObject gameObject) {
+                      Awakened awakened) {
+        IdentifiableGameObject gameObject = (IdentifiableGameObject) awakened;
         AwakeningConfig config = awakeningConfig.get();
         SimulatorWorld simulatorWorld = simulatorPlayer.getCurrentWorld();
         BaseWorld map = simulatorWorld.getMap();
 
-        double probability = machine.getProbability(gameObject instanceof HasRarity hasRarity
-                ? hasRarity.getRarity() : Rarity.COMMON);
+        double probability = getAwakeningProbability(awakened, machine);
         boolean success = ThreadLocalRandom.current().nextDouble() < probability;
-        // TODO: Finish logic
+
+        if (success) {
+            awakened.setAwakeningTimes(awakened.getAwakeningTimes() + 1);
+        }
 
         WorldPoint targetPoint = map.requirePoint(config.getTargetObjectPoint());
         Set<GuardianBeam> beams = getBeams(map, targetPoint, gameObject);
