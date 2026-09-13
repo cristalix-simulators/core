@@ -12,16 +12,14 @@ import dev.matswuuu.simulator.requriement.config.Requirement;
 import dev.matswuuu.simulator.reward.RewardService;
 import gg.cristalix.wada.Wada;
 import gg.cristalix.wada.common.world.AbstractWorldObject;
+import gg.cristalix.wada.common.world.IWorldObjectManager;
 import gg.cristalix.wada.component.flexiblenpc.common.FlexibleNPC;
 import lombok.extern.slf4j.Slf4j;
 import org.bukkit.Bukkit;
 import org.bukkit.entity.Player;
 
-import java.util.ArrayList;
-import java.util.HashSet;
-import java.util.List;
-import java.util.Optional;
-import java.util.Set;
+import java.util.*;
+import java.util.stream.Collectors;
 
 @Slf4j
 public class GuideService {
@@ -157,6 +155,20 @@ public class GuideService {
                 .ifPresent(stage -> progressView.updateStageProgress(simulatorPlayer, stage));
     }
 
+    public void updateAllProgress() {
+        for (Player player : Bukkit.getOnlinePlayers()) {
+            SimulatorPlayer simulatorPlayer = player.getBungeePlayer();
+            if (simulatorPlayer.getGuideState().isSkipped()) {
+                continue;
+            }
+
+            updateStageProgress(simulatorPlayer);
+            if (simulatorPlayer.getGuideState().getCurrentStageId() != null) {
+                nextStage(simulatorPlayer);
+            }
+        }
+    }
+
     private boolean isGuideCompleted(SimulatorPlayer simulatorPlayer) {
         List<GuideStage> stages = guideConfig.get().getStages();
         if (stages.isEmpty()) {
@@ -175,28 +187,16 @@ public class GuideService {
                 && !isGuideCompleted(simulatorPlayer);
     }
 
-    private List<AbstractWorldObject> resolveHiddenObjects() {
-        Set<String> keys = guideConfig.get().getHiddenObjectIds();
-        if (keys == null || keys.isEmpty()) {
-            return List.of();
-        }
-        List<AbstractWorldObject> objects = new ArrayList<>();
-        for (String key : keys) {
-            AbstractWorldObject object = Wada.get().getWorldObjectManager().findObjectByKey(key);
-            if (object == null) {
-                log.warn("Hidden guide object '{}' not found", key);
-                continue;
-            }
-            objects.add(object);
-        }
-        return objects;
+    private Set<AbstractWorldObject> resolveHiddenObjects() {
+        IWorldObjectManager worldObjectManager = Wada.get().getWorldObjectManager();
+        return guideConfig.get().getHiddenObjectIds().stream()
+                .map(worldObjectManager::findObjectByKey)
+                .filter(Objects::nonNull)
+                .collect(Collectors.toSet());
     }
 
     private void hideHiddenObjects(SimulatorPlayer simulatorPlayer) {
         Player player = simulatorPlayer.getPlayer();
-        if (player == null) {
-            return;
-        }
         for (AbstractWorldObject object : resolveHiddenObjects()) {
             ensureAllowlistMode(object, player);
             object.removeWhoCanView(List.of(player));
@@ -205,9 +205,6 @@ public class GuideService {
 
     private void showHiddenObjects(SimulatorPlayer simulatorPlayer) {
         Player player = simulatorPlayer.getPlayer();
-        if (player == null) {
-            return;
-        }
         for (AbstractWorldObject object : resolveHiddenObjects()) {
             if (!object.isVisibleWhenEmpty()) {
                 object.addWhoCanView(List.of(player));
@@ -225,24 +222,10 @@ public class GuideService {
                 continue;
             }
             SimulatorPlayer viewer = online.getBungeePlayer();
-            if (viewer != null && isGuideActive(viewer)) {
+            if (isGuideActive(viewer)) {
                 continue;
             }
             object.addWhoCanView(List.of(online));
-        }
-    }
-
-    public void updateAllProgress() {
-        for (Player player : Bukkit.getOnlinePlayers()) {
-            SimulatorPlayer simulatorPlayer = player.getBungeePlayer();
-            if (simulatorPlayer.getGuideState().isSkipped()) {
-                continue;
-            }
-
-            updateStageProgress(simulatorPlayer);
-            if (simulatorPlayer.getGuideState().getCurrentStageId() != null) {
-                nextStage(simulatorPlayer);
-            }
         }
     }
 
