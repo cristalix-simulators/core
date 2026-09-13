@@ -16,6 +16,7 @@ public class AuraDocument extends IdentifiableGameObjectDocument<Aura> {
     private Set<StatDocument<?>> stats;
     private boolean selected;
     private boolean locked;
+    private int awakeningTimes;
 
     @Override
     protected void write(Aura object) {
@@ -25,6 +26,7 @@ public class AuraDocument extends IdentifiableGameObjectDocument<Aura> {
                 .collect(Collectors.toSet()));
         setSelected(object.isSelected());
         setLocked(object.isLocked());
+        setAwakeningTimes(object.getAwakeningTimes());
     }
 
     @Override
@@ -41,6 +43,7 @@ public class AuraDocument extends IdentifiableGameObjectDocument<Aura> {
                 .collect(Collectors.toSet()));
         object.setSelected(isSelected());
         object.setLocked(isLocked());
+        object.setAwakeningTimes(getAwakeningTimes());
     }
 
 }

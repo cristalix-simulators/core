@@ -1,5 +1,6 @@
 package dev.matswuuu.simulator.game.pet;
 
+import dev.matswuuu.simulator.awakening.AwakeningService;
 import dev.matswuuu.simulator.game.GameObjectFactory;
 import dev.matswuuu.simulator.game.pet.config.PetDefinition;
 import dev.matswuuu.simulator.pet.Pet;
@@ -10,9 +11,12 @@ import java.util.UUID;
 public class PetFactory implements GameObjectFactory<PetDefinition, Pet> {
 
     private final StatService statService;
+    private final AwakeningService awakeningService;
 
-    public PetFactory(StatService statService) {
+    public PetFactory(StatService statService,
+                      AwakeningService awakeningService) {
         this.statService = statService;
+        this.awakeningService = awakeningService;
     }
 
     @Override
@@ -39,6 +43,7 @@ public class PetFactory implements GameObjectFactory<PetDefinition, Pet> {
             pet.setRarity(definition.getRarity());
             definition.getStats().normalize(pet.getStats());
             statService.enrich(pet);
+            pet.setBaseStatUpgradePercent(awakeningService.getBaseStatUpgradePercent());
         }
     }
 

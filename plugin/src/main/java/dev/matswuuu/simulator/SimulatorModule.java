@@ -451,11 +451,7 @@ public abstract class SimulatorModule<T extends ConfigModule> extends AbstractMo
         registerStatConfig(configModule.getAuraConfig());
         registerStatConfig(configModule.getPetConfig());
         gameObjectService.registerConfig(configModule.getPerkConfig());
-        gameObjectService.registerFactory(new GameResourceFactory());
-        gameObjectService.registerFactory(new BoosterItemFactory());
-        gameObjectService.registerFactory(new AuraFactory(statService));
-        gameObjectService.registerFactory(new PetFactory(statService));
-        gameObjectService.registerFactory(new PerkFactory());
+
         this.auraService = new AuraService();
         this.petService = new PetService(playerService, configModule.getPetConfig());
         this.perkService = new PerkService(gameObjectService, configModule.getPerkConfig());
@@ -556,6 +552,12 @@ public abstract class SimulatorModule<T extends ConfigModule> extends AbstractMo
         this.tutorialButtonManager = new TutorialButtonManager(visualObjectService, worldService, configModule.getTutorialButtonConfig());
         this.visualTextManager = new VisualTextManager(visualObjectService, worldService, configModule.getVisualTextConfig());
         this.visualObjectSwitcher = new VisualObjectSwitcher(visualObjectService, plugin, configModule.getVisualObjectConfig());
+
+        gameObjectService.registerFactory(new GameResourceFactory());
+        gameObjectService.registerFactory(new BoosterItemFactory());
+        gameObjectService.registerFactory(new AuraFactory(statService, awakeningService));
+        gameObjectService.registerFactory(new PetFactory(statService, awakeningService));
+        gameObjectService.registerFactory(new PerkFactory());
 
         this.inventoryMenu = new InventoryMenu(permissionService, tabService, messageService, configModule.getInventoryConfig());
         this.shopMenu = new ShopMenu(shopService, menuService, messageService);
