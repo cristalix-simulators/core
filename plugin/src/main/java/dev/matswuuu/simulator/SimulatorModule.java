@@ -446,6 +446,9 @@ public abstract class SimulatorModule<T extends ConfigModule> extends AbstractMo
 
         this.statService = new StatService(configModule.getStatConfig());
         this.gameObjectService = new GameObjectService();
+
+        gameObjectService.registerFactory(new GameResourceFactory());
+
         gameObjectService.registerConfig(configModule.getGameResourceConfig());
         gameObjectService.registerConfig(configModule.getBoosterItemConfig());
         registerStatConfig(configModule.getAuraConfig());
@@ -553,7 +556,6 @@ public abstract class SimulatorModule<T extends ConfigModule> extends AbstractMo
         this.visualTextManager = new VisualTextManager(visualObjectService, worldService, configModule.getVisualTextConfig());
         this.visualObjectSwitcher = new VisualObjectSwitcher(visualObjectService, plugin, configModule.getVisualObjectConfig());
 
-        gameObjectService.registerFactory(new GameResourceFactory());
         gameObjectService.registerFactory(new BoosterItemFactory());
         gameObjectService.registerFactory(new AuraFactory(statService, awakeningService));
         gameObjectService.registerFactory(new PetFactory(statService, awakeningService));
