@@ -464,6 +464,9 @@ public abstract class SimulatorModule<T extends ConfigModule> extends AbstractMo
         statService.registerEnrichingProvider(new RebirthConfig.EnrichingProvider(configModule.getRebirthConfig()));
         requirementService.registerHandler(new PlayerResourceRequirementHandler(gameObjectService));
         requirementService.registerHandler(new PlayerRebirthRequirementHandler());
+        requirementService.registerHandler(new PlayerRebornRequirementHandler());
+        requirementService.registerHandler(new PlayerTeleportToWorldRequirementHandler(worldService));
+        requirementService.registerHandler(new PlayerJoinEventRequirementHandler());
         requirementService.registerHandler(new OpenLootBoxRequirementHandler(lootBoxService));
         requirementService.registerHandler(new AwakeObjectRequirementHandler());
         GoToPointRequirementHandler goToPointRequirementHandler = new GoToPointRequirementHandler(worldService);

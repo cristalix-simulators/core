@@ -18,6 +18,10 @@ import lombok.Data;
 @JsonSubTypes({
         @JsonSubTypes.Type(value = ResourceRequirement.class, name = "resource"),
         @JsonSubTypes.Type(value = RebirthRequirement.class, name = "rebirth"),
+        @JsonSubTypes.Type(value = RebornRequirement.class, name = "reborn"),
+        @JsonSubTypes.Type(value = TeleportToWorldRequirement.class, name = "teleport-to-world"),
+        @JsonSubTypes.Type(value = CompleteQuestRequirement.class, name = "complete-quest"),
+        @JsonSubTypes.Type(value = JoinEventRequirement.class, name = "join-event"),
         @JsonSubTypes.Type(value = InteractEntityRequirement.class, name = "interact-entity"),
         @JsonSubTypes.Type(value = GoToPointRequirement.class, name = "go-to-point"),
         @JsonSubTypes.Type(value = BuyShopProductRequirement.class, name = "buy-shop-product"),
