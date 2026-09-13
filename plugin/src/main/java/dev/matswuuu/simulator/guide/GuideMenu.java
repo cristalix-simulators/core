@@ -47,6 +47,7 @@ public class GuideMenu {
 
         OpenGuideMenuPayload payload = new OpenGuideMenuPayload();
         payload.setStages(stages);
+        payload.setSkipped(simulatorPlayer.getGuideState().isSkipped());
         messageService.send(simulatorPlayer.getPlayer(), "sim:guide-open-menu", payload);
     }
 

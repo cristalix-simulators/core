@@ -105,6 +105,7 @@ public class GuideService {
 
         int nextIndex = currentIndex + 1;
         if (nextIndex >= stages.size()) {
+            progressView.hideProgress(simulatorPlayer);
             return;
         }
 
@@ -120,6 +121,10 @@ public class GuideService {
         if (guideState.isSkipped()) {
             return;
         }
+        if (isGuideCompleted(simulatorPlayer)) {
+            progressView.hideProgress(simulatorPlayer);
+            return;
+        }
         if (guideState.getCurrentStageId() == null) {
             startGuide(simulatorPlayer);
             return;
@@ -133,9 +138,23 @@ public class GuideService {
     }
 
     private void updateStageProgress(SimulatorPlayer simulatorPlayer) {
+        if (isGuideCompleted(simulatorPlayer)) {
+            progressView.hideProgress(simulatorPlayer);
+            return;
+        }
         GuideState guideState = simulatorPlayer.getGuideState();
         getStage(guideState.getCurrentStageId())
                 .ifPresent(stage -> progressView.updateStageProgress(simulatorPlayer, stage));
+    }
+
+    private boolean isGuideCompleted(SimulatorPlayer simulatorPlayer) {
+        List<GuideStage> stages = guideConfig.get().getStages();
+        if (stages.isEmpty()) {
+            return false;
+        }
+        return stages.stream().allMatch(stage ->
+                stage.getRequirements().stream().allMatch(requirement ->
+                        requirementRegistry.isRequirementCompleted(simulatorPlayer, requirement)));
     }
 
     public void updateAllProgress() {
