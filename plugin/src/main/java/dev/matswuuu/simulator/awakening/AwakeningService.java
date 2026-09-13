@@ -7,6 +7,7 @@ import dev.matswuuu.simulator.awakening.config.AwakeningMachine;
 import dev.matswuuu.simulator.game.GameObject;
 import dev.matswuuu.simulator.game.IdentifiableGameObject;
 import dev.matswuuu.simulator.guide.requirement.AwakeObjectRequirement;
+import dev.matswuuu.simulator.notification.NotificationService;
 import dev.matswuuu.simulator.number.BigNumber;
 import dev.matswuuu.simulator.player.SimulatorPlayer;
 import dev.matswuuu.simulator.rare.HasRarity;
@@ -15,6 +16,7 @@ import dev.matswuuu.simulator.requriement.RequirementListener;
 import dev.matswuuu.simulator.requriement.RequirementService;
 import dev.matswuuu.simulator.stat.HasStats;
 import dev.matswuuu.simulator.util.RarityUtils;
+import dev.matswuuu.simulator.visual.VisualObject;
 import dev.matswuuu.simulator.visual.VisualObjectService;
 import dev.matswuuu.simulator.visual.beam.GuardianBeam;
 import dev.matswuuu.simulator.visual.display.Display;
@@ -29,9 +31,11 @@ import gg.cristalix.wada.color.palette.Palette;
 import lombok.extern.slf4j.Slf4j;
 import org.bukkit.Bukkit;
 import org.bukkit.plugin.Plugin;
+import org.bukkit.scheduler.BukkitTask;
 
 import java.time.Duration;
 import java.util.*;
+import java.util.concurrent.ConcurrentHashMap;
 import java.util.concurrent.ThreadLocalRandom;
 import java.util.stream.Collectors;
 import java.util.stream.Stream;
@@ -39,6 +43,7 @@ import java.util.stream.Stream;
 @Slf4j
 public class AwakeningService {
 
+    private final Map<UUID, AwakeningSession> activeSessions = new HashMap<>();
     private final VisualObjectService visualObjectService;
     private final Plugin plugin;
     private final ConfigSupplier<AwakeningConfig> awakeningConfig;
@@ -95,8 +100,28 @@ public class AwakeningService {
 
     }
 
-    private void run(Runnable action, Duration delay) {
-        Bukkit.getScheduler().runTaskLater(plugin, action, delay.toMillis() / 50);
+    private BukkitTask run(Runnable action, Duration delay) {
+        return Bukkit.getScheduler().runTaskLater(plugin, action, delay.toMillis() / 50);
+    }
+
+    private void cancelSession(SimulatorPlayer simulatorPlayer, AwakeningSession session) {
+        session.tasks().forEach(BukkitTask::cancel);
+
+        Set<VisualObject> objects = new HashSet<>(session.beams());
+        objects.add(session.lazer());
+        objects.add(session.target());
+        visualObjectService.removeViewers(simulatorPlayer, objects);
+    }
+
+    private void sendResultNotification(SimulatorPlayer simulatorPlayer, boolean success) {
+        AwakeningConfig config = awakeningConfig.get();
+
+        if (success) {
+            NotificationService.success(simulatorPlayer,
+                    "§aПробуждение успешно! Все характеристики увеличены на %s%%".formatted((int) (config.getStatUpgradePercent() * 100)));
+        } else {
+            NotificationService.fail(simulatorPlayer, "§cПробуждение не удалось!");
+        }
     }
 
     public void awake(SimulatorPlayer simulatorPlayer,
@@ -122,8 +147,6 @@ public class AwakeningService {
         awakeningTarget.setDisplay(display);
         awakeningTarget.setScale(2.6);
 
-        visualObjectService.addViewers(simulatorPlayer, Stream.concat(Stream.of(awakeningTarget), beams.stream()).toList());
-
         WorldDisplayDefinition lazerDefinition = config.getLazerDisplays().get(simulatorWorld.getId());
         WorldPoint worldPoint = map.requirePoint(lazerDefinition.getLocation());
         WorldDisplay lazerDisplay = new WorldDisplay(worldPoint.getAdjustedLocation());
@@ -131,26 +154,41 @@ public class AwakeningService {
         lazerDisplay.setScale(lazerDefinition.getScale());
         lazerDisplay.setSize(lazerDefinition.getSize());
 
+        // Cancel a previous unfinished awakening so success/fail animations
+        // from two attempts never play stacked at the same target point.
+        AwakeningSession previous = activeSessions.remove(simulatorPlayer.getId());
+        if (previous != null) {
+            cancelSession(simulatorPlayer, previous);
+        }
+
+        visualObjectService.addViewers(simulatorPlayer, Stream.concat(Stream.of(awakeningTarget), beams.stream()).toList());
+
+        List<BukkitTask> tasks = new ArrayList<>();
+        AwakeningSession session = new AwakeningSession(awakeningTarget, beams, lazerDisplay, tasks);
+        activeSessions.put(simulatorPlayer.getId(), session);
+
         Duration nextPhaseDuration = config.getFirstPhaseDuration();
-        run(() -> {
+        tasks.add(run(() -> {
             visualObjectService.removeViewers(simulatorPlayer, beams);
             visualObjectService.addViewers(simulatorPlayer, lazerDisplay);
-        }, nextPhaseDuration);
+        }, nextPhaseDuration));
 
         if (display instanceof ModelDisplay modelDisplay) {
             nextPhaseDuration = nextPhaseDuration.plus(config.getSecondPhaseDuration());
-            run(() -> {
+            tasks.add(run(() -> {
                 visualObjectService.removeViewers(simulatorPlayer, lazerDisplay);
                 modelDisplay.setAnimation(success ? config.getSuccessAnimation() : config.getFailedAnimation());
                 visualObjectService.updateVisualObjects(awakeningTarget);
-            }, nextPhaseDuration);
+            }, nextPhaseDuration));
         }
 
         Duration resultDuration = success ? config.getSuccessPhaseDuration() : config.getFailedPhaseDuration();
         nextPhaseDuration = nextPhaseDuration.plus(resultDuration);
-        run(() -> {
+        tasks.add(run(() -> {
+            sendResultNotification(simulatorPlayer, success);
             visualObjectService.removeViewers(simulatorPlayer, awakeningTarget, lazerDisplay);
-        }, nextPhaseDuration);
+            activeSessions.remove(simulatorPlayer.getId(), session);
+        }, nextPhaseDuration));
 
         log.info("Player {} awakened object {}", simulatorPlayer.getId(), gameObject.getId());
 
