@@ -40,16 +40,14 @@ public class ScheduledMessageService {
     }
 
     public void destroy() {
-        if (tick != null) {
-            tick.cancel(false);
-        }
+        tick.cancel(false);
     }
 
     private void checkAndSend() {
         List<ScheduledMessage> messages = config.get().getScheduledMessages();
 
         for (ScheduledMessage message : messages) {
-            ZoneId zone = message.getZone() != null ? message.getZone() : ZoneId.of("Europe/Moscow");
+            ZoneId zone = message.getZone();
             LocalDate today = LocalDate.now(zone);
             LocalTime nowMinute = LocalTime.now(zone).truncatedTo(ChronoUnit.MINUTES);
 
