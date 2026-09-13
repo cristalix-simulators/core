@@ -32,7 +32,7 @@ public class GuideAwakeRequirementListener implements RequirementListener<Simula
         guideService.getStage(guideState.getCurrentStageId()).ifPresent(stage -> {
             for (Requirement requirement : stage.getRequirements()) {
                 if (!(requirement instanceof AwakeObjectRequirement awakeRequirement)) continue;
-                if (!awakeRequirement.getObjectType().equals(objectType)) continue;
+                if (!objectType.equals(awakeRequirement.getObjectType())) continue;
 
                 guideState.addProgress(awakeRequirement.getId(), awakeCount);
             }

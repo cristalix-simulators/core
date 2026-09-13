@@ -11,7 +11,7 @@ public class AwakeObjectRequirementHandler implements RequirementHandler<Simulat
 
     @Override
     public BigNumber getRequired(AwakeObjectRequirement requirement) {
-        return requirement.getCount() != null ? requirement.getCount() : new BigNumber(1);
+        return requirement.getCount();
     }
 
     @Override
