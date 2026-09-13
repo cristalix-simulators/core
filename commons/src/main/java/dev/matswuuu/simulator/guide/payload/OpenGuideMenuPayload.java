@@ -10,6 +10,7 @@ import java.util.List;
 public class OpenGuideMenuPayload {
 
     private List<Stage> stages;
+    private boolean skipped;
 
     @Data
     public static class Stage {

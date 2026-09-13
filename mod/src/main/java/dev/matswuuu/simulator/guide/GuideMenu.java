@@ -7,19 +7,23 @@ import dev.matswuuu.simulator.guide.payload.OpenGuideMenuPayload;
 import dev.matswuuu.simulator.guide.payload.OpenGuideMenuPayload.Stage;
 import dev.matswuuu.simulator.util.Description;
 import dev.xdark.clientapi.render.font.Font;
+import gg.cristalix.enginex.Enginex;
 import gg.cristalix.enginex.animation.Animation;
 import gg.cristalix.enginex.animation.simple.SimpleAnimation;
+import gg.cristalix.enginex.color.palette.ButtonColor;
 import gg.cristalix.enginex.color.palette.MinecraftColor;
 import gg.cristalix.enginex.color.palette.Palette;
 import gg.cristalix.enginex.element.Container;
 import gg.cristalix.enginex.element.Rectangle;
 import gg.cristalix.enginex.element.Text;
+import gg.cristalix.enginex.element.button.Button;
 import gg.cristalix.enginex.element.carved.CarvedRectangle;
 import gg.cristalix.enginex.element.carved.ProgressBar;
 import gg.cristalix.enginex.element.layout.type.HorizontalLayout;
 import gg.cristalix.enginex.element.scrollview.type.VerticalScrollView;
 import gg.cristalix.enginex.event.HoverEvent;
 import gg.cristalix.enginex.element.layout.type.VerticalLayout;
+import gg.cristalix.enginex.event.element.ButtonLeftActionEvent;
 import gg.cristalix.enginex.math.Relative;
 import gg.cristalix.enginex.math.V3;
 
@@ -28,6 +32,9 @@ import java.util.List;
 public class GuideMenu extends AbstractMenu {
 
     private VerticalScrollView<VerticalLayout> stagesScroll;
+    private Button skipGuideButton;
+    private Button startGuideButton;
+
     private ProgressBar progressBar;
     private DetailsElement activeDetails;
 
@@ -45,16 +52,41 @@ public class GuideMenu extends AbstractMenu {
 
     private CarvedRectangle leftBlock() {
         this.stagesScroll = new VerticalScrollView<>(VerticalLayout.class)
-                .setSize(new V3(422 - 28 - 14, 606 - 28))
+                .setSize(new V3(422 - 28 - 14, 606 - 28 - 14 - 38))
                 .setPos(new V3(14, 14));
         stagesScroll.getBar().setColor(Palette.GREY_DARK_62);
         stagesScroll.getHandle().setColor(Palette.GREY_62);
         stagesScroll.getLayout().setSpacing(10);
 
+        V3 buttonSize = new V3(422 - 28, 38);
+        this.skipGuideButton = new Button("Пропустить обучение")
+                .setButtonColorInstant(ButtonColor.RED)
+                .setSize(buttonSize)
+                .setPos(new V3(0, -14))
+                .setOriginAndAlign(Relative.BOTTOM);
+        this.startGuideButton = new Button("Начать обучение")
+                .setSize(buttonSize)
+                .setPos(new V3(0, -14))
+                .setOriginAndAlign(Relative.BOTTOM);
+
+        skipGuideButton.registerEvent(ButtonLeftActionEvent.class, event -> {
+            confirm("Вы уверены, что хотите пропустить обучение?", confirmed -> {
+                if (confirmed) {
+                    Enginex.getChat().sendChatMessage("/guide skip");
+                    close();
+                }
+            });
+        });
+        startGuideButton.registerEvent(ButtonLeftActionEvent.class, event -> {
+            Enginex.getChat().sendChatMessage("/guide start");
+            close();
+        });
+        setGuideInProgress(true);
+
         return new CarvedRectangle()
                 .setColor(AbstractMenu.BACKGROUND_COLOR)
                 .setSize(new V3(422, 606))
-                .addChild(stagesScroll);
+                .addChild(stagesScroll, skipGuideButton, startGuideButton);
     }
 
     private CarvedRectangle rightBlock() {
@@ -79,6 +111,9 @@ public class GuideMenu extends AbstractMenu {
     public void setStages(List<Stage> stages) {
         stagesScroll.clearChildren();
         activeDetails = null;
+
+        boolean completed = isGuideCompleted(stages);
+        setGuideInProgress(!completed);
 
         for (Stage stage : stages) {
             DetailsElement details = createDetails();
@@ -170,6 +205,31 @@ public class GuideMenu extends AbstractMenu {
         }
         activeDetails = details;
         details.setOutlineForced(null);
+    }
+
+    public void setStages(List<Stage> stages, boolean guideInProgress) {
+        setStages(stages);
+        setGuideInProgress(guideInProgress);
+    }
+
+    public void setGuideInProgress(boolean inProgress) {
+        skipGuideButton.setEnabled(inProgress);
+        startGuideButton.setEnabled(!inProgress);
+    }
+
+    public void setSkipped(boolean skipped) {
+        if (skipped) {
+            setGuideInProgress(false);
+        }
+    }
+
+    private static boolean isGuideCompleted(List<Stage> stages) {
+        if (stages.isEmpty()) {
+            return false;
+        }
+        return stages.stream()
+                .flatMap(stage -> stage.getRequirements().stream())
+                .allMatch(requirement -> requirement.getProgress() >= 1);
     }
 
 }

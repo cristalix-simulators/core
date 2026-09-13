@@ -77,7 +77,7 @@ import dev.matswuuu.simulator.guide.GuideService;
 import dev.matswuuu.simulator.guide.LocationRequirementStageHandler;
 import dev.matswuuu.simulator.guide.TalkWithNpcStageHandler;
 import dev.matswuuu.simulator.guide.command.GuideCommand;
-import dev.matswuuu.simulator.guide.progress.WadaProgressView;
+import dev.matswuuu.simulator.guide.progress.GuideHudProgressView;
 import dev.matswuuu.simulator.guide.requirement.GoToPointRequirement;
 import dev.matswuuu.simulator.guide.requirement.InteractEntityRequirement;
 import dev.matswuuu.simulator.guide.requirement.TalkWithNpcRequirement;
@@ -479,7 +479,7 @@ public abstract class SimulatorModule<T extends ConfigModule> extends AbstractMo
         this.guideService = new GuideService(
                 requirementService,
                 configModule.getGuideConfig(),
-                new WadaProgressView(requirementService),
+                new GuideHudProgressView(requirementService, messageService),
                 rebirthService.getRewardService());
         requirementService.registerListener(new GuideShopRequirementListener(guideService));
         requirementService.registerListener(new GuideLootBoxRequirementListener(guideService));
