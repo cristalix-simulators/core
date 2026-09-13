@@ -54,10 +54,6 @@ public class GlossaryMenu extends AbstractMenu {
 
     private void switchPage(String categoryId) {
         GlossaryPage page = pages.get(categoryId);
-        if (page == null || page == activePage) {
-            return;
-        }
-
         if (activePage != null) {
             activePage.setEnabled(false);
         }
