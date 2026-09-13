@@ -17,7 +17,7 @@ public class GuideHudProgressView implements ProgressView {
 
     private final RequirementService requirementService;
     private final MessageService messageService;
-    private final Cache<Integer, String> lastSentByPlayer = CacheBuilder.newBuilder()
+    private final Cache<Integer, Integer> lastSentByPlayer = CacheBuilder.newBuilder()
             .expireAfterWrite(5, TimeUnit.MINUTES)
             .build();
 
@@ -62,29 +62,13 @@ public class GuideHudProgressView implements ProgressView {
     private void sendIfChanged(SimulatorPlayer simulatorPlayer, GuideHudPayload payload) {
         // Store by entity id because if player leaves and rejoins update is not sent
         int entityId = simulatorPlayer.getPlayer().getEntityId();
-        String signature = getSignature(payload);
-        if (signature.equals(lastSentByPlayer.getIfPresent(entityId))) {
+        int hash = payload.hashCode();
+        Integer old = lastSentByPlayer.getIfPresent(entityId);
+        if (old != null && hash == old) {
             return;
         }
-        lastSentByPlayer.put(entityId, signature);
+        lastSentByPlayer.put(entityId, hash);
         messageService.send(simulatorPlayer.getPlayer(), GuideHudPayload.CHANNEL, payload);
-    }
-
-    private String getSignature(GuideHudPayload payload) {
-        StringBuilder builder = new StringBuilder()
-                .append(payload.isVisible()).append('|')
-                .append(payload.getHeader()).append('|')
-                .append(payload.getDescription()).append('|')
-                .append(payload.getFooter()).append('|');
-        if (payload.getContents() != null) {
-            for (GuideHudPayload.Content content : payload.getContents()) {
-                builder.append(content.getText()).append('|')
-                        .append(content.getRequired()).append('|')
-                        .append(content.getCompleted()).append('|')
-                        .append(content.getType()).append(';');
-            }
-        }
-        return builder.toString();
     }
 
 }
