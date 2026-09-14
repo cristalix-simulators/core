@@ -22,7 +22,7 @@ public class PlayerResourceRequirementHandler
     @Override
     public BigNumber getCompleted(PlayerRequirementContext context,
                                   ResourceRequirement requirement) {
-        SimulatorPlayer target = context.getPlayer();
+        SimulatorPlayer target = context.getSimulatorPlayer();
         return target.getResource(requirement.getResourceName())
                 .map(GameResource::getValue)
                 .orElse(BigNumber.ZERO);
@@ -31,7 +31,7 @@ public class PlayerResourceRequirementHandler
     @Override
     public Description getDescription(PlayerRequirementContext context,
                                       ResourceRequirement requirement) {
-        SimulatorPlayer target = context.getPlayer();
+        SimulatorPlayer target = context.getSimulatorPlayer();
         GameResourceDefinition definition = gameObjectService.requireDefinition(requirement.getResourceName());
         GameResource playerResource = target.requireResource(requirement.getResourceName());
 

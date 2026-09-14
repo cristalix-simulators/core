@@ -28,7 +28,7 @@ public class GuideAwakeRequirementListener implements RequirementListener<GuideR
             return;
         }
 
-        SimulatorPlayer target = context.getPlayer();
+        SimulatorPlayer target = context.getSimulatorPlayer();
         GuideState guideState = target.getGuideState();
         guideService.getStage(guideState.getCurrentStageId()).ifPresent(stage -> {
             for (Requirement requirement : stage.getRequirements()) {

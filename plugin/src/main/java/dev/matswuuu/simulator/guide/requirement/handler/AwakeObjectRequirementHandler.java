@@ -18,7 +18,7 @@ public class AwakeObjectRequirementHandler implements RequirementHandler<GuideRe
     @Override
     public BigNumber getCompleted(GuideRequirementContext context,
                                   AwakeObjectRequirement requirement) {
-        SimulatorPlayer target = context.getPlayer();
+        SimulatorPlayer target = context.getSimulatorPlayer();
         GuideState guideState = target.getGuideState();
         return guideState.getProgress(requirement.getId());
     }

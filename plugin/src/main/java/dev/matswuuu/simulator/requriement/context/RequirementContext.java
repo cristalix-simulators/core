@@ -4,6 +4,6 @@ import dev.matswuuu.simulator.player.SimulatorPlayer;
 
 public interface RequirementContext {
 
-    SimulatorPlayer getPlayer();
+    SimulatorPlayer getSimulatorPlayer();
 
 }

@@ -34,7 +34,7 @@ public class InteractEntityRequirementHandler implements
     @Override
     public BigNumber getCompleted(GuideRequirementContext context,
                                   InteractEntityRequirement requirement) {
-        SimulatorPlayer target = context.getPlayer();
+        SimulatorPlayer target = context.getSimulatorPlayer();
         GuideState guideState = target.getGuideState();
         return guideState.getProgress(requirement.getKey());
     }

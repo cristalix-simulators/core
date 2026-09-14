@@ -13,7 +13,6 @@ import gg.cristalix.wada.Wada;
 import gg.cristalix.wada.color.Color;
 import gg.cristalix.wada.common.world.IWorldObjectManager;
 import gg.cristalix.wada.component.flexiblenpc.common.FlexibleNPC;
-import gg.cristalix.wada.component.flexiblenpc.common.NpcData;
 import org.bukkit.Location;
 
 public class TalkWithNpcRequirementHandler implements
@@ -37,7 +36,7 @@ public class TalkWithNpcRequirementHandler implements
     @Override
     public BigNumber getCompleted(GuideRequirementContext context,
                                   TalkWithNpcRequirement requirement) {
-        SimulatorPlayer target = context.getPlayer();
+        SimulatorPlayer target = context.getSimulatorPlayer();
         GuideState guideState = target.getGuideState();
         return guideState.getProgress(requirement.getId());
     }

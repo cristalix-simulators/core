@@ -14,7 +14,7 @@ public class PlayerRebirthRequirementHandler
     @Override
     public BigNumber getCompleted(PlayerRequirementContext context,
                                   RebirthRequirement requirement) {
-        SimulatorPlayer target = context.getPlayer();
+        SimulatorPlayer target = context.getSimulatorPlayer();
         PlayerRebirthStore rebirthStore = target.getRebirthStore();
         return new BigNumber(rebirthStore.getRebirth());
     }
@@ -22,7 +22,7 @@ public class PlayerRebirthRequirementHandler
     @Override
     public Description getDescription(PlayerRequirementContext context,
                                       RebirthRequirement requirement) {
-        SimulatorPlayer target = context.getPlayer();
+        SimulatorPlayer target = context.getSimulatorPlayer();
         PlayerRebirthStore rebirthStore = target.getRebirthStore();
         return Description.builder()
                 .displayName("Перерождение")
