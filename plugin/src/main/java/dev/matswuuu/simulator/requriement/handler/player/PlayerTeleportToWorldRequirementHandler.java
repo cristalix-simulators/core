@@ -2,7 +2,6 @@ package dev.matswuuu.simulator.requriement.handler.player;
 
 import dev.matswuuu.simulator.number.BigNumber;
 import dev.matswuuu.simulator.player.SimulatorPlayer;
-import dev.matswuuu.simulator.player.statistics.StatisticsKey;
 import dev.matswuuu.simulator.requriement.config.TeleportToWorldRequirement;
 import dev.matswuuu.simulator.requriement.context.PlayerRequirementContext;
 import dev.matswuuu.simulator.requriement.handler.RequirementHandler;
@@ -27,7 +26,7 @@ public class PlayerTeleportToWorldRequirementHandler
     @Override
     public BigNumber getCompleted(PlayerRequirementContext context,
                                   TeleportToWorldRequirement requirement) {
-        SimulatorPlayer target = context.getPlayer();
+        SimulatorPlayer target = context.getSimulatorPlayer();
         if (hasVisited(target, requirement.getWorldName())) {
             return new BigNumber(1);
         }

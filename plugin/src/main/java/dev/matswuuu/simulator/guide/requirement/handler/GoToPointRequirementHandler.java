@@ -3,7 +3,6 @@ package dev.matswuuu.simulator.guide.requirement.handler;
 import dev.matswuuu.simulator.guide.GuideState;
 import dev.matswuuu.simulator.guide.TargetProvider;
 import dev.matswuuu.simulator.guide.requirement.GoToPointRequirement;
-import dev.matswuuu.simulator.guide.requirement.InteractEntityRequirement;
 import dev.matswuuu.simulator.number.BigNumber;
 import dev.matswuuu.simulator.player.SimulatorPlayer;
 import dev.matswuuu.simulator.requriement.context.GuideRequirementContext;
@@ -12,8 +11,6 @@ import dev.matswuuu.simulator.util.Description;
 import dev.matswuuu.simulator.world.SimulatorWorld;
 import dev.matswuuu.simulator.world.SimulatorWorldService;
 import org.bukkit.Location;
-
-import java.util.Optional;
 
 public class GoToPointRequirementHandler implements
         RequirementHandler<GuideRequirementContext, GoToPointRequirement>,
@@ -33,7 +30,7 @@ public class GoToPointRequirementHandler implements
     @Override
     public BigNumber getCompleted(GuideRequirementContext context,
                                   GoToPointRequirement requirement) {
-        SimulatorPlayer target = context.getPlayer();
+        SimulatorPlayer target = context.getSimulatorPlayer();
         GuideState guideState = target.getGuideState();
         return guideState.getProgress(requirement.getPointName());
     }

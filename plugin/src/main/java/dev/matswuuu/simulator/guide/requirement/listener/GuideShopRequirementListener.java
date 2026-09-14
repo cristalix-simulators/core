@@ -8,7 +8,6 @@ import dev.matswuuu.simulator.player.SimulatorPlayer;
 import dev.matswuuu.simulator.requriement.RequirementListener;
 import dev.matswuuu.simulator.requriement.config.Requirement;
 import dev.matswuuu.simulator.requriement.context.GuideRequirementContext;
-import jakarta.validation.Valid;
 
 public class GuideShopRequirementListener implements RequirementListener<GuideRequirementContext> {
 
@@ -31,7 +30,7 @@ public class GuideShopRequirementListener implements RequirementListener<GuideRe
             return;
         }
 
-        SimulatorPlayer target = context.getPlayer();
+        SimulatorPlayer target = context.getSimulatorPlayer();
         GuideState guideState = target.getGuideState();
         guideService.getStage(guideState.getCurrentStageId()).ifPresent(stage -> {
             for (Requirement requirement : stage.getRequirements()) {

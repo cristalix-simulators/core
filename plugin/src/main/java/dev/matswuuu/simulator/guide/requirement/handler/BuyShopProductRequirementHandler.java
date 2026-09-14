@@ -5,7 +5,6 @@ import dev.matswuuu.simulator.guide.GuideState;
 import dev.matswuuu.simulator.guide.requirement.BuyShopProductRequirement;
 import dev.matswuuu.simulator.number.BigNumber;
 import dev.matswuuu.simulator.player.SimulatorPlayer;
-import dev.matswuuu.simulator.rare.HasRarity;
 import dev.matswuuu.simulator.requriement.context.GuideRequirementContext;
 import dev.matswuuu.simulator.requriement.handler.RequirementHandler;
 import dev.matswuuu.simulator.shop.ShopService;
@@ -29,7 +28,7 @@ public class BuyShopProductRequirementHandler implements RequirementHandler<Guid
     @Override
     public BigNumber getCompleted(GuideRequirementContext context,
                                   BuyShopProductRequirement requirement) {
-        SimulatorPlayer target = context.getPlayer();
+        SimulatorPlayer target = context.getSimulatorPlayer();
         GuideState guideState = target.getGuideState();
         return guideState.getProgress(requirement.getId());
     }

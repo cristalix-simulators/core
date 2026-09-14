@@ -26,14 +26,14 @@ public class PlayerCompleteQuestRequirementHandler
     @Override
     public BigNumber getCompleted(PlayerRequirementContext context,
                                   CompleteQuestRequirement requirement) {
-        SimulatorPlayer target = context.getPlayer();
+        SimulatorPlayer target = context.getSimulatorPlayer();
         return new BigNumber(questService.countCompleted(target, requirement.getBranchId()));
     }
 
     @Override
     public Description getDescription(PlayerRequirementContext context,
                                       CompleteQuestRequirement requirement) {
-        SimulatorPlayer target = context.getPlayer();
+        SimulatorPlayer target = context.getSimulatorPlayer();
         String displayName = questService.getBranch(requirement.getBranchId())
                 .map(QuestBranch::getDisplayName)
                 .orElse(requirement.getBranchId());

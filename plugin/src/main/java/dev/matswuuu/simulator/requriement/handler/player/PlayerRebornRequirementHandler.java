@@ -18,14 +18,14 @@ public class PlayerRebornRequirementHandler
     @Override
     public BigNumber getCompleted(PlayerRequirementContext context,
                                   RebornRequirement requirement) {
-        SimulatorPlayer target = context.getPlayer();
+        SimulatorPlayer target = context.getSimulatorPlayer();
         return new BigNumber(target.getRebirth());
     }
 
     @Override
     public Description getDescription(PlayerRequirementContext context,
                                       RebornRequirement requirement) {
-        SimulatorPlayer target = context.getPlayer();
+        SimulatorPlayer target = context.getSimulatorPlayer();
         return Description.builder()
                 .displayName("Перерождение")
                 .info("Перерождение %s из %s".formatted(
