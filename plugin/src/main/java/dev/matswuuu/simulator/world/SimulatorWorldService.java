@@ -3,6 +3,7 @@ package dev.matswuuu.simulator.world;
 import dev.matswuuu.config.ConfigSupplier;
 import dev.matswuuu.simulator.player.SimulatorPlayer;
 import dev.matswuuu.simulator.requriement.RequirementService;
+import dev.matswuuu.simulator.requriement.context.WorldRequirementContext;
 import dev.matswuuu.simulator.world.config.SimulatorWorldDefinition;
 import dev.matswuuu.simulator.world.config.WorldConfig;
 import dev.matswuuu.simulator.world.provider.WorldEntityProvider;
@@ -112,7 +113,7 @@ public class SimulatorWorldService {
     }
 
     public boolean isAvailable(SimulatorPlayer simulatorPlayer, SimulatorWorld simulatorWorld) {
-        return requirementService.areRequirementsCompleted(simulatorWorld, simulatorPlayer);
+        return requirementService.areRequirementsCompleted(simulatorWorld, new WorldRequirementContext(simulatorPlayer, simulatorWorld));
     }
 
     private void processTeleport(SimulatorPlayer simulatorPlayer, SimulatorWorld simulatorWorld) {

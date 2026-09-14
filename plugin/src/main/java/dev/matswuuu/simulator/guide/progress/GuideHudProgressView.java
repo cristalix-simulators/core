@@ -8,6 +8,7 @@ import dev.matswuuu.simulator.guide.payload.GuideHudPayload;
 import dev.matswuuu.simulator.player.SimulatorPlayer;
 import dev.matswuuu.simulator.requriement.RequirementService;
 import dev.matswuuu.simulator.requriement.config.Requirement;
+import dev.matswuuu.simulator.requriement.context.GuideRequirementContext;
 import dev.matswuuu.simulator.util.Description;
 
 import java.util.List;
@@ -29,8 +30,9 @@ public class GuideHudProgressView implements ProgressView {
 
     @Override
     public void updateStageProgress(SimulatorPlayer simulatorPlayer, GuideStage stage) {
+        GuideRequirementContext context = new GuideRequirementContext(simulatorPlayer, stage);
         List<GuideHudPayload.Content> contents = stage.getRequirements().stream()
-                .map(requirement -> toContent(simulatorPlayer, requirement))
+                .map(requirement -> toContent(context, requirement))
                 .toList();
 
         GuideHudPayload payload = new GuideHudPayload(
@@ -43,11 +45,11 @@ public class GuideHudProgressView implements ProgressView {
         sendIfChanged(simulatorPlayer, payload);
     }
 
-    private GuideHudPayload.Content toContent(SimulatorPlayer simulatorPlayer,
+    private GuideHudPayload.Content toContent(GuideRequirementContext context,
                                               Requirement requirement) {
-        Description description = requirementService.getDescription(simulatorPlayer, requirement);
-        int required = Math.max(1, requirementService.getRequired(simulatorPlayer, requirement).toInt());
-        int completed = Math.max(0, requirementService.getCompleted(simulatorPlayer, requirement).toInt());
+        Description description = requirementService.getDescription(context, requirement);
+        int required = Math.max(1, requirementService.getRequired(context, requirement).toInt());
+        int completed = Math.max(0, requirementService.getCompleted(context, requirement).toInt());
         int type = required > 1 ? 0 : 1;
         return new GuideHudPayload.Content(description.getDisplayName(), required, completed, type);
     }

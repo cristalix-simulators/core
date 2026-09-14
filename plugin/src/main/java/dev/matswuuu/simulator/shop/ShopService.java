@@ -10,6 +10,7 @@ import dev.matswuuu.simulator.player.SimulatorPlayer;
 import dev.matswuuu.simulator.player.SimulatorPlayerService;
 import dev.matswuuu.simulator.requriement.RequirementListener;
 import dev.matswuuu.simulator.requriement.RequirementService;
+import dev.matswuuu.simulator.requriement.context.GuideRequirementContext;
 import dev.matswuuu.simulator.shop.config.ShopCategoryDefinition;
 import dev.matswuuu.simulator.shop.config.ShopConfig;
 import dev.matswuuu.simulator.shop.config.ShopDefinition;
@@ -104,7 +105,7 @@ public class ShopService {
             if (succeed) {
                 simulatorPlayer.getShopStore().addBought(productId, product.getQuantity().copy());
                 playerService.takeItems(simulatorPlayer, product.getResourcePrice());
-                requirementService.callListeners(simulatorPlayer, BuyShopProductRequirement.class, new RequirementListener.Context(Map.of(
+                requirementService.callListeners(new GuideRequirementContext(simulatorPlayer), BuyShopProductRequirement.class, new RequirementListener.Context(Map.of(
                         BuyShopProductRequirement.SHOP_NAME, shop.getId(),
                         BuyShopProductRequirement.PRODUCT_ID, product.getGameObject().getName(),
                         BuyShopProductRequirement.QUANTITY, product.getQuantity().copy())));

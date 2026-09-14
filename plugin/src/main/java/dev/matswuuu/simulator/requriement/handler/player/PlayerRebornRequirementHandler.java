@@ -3,11 +3,12 @@ package dev.matswuuu.simulator.requriement.handler.player;
 import dev.matswuuu.simulator.number.BigNumber;
 import dev.matswuuu.simulator.player.SimulatorPlayer;
 import dev.matswuuu.simulator.requriement.config.RebornRequirement;
+import dev.matswuuu.simulator.requriement.context.PlayerRequirementContext;
 import dev.matswuuu.simulator.requriement.handler.RequirementHandler;
 import dev.matswuuu.simulator.util.Description;
 
 public class PlayerRebornRequirementHandler
-        implements RequirementHandler<SimulatorPlayer, RebornRequirement> {
+        implements RequirementHandler<PlayerRequirementContext, RebornRequirement> {
 
     @Override
     public BigNumber getRequired(RebornRequirement requirement) {
@@ -15,14 +16,16 @@ public class PlayerRebornRequirementHandler
     }
 
     @Override
-    public BigNumber getCompleted(SimulatorPlayer target,
+    public BigNumber getCompleted(PlayerRequirementContext context,
                                   RebornRequirement requirement) {
+        SimulatorPlayer target = context.getPlayer();
         return new BigNumber(target.getRebirth());
     }
 
     @Override
-    public Description getDescription(SimulatorPlayer target,
+    public Description getDescription(PlayerRequirementContext context,
                                       RebornRequirement requirement) {
+        SimulatorPlayer target = context.getPlayer();
         return Description.builder()
                 .displayName("Перерождение")
                 .info("Перерождение %s из %s".formatted(

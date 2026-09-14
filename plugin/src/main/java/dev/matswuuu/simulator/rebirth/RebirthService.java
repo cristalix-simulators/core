@@ -5,6 +5,7 @@ import dev.matswuuu.simulator.player.SimulatorPlayer;
 import dev.matswuuu.simulator.rebirth.config.RebirthConfig;
 import dev.matswuuu.simulator.rebirth.config.RebirthLevelProperties;
 import dev.matswuuu.simulator.requriement.RequirementService;
+import dev.matswuuu.simulator.requriement.context.RebirthRequirementContext;
 import dev.matswuuu.simulator.reward.RewardService;
 import lombok.Getter;
 import lombok.Setter;
@@ -43,7 +44,7 @@ public class RebirthService {
         RebirthLevelProperties rebirthLevel = getRebirthLevel(nextRebirth)
                 .orElseThrow(() -> new IllegalStateException("No rebirth level for %s".formatted(nextRebirth)));
 
-        if (requirementService.areRequirementsCompleted(rebirthLevel, simulatorPlayer)) {
+        if (requirementService.areRequirementsCompleted(rebirthLevel, new RebirthRequirementContext(simulatorPlayer, rebirthLevel))) {
             return;
         }
 

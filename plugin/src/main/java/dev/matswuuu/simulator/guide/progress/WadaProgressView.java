@@ -10,6 +10,7 @@ import dev.matswuuu.simulator.guide.requirement.OpenLootBoxRequirement;
 import dev.matswuuu.simulator.player.SimulatorPlayer;
 import dev.matswuuu.simulator.requriement.RequirementService;
 import dev.matswuuu.simulator.requriement.config.Requirement;
+import dev.matswuuu.simulator.requriement.context.GuideRequirementContext;
 import dev.matswuuu.simulator.util.Description;
 import gg.cristalix.wada.Wada;
 import gg.cristalix.wada.component.target.common.TargetContent;
@@ -56,10 +57,11 @@ public class WadaProgressView implements ProgressView {
         Player player = simulatorPlayer.getPlayer();
 
         List<TargetContent> contents = new ArrayList<>();
+        GuideRequirementContext context = new GuideRequirementContext(simulatorPlayer, stage);
         for (Requirement requirement : stage.getRequirements()) {
-            Description description = requirementRegistry.getDescription(simulatorPlayer, requirement);
-            int maxSteps = requirementRegistry.getRequired(simulatorPlayer, requirement).toInt();
-            int currentStep = requirementRegistry.getCompleted(simulatorPlayer, requirement).toInt();
+            Description description = requirementRegistry.getDescription(context, requirement);
+            int maxSteps = requirementRegistry.getRequired(context, requirement).toInt();
+            int currentStep = requirementRegistry.getCompleted(context, requirement).toInt();
 
             TargetContent content = TargetContent.builder()
                     .targetType(getTargetType(requirement))

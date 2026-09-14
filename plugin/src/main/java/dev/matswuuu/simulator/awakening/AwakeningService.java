@@ -14,6 +14,7 @@ import dev.matswuuu.simulator.rare.HasRarity;
 import dev.matswuuu.simulator.rare.Rarity;
 import dev.matswuuu.simulator.requriement.RequirementListener;
 import dev.matswuuu.simulator.requriement.RequirementService;
+import dev.matswuuu.simulator.requriement.context.GuideRequirementContext;
 import dev.matswuuu.simulator.stat.HasStats;
 import dev.matswuuu.simulator.util.RarityUtils;
 import dev.matswuuu.simulator.visual.VisualObject;
@@ -193,7 +194,7 @@ public class AwakeningService {
         log.info("Player {} awakened object {}", simulatorPlayer.getId(), gameObject.getId());
 
         String objectType = simulatorPlayer.getInventory().getType(gameObject);
-        requirementService.callListeners(simulatorPlayer, AwakeObjectRequirement.class, new RequirementListener.Context(Map.of(
+        requirementService.callListeners(new GuideRequirementContext(simulatorPlayer), AwakeObjectRequirement.class, new RequirementListener.Context(Map.of(
                 AwakeObjectRequirement.OBJECT_TYPE, objectType,
                 AwakeObjectRequirement.AWAKE_COUNT, new BigNumber(1))));
     }

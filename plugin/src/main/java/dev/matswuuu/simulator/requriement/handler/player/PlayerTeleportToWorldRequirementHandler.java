@@ -4,13 +4,14 @@ import dev.matswuuu.simulator.number.BigNumber;
 import dev.matswuuu.simulator.player.SimulatorPlayer;
 import dev.matswuuu.simulator.player.statistics.StatisticsKey;
 import dev.matswuuu.simulator.requriement.config.TeleportToWorldRequirement;
+import dev.matswuuu.simulator.requriement.context.PlayerRequirementContext;
 import dev.matswuuu.simulator.requriement.handler.RequirementHandler;
 import dev.matswuuu.simulator.util.Description;
 import dev.matswuuu.simulator.world.SimulatorWorld;
 import dev.matswuuu.simulator.world.SimulatorWorldService;
 
 public class PlayerTeleportToWorldRequirementHandler
-        implements RequirementHandler<SimulatorPlayer, TeleportToWorldRequirement> {
+        implements RequirementHandler<PlayerRequirementContext, TeleportToWorldRequirement> {
 
     private final SimulatorWorldService worldService;
 
@@ -24,8 +25,9 @@ public class PlayerTeleportToWorldRequirementHandler
     }
 
     @Override
-    public BigNumber getCompleted(SimulatorPlayer target,
+    public BigNumber getCompleted(PlayerRequirementContext context,
                                   TeleportToWorldRequirement requirement) {
+        SimulatorPlayer target = context.getPlayer();
         if (hasVisited(target, requirement.getWorldName())) {
             return new BigNumber(1);
         }
@@ -42,7 +44,7 @@ public class PlayerTeleportToWorldRequirementHandler
     }
 
     @Override
-    public Description getDescription(SimulatorPlayer target,
+    public Description getDescription(PlayerRequirementContext context,
                                       TeleportToWorldRequirement requirement) {
         String displayName = worldService.getWorld(requirement.getWorldName())
                 .map(SimulatorWorld::getDisplayName)

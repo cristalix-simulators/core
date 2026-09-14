@@ -5,6 +5,7 @@ import dev.matswuuu.simulator.guide.TargetProvider;
 import dev.matswuuu.simulator.number.BigNumber;
 import dev.matswuuu.simulator.player.SimulatorPlayer;
 import dev.matswuuu.simulator.guide.requirement.InteractEntityRequirement;
+import dev.matswuuu.simulator.requriement.context.GuideRequirementContext;
 import dev.matswuuu.simulator.requriement.handler.RequirementHandler;
 import dev.matswuuu.simulator.util.Description;
 import gg.cristalix.wada.Wada;
@@ -13,7 +14,7 @@ import gg.cristalix.wada.component.flexiblenpc.common.FlexibleNPC;
 import org.bukkit.Location;
 
 public class InteractEntityRequirementHandler implements
-        RequirementHandler<SimulatorPlayer, InteractEntityRequirement>,
+        RequirementHandler<GuideRequirementContext, InteractEntityRequirement>,
         TargetProvider<InteractEntityRequirement> {
 
     private FlexibleNPC getNpc(String key) {
@@ -31,14 +32,15 @@ public class InteractEntityRequirementHandler implements
     }
 
     @Override
-    public BigNumber getCompleted(SimulatorPlayer target,
+    public BigNumber getCompleted(GuideRequirementContext context,
                                   InteractEntityRequirement requirement) {
+        SimulatorPlayer target = context.getPlayer();
         GuideState guideState = target.getGuideState();
         return guideState.getProgress(requirement.getKey());
     }
 
     @Override
-    public Description getDescription(SimulatorPlayer target,
+    public Description getDescription(GuideRequirementContext context,
                                       InteractEntityRequirement requirement) {
         return Description.builder()
                 .displayName("Поговорите с")

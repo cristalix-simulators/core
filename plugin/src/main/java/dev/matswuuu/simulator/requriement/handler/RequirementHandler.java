@@ -1,35 +1,35 @@
 package dev.matswuuu.simulator.requriement.handler;
 
 import dev.matswuuu.simulator.number.BigNumber;
-import dev.matswuuu.simulator.requriement.RequirementTarget;
+import dev.matswuuu.simulator.requriement.context.RequirementContext;
 import dev.matswuuu.simulator.util.Description;
 import dev.matswuuu.simulator.requriement.config.Requirement;
 import dev.matswuuu.simulator.util.GenericUtils;
 
-public interface RequirementHandler<C extends RequirementTarget, R extends Requirement> {
+public interface RequirementHandler<C extends RequirementContext, R extends Requirement> {
 
-    default boolean supports(RequirementTarget target, Requirement requirement) {
-        return GenericUtils.matchByGenericInterface(getClass(), target, requirement);
+    default boolean supports(RequirementContext context, Requirement requirement) {
+        return GenericUtils.matchByGenericInterface(getClass(), context, requirement);
     }
 
     BigNumber getRequired(R requirement);
 
-    BigNumber getCompleted(C target, R requirement);
+    BigNumber getCompleted(C context, R requirement);
 
     /**
      * @return 0 - 1
      */
-    default double getProgress(C target, R requirement) {
+    default double getProgress(C context, R requirement) {
         BigNumber required = getRequired(requirement);
-        BigNumber completed = getCompleted(target, requirement);
+        BigNumber completed = getCompleted(context, requirement);
         return completed.copy().divide(required).toDouble();
     }
 
-    default boolean isCompleted(C target, R requirement) {
-        return getProgress(target, requirement) >= 1;
+    default boolean isCompleted(C context, R requirement) {
+        return getProgress(context, requirement) >= 1;
     }
 
-    default Description getDescription(C target, R requirement) {
+    default Description getDescription(C context, R requirement) {
         return Description.builder().build();
     }
 
