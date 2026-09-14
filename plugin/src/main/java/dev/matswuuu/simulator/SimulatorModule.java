@@ -64,6 +64,7 @@ import dev.matswuuu.simulator.game.aura.inventory.RequestLoadItemsAuraPayloadLis
 import dev.matswuuu.simulator.game.perk.Perk;
 import dev.matswuuu.simulator.game.perk.PerkFactory;
 import dev.matswuuu.simulator.game.perk.PerkService;
+import dev.matswuuu.simulator.game.pet.PetDonateProcessor;
 import dev.matswuuu.simulator.game.pet.PetFactory;
 import dev.matswuuu.simulator.game.pet.PetService;
 import dev.matswuuu.simulator.game.pet.PetSettingsHandler;
@@ -543,6 +544,7 @@ public abstract class SimulatorModule<T extends ConfigModule> extends AbstractMo
 
         donateService.registerProcessor(new BundleDonateProcessor(donateService, configModule.getDonateConfig()));
         donateService.registerProcessor(new LootBoxDonateProcessor(lootBoxService, perkService));
+        donateService.registerProcessor(new PetDonateProcessor(perkService));
         donateService.registerProcessor(new AwakeningDonateProcessor(awakeningService, configModule.getAwakeningConfig()));
 
         this.boosterService = new BoosterService(socketClient, SimulatorPlugin.NAMESPACE);
