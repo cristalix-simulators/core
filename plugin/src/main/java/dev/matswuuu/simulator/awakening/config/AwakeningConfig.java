@@ -1,5 +1,7 @@
 package dev.matswuuu.simulator.awakening.config;
 
+import dev.matswuuu.simulator.game.GameObjectConfig;
+import dev.matswuuu.simulator.game.GameObjectDefinition;
 import dev.matswuuu.simulator.visual.worlddisplay.WorldDisplayDefinition;
 import gg.cristalix.wada.color.Color;
 import gg.cristalix.wada.color.palette.Palette;
@@ -12,11 +14,13 @@ import lombok.Data;
 import org.hibernate.validator.constraints.time.DurationMin;
 
 import java.time.Duration;
+import java.util.Collection;
+import java.util.List;
 import java.util.Map;
 import java.util.Set;
 
 @Data
-public class AwakeningConfig {
+public class AwakeningConfig implements GameObjectConfig {
 
     @NotBlank
     private String targetObjectPoint = "awak-target";
@@ -48,5 +52,12 @@ public class AwakeningConfig {
     private Set<@Valid AwakeningMachine> machines;
     @Positive
     private double statUpgradePercent;
+    @Valid
+    private AwakeningProtectionCatalystDefinition protectionCatalyst;
+
+    @Override
+    public Collection<? extends GameObjectDefinition<?>> getDefinitions() {
+        return protectionCatalyst == null ? List.of() : List.of(protectionCatalyst);
+    }
 
 }
