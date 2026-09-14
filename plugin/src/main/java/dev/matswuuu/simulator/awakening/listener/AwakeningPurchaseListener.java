@@ -48,7 +48,7 @@ public class AwakeningPurchaseListener implements PayloadListener<AwakeningMenuP
         AwakeningMachine awakeningMachine = awakeningService.getMachine(machineId)
                 .orElseThrow(() -> new IllegalStateException("No AwakeningMachine found for: %s".formatted(machineId)));
 
-        int rezonit = awakeningMachine.getPaymentResources().get("rezonit");
+        int rezonit = awakeningMachine.getRezonitPrice();
         Map<String, Integer> items = Map.of("rezonit", rezonit);
         if (playerService.hasEnoughItems(simulatorPlayer, items)) {
             menuService.showError(simulatorPlayer, "Недостаточно ресурсов! Необходимо: §a%s§r!".formatted(rezonit));
@@ -60,7 +60,7 @@ public class AwakeningPurchaseListener implements PayloadListener<AwakeningMenuP
 
         var response = new AwakeningMenuPayload();
         response.setErrorMessage(null);
-        messageService.send(player, AwakeningMenuPayload.DONATE_PURCHASE_REQUEST, response);
+        messageService.send(player, AwakeningMenuPayload.PURCHASE_RESPONSE, response);
     }
 
 }
