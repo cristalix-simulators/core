@@ -11,6 +11,7 @@ import dev.matswuuu.simulator.lootbox.option.SpeedRollOption;
 import dev.matswuuu.simulator.lootbox.payload.RollLootBoxPayload;
 import dev.matswuuu.simulator.rare.HasRarity;
 import dev.matswuuu.simulator.tutorial.TutorialHintElement;
+import gg.cristalix.enginex.Enginex;
 import gg.cristalix.enginex.color.Color;
 import gg.cristalix.enginex.element.Text;
 import gg.cristalix.enginex.element.carved.CarvedRectangle;
@@ -50,6 +51,7 @@ public class LootBoxMenu extends AbstractMenu {
     @Getter
     private int selectedCount;
 
+    @Getter
     private boolean unboxing;
 
     public LootBoxMenu() {
@@ -118,16 +120,16 @@ public class LootBoxMenu extends AbstractMenu {
             boolean single = selectedCount == 1;
             settingsElement.setActiveInstant(false);
             settingsElement.setEnabled(single);
-            openButton.setActiveInstant(false);
             openButton.setEnabled(single);
+            openButton.setActiveInstant(false);
             rewardPreviewTutorial.setEnabled(single);
             footer.setEnabled(single);
         } else {
             controllerElement.setEnabledRolls(1);
             settingsElement.setActiveInstant(true);
             settingsElement.setEnabled(true);
-            openButton.setActiveInstant(true);
             openButton.setEnabled(true);
+            openButton.setActiveInstant(true);
             rewardPreviewTutorial.setEnabled(true);
             footer.setEnabled(true);
         }
@@ -173,6 +175,7 @@ public class LootBoxMenu extends AbstractMenu {
         boolean single = selectedCount == 1;
         settingsElement.setEnabled(single);
         openButton.setEnabled(single);
+        openButton.setActiveInstant(false);
         rewardPreviewTutorial.setEnabled(single);
         controllerElement.roll(rewards, selectedCount, selectedSpeed);
     }
