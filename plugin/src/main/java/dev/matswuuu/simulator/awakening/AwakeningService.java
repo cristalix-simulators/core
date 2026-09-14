@@ -4,6 +4,7 @@ import dev.matswuuu.config.ConfigSupplier;
 import dev.matswuuu.simulator.awakening.Awakened;
 import dev.matswuuu.simulator.awakening.config.AwakeningConfig;
 import dev.matswuuu.simulator.awakening.config.AwakeningMachine;
+import dev.matswuuu.simulator.awakening.config.AwakeningProtectionCatalystDefinition;
 import dev.matswuuu.simulator.game.GameObject;
 import dev.matswuuu.simulator.game.IdentifiableGameObject;
 import dev.matswuuu.simulator.guide.requirement.AwakeObjectRequirement;
@@ -66,6 +67,11 @@ public class AwakeningService {
                 .findFirst();
     }
 
+    public Optional<String> getProtectionCatalystName() {
+        return Optional.ofNullable(awakeningConfig.get().getProtectionCatalyst())
+                .map(AwakeningProtectionCatalystDefinition::getName);
+    }
+
     public double getAwakeningProbability(Awakened awakened, AwakeningMachine machine) {
         Rarity rarity = awakened instanceof HasRarity hasRarity
                 ? hasRarity.getRarity() : Rarity.COMMON;
@@ -114,20 +120,23 @@ public class AwakeningService {
         visualObjectService.removeViewers(simulatorPlayer, objects);
     }
 
-    private void sendResultNotification(SimulatorPlayer simulatorPlayer, boolean success) {
+    private void sendResultNotification(SimulatorPlayer simulatorPlayer, boolean success, boolean protectedByCatalyst) {
         AwakeningConfig config = awakeningConfig.get();
 
         if (success) {
             NotificationService.success(simulatorPlayer,
                     "§aПробуждение успешно! Все характеристики увеличены на %s%%".formatted((int) (config.getStatUpgradePercent() * 100)));
+        } else if (protectedByCatalyst) {
+            NotificationService.fail(simulatorPlayer, "§cПробуждение не удалось! Защитный катализатор защитил предмет от поломки");
         } else {
-            NotificationService.fail(simulatorPlayer, "§cПробуждение не удалось!");
+            NotificationService.fail(simulatorPlayer, "§cПробуждение не удалось! Предмет сломан!");
         }
     }
 
-    public void awake(SimulatorPlayer simulatorPlayer,
-                      AwakeningMachine machine,
-                      Awakened awakened) {
+    public boolean awake(SimulatorPlayer simulatorPlayer,
+                         AwakeningMachine machine,
+                         Awakened awakened,
+                         AwakeningProtectionCatalyst catalyst) {
         IdentifiableGameObject gameObject = (IdentifiableGameObject) awakened;
         AwakeningConfig config = awakeningConfig.get();
         SimulatorWorld simulatorWorld = simulatorPlayer.getCurrentWorld();
@@ -186,7 +195,7 @@ public class AwakeningService {
         Duration resultDuration = success ? config.getSuccessPhaseDuration() : config.getFailedPhaseDuration();
         nextPhaseDuration = nextPhaseDuration.plus(resultDuration);
         tasks.add(run(() -> {
-            sendResultNotification(simulatorPlayer, success);
+            sendResultNotification(simulatorPlayer, success, catalyst != null);
             visualObjectService.removeViewers(simulatorPlayer, awakeningTarget, lazerDisplay);
             activeSessions.remove(simulatorPlayer.getId(), session);
         }, nextPhaseDuration));
@@ -197,6 +206,8 @@ public class AwakeningService {
         requirementService.callListeners(new GuideRequirementContext(simulatorPlayer), AwakeObjectRequirement.class, new RequirementListener.Context(Map.of(
                 AwakeObjectRequirement.OBJECT_TYPE, objectType,
                 AwakeObjectRequirement.AWAKE_COUNT, new BigNumber(1))));
+
+        return success;
     }
 
 }

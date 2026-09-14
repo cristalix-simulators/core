@@ -24,6 +24,10 @@ public class AwakeningMenuPayload {
     private Map<String, String> categories;
     private Collection<GameResource> balance;
     private int rezonitPrice;
+    private AwakeningProtectionCatalyst catalyst;
+
+    // Purchase request
+    private boolean useProtectionCatalyst;
 
     // Items request
     private String category;

@@ -7,6 +7,7 @@ import dev.matswuuu.simulator.game.resource.GameResource;
 import dev.matswuuu.simulator.notification.NotificationService;
 import dev.matswuuu.simulator.number.BigNumber;
 import dev.matswuuu.simulator.player.config.PlayerConfig;
+import dev.matswuuu.simulator.player.donate.CargoModuleDonateProcessor;
 import lombok.extern.slf4j.Slf4j;
 
 import java.util.*;
@@ -25,10 +26,18 @@ public abstract class SimulatorPlayerService<T extends SimulatorPlayer> {
         this.playerConfig = playerConfig;
     }
 
-    public void initializeInventory(SimulatorPlayerInventory playerInventory) {
+    public void initializeInventory(SimulatorPlayer simulatorPlayer) {
+        SimulatorPlayerInventory inventory = simulatorPlayer.getInventory();
+
         PlayerConfig config = playerConfig.get();
-        playerInventory.setLimits(new HashMap<>(config.getInventoryBaseLimits()));
-        playerInventory.setDefaultItemLimit(config.getDefaultItemLimit());
+        inventory.setLimits(new HashMap<>(config.getInventoryBaseLimits()));
+        inventory.setDefaultItemLimit(config.getDefaultItemLimit());
+
+        if (simulatorPlayer.hasPerk(CargoModuleDonateProcessor.ID)) {
+            Map<String, Integer> limits = inventory.getLimits();
+            config.getCargoModuleLimits()
+                    .forEach((key, value) -> limits.merge(key, value, Integer::sum));
+        }
     }
 
     public boolean addItem(T simulatorPlayer, GameObject item) {

@@ -106,8 +106,7 @@ public abstract class SimulatorPlayerInitializer<T extends SimulatorPlayer> {
     }
 
     public void initializeData(T simulatorPlayer) {
-        SimulatorPlayerInventory playerInventory = simulatorPlayer.getInventory();
-        playerService.initializeInventory(playerInventory);
+        playerService.initializeInventory(simulatorPlayer);
         eventService.givePoints(simulatorPlayer);
         statService.registerStats(simulatorPlayer);
         perkService.initializePerks(simulatorPlayer);

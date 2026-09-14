@@ -123,6 +123,7 @@ import dev.matswuuu.simulator.pet.Pet;
 import dev.matswuuu.simulator.player.*;
 import dev.matswuuu.simulator.player.command.ClearPlayerDataCommand;
 import dev.matswuuu.simulator.player.command.OpenInventoryCommand;
+import dev.matswuuu.simulator.player.donate.CargoModuleDonateProcessor;
 import dev.matswuuu.simulator.player.hud.HudService;
 import dev.matswuuu.simulator.player.inventory.InventoryMenu;
 import dev.matswuuu.simulator.player.inventory.RequestLoadItemsOtherPayloadListener;
@@ -425,6 +426,7 @@ public abstract class SimulatorModule<T extends ConfigModule> extends AbstractMo
         IPlayerDataService playerDataService = coreApi.getService(IPlayerDataService.class);
 
         this.messageService = new MessageServiceImpl(plugin, objectMapper);
+        this.visualObjectService = new VisualObjectService(messageService);
 
         this.requirementService = new RequirementService();
         this.rewardService = new RewardService();
@@ -451,7 +453,14 @@ public abstract class SimulatorModule<T extends ConfigModule> extends AbstractMo
         this.statService = new StatService(configModule.getStatConfig());
         this.gameObjectService = new GameObjectService();
 
+        this.awakeningService = new AwakeningService(visualObjectService, plugin, configModule.getAwakeningConfig(), requirementService);
+
         gameObjectService.registerFactory(new GameResourceFactory());
+        gameObjectService.registerFactory(new BoosterItemFactory());
+        gameObjectService.registerFactory(new AwakeningProtectionCatalystFactory());
+        gameObjectService.registerFactory(new AuraFactory(statService, awakeningService));
+        gameObjectService.registerFactory(new PetFactory(statService, awakeningService));
+        gameObjectService.registerFactory(new PerkFactory());
 
         gameObjectService.registerConfig(configModule.getGameResourceConfig());
         gameObjectService.registerConfig(configModule.getBoosterItemConfig());
@@ -510,7 +519,6 @@ public abstract class SimulatorModule<T extends ConfigModule> extends AbstractMo
                 playerService
         );
 
-        this.visualObjectService = new VisualObjectService(messageService);
         this.worldDisplayManager = new WorldDisplayManager(visualObjectService, worldService, configModule.getWorldDisplayConfig());
         this.menuService = new MenuService(messageService);
         this.shopService = new ShopService(
@@ -522,8 +530,6 @@ public abstract class SimulatorModule<T extends ConfigModule> extends AbstractMo
         requirementService.registerHandler(new BuyShopProductRequirementHandler(shopService));
         this.glossaryService = new GlossaryService();
         this.notificationService = new NotificationService(messageService);
-
-        this.awakeningService = new AwakeningService(visualObjectService, plugin, configModule.getAwakeningConfig(), requirementService);
 
         this.eventService = new EventService(socketClient, objectMapper, worldService, configModule.getEventConfig());
         Bukkit.getScheduler().runTaskTimer(plugin, () -> {
@@ -552,6 +558,7 @@ public abstract class SimulatorModule<T extends ConfigModule> extends AbstractMo
         donateService.registerProcessor(new RezonitDonateProcessor(playerService));
         donateService.registerProcessor(new AwakeningProtectionCatalystDonateProcessor(gameObjectService, playerService));
         donateService.registerProcessor(new EventDonateProcessor(eventService));
+        donateService.registerProcessor(new CargoModuleDonateProcessor(perkService));
 
         this.boosterService = new BoosterService(socketClient, SimulatorPlugin.NAMESPACE);
         boosterService.registerBoosterHandler(new GlobalStatBoosterHandler(statService, () -> boosterService.getRunningBoosters(), tabService, gameObjectService));
@@ -563,12 +570,6 @@ public abstract class SimulatorModule<T extends ConfigModule> extends AbstractMo
         this.tutorialButtonManager = new TutorialButtonManager(visualObjectService, worldService, configModule.getTutorialButtonConfig());
         this.visualTextManager = new VisualTextManager(visualObjectService, worldService, configModule.getVisualTextConfig());
         this.visualObjectSwitcher = new VisualObjectSwitcher(visualObjectService, plugin, configModule.getVisualObjectConfig());
-
-        gameObjectService.registerFactory(new BoosterItemFactory());
-        gameObjectService.registerFactory(new AwakeningProtectionCatalystFactory());
-        gameObjectService.registerFactory(new AuraFactory(statService, awakeningService));
-        gameObjectService.registerFactory(new PetFactory(statService, awakeningService));
-        gameObjectService.registerFactory(new PerkFactory());
 
         this.inventoryMenu = new InventoryMenu(permissionService, tabService, messageService, configModule.getInventoryConfig());
         this.shopMenu = new ShopMenu(shopService, menuService, messageService);

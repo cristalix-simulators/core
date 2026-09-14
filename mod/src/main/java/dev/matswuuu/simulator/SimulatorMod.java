@@ -4,6 +4,7 @@ import com.google.gson.JsonObject;
 import dev.matswuuu.message.JsonUtils;
 import dev.matswuuu.message.LoggerUtils;
 import dev.matswuuu.simulator.awakening.AwakeningManager;
+import dev.matswuuu.simulator.awakening.AwakeningProtectionCatalyst;
 import dev.matswuuu.simulator.awakening.AwakeningTargetData;
 import dev.matswuuu.simulator.element.HudService;
 import dev.matswuuu.simulator.event.EventMenuManager;
@@ -73,6 +74,7 @@ public abstract class SimulatorMod extends Mod {
         GameObject.REGISTRY.registerSubtype(GameResource.TYPE, GameResource.class);
         GameObject.REGISTRY.registerSubtype(Perk.TYPE, Perk.class);
         GameObject.REGISTRY.registerSubtype(StatBoosterItem.TYPE, StatBoosterItem.class);
+        GameObject.REGISTRY.registerSubtype(AwakeningProtectionCatalyst.TYPE, AwakeningProtectionCatalyst.class);
 
         MessageUtils.registerDeserializer(Stat.REGISTRY);
         MessageUtils.registerDeserializer(StatRange.REGISTRY);

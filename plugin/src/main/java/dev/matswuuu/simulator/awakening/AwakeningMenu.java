@@ -9,6 +9,7 @@ import lombok.extern.slf4j.Slf4j;
 import java.util.Collection;
 import java.util.HashMap;
 import java.util.Map;
+import java.util.Optional;
 import java.util.Set;
 
 @Slf4j
@@ -41,11 +42,18 @@ public class AwakeningMenu {
                         categories.put(type, type);
                     }
 
+                    Optional<AwakeningProtectionCatalyst> catalyst = Optional.empty();
+                    Optional<String> catalystName = awakeningService.getProtectionCatalystName();
+                    if (catalystName.isPresent()) {
+                        catalyst = simulatorPlayer.getInventory().getItem(catalystName.get());
+                    }
+
                     var payload = new AwakeningMenuPayload();
                     payload.setMachineId(machineId);
                     payload.setCategories(categories);
                     payload.setBalance(resources.values());
                     payload.setRezonitPrice(machine.getRezonitPrice());
+                    payload.setCatalyst(catalyst.orElse(null));
                     messageService.send(simulatorPlayer.getPlayer(), AwakeningMenuPayload.OPEN_MENU, payload);
                 });
     }

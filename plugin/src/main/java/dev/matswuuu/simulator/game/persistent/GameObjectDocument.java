@@ -3,6 +3,8 @@ package dev.matswuuu.simulator.game.persistent;
 import com.fasterxml.jackson.annotation.JsonTypeInfo;
 import dev.matswuuu.simulator.TypeRegistry;
 import dev.matswuuu.simulator.aura.Aura;
+import dev.matswuuu.simulator.awakening.AwakeningProtectionCatalyst;
+import dev.matswuuu.simulator.awakening.persistent.AwakeningProtectionCatalystDocument;
 import dev.matswuuu.simulator.game.GameObject;
 import dev.matswuuu.simulator.game.aura.persistent.AuraDocument;
 import dev.matswuuu.simulator.game.booster.StatBoosterItem;
@@ -28,6 +30,7 @@ public abstract class GameObjectDocument<T extends GameObject> {
         map.put(Aura.TYPE, AuraDocument.class);
         map.put(Pet.TYPE, PetDocument.class);
         map.put(StatBoosterItem.TYPE, StatBoosterItemDocument.class);
+        map.put(AwakeningProtectionCatalyst.TYPE, AwakeningProtectionCatalystDocument.class);
     });
 
     private String name;
