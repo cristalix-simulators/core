@@ -9,6 +9,7 @@ import lombok.extern.slf4j.Slf4j;
 import java.util.Collection;
 import java.util.HashMap;
 import java.util.Map;
+import java.util.Set;
 
 @Slf4j
 public class AwakeningMenu {
@@ -28,9 +29,7 @@ public class AwakeningMenu {
     public void open(SimulatorPlayer simulatorPlayer, String machineId) {
         AwakeningMachine machine = awakeningService.getMachine(machineId)
                 .orElseThrow(() -> new IllegalStateException("AwakeningMachine not found for: %s".formatted(machineId)));
-        Map<String, Integer> paymentResources = machine.getPaymentResources();
-
-        playerService.getResources(simulatorPlayer, paymentResources.keySet())
+        playerService.getResources(simulatorPlayer, Set.of("rezonit"))
                 .whenComplete((resources, throwable) -> {
                     if (throwable != null) {
                         log.error("Failed to get player resources", throwable);
@@ -46,8 +45,7 @@ public class AwakeningMenu {
                     payload.setMachineId(machineId);
                     payload.setCategories(categories);
                     payload.setBalance(resources.values());
-                    payload.setRezonitPrice(paymentResources.get("rezonit"));
-                    payload.setDonateId(machine.getDonateId());
+                    payload.setRezonitPrice(machine.getRezonitPrice());
                     messageService.send(simulatorPlayer.getPlayer(), AwakeningMenuPayload.OPEN_MENU, payload);
                 });
     }

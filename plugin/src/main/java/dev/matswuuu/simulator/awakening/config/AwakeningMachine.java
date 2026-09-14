@@ -26,9 +26,8 @@ public class AwakeningMachine {
     private double successProbabilityReductionPerLevel;
     @PositiveOrZero
     private double minProbability;
-    @NotEmpty
-    private Map<@NotBlank String, @Positive Integer> paymentResources;
-    private String donateId;
+    @Positive
+    private int rezonitPrice;
 
     public double getProbability(Rarity rarity) {
         Double probability = probabilities.get(rarity);

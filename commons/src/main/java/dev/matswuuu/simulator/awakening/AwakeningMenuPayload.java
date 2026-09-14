@@ -18,14 +18,12 @@ public class AwakeningMenuPayload {
     public static final String RESPONSE_ITEMS = "sim:awak-resp-items";
     public static final String PURCHASE_REQUEST = "sim:awak-pur-req";
     public static final String PURCHASE_RESPONSE = "sim:awak-pur-res";
-    public static final String DONATE_PURCHASE_REQUEST = "sim:awak-donate-buy";
 
     // Open menu
     private String machineId;
     private Map<String, String> categories;
     private Collection<GameResource> balance;
     private int rezonitPrice;
-    private String donateId;
 
     // Items request
     private String category;

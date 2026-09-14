@@ -7,12 +7,10 @@ import dev.matswuuu.message.MessageServiceImpl;
 import dev.matswuuu.message.queue.DeferredMessageHandler;
 import dev.matswuuu.message.queue.QueueInfo;
 import dev.matswuuu.simulator.aura.Aura;
-import dev.matswuuu.simulator.awakening.AwakeningDonateProcessor;
 import dev.matswuuu.simulator.awakening.AwakeningMenu;
 import dev.matswuuu.simulator.awakening.AwakeningService;
 import dev.matswuuu.simulator.awakening.listener.AwakeningItemsRequestListener;
 import dev.matswuuu.simulator.awakening.listener.AwakeningPurchaseListener;
-import dev.matswuuu.simulator.awakening.listener.BuyDonateAwakeningPayloadListener;
 import dev.matswuuu.simulator.awakening.listener.PlayerFlexibleNpcInteractAwakeningEventListener;
 import dev.matswuuu.simulator.battlepass.BattlePassMenu;
 import dev.matswuuu.simulator.battlepass.BattlePassService;
@@ -37,6 +35,7 @@ import dev.matswuuu.simulator.core.realm.RealmInitializer;
 import dev.matswuuu.simulator.core.realm.command.BlockRealmCommand;
 import dev.matswuuu.simulator.donate.BundleDonateProcessor;
 import dev.matswuuu.simulator.donate.DonateService;
+import dev.matswuuu.simulator.donate.RezonitDonateProcessor;
 import dev.matswuuu.simulator.donate.SimulatorBalanceProvider;
 import dev.matswuuu.simulator.donate.customizer.DiscountDonateCustomizer;
 import dev.matswuuu.simulator.donate.customizer.SimulatorDonateCustomizer;
@@ -352,7 +351,6 @@ public abstract class SimulatorModule<T extends ConfigModule> extends AbstractMo
         messageService.registerListener(new OpenRebirthTalentTreeListener(talentService));
         messageService.registerListener(new AwakeningItemsRequestListener(messageService));
         messageService.registerListener(new AwakeningPurchaseListener(awakeningService, playerService, menuService, messageService));
-        messageService.registerListener(new BuyDonateAwakeningPayloadListener(awakeningService, donateService, messageService));
         messageService.registerListener(new PlayerSettingsRequestListener(messageService));
         messageService.registerListener(new RequestWorldDataPayloadListener(worldService, requirementService, messageService, configModule.getWorldConfig()));
         messageService.registerListener(new EventRegisterRequestPayloadListener(eventService, menuService));
@@ -546,7 +544,7 @@ public abstract class SimulatorModule<T extends ConfigModule> extends AbstractMo
         donateService.registerProcessor(new BundleDonateProcessor(donateService, configModule.getDonateConfig()));
         donateService.registerProcessor(new LootBoxDonateProcessor(lootBoxService, perkService));
         donateService.registerProcessor(new PetDonateProcessor(perkService));
-        donateService.registerProcessor(new AwakeningDonateProcessor(awakeningService, configModule.getAwakeningConfig()));
+        donateService.registerProcessor(new RezonitDonateProcessor(playerService));
         donateService.registerProcessor(new EventDonateProcessor(eventService));
 
         this.boosterService = new BoosterService(socketClient, SimulatorPlugin.NAMESPACE);
