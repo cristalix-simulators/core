@@ -46,6 +46,7 @@ import dev.matswuuu.simulator.donate.listener.BuyDonateProductPayloadListener;
 import dev.matswuuu.simulator.donate.listener.PlayerDonateEventListener;
 import dev.matswuuu.simulator.donate.listener.PlayerFlexibleNpcInteractDonateEventListener;
 import dev.matswuuu.simulator.donate.listener.RequestDonateProductPayloadListener;
+import dev.matswuuu.simulator.event.EventDonateProcessor;
 import dev.matswuuu.simulator.event.EventMenu;
 import dev.matswuuu.simulator.event.EventService;
 import dev.matswuuu.simulator.event.command.StartEventCommand;
@@ -546,6 +547,7 @@ public abstract class SimulatorModule<T extends ConfigModule> extends AbstractMo
         donateService.registerProcessor(new LootBoxDonateProcessor(lootBoxService, perkService));
         donateService.registerProcessor(new PetDonateProcessor(perkService));
         donateService.registerProcessor(new AwakeningDonateProcessor(awakeningService, configModule.getAwakeningConfig()));
+        donateService.registerProcessor(new EventDonateProcessor(eventService));
 
         this.boosterService = new BoosterService(socketClient, SimulatorPlugin.NAMESPACE);
         boosterService.registerBoosterHandler(new GlobalStatBoosterHandler(statService, () -> boosterService.getRunningBoosters(), tabService, gameObjectService));
