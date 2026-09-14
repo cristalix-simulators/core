@@ -25,13 +25,13 @@ public class BundleDonateProcessor implements DonateProcessor<SimulatorPlayer, V
     }
 
     @Override
-    public boolean process(SimulatorPlayer simulatorPlayer,
-                           PurchaseData<Void> purchaseData) {
+    public boolean supports(SimulatorPlayer simulatorPlayer,
+                            PurchaseData<Void> purchaseData) {
         return getBundle(purchaseData.id()).isPresent();
     }
 
     @Override
-    public void postProcess(SimulatorPlayer simulatorPlayer,
+    public void process(SimulatorPlayer simulatorPlayer,
                             PurchaseData<Void> purchaseData) {
         DonateBundle bundle = getBundle(purchaseData.id()).orElseThrow();
         bundle.getProducts().forEach((productId, quantity) ->

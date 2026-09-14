@@ -27,7 +27,7 @@ public class LootBoxDonateProcessor implements DonateProcessor<SimulatorPlayer, 
     }
 
     @Override
-    public boolean process(SimulatorPlayer simulatorPlayer, PurchaseData<Void> purchaseData) {
+    public boolean supports(SimulatorPlayer simulatorPlayer, PurchaseData<Void> purchaseData) {
         String donateProductId = purchaseData.id();
         if (IDS.contains(donateProductId)) return true;
 
@@ -36,7 +36,7 @@ public class LootBoxDonateProcessor implements DonateProcessor<SimulatorPlayer, 
     }
 
     @Override
-    public void postProcess(SimulatorPlayer simulatorPlayer,
+    public void process(SimulatorPlayer simulatorPlayer,
                             PurchaseData<Void> purchaseData) {
         perkService.initializePerks(simulatorPlayer);
     }

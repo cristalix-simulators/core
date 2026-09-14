@@ -9,8 +9,6 @@ import dev.matswuuu.simulator.number.BigNumber;
 import dev.matswuuu.simulator.player.SimulatorPlayer;
 import dev.matswuuu.simulator.player.SimulatorPlayerService;
 
-import java.util.Optional;
-
 @SuppressWarnings({"rawtypes", "unchecked"})
 public class BoosterDonateProcessor implements DonateProcessor<SimulatorPlayer, Void> {
 
@@ -24,16 +22,20 @@ public class BoosterDonateProcessor implements DonateProcessor<SimulatorPlayer, 
     }
 
     @Override
-    public boolean process(SimulatorPlayer simulatorPlayer, PurchaseData<Void> purchaseData) {
+    public boolean supports(SimulatorPlayer simulatorPlayer, PurchaseData<Void> purchaseData) {
         return gameObjectService.getDefinition(purchaseData.id())
                 .filter(definition -> definition instanceof BoosterItemDefinition)
-                .map(definition -> {
-                    BoosterItem item = gameObjectService.create(definition);
-                    item.setQuantity(new BigNumber(purchaseData.count()));
-                    playerService.addItem(simulatorPlayer, item);
-                    return true;
-                })
-                .orElse(false);
+                .isPresent();
+    }
+
+    @Override
+    public void process(SimulatorPlayer simulatorPlayer, PurchaseData<Void> purchaseData) {
+        BoosterItemDefinition definition = (BoosterItemDefinition) gameObjectService.getDefinition(purchaseData.id())
+                .filter(def -> def instanceof BoosterItemDefinition)
+                .orElseThrow(() -> new IllegalStateException("Booster definition not found: " + purchaseData.id()));
+        BoosterItem item = gameObjectService.create(definition);
+        item.setQuantity(new BigNumber(purchaseData.count()));
+        playerService.addItem(simulatorPlayer, item);
     }
 
 }
