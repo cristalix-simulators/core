@@ -8,7 +8,9 @@ import dev.matswuuu.config.wada.color.ColorDeserializer;
 import dev.matswuuu.message.serializer.json.ItemStackJsonSerializer;
 import dev.matswuuu.simulator.AppModule;
 import dev.matswuuu.simulator.aura.Aura;
+import dev.matswuuu.simulator.awakening.AwakeningProtectionCatalyst;
 import dev.matswuuu.simulator.awakening.AwakeningTargetData;
+import dev.matswuuu.simulator.awakening.persistent.AwakeningProtectionCatalystDocument;
 import dev.matswuuu.simulator.core.realm.RealmIdDeserializer;
 import dev.matswuuu.simulator.game.GameObject;
 import dev.matswuuu.simulator.game.GameObjectMixin;
@@ -111,13 +113,15 @@ public class ObjectMapperModule implements AppModule {
                     new NamedType(Pet.class, Pet.TYPE),
                     new NamedType(Perk.class, Perk.TYPE),
                     new NamedType(StatBoosterItem.class, StatBoosterItem.TYPE),
+                    new NamedType(AwakeningProtectionCatalyst.class, AwakeningProtectionCatalyst.TYPE),
 
                     new NamedType(FlatStatDocument.class, FlatStat.TYPE),
                     new NamedType(PercentStatDocument.class, PercentStat.TYPE),
                     new NamedType(GameResourceDocument.class, GameResource.TYPE),
                     new NamedType(AuraDocument.class, Aura.TYPE),
                     new NamedType(PetDocument.class, Pet.TYPE),
-                    new NamedType(StatBoosterItemDocument.class, StatBoosterItem.TYPE)
+                    new NamedType(StatBoosterItemDocument.class, StatBoosterItem.TYPE),
+                    new NamedType(AwakeningProtectionCatalystDocument.class, AwakeningProtectionCatalyst.TYPE)
             );
         });
     }

@@ -21,9 +21,11 @@ import gg.cristalix.enginex.element.layout.type.HorizontalLayout;
 import gg.cristalix.enginex.element.layout.type.VerticalLayout;
 import gg.cristalix.enginex.element.selector.DropDownList;
 import gg.cristalix.enginex.element.selector.Switcher;
+import gg.cristalix.enginex.element.selector.Toggle;
 import gg.cristalix.enginex.event.element.ButtonLeftActionEvent;
 import gg.cristalix.enginex.event.element.DropDownListSelectEvent;
 import gg.cristalix.enginex.event.element.SwitcherUpdateEvent;
+import gg.cristalix.enginex.event.element.ToggleUpdateEvent;
 import gg.cristalix.enginex.event.input.MouseLeftClickEvent;
 import gg.cristalix.enginex.math.Relative;
 import gg.cristalix.enginex.math.V3;
@@ -42,6 +44,7 @@ public class AwakeningMenu extends AbstractMenu {
     private final LazyVerticalScroll scroll;
     private final Switcher categorySwitcher;
     private final Text warningText;
+    private final Toggle catalystToggle;
     private final Button buyButton;
     private final Button buyDonateButton;
 
@@ -50,6 +53,7 @@ public class AwakeningMenu extends AbstractMenu {
     private List<String> categories = Collections.emptyList();
     private String machineId;
     private int rezonitPrice;
+    private AwakeningProtectionCatalyst catalyst;
 
     private String selectedCategory;
     private IdentifiableGameObject selectedObject;
@@ -98,6 +102,26 @@ public class AwakeningMenu extends AbstractMenu {
 
         this.warningText = new Text("\uE311 §cВыберите нужный предмет");
 
+        Text catalystText = new Text("Использовать защитный катализатор")
+                .setTooltip("При неудачном пробуждении защитный катализатор потратится, защитив предмет от поломки")
+                .setOriginAndAlign(Relative.LEFT);
+        this.catalystToggle = new Toggle()
+                .setOriginAndAlign(Relative.RIGHT);
+        catalystToggle.registerEvent(ToggleUpdateEvent.class, event -> {
+            if (catalystToggle.getBooleanStatus() && catalyst == null) {
+                catalystToggle.setStatusInstant(false);
+                donateModal.load("awakening-protection-catalyst");
+                donateModal.setOnSuccessPurchase(() -> {
+                    catalystToggle.setStatusInstant(true);
+                    proceedPurchase();
+                });
+                donateModal.open();
+            }
+        });
+        HorizontalLayout catalystRow = new HorizontalLayout()
+                .setSpacing(10)
+                .addChild(catalystText, catalystToggle);
+
         this.buyButton = new Button("За %s ядер пробуждения")
                 .setButtonColorInstant(ButtonColor.GREEN);
         buyButton.registerEvent(ButtonLeftActionEvent.class, event -> proceedPurchase());
@@ -116,7 +140,7 @@ public class AwakeningMenu extends AbstractMenu {
                 .setInset(14)
                 .setSpacing(14)
                 .setColor(AbstractMenu.BACKGROUND_COLOR)
-                .addChild(topLayout, scroll, warningText, buttonLayout);
+                .addChild(topLayout, scroll, warningText, catalystRow, buttonLayout);
 
         getRootElement()
                 .addChild(layout);
@@ -264,6 +288,7 @@ public class AwakeningMenu extends AbstractMenu {
         AwakeningMenuPayload payload = new AwakeningMenuPayload();
         payload.setMachineId(machineId);
         payload.setItemId(selectedObject.getId());
+        payload.setUseProtectionCatalyst(catalystToggle.getBooleanStatus());
         MessageService.get().sendAndAwait(
                 AwakeningMenuPayload.PURCHASE_REQUEST,
                 payload,
@@ -288,10 +313,14 @@ public class AwakeningMenu extends AbstractMenu {
     public void open(String machineId,
                      Map<String, String> categories,
                      Collection<GameResource> balance,
-                     int rezonitPrice) {
+                     int rezonitPrice,
+                     AwakeningProtectionCatalyst catalyst) {
         this.machineId = machineId;
         this.categories = new ArrayList<>(categories.keySet());
         this.rezonitPrice = rezonitPrice;
+        this.catalyst = catalyst;
+
+        catalystToggle.setStatusInstant(false);
 
         resourceLayout.setResources(balance);
 

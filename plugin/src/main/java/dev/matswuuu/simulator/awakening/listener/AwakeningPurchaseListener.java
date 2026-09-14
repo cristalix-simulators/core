@@ -4,10 +4,13 @@ import dev.matswuuu.message.MessageService;
 import dev.matswuuu.message.PayloadListener;
 import dev.matswuuu.simulator.awakening.Awakened;
 import dev.matswuuu.simulator.awakening.AwakeningMenuPayload;
+import dev.matswuuu.simulator.awakening.AwakeningProtectionCatalyst;
 import dev.matswuuu.simulator.awakening.AwakeningService;
 import dev.matswuuu.simulator.awakening.config.AwakeningMachine;
+import dev.matswuuu.simulator.game.GameObject;
 import dev.matswuuu.simulator.game.IdentifiableGameObject;
 import dev.matswuuu.simulator.menu.MenuService;
+import dev.matswuuu.simulator.number.BigNumber;
 import dev.matswuuu.simulator.player.SimulatorPlayer;
 import dev.matswuuu.simulator.player.SimulatorPlayerInventory;
 import dev.matswuuu.simulator.player.SimulatorPlayerService;
@@ -16,10 +19,11 @@ import org.jetbrains.annotations.NotNull;
 
 import java.util.Map;
 
+@SuppressWarnings({"rawtypes", "unchecked"})
 public class AwakeningPurchaseListener implements PayloadListener<AwakeningMenuPayload> {
 
     private final AwakeningService awakeningService;
-    private final SimulatorPlayerService<?> playerService;
+    private final SimulatorPlayerService playerService;
     private final MenuService menuService;
     private final MessageService messageService;
 
@@ -55,8 +59,32 @@ public class AwakeningPurchaseListener implements PayloadListener<AwakeningMenuP
             return;
         }
 
+        AwakeningProtectionCatalyst catalyst = null;
+        if (payload.isUseProtectionCatalyst()) {
+            catalyst = awakeningService.getProtectionCatalystName()
+                    .flatMap(inventory::<AwakeningProtectionCatalyst>getItem)
+                    .filter(item -> item.getQuantity().greaterThan(BigNumber.ZERO))
+                    .orElse(null);
+            if (catalyst == null) {
+                menuService.showError(simulatorPlayer, "§cНет защитного катализатора!");
+                return;
+            }
+        }
+
         playerService.takeItems(simulatorPlayer, items);
-        awakeningService.awake(simulatorPlayer, awakeningMachine, (Awakened) gameObject);
+        boolean success = awakeningService.awake(simulatorPlayer, awakeningMachine, (Awakened) gameObject, catalyst);
+
+        if (!success) {
+            if (catalyst != null) {
+                if (catalyst.getQuantity().greaterThanOrEqual(1)) {
+                    playerService.takeItem(simulatorPlayer, catalyst);
+                } else {
+                    catalyst.setQuantity(catalyst.getQuantity().subtract(1));
+                }
+            } else {
+                playerService.takeItem(simulatorPlayer, gameObject);
+            }
+        }
 
         var response = new AwakeningMenuPayload();
         response.setErrorMessage(null);

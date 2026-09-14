@@ -6,6 +6,7 @@ import dev.matswuuu.simulator.aura.Aura;
 import dev.matswuuu.simulator.game.CountableItem;
 import dev.matswuuu.simulator.game.GameObject;
 import dev.matswuuu.simulator.game.IdentifiableGameObject;
+import dev.matswuuu.simulator.number.BigNumber;
 import dev.matswuuu.simulator.pet.Pet;
 import lombok.Data;
 
@@ -56,6 +57,10 @@ public abstract class SimulatorPlayerInventory {
 
     public long countItem(GameObject item) {
         return countItem(getSection(item), item);
+    }
+
+    public long countItem(String itemType) {
+        return countItem(getSection(itemType), itemType);
     }
 
     AddResult addItem(String section, GameObject item) {

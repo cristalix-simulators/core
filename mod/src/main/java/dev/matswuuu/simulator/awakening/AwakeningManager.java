@@ -22,7 +22,8 @@ public class AwakeningManager implements VisualManager<AwakeningTargetData, Worl
                         payload.getMachineId(),
                         payload.getCategories(),
                         payload.getBalance(),
-                        payload.getRezonitPrice()
+                        payload.getRezonitPrice(),
+                        payload.getCatalyst()
                 )
         );
     }

@@ -185,6 +185,10 @@ public final class BigNumber implements Comparable<BigNumber> {
         return this;
     }
 
+    public BigNumber subtract(double other) {
+        return subtract(new BigNumber(other));
+    }
+
     public BigNumber multiply(BigNumber other) {
         this.mantissa *= other.mantissa;
         this.exponent += other.exponent;
