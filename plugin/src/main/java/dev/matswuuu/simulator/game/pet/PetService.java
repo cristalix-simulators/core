@@ -32,7 +32,14 @@ public class PetService {
     }
 
     public int getMaxActivePets(SimulatorPlayer simulatorPlayer) {
-        return petConfig.get().getMaxActivePets(); // TODO: Add donate, quests
+        int maxActivePets = petConfig.get().getMaxActivePets();
+        if (simulatorPlayer.hasPerk("pet-slot-1")) {
+            maxActivePets += 1;
+        }
+        if (simulatorPlayer.hasPerk("pet-slot-2")) {
+            maxActivePets += 1;
+        }
+        return maxActivePets;
     }
 
     public void setSelected(SimulatorPlayer simulatorPlayer, Pet pet, boolean selected) {
