@@ -3,6 +3,7 @@ package dev.matswuuu.simulator.donate;
 import dev.matswuuu.config.ConfigSupplier;
 import dev.matswuuu.simulator.donate.config.DonateConfig;
 import dev.matswuuu.simulator.donate.config.DonateProductProperties;
+import dev.matswuuu.simulator.notification.NotificationService;
 import dev.matswuuu.simulator.player.SimulatorPlayer;
 import lombok.extern.slf4j.Slf4j;
 import org.bukkit.entity.Player;
@@ -28,18 +29,27 @@ public class DonateService {
     private final ConfigSupplier<DonateConfig> donateConfig;
 
     static {
+        BYPASS_RESULT = createInvoiceResult(null);
+    }
+
+    private static TransactionResult createTransactionResult() {
         try {
             var transactionResultConstructor = TransactionResult.class.getDeclaredConstructor(int.class, int.class, int.class, int.class, int.class, int.class);
             transactionResultConstructor.setAccessible(true);
-            TransactionResult transactionResult = transactionResultConstructor.newInstance(0, 0, 0, 0, 0, 0);
-
-            var invoiceResultConstructor = InvoiceResult.class.getDeclaredConstructor(String.class, BalanceData.class, TransactionResult.class);
-            invoiceResultConstructor.setAccessible(true);
-            BYPASS_RESULT = invoiceResultConstructor.newInstance(null, new BalanceData(0, 0), transactionResult);
+            return transactionResultConstructor.newInstance(0, 0, 0, 0, 0, 0);
         } catch (NoSuchMethodException | InvocationTargetException | InstantiationException | IllegalAccessException e) {
             throw new RuntimeException(e);
         }
+    }
 
+    private static InvoiceResult createInvoiceResult(String errorMessage) {
+        try {
+            var invoiceResultConstructor = InvoiceResult.class.getDeclaredConstructor(String.class, BalanceData.class, TransactionResult.class);
+            invoiceResultConstructor.setAccessible(true);
+            return invoiceResultConstructor.newInstance(errorMessage, new BalanceData(0, 0), createTransactionResult());
+        } catch (NoSuchMethodException | InvocationTargetException | InstantiationException | IllegalAccessException e) {
+            throw new RuntimeException(e);
+        }
     }
 
     public DonateService(IInvoiceService invoiceService,
@@ -52,6 +62,14 @@ public class DonateService {
 
     public void registerProcessor(DonateProcessor<?, ?> processor) {
         donateProcessors.add(processor);
+    }
+
+    @SuppressWarnings({"rawtypes", "unchecked"})
+    public DonateProcessor getDonateProcessor(SimulatorPlayer simulatorPlayer, PurchaseData purchaseData) {
+        return donateProcessors.stream()
+                .filter(processor -> ((DonateProcessor) processor).supports(simulatorPlayer, purchaseData))
+                .findFirst()
+                .orElseThrow(() -> new IllegalStateException("No donate processor found for %s".formatted(purchaseData)));
     }
 
     public Optional<DonateProductProperties> getProduct(String id) {
@@ -141,8 +159,21 @@ public class DonateService {
         return proceedPurchase(simulatorPlayer, purchaseData);
     }
 
+    @SuppressWarnings({"rawtypes", "unchecked"})
     public CompletableFuture<InvoiceResult> proceedPurchase(SimulatorPlayer simulatorPlayer,
                                                             PurchaseData<?> purchaseData) {
+        DonateProcessor processor = getDonateProcessor(simulatorPlayer, purchaseData);
+        PurchaseStatus purchaseStatus = processor.canPurchase(simulatorPlayer, purchaseData);
+        if (!purchaseStatus.allow()) {
+            String errorMessage = purchaseStatus.errorMessage() != null
+                    ? purchaseStatus.errorMessage()
+                    : "Товар недоступен";
+            NotificationService.fail(simulatorPlayer, "§cНе удалось совершить покупку: %s", errorMessage);
+            log.warn("Donate purchase denied. playerId={}, purchaseData={}, errorMessage={}",
+                    simulatorPlayer.getId(), purchaseData, errorMessage);
+            return CompletableFuture.completedFuture(createInvoiceResult(errorMessage));
+        }
+
         Player player = simulatorPlayer.getPlayer();
         if (player.hasPermission("simulator.donate.free-donate")) {
             processPurchase(simulatorPlayer, purchaseData);
@@ -154,11 +185,15 @@ public class DonateService {
                 .whenComplete((result, e) -> {
                     if (e != null) {
                         log.error("Failed to proceed donate purchase. PlayerId={}, purchaseData={}", playerId, purchaseData, e);
+                        NotificationService.fail(simulatorPlayer, "§cНе удалось совершить покупку: произошла непредвиденная ошибка");
+                        return;
                     }
 
                     if (result.isSuccess()) {
                         processPurchase(simulatorPlayer, purchaseData);
                     } else {
+                        String errorMessage = result.getErrorMessage();
+                        NotificationService.fail(simulatorPlayer, "§cНе удалось совершить покупку: %s", errorMessage);
                         log.warn("Donate purchase declined. playerId={}, purchaseData={}, result={}", playerId, purchaseData, result);
                     }
                 });
@@ -168,16 +203,18 @@ public class DonateService {
     public void processPurchase(SimulatorPlayer simulatorPlayer, PurchaseData purchaseData) {
         log.info("Processing purchase. playerId={}, purchaseData={}", simulatorPlayer.getId(), purchaseData);
 
-        for (DonateProcessor processor : donateProcessors) {
-            if (processor.process(simulatorPlayer, purchaseData)) {
-                simulatorPlayer.getPurchasedDonate().merge(purchaseData.id(), purchaseData.count(), Integer::sum);
-                processor.postProcess(simulatorPlayer, purchaseData);
-                log.info("Succeed purchase. playerId={}, purchaseData={}", simulatorPlayer.getId(), purchaseData);
-                return;
-            }
+        DonateProcessor processor;
+        try {
+            processor = getDonateProcessor(simulatorPlayer, purchaseData);
+        } catch (IllegalStateException e) {
+            NotificationService.fail(simulatorPlayer, "§cНе удалось выдать товар, обратитесь в тех. поддержку");
+            throw e;
         }
 
-        throw new IllegalStateException("Failed to proceed donate purchase for %s".formatted(purchaseData));
+        simulatorPlayer.getPurchasedDonate().merge(purchaseData.id(), purchaseData.count(), Integer::sum);
+        processor.process(simulatorPlayer, purchaseData);
+        NotificationService.success(simulatorPlayer, "§aПокупка прошла успешна!");
+        log.info("Succeed purchase. playerId={}, purchaseData={}", simulatorPlayer.getId(), purchaseData);
     }
 
 }
