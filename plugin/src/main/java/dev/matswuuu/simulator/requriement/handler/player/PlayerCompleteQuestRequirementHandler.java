@@ -5,11 +5,12 @@ import dev.matswuuu.simulator.player.SimulatorPlayer;
 import dev.matswuuu.simulator.quest.QuestBranch;
 import dev.matswuuu.simulator.quest.QuestService;
 import dev.matswuuu.simulator.requriement.config.CompleteQuestRequirement;
+import dev.matswuuu.simulator.requriement.context.PlayerRequirementContext;
 import dev.matswuuu.simulator.requriement.handler.RequirementHandler;
 import dev.matswuuu.simulator.util.Description;
 
 public class PlayerCompleteQuestRequirementHandler
-        implements RequirementHandler<SimulatorPlayer, CompleteQuestRequirement> {
+        implements RequirementHandler<PlayerRequirementContext, CompleteQuestRequirement> {
 
     private final QuestService questService;
 
@@ -23,14 +24,16 @@ public class PlayerCompleteQuestRequirementHandler
     }
 
     @Override
-    public BigNumber getCompleted(SimulatorPlayer target,
+    public BigNumber getCompleted(PlayerRequirementContext context,
                                   CompleteQuestRequirement requirement) {
+        SimulatorPlayer target = context.getPlayer();
         return new BigNumber(questService.countCompleted(target, requirement.getBranchId()));
     }
 
     @Override
-    public Description getDescription(SimulatorPlayer target,
+    public Description getDescription(PlayerRequirementContext context,
                                       CompleteQuestRequirement requirement) {
+        SimulatorPlayer target = context.getPlayer();
         String displayName = questService.getBranch(requirement.getBranchId())
                 .map(QuestBranch::getDisplayName)
                 .orElse(requirement.getBranchId());

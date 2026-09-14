@@ -2,6 +2,7 @@ package dev.matswuuu.simulator.requriement;
 
 import dev.matswuuu.simulator.number.BigNumber;
 import dev.matswuuu.simulator.requriement.config.Requirement;
+import dev.matswuuu.simulator.requriement.context.RequirementContext;
 import dev.matswuuu.simulator.requriement.handler.RequirementHandler;
 import dev.matswuuu.simulator.util.Description;
 
@@ -26,49 +27,49 @@ public class RequirementService {
     }
 
     @SuppressWarnings("unchecked")
-    public <C extends RequirementTarget, R extends Requirement> RequirementHandler<C, R> findHandler(C target, R requirement) {
+    public <C extends RequirementContext, R extends Requirement> RequirementHandler<C, R> findHandler(C context, R requirement) {
         return handlers.stream()
-                .filter(handler -> handler.supports(target, requirement))
+                .filter(handler -> handler.supports(context, requirement))
                 .findFirst()
                 .map(handler -> (RequirementHandler<C, R>) handler)
                 .orElseThrow(() -> new IllegalStateException(
                         "No RequirementHandler was found for %s and %s"
-                                .formatted(target.getClass(), requirement.getClass())
+                                .formatted(context.getClass(), requirement.getClass())
                 ));
     }
 
-    public BigNumber getRequired(RequirementTarget target, Requirement requirement) {
-        return findHandler(target, requirement).getRequired(requirement);
+    public BigNumber getRequired(RequirementContext context, Requirement requirement) {
+        return findHandler(context, requirement).getRequired(requirement);
     }
 
-    public BigNumber getCompleted(RequirementTarget target, Requirement requirement) {
-        return findHandler(target, requirement).getCompleted(target, requirement);
+    public BigNumber getCompleted(RequirementContext context, Requirement requirement) {
+        return findHandler(context, requirement).getCompleted(context, requirement);
     }
 
-    public double getRequirementProgress(RequirementTarget target, Requirement requirement) {
-        return findHandler(target, requirement).getProgress(target, requirement);
+    public double getRequirementProgress(RequirementContext context, Requirement requirement) {
+        return findHandler(context, requirement).getProgress(context, requirement);
     }
 
-    public boolean isRequirementCompleted(RequirementTarget target, Requirement requirement) {
-        return findHandler(target, requirement).isCompleted(target, requirement);
+    public boolean isRequirementCompleted(RequirementContext context, Requirement requirement) {
+        return findHandler(context, requirement).isCompleted(context, requirement);
     }
 
-    public boolean areRequirementsCompleted(HasRequirements hasRequirements, RequirementTarget target) {
+    public boolean areRequirementsCompleted(HasRequirements hasRequirements, RequirementContext context) {
         return hasRequirements.getRequirements().stream()
-                .allMatch(requirement -> isRequirementCompleted(target, requirement));
+                .allMatch(requirement -> isRequirementCompleted(context, requirement));
     }
 
-    public Description getDescription(RequirementTarget target, Requirement requirement) {
-        return findHandler(target, requirement).getDescription(target, requirement);
+    public Description getDescription(RequirementContext context, Requirement requirement) {
+        return findHandler(context, requirement).getDescription(context, requirement);
     }
 
     @SuppressWarnings({"rawtypes", "unchecked"})
-    public void callListeners(RequirementTarget target,
+    public void callListeners(RequirementContext context,
                               Class<? extends Requirement> targetRequirement,
-                              RequirementListener.Context context) {
+                              RequirementListener.Context listenerContext) {
         for (RequirementListener listener : listeners) {
-            if (listener.supports(target)) {
-                listener.onCompleted(target, targetRequirement, context);
+            if (listener.supports(context)) {
+                listener.onCompleted(context, targetRequirement, listenerContext);
             }
         }
     }

@@ -11,6 +11,7 @@ import dev.matswuuu.simulator.number.BigNumber;
 import dev.matswuuu.simulator.player.SimulatorPlayer;
 import dev.matswuuu.simulator.requriement.RequirementService;
 import dev.matswuuu.simulator.requriement.config.Requirement;
+import dev.matswuuu.simulator.requriement.context.BattlePassRequirementContext;
 import dev.matswuuu.simulator.util.Description;
 import gg.cristalix.wada.Wada;
 import gg.cristalix.wada.common.economy.TimePeriod;
@@ -56,11 +57,13 @@ public class BattlePassMenu {
     }
 
     public Quest getQuest(SimulatorPlayer simulatorPlayer,
+                          BattlePassQuestCategory category,
                           BattlePassQuest quest) {
+        BattlePassRequirementContext context = new BattlePassRequirementContext(simulatorPlayer, category, quest);
         Requirement requirement = quest.getRequirement();
-        Description description = requirementService.getDescription(simulatorPlayer, requirement);
-        BigNumber required = requirementService.getRequired(simulatorPlayer, requirement);
-        BigNumber completed = requirementService.getCompleted(simulatorPlayer, requirement);
+        Description description = requirementService.getDescription(context, requirement);
+        BigNumber required = requirementService.getRequired(context, requirement);
+        BigNumber completed = requirementService.getCompleted(context, requirement);
 
         return Quest.builder()
                 .description(description.getDisplayName())
@@ -74,7 +77,7 @@ public class BattlePassMenu {
                                           BattlePassQuestCategory category) {
         Duration updateInterval = category.getUpdateInterval();
         List<Quest> quests = category.getQuests().stream()
-                .map(quest -> getQuest(simulatorPlayer, quest))
+                .map(quest -> getQuest(simulatorPlayer, category, quest))
                 .toList();
         return QuestCategory.builder()
                 .key(category.getId())

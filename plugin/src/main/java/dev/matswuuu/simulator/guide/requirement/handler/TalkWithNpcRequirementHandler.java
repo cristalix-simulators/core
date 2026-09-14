@@ -6,6 +6,7 @@ import dev.matswuuu.simulator.guide.TargetProvider;
 import dev.matswuuu.simulator.guide.requirement.TalkWithNpcRequirement;
 import dev.matswuuu.simulator.number.BigNumber;
 import dev.matswuuu.simulator.player.SimulatorPlayer;
+import dev.matswuuu.simulator.requriement.context.GuideRequirementContext;
 import dev.matswuuu.simulator.requriement.handler.RequirementHandler;
 import dev.matswuuu.simulator.util.Description;
 import gg.cristalix.wada.Wada;
@@ -16,7 +17,7 @@ import gg.cristalix.wada.component.flexiblenpc.common.NpcData;
 import org.bukkit.Location;
 
 public class TalkWithNpcRequirementHandler implements
-        RequirementHandler<SimulatorPlayer, TalkWithNpcRequirement>,
+        RequirementHandler<GuideRequirementContext, TalkWithNpcRequirement>,
         TargetProvider<TalkWithNpcRequirement> {
 
     public static FlexibleNPC getNpc(String key) {
@@ -34,14 +35,15 @@ public class TalkWithNpcRequirementHandler implements
     }
 
     @Override
-    public BigNumber getCompleted(SimulatorPlayer target,
+    public BigNumber getCompleted(GuideRequirementContext context,
                                   TalkWithNpcRequirement requirement) {
+        SimulatorPlayer target = context.getPlayer();
         GuideState guideState = target.getGuideState();
         return guideState.getProgress(requirement.getId());
     }
 
     @Override
-    public Description getDescription(SimulatorPlayer target,
+    public Description getDescription(GuideRequirementContext context,
                                       TalkWithNpcRequirement requirement) {
         String npcName;
         if (requirement.getDialog() != null) {

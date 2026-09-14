@@ -7,9 +7,9 @@ import dev.matswuuu.simulator.number.BigNumber;
 import dev.matswuuu.simulator.player.SimulatorPlayer;
 import dev.matswuuu.simulator.requriement.RequirementListener;
 import dev.matswuuu.simulator.requriement.config.Requirement;
-import dev.matswuuu.simulator.requriement.config.Requirement;
+import dev.matswuuu.simulator.requriement.context.GuideRequirementContext;
 
-public class GuideAwakeRequirementListener implements RequirementListener<SimulatorPlayer> {
+public class GuideAwakeRequirementListener implements RequirementListener<GuideRequirementContext> {
 
     private final GuideService guideService;
 
@@ -18,16 +18,17 @@ public class GuideAwakeRequirementListener implements RequirementListener<Simula
     }
 
     @Override
-    public void onCompleted(SimulatorPlayer target, Class<? extends Requirement> targetRequirement, Context context) {
+    public void onCompleted(GuideRequirementContext context, Class<? extends Requirement> targetRequirement, Context listenerContext) {
         if (targetRequirement != AwakeObjectRequirement.class) {
             return;
         }
-        String objectType = context.getData(AwakeObjectRequirement.OBJECT_TYPE);
-        BigNumber awakeCount = context.getData(AwakeObjectRequirement.AWAKE_COUNT);
+        String objectType = listenerContext.getData(AwakeObjectRequirement.OBJECT_TYPE);
+        BigNumber awakeCount = listenerContext.getData(AwakeObjectRequirement.AWAKE_COUNT);
         if (objectType == null || awakeCount == null) {
             return;
         }
 
+        SimulatorPlayer target = context.getPlayer();
         GuideState guideState = target.getGuideState();
         guideService.getStage(guideState.getCurrentStageId()).ifPresent(stage -> {
             for (Requirement requirement : stage.getRequirements()) {

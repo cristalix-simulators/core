@@ -6,10 +6,11 @@ import dev.matswuuu.simulator.lootbox.LootBoxService;
 import dev.matswuuu.simulator.lootbox.ServerLootBox;
 import dev.matswuuu.simulator.number.BigNumber;
 import dev.matswuuu.simulator.player.SimulatorPlayer;
+import dev.matswuuu.simulator.requriement.context.GuideRequirementContext;
 import dev.matswuuu.simulator.requriement.handler.RequirementHandler;
 import dev.matswuuu.simulator.util.Description;
 
-public class OpenLootBoxRequirementHandler implements RequirementHandler<SimulatorPlayer, OpenLootBoxRequirement> {
+public class OpenLootBoxRequirementHandler implements RequirementHandler<GuideRequirementContext, OpenLootBoxRequirement> {
 
     private final LootBoxService lootBoxService;
 
@@ -23,14 +24,15 @@ public class OpenLootBoxRequirementHandler implements RequirementHandler<Simulat
     }
 
     @Override
-    public BigNumber getCompleted(SimulatorPlayer target,
+    public BigNumber getCompleted(GuideRequirementContext context,
                                   OpenLootBoxRequirement requirement) {
+        SimulatorPlayer target = context.getPlayer();
         GuideState guideState = target.getGuideState();
         return guideState.getProgress(requirement.getId());
     }
 
     @Override
-    public Description getDescription(SimulatorPlayer target,
+    public Description getDescription(GuideRequirementContext context,
                                       OpenLootBoxRequirement requirement) {
         ServerLootBox lootBox = lootBoxService.getLootBox(requirement.getLootBoxId())
                 .orElseThrow(() -> new IllegalStateException(

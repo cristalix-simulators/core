@@ -7,10 +7,10 @@ import dev.matswuuu.simulator.number.BigNumber;
 import dev.matswuuu.simulator.player.SimulatorPlayer;
 import dev.matswuuu.simulator.requriement.RequirementListener;
 import dev.matswuuu.simulator.requriement.config.Requirement;
-import dev.matswuuu.simulator.requriement.config.Requirement;
+import dev.matswuuu.simulator.requriement.context.GuideRequirementContext;
 import jakarta.validation.Valid;
 
-public class GuideShopRequirementListener implements RequirementListener<SimulatorPlayer> {
+public class GuideShopRequirementListener implements RequirementListener<GuideRequirementContext> {
 
     private final GuideService guideService;
 
@@ -19,18 +19,19 @@ public class GuideShopRequirementListener implements RequirementListener<Simulat
     }
 
     @Override
-    public void onCompleted(SimulatorPlayer target, Class<? extends Requirement> targetRequirement, Context context) {
+    public void onCompleted(GuideRequirementContext context, Class<? extends Requirement> targetRequirement, Context listenerContext) {
         if (targetRequirement != BuyShopProductRequirement.class) {
             return;
         }
 
-        String shopName = context.getData(BuyShopProductRequirement.SHOP_NAME);
-        String productId = context.getData(BuyShopProductRequirement.PRODUCT_ID);
-        BigNumber quantity = context.getData(BuyShopProductRequirement.QUANTITY);
+        String shopName = listenerContext.getData(BuyShopProductRequirement.SHOP_NAME);
+        String productId = listenerContext.getData(BuyShopProductRequirement.PRODUCT_ID);
+        BigNumber quantity = listenerContext.getData(BuyShopProductRequirement.QUANTITY);
         if (shopName == null || productId == null || quantity == null) {
             return;
         }
 
+        SimulatorPlayer target = context.getPlayer();
         GuideState guideState = target.getGuideState();
         guideService.getStage(guideState.getCurrentStageId()).ifPresent(stage -> {
             for (Requirement requirement : stage.getRequirements()) {

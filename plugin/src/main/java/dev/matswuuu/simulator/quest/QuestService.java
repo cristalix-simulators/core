@@ -7,6 +7,7 @@ import dev.matswuuu.simulator.quest.config.QuestBranchDefinition;
 import dev.matswuuu.simulator.quest.config.QuestConfig;
 import dev.matswuuu.simulator.quest.config.QuestDefinition;
 import dev.matswuuu.simulator.requriement.RequirementService;
+import dev.matswuuu.simulator.requriement.context.QuestRequirementContext;
 import dev.matswuuu.simulator.reward.RewardService;
 
 import java.util.ArrayList;
@@ -100,11 +101,12 @@ public class QuestService {
      * @throws MenuException if the quest requirements are not met
      */
     public boolean claim(SimulatorPlayer simulatorPlayer, String branchId, String questId) {
+        QuestBranch branch = requireBranch(branchId);
         QuestData quest = requireQuest(branchId, questId);
         if (simulatorPlayer.getQuestStore().isCompleted(quest.getId())) {
             return false;
         }
-        if (!requirementService.areRequirementsCompleted(quest, simulatorPlayer)) {
+        if (!requirementService.areRequirementsCompleted(quest, new QuestRequirementContext(simulatorPlayer, branch, quest))) {
             throw new MenuException("Требования квеста не выполнены");
         }
         rewardService.reward(quest, simulatorPlayer);

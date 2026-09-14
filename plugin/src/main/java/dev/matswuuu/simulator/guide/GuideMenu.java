@@ -9,6 +9,7 @@ import dev.matswuuu.simulator.guide.payload.OpenGuideMenuPayload.Stage;
 import dev.matswuuu.simulator.player.SimulatorPlayer;
 import dev.matswuuu.simulator.requriement.RequirementService;
 import dev.matswuuu.simulator.requriement.config.Requirement;
+import dev.matswuuu.simulator.requriement.context.GuideRequirementContext;
 
 import java.util.ArrayList;
 import java.util.List;
@@ -33,12 +34,13 @@ public class GuideMenu {
             Stage stage = new Stage();
             stage.setDisplayName(guideStage.getDisplayName());
             List<OpenGuideMenuPayload.Requirement> requirements = new ArrayList<>();
+            GuideRequirementContext context = new GuideRequirementContext(simulatorPlayer, guideStage);
             for (Requirement requirement : guideStage.getRequirements()) {
                 OpenGuideMenuPayload.Requirement requirementData = new OpenGuideMenuPayload.Requirement();
-                requirementData.setDescription(requirementService.getDescription(simulatorPlayer, requirement));
-                requirementData.setRequired(requirementService.getRequired(simulatorPlayer, requirement));
-                requirementData.setCompleted(requirementService.getCompleted(simulatorPlayer, requirement));
-                requirementData.setProgress(Math.clamp(requirementService.getRequirementProgress(simulatorPlayer, requirement), 0, 1));
+                requirementData.setDescription(requirementService.getDescription(context, requirement));
+                requirementData.setRequired(requirementService.getRequired(context, requirement));
+                requirementData.setCompleted(requirementService.getCompleted(context, requirement));
+                requirementData.setProgress(Math.clamp(requirementService.getRequirementProgress(context, requirement), 0, 1));
                 requirements.add(requirementData);
             }
             stage.setRequirements(requirements);

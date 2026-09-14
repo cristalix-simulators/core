@@ -2,6 +2,7 @@ package dev.matswuuu.simulator.rebirth;
 
 import dev.matswuuu.message.MessageService;
 import dev.matswuuu.simulator.player.SimulatorPlayer;
+import dev.matswuuu.simulator.requriement.context.RebirthRequirementContext;
 import dev.matswuuu.simulator.util.Description;
 import dev.matswuuu.simulator.requriement.RequirementService;
 import dev.matswuuu.simulator.requriement.config.Requirement;
@@ -22,14 +23,14 @@ public class RebirthMenu {
         this.messageService = messageService;
     }
 
-    private OpenRebirthMenuPayload.Requirement to(SimulatorPlayer simulatorPlayer,
+    private OpenRebirthMenuPayload.Requirement to(RebirthRequirementContext context,
                                                   Requirement requirement) {
-        Description description = requirementService.getDescription(simulatorPlayer, requirement);
+        Description description = requirementService.getDescription(context, requirement);
 
         var r = new OpenRebirthMenuPayload.Requirement();
         r.setDisplayName(description.getDisplayName());
         r.setDetails(description.getInfo());
-        r.setProgress(requirementService.getRequirementProgress(simulatorPlayer, requirement));
+        r.setProgress(requirementService.getRequirementProgress(context, requirement));
         return r;
     }
 
@@ -58,11 +59,12 @@ public class RebirthMenu {
         var payload = new OpenRebirthMenuPayload();
         rebirthService.getRebirthLevel(nextRebirth).ifPresentOrElse(
                 rebirthLevel -> {
+                    RebirthRequirementContext context = new RebirthRequirementContext(simulatorPlayer, rebirthLevel);
                     payload.setCurrentRebirth(currentRebirth);
                     payload.setApproximateRebirthLeftMillis(rebirthService.getApproximateRebirthTime(simulatorPlayer));
-                    payload.setMainRequirement(to(simulatorPlayer, rebirthLevel.getMainRequirement()));
+                    payload.setMainRequirement(to(context, rebirthLevel.getMainRequirement()));
                     payload.setRequirements(rebirthLevel.getSubrequirements().stream()
-                            .map(requirement -> to(simulatorPlayer, requirement))
+                            .map(requirement -> to(context, requirement))
                             .toList());
                     payload.setRewards(rebirthLevel.getRewards().stream()
                             .map(reward -> to(simulatorPlayer, reward))

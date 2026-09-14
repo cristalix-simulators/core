@@ -1,17 +1,18 @@
 package dev.matswuuu.simulator.requriement;
 
 import dev.matswuuu.simulator.requriement.config.Requirement;
+import dev.matswuuu.simulator.requriement.context.RequirementContext;
 import dev.matswuuu.simulator.util.GenericUtils;
 
 import java.util.Map;
 
-public interface RequirementListener<C extends RequirementTarget> {
+public interface RequirementListener<C extends RequirementContext> {
 
-    default boolean supports(RequirementTarget target) {
-        return GenericUtils.matchByGenericInterface(getClass(), target);
+    default boolean supports(RequirementContext context) {
+        return GenericUtils.matchByGenericInterface(getClass(), context);
     }
 
-    void onCompleted(C target, Class<? extends Requirement> targetRequirement, Context context);
+    void onCompleted(C context, Class<? extends Requirement> targetRequirement, Context listenerContext);
 
     record Context(Map<String, Object> data) {
 

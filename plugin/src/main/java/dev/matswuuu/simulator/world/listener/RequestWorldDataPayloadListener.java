@@ -4,6 +4,7 @@ import dev.matswuuu.config.ConfigSupplier;
 import dev.matswuuu.message.MessageService;
 import dev.matswuuu.message.PayloadListener;
 import dev.matswuuu.simulator.player.SimulatorPlayer;
+import dev.matswuuu.simulator.requriement.context.WorldRequirementContext;
 import dev.matswuuu.simulator.util.Description;
 import dev.matswuuu.simulator.requriement.RequirementService;
 import dev.matswuuu.simulator.world.SimulatorWorld;
@@ -50,8 +51,9 @@ public class RequestWorldDataPayloadListener implements PayloadListener<RequestW
         if (worldService.isAvailable(simulatorPlayer, simulatorWorld)) {
             response.setEntities(getEntityGroups(simulatorWorld));
         } else {
+            WorldRequirementContext context = new WorldRequirementContext(simulatorPlayer, simulatorWorld);
             List<Description> requirements = simulatorWorld.getRequirements().stream()
-                    .map(requirement -> requirementService.getDescription(simulatorPlayer, requirement))
+                    .map(requirement -> requirementService.getDescription(context, requirement))
                     .toList();
             response.setRequirements(requirements);
         }

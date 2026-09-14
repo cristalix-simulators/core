@@ -14,6 +14,7 @@ import dev.matswuuu.simulator.player.SimulatorPlayerInventory;
 import dev.matswuuu.simulator.player.SimulatorPlayerService;
 import dev.matswuuu.simulator.requriement.RequirementListener;
 import dev.matswuuu.simulator.requriement.RequirementService;
+import dev.matswuuu.simulator.requriement.context.GuideRequirementContext;
 import dev.matswuuu.simulator.util.NumberUtils;
 import dev.matswuuu.simulator.util.WeightedRandomPicker;
 import dev.matswuuu.simulator.world.SimulatorWorldService;
@@ -266,7 +267,7 @@ public class LootBoxService {
                 log.info("Player '{}' opened loot box '{}' (count={}, speed={}) and got rewards: {}",
                         simulatorPlayer.getId(), lootBox.getId(), count, speed, String.join(", ", ids));
 
-                requirementService.callListeners(simulatorPlayer, OpenLootBoxRequirement.class, new RequirementListener.Context(Map.of(
+                requirementService.callListeners(new GuideRequirementContext(simulatorPlayer), OpenLootBoxRequirement.class, new RequirementListener.Context(Map.of(
                         OpenLootBoxRequirement.LOOT_BOX_ID, lootBox.getId(),
                         OpenLootBoxRequirement.COUNT, new BigNumber(count))));
 

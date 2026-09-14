@@ -5,12 +5,13 @@ import dev.matswuuu.simulator.game.resource.GameResource;
 import dev.matswuuu.simulator.game.resource.config.GameResourceDefinition;
 import dev.matswuuu.simulator.number.BigNumber;
 import dev.matswuuu.simulator.player.SimulatorPlayer;
+import dev.matswuuu.simulator.requriement.context.PlayerRequirementContext;
 import dev.matswuuu.simulator.util.Description;
 import dev.matswuuu.simulator.requriement.config.ResourceRequirement;
 import dev.matswuuu.simulator.requriement.handler.BigNumberRequirementHandler;
 
 public class PlayerResourceRequirementHandler
-        extends BigNumberRequirementHandler<SimulatorPlayer, ResourceRequirement> {
+        extends BigNumberRequirementHandler<PlayerRequirementContext, ResourceRequirement> {
 
     private final GameObjectService gameObjectService;
 
@@ -19,16 +20,18 @@ public class PlayerResourceRequirementHandler
     }
 
     @Override
-    public BigNumber getCompleted(SimulatorPlayer target,
+    public BigNumber getCompleted(PlayerRequirementContext context,
                                   ResourceRequirement requirement) {
+        SimulatorPlayer target = context.getPlayer();
         return target.getResource(requirement.getResourceName())
                 .map(GameResource::getValue)
                 .orElse(BigNumber.ZERO);
     }
 
     @Override
-    public Description getDescription(SimulatorPlayer target,
+    public Description getDescription(PlayerRequirementContext context,
                                       ResourceRequirement requirement) {
+        SimulatorPlayer target = context.getPlayer();
         GameResourceDefinition definition = gameObjectService.requireDefinition(requirement.getResourceName());
         GameResource playerResource = target.requireResource(requirement.getResourceName());
 

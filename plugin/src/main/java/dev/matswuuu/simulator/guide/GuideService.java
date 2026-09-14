@@ -9,6 +9,7 @@ import dev.matswuuu.simulator.guide.requirement.handler.TalkWithNpcRequirementHa
 import dev.matswuuu.simulator.player.SimulatorPlayer;
 import dev.matswuuu.simulator.requriement.RequirementService;
 import dev.matswuuu.simulator.requriement.config.Requirement;
+import dev.matswuuu.simulator.requriement.context.GuideRequirementContext;
 import dev.matswuuu.simulator.reward.RewardService;
 import gg.cristalix.wada.Wada;
 import gg.cristalix.wada.common.world.AbstractWorldObject;
@@ -86,8 +87,9 @@ public class GuideService {
             Optional<GuideStage> currentStage = getStage(currentStageId);
             if (currentStage.isPresent()) {
                 GuideStage stage = currentStage.get();
+                GuideRequirementContext context = new GuideRequirementContext(simulatorPlayer, stage);
                 boolean completed = stage.getRequirements().stream()
-                        .allMatch(requirement -> requirementRegistry.isRequirementCompleted(simulatorPlayer, requirement));
+                        .allMatch(requirement -> requirementRegistry.isRequirementCompleted(context, requirement));
                 if (!completed) {
                     return;
                 }
@@ -177,9 +179,11 @@ public class GuideService {
         if (stages.isEmpty()) {
             return false;
         }
-        return stages.stream().allMatch(stage ->
-                stage.getRequirements().stream().allMatch(requirement ->
-                        requirementRegistry.isRequirementCompleted(simulatorPlayer, requirement)));
+        return stages.stream().allMatch(stage -> {
+            GuideRequirementContext context = new GuideRequirementContext(simulatorPlayer, stage);
+            return stage.getRequirements().stream().allMatch(requirement ->
+                    requirementRegistry.isRequirementCompleted(context, requirement));
+        });
     }
 
     private boolean isGuideActive(SimulatorPlayer simulatorPlayer) {

@@ -5,6 +5,7 @@ import dev.matswuuu.simulator.player.SimulatorPlayer;
 import dev.matswuuu.simulator.quest.payload.QuestMenuPayload;
 import dev.matswuuu.simulator.requriement.RequirementService;
 import dev.matswuuu.simulator.requriement.config.Requirement;
+import dev.matswuuu.simulator.requriement.context.QuestRequirementContext;
 import dev.matswuuu.simulator.reward.RewardService;
 import dev.matswuuu.simulator.reward.config.Reward;
 import dev.matswuuu.simulator.util.Description;
@@ -41,13 +42,14 @@ public class QuestMenu {
                         continue;
                     }
                     List<QuestMenuPayload.Requirement> requirements = new ArrayList<>();
+                    QuestRequirementContext context = new QuestRequirementContext(simulatorPlayer, branch, quest);
                     if (quest.getRequirements() != null) {
                         for (Requirement requirement : quest.getRequirements()) {
                             if (requirement == null) {
                                 continue;
                             }
-                            Description description = requirementService.getDescription(simulatorPlayer, requirement);
-                            double progress = requirementService.getRequirementProgress(simulatorPlayer, requirement);
+                            Description description = requirementService.getDescription(context, requirement);
+                            double progress = requirementService.getRequirementProgress(context, requirement);
                             requirements.add(new QuestMenuPayload.Requirement(description, progress));
                         }
                     }
