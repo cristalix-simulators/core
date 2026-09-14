@@ -15,7 +15,7 @@ public class OpenButton extends Button {
         this.menu = menu;
 
         registerEvent(ButtonLeftActionEvent.class, event -> {
-            setActiveInstant(false);
+            if (menu.isUnboxing()) return;
 
             LootBox lootBox = menu.getLootBox();
             if (lootBox.isDonate()) {
@@ -45,6 +45,13 @@ public class OpenButton extends Button {
             setButtonColorInstant(ButtonColor.RED);
             setActiveInstant(false);
             setText(String.format("Недостаточно средств %s", formattedPrice));
+            return;
+        }
+
+        if (menu.isUnboxing()) {
+            setButtonColor(ButtonColor.BLUE);
+            setText(String.format("Открыть за %s", formattedPrice));
+            setActiveInstant(false);
             return;
         }
 
