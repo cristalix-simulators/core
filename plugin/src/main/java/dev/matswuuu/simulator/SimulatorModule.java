@@ -8,6 +8,9 @@ import dev.matswuuu.message.queue.DeferredMessageHandler;
 import dev.matswuuu.message.queue.QueueInfo;
 import dev.matswuuu.simulator.aura.Aura;
 import dev.matswuuu.simulator.awakening.AwakeningMenu;
+import dev.matswuuu.simulator.awakening.AwakeningProtectionCatalyst;
+import dev.matswuuu.simulator.awakening.AwakeningProtectionCatalystDonateProcessor;
+import dev.matswuuu.simulator.awakening.AwakeningProtectionCatalystFactory;
 import dev.matswuuu.simulator.awakening.AwakeningService;
 import dev.matswuuu.simulator.awakening.listener.AwakeningItemsRequestListener;
 import dev.matswuuu.simulator.awakening.listener.AwakeningPurchaseListener;
@@ -402,6 +405,7 @@ public abstract class SimulatorModule<T extends ConfigModule> extends AbstractMo
     public void preInit() {
         GameObject.REGISTRY.registerSubtype(GameResource.TYPE, GameResource.class);
         GameObject.REGISTRY.registerSubtype(StatBoosterItem.TYPE, StatBoosterItem.class);
+        GameObject.REGISTRY.registerSubtype(AwakeningProtectionCatalyst.TYPE, AwakeningProtectionCatalyst.class);
         GameObject.REGISTRY.registerSubtype(Aura.TYPE, Aura.class);
         GameObject.REGISTRY.registerSubtype(Pet.TYPE, Pet.class);
         GameObject.REGISTRY.registerSubtype(Perk.TYPE, Perk.class);
@@ -451,6 +455,7 @@ public abstract class SimulatorModule<T extends ConfigModule> extends AbstractMo
 
         gameObjectService.registerConfig(configModule.getGameResourceConfig());
         gameObjectService.registerConfig(configModule.getBoosterItemConfig());
+        gameObjectService.registerConfig(configModule.getAwakeningConfig());
         registerStatConfig(configModule.getAuraConfig());
         registerStatConfig(configModule.getPetConfig());
         gameObjectService.registerConfig(configModule.getPerkConfig());
@@ -545,6 +550,7 @@ public abstract class SimulatorModule<T extends ConfigModule> extends AbstractMo
         donateService.registerProcessor(new LootBoxDonateProcessor(lootBoxService, perkService));
         donateService.registerProcessor(new PetDonateProcessor(perkService));
         donateService.registerProcessor(new RezonitDonateProcessor(playerService));
+        donateService.registerProcessor(new AwakeningProtectionCatalystDonateProcessor(gameObjectService, playerService));
         donateService.registerProcessor(new EventDonateProcessor(eventService));
 
         this.boosterService = new BoosterService(socketClient, SimulatorPlugin.NAMESPACE);
@@ -559,6 +565,7 @@ public abstract class SimulatorModule<T extends ConfigModule> extends AbstractMo
         this.visualObjectSwitcher = new VisualObjectSwitcher(visualObjectService, plugin, configModule.getVisualObjectConfig());
 
         gameObjectService.registerFactory(new BoosterItemFactory());
+        gameObjectService.registerFactory(new AwakeningProtectionCatalystFactory());
         gameObjectService.registerFactory(new AuraFactory(statService, awakeningService));
         gameObjectService.registerFactory(new PetFactory(statService, awakeningService));
         gameObjectService.registerFactory(new PerkFactory());
