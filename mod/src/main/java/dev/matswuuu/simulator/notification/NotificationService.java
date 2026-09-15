@@ -17,6 +17,7 @@ import gg.cristalix.enginex.math.Relative;
 import gg.cristalix.enginex.math.V3;
 import gg.cristalix.enginex.math.util.MathUtil;
 import gg.cristalix.enginex.render.context.type.Overlay;
+import gg.cristalix.enginex.render.context.type.PostOverlay;
 import gg.cristalix.enginex.settings.GameSettings;
 
 import java.util.ArrayList;
@@ -73,7 +74,7 @@ public class NotificationService implements Bean {
         });
         notificationContainer.registerEvent(SocialsUpdateStateEvent.class, this::updateSocialsOffset);
 
-        Overlay.add(notificationContainer);
+        PostOverlay.add(notificationContainer);
     }
 
     @Override
