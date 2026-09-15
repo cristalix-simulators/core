@@ -14,7 +14,7 @@ config = "1.0.0-SNAPSHOT"
 world = "1.0.0-SNAPSHOT"
 message = "1.0.0-SNAPSHOT"
 fakeentity = "1.0.0-SNAPSHOT"
-tutorial-mod = "0.0.1"
+tutorial-mod = "1.0.0-SNAPSHOT"
 
 [plugins]
 cristalix-bundler = { id = "gg.cristalix.bundler", version.ref = "cristalix-bundler" }
