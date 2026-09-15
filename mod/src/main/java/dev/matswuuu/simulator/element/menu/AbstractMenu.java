@@ -16,6 +16,7 @@ import dev.xdark.clientapi.render.font.Font;
 import gg.cristalix.enginex.Enginex;
 import gg.cristalix.enginex.animation.Animation;
 import gg.cristalix.enginex.color.Color;
+import gg.cristalix.enginex.color.palette.ButtonColor;
 import gg.cristalix.enginex.color.palette.Palette;
 import gg.cristalix.enginex.element.AbstractElement;
 import gg.cristalix.enginex.element.Rectangle;
@@ -37,6 +38,13 @@ import java.util.function.Consumer;
 public abstract class AbstractMenu extends GuiScreenResize<VerticalLayout> implements TutorialMenu {
 
     public static final Color BACKGROUND_COLOR = Palette.GRAY_DARK_62;
+    public static final ButtonColor SELECTABLE_BUTTON = ButtonColor.GRAY_62
+            .withHoverColor(ButtonColor.GRAY_62.getDefaultColor())
+            .withActiveColor(ButtonColor.GRAY_62.getDefaultColor())
+            .withNonActiveColor(ButtonColor.GRAY_62.getDefaultColor())
+            .withActiveOutlineColor(Palette.BLUE)
+            .withHoverOutlineColor(Palette.BLUE_LIGHT)
+            .withNonActiveOutlineColor(Palette.BLUE);
 
     protected final ConfirmationModal confirmationModal = new ConfirmationModal(new ConfirmationElement());
     protected final ErrorModal errorModal = new ErrorModal();
