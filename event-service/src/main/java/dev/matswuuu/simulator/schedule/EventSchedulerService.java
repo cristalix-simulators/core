@@ -11,10 +11,14 @@ import ru.cristalix.core.network.Capability;
 import ru.cristalix.core.network.ISocketClient;
 
 import java.time.LocalTime;
+import java.util.HashSet;
 import java.util.Map;
+import java.util.Set;
+import java.util.concurrent.ConcurrentHashMap;
 import java.util.concurrent.Executors;
 import java.util.concurrent.ScheduledExecutorService;
 import java.util.concurrent.TimeUnit;
+import java.util.stream.Collectors;
 
 @Slf4j
 public class EventSchedulerService {
@@ -23,7 +27,7 @@ public class EventSchedulerService {
     private final ConfigSupplier<EventConfig> scheduleConfig;
     private final ScheduledExecutorService scheduler = Executors.newSingleThreadScheduledExecutor();
 
-    private String currentEventId;
+    private final Set<String> activeEventIds = ConcurrentHashMap.newKeySet();
 
     public EventSchedulerService(ISocketClient socketClient,
                                  ConfigSupplier<EventConfig> scheduleConfig) {
@@ -52,27 +56,23 @@ public class EventSchedulerService {
     }
 
     private void checkEventStart() {
-        if (currentEventId != null && !isRegistrationOpen(currentEventId)) {
-            writeEnd(currentEventId);
-            currentEventId = null;
-        }
-        if (currentEventId != null) {
-            return;
+        Set<String> openEventIds = scheduleConfig.get().getEvents().stream()
+                .filter(this::isRegistrationOpen)
+                .map(EventProperties::getId)
+                .collect(Collectors.toSet());
+
+        for (String activeEventId : new HashSet<>(activeEventIds)) {
+            if (!openEventIds.contains(activeEventId)) {
+                activeEventIds.remove(activeEventId);
+                writeEnd(activeEventId);
+            }
         }
 
-        scheduleConfig.get().getEvents().stream()
-                .filter(schedule -> isRegistrationOpen(schedule.getId()))
-                .findFirst()
-                .ifPresent(schedule -> {
-                    currentEventId = schedule.getId();
-                    writeStart(schedule.getId());
-                });
-    }
-
-    private boolean isRegistrationOpen(String eventId) {
-        return scheduleConfig.get().getEvents().stream()
-                .filter(schedule -> schedule.getId().equals(eventId))
-                .anyMatch(this::isRegistrationOpen);
+        for (String openEventId : openEventIds) {
+            if (activeEventIds.add(openEventId)) {
+                writeStart(openEventId);
+            }
+        }
     }
 
     private boolean isRegistrationOpen(EventProperties schedule) {
@@ -92,23 +92,23 @@ public class EventSchedulerService {
             return;
         }
 
-        boolean busyWithOther = currentEventId != null && !currentEventId.equals(eventId);
-        if (busyWithOther && !payload.isForce()) {
-            log.warn("Manual start blocked: another event is running. currentEventId={}, eventId={}",
-                    currentEventId, eventId);
-            payload.setResponseMessage("Manual start blocked: another event is running ('%s'). Use force=true".formatted(currentEventId));
+        if (!activeEventIds.add(eventId)) {
+            if (payload.isForce()) {
+                writeEnd(eventId);
+                writeStart(eventId);
+                payload.setResponseMessage("Event restarted ('%s')".formatted(eventId));
+            } else {
+                payload.setResponseMessage("Event '%s' is already running".formatted(eventId));
+            }
             return;
         }
 
-        if (busyWithOther) {
-            writeEnd(currentEventId);
-            payload.setResponseMessage("Event started (replaced running event '%s')".formatted(currentEventId));
-        } else {
-            payload.setResponseMessage("Event started");
-        }
-
-        currentEventId = eventId;
         writeStart(eventId);
+        payload.setResponseMessage("Event started");
+    }
+
+    public Set<String> getActiveEventIds() {
+        return Set.copyOf(activeEventIds);
     }
 
     private void writeStart(String eventId) {
