@@ -5,6 +5,7 @@ import dev.matswuuu.simulator.game.GameObject;
 import dev.matswuuu.simulator.game.GameObjectService;
 import dev.matswuuu.simulator.game.resource.GameResource;
 import dev.matswuuu.simulator.guide.requirement.BuyShopProductRequirement;
+import dev.matswuuu.simulator.notification.NotificationService;
 import dev.matswuuu.simulator.number.BigNumber;
 import dev.matswuuu.simulator.player.SimulatorPlayer;
 import dev.matswuuu.simulator.player.SimulatorPlayerService;
@@ -91,13 +92,14 @@ public class ShopService {
     public CompletableFuture<String> buy(SimulatorPlayer simulatorPlayer,
                                           Shop shop,
                                           ShopProduct product) {
-        String productId = PlayerShopStore.key(shop.getId(), product.getGameObject().getName());
+        GameObject gameObject = product.getGameObject();
+        String productId = PlayerShopStore.key(shop.getId(), gameObject.getName());
         BigNumber bought = simulatorPlayer.getShopStore().getBought(productId);
         if (product.isLimitExceeded(bought)) {
-            return CompletableFuture.completedFuture("Достигнут лимит покупки");
+            return CompletableFuture.completedFuture("§cДостигнут лимит покупки");
         }
         if (!playerService.hasEnoughItems(simulatorPlayer, product.getResourcePrice())) {
-            return CompletableFuture.completedFuture("Недостаточно ресурсов");
+            return CompletableFuture.completedFuture("§cНедостаточно ресурсов");
         }
 
         for (ShopHandler handler : shopHandlers) {
@@ -107,8 +109,11 @@ public class ShopService {
                 playerService.takeItems(simulatorPlayer, product.getResourcePrice());
                 requirementService.callListeners(new GuideRequirementContext(simulatorPlayer), BuyShopProductRequirement.class, new RequirementListener.Context(Map.of(
                         BuyShopProductRequirement.SHOP_NAME, shop.getId(),
-                        BuyShopProductRequirement.PRODUCT_ID, product.getGameObject().getName(),
+                        BuyShopProductRequirement.PRODUCT_ID, gameObject.getName(),
                         BuyShopProductRequirement.QUANTITY, product.getQuantity().copy())));
+
+                NotificationService.success(simulatorPlayer,
+                        "§aПокупка «%s» прошла успешна!".formatted(gameObject.getDisplayName()));
                 return CompletableFuture.completedFuture("");
             }
         }
