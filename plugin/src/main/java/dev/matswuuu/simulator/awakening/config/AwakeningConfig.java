@@ -53,11 +53,12 @@ public class AwakeningConfig implements GameObjectConfig {
     @Positive
     private double statUpgradePercent;
     @Valid
+    @NotNull
     private AwakeningProtectionCatalystDefinition protectionCatalyst;
 
     @Override
     public Collection<? extends GameObjectDefinition<?>> getDefinitions() {
-        return protectionCatalyst == null ? List.of() : List.of(protectionCatalyst);
+        return List.of(protectionCatalyst);
     }
 
 }
