@@ -5,6 +5,7 @@ import dev.matswuuu.simulator.element.CompoundDisplay;
 import dev.matswuuu.simulator.element.HasRarityElement;
 import dev.matswuuu.simulator.element.RarityHighlight;
 import dev.matswuuu.simulator.element.ResourceLayout;
+import dev.matswuuu.simulator.element.menu.AbstractMenu;
 import dev.matswuuu.simulator.element.tooltip.Tooltip;
 import dev.matswuuu.simulator.game.GameObject;
 import dev.matswuuu.simulator.game.resource.GameResource;
@@ -106,15 +107,7 @@ public class ShopProductElement extends Button {
             rightContainer.addChild(rarityHighlight);
         }
 
-        setButtonColor(
-                ButtonColor.GRAY_62
-                        .withHoverColor(ButtonColor.GRAY_62.getDefaultColor())
-                        .withActiveColor(ButtonColor.GRAY_62.getDefaultColor())
-                        .withNonActiveColor(ButtonColor.GRAY_62.getDefaultColor())
-                        .withActiveOutlineColor(Palette.BLUE)
-                        .withHoverOutlineColor(Palette.BLUE_LIGHT)
-                        .withNonActiveOutlineColor(Palette.BLUE)
-        );
+        setButtonColor(AbstractMenu.SELECTABLE_BUTTON);
         addChild(layout);
     }
 

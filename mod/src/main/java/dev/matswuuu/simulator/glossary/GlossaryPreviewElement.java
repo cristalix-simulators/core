@@ -4,6 +4,7 @@ import dev.matswuuu.simulator.SimulatorTexture;
 import dev.matswuuu.simulator.element.CompoundDisplay;
 import dev.matswuuu.simulator.element.HasRarityElement;
 import dev.matswuuu.simulator.element.RarityHighlight;
+import dev.matswuuu.simulator.element.menu.AbstractMenu;
 import dev.matswuuu.simulator.glossary.GlossaryMenuPayload.ObjectData;
 import dev.matswuuu.simulator.rare.Rarity;
 import dev.xdark.clientapi.render.font.Font;
@@ -63,15 +64,7 @@ public class GlossaryPreviewElement extends Button {
                 .setOriginAndAlign(Relative.LEFT)
                 .addChild(nameText, locationText);
 
-        setButtonColor(
-                ButtonColor.GRAY_62
-                        .withHoverColor(ButtonColor.GRAY_62.getDefaultColor())
-                        .withActiveColor(ButtonColor.GRAY_62.getDefaultColor())
-                        .withNonActiveColor(ButtonColor.GRAY_62.getDefaultColor())
-                        .withActiveOutlineColor(Palette.BLUE)
-                        .withHoverOutlineColor(Palette.BLUE_LIGHT)
-                        .withNonActiveOutlineColor(Palette.BLUE)
-        );
+        setButtonColor(AbstractMenu.SELECTABLE_BUTTON);
         setSize(PREVIEW_ELEMENT_SIZE);
         addChild(display, layout);
     }
