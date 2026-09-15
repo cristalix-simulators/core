@@ -26,7 +26,6 @@ public class AwakeningProtectionCatalystFactory implements GameObjectFactory<Awa
             item.setDisplayName(definition.getDisplayName());
             item.setDescription(definition.getDescription());
             item.setTextureDisplay(definition.getTextureDisplay());
-            item.setItemDisplay(definition.getItemDisplay());
         }
     }
 

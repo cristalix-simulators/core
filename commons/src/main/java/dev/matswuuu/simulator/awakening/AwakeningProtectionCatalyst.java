@@ -17,7 +17,6 @@ public class AwakeningProtectionCatalyst implements GameObject, CountableItem {
     private String displayName;
     private String description;
     private TextureDisplay textureDisplay;
-    private ItemDisplay itemDisplay;
     private BigNumber quantity;
 
     @Override

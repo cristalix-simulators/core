@@ -6,6 +6,7 @@ import dev.matswuuu.simulator.visual.display.Display;
 import dev.matswuuu.simulator.visual.display.item.BukkitItemDisplay;
 import dev.matswuuu.simulator.visual.display.texture.TextureDisplay;
 import jakarta.validation.constraints.NotBlank;
+import jakarta.validation.constraints.NotNull;
 import lombok.Data;
 
 @Data
@@ -17,8 +18,8 @@ public class AwakeningProtectionCatalystDefinition implements GameObjectDefiniti
     private String displayName;
     @NotBlank
     private String description;
+    @NotNull
     private TextureDisplay textureDisplay;
-    private BukkitItemDisplay itemDisplay;
 
     @Override
     public String getName() {
