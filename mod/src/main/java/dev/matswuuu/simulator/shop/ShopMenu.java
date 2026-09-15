@@ -169,10 +169,7 @@ public class ShopMenu extends AbstractMenu {
         GameObject gameObject = product.getGameObject();
         String type = GameObject.REGISTRY.getSubtype(gameObject.getClass());
 
-        this.rightBlock = infoElements.get(type);
-        if (rightBlock == null) {
-            throw new IllegalStateException("No ShopInfoElement found for type " + type);
-        }
+        this.rightBlock = infoElements.getOrDefault(type, new BaseShopInfoElement());
         rightBlock.setShop(shop);
         rightBlock.select(product);
         rightBlock.updateState(playerResources, product, getBought(product));
