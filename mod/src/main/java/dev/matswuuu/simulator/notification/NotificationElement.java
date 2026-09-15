@@ -63,10 +63,10 @@ public class NotificationElement extends AbstractCarvedRectangle<NotificationEle
         setCarveSize(CARVE_SIZE);
         setColor(Palette.BLACK_62);
         setOutlineColor(Palette.GRAY_28);
-        setPos(new V3(size.getX(), 0));
         setOriginAndAlign(Relative.TOP_RIGHT);
 
         adjustSize();
+        setPos(new V3(size.getX(), 0));
         resetRemoveTime();
     }
 

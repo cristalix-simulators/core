@@ -67,7 +67,8 @@ public class NotificationService implements Bean {
 
             long current = System.currentTimeMillis();
             for (NotificationElement notificationElement : notificationContainer.getChildren(NotificationElement.class)) {
-                if (current > notificationElement.getRemoveTime()) {
+                if (current > notificationElement.getRemoveTime()
+                        && !Animation.hasAnimation(notificationElement, "hide")) {
                     animateNotificationRemoval(notificationElement);
                 }
             }
@@ -152,9 +153,11 @@ public class NotificationService implements Bean {
     }
 
     private void animateNotificationAppearance(NotificationElement notificationElement) {
+        Animation.stop(notificationElement, "hide");
         double startX = notificationElement.getPos().getX();
-        Animation.play(notificationElement, "show", SHOW_DURATION, (element, progress) ->
-                element.setPosX(MathUtil.lerp(startX, TOAST_TARGET_X, progress))
+        Animation.play(notificationElement, "show", SHOW_DURATION, Animation.DEFAULT_OUT_ANIMATION,
+                (element, progress) ->
+                        element.setPosX(MathUtil.lerp(startX, TOAST_TARGET_X, progress))
         );
     }
 
@@ -162,13 +165,23 @@ public class NotificationService implements Bean {
         if (notificationContainer == null || !notificationContainer.getChildren().contains(notificationElement)) {
             return;
         }
+        if (Animation.hasAnimation(notificationElement, "hide")) {
+            return;
+        }
+
+        Animation.stop(notificationElement, "show");
+        Animation.stop(notificationElement, "move");
 
         double startX = notificationElement.getPos().getX();
         double targetX = notificationElement.getSize().getX() - socialOffset;
 
-        Animation.play(notificationElement, "hide", HIDE_DURATION, (element, progress) ->
-                element.setPosX(MathUtil.lerp(startX, targetX, progress))
-        ).onComplete(notificationContainer::removeChild);
+        Animation.play(notificationElement, "hide", HIDE_DURATION, Animation.DEFAULT_IN_ANIMATION,
+                (element, progress) ->
+                        element.setPosX(MathUtil.lerp(startX, targetX, progress))
+        ).onComplete(element -> {
+            notificationContainer.removeChild(element);
+            updateNotificationPositions();
+        });
     }
 
     private void updateNotificationPositions() {
@@ -177,9 +190,17 @@ public class NotificationService implements Bean {
 
         double nextY = 0;
         for (int index = 0; index < children.size(); index++) {
+            if (!(children.get(index) instanceof NotificationElement)) {
+                continue;
+            }
             NotificationElement notificationElement = (NotificationElement) children.get(index);
             if (index >= MAX_VISIBLE_TOASTS) {
                 animateNotificationRemoval(notificationElement);
+                continue;
+            }
+
+            if (Animation.hasAnimation(notificationElement, "hide")) {
+                nextY += notificationElement.getSize().getY() + TOAST_SPACING;
                 continue;
             }
 
@@ -192,9 +213,16 @@ public class NotificationService implements Bean {
     }
 
     private void animateNotificationMove(NotificationElement notificationElement, double targetY) {
+        if (Animation.hasAnimation(notificationElement, "hide")) {
+            return;
+        }
         double startY = notificationElement.getPos().getY();
-        Animation.play(notificationElement, "move", MOVE_DURATION, (element, progress) ->
-                element.setPosY(MathUtil.lerp(startY, targetY, progress))
+        if (startY == targetY) {
+            return;
+        }
+        Animation.play(notificationElement, "move", MOVE_DURATION, Animation.DEFAULT_OUT_ANIMATION,
+                (element, progress) ->
+                        element.setPosY(MathUtil.lerp(startY, targetY, progress))
         );
     }
 
