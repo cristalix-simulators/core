@@ -12,11 +12,19 @@ public class EventMenuPayload {
     public static final String REGISTER_REQUEST = "sim:event-register";
 
     private String eventId;
-    private String displayName;
-    private String description;
-    private String previewTexture;
-    private List<String> tags;
-    private EventState state;
-    private long timeLeft;
+    private List<EventInfo> events;
+
+    @Data
+    public static class EventInfo {
+
+        private String eventId;
+        private String displayName;
+        private String description;
+        private String previewTexture;
+        private List<String> tags;
+        private EventState state;
+        private long timeLeft;
+
+    }
 
 }

@@ -7,7 +7,11 @@ import dev.matswuuu.simulator.player.SimulatorPlayer;
 
 import java.time.Duration;
 import java.time.LocalTime;
-import java.util.Optional;
+import java.util.ArrayList;
+import java.util.Comparator;
+import java.util.List;
+import java.util.Set;
+import java.util.stream.Collectors;
 
 public class EventMenu {
 
@@ -20,31 +24,52 @@ public class EventMenu {
     }
 
     public void open(SimulatorPlayer simulatorPlayer) {
-        getEventMenuView().ifPresent(view -> {
-            EventMenuPayload payload = new EventMenuPayload();
-            payload.setEventId(view.properties().getId());
-            payload.setDisplayName(view.properties().getDisplayName());
-            payload.setDescription(view.properties().getDescription());
-            payload.setPreviewTexture(view.properties().getPreviewTexture());
-            payload.setTags(view.properties().getTags());
-            payload.setState(view.state());
-            payload.setTimeLeft(view.timeLeft());
-            messageService.send(simulatorPlayer.getPlayer(), EventMenuPayload.OPEN_MENU, payload);
-        });
-    }
-
-    private Optional<EventMenuView> getEventMenuView() {
-        Optional<EventData> current = eventService.getCurrentEvent();
-        if (current.isPresent()) {
-            EventData eventData = current.get();
-            return Optional.of(new EventMenuView(eventData.getProperties(), eventData.getState(), -1L));
+        List<EventMenuPayload.EventInfo> events = getAllEventInfos();
+        if (events.isEmpty()) {
+            return;
         }
-        return eventService.getNextEvent()
-                .map(properties -> new EventMenuView(properties, EventState.NEXT,
-                        Duration.between(LocalTime.now(), properties.getNextTime()).toMillis()));
+        EventMenuPayload payload = new EventMenuPayload();
+        payload.setEvents(events);
+        messageService.send(simulatorPlayer.getPlayer(), EventMenuPayload.OPEN_MENU, payload);
     }
 
-    private record EventMenuView(EventProperties properties, EventState state, long timeLeft) {
+    private List<EventMenuPayload.EventInfo> getAllEventInfos() {
+        LocalTime now = LocalTime.now();
+        Set<String> activeIds = eventService.getActiveEvents().stream()
+                .map(event -> event.getProperties().getId())
+                .collect(Collectors.toSet());
+
+        List<EventMenuPayload.EventInfo> events = new ArrayList<>();
+        for (EventData activeEvent : eventService.getActiveEvents()) {
+            events.add(toInfo(activeEvent.getProperties(), activeEvent.getState(), -1L));
+        }
+        for (String eventId : eventService.getEventIds()) {
+            if (activeIds.contains(eventId)) {
+                continue;
+            }
+            EventProperties properties = eventService.requireEventProperties(eventId);
+            long timeLeft = Duration.between(now, properties.getNextTime()).toMillis();
+            events.add(toInfo(properties, EventState.NEXT, timeLeft));
+        }
+        events.sort(Comparator.comparingLong((EventMenuPayload.EventInfo info) -> timeRank(info.getTimeLeft()))
+                .thenComparing(EventMenuPayload.EventInfo::getEventId));
+        return events;
+    }
+
+    private static long timeRank(long timeLeft) {
+        return timeLeft == -1 ? Long.MIN_VALUE : timeLeft;
+    }
+
+    private static EventMenuPayload.EventInfo toInfo(EventProperties properties, EventState state, long timeLeft) {
+        EventMenuPayload.EventInfo info = new EventMenuPayload.EventInfo();
+        info.setEventId(properties.getId());
+        info.setDisplayName(properties.getDisplayName());
+        info.setDescription(properties.getDescription());
+        info.setPreviewTexture(properties.getPreviewTexture());
+        info.setTags(properties.getTags());
+        info.setState(state);
+        info.setTimeLeft(timeLeft);
+        return info;
     }
 
 }

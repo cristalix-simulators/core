@@ -29,6 +29,7 @@ import java.time.Duration;
 import java.time.LocalTime;
 import java.util.*;
 import java.util.concurrent.CompletableFuture;
+import java.util.concurrent.ConcurrentHashMap;
 import java.util.concurrent.TimeoutException;
 import java.util.stream.Collectors;
 
@@ -46,7 +47,7 @@ public class EventService {
     private final ObjectMapper objectMapper;
     private final SimulatorWorldService worldService;
     private final ConfigSupplier<EventConfig> eventConfig;
-    private EventData currentEvent;
+    private final Map<String, EventData> activeEvents = new ConcurrentHashMap<>();
 
     public EventService(ISocketClient socketClient,
                         ObjectMapper objectMapper,
@@ -85,17 +86,20 @@ public class EventService {
         socketClient.addListener(EventStartPayload.class, (_, payload) -> {
             String eventId = payload.getEventId();
             getEventProperties(eventId).ifPresentOrElse(
-                this::startEvent,
+                props -> {
+                    activeEvents.put(eventId, new EventData(props));
+                    announceEventStart(props);
+                    log.info("Event registration opened. eventId={}", eventId);
+                },
                 () -> log.warn("Received start for unknown event. eventId={}", eventId)
             );
         });
         socketClient.addListener(EventEndPayload.class, (_, payload) -> {
             String eventId = payload.getEventId();
-            if (currentEvent == null || !currentEvent.getProperties().getId().equals(eventId)) {
+            if (activeEvents.remove(eventId) == null) {
                 log.warn("Received end for inactive event. eventId={}", eventId);
                 return;
             }
-            this.currentEvent = null;
             log.info("Event registration closed. eventId={}", eventId);
         });
 
@@ -129,11 +133,18 @@ public class EventService {
 
     public void updateTexts() {
         String text;
-        if (currentEvent != null) {
-            EventProperties eventProperties = currentEvent.getProperties();
-            int waiting = currentEvent.getOnline(ArenaStatus.WAITING_PLAYERS);
-            int playing = currentEvent.getOnline(ArenaStatus.STARTED);
-            text = "§e%s\n§rОжидают §a%s\n§rОнлайн §a%s".formatted(eventProperties.getDisplayName(), waiting, playing);
+        Collection<EventData> active = activeEvents.values();
+        if (!active.isEmpty()) {
+            text = active.stream()
+                    .sorted(Comparator.comparing(event -> event.getProperties().getId()))
+                    .map(eventData -> {
+                        EventProperties eventProperties = eventData.getProperties();
+                        int waiting = eventData.getOnline(ArenaStatus.WAITING_PLAYERS);
+                        int playing = eventData.getOnline(ArenaStatus.STARTED);
+                        return "§e%s\n§rОжидают §a%s\n§rОнлайн §a%s".formatted(
+                                eventProperties.getDisplayName(), waiting, playing);
+                    })
+                    .collect(Collectors.joining("\n"));
         } else {
             text = getNextEvent()
                     .map(eventProperties -> {
@@ -179,8 +190,12 @@ public class EventService {
                 .collect(Collectors.toSet());
     }
 
-    public Optional<EventData> getCurrentEvent() {
-        return Optional.ofNullable(currentEvent);
+    public Optional<EventData> getActiveEvent(String eventId) {
+        return Optional.ofNullable(activeEvents.get(eventId));
+    }
+
+    public Collection<EventData> getActiveEvents() {
+        return Collections.unmodifiableCollection(activeEvents.values());
     }
 
     public Optional<EventProperties> getNextEvent() {
@@ -200,8 +215,11 @@ public class EventService {
     }
 
     public void startEvent(EventProperties eventProperties) {
-        this.currentEvent = new EventData(eventProperties);
+        activeEvents.put(eventProperties.getId(), new EventData(eventProperties));
+        announceEventStart(eventProperties);
+    }
 
+    private void announceEventStart(EventProperties eventProperties) {
         ItemTitle itemTitle = ItemTitle.builder()
                 .itemStack(eventProperties.getTitleItemStack().getItemStack())
                 .title("§e" + eventProperties.getDisplayName())
@@ -212,7 +230,7 @@ public class EventService {
 
     @SuppressWarnings({"unchecked", "rawtypes"})
     public CompletableFuture<Void> register(SimulatorPlayer simulatorPlayer, String eventId) {
-        if (currentEvent == null || !currentEvent.getProperties().getId().equals(eventId)) {
+        if (!activeEvents.containsKey(eventId)) {
             CompletableFuture<Void> failed = new CompletableFuture<>();
             failed.completeExceptionally(new MenuException("Регистрация на событие закрыта"));
             return failed;

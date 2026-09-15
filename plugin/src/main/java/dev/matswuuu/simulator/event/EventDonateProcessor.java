@@ -2,6 +2,7 @@ package dev.matswuuu.simulator.event;
 
 import dev.matswuuu.simulator.donate.DonateProcessor;
 import dev.matswuuu.simulator.donate.PurchaseData;
+import dev.matswuuu.simulator.donate.PurchaseStatus;
 import dev.matswuuu.simulator.player.SimulatorPlayer;
 
 public class EventDonateProcessor implements DonateProcessor<SimulatorPlayer, Void> {
@@ -16,6 +17,15 @@ public class EventDonateProcessor implements DonateProcessor<SimulatorPlayer, Vo
     public boolean supports(SimulatorPlayer simulatorPlayer,
                             PurchaseData<Void> purchaseData) {
         return eventService.getEventProperties(purchaseData.id()).isPresent();
+    }
+
+    @Override
+    public PurchaseStatus canPurchase(SimulatorPlayer simulatorPlayer,
+                                      PurchaseData<Void> purchaseData) {
+        if (eventService.getActiveEvent(purchaseData.id()).isPresent()) {
+            return PurchaseStatus.denied("Событие уже запущено");
+        }
+        return PurchaseStatus.allowed();
     }
 
     @Override
