@@ -42,6 +42,13 @@ subprojects {
                 password = getValue("REPO_PASSWORD")
             }
         }
+        maven {
+            url = uri("https://repo.c7x.dev/repository/maven-snapshots")
+            credentials {
+                username = getValue("REPO_USERNAME")
+                password = getValue("REPO_PASSWORD")
+            }
+        }
     }
 
     dependencies {
