@@ -2,6 +2,8 @@ package dev.matswuuu.simulator.util;
 
 import lombok.experimental.UtilityClass;
 
+import java.math.BigDecimal;
+import java.math.RoundingMode;
 import java.time.Duration;
 import java.util.concurrent.TimeUnit;
 
@@ -19,6 +21,14 @@ public final class TimeUtils {
     }
 
     public static String formatDuration(TimeUnit unit, long value) {
+        return formatDurationPrecise(unit, value, 0);
+    }
+
+    public static String formatDurationPrecise(TimeUnit unit, long value, int decimalPlaces) {
+        if (decimalPlaces < 0) {
+            throw new IllegalArgumentException("decimalPlaces cannot be negative");
+        }
+
         long totalSeconds = unit.toSeconds(value);
 
         long years = totalSeconds / SECONDS_IN_YEAR;
@@ -38,26 +48,34 @@ public final class TimeUtils {
 
         StringBuilder sb = new StringBuilder();
 
-        if (years > 0) {
-            sb.append(years).append("г ");
-        }
-        if (months > 0) {
-            sb.append(months).append("мес ");
-        }
-        if (days > 0) {
-            sb.append(days).append("д ");
-        }
-        if (hours > 0) {
-            sb.append(hours).append("ч ");
-        }
-        if (minutes > 0) {
-            sb.append(minutes).append("мин ");
-        }
-        if (seconds > 0) {
-            sb.append(seconds).append("сек ");
+        appendUnit(sb, years, "г");
+        appendUnit(sb, months, "мес");
+        appendUnit(sb, days, "д");
+        appendUnit(sb, hours, "ч");
+        appendUnit(sb, minutes, "мин");
+
+        if (decimalPlaces == 0) {
+            appendUnit(sb, seconds, "сек");
+        } else {
+            long wholeSeconds = unit.toSeconds(value);
+            long remainder = value - unit.convert(wholeSeconds, TimeUnit.SECONDS);
+            long remainderNanos = unit.toNanos(remainder);
+
+            BigDecimal preciseSeconds = BigDecimal.valueOf(seconds)
+                    .add(BigDecimal.valueOf(remainderNanos, 9))
+                    .setScale(decimalPlaces, RoundingMode.HALF_UP);
+
+            if (preciseSeconds.signum() > 0) {
+                sb.append(preciseSeconds.toPlainString()).append("сек ");
+            }
         }
 
         return sb.toString().trim();
     }
 
+    private static void appendUnit(StringBuilder sb, long value, String suffix) {
+        if (value > 0) {
+            sb.append(value).append(suffix).append(" ");
+        }
+    }
 }
