@@ -27,6 +27,11 @@ public class InventoryMenu extends AbstractMenu {
 
     private static FakeEntityPlayer ENTITY;
 
+    private double bodyWidth = 716;
+    private double bodyHeight = 552;
+    private CarvedRectangle leftBackground;
+    private CarvedRectangle rightBackground;
+
     private final VerticalLayout pageIconLayout;
     private final VerticalLayout pageLayout;
     private Text nameText;
@@ -90,13 +95,31 @@ public class InventoryMenu extends AbstractMenu {
     }
 
     private CarvedRectangle rightBlock() {
-        return new CarvedRectangle()
+        rightBackground = new CarvedRectangle()
                 .setColor(BACKGROUND_COLOR)
                 .setSize(new V3(716, 552))
                 .addChild(pageLayout);
+        return rightBackground;
+    }
+
+    public void setBodySize(double width, double height) {
+        if (width <= 28 || height <= 28) {
+            throw new IllegalArgumentException("Inventory body size is too small");
+        }
+
+        bodyWidth = width;
+        bodyHeight = height;
+
+        leftBackground.setSizeY(height);
+        rightBackground.setSize(new V3(width, height));
+
+        for (InventoryPage page : pageLayout.getChildren(InventoryPage.class)) {
+            page.setContentSize(width - 28, height - 28);
+        }
     }
 
     public void addPage(InventoryPage page) {
+        page.setContentSize(bodyWidth - 28, bodyHeight - 28);
         pageLayout.addChild(page);
         pageIconLayout.addChild(page.getIconElement());
     }
