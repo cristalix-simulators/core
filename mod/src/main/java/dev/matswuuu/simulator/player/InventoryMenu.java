@@ -89,6 +89,8 @@ public class InventoryMenu extends AbstractMenu {
                 .setSize(new V3(436, 552))
                 .addChild(nameBlock, perkLayout, playerModel);
 
+        leftBackground = carved;
+
         return new VerticalLayout()
                 .setSpacing(10)
                 .addChild(carved);
