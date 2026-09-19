@@ -6,6 +6,7 @@ import dev.matswuuu.message.MessageService;
 import dev.matswuuu.simulator.element.confirmation.ConfirmEvent;
 import dev.matswuuu.simulator.element.confirmation.ConfirmationElement;
 import dev.matswuuu.simulator.element.confirmation.ConfirmationModal;
+import dev.matswuuu.simulator.game.CountableItem;
 import dev.matswuuu.simulator.game.GameObject;
 import dev.matswuuu.simulator.game.IdentifiableGameObject;
 import dev.matswuuu.simulator.player.inventory.DeleteItemsUpdatePayload;
@@ -15,6 +16,7 @@ import gg.cristalix.enginex.Enginex;
 import gg.cristalix.enginex.color.palette.ButtonColor;
 import gg.cristalix.enginex.color.palette.Palette;
 import gg.cristalix.enginex.element.AbstractElement;
+import gg.cristalix.enginex.element.Container;
 import gg.cristalix.enginex.element.Text;
 import gg.cristalix.enginex.element.button.AbstractButton;
 import gg.cristalix.enginex.element.button.Button;
@@ -30,6 +32,7 @@ import java.util.stream.Collectors;
 
 public abstract class SelectablePage<T extends GameObject> extends InventoryPage {
 
+    protected final Container sortSettingsContainer;
     protected final LazyVerticalScrollView<GridLayout> scroll;
     protected final Text emptyTextElement;
     protected final AbstractButton<?> deleteButton;
@@ -51,8 +54,9 @@ public abstract class SelectablePage<T extends GameObject> extends InventoryPage
 
         this.iconElement = new PageIconElement(displayName, this);
 
-        this.scroll = new LazyVerticalScrollView<>(GridLayout.class)
-                .setSize(getSize().subtract(new V3(14, 0)));
+        this.sortSettingsContainer = new Container()
+                .setSize(new V3(getSizeX(), 38));
+        this.scroll = new LazyVerticalScrollView<>(GridLayout.class);
         scroll.getHandle()
                 .setColor(Palette.GREY_62);
         scroll.getBar()
@@ -73,8 +77,9 @@ public abstract class SelectablePage<T extends GameObject> extends InventoryPage
 
         this.deleteButton = deleteButton();
 
+        setSortSettingsEnabled(false);
         setLoadingEnabled(false);
-        addChild(scroll, emptyTextElement, deleteButton);
+        addChild(sortSettingsContainer, scroll, emptyTextElement, deleteButton);
     }
 
     protected abstract SelectableItemElement<T> createElement(T item);
@@ -110,7 +115,8 @@ public abstract class SelectablePage<T extends GameObject> extends InventoryPage
                 .setOrigin(Relative.BOTTOM_LEFT)
                 .setAlign(Relative.BOTTOM_RIGHT);
         deleteButton.getTextElement()
-                .setScale(2);
+                .setScale(2)
+                .setPos(new V3(2, 0));
         deleteButton.registerEvent(ButtonLeftActionEvent.class, event -> confirmationModal.open());
 
         return deleteButton;
@@ -132,6 +138,17 @@ public abstract class SelectablePage<T extends GameObject> extends InventoryPage
     public void setDeletionEnabled(boolean deletionEnabled) {
         this.deletionEnabled = deletionEnabled;
         deleteButton.setEnabled(deletionEnabled);
+    }
+
+    public void setSortSettingsEnabled(boolean sortEnabled) {
+        sortSettingsContainer.setEnabled(sortEnabled);
+        if (sortEnabled) {
+            scroll.setPos(new V3(0, 10));
+            scroll.setSize(getSize().subtract(new V3(14, 38 + 10)));
+        } else {
+            scroll.setPos(new V3());
+            scroll.setSize(getSize().subtract(new V3(14, 0)));
+        }
     }
 
     public boolean isLockEnabled() {
@@ -222,10 +239,13 @@ public abstract class SelectablePage<T extends GameObject> extends InventoryPage
         boolean deleteButtonEnabled = scroll.getChildren(SelectableItemElement.class).stream()
                 .anyMatch(SelectableItemElement::isMarkedForDeletion);
         deleteButton.setEnabled(deleteButtonEnabled);
+        menu.getPageIconLayout().setAlpha(deleteButtonEnabled ? 0 : 1);
     }
 
     private void renderItems() {
         List<SelectableItemElement<T>> elements = sort(items).stream()
+                .filter(item -> !(item instanceof CountableItem)
+                        || ((CountableItem) item).getQuantity().greaterThanOrEqual(1))
                 .map(this::createElement)
                 .collect(Collectors.toList());
         scroll.clearChildren().onBatchReceived(elements);

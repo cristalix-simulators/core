@@ -32,6 +32,7 @@ public class InventoryMenu extends AbstractMenu {
     private CarvedRectangle leftBackground;
     private CarvedRectangle rightBackground;
 
+    @Getter
     private final VerticalLayout pageIconLayout;
     private final VerticalLayout pageLayout;
     private Text nameText;
@@ -84,16 +85,14 @@ public class InventoryMenu extends AbstractMenu {
                 .p13nRender(true)
                 .setPosition(new V3(0, -28));
 
-        CarvedRectangle carved = new CarvedRectangle()
+        this.leftBackground = new CarvedRectangle()
                 .setColor(BACKGROUND_COLOR)
                 .setSize(new V3(436, 552))
                 .addChild(nameBlock, perkLayout, playerModel);
 
-        leftBackground = carved;
-
         return new VerticalLayout()
                 .setSpacing(10)
-                .addChild(carved);
+                .addChild(leftBackground);
     }
 
     private CarvedRectangle rightBlock() {
