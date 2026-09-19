@@ -22,6 +22,7 @@ public class PetPage extends SelectablePage<Pet> {
 
         setDeletionEnabled(true);
         setLockEnabled(true);
+        setSortSettingsEnabled(true);
     }
 
     @Override

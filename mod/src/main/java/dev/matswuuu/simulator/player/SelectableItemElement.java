@@ -145,7 +145,7 @@ public class SelectableItemElement<T extends GameObject> extends Button {
         if (item instanceof CountableItem) {
             CountableItem countableItem = (CountableItem) item;
             BigNumber quantity = countableItem.getQuantity();
-            if (quantity == null || quantity.lessThanOrEqual(1)) {
+            if (quantity == null) {
                 quantityText.setEnabled(false);
             } else {
                 quantityText.setValue(quantity.getFormatted());
