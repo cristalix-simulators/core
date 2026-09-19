@@ -8,6 +8,7 @@ import dev.matswuuu.simulator.requriement.config.CompleteQuestRequirement;
 import dev.matswuuu.simulator.requriement.context.PlayerRequirementContext;
 import dev.matswuuu.simulator.requriement.handler.RequirementHandler;
 import dev.matswuuu.simulator.util.Description;
+import dev.matswuuu.simulator.util.Humanizer;
 
 public class PlayerCompleteQuestRequirementHandler
         implements RequirementHandler<PlayerRequirementContext, CompleteQuestRequirement> {
@@ -38,11 +39,13 @@ public class PlayerCompleteQuestRequirementHandler
                 .map(QuestBranch::getDisplayName)
                 .orElse(requirement.getBranchId());
         long completed = questService.countCompleted(target, requirement.getBranchId());
+        int required = Math.max(1, requirement.getQuantity());
+
+        String questsHumanized = Humanizer.plural(required, "квест", "квеста", "квестов");
+
         return Description.builder()
-                .displayName("Выполните %s квестов ветки «%s»".formatted(
-                        Math.max(1, requirement.getQuantity()), displayName))
-                .info("Выполнено %s из %s".formatted(
-                        completed, Math.max(1, requirement.getQuantity())))
+                .displayName("Выполните %s %s ветки «%s»".formatted(required, questsHumanized, displayName))
+                .info("Выполнено %s из %s".formatted(completed, required))
                 .build();
     }
 

@@ -25,8 +25,8 @@ public class PlayerRebirthRequirementHandler
         SimulatorPlayer target = context.getSimulatorPlayer();
         PlayerRebirthStore rebirthStore = target.getRebirthStore();
         return Description.builder()
-                .displayName("Перерождение")
-                .info("Перерождение %s из %s".formatted(
+                .displayName("Переродитесь")
+                .info("Переродитесь %s из %s".formatted(
                         rebirthStore.getRebirth(), requirement.getValue().getFormatted()))
                 .build();
     }
