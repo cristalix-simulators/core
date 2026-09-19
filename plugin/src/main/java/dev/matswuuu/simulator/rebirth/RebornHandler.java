@@ -11,9 +11,9 @@ import gg.cristalix.wada.component.particle.data.shape.ParticleShape;
 import gg.cristalix.wada.component.particle.data.shape.ShapeEffect;
 import org.bukkit.entity.Player;
 
-public abstract class RebornHandler {
+public abstract class RebornHandler<T extends SimulatorPlayer> {
 
-    public void onReborn(SimulatorPlayer simulatorPlayer,
+    public void onReborn(T simulatorPlayer,
                          RebirthLevelProperties rebirthLevel) {
         Player player = simulatorPlayer.getPlayer();
 

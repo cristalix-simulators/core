@@ -149,7 +149,6 @@ import dev.matswuuu.simulator.quest.listener.PlayerFlexibleNpcInteractQuestEvent
 import dev.matswuuu.simulator.rebirth.RebirthMenu;
 import dev.matswuuu.simulator.rebirth.RebirthService;
 import dev.matswuuu.simulator.rebirth.listener.PlayerFlexibleNpcInteractRebirthEventListener;
-import dev.matswuuu.simulator.rebirth.listener.PlayerJoinRewardListener;
 import dev.matswuuu.simulator.rebirth.listener.PlayerRebornPayloadListener;
 import dev.matswuuu.simulator.resourcepack.ResourcePackService;
 import dev.matswuuu.simulator.settings.AuraSettingsHandler;
@@ -192,7 +191,6 @@ import dev.matswuuu.simulator.world.provider.NpcEntityProvider;
 import dev.matswuuu.simulator.world.zone.ZoneIntersectionService;
 import dev.matswuuu.wada.WadaAddons;
 import dev.matswuuu.wada.menu.IAddonsMenuManager;
-import dev.matswuuu.wada.menu.donate.DonateObjectCustomizer;
 import dev.matswuuu.wada.menu.donate.IDonateMenuModule;
 import gg.cristalix.wada.Wada;
 import gg.cristalix.wada.component.keybinding.data.KeyBinding;
@@ -308,7 +306,6 @@ public abstract class SimulatorModule<T extends ConfigModule> extends AbstractMo
         pluginManager.registerEvents(new PlayerJoinLeaderboardEventListener(leaderboardService), plugin);
         pluginManager.registerEvents(new VisualObjectListener(visualObjectService), plugin);
         pluginManager.registerEvents(new TalentStateSyncListener(talentService), plugin);
-        pluginManager.registerEvents(new PlayerJoinRewardListener(rebirthService), plugin);
         pluginManager.registerEvents(new PlayerChatListener(IRealmService.get(), CoreApi.get().getSocketClient(), chatService), plugin);
 
         pluginManager.registerEvents(new WorldListener(worldService), plugin);

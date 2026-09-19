@@ -18,6 +18,7 @@ import dev.matswuuu.simulator.guide.GuideService;
 import dev.matswuuu.simulator.notification.NotificationService;
 import dev.matswuuu.simulator.number.BigNumber;
 import dev.matswuuu.simulator.queue.QueueTransferKeys;
+import dev.matswuuu.simulator.rebirth.RebirthService;
 import dev.matswuuu.simulator.resourcepack.ResourcePackService;
 import dev.matswuuu.simulator.restart.RestartConstants;
 import dev.matswuuu.simulator.settings.PlayerSettingsService;
@@ -57,6 +58,7 @@ public abstract class SimulatorPlayerInitializer<T extends SimulatorPlayer> {
     protected final GuideService guideService;
     protected final BattlePassService battlePassService;
     protected final BoosterService boosterService;
+    protected final RebirthService rebirthService;
 
     protected SimulatorPlayerInitializer(String bindCategory,
                                          SimulatorWorldService worldService,
@@ -71,10 +73,11 @@ public abstract class SimulatorPlayerInitializer<T extends SimulatorPlayer> {
                                          PlayerSettingsService settingsService,
                                          NotificationService notificationService,
                                          VisualObjectService visualObjectService,
-                                          ConfigSupplier<GameResourceConfig> resourceConfig,
-                                          GuideService guideService,
-                                          BattlePassService battlePassService,
-                                          BoosterService boosterService) {
+                                         ConfigSupplier<GameResourceConfig> resourceConfig,
+                                         GuideService guideService,
+                                         BattlePassService battlePassService,
+                                         BoosterService boosterService,
+                                         RebirthService rebirthService) {
         this.bindCategory = bindCategory;
         this.worldService = worldService;
         this.playerService = playerService;
@@ -92,6 +95,7 @@ public abstract class SimulatorPlayerInitializer<T extends SimulatorPlayer> {
         this.guideService = guideService;
         this.battlePassService = battlePassService;
         this.boosterService = boosterService;
+        this.rebirthService = rebirthService;
     }
 
     public void addKeyBindings(KeyBinding... keyBindings) {
@@ -145,6 +149,7 @@ public abstract class SimulatorPlayerInitializer<T extends SimulatorPlayer> {
         simulatorPlayer.getActivePets()
                 .forEach(activePet -> petService.setSelected(simulatorPlayer, activePet, true));
 
+        rebirthService.restoreRewards(simulatorPlayer);
         boosterService.applyActiveBoosters(player);
 
         Wada.get().getKeyBindingManager().add(player, keyBindings);

@@ -9,9 +9,11 @@ import dev.matswuuu.simulator.requriement.context.RebirthRequirementContext;
 import dev.matswuuu.simulator.reward.RewardService;
 import lombok.Getter;
 import lombok.Setter;
+import lombok.extern.slf4j.Slf4j;
 
 import java.util.Optional;
 
+@Slf4j
 public class RebirthService {
 
     @Getter
@@ -21,7 +23,7 @@ public class RebirthService {
 
     private final ConfigSupplier<RebirthConfig> rebirthConfig;
     @Setter
-    private RebornHandler rebornHandler;
+    private RebornHandler<?> rebornHandler;
 
     public RebirthService(ConfigSupplier<RebirthConfig> rebirthConfig,
                           RequirementService requirementService,
@@ -39,19 +41,22 @@ public class RebirthService {
         return -1;
     }
 
+    @SuppressWarnings({"rawtypes", "unchecked"})
     public void reborn(SimulatorPlayer simulatorPlayer) {
         int nextRebirth = simulatorPlayer.getRebirth() + 1;
         RebirthLevelProperties rebirthLevel = getRebirthLevel(nextRebirth)
                 .orElseThrow(() -> new IllegalStateException("No rebirth level for %s".formatted(nextRebirth)));
 
-        if (requirementService.areRequirementsCompleted(rebirthLevel, new RebirthRequirementContext(simulatorPlayer, rebirthLevel))) {
+        RebirthRequirementContext context = new RebirthRequirementContext(simulatorPlayer, rebirthLevel);
+        if (!requirementService.areRequirementsCompleted(rebirthLevel, context)) {
+            log.warn("Rebirth requirements are not completed. playerId={}, rebirthLevel={}",
+                    simulatorPlayer.getId(), nextRebirth);
             return;
         }
 
-        rewardService.reward(rebirthLevel, simulatorPlayer);
-
         simulatorPlayer.setRebirth(nextRebirth);
-        rebornHandler.onReborn(simulatorPlayer, rebirthLevel);
+        ((RebornHandler) rebornHandler).onReborn(simulatorPlayer, rebirthLevel);
+        rewardService.reward(rebirthLevel, simulatorPlayer);
     }
 
     /**
