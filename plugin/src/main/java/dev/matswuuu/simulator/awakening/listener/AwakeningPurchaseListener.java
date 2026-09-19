@@ -24,17 +24,11 @@ public class AwakeningPurchaseListener implements PayloadListener<AwakeningMenuP
 
     private final AwakeningService awakeningService;
     private final SimulatorPlayerService playerService;
-    private final MenuService menuService;
-    private final MessageService messageService;
 
     public AwakeningPurchaseListener(AwakeningService awakeningService,
-                                     SimulatorPlayerService<?> playerService,
-                                     MenuService menuService,
-                                     MessageService messageService) {
+                                     SimulatorPlayerService<?> playerService) {
         this.awakeningService = awakeningService;
         this.playerService = playerService;
-        this.menuService = menuService;
-        this.messageService = messageService;
     }
 
     @Override
@@ -54,8 +48,7 @@ public class AwakeningPurchaseListener implements PayloadListener<AwakeningMenuP
 
         int rezonit = awakeningMachine.getRezonitPrice();
         Map<String, Integer> items = Map.of("rezonit", rezonit);
-        if (playerService.hasEnoughItems(simulatorPlayer, items)) {
-            menuService.showError(simulatorPlayer, "Недостаточно ресурсов! Необходимо: §a%s§r!".formatted(rezonit));
+        if (!playerService.hasEnoughItems(simulatorPlayer, items)) {
             return;
         }
 
@@ -66,7 +59,6 @@ public class AwakeningPurchaseListener implements PayloadListener<AwakeningMenuP
                     .filter(item -> item.getQuantity().greaterThan(BigNumber.ZERO))
                     .orElse(null);
             if (catalyst == null) {
-                menuService.showError(simulatorPlayer, "§cНет защитного катализатора!");
                 return;
             }
         }
@@ -85,10 +77,6 @@ public class AwakeningPurchaseListener implements PayloadListener<AwakeningMenuP
                 playerService.takeItem(simulatorPlayer, gameObject);
             }
         }
-
-        var response = new AwakeningMenuPayload();
-        response.setErrorMessage(null);
-        messageService.send(player, AwakeningMenuPayload.PURCHASE_RESPONSE, response);
     }
 
 }
