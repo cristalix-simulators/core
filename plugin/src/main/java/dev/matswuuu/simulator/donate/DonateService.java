@@ -206,7 +206,7 @@ public class DonateService {
         DonateProcessor processor;
         try {
             processor = getDonateProcessor(simulatorPlayer, purchaseData);
-        } catch (IllegalStateException e) {
+        } catch (Exception e) {
             NotificationService.fail(simulatorPlayer, "§cНе удалось выдать товар, обратитесь в тех. поддержку");
             throw e;
         }
