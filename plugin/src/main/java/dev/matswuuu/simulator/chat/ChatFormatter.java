@@ -20,11 +20,27 @@ public interface ChatFormatter {
 //                .event(new ClickEvent(ClickEvent.Action.RUN_COMMAND, "/realm " + realmId))
                 .create();
     };
+    ChatFormatter VIP_FORMATTER = (_, metadata) -> {
+        boolean vip = getBoolean(metadata.get(ChatConstant.VIP));
+        if (!vip) {
+            return new BaseComponent[0];
+        } else {
+            return new ComponentBuilder(new TextComponent("\uE36A"))
+                    .event(new HoverEvent(HoverEvent.Action.SHOW_TEXT,
+                            TextComponent.fromLegacyText("\uE36A §6§lVIP\n\uE3FE Купить")))
+                    .event(new ClickEvent(ClickEvent.Action.RUN_COMMAND, "/donate vip"))
+                    .create();
+        }
+    };
 
     static int getInt(Object value) {
         return value instanceof Number number
                 ? number.intValue()
                 : value instanceof String string ? Integer.parseInt(string) : 0;
+    }
+
+    static boolean getBoolean(Object value) {
+        return value instanceof Boolean bool && bool;
     }
 
     BaseComponent[] format(UUID playerId, Map<String, Object> metadata);
