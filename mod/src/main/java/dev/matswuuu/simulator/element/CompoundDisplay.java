@@ -76,7 +76,9 @@ public class CompoundDisplay extends AbstractElement<CompoundDisplay> {
     public CompoundDisplay setText(TextDisplay textDisplay) {
         if (text == null) {
             text = new Text()
-                    .setSize(getSize());
+                    .setSize(getSize())
+                    .setOrigin(getOrigin())
+                    .setAlign(getAlign());
         }
         applyText(text, textDisplay);
         addChild(text);
@@ -169,6 +171,22 @@ public class CompoundDisplay extends AbstractElement<CompoundDisplay> {
         }
 
         return this;
+    }
+
+    @Override
+    public CompoundDisplay setOrigin(V3 origin) {
+        if (text != null) {
+            text.setOrigin(origin);
+        }
+        return super.setOrigin(origin);
+    }
+
+    @Override
+    public CompoundDisplay setAlign(V3 align) {
+        if (text != null) {
+            text.setAlign(align);
+        }
+        return super.setAlign(align);
     }
 
     @Override

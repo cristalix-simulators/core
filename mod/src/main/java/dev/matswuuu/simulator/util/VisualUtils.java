@@ -11,27 +11,37 @@ import lombok.experimental.UtilityClass;
 @UtilityClass
 public class VisualUtils {
 
+    private boolean isQuarterTurn(double yaw) {
+        double normalized = ((yaw % 180.0) + 180.0) % 180.0;
+        return Math.abs(normalized - 90.0) < 1e-3;
+    }
+
     public void registerRotation(AbstractElement<?> element,
                                  boolean ignoreParentRotation) {
         element.registerEvent(PreTransformEvent.class, event -> {
-            V3 totalRotation = new V3();
-//            if (ignoreParentRotation) {
-//                AbstractElement<?> upper = element.getUpperParent();
-//                while (upper != null) {
-//                    totalRotation.add(upper.getRotation());
-//                    upper = upper.getUpperParent();
-//                }
-//            }
-
             Entity renderViewEntity = Enginex.getMinecraft().getRenderViewEntity();
             MutableV3 rotation = new MutableV3(
                     -renderViewEntity.getPrevRotationPitch(),
                     renderViewEntity.getPrevRotationYaw()
             );
+
+            if (ignoreParentRotation) {
+                AbstractElement<?> parent = element.getLastParent();
+                while (parent != null && !parent.isWorldContext()) {
+                    V3 parentRotation = parent.getRotation();
+                    if (isQuarterTurn(parentRotation.getY())) {
+                        rotation.multiply(-1, 1, 1);
+                    }
+
+                    rotation.add(new V3(parentRotation.getX(), parentRotation.getY()));
+                    parent = parent.getUpperParent();
+                }
+            }
+
             if (Enginex.getGameSettings().isPlayerInThirdPersonView()) {
                 rotation.add(0, 180, 0).multiply(-1, 1, 1);
             }
-            element.setRotation(new V3(rotation).add(totalRotation));
+            element.setRotation(new V3(rotation));
         });
     }
 

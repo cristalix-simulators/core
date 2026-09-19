@@ -22,6 +22,7 @@ import gg.cristalix.enginex.element.layout.type.VerticalLayout;
 import gg.cristalix.enginex.event.element.ButtonLeftActionEvent;
 import gg.cristalix.enginex.math.Relative;
 import gg.cristalix.enginex.math.V3;
+import gg.cristalix.enginex.util.TextUtil;
 
 import java.time.Duration;
 import java.util.*;
@@ -210,18 +211,24 @@ public class MainHud extends VerticalLayout {
             return;
         }
 
+        double autoSkip;
         if (display == null) {
+            autoSkip = 364 / 2D;
             infoDisplay.reset();
-            infoText.setClientAutoSkip(364 / 2D)
+            infoText.setClientAutoSkip(autoSkip)
                     .setPos(new V3(10, 0));
 
         } else {
+            autoSkip = (364 - (10 + infoDisplay.getSizeX() + 10 + 10)) / 2D;
             infoDisplay.apply(display);
-            infoText.setClientAutoSkip((364 - (10 + infoDisplay.getSizeX() + 10 + 10)) / 2D)
+            infoText.setClientAutoSkip(autoSkip)
                     .setPos(new V3(10 + infoDisplay.getSizeX() + 10, 0));
         }
 
         infoText.setValue(text);
+
+        List<String> lines = TextUtil.wrapMessageIntoLines(text, (int) autoSkip);
+        infoText.setLineHeight(lines.size() >= 4 ? 18 : 24);
 
         boolean shown = infoCarved.getAlpha() == 1;
         if (shown) {

@@ -105,22 +105,31 @@ public class GuideHud extends VerticalLayout {
                 : (int) Math.round(completed / (double) required * bars);
 
         Text textElement = new Text(text)
-                .setClientAutoSkip(TEXT_AUTO_SKIP);
+                .setClientAutoSkip(TEXT_AUTO_SKIP)
+                .setOriginAndAlign(Relative.LEFT);
+        Text countTextElement = new Text("§7" + completed + "/" + required)
+                .setClientAutoSkip(TEXT_AUTO_SKIP)
+                .setOriginAndAlign(Relative.RIGHT);
 
         int spacing = 4;
         int barX = ((X - 28) - (bars - 1) * spacing) / bars;
-        HorizontalLayout barLayout = new HorizontalLayout();
+        HorizontalLayout barLayout = new HorizontalLayout()
+                .setSpacing(spacing);
         for (int i = 0; i < bars; i++) {
             boolean barCompleted = filled > i;
             Rectangle bar = new Rectangle()
-                    .setColor(barCompleted ? Palette.GREEN : Palette.WHITE)
+                    .setColor(barCompleted ? Palette.GREEN_LIGHT : Palette.WHITE)
                     .setSize(new V3(barX, 2));
             barLayout.addChild(bar);
         }
 
+        Container textContainer = new Container()
+                .setSize(new V3(X - 28, 16))
+                .addChild(textElement, countTextElement);
+
         VerticalLayout content = new VerticalLayout()
                 .setSpacing(4)
-                .addChild(textElement, barLayout);
+                .addChild(textContainer, barLayout);
         contentLayout.addChild(content);
     }
 
