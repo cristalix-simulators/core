@@ -16,6 +16,7 @@ import dev.matswuuu.simulator.leaderboard.LeaderboardConfig;
 import dev.matswuuu.simulator.lootbox.config.LootBoxConfig;
 import dev.matswuuu.simulator.mongo.MongoConfig;
 import dev.matswuuu.simulator.player.config.PlayerConfig;
+import dev.matswuuu.simulator.player.config.VipConfig;
 import dev.matswuuu.simulator.player.inventory.InventoryConfig;
 import dev.matswuuu.simulator.quest.config.QuestConfig;
 import dev.matswuuu.simulator.rebirth.config.RebirthConfig;
@@ -39,6 +40,7 @@ public abstract class ConfigModule extends BaseConfigModule {
     private ConfigSupplier<MongoConfig> mongoConfig;
     private ConfigSupplier<PlayerConfig> playerConfig;
     private ConfigSupplier<DonateConfig> donateConfig;
+    private ConfigSupplier<VipConfig> vipConfig;
     private ConfigSupplier<LeaderboardConfig> leaderboardConfig;
     private ConfigSupplier<WorldConfig> worldConfig;
     private ConfigSupplier<InventoryConfig> inventoryConfig;
@@ -88,6 +90,7 @@ public abstract class ConfigModule extends BaseConfigModule {
         this.mongoConfig = service.registerConfig(MongoConfig.class, "simulator.database.mongo");
         this.playerConfig = service.registerConfig(PlayerConfig.class, "simulator.player");
         this.donateConfig = service.registerConfig(DonateConfig.class, "simulator.donate");
+        this.vipConfig = service.registerConfig(VipConfig.class, "simulator.donate.vip");
         this.leaderboardConfig = service.registerConfig(LeaderboardConfig.class, "simulator.leaderboard");
         this.worldConfig = service.registerConfig(WorldConfig.class, "simulator.world");
         this.inventoryConfig = service.registerConfig(InventoryConfig.class, "simulator.inventory");

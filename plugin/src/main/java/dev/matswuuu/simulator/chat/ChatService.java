@@ -34,8 +34,8 @@ import java.util.stream.Collectors;
 @Slf4j
 public class ChatService {
 
-    private final List<ChatFormatter> prefixes = List.of();
-    private final List<ChatFormatter> suffixes = List.of(ChatFormatter.REALM_FORMATTER);
+    private final List<ChatFormatter> prefixes = List.of(ChatFormatter.VIP_FORMATTER);
+    private final List<ChatFormatter> suffixes = List.of();
 
     private final Plugin plugin;
     private final IChatService chatService;
