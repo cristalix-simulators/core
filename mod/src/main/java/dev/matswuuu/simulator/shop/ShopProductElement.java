@@ -78,7 +78,11 @@ public class ShopProductElement extends Button {
         Text nameText = new Text(gameObject.getDisplayName())
                 .setScale(1.16)
                 .setFont(Font.MINECRAFT_FIVE);
-        Text descriptionText = new Text(TextUtil.truncateMessage(gameObject.getDescription(), 360, false))
+
+        String description = TextUtil.getLocalizedText(gameObject.getDescription());
+        int nextLineIndex = description.indexOf('\n');
+        description = description.substring(0, nextLineIndex == -1 ? description.length() : nextLineIndex);
+        Text descriptionText = new Text(TextUtil.truncateMessage(description, 360, false))
                 .setLineHeight(18)
                 .setClientAutoSkip(200)
                 .setColor(MinecraftColor.MINECRAFT_7);
