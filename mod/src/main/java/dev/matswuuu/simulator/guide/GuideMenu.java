@@ -169,7 +169,8 @@ public class GuideMenu extends AbstractMenu {
 
     private void addContentElement(OpenGuideMenuPayload.Requirement requirement, DetailsElement details) {
         Description description = requirement.getDescription();
-        Text requirementText = new Text(getEmoji(requirement.getProgress()) + " " + description.getDisplayName());
+        Text requirementText = new Text(getEmoji(requirement.getProgress()) + " " + description.getDisplayName())
+                .setClientAutoSkip((details.getSizeX() - details.getInset().getX() * 2) / 2);
         requirementText.registerEvent(HoverEvent.class, event -> {
             if (details.getSelectedContent() == requirementText) {
                 return;
