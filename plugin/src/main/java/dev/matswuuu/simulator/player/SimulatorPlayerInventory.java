@@ -69,7 +69,7 @@ public abstract class SimulatorPlayerInventory {
         if (count < limit) {
             if (item instanceof CountableItem countableItem) {
                 items.get(section).stream()
-                        .filter(existing -> existing.getName().equals(item.getName()))
+                        .filter(existing -> existing.getStackKey().equals(item.getStackKey()))
                         .findFirst()
                         .map(existing -> (CountableItem) existing)
                         .ifPresentOrElse(
