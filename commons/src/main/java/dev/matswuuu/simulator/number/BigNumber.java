@@ -313,7 +313,7 @@ public final class BigNumber implements Comparable<BigNumber> {
     }
 
     public boolean greaterThanOrEqual(double other) {
-        return greaterThan(new BigNumber(other));
+        return greaterThanOrEqual(new BigNumber(other));
     }
 
     public boolean lessThan(BigNumber other) {
@@ -329,7 +329,7 @@ public final class BigNumber implements Comparable<BigNumber> {
     }
 
     public boolean lessThanOrEqual(double other) {
-        return lessThan(new BigNumber(other));
+        return lessThanOrEqual(new BigNumber(other));
     }
 
     public String getFormatted() {
