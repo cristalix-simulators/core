@@ -12,6 +12,7 @@ import gg.cristalix.enginex.color.palette.ButtonColor;
 import gg.cristalix.enginex.color.palette.Palette;
 import gg.cristalix.enginex.element.Text;
 import gg.cristalix.enginex.element.button.Button;
+import gg.cristalix.enginex.element.layout.type.GridLayout;
 import gg.cristalix.enginex.element.layout.type.HorizontalLayout;
 import gg.cristalix.enginex.element.layout.type.VerticalLayout;
 import gg.cristalix.enginex.element.screen.AbstractGuiScreen;
@@ -50,7 +51,6 @@ import java.util.function.Consumer;
 public class SortingModal extends AbstractModal {
 
     public enum RarityMode {
-        NONE,
         ASC,
         DESC
     }
@@ -69,11 +69,9 @@ public class SortingModal extends AbstractModal {
         private final List<String> orderedStatNames;
 
         public SortConfig(RarityMode rarityMode, StatDirection statDirection, List<String> orderedStatNames) {
-            this.rarityMode = rarityMode == null ? RarityMode.NONE : rarityMode;
-            this.statDirection = statDirection == null ? StatDirection.DESC : statDirection;
-            this.orderedStatNames = orderedStatNames == null
-                    ? new ArrayList<>()
-                    : new ArrayList<>(orderedStatNames);
+            this.rarityMode = rarityMode;
+            this.statDirection = statDirection;
+            this.orderedStatNames = orderedStatNames;
         }
 
         public List<String> getOrderedStatNames() {
@@ -99,15 +97,14 @@ public class SortingModal extends AbstractModal {
     }
 
     private static final double CONTENT_WIDTH = OrdinalCheckmarkElement.DEFAULT_WIDTH;
+    private static final double X = CONTENT_WIDTH * 2 + 8 + 14;
 
-    private static final String RARITY_NONE_LABEL = "Без сортировки";
-    private static final String RARITY_ASC_LABEL = "Редкость ↑";
-    private static final String RARITY_DESC_LABEL = "Редкость ↓";
+    private static final String RARITY_ASC_LABEL = "Редкость \uE0BB";
+    private static final String RARITY_DESC_LABEL = "Редкость \uE0BA";
 
     private static final String DIRECTION_DESC_LABEL = "Убывание";
     private static final String DIRECTION_ASC_LABEL = "Возрастание";
 
-    private static final String EMPTY_STATS_TEXT = "§7Нет доступных характеристик";
     private static final double SCROLL_EXTRA_WIDTH = 12;
     private static final double MAX_STATS_HEIGHT = 5 * OrdinalCheckmarkElement.ROW_HEIGHT + 4 * 6;
 
@@ -116,14 +113,13 @@ public class SortingModal extends AbstractModal {
 
     private final DropDownList rarityDropdown;
     private final DropDownList directionDropdown;
-    private final VerticalScrollView<VerticalLayout> statsList;
-    private final Text emptyStatsText;
+    private final VerticalScrollView<GridLayout> statsList;
 
     private final Map<String, OrdinalCheckmarkElement> elementsByStat = new LinkedHashMap<String, OrdinalCheckmarkElement>();
     private final List<String> selectionOrder = new ArrayList<String>();
 
     @Getter
-    private RarityMode rarityMode = RarityMode.NONE;
+    private RarityMode rarityMode = RarityMode.DESC;
     @Getter
     private StatDirection statDirection = StatDirection.DESC;
 
@@ -137,26 +133,20 @@ public class SortingModal extends AbstractModal {
     private Consumer<SortConfig> onApply;
 
     public SortingModal() {
-        setHeader("Сортировка");
-
-        this.rarityDropdown = new DropDownList(RARITY_NONE_LABEL, RARITY_ASC_LABEL, RARITY_DESC_LABEL)
-                .setSize(new V3(CONTENT_WIDTH, 38));
-        rarityDropdown.setSelected(0, false);
+        this.rarityDropdown = new DropDownList(RARITY_ASC_LABEL, RARITY_DESC_LABEL)
+                .setSize(new V3(X, 38));
         rarityDropdown.registerEvent(DropDownListSelectEvent.class, event -> {
             int index = event.getIndex();
-            if (index == 1) {
+            if (index == 0) {
                 rarityMode = RarityMode.ASC;
-            } else if (index == 2) {
+            } else if (index == 1) {
                 rarityMode = RarityMode.DESC;
-            } else {
-                rarityMode = RarityMode.NONE;
             }
             pendingSortConfig = getSortConfig();
         });
 
         this.directionDropdown = new DropDownList(DIRECTION_DESC_LABEL, DIRECTION_ASC_LABEL)
-                .setSize(new V3(CONTENT_WIDTH, 38));
-        directionDropdown.setSelected(0, false);
+                .setSize(new V3(X, 38));
         directionDropdown.registerEvent(DropDownListSelectEvent.class, event -> {
             if (event.getIndex() == 1) {
                 statDirection = StatDirection.ASC;
@@ -166,18 +156,21 @@ public class SortingModal extends AbstractModal {
             pendingSortConfig = getSortConfig();
         });
 
-        this.statsList = new VerticalScrollView<VerticalLayout>(VerticalLayout.class)
-                .setSize(new V3(CONTENT_WIDTH + SCROLL_EXTRA_WIDTH, MAX_STATS_HEIGHT));
-        statsList.getLayout().setSpacing(6);
+        this.statsList = new VerticalScrollView<>(GridLayout.class)
+                .setSize(new V3(X, MAX_STATS_HEIGHT));
+        statsList.getLayout()
+                .setColumns(2)
+                .setSpacing(8);
         statsList.getBar().setColor(Palette.GREY_DARK_62);
         statsList.getHandle().setColor(Palette.GREY_62);
+        VerticalLayout statsLayout = new VerticalLayout()
+                .setSpacing(10)
+                .addChild(directionDropdown, new Wrapper(statsList));
 
-        this.emptyStatsText = new Text(EMPTY_STATS_TEXT);
-        emptyStatsText.setEnabled(false);
-
+        V3 buttonSize = new V3((X - 10) / 2, 38);
         Button applyButton = new Button("Применить")
                 .setButtonColor(ButtonColor.GREEN)
-                .setSize(new V3((CONTENT_WIDTH - 10) / 2, 38));
+                .setSize(buttonSize);
         applyButton.registerEvent(ButtonLeftActionEvent.class, event -> {
             try {
                 if (onApply != null) {
@@ -190,14 +183,24 @@ public class SortingModal extends AbstractModal {
 
         Button cancelButton = new Button("Отмена")
                 .setButtonColor(ButtonColor.RED)
-                .setSize(new V3((CONTENT_WIDTH - 10) / 2, 38));
+                .setSize(buttonSize);
         cancelButton.registerEvent(ButtonLeftActionEvent.class, event -> close());
 
         HorizontalLayout buttonsLayout = new HorizontalLayout()
                 .setSpacing(10)
                 .addChild(applyButton, cancelButton);
 
-        root.addChild(rarityDropdown, directionDropdown, statsList, emptyStatsText, buttonsLayout);
+        VerticalLayout layout = new VerticalLayout()
+                .setInset(14)
+                .setSpacing(14)
+                .setColor(AbstractMenu.BACKGROUND_COLOR)
+                .addChild(
+                        AbstractMenu.getBlock("Редкость", X, rarityDropdown),
+                        AbstractMenu.getBlock("Статы", X, statsLayout),
+                        buttonsLayout
+                );
+        root.addChild(layout);
+        setHeader("Сортировка");
     }
 
     @Override
@@ -272,22 +275,18 @@ public class SortingModal extends AbstractModal {
                 SortingStatsRequestPayload.RESPONSE_CHANNEL,
                 SortingStatsResponsePayload.class
         ).thenAccept(response -> {
-            Enginex.getMinecraft().execute(() -> {
-                if (generation != refreshGeneration) {
-                    return;
-                }
-                List<StatRange<?>> stats = response == null ? null : response.getStats();
-                buildStatsList(stats);
-            });
+            if (generation != refreshGeneration) {
+                return;
+            }
+            List<StatRange<?>> stats = response == null ? null : response.getStats();
+            buildStatsList(stats);
         }).exceptionally(ex -> {
-            Enginex.getMinecraft().execute(() -> {
-                if (generation != refreshGeneration) {
-                    return;
-                }
-                setLoading(false);
-                raiseSortingError();
-                LoggerUtils.error("Unexpected error while loading sorting stats", ex);
-            });
+            if (generation != refreshGeneration) {
+                return null;
+            }
+            setLoading(false);
+            raiseSortingError();
+            LoggerUtils.error("Unexpected error while loading sorting stats", ex);
             return null;
         });
     }
@@ -300,7 +299,7 @@ public class SortingModal extends AbstractModal {
     }
 
     private void buildStatsList(List<StatRange<?>> stats) {
-        List<String> previousSelection = new ArrayList<String>(selectionOrder);
+        List<String> previousSelection = new ArrayList<>(selectionOrder);
         statsList.clearChildren();
         elementsByStat.clear();
         selectionOrder.clear();
@@ -314,7 +313,12 @@ public class SortingModal extends AbstractModal {
                 if (elementsByStat.containsKey(key)) {
                     continue;
                 }
-                OrdinalCheckmarkElement element = new OrdinalCheckmarkElement(range, CONTENT_WIDTH)
+                OrdinalCheckmarkElement element = new OrdinalCheckmarkElement(
+                                range.getName(),
+                                range.getDisplayName(),
+                                CONTENT_WIDTH
+                        )
+                        .setItem(range.getName(), range.getDisplayName(), range.getDisplayValue())
                         .setOnToggle(this::toggleStat);
                 elementsByStat.put(key, element);
                 statsList.addChild(element);
@@ -325,7 +329,6 @@ public class SortingModal extends AbstractModal {
         } else {
             applyStatSelection(previousSelection);
         }
-        emptyStatsText.setEnabled(elementsByStat.isEmpty());
         setLoading(false);
     }
 
@@ -350,7 +353,7 @@ public class SortingModal extends AbstractModal {
             if (element == null) {
                 continue;
             }
-            selectionOrder.add(element.getStatName());
+            selectionOrder.add(element.getKey());
             element.setOrder(selectionOrder.size());
         }
     }
@@ -359,12 +362,12 @@ public class SortingModal extends AbstractModal {
         if (element == null) {
             return;
         }
-        String key = element.getStatName() == null ? "" : element.getStatName().toLowerCase(Locale.ROOT);
+        String key = element.getKey() == null ? "" : element.getKey().toLowerCase(Locale.ROOT);
         if (element.isSelected()) {
-            selectionOrder.removeIf(name -> key.equalsIgnoreCase(name));
+            selectionOrder.removeIf(key::equalsIgnoreCase);
             element.setOrder(0);
         } else {
-            selectionOrder.add(element.getStatName());
+            selectionOrder.add(element.getKey());
             element.setOrder(selectionOrder.size());
             pendingSortConfig = getSortConfig();
             return;
