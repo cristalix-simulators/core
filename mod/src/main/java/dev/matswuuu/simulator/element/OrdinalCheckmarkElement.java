@@ -1,9 +1,9 @@
 package dev.matswuuu.simulator.element;
 
+import dev.matswuuu.simulator.element.menu.AbstractMenu;
 import gg.cristalix.enginex.color.palette.Palette;
 import gg.cristalix.enginex.element.Container;
 import gg.cristalix.enginex.element.Text;
-import gg.cristalix.enginex.element.carved.CarvedRectangle;
 import gg.cristalix.enginex.event.input.MouseLeftClickEvent;
 import gg.cristalix.enginex.math.Relative;
 import gg.cristalix.enginex.math.V3;
@@ -54,15 +54,17 @@ public class OrdinalCheckmarkElement extends Container {
 
     public OrdinalCheckmarkElement(String key, String label, double width) {
         this.checkmarkText = new Text(UNCHECKED)
+                .setPos(new V3(8, 0))
                 .setOriginAndAlign(Relative.LEFT);
         this.nameText = new Text(label == null ? "" : label)
-                .setPos(new V3(24, 0))
+                .setPos(new V3(checkmarkText.getPosX() + checkmarkText.getScaledSizeX() + 10, 0))
                 .setClientAutoSkip(Math.max(0, width - 70))
                 .setOriginAndAlign(Relative.LEFT);
         this.orderText = new Text("")
                 .setPos(new V3(-8, 0))
                 .setOriginAndAlign(Relative.RIGHT);
 
+        setColor(AbstractMenu.BACKGROUND_COLOR);
         setSize(new V3(width, ROW_HEIGHT));
         addChild(checkmarkText, nameText, orderText);
 
@@ -82,7 +84,7 @@ public class OrdinalCheckmarkElement extends Container {
         }
 
         this.key = key;
-        this.label = label == null ? "" : label;
+        this.label = label;
         this.detail = detail;
 
         nameText.setValue(this.label);
@@ -128,10 +130,6 @@ public class OrdinalCheckmarkElement extends Container {
 
     public boolean isSelected() {
         return order > 0;
-    }
-
-    public int getOrder() {
-        return order;
     }
 
     private void updateVisuals() {

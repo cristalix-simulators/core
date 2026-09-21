@@ -98,15 +98,14 @@ public class SortingModal extends AbstractModal {
 
     private static final double CONTENT_WIDTH = OrdinalCheckmarkElement.DEFAULT_WIDTH;
     private static final double X = CONTENT_WIDTH * 2 + 8 + 14;
-
-    private static final String RARITY_ASC_LABEL = "Редкость \uE0BB";
-    private static final String RARITY_DESC_LABEL = "Редкость \uE0BA";
-
-    private static final String DIRECTION_DESC_LABEL = "Убывание";
-    private static final String DIRECTION_ASC_LABEL = "Возрастание";
-
-    private static final double SCROLL_EXTRA_WIDTH = 12;
     private static final double MAX_STATS_HEIGHT = 5 * OrdinalCheckmarkElement.ROW_HEIGHT + 4 * 6;
+
+    private static final String RARITY_ASC_LABEL = "Сначала менее редкие \uE0BB";
+    private static final String RARITY_DESC_LABEL = "Сначала более редкие \uE0BA";
+
+    private static final String DIRECTION_ASC_LABEL = "Сначала с меньшим значением \uE0BB";
+    private static final String DIRECTION_DESC_LABEL = "Сначала с большим значением \uE0BA";
+
 
     private UUID playerId;
     private String pageId;
