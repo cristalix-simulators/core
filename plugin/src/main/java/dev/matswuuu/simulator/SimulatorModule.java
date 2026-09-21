@@ -358,7 +358,7 @@ public abstract class SimulatorModule<T extends ConfigModule> extends AbstractMo
         messageService.registerListener(new RequestGlossaryItemsPayloadListener(glossaryMenu));
         messageService.registerListener(new ClickDonateButtonPayloadListener(donateButtonManager));
         messageService.registerListener(new ClickTutorialButtonPayloadListener(tutorialButtonManager));
-        messageService.registerListener(new UseBoosterItemHandler(playerService, boosterService));
+        messageService.registerListener(new UseBoosterItemHandler(playerService, boosterService, messageService));
     }
 
     @Override

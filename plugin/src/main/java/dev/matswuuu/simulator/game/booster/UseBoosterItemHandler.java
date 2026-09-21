@@ -1,5 +1,6 @@
 package dev.matswuuu.simulator.game.booster;
 
+import dev.matswuuu.message.MessageService;
 import dev.matswuuu.simulator.booster.Booster;
 import dev.matswuuu.simulator.booster.BoosterService;
 import dev.matswuuu.simulator.game.UseItemHandler;
@@ -15,8 +16,9 @@ public class UseBoosterItemHandler extends UseItemHandler<SimulatorPlayer, StatB
     private final BoosterService boosterService;
 
     public UseBoosterItemHandler(SimulatorPlayerService playerService,
-                                 BoosterService boosterService) {
-        super(playerService);
+                                 BoosterService boosterService,
+                                 MessageService messageService) {
+        super(playerService, messageService);
         this.boosterService = boosterService;
     }
 

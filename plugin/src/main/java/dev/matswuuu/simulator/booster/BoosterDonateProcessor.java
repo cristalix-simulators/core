@@ -30,9 +30,7 @@ public class BoosterDonateProcessor implements DonateProcessor<SimulatorPlayer, 
 
     @Override
     public void process(SimulatorPlayer simulatorPlayer, PurchaseData<Void> purchaseData) {
-        BoosterItemDefinition definition = (BoosterItemDefinition) gameObjectService.getDefinition(purchaseData.id())
-                .filter(def -> def instanceof BoosterItemDefinition)
-                .orElseThrow(() -> new IllegalStateException("Booster definition not found: " + purchaseData.id()));
+        BoosterItemDefinition definition = gameObjectService.requireDefinition(purchaseData.id());
         BoosterItem item = gameObjectService.create(definition);
         item.setQuantity(new BigNumber(purchaseData.count()));
         playerService.addItem(simulatorPlayer, item);

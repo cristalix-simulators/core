@@ -88,14 +88,17 @@ public class BoosterService {
         socketClient.registerCapabilities(
                 Capability.builder()
                         .className(PlayerBuyBoosterPayload.class.getName())
+                        .notification(false)
                         .namespace(App.NAMESPACE)
                         .build(),
                 Capability.builder()
                         .className(PlayerThxBoosterPayload.class.getName())
+                        .notification(false)
                         .namespace(App.NAMESPACE)
                         .build(),
                 Capability.builder()
                         .className(BoosterStopPayload.class.getName())
+                        .notification(false)
                         .namespace(App.NAMESPACE)
                         .build()
         );

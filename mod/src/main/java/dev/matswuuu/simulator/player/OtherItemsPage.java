@@ -37,6 +37,7 @@ public class OtherItemsPage extends SelectablePage<GameObject> {
         menu.addModal(confirmationModal);
 
         this.boosterUseModal = new BoosterUseModal();
+        boosterUseModal.setOnUsed(this::refresh);
         menu.addModal(boosterUseModal);
 
         setSelectionEnabled(false);
@@ -51,15 +52,6 @@ public class OtherItemsPage extends SelectablePage<GameObject> {
             element.registerEvent(ButtonLeftActionEvent.class, event -> {
                 boosterUseModal.setBooster((BoosterItem) gameObject);
                 boosterUseModal.open();
-
-//                ConfirmationElement confirmationElement = confirmationModal.getElement();
-//                confirmationElement.setMessage(String.format("Вы уверены, что хотите использовать §a«%s?»§r", gameObject.getDisplay()));
-//                confirmationElement.setOnClick(confirmed -> {
-//                    if (confirmed) {
-//                        UseItemPayload payload = new UseItemPayload(gameObject.getName(), new BigNumber(1));
-//                        MessageService.get().sendJson(UseItemPayload.CHANNEL, payload);
-//                    }
-//                });
             });
         }
         return element;

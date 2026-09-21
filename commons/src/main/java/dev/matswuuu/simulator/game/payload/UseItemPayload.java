@@ -11,6 +11,7 @@ import lombok.NoArgsConstructor;
 public class UseItemPayload {
 
     public static final String CHANNEL = "sim:use-item";
+    public static final String RESPONSE_CHANNEL = "sim:use-item-r";
 
     private String itemName;
     private BigNumber quantity;

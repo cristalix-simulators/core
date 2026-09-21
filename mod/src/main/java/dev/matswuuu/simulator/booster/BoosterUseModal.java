@@ -1,5 +1,6 @@
 package dev.matswuuu.simulator.booster;
 
+import dev.matswuuu.message.LoggerUtils;
 import dev.matswuuu.message.MessageService;
 import dev.matswuuu.simulator.element.menu.AbstractMenu;
 import dev.matswuuu.simulator.element.menu.AbstractModal;
@@ -18,6 +19,7 @@ import gg.cristalix.enginex.event.element.ButtonLeftActionEvent;
 import gg.cristalix.enginex.event.element.SliderUpdateEvent;
 import gg.cristalix.enginex.math.V3;
 import lombok.Getter;
+import lombok.Setter;
 
 import java.util.concurrent.TimeUnit;
 
@@ -43,6 +45,9 @@ public class BoosterUseModal extends AbstractModal {
     private int count = 1;
     @Getter
     private int maxCount = 1;
+    @Getter
+    @Setter
+    private Runnable onUsed;
 
     public BoosterUseModal() {
         this.countText = new Text();
@@ -64,11 +69,23 @@ public class BoosterUseModal extends AbstractModal {
                 .setButtonColor(ButtonColor.RED);
         confirmButton.registerEvent(ButtonLeftActionEvent.class, event -> {
             confirmButton.setActive(false);
-            MessageService.get().sendJson(
+            MessageService.get().sendAndAwait(
                     UseItemPayload.CHANNEL,
-                    new UseItemPayload(booster.getName(), new BigNumber(count))
-            );
-            close();
+                    new UseItemPayload(booster.getName(), new BigNumber(count)),
+                    UseItemPayload.RESPONSE_CHANNEL,
+                    UseItemPayload.class
+            ).whenComplete((response, throwable) -> {
+                if (throwable != null) {
+                    LoggerUtils.error("Unexpected error while using item", throwable);
+                    getMenu().raiseError("§cПроизошла непредвиденная ошибка");
+                    confirmButton.setActiveInstant(true);
+                    return;
+                }
+                if (onUsed != null) {
+                    onUsed.run();
+                }
+                close();
+            });
         });
         cancelButton.registerEvent(ButtonLeftActionEvent.class, event -> close());
 
