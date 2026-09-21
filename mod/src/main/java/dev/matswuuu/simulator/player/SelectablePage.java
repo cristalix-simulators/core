@@ -7,6 +7,7 @@ import dev.matswuuu.simulator.element.SortingModal;
 import dev.matswuuu.simulator.element.confirmation.ConfirmEvent;
 import dev.matswuuu.simulator.element.confirmation.ConfirmationElement;
 import dev.matswuuu.simulator.element.confirmation.ConfirmationModal;
+import dev.matswuuu.simulator.element.donate.DonateModal;
 import dev.matswuuu.simulator.game.CountableItem;
 import dev.matswuuu.simulator.game.GameObject;
 import dev.matswuuu.simulator.game.IdentifiableGameObject;
@@ -146,8 +147,21 @@ public abstract class SelectablePage<T extends GameObject> extends InventoryPage
         Button sortButton = new Button("Сортировка")
                 .setOriginAndAlign(Relative.RIGHT);
         sortButton.registerEvent(ButtonLeftActionEvent.class, event -> {
-            sortingModal.setPageContext(menu.getPlayerId(), pageId);
-            sortingModal.open();
+            DonateModal.requestState("game-object-sorter")
+                    .thenAccept(response -> {
+                        if (response.isBought()) {
+                            sortingModal.setPageContext(menu.getPlayerId(), pageId);
+                            sortingModal.open();
+                        } else {
+                            DonateModal donateModal = menu.getDonateModal();
+                            donateModal.load("game-object-sorter");
+                            donateModal.open();
+                        }
+                    })
+                    .exceptionally(e -> {
+                        LoggerUtils.error("Failed to open sorting modal", e);
+                        return null;
+                    });
         });
         return sortButton;
     }
