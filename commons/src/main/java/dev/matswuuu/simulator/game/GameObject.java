@@ -29,4 +29,7 @@ public interface GameObject {
         return null;
     }
 
+    default String getStackKey() {
+        return getName();
+    }
 }
