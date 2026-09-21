@@ -61,6 +61,7 @@ public class SortingModal extends AbstractModal {
     }
 
     public static final class SortConfig {
+
         @Getter
         private final RarityMode rarityMode;
         @Getter
@@ -95,17 +96,6 @@ public class SortingModal extends AbstractModal {
                     && orderedStatNames.equals(that.orderedStatNames);
         }
 
-        @Override
-        public int hashCode() {
-            return Objects.hash(rarityMode, statDirection, orderedStatNames);
-        }
-
-        @Override
-        public String toString() {
-            return "SortConfig{rarityMode=" + rarityMode
-                    + ", statDirection=" + statDirection
-                    + ", orderedStatNames=" + orderedStatNames + '}';
-        }
     }
 
     private static final double CONTENT_WIDTH = OrdinalCheckmarkElement.DEFAULT_WIDTH;
@@ -132,7 +122,9 @@ public class SortingModal extends AbstractModal {
     private final Map<String, OrdinalCheckmarkElement> elementsByStat = new LinkedHashMap<String, OrdinalCheckmarkElement>();
     private final List<String> selectionOrder = new ArrayList<String>();
 
+    @Getter
     private RarityMode rarityMode = RarityMode.NONE;
+    @Getter
     private StatDirection statDirection = StatDirection.DESC;
 
     /**
@@ -236,15 +228,7 @@ public class SortingModal extends AbstractModal {
     }
 
     public SortConfig getSortConfig() {
-        return new SortConfig(rarityMode, statDirection, new ArrayList<String>(selectionOrder));
-    }
-
-    public RarityMode getRarityMode() {
-        return rarityMode;
-    }
-
-    public StatDirection getStatDirection() {
-        return statDirection;
+        return new SortConfig(rarityMode, statDirection, new ArrayList<>(selectionOrder));
     }
 
     /**
@@ -353,7 +337,7 @@ public class SortingModal extends AbstractModal {
         if (orderedStatNames == null) {
             return;
         }
-        Set<String> seen = new HashSet<String>();
+        Set<String> seen = new HashSet<>();
         for (String statName : orderedStatNames) {
             if (statName == null) {
                 continue;
@@ -377,7 +361,7 @@ public class SortingModal extends AbstractModal {
         }
         String key = element.getStatName() == null ? "" : element.getStatName().toLowerCase(Locale.ROOT);
         if (element.isSelected()) {
-            selectionOrder.removeIf(name -> name != null && key.equalsIgnoreCase(name));
+            selectionOrder.removeIf(name -> key.equalsIgnoreCase(name));
             element.setOrder(0);
         } else {
             selectionOrder.add(element.getStatName());
