@@ -22,6 +22,8 @@ public class VisualObjectListener implements Listener {
     public void onPlayerSendLoadChunk(PlayerSendLoadChunkEvent event) {
         Player player = event.getPlayer();
         SimulatorPlayer simulatorPlayer = player.getBungeePlayer();
+        if (simulatorPlayer == null) return;
+
         Chunk chunk = event.getChunk();
         var objectsInChunk = visualObjectService.getWorldObjects(chunk, simulatorPlayer);
         visualObjectService.addViewers(Set.of(simulatorPlayer), objectsInChunk);
@@ -31,6 +33,8 @@ public class VisualObjectListener implements Listener {
     public void onPlayerSendUnloadChunk(PlayerSendUnloadChunkEvent event) {
         Player player = event.getPlayer();
         SimulatorPlayer simulatorPlayer = player.getBungeePlayer();
+        if (simulatorPlayer == null) return;
+
         Chunk chunk = event.getChunk();
         var objectsInChunk = visualObjectService.getWorldObjects(chunk, simulatorPlayer);
         visualObjectService.removeViewers(Set.of(simulatorPlayer), objectsInChunk);
