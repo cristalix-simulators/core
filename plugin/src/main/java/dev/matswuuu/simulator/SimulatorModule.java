@@ -74,6 +74,7 @@ import dev.matswuuu.simulator.game.pet.PetSettingsHandler;
 import dev.matswuuu.simulator.game.pet.inventory.PetDeleteItemsListener;
 import dev.matswuuu.simulator.game.pet.inventory.PetSelectableItemUpdateListener;
 import dev.matswuuu.simulator.game.pet.inventory.RequestLoadItemsPetPayloadListener;
+import dev.matswuuu.simulator.game.pet.inventory.RequestSortingStatsPetPayloadListener;
 import dev.matswuuu.simulator.game.resource.GameResource;
 import dev.matswuuu.simulator.game.resource.GameResourceFactory;
 import dev.matswuuu.simulator.game.resource.command.AddResourceCommand;
@@ -341,6 +342,7 @@ public abstract class SimulatorModule<T extends ConfigModule> extends AbstractMo
         messageService.registerListener(new RequestLoadItemsOtherPayloadListener(inventoryMenu));
         messageService.registerListener(new RequestLoadItemsAuraPayloadListener(inventoryMenu));
         messageService.registerListener(new RequestLoadItemsPetPayloadListener(petService, inventoryMenu));
+        messageService.registerListener(new RequestSortingStatsPetPayloadListener(gameObjectService, messageService));
         messageService.registerListener(new AuraSelectableItemUpdateListener(auraService));
         messageService.registerListener(new PetSelectableItemUpdateListener(petService));
         messageService.registerListener(new PetDeleteItemsListener(petService));
