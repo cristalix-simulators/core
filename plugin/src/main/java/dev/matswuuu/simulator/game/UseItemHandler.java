@@ -1,5 +1,6 @@
 package dev.matswuuu.simulator.game;
 
+import dev.matswuuu.message.MessageService;
 import dev.matswuuu.message.PayloadListener;
 import dev.matswuuu.simulator.game.payload.UseItemPayload;
 import dev.matswuuu.simulator.number.BigNumber;
@@ -17,9 +18,12 @@ public abstract class UseItemHandler<
         O extends GameObject> implements PayloadListener<UseItemPayload> {
 
     private final SimulatorPlayerService<T> playerService;
+    private final MessageService messageService;
 
-    public UseItemHandler(SimulatorPlayerService<T> playerService) {
+    public UseItemHandler(SimulatorPlayerService<T> playerService,
+                          MessageService messageService) {
         this.playerService = playerService;
+        this.messageService = messageService;
     }
 
     /**
@@ -50,6 +54,8 @@ public abstract class UseItemHandler<
             if (GenericUtils.matchByGenericSuperClass(getClass(), simulatorPlayer, item)) {
                 BigNumber usedQuantity = onUseItem(simulatorPlayer, item, quantity);
                 takeItem(simulatorPlayer, item, usedQuantity);
+                messageService.send(player, UseItemPayload.RESPONSE_CHANNEL,
+                        new UseItemPayload(payload.getItemName(), usedQuantity));
             }
         });
     }
