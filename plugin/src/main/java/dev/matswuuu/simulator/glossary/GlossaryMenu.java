@@ -15,21 +15,14 @@ import dev.matswuuu.simulator.world.SimulatorWorldService;
 import org.bukkit.entity.Player;
 
 import java.util.*;
+import java.util.function.Function;
+import java.util.stream.Collectors;
 
 public class GlossaryMenu {
 
     private static final String PET_CATEGORY = "pet";
     private static final String AURA_CATEGORY = "aura";
     private static final int PAGE_SIZE = 50;
-
-    private static final Map<String, String> CATEGORIES = createCategories();
-
-    private static Map<String, String> createCategories() {
-        Map<String, String> categories = new LinkedHashMap<>();
-        categories.put(PET_CATEGORY, "Питомцы");
-        categories.put(AURA_CATEGORY, "Ауры");
-        return categories;
-    }
 
     private final GameObjectService gameObjectService;
     private final SimulatorWorldService worldService;
@@ -46,19 +39,27 @@ public class GlossaryMenu {
         this.glossaryService = glossaryService;
     }
 
-    public void open(Player player) {
+    public void open(SimulatorPlayer simulatorPlayer) {
+        Map<String, String> categories = glossaryService.getCategories().values().stream()
+                .collect(Collectors.toMap(
+                        GlossaryCategory::id,
+                        GlossaryCategory::displayName,
+                        (a, _) -> a,
+                        LinkedHashMap::new
+                ));
+
         GlossaryMenuPayload payload = new GlossaryMenuPayload();
-        payload.setCategories(CATEGORIES);
-        messageService.send(player, GlossaryMenuPayload.OPEN_GLOSSARY_MENU, payload);
+        payload.setCategories(categories);
+        messageService.send(simulatorPlayer.getPlayer(), GlossaryMenuPayload.OPEN_GLOSSARY_MENU, payload);
     }
 
-    public void loadItems(Player player, GlossaryMenuPayload payload) {
-        SimulatorPlayer simulatorPlayer = player.getBungeePlayer();
+    public void loadItems(SimulatorPlayer simulatorPlayer, GlossaryMenuPayload payload) {
         String category = payload.getCategory();
         int offset = payload.getOffset();
 
-        List<GameObjectDefinition<?>> definitions = getCategoryDefinitions(category);
-        definitions.sort(Comparator.comparingInt(this::worldIndex).thenComparingInt(this::rarityOrdinal));
+        var definitions = getCategoryDefinitions(category).stream()
+                .sorted(Comparator.comparingInt(this::worldIndex).thenComparingInt(this::rarityOrdinal))
+                .toList();
 
         List<ObjectData> batch = new ArrayList<>();
         for (GameObjectDefinition<?> definition : LazyLoadingUtils.getBatch(definitions, PAGE_SIZE, offset)) {
@@ -83,28 +84,20 @@ public class GlossaryMenu {
         GlossaryMenuPayload response = new GlossaryMenuPayload();
         response.setTotal(definitions.size());
         response.setObjects(batch);
-        messageService.send(player, GlossaryMenuPayload.RESPONSE_GLOSSARY_MENU, response);
+        messageService.send(simulatorPlayer.getPlayer(), GlossaryMenuPayload.RESPONSE_GLOSSARY_MENU, response);
     }
 
-    private List<GameObjectDefinition<?>> getCategoryDefinitions(String category) {
-        List<GameObjectDefinition<?>> definitions = new ArrayList<>();
-        switch (category) {
-            case PET_CATEGORY:
-                definitions.addAll(gameObjectService.getAllDefinitions(PetDefinition.class));
-                break;
-            case AURA_CATEGORY:
-                definitions.addAll(gameObjectService.getAllDefinitions(AuraDefinition.class));
-                break;
-            default:
-                throw new IllegalArgumentException("Unknown glossary category: " + category);
-        }
-        return definitions;
+    private Collection<? extends GameObjectDefinition<?>> getCategoryDefinitions(String category) {
+        GlossaryCategory glossaryCategory = glossaryService.getCategories().get(category);
+        return gameObjectService.getAllDefinitions(glossaryCategory.definitionClass());
     }
 
-    private boolean isAvailable(SimulatorPlayer player,
+    private boolean isAvailable(SimulatorPlayer simulatorPlayer,
                                 GameObjectDefinition<?> definition) {
-        // TODO: Implement world check
-        return true;
+        return glossaryService.getDetails(definition.getName())
+                .flatMap(details -> worldService.getWorld(details.getWorldId()))
+                .map(world -> worldService.isAvailable(simulatorPlayer, world))
+                .orElse(false);
     }
 
     private int worldIndex(GameObjectDefinition<?> definition) {

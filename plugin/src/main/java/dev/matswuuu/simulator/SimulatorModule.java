@@ -608,7 +608,7 @@ public abstract class SimulatorModule<T extends ConfigModule> extends AbstractMo
                         .category(playerInitializer.getBindCategory())
                         .defaultKey(0x24) // J
                         .description("Глоссарий")
-                        .onPlayerPressed((player, _) -> glossaryMenu.open(player))
+                        .onPlayerPressed((player, _) -> glossaryMenu.open(player.getBungeePlayer()))
                         .build(),
                 KeyBinding.builder()
                         .category(playerInitializer.getBindCategory())
