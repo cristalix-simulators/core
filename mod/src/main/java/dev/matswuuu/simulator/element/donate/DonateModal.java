@@ -3,6 +3,7 @@ package dev.matswuuu.simulator.element.donate;
 import dev.matswuuu.message.LoggerUtils;
 import dev.matswuuu.message.MessageService;
 import dev.matswuuu.simulator.donate.payload.BuyDonateProductPayload;
+import dev.matswuuu.simulator.donate.payload.GetDonatePurchaseStatePayload;
 import dev.matswuuu.simulator.donate.payload.RequestDonateProductPayload;
 import dev.matswuuu.simulator.element.CompoundDisplay;
 import dev.matswuuu.simulator.element.confirmation.ConfirmEvent;
@@ -82,6 +83,15 @@ public class DonateModal extends AbstractModal {
                 new RequestDonateProductPayload(productId, count),
                 "sim:res-don-prod",
                 RequestDonateProductPayload.class
+        );
+    }
+
+    public static CompletableFuture<GetDonatePurchaseStatePayload> requestState(String productId) {
+        return MessageService.get().sendAndAwait(
+                GetDonatePurchaseStatePayload.REQUEST,
+                new GetDonatePurchaseStatePayload(productId),
+                GetDonatePurchaseStatePayload.RESPONSE,
+                GetDonatePurchaseStatePayload.class
         );
     }
 

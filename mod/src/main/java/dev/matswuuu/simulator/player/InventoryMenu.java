@@ -3,6 +3,7 @@ package dev.matswuuu.simulator.player;
 import com.mojang.authlib.GameProfile;
 import dev.matswuuu.simulator.SimulatorMod;
 import dev.matswuuu.simulator.element.CompoundDisplay;
+import dev.matswuuu.simulator.element.donate.DonateModal;
 import dev.matswuuu.simulator.element.menu.AbstractMenu;
 import dev.matswuuu.simulator.element.tooltip.Tooltip;
 import dev.matswuuu.simulator.game.perk.Perk;
@@ -27,6 +28,8 @@ public class InventoryMenu extends AbstractMenu {
 
     private static FakeEntityPlayer ENTITY;
 
+    @Getter
+    private DonateModal donateModal = new DonateModal();
     private double bodyWidth = 716;
     private double bodyHeight = 552;
     private CarvedRectangle leftBackground;
@@ -60,6 +63,7 @@ public class InventoryMenu extends AbstractMenu {
                 .addChild(leftBlock, rightBlock, pageIconLayout);
         getRootElement()
                 .addChild(horizontalLayout);
+        addModals(donateModal);
         setCloseKeys(SimulatorMod.OPEN_INVENTORY);
     }
 

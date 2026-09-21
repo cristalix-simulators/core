@@ -45,6 +45,7 @@ import dev.matswuuu.simulator.donate.customizer.SimulatorDonateCustomizer;
 import dev.matswuuu.simulator.donate.command.GiveFakeBalanceCommand;
 import dev.matswuuu.simulator.donate.command.OpenDonateMenuCommand;
 import dev.matswuuu.simulator.donate.listener.BuyDonateProductPayloadListener;
+import dev.matswuuu.simulator.donate.listener.GetDonatePurchaseStatePayloadListener;
 import dev.matswuuu.simulator.donate.listener.PlayerDonateEventListener;
 import dev.matswuuu.simulator.donate.listener.PlayerFlexibleNpcInteractDonateEventListener;
 import dev.matswuuu.simulator.donate.listener.RequestDonateProductPayloadListener;
@@ -348,6 +349,7 @@ public abstract class SimulatorModule<T extends ConfigModule> extends AbstractMo
         messageService.registerListener(new PetDeleteItemsListener(petService));
         messageService.registerListener(new RequestDonateProductPayloadListener(donateService, messageService));
         messageService.registerListener(new BuyDonateProductPayloadListener(donateService, messageService));
+        messageService.registerListener(new GetDonatePurchaseStatePayloadListener(messageService));
         messageService.registerListener(new RollLootBoxPayloadListener(lootBoxService, menuService, messageService));
         messageService.registerListener(new BanLootBoxRewardPayloadListener(lootBoxService));
         messageService.registerListener(new PlayerRebornPayloadListener(rebirthService));
