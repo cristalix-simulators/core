@@ -45,9 +45,9 @@ public abstract class SelectablePage<T extends GameObject> extends InventoryPage
     protected final AbstractButton<?> sortButton;
 
     protected SortingModal.SortConfig sortConfig = new SortingModal.SortConfig(
-            SortingModal.RarityMode.NONE,
+            SortingModal.RarityMode.DESC,
             SortingModal.StatDirection.DESC,
-            Collections.<String>emptyList()
+            Collections.emptyList()
     );
 
     private final List<T> items = new ArrayList<>();
@@ -144,13 +144,11 @@ public abstract class SelectablePage<T extends GameObject> extends InventoryPage
 
     private Button sortButton() {
         Button sortButton = new Button("Сортировка")
-                .setSize(new V3(150, 38))
                 .setOriginAndAlign(Relative.RIGHT);
         sortButton.registerEvent(ButtonLeftActionEvent.class, event -> {
             sortingModal.setPageContext(menu.getPlayerId(), pageId);
             sortingModal.open();
         });
-
         return sortButton;
     }
 
@@ -175,7 +173,7 @@ public abstract class SelectablePage<T extends GameObject> extends InventoryPage
     public void setSortSettingsEnabled(boolean sortEnabled) {
         sortSettingsContainer.setEnabled(sortEnabled);
         if (sortEnabled) {
-            scroll.setPos(new V3(0, 10));
+            scroll.setPos(new V3(0, sortSettingsContainer.getScaledSizeY() + 10));
             scroll.setSize(getSize().subtract(new V3(14, 38 + 10)));
         } else {
             scroll.setPos(new V3());
@@ -326,31 +324,24 @@ public abstract class SelectablePage<T extends GameObject> extends InventoryPage
      * {@link #sort(Collection)} order is preserved as-is.
      */
     protected Comparator<T> buildSortComparator() {
-        SortingModal.SortConfig config = sortConfig;
-        if (config == null) {
-            return null;
-        }
         Comparator<T> comparator = null;
-        if (config.getRarityMode() == SortingModal.RarityMode.ASC) {
-            comparator = Comparator.<T>comparingInt(item -> getRarityOrdinal(item));
-        } else if (config.getRarityMode() == SortingModal.RarityMode.DESC) {
-            comparator = Comparator.<T>comparingInt(item -> getRarityOrdinal(item)).reversed();
+        if (sortConfig.getRarityMode() == SortingModal.RarityMode.ASC) {
+            comparator = Comparator.comparingInt(SelectablePage::getRarityOrdinal);
+        } else if (sortConfig.getRarityMode() == SortingModal.RarityMode.DESC) {
+            comparator = Comparator.<T>comparingInt(SelectablePage::getRarityOrdinal).reversed();
         }
-        List<String> orderedStats = config.getOrderedStatNames();
-        if (orderedStats != null) {
-            for (final String statName : orderedStats) {
-                if (statName == null) {
-                    continue;
-                }
-                Comparator<Double> valueOrder = config.getStatDirection() == SortingModal.StatDirection.ASC
-                        ? Comparator.<Double>naturalOrder()
-                        : Comparator.<Double>reverseOrder();
-                Comparator<T> statComparator = Comparator.comparing(
-                        (T item) -> getStatValue(item, statName),
-                        Comparator.nullsLast(valueOrder)
-                );
-                comparator = comparator == null ? statComparator : comparator.thenComparing(statComparator);
+        List<String> orderedStats = sortConfig.getOrderedStatNames();
+        for (final String statName : orderedStats) {
+            if (statName == null) {
+                continue;
             }
+            Comparator<Double> valueOrder = sortConfig.getStatDirection() == SortingModal.StatDirection.ASC
+                    ? Comparator.naturalOrder() : Comparator.reverseOrder();
+            Comparator<T> statComparator = Comparator.comparing(
+                    (T item) -> getStatValue(item, statName),
+                    Comparator.nullsLast(valueOrder)
+            );
+            comparator = comparator == null ? statComparator : comparator.thenComparing(statComparator);
         }
         return comparator;
     }
@@ -372,9 +363,6 @@ public abstract class SelectablePage<T extends GameObject> extends InventoryPage
             return null;
         }
         Collection<Stat> stats = ((HasStats) item).getStats();
-        if (stats == null) {
-            return null;
-        }
         for (Stat stat : stats) {
             if (stat != null && stat.getName() != null && stat.getName().equalsIgnoreCase(statName)) {
                 return stat.getValue();
