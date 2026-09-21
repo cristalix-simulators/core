@@ -3,6 +3,7 @@ package dev.matswuuu.simulator.player;
 
 import dev.matswuuu.message.LoggerUtils;
 import dev.matswuuu.message.MessageService;
+import dev.matswuuu.simulator.element.SortingModal;
 import dev.matswuuu.simulator.element.confirmation.ConfirmEvent;
 import dev.matswuuu.simulator.element.confirmation.ConfirmationElement;
 import dev.matswuuu.simulator.element.confirmation.ConfirmationModal;
@@ -12,6 +13,10 @@ import dev.matswuuu.simulator.game.IdentifiableGameObject;
 import dev.matswuuu.simulator.player.inventory.DeleteItemsUpdatePayload;
 import dev.matswuuu.simulator.player.inventory.RequestLoadItemsPayload;
 import dev.matswuuu.simulator.player.inventory.SelectableItemUpdatePayload;
+import dev.matswuuu.simulator.rare.HasRarity;
+import dev.matswuuu.simulator.rare.Rarity;
+import dev.matswuuu.simulator.stat.HasStats;
+import dev.matswuuu.simulator.stat.Stat;
 import gg.cristalix.enginex.Enginex;
 import gg.cristalix.enginex.color.palette.ButtonColor;
 import gg.cristalix.enginex.color.palette.Palette;
@@ -36,6 +41,14 @@ public abstract class SelectablePage<T extends GameObject> extends InventoryPage
     protected final LazyVerticalScrollView<GridLayout> scroll;
     protected final Text emptyTextElement;
     protected final AbstractButton<?> deleteButton;
+    protected final SortingModal sortingModal;
+    protected final AbstractButton<?> sortButton;
+
+    protected SortingModal.SortConfig sortConfig = new SortingModal.SortConfig(
+            SortingModal.RarityMode.NONE,
+            SortingModal.StatDirection.DESC,
+            Collections.<String>emptyList()
+    );
 
     private final List<T> items = new ArrayList<>();
     private final String pageId;
@@ -76,6 +89,13 @@ public abstract class SelectablePage<T extends GameObject> extends InventoryPage
                 .setOriginAndAlign(Relative.CENTER);
 
         this.deleteButton = deleteButton();
+
+        this.sortingModal = new SortingModal();
+        sortingModal.setOnApply(this::applySortConfig);
+        menu.addModal(sortingModal);
+
+        this.sortButton = sortButton();
+        sortSettingsContainer.addChild(sortButton);
 
         setSortSettingsEnabled(false);
         setLoadingEnabled(false);
@@ -120,6 +140,18 @@ public abstract class SelectablePage<T extends GameObject> extends InventoryPage
         deleteButton.registerEvent(ButtonLeftActionEvent.class, event -> confirmationModal.open());
 
         return deleteButton;
+    }
+
+    private Button sortButton() {
+        Button sortButton = new Button("Сортировка")
+                .setSize(new V3(150, 38))
+                .setOriginAndAlign(Relative.RIGHT);
+        sortButton.registerEvent(ButtonLeftActionEvent.class, event -> {
+            sortingModal.setPageContext(menu.getPlayerId(), pageId);
+            sortingModal.open();
+        });
+
+        return sortButton;
     }
 
     private boolean isPlayerInteractionEnabled() {
@@ -243,7 +275,12 @@ public abstract class SelectablePage<T extends GameObject> extends InventoryPage
     }
 
     private void renderItems() {
-        List<SelectableItemElement<T>> elements = sort(items).stream()
+        List<T> sorted = new ArrayList<T>(sort(items));
+        Comparator<T> modalComparator = buildSortComparator();
+        if (modalComparator != null) {
+            sorted.sort(modalComparator);
+        }
+        List<SelectableItemElement<T>> elements = sorted.stream()
                 .filter(item -> !(item instanceof CountableItem)
                         || ((CountableItem) item).getQuantity().greaterThanOrEqual(1))
                 .map(this::createElement)
@@ -259,9 +296,91 @@ public abstract class SelectablePage<T extends GameObject> extends InventoryPage
     @Override
     public void open() {
         super.open();
+        refresh();
+    }
+
+    public void refresh() {
+        sortingModal.setPageContext(menu.getPlayerId(), pageId);
         reset();
         scroll.manualLoading();
         updateDeleteButton();
+    }
+
+    /**
+     * Applies a sorting configuration from {@link SortingModal} and re-renders
+     * already loaded items locally (view-only, no server state changes).
+     */
+    protected void applySortConfig(SortingModal.SortConfig config) {
+        if (config == null) {
+            return;
+        }
+        this.sortConfig = config;
+        sortingModal.setSortConfig(config);
+        renderItems();
+    }
+
+    /**
+     * Builds the modal comparator: rarity as the primary key, then one key per
+     * selected stat in priority order (lower ordinal means higher priority).
+     * Returns {@code null} when the config disables all sorting so the subclass
+     * {@link #sort(Collection)} order is preserved as-is.
+     */
+    protected Comparator<T> buildSortComparator() {
+        SortingModal.SortConfig config = sortConfig;
+        if (config == null) {
+            return null;
+        }
+        Comparator<T> comparator = null;
+        if (config.getRarityMode() == SortingModal.RarityMode.ASC) {
+            comparator = Comparator.<T>comparingInt(item -> getRarityOrdinal(item));
+        } else if (config.getRarityMode() == SortingModal.RarityMode.DESC) {
+            comparator = Comparator.<T>comparingInt(item -> getRarityOrdinal(item)).reversed();
+        }
+        List<String> orderedStats = config.getOrderedStatNames();
+        if (orderedStats != null) {
+            for (final String statName : orderedStats) {
+                if (statName == null) {
+                    continue;
+                }
+                Comparator<Double> valueOrder = config.getStatDirection() == SortingModal.StatDirection.ASC
+                        ? Comparator.<Double>naturalOrder()
+                        : Comparator.<Double>reverseOrder();
+                Comparator<T> statComparator = Comparator.comparing(
+                        (T item) -> getStatValue(item, statName),
+                        Comparator.nullsLast(valueOrder)
+                );
+                comparator = comparator == null ? statComparator : comparator.thenComparing(statComparator);
+            }
+        }
+        return comparator;
+    }
+
+    private static int getRarityOrdinal(GameObject item) {
+        if (!(item instanceof HasRarity)) {
+            return 0;
+        }
+        Rarity rarity = ((HasRarity) item).getRarity();
+        return rarity == null ? 0 : rarity.ordinal();
+    }
+
+    /**
+     * Looks up a stat value by name (case-insensitive). Returns {@code null}
+     * when the item has no such stat so the comparator puts it last.
+     */
+    protected static Double getStatValue(GameObject item, String statName) {
+        if (!(item instanceof HasStats) || statName == null) {
+            return null;
+        }
+        Collection<Stat> stats = ((HasStats) item).getStats();
+        if (stats == null) {
+            return null;
+        }
+        for (Stat stat : stats) {
+            if (stat != null && stat.getName() != null && stat.getName().equalsIgnoreCase(statName)) {
+                return stat.getValue();
+            }
+        }
+        return null;
     }
 
 }
