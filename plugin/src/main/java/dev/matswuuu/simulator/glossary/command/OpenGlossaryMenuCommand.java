@@ -1,6 +1,7 @@
 package dev.matswuuu.simulator.glossary.command;
 
 import dev.matswuuu.simulator.glossary.GlossaryMenu;
+import dev.matswuuu.simulator.player.SimulatorPlayer;
 import dev.matswuuu.simulator.util.CommandUtils;
 import org.bukkit.entity.Player;
 import ru.cristalix.core.commander.BukkitCommand;
@@ -21,7 +22,8 @@ public class OpenGlossaryMenuCommand extends BukkitCommand {
     @Override
     protected void onHandle(BukkitCommandExecution execution) {
         Player player = execution.getSender().getPlayer();
-        glossaryMenu.open(player);
+        SimulatorPlayer simulatorPlayer = player.getBungeePlayer();
+        glossaryMenu.open(simulatorPlayer);
     }
 
 }
