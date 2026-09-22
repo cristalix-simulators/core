@@ -96,8 +96,7 @@ public class SortingModal extends AbstractModal {
 
     }
 
-    private static final double CONTENT_WIDTH = OrdinalCheckmarkElement.DEFAULT_WIDTH;
-    private static final double X = CONTENT_WIDTH * 2 + 8 + 14;
+    private static final double X = OrdinalCheckmarkElement.DEFAULT_WIDTH * 2 + 8 + 14;
     private static final double MAX_STATS_HEIGHT = 5 * OrdinalCheckmarkElement.ROW_HEIGHT + 4 * 6;
 
     private static final String RARITY_ASC_LABEL = "Сначала менее редкие \uE0BB";
@@ -114,8 +113,8 @@ public class SortingModal extends AbstractModal {
     private final DropDownList directionDropdown;
     private final VerticalScrollView<GridLayout> statsList;
 
-    private final Map<String, OrdinalCheckmarkElement> elementsByStat = new LinkedHashMap<String, OrdinalCheckmarkElement>();
-    private final List<String> selectionOrder = new ArrayList<String>();
+    private final Map<String, OrdinalCheckmarkElement> elementsByStat = new LinkedHashMap<>();
+    private final List<String> selectionOrder = new ArrayList<>();
 
     @Getter
     private RarityMode rarityMode = RarityMode.DESC;
@@ -156,7 +155,7 @@ public class SortingModal extends AbstractModal {
         });
 
         this.statsList = new VerticalScrollView<>(GridLayout.class)
-                .setSize(new V3(X, MAX_STATS_HEIGHT));
+                .setSize(new V3(X - 14, MAX_STATS_HEIGHT));
         statsList.getLayout()
                 .setColumns(2)
                 .setSpacing(8);
@@ -241,9 +240,6 @@ public class SortingModal extends AbstractModal {
      * (case-insensitive) are applied once.
      */
     public SortingModal setSortConfig(SortConfig config) {
-        if (config == null) {
-            return this;
-        }
         this.pendingSortConfig = new SortConfig(
                 config.getRarityMode(),
                 config.getStatDirection(),
@@ -252,7 +248,7 @@ public class SortingModal extends AbstractModal {
         this.rarityMode = pendingSortConfig.getRarityMode();
         this.statDirection = pendingSortConfig.getStatDirection();
 
-        rarityDropdown.setSelected(rarityMode == RarityMode.ASC ? 1 : rarityMode == RarityMode.DESC ? 2 : 0, false);
+        rarityDropdown.setSelected(rarityMode == RarityMode.ASC ? 0 : rarityMode == RarityMode.DESC ? 1 : 0, false);
         directionDropdown.setSelected(statDirection == StatDirection.ASC ? 1 : 0, false);
 
         applyStatSelection(pendingSortConfig.getOrderedStatNames());
@@ -315,7 +311,7 @@ public class SortingModal extends AbstractModal {
                 OrdinalCheckmarkElement element = new OrdinalCheckmarkElement(
                                 range.getName(),
                                 range.getDisplayName(),
-                                CONTENT_WIDTH
+                                OrdinalCheckmarkElement.DEFAULT_WIDTH
                         )
                         .setItem(range.getName(), range.getDisplayName(), range.getDisplayValue())
                         .setOnToggle(this::toggleStat);
