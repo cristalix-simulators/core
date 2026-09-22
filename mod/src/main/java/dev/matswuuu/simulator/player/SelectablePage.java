@@ -155,6 +155,10 @@ public abstract class SelectablePage<T extends GameObject> extends InventoryPage
                         } else {
                             DonateModal donateModal = menu.getDonateModal();
                             donateModal.load("game-object-sorter");
+                            donateModal.setOnSuccessPurchase(() -> {
+                                sortingModal.setPageContext(menu.getPlayerId(), pageId);
+                                sortingModal.open();
+                            });
                             donateModal.open();
                         }
                     })
@@ -323,9 +327,6 @@ public abstract class SelectablePage<T extends GameObject> extends InventoryPage
      * already loaded items locally (view-only, no server state changes).
      */
     protected void applySortConfig(SortingModal.SortConfig config) {
-        if (config == null) {
-            return;
-        }
         this.sortConfig = config;
         sortingModal.setSortConfig(config);
         renderItems();

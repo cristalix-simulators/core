@@ -4,6 +4,7 @@ import dev.matswuuu.simulator.element.menu.AbstractMenu;
 import gg.cristalix.enginex.color.palette.Palette;
 import gg.cristalix.enginex.element.Container;
 import gg.cristalix.enginex.element.Text;
+import gg.cristalix.enginex.element.carved.CarvedRectangle;
 import gg.cristalix.enginex.event.input.MouseLeftClickEvent;
 import gg.cristalix.enginex.math.Relative;
 import gg.cristalix.enginex.math.V3;
@@ -26,7 +27,7 @@ import java.util.function.Consumer;
  * Selected visuals are driven by checkmark/order colors and background outline only;
  * the row stays clickable when selected so it can be deselected.
  */
-public class OrdinalCheckmarkElement extends Container {
+public class OrdinalCheckmarkElement extends CarvedRectangle {
 
     public static final double DEFAULT_WIDTH = 300;
     public static final double ROW_HEIGHT = 32;

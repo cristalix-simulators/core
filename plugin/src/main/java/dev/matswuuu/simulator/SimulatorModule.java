@@ -58,6 +58,7 @@ import dev.matswuuu.simulator.event.listener.PlayerFlexibleNpcInteractEventEvent
 import dev.matswuuu.simulator.game.GameObject;
 import dev.matswuuu.simulator.game.GameObjectConfig;
 import dev.matswuuu.simulator.game.GameObjectService;
+import dev.matswuuu.simulator.game.GameObjectSorterDonateProcessor;
 import dev.matswuuu.simulator.game.aura.AuraFactory;
 import dev.matswuuu.simulator.game.aura.AuraService;
 import dev.matswuuu.simulator.game.booster.StatBoosterItem;
@@ -560,6 +561,7 @@ public abstract class SimulatorModule<T extends ConfigModule> extends AbstractMo
         donateService.registerProcessor(new AwakeningProtectionCatalystDonateProcessor(gameObjectService, playerService));
         donateService.registerProcessor(new EventDonateProcessor(eventService));
         donateService.registerProcessor(new CargoModuleDonateProcessor(perkService));
+        donateService.registerProcessor(new GameObjectSorterDonateProcessor());
 
         this.boosterService = new BoosterService(socketClient, SimulatorPlugin.NAMESPACE);
         boosterService.registerBoosterHandler(new GlobalStatBoosterHandler(statService, () -> boosterService.getRunningBoosters(), tabService, gameObjectService));
