@@ -1,12 +1,16 @@
 package dev.matswuuu.simulator.player;
 
 import com.mojang.authlib.GameProfile;
+import dev.matswuuu.message.LoggerUtils;
+import dev.matswuuu.message.MessageService;
 import dev.matswuuu.simulator.SimulatorMod;
 import dev.matswuuu.simulator.element.CompoundDisplay;
 import dev.matswuuu.simulator.element.donate.DonateModal;
 import dev.matswuuu.simulator.element.menu.AbstractMenu;
 import dev.matswuuu.simulator.element.tooltip.Tooltip;
+import dev.matswuuu.simulator.game.payload.UseItemPayload;
 import dev.matswuuu.simulator.game.perk.Perk;
+import dev.matswuuu.simulator.number.BigNumber;
 import dev.xdark.clientapi.entity.FakeEntityPlayer;
 import gg.cristalix.enginex.element.Text;
 import gg.cristalix.enginex.element.carved.CarvedRectangle;
@@ -164,6 +168,26 @@ public class InventoryMenu extends AbstractMenu {
         } else {
             activePage.open();
         }
+    }
+
+    public void useItem(String itemName,
+                        BigNumber quantity,
+                        Runnable onUsed,
+                        Runnable onFail) {
+        MessageService.get().sendAndAwait(
+                UseItemPayload.CHANNEL,
+                new UseItemPayload(itemName, quantity),
+                UseItemPayload.RESPONSE_CHANNEL,
+                UseItemPayload.class
+        ).whenComplete((response, throwable) -> {
+            if (throwable != null) {
+                LoggerUtils.error("Unexpected error while using item", throwable);
+                raiseError("§cПроизошла непредвиденная ошибка");
+                return;
+            }
+            onUsed.run();
+            close();
+        });
     }
 
 }
