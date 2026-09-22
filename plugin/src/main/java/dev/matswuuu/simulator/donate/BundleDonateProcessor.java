@@ -36,7 +36,7 @@ public class BundleDonateProcessor implements DonateProcessor<SimulatorPlayer, V
         DonateBundle bundle = getBundle(purchaseData.id()).orElseThrow();
         bundle.getProducts().forEach((productId, quantity) ->
             donateService.processPurchase(simulatorPlayer,
-                    new PurchaseData<>(productId, quantity, null, null))
+                    new PurchaseData<>(productId, quantity * purchaseData.count(), null, null))
         );
     }
 
