@@ -82,4 +82,8 @@ public class NumberUtils {
         return number >= 1 && number <= 3999;
     }
 
+    public String formatPercent(double value) {
+        return String.valueOf(Math.round(value * 100));
+    }
+
 }

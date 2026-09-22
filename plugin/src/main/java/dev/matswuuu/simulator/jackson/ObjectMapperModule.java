@@ -20,6 +20,7 @@ import dev.matswuuu.simulator.game.booster.config.BoosterItemDefinition;
 import dev.matswuuu.simulator.game.booster.config.BoosterItemDefinitionMixin;
 import dev.matswuuu.simulator.game.booster.persistent.StatBoosterItemDocument;
 import dev.matswuuu.simulator.game.perk.Perk;
+import dev.matswuuu.simulator.game.perk.VipPerk;
 import dev.matswuuu.simulator.game.pet.persistent.PetDocument;
 import dev.matswuuu.simulator.game.resource.GameResource;
 import dev.matswuuu.simulator.game.resource.persistent.GameResourceDocument;
@@ -112,6 +113,7 @@ public class ObjectMapperModule implements AppModule {
                     new NamedType(Aura.class, Aura.TYPE),
                     new NamedType(Pet.class, Pet.TYPE),
                     new NamedType(Perk.class, Perk.TYPE),
+                    new NamedType(VipPerk.class, VipPerk.TYPE),
                     new NamedType(StatBoosterItem.class, StatBoosterItem.TYPE),
                     new NamedType(AwakeningProtectionCatalyst.class, AwakeningProtectionCatalyst.TYPE),
 

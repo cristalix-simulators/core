@@ -16,7 +16,7 @@ import dev.matswuuu.simulator.leaderboard.LeaderboardConfig;
 import dev.matswuuu.simulator.lootbox.config.LootBoxConfig;
 import dev.matswuuu.simulator.mongo.MongoConfig;
 import dev.matswuuu.simulator.player.config.PlayerConfig;
-import dev.matswuuu.simulator.player.config.VipConfig;
+import dev.matswuuu.simulator.vip.config.VipConfig;
 import dev.matswuuu.simulator.player.inventory.InventoryConfig;
 import dev.matswuuu.simulator.quest.config.QuestConfig;
 import dev.matswuuu.simulator.rebirth.config.RebirthConfig;

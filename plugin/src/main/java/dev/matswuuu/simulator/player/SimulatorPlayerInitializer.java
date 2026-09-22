@@ -24,6 +24,7 @@ import dev.matswuuu.simulator.restart.RestartConstants;
 import dev.matswuuu.simulator.settings.PlayerSettingsService;
 import dev.matswuuu.simulator.stat.StatService;
 import dev.matswuuu.simulator.util.PlayerUtils;
+import dev.matswuuu.simulator.vip.VipService;
 import dev.matswuuu.simulator.visual.VisualObjectService;
 import dev.matswuuu.simulator.world.SimulatorWorldService;
 import gg.cristalix.wada.Wada;
@@ -59,6 +60,7 @@ public abstract class SimulatorPlayerInitializer<T extends SimulatorPlayer> {
     protected final BattlePassService battlePassService;
     protected final BoosterService boosterService;
     protected final RebirthService rebirthService;
+    protected final VipService vipService;
 
     protected SimulatorPlayerInitializer(String bindCategory,
                                          SimulatorWorldService worldService,
@@ -77,7 +79,8 @@ public abstract class SimulatorPlayerInitializer<T extends SimulatorPlayer> {
                                          GuideService guideService,
                                          BattlePassService battlePassService,
                                          BoosterService boosterService,
-                                         RebirthService rebirthService) {
+                                         RebirthService rebirthService,
+                                         VipService vipService) {
         this.bindCategory = bindCategory;
         this.worldService = worldService;
         this.playerService = playerService;
@@ -96,6 +99,7 @@ public abstract class SimulatorPlayerInitializer<T extends SimulatorPlayer> {
         this.battlePassService = battlePassService;
         this.boosterService = boosterService;
         this.rebirthService = rebirthService;
+        this.vipService = vipService;
     }
 
     public void addKeyBindings(KeyBinding... keyBindings) {
@@ -151,6 +155,9 @@ public abstract class SimulatorPlayerInitializer<T extends SimulatorPlayer> {
 
         rebirthService.restoreRewards(simulatorPlayer);
         boosterService.applyActiveBoosters(player);
+        if (simulatorPlayer.isVip()) {
+            vipService.initVip(simulatorPlayer);
+        }
 
         Wada.get().getKeyBindingManager().add(player, keyBindings);
     }

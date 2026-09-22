@@ -1,7 +1,6 @@
-package dev.matswuuu.simulator.player.config;
+package dev.matswuuu.simulator.vip.config;
 
-import jakarta.validation.constraints.NotBlank;
-import jakarta.validation.constraints.NotNull;
+import jakarta.validation.constraints.*;
 import lombok.Data;
 
 import java.time.Duration;
@@ -12,5 +11,8 @@ import java.util.Map;
 public class VipConfig {
 
     private Map<@NotBlank String, @NotNull Duration> periods = Collections.emptyMap();
+    @Max(1)
+    @Min(0)
+    private double battlePassXpBonusMultiplier;
 
 }

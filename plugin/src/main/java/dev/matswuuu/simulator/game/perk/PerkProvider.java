@@ -8,6 +8,6 @@ import java.util.Collection;
 @FunctionalInterface
 public interface PerkProvider<T extends SimulatorPlayer> {
 
-    Collection<Perk> createPerks(T simulatorPlayer);
+    Collection<? extends Perk> createPerks(T simulatorPlayer);
 
 }

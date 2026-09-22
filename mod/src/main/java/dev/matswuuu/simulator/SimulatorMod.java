@@ -13,6 +13,7 @@ import dev.matswuuu.simulator.game.IdentifiableGameObject;
 import dev.matswuuu.simulator.game.booster.BoosterItem;
 import dev.matswuuu.simulator.game.booster.StatBoosterItem;
 import dev.matswuuu.simulator.game.perk.Perk;
+import dev.matswuuu.simulator.game.perk.VipPerk;
 import dev.matswuuu.simulator.game.resource.GameResource;
 import dev.matswuuu.simulator.glossary.GlossaryMenuManager;
 import dev.matswuuu.simulator.guide.GuideMenu;
@@ -73,6 +74,7 @@ public abstract class SimulatorMod extends Mod {
 
         GameObject.REGISTRY.registerSubtype(GameResource.TYPE, GameResource.class);
         GameObject.REGISTRY.registerSubtype(Perk.TYPE, Perk.class);
+        GameObject.REGISTRY.registerSubtype(VipPerk.TYPE, VipPerk.class);
         GameObject.REGISTRY.registerSubtype(StatBoosterItem.TYPE, StatBoosterItem.class);
         GameObject.REGISTRY.registerSubtype(AwakeningProtectionCatalyst.TYPE, AwakeningProtectionCatalyst.class);
 
@@ -82,6 +84,7 @@ public abstract class SimulatorMod extends Mod {
         MessageUtils.registerDeserializer(ItemDisplay.REGISTRY);
         MessageUtils.registerDeserializer(GameObject.REGISTRY);
         MessageUtils.registerDeserializer(IdentifiableGameObject.class, GameObject.REGISTRY);
+        MessageUtils.registerDeserializer(Perk.class, GameObject.REGISTRY);
         MessageUtils.registerDeserializer(LootBoxOption.REGISTRY);
         MessageUtils.registerDeserializer(WorldEntity.REGISTRY);
         MessageUtils.registerDeserializer(WorldEntity.REGISTRY);

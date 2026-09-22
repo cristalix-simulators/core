@@ -1,29 +1,34 @@
 package dev.matswuuu.simulator.game.perk;
 
-import dev.matswuuu.config.ConfigSupplier;
 import dev.matswuuu.simulator.game.GameObjectService;
-import dev.matswuuu.simulator.game.perk.config.PerkConfig;
 import dev.matswuuu.simulator.game.perk.config.PerkDefinition;
 import dev.matswuuu.simulator.player.SimulatorPlayer;
 
-import java.util.HashSet;
-import java.util.Map;
-import java.util.Objects;
-import java.util.Set;
+import java.util.*;
 import java.util.stream.Collectors;
 
 public class PerkService {
 
     private final Set<PerkProvider<?>> perkProviders = new HashSet<>();
 
-    public PerkService(GameObjectService gameObjectService,
-                       ConfigSupplier<PerkConfig> perkConfig) {
+    public PerkService(GameObjectService gameObjectService) {
+        registerPerkProvider(simulatorPlayer ->
+                simulatorPlayer.getPurchasedDonate().keySet().stream()
+                        .map(gameObjectService::getDefinition)
+                        .filter(Optional::isPresent)
+                        .map(Optional::get)
+                        .filter(definition -> definition.getClass() == PerkDefinition.class)
+                        .map(perkDefinition -> gameObjectService.<PerkDefinition, Perk>create((PerkDefinition) perkDefinition))
+                        .collect(Collectors.toSet())
+        );
         registerPerkProvider(simulatorPlayer -> {
-            Map<String, Integer> purchasedDonate = simulatorPlayer.getPurchasedDonate();
-            return perkConfig.get().getPerks().stream()
-                    .filter(perk -> purchasedDonate.containsKey(perk.getName())) // Assume that Perk#getName == donate id
-                    .map(perk -> gameObjectService.<Perk, PerkDefinition>create(perk.getName()))
-                    .collect(Collectors.toSet());
+            if (!simulatorPlayer.isVip()) {
+                return Collections.emptySet();
+            }
+
+            VipPerk vipPerk = gameObjectService.create("vip-perk");
+            vipPerk.setEndTime(simulatorPlayer.getVipEndTime());
+            return Set.of(vipPerk);
         });
     }
 

@@ -5,6 +5,7 @@ import dev.matswuuu.simulator.bot.SendBotNotificationPayload;
 import dev.matswuuu.simulator.chat.ChatConstant;
 import dev.matswuuu.simulator.chat.ChatService;
 import dev.matswuuu.simulator.chat.PlayerSendChatMessagePayload;
+import dev.matswuuu.simulator.player.SimulatorPlayer;
 import gg.cristalix.wada.component.multichat.event.PlayerMultiChatEvent;
 import lombok.extern.slf4j.Slf4j;
 import net.md_5.bungee.api.chat.BaseComponent;
@@ -37,12 +38,14 @@ public class PlayerChatListener implements Listener {
         event.setCancelled(true);
 
         Player player = event.getPlayer();
+        SimulatorPlayer simulatorPlayer = player.getBungeePlayer();
         UUID playerId = player.getUniqueId();
         String message = event.getMessage();
         RealmId currentRealmId = realmService.getCurrentRealmInfo().getRealmId();
 
         Map<String, Object> metadata = Map.of(
-                ChatConstant.REALM, currentRealmId.getId()
+                ChatConstant.REALM, currentRealmId.getId(),
+                ChatConstant.VIP, simulatorPlayer.isVip()
         );
 
         var chatPayload = new PlayerSendChatMessagePayload(
