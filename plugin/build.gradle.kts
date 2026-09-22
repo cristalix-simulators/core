@@ -24,9 +24,19 @@ dependencies {
     compileOnlyApi(rootProject.libs.bukkit.api)
     api(rootProject.libs.wada)
     api(rootProject.libs.wada.addons)
+
+    testImplementation("org.junit.jupiter:junit-jupiter:5.10.2")
+    testRuntimeOnly("org.junit.platform:junit-platform-launcher")
+    testRuntimeOnly("it.unimi.dsi:fastutil:8.5.18")
+    testRuntimeOnly(rootProject.libs.bukkit.api) {
+        isTransitive = false
+    }
 }
 
 tasks {
+    test {
+        useJUnitPlatform()
+    }
     jar {
         dependsOn(configurations.runtimeClasspath)
     }
