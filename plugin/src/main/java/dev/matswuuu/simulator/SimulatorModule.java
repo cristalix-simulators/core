@@ -457,7 +457,7 @@ public abstract class SimulatorModule<T extends ConfigModule> extends AbstractMo
         this.awakeningService = new AwakeningService(visualObjectService, plugin, configModule.getAwakeningConfig(), requirementService);
 
         gameObjectService.registerFactory(new GameResourceFactory());
-        gameObjectService.registerFactory(new BoosterItemFactory());
+        gameObjectService.registerFactory(new BoosterItemFactory(statService));
         gameObjectService.registerFactory(new AwakeningProtectionCatalystFactory());
         gameObjectService.registerFactory(new AuraFactory(statService, awakeningService));
         gameObjectService.registerFactory(new PetFactory(statService, awakeningService));

@@ -3,8 +3,15 @@ package dev.matswuuu.simulator.game.booster;
 import dev.matswuuu.simulator.game.GameObjectFactory;
 import dev.matswuuu.simulator.game.booster.config.StatBoosterItemDefinition;
 import dev.matswuuu.simulator.number.BigNumber;
+import dev.matswuuu.simulator.stat.StatService;
 
 public class BoosterItemFactory implements GameObjectFactory<StatBoosterItemDefinition, StatBoosterItem> {
+
+    private final StatService statService;
+
+    public BoosterItemFactory(StatService statService) {
+        this.statService = statService;
+    }
 
     @Override
     public Class<?> getDefinitionType() {
@@ -29,6 +36,7 @@ public class BoosterItemFactory implements GameObjectFactory<StatBoosterItemDefi
             item.setItemDisplay(definition.getItemDisplay());
             item.setBoosterType(definition.getBoosterType());
             item.setStat(definition.getStat().copy());
+            statService.enrich(item.getStat());
             item.setDuration(definition.getDuration());
             item.setEmoji(definition.getEmoji());
         }

@@ -68,10 +68,9 @@ public class StatService {
 
     public void enrich(StatRangeSet statRangeSet) {
         for (StatRange<?> range : statRangeSet.getStats()) {
-            getStatDefinition(range.getName()).ifPresent(statDefinition -> {
-                range.setDisplayName(statDefinition.getDisplayName());
-                range.setTextureDisplay(statDefinition.getTextureDisplay());
-            });
+            StatDefinition statDefinition = requireStatDefinition(range.getName());
+            range.setDisplayName(statDefinition.getDisplayName());
+            range.setTextureDisplay(statDefinition.getTextureDisplay());
         }
     }
 
@@ -80,10 +79,9 @@ public class StatService {
     }
 
     public void enrich(Stat stat) {
-        getStatDefinition(stat.getName()).ifPresent(statDefinition -> {
-            stat.setDisplayName(statDefinition.getDisplayName());
-            stat.setTextureDisplay(statDefinition.getTextureDisplay());
-        });
+        StatDefinition statDefinition = requireStatDefinition(stat.getName());
+        stat.setDisplayName(statDefinition.getDisplayName());
+        stat.setTextureDisplay(statDefinition.getTextureDisplay());
     }
 
 }
