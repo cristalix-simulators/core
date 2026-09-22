@@ -136,6 +136,7 @@ import dev.matswuuu.simulator.player.listener.ModLoadedEventListener;
 import dev.matswuuu.simulator.player.listener.PlayerDataLoadEventListener;
 import dev.matswuuu.simulator.player.listener.PlayerJoinEventListener;
 import dev.matswuuu.simulator.rebirth.config.RebirthConfig;
+import dev.matswuuu.simulator.rebirth.talent.ResetRebirthTalentTreeDonateProcessor;
 import dev.matswuuu.simulator.requriement.RequirementService;
 import dev.matswuuu.simulator.requriement.handler.player.PlayerCompleteQuestRequirementHandler;
 import dev.matswuuu.simulator.requriement.handler.player.PlayerJoinEventRequirementHandler;
@@ -168,7 +169,7 @@ import dev.matswuuu.simulator.stat.HasStatsDefinition;
 import dev.matswuuu.simulator.stat.StatService;
 import dev.matswuuu.simulator.rebirth.talent.TalentService;
 import dev.matswuuu.simulator.rebirth.listener.OpenRebirthTalentTreeListener;
-import dev.matswuuu.simulator.rebirth.talent.listener.TalentStateSyncListener;
+import dev.matswuuu.simulator.rebirth.talent.listener.RebirthTalentListener;
 import dev.matswuuu.simulator.stat.range.StatRangeSet;
 import dev.matswuuu.simulator.tutorial.listener.PlayerFlexibleNpcInteractTutorialEventListener;
 import dev.matswuuu.simulator.reward.RewardService;
@@ -313,7 +314,7 @@ public abstract class SimulatorModule<T extends ConfigModule> extends AbstractMo
         pluginManager.registerEvents(new PermissionListener(permissionService), plugin);
         pluginManager.registerEvents(new PlayerJoinLeaderboardEventListener(leaderboardService), plugin);
         pluginManager.registerEvents(new VisualObjectListener(visualObjectService), plugin);
-        pluginManager.registerEvents(new TalentStateSyncListener(talentService), plugin);
+        pluginManager.registerEvents(new RebirthTalentListener(talentService), plugin);
         pluginManager.registerEvents(new PlayerChatListener(IRealmService.get(), CoreApi.get().getSocketClient(), chatService), plugin);
 
         pluginManager.registerEvents(new WorldListener(worldService), plugin);
@@ -528,7 +529,8 @@ public abstract class SimulatorModule<T extends ConfigModule> extends AbstractMo
 
         this.talentService = new TalentService(
                 configModule.getWadaConfigModule().getTalentManagerCustomizer(),
-                playerService
+                rewardService,
+                configModule.getRebirthConfig()
         );
 
         this.worldDisplayManager = new WorldDisplayManager(visualObjectService, worldService, configModule.getWorldDisplayConfig());
@@ -573,6 +575,7 @@ public abstract class SimulatorModule<T extends ConfigModule> extends AbstractMo
         donateService.registerProcessor(new CargoModuleDonateProcessor(perkService));
         donateService.registerProcessor(new VipDonateProcessor(configModule.getVipConfig(), vipService));
         donateService.registerProcessor(new GameObjectSorterDonateProcessor());
+        donateService.registerProcessor(new ResetRebirthTalentTreeDonateProcessor(talentService));
 
         this.boosterService = new BoosterService(socketClient, SimulatorPlugin.NAMESPACE);
         boosterService.registerBoosterHandler(new GlobalStatBoosterHandler(statService, () -> boosterService.getRunningBoosters(), tabService, gameObjectService));

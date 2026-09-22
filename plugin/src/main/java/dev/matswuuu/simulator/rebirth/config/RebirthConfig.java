@@ -6,6 +6,7 @@ import dev.matswuuu.simulator.stat.Stat;
 import dev.matswuuu.simulator.reward.config.StatReward;
 import it.unimi.dsi.fastutil.ints.Int2ObjectOpenHashMap;
 import jakarta.validation.Valid;
+import jakarta.validation.constraints.NotBlank;
 import jakarta.validation.constraints.NotEmpty;
 import lombok.Data;
 
@@ -18,6 +19,9 @@ public class RebirthConfig {
 
     @NotEmpty
     private Set<@Valid RebirthLevelProperties> levels;
+    @NotEmpty
+    private Map<@NotBlank String, @Valid RebirthTalentNode> talentNodes;
+
     private Map<Integer, RebirthLevelProperties> cacheLevels;
 
     public void setLevels(Set<RebirthLevelProperties> levels) {

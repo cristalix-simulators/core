@@ -40,11 +40,7 @@ public class GameObjectRewardHandler implements RewardHandler<
                                       GameObjectReward previousReward,
                                       GameObjectReward nextReward) {
         GameObjectDefinition<?> definition = gameObjectService.requireDefinition(nextReward.getName());
-
-        String info = definition.getDescription();
-        if (definition instanceof GameResourceDefinition) {
-            info = "§a%s §7- %s".formatted(nextReward.getQuantity().getFormatted(), info);
-        }
+        String info = "§a%s".formatted(nextReward.getQuantity().getFormatted());
 
         return Description.builder()
                 .displayName(definition.getDisplayName())
