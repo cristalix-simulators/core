@@ -1,6 +1,7 @@
 package dev.matswuuu.simulator.game;
 
 import dev.matswuuu.config.ConfigSupplier;
+import dev.matswuuu.simulator.util.GenericUtils;
 import org.jetbrains.annotations.NotNull;
 
 import java.util.*;
@@ -48,13 +49,14 @@ public class GameObjectService {
 
     @SuppressWarnings("unchecked")
     public <P, T extends GameObject> GameObjectFactory<P, T> getFactory(P properties) {
-        for (Map.Entry<Class<?>, GameObjectFactory<?, ?>> entry : factories.entrySet()) {
-            if (entry.getKey().isInstance(properties)) {
-                return (GameObjectFactory<P, T>) entry.getValue();
-            }
-        }
-
-        throw new IllegalArgumentException("No game object factory for properties: " + properties.getClass().getName());
+        Class<?> objectClass = properties.getClass();
+        return factories.entrySet().stream()
+                .filter(entry -> entry.getKey().isInstance(properties))
+                .min(Comparator.comparingInt(entry ->
+                        GenericUtils.inheritanceDistance(objectClass, entry.getKey())))
+                .map(e -> ((GameObjectFactory<P, T>) e.getValue()))
+                .orElseThrow(() -> new IllegalArgumentException(
+                        "No game object factory for properties: %s".formatted(properties.getClass().getName())));
     }
 
     @NotNull
@@ -62,7 +64,7 @@ public class GameObjectService {
     public <T extends GameObject, P extends GameObjectDefinition<? extends T>> P requireDefinition(String name) {
         GameObjectDefinition<?> definition = allDefinitions.get(name);
         if (definition == null) {
-            throw new IllegalStateException("No definition for name: " + name);
+            throw new IllegalStateException("No definition for name: %s".formatted(name));
         }
         return (P) definition;
     }
