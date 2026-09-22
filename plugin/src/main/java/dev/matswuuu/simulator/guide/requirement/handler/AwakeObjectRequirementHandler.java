@@ -27,8 +27,8 @@ public class AwakeObjectRequirementHandler implements RequirementHandler<GuideRe
     public Description getDescription(GuideRequirementContext context,
                                       AwakeObjectRequirement requirement) {
         return Description.builder()
-                .displayName("Пробудите " + requirement.getObjectType())
-                .info("Пробудите " + requirement.getObjectType())
+                .displayName("Пробудите питомца")
+                .info("Пробудите питомца")
                 .build();
     }
 

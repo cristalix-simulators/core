@@ -6,13 +6,16 @@ import dev.matswuuu.simulator.guide.requirement.BuyShopProductRequirement;
 import dev.matswuuu.simulator.number.BigNumber;
 import dev.matswuuu.simulator.player.SimulatorPlayer;
 import dev.matswuuu.simulator.requriement.context.GuideRequirementContext;
+import dev.matswuuu.simulator.requriement.context.RequirementContext;
+import dev.matswuuu.simulator.requriement.handler.AbstractRequirementHandler;
 import dev.matswuuu.simulator.requriement.handler.RequirementHandler;
 import dev.matswuuu.simulator.shop.ShopService;
 import dev.matswuuu.simulator.shop.Shop;
 import dev.matswuuu.simulator.shop.ShopProduct;
 import dev.matswuuu.simulator.util.Description;
 
-public class BuyShopProductRequirementHandler implements RequirementHandler<GuideRequirementContext, BuyShopProductRequirement> {
+public class BuyShopProductRequirementHandler<C extends RequirementContext>
+        extends AbstractRequirementHandler<C, BuyShopProductRequirement> {
 
     private final ShopService shopService;
 
@@ -26,15 +29,7 @@ public class BuyShopProductRequirementHandler implements RequirementHandler<Guid
     }
 
     @Override
-    public BigNumber getCompleted(GuideRequirementContext context,
-                                  BuyShopProductRequirement requirement) {
-        SimulatorPlayer target = context.getSimulatorPlayer();
-        GuideState guideState = target.getGuideState();
-        return guideState.getProgress(requirement.getId());
-    }
-
-    @Override
-    public Description getDescription(GuideRequirementContext context,
+    public Description getDescription(C context,
                                       BuyShopProductRequirement requirement) {
         Shop shop = shopService.getShop(requirement.getShopName())
                 .orElseThrow(() -> new IllegalStateException(

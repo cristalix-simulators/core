@@ -1,12 +1,33 @@
 package dev.matswuuu.simulator.requriement.context;
 
+import dev.matswuuu.simulator.battlepass.PlayerBattlePassStore;
 import dev.matswuuu.simulator.battlepass.config.BattlePassQuest;
 import dev.matswuuu.simulator.battlepass.config.BattlePassQuestCategory;
+import dev.matswuuu.simulator.number.BigNumber;
 import dev.matswuuu.simulator.player.SimulatorPlayer;
+import dev.matswuuu.simulator.requriement.config.Requirement;
+import dev.matswuuu.simulator.requriement.handler.RequirementHandler;
 import lombok.Getter;
 
 @Getter
 public class BattlePassRequirementContext extends PlayerRequirementContext {
+
+    public static final RequirementHandler<BattlePassRequirementContext, ?> HANDLER = new RequirementHandler<>() {
+
+        @Override
+        public BigNumber getRequired(Requirement requirement) {
+            return null;
+        }
+
+        @Override
+        public BigNumber getCompleted(BattlePassRequirementContext context, Requirement requirement) {
+            SimulatorPlayer simulatorPlayer = context.getSimulatorPlayer();
+            BattlePassQuestCategory category = context.getCategory();
+            PlayerBattlePassStore battlePassStore = simulatorPlayer.getBattlePassStore();
+            return battlePassStore.getProgress(category.getId(), requirement.getId());
+        }
+
+    };
 
     private final BattlePassQuestCategory category;
     private final BattlePassQuest quest;

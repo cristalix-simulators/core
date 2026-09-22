@@ -36,6 +36,7 @@ public class GuideMenu extends AbstractMenu {
     private Button startGuideButton;
 
     private ProgressBar progressBar;
+    private VerticalLayout textLayout;
     private DetailsElement activeDetails;
 
     public GuideMenu() {
@@ -92,11 +93,13 @@ public class GuideMenu extends AbstractMenu {
     private CarvedRectangle rightBlock() {
         this.progressBar = new ProgressBar()
                 .setSize(new V3(808 - 28, 32));
+        this.textLayout = new VerticalLayout()
+                .setSpacing(10);
 
         VerticalLayout layout = new VerticalLayout()
                 .setSpacing(14)
                 .setPos(new V3(14, 14))
-                .addChild(progressBar);
+                .addChild(progressBar, textLayout);
 
         return new CarvedRectangle()
                 .setColor(AbstractMenu.BACKGROUND_COLOR)
@@ -115,6 +118,7 @@ public class GuideMenu extends AbstractMenu {
         boolean completed = isGuideCompleted(stages);
         setGuideInProgress(!completed);
 
+        boolean opened = false;
         for (Stage stage : stages) {
             DetailsElement details = createDetails();
             stagesScroll.addChild(details);
@@ -127,7 +131,16 @@ public class GuideMenu extends AbstractMenu {
 
             for (OpenGuideMenuPayload.Requirement requirement : stage.getRequirements()) {
                 addContentElement(requirement, details);
+
+                if (!opened && requirement.getProgress() < 1) {
+                    opened = true;
+                    selectRequirement(requirement);
+                }
             }
+        }
+
+        if (!opened) {
+            selectRequirement(stages.get(0).getRequirements().get(0));
         }
     }
 
@@ -194,6 +207,22 @@ public class GuideMenu extends AbstractMenu {
         double progress = requirement.getProgress();
         progressBar.setProgressInstant(progress);
         progressBar.setText(((int) (progress * 100)) + "%");
+
+        Description description = requirement.getDescription();
+
+        textLayout.clearChildren();
+        description.getText().forEach((title, text) -> {
+            Text titleTextElement = new Text(title)
+                    .setFont(Font.MINECRAFT_FIVE)
+                    .setColor(MinecraftColor.MINECRAFT_7)
+                    .setScale(1.24);
+            Text textElement = new Text(text);
+
+            VerticalLayout layout = new VerticalLayout()
+                    .setSpacing(8)
+                    .addChild(titleTextElement, textElement);
+            textLayout.addChild(layout);
+        });
     }
 
     private void activateDetails(DetailsElement details) {
