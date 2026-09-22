@@ -541,7 +541,7 @@ public abstract class SimulatorModule<T extends ConfigModule> extends AbstractMo
                 configModule.getShopConfig(),
                 requirementService
         );
-        requirementService.registerHandler(new BuyShopProductRequirementHandler(shopService));
+        requirementService.registerHandler(new BuyShopProductRequirementHandler<>(shopService));
         this.glossaryService = new GlossaryService();
         this.notificationService = new NotificationService(messageService);
 
