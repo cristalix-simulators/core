@@ -20,6 +20,8 @@ This is a multi-module Cristalix simulator foundation. Keep changes aligned with
 - Use existing inventory abstractions (`InventoryMenu`, `InventoryPage`, `SelectablePage`, `SelectableItemElement`) for feature inventory UI.
 - Put cross-boundary message payload DTOs in `commons`, with serializer-friendly constructors and Lombok data accessors as the current code does.
 - Keep Java 25 syntax out of Java 8 modules.
+- Use Lombok `@Slf4j` annotation for logging; do not create loggers manually.
+- Write log messages in format `message. arg1={}, arg2={}, camelCase={}` — sentence with period, then dot-separated key-value args with camelCase keys.
 
 ## Naming
 
