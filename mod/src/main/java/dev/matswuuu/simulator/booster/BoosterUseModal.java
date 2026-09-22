@@ -103,7 +103,8 @@ public class BoosterUseModal extends AbstractModal {
 
     @Override
     protected void setHeader(String title) {
-        double x = root.getSizeX() - root.getInset().getX() * 2;
+//        double x = root.getSizeX() - root.getInset().getX() * 2;
+        double x = 300;
         slider.setSize(new V3(x, 26));
 
         V3 buttonSize = new V3((x - 10) / 2, 38);
