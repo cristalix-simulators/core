@@ -27,7 +27,7 @@ public interface ChatFormatter {
         } else {
             return new ComponentBuilder(new TextComponent("\uE36A"))
                     .event(new HoverEvent(HoverEvent.Action.SHOW_TEXT,
-                            TextComponent.fromLegacyText("\uE36A §6§lVIP\n\uE3FE Купить")))
+                            TextComponent.fromLegacyText("\uE36A §6§lVIP§r\n\uE3FE Купить")))
                     .event(new ClickEvent(ClickEvent.Action.RUN_COMMAND, "/donate vip"))
                     .create();
         }

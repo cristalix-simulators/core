@@ -139,6 +139,7 @@ public class ChatService {
         ComponentBuilder builder = new ComponentBuilder(new TextComponent());
         return apply(prefixes, playerId, metadata)
                 .thenAccept(builder::append)
+                .thenRun(() -> builder.append(new TextComponent(" ")))
                 .thenCompose(_ ->
                         chatView.getFormattedComponent(playerId, context)
                                 .thenApply(builder::append)

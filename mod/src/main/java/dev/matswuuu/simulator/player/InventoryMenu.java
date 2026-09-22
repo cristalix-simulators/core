@@ -145,7 +145,8 @@ public class InventoryMenu extends AbstractMenu {
         for (Perk perk : perks) {
             CompoundDisplay display = new CompoundDisplay()
                     .setSize(new V3(42, 42))
-                    .apply(perk.getTextureDisplay());
+                    .apply(perk);
+            System.out.println(perk + " " + perk.getExtraDescription());
             Tooltip.add(display, () -> Tooltip.update(perk));
             perkLayout.addChild(display);
         }

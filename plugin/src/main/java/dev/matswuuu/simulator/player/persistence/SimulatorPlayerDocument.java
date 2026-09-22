@@ -30,6 +30,7 @@ public abstract class SimulatorPlayerDocument<T extends SimulatorPlayer> {
     private PlayerShopStoreDocument shopStore;
     private PlayerBattlePassStoreDocument battlePassStore;
     private GuideStateDocument guideState;
+    private long vipEndTime;
     private long lastJoinTime;
 
     protected abstract T createPlayer(UUID playerId);
@@ -48,6 +49,7 @@ public abstract class SimulatorPlayerDocument<T extends SimulatorPlayer> {
         setShopStore(PlayerShopStoreDocument.from(simulatorPlayer.getShopStore()));
         setBattlePassStore(PlayerBattlePassStoreDocument.from(simulatorPlayer.getBattlePassStore()));
         setGuideState(GuideStateDocument.from(simulatorPlayer.getGuideState()));
+        setVipEndTime(simulatorPlayer.getVipEndTime());
         setLastJoinTime(simulatorPlayer.getLastJoinTime());
     }
 
@@ -91,6 +93,7 @@ public abstract class SimulatorPlayerDocument<T extends SimulatorPlayer> {
                 .collect(Collectors.toSet());
         simulatorPlayer.setActivePetIds(petIds);
 
+        simulatorPlayer.setVipEndTime(vipEndTime);
         simulatorPlayer.setLastJoinTime(lastJoinTime);
 
         return simulatorPlayer;

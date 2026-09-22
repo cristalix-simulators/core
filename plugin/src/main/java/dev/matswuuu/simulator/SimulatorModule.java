@@ -66,9 +66,7 @@ import dev.matswuuu.simulator.game.booster.BoosterItemFactory;
 import dev.matswuuu.simulator.game.booster.UseBoosterItemHandler;
 import dev.matswuuu.simulator.game.aura.inventory.AuraSelectableItemUpdateListener;
 import dev.matswuuu.simulator.game.aura.inventory.RequestLoadItemsAuraPayloadListener;
-import dev.matswuuu.simulator.game.perk.Perk;
-import dev.matswuuu.simulator.game.perk.PerkFactory;
-import dev.matswuuu.simulator.game.perk.PerkService;
+import dev.matswuuu.simulator.game.perk.*;
 import dev.matswuuu.simulator.game.pet.PetDonateProcessor;
 import dev.matswuuu.simulator.game.pet.PetFactory;
 import dev.matswuuu.simulator.game.pet.PetService;
@@ -119,6 +117,8 @@ import dev.matswuuu.simulator.lootbox.listener.BanLootBoxRewardPayloadListener;
 import dev.matswuuu.simulator.lootbox.listener.PlayerInteractLootBoxEventListener;
 import dev.matswuuu.simulator.lootbox.listener.RollLootBoxPayloadListener;
 import dev.matswuuu.simulator.menu.MenuService;
+import dev.matswuuu.simulator.menu.RemoteMenu;
+import dev.matswuuu.simulator.menu.command.RemoteMenuCommand;
 import dev.matswuuu.simulator.notification.NotificationService;
 import dev.matswuuu.simulator.permission.PermissionListener;
 import dev.matswuuu.simulator.permission.PermissionService;
@@ -127,6 +127,7 @@ import dev.matswuuu.simulator.player.*;
 import dev.matswuuu.simulator.player.command.ClearPlayerDataCommand;
 import dev.matswuuu.simulator.player.command.OpenInventoryCommand;
 import dev.matswuuu.simulator.player.donate.CargoModuleDonateProcessor;
+import dev.matswuuu.simulator.player.donate.VipDonateProcessor;
 import dev.matswuuu.simulator.player.hud.HudService;
 import dev.matswuuu.simulator.player.inventory.InventoryMenu;
 import dev.matswuuu.simulator.player.inventory.RequestLoadItemsOtherPayloadListener;
@@ -173,6 +174,8 @@ import dev.matswuuu.simulator.tutorial.listener.PlayerFlexibleNpcInteractTutoria
 import dev.matswuuu.simulator.reward.RewardService;
 import dev.matswuuu.simulator.reward.handler.player.GameObjectRewardHandler;
 import dev.matswuuu.simulator.reward.handler.player.StatRewardHandler;
+import dev.matswuuu.simulator.vip.VipService;
+import dev.matswuuu.simulator.vip.command.SwitchRealmVipCommand;
 import dev.matswuuu.simulator.visual.VisualObjectListener;
 import dev.matswuuu.simulator.visual.VisualObjectService;
 import dev.matswuuu.simulator.visual.VisualObjectSwitcher;
@@ -260,6 +263,7 @@ public abstract class SimulatorModule<T extends ConfigModule> extends AbstractMo
     protected NotificationService notificationService;
     protected PlayerSettingsService settingsService;
     protected PlayerStatisticsService playerStatisticsService;
+    protected VipService vipService;
     protected DonateButtonManager donateButtonManager;
     protected TutorialButtonManager tutorialButtonManager;
     protected VisualTextManager visualTextManager;
@@ -277,6 +281,7 @@ public abstract class SimulatorModule<T extends ConfigModule> extends AbstractMo
     protected TeleportWorldMenu teleportWorldMenu;
     protected GlossaryMenu glossaryMenu;
     protected GuideMenu guideMenu;
+    protected RemoteMenu remoteMenu;
 
     protected SimulatorDonateCustomizer donateCustomizer;
 
@@ -377,6 +382,7 @@ public abstract class SimulatorModule<T extends ConfigModule> extends AbstractMo
         commanderService.registerCommand(new ClearPlayerDataCommand());
         commanderService.registerCommand(new OpenInventoryCommand(inventoryMenu));
         commanderService.registerCommand(new OpenDonateMenuCommand());
+        commanderService.registerCommand(new RemoteMenuCommand(remoteMenu));
         commanderService.registerCommand(new GiveFakeBalanceCommand());
         commanderService.registerCommand(new AddResourceCommand());
         commanderService.registerCommand(new OpenWorldTeleportMenuCommand(teleportWorldMenu));
@@ -389,6 +395,7 @@ public abstract class SimulatorModule<T extends ConfigModule> extends AbstractMo
         commanderService.registerCommand(new BattlePassCommand(battlePassMenu));
         commanderService.registerCommand(new BoosterCommand(boosterService));
         commanderService.registerCommand(new BoosterThxCommand(boosterService));
+        commanderService.registerCommand(new SwitchRealmVipCommand(IRealmService.get(), ITransferService.get()));
     }
 
     protected void registerStatConfig(ConfigSupplier<? extends GameObjectConfig> config) {
@@ -412,6 +419,7 @@ public abstract class SimulatorModule<T extends ConfigModule> extends AbstractMo
         GameObject.REGISTRY.registerSubtype(Aura.TYPE, Aura.class);
         GameObject.REGISTRY.registerSubtype(Pet.TYPE, Pet.class);
         GameObject.REGISTRY.registerSubtype(Perk.TYPE, Perk.class);
+        GameObject.REGISTRY.registerSubtype(VipPerk.TYPE, VipPerk.class);
 
         CoreApi coreApi = CoreApi.get();
         ISocketClient socketClient = coreApi.getSocketClient();
@@ -447,6 +455,7 @@ public abstract class SimulatorModule<T extends ConfigModule> extends AbstractMo
         this.resourcePackService = new ResourcePackService(executor, configModule.getResourcePackConfig());
         this.permissionService = new PermissionService(configModule.getPermissionConfig());
         this.donateService = new DonateService(invoiceService, couponsService, configModule.getDonateConfig());
+        this.vipService = new VipService(tabService);
         this.leaderboardService = new LeaderboardService(permissionService, playerDataService, configModule.getLeaderboardConfig());
         executor.scheduleAtFixedRate(() -> leaderboardService.updateLeaderboards(false), 0, 1, TimeUnit.MINUTES);
 
@@ -463,6 +472,7 @@ public abstract class SimulatorModule<T extends ConfigModule> extends AbstractMo
         gameObjectService.registerFactory(new AuraFactory(statService, awakeningService));
         gameObjectService.registerFactory(new PetFactory(statService, awakeningService));
         gameObjectService.registerFactory(new PerkFactory());
+        gameObjectService.registerFactory(new VipPerkFactory());
 
         gameObjectService.registerConfig(configModule.getGameResourceConfig());
         gameObjectService.registerConfig(configModule.getBoosterItemConfig());
@@ -473,7 +483,7 @@ public abstract class SimulatorModule<T extends ConfigModule> extends AbstractMo
 
         this.auraService = new AuraService();
         this.petService = new PetService(playerService, configModule.getPetConfig());
-        this.perkService = new PerkService(gameObjectService, configModule.getPerkConfig());
+        this.perkService = new PerkService(gameObjectService);
 
         this.lootBoxService = new LootBoxService(worldService, playerService, gameObjectService, configModule.getLootBoxConfig(), requirementService);
         gameObjectService.getAllDefinitions(GameResourceDefinition.class)
@@ -561,6 +571,7 @@ public abstract class SimulatorModule<T extends ConfigModule> extends AbstractMo
         donateService.registerProcessor(new AwakeningProtectionCatalystDonateProcessor(gameObjectService, playerService));
         donateService.registerProcessor(new EventDonateProcessor(eventService));
         donateService.registerProcessor(new CargoModuleDonateProcessor(perkService));
+        donateService.registerProcessor(new VipDonateProcessor(configModule.getVipConfig(), vipService));
         donateService.registerProcessor(new GameObjectSorterDonateProcessor());
 
         this.boosterService = new BoosterService(socketClient, SimulatorPlugin.NAMESPACE);
@@ -593,6 +604,7 @@ public abstract class SimulatorModule<T extends ConfigModule> extends AbstractMo
         this.glossaryService.registerDetailsProvider(new LootBoxDetailsProvider(lootBoxService, worldService));
         this.glossaryMenu = new GlossaryMenu(gameObjectService, worldService, messageService, this.glossaryService);
         this.guideMenu = new GuideMenu(configModule.getGuideConfig(), requirementService, messageService);
+        this.remoteMenu = new RemoteMenu();
 
         this.donateCustomizer = new SimulatorDonateCustomizer();
     }

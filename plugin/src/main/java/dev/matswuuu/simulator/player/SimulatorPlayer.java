@@ -55,6 +55,7 @@ public abstract class SimulatorPlayer implements
     protected PlayerShopStore shopStore = new PlayerShopStore();
     protected PlayerBattlePassStore battlePassStore = new PlayerBattlePassStore();
     protected GuideState guideState = new GuideState();
+    protected long vipEndTime;
     protected long lastJoinTime = System.currentTimeMillis();
 
     private boolean modsLoaded;
@@ -231,6 +232,10 @@ public abstract class SimulatorPlayer implements
 
     public BigNumber getStatistic(String key) {
         return statistics.getOrDefault(key, BigNumber.ZERO);
+    }
+
+    public boolean isVip() {
+        return vipEndTime >= System.currentTimeMillis();
     }
 
     @Override
