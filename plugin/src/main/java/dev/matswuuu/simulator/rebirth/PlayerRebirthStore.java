@@ -10,7 +10,16 @@ public class PlayerRebirthStore {
 
     private int rebirth;
     private int rebirthPoints;
-    // idk what it is
+    /**
+     * key = nodeId
+     * value = upgrade level (rank)
+     */
     private Map<String, Integer> ranks = new HashMap<>();
+
+    public int getTotalSpend() {
+        return ranks.values().stream()
+                .mapToInt(Integer::intValue)
+                .sum();
+    }
 
 }
