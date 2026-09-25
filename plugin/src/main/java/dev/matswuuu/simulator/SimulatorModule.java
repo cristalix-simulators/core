@@ -85,9 +85,7 @@ import dev.matswuuu.simulator.guide.LocationRequirementStageHandler;
 import dev.matswuuu.simulator.guide.TalkWithNpcStageHandler;
 import dev.matswuuu.simulator.guide.command.GuideCommand;
 import dev.matswuuu.simulator.guide.progress.GuideHudProgressView;
-import dev.matswuuu.simulator.guide.requirement.GoToPointRequirement;
-import dev.matswuuu.simulator.guide.requirement.InteractEntityRequirement;
-import dev.matswuuu.simulator.guide.requirement.TalkWithNpcRequirement;
+import dev.matswuuu.simulator.guide.requirement.*;
 import dev.matswuuu.simulator.guide.requirement.handler.AwakeObjectRequirementHandler;
 import dev.matswuuu.simulator.guide.requirement.handler.BuyShopProductRequirementHandler;
 import dev.matswuuu.simulator.guide.requirement.handler.GoToPointRequirementHandler;
@@ -138,6 +136,9 @@ import dev.matswuuu.simulator.player.listener.PlayerJoinEventListener;
 import dev.matswuuu.simulator.rebirth.config.RebirthConfig;
 import dev.matswuuu.simulator.rebirth.talent.ResetRebirthTalentTreeDonateProcessor;
 import dev.matswuuu.simulator.requriement.RequirementService;
+import dev.matswuuu.simulator.requriement.context.BattlePassRequirementContext;
+import dev.matswuuu.simulator.requriement.context.GuideRequirementContext;
+import dev.matswuuu.simulator.requriement.context.QuestRequirementContext;
 import dev.matswuuu.simulator.requriement.handler.player.PlayerCompleteQuestRequirementHandler;
 import dev.matswuuu.simulator.requriement.handler.player.PlayerJoinEventRequirementHandler;
 import dev.matswuuu.simulator.requriement.handler.player.PlayerRebirthRequirementHandler;
@@ -498,19 +499,22 @@ public abstract class SimulatorModule<T extends ConfigModule> extends AbstractMo
                 configModule.getRebirthConfig().get().getLevels().values()));
         statService.registerEnrichingProvider(new StatReward.EnrichingProvider(() ->
                 configModule.getRebirthConfig().get().getTalentNodes().values()));
-        requirementService.registerHandler(new PlayerResourceRequirementHandler(gameObjectService));
-        requirementService.registerHandler(new PlayerRebirthRequirementHandler());
-        requirementService.registerHandler(new PlayerRebornRequirementHandler());
-        requirementService.registerHandler(new PlayerTeleportToWorldRequirementHandler(worldService));
-        requirementService.registerHandler(new PlayerJoinEventRequirementHandler());
-        requirementService.registerHandler(new OpenLootBoxRequirementHandler(lootBoxService));
-        requirementService.registerHandler(new AwakeObjectRequirementHandler());
-        GoToPointRequirementHandler goToPointRequirementHandler = new GoToPointRequirementHandler(worldService);
-        InteractEntityRequirementHandler interactEntityRequirementHandler = new InteractEntityRequirementHandler();
-        TalkWithNpcRequirementHandler talkWithNpcRequirementHandler = new TalkWithNpcRequirementHandler();
-        requirementService.registerHandler(goToPointRequirementHandler);
-        requirementService.registerHandler(interactEntityRequirementHandler);
-        requirementService.registerHandler(talkWithNpcRequirementHandler);
+
+        GoToPointRequirementHandler goToPointRequirementHandler = new GoToPointRequirementHandler(worldService) {{
+            addDelegate(QuestRequirementContext.HANDLER);
+            addDelegate(GuideRequirementContext.HANDLER);
+            addDelegate(BattlePassRequirementContext.HANDLER);
+        }};
+        InteractEntityRequirementHandler interactEntityRequirementHandler = new InteractEntityRequirementHandler() {{
+            addDelegate(QuestRequirementContext.HANDLER);
+            addDelegate(GuideRequirementContext.HANDLER);
+            addDelegate(BattlePassRequirementContext.HANDLER);
+        }};
+        TalkWithNpcRequirementHandler talkWithNpcRequirementHandler = new TalkWithNpcRequirementHandler() {{
+            addDelegate(QuestRequirementContext.HANDLER);
+            addDelegate(GuideRequirementContext.HANDLER);
+            addDelegate(BattlePassRequirementContext.HANDLER);
+        }};
 
         this.guideService = new GuideService(
                 requirementService,
@@ -548,7 +552,6 @@ public abstract class SimulatorModule<T extends ConfigModule> extends AbstractMo
                 configModule.getShopConfig(),
                 requirementService
         );
-        requirementService.registerHandler(new BuyShopProductRequirementHandler<>(shopService));
         this.glossaryService = new GlossaryService();
         this.notificationService = new NotificationService(messageService);
 
@@ -606,7 +609,6 @@ public abstract class SimulatorModule<T extends ConfigModule> extends AbstractMo
 //                configModule.getQuestConfig().get().getBranches()));
 
         this.questMenu = new QuestMenu(questService, requirementService, rewardService, messageService);
-        requirementService.registerHandler(new PlayerCompleteQuestRequirementHandler(questService));
         messageService.registerListener(new ClaimQuestPayloadListener(questService, questMenu));
         this.battlePassService = new BattlePassService(requirementService, configModule.getBattlePassConfig(), socketClient, playerDataService);
         Bukkit.getScheduler().runTaskTimer(plugin, battlePassService::resetAllQuests, 0, 1200);
@@ -618,6 +620,43 @@ public abstract class SimulatorModule<T extends ConfigModule> extends AbstractMo
         this.glossaryMenu = new GlossaryMenu(gameObjectService, worldService, messageService, this.glossaryService);
         this.guideMenu = new GuideMenu(configModule.getGuideConfig(), requirementService, messageService);
         this.remoteMenu = new RemoteMenu();
+
+        requirementService.registerHandler(goToPointRequirementHandler);
+        requirementService.registerHandler(interactEntityRequirementHandler);
+        requirementService.registerHandler(talkWithNpcRequirementHandler);
+        requirementService.registerHandler(new PlayerResourceRequirementHandler(gameObjectService));
+        requirementService.registerHandler(new PlayerRebirthRequirementHandler());
+        requirementService.registerHandler(new PlayerRebornRequirementHandler());
+        requirementService.registerHandler(new PlayerTeleportToWorldRequirementHandler(worldService) {{
+            addDelegate(QuestRequirementContext.HANDLER);
+            addDelegate(GuideRequirementContext.HANDLER);
+            addDelegate(BattlePassRequirementContext.HANDLER);
+        }});
+        requirementService.registerHandler(new PlayerJoinEventRequirementHandler() {{
+            addDelegate(QuestRequirementContext.HANDLER);
+            addDelegate(GuideRequirementContext.HANDLER);
+            addDelegate(BattlePassRequirementContext.HANDLER);
+        }});
+        requirementService.registerHandler(new OpenLootBoxRequirementHandler(lootBoxService) {{
+            addDelegate(QuestRequirementContext.HANDLER);
+            addDelegate(GuideRequirementContext.HANDLER);
+            addDelegate(BattlePassRequirementContext.HANDLER);
+        }});
+        requirementService.registerHandler(new AwakeObjectRequirementHandler() {{
+            addDelegate(QuestRequirementContext.HANDLER);
+            addDelegate(GuideRequirementContext.HANDLER);
+            addDelegate(BattlePassRequirementContext.HANDLER);
+        }});
+        requirementService.registerHandler(new BuyShopProductRequirementHandler(shopService) {{
+            addDelegate(QuestRequirementContext.HANDLER);
+            addDelegate(GuideRequirementContext.HANDLER);
+            addDelegate(BattlePassRequirementContext.HANDLER);
+        }});
+        requirementService.registerHandler(new PlayerCompleteQuestRequirementHandler(questService) {{
+            addDelegate(QuestRequirementContext.HANDLER);
+            addDelegate(GuideRequirementContext.HANDLER);
+            addDelegate(BattlePassRequirementContext.HANDLER);
+        }});
 
         this.donateCustomizer = new SimulatorDonateCustomizer();
     }

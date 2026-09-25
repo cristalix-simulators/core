@@ -12,11 +12,11 @@ import lombok.Getter;
 @Getter
 public class GuideRequirementContext extends PlayerRequirementContext {
 
-    public static final RequirementHandler<GuideRequirementContext, ?> HANDLER = new RequirementHandler<GuideRequirementContext, Requirement>() {
+    public static final RequirementHandler<GuideRequirementContext, ?> HANDLER = new RequirementHandler<>() {
 
         @Override
         public BigNumber getRequired(Requirement requirement) {
-            return null;
+            throw new UnsupportedOperationException("Must never be called");
         }
 
         @Override
