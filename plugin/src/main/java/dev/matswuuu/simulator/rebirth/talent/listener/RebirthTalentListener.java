@@ -36,22 +36,4 @@ public class RebirthTalentListener implements Listener {
         talentService.upgradeNode(simulatorPlayer, node.getNodeId(), newRank);
     }
 
-    @EventHandler
-    public void onReset(PlayerTalentResetEvent event) {
-        if (!event.getTree().equals(talentService.getTalentTree())) {
-            return;
-        }
-
-        Player player = event.getPlayer();
-        SimulatorPlayer simulatorPlayer = player.getBungeePlayer();
-        PlayerRebirthStore rebirthStore = simulatorPlayer.getRebirthStore();
-        if (rebirthStore.getTotalSpend() == 0) {
-            NotificationService.fail(simulatorPlayer, "§cДерево не имеет ни одного использованного улучшения!");
-            return;
-        }
-
-        IDonateMenuModule donateMenu = WadaAddons.get().getMenuManager().getDonateMenu();
-        donateMenu.openItem(ResetRebirthTalentTreeDonateProcessor.DONATE_ID, player);
-    }
-
 }

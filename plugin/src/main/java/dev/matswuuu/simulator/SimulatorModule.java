@@ -156,6 +156,7 @@ import dev.matswuuu.simulator.rebirth.RebirthService;
 import dev.matswuuu.simulator.rebirth.listener.PlayerFlexibleNpcInteractRebirthEventListener;
 import dev.matswuuu.simulator.rebirth.listener.PlayerRebornPayloadListener;
 import dev.matswuuu.simulator.resourcepack.ResourcePackService;
+import dev.matswuuu.simulator.reward.config.StatReward;
 import dev.matswuuu.simulator.settings.AuraSettingsHandler;
 import dev.matswuuu.simulator.settings.HidePlayerSettingsHandler;
 import dev.matswuuu.simulator.settings.PlayerSettingsService;
@@ -493,7 +494,10 @@ public abstract class SimulatorModule<T extends ConfigModule> extends AbstractMo
         worldService.registerEntityProvider(new LootBoxEntityProvider(lootBoxService, configModule.getLootBoxConfig()));
 
         this.rebirthService = new RebirthService(configModule.getRebirthConfig(), requirementService, rewardService);
-        statService.registerEnrichingProvider(new RebirthConfig.EnrichingProvider(configModule.getRebirthConfig()));
+        statService.registerEnrichingProvider(new StatReward.EnrichingProvider(() ->
+                configModule.getRebirthConfig().get().getLevels().values()));
+        statService.registerEnrichingProvider(new StatReward.EnrichingProvider(() ->
+                configModule.getRebirthConfig().get().getTalentNodes().values()));
         requirementService.registerHandler(new PlayerResourceRequirementHandler(gameObjectService));
         requirementService.registerHandler(new PlayerRebirthRequirementHandler());
         requirementService.registerHandler(new PlayerRebornRequirementHandler());
@@ -513,6 +517,9 @@ public abstract class SimulatorModule<T extends ConfigModule> extends AbstractMo
                 configModule.getGuideConfig(),
                 new GuideHudProgressView(requirementService, messageService),
                 rebirthService.getRewardService());
+        statService.registerEnrichingProvider(new StatReward.EnrichingProvider(() ->
+                configModule.getGuideConfig().get().getStages()));
+
         requirementService.registerListener(new GuideShopRequirementListener(guideService));
         requirementService.registerListener(new GuideLootBoxRequirementListener(guideService));
         requirementService.registerListener(new GuideAwakeRequirementListener(guideService));
@@ -595,6 +602,9 @@ public abstract class SimulatorModule<T extends ConfigModule> extends AbstractMo
         this.awakeningMenu = new AwakeningMenu(awakeningService, playerService, messageService);
         this.eventMenu = new EventMenu(eventService, messageService);
         this.questService = new QuestService(configModule.getQuestConfig(), requirementService, rewardService);
+//        TODO: statService.registerEnrichingProvider(new StatReward.EnrichingProvider(() ->
+//                configModule.getQuestConfig().get().getBranches()));
+
         this.questMenu = new QuestMenu(questService, requirementService, rewardService, messageService);
         requirementService.registerHandler(new PlayerCompleteQuestRequirementHandler(questService));
         messageService.registerListener(new ClaimQuestPayloadListener(questService, questMenu));
