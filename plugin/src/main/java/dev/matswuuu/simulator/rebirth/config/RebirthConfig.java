@@ -37,23 +37,4 @@ public class RebirthConfig {
         return cacheLevels;
     }
 
-    public static class EnrichingProvider implements EnrichingStatsProvider {
-
-        private final ConfigSupplier<RebirthConfig> rebirthConfig;
-
-        public EnrichingProvider(ConfigSupplier<RebirthConfig> rebirthConfig) {
-            this.rebirthConfig = rebirthConfig;
-        }
-
-        @Override
-        public Collection<Stat> getStats() {
-            return rebirthConfig.get().getLevels().values().stream()
-                    .flatMap(levelProperties -> levelProperties.getRewards().stream())
-                    .filter(reward -> reward instanceof StatReward)
-                    .map(reward -> ((StatReward) reward).getStat())
-                    .toList();
-        }
-
-    }
-
 }

@@ -12,6 +12,8 @@ import dev.matswuuu.simulator.reward.RewardService;
 import dev.matswuuu.simulator.reward.config.Reward;
 import dev.matswuuu.simulator.util.Description;
 import dev.matswuuu.simulator.util.Humanizer;
+import dev.matswuuu.wada.WadaAddons;
+import dev.matswuuu.wada.menu.donate.IDonateMenuModule;
 import gg.cristalix.wada.Wada;
 import gg.cristalix.wada.common.menu.tooltip.Tooltip;
 import gg.cristalix.wada.component.menu.talent.data.TalentUpgradeResult;
@@ -57,6 +59,10 @@ public class TalentService {
             SimulatorPlayer simulatorPlayer = player.getBungeePlayer();
             return purchaseNode(simulatorPlayer);
         });
+        talentTree.getButton("reset").onClick((player, _) -> {
+            IDonateMenuModule donateMenu = WadaAddons.get().getMenuManager().getDonateMenu();
+            donateMenu.openItem(ResetRebirthTalentTreeDonateProcessor.DONATE_ID, player);
+        });
     }
 
     private void normalizeNode(TalentNode uiNode) {
@@ -65,7 +71,8 @@ public class TalentService {
         StringBuilder builder = new StringBuilder();
         for (Reward reward : node.getRewards()) {
             Description description = rewardService.getDescription(null, null, reward);
-            builder.append(description.getDisplayName())
+            builder.append("§r")
+                    .append(description.getDisplayName())
                     .append(" - ")
                     .append(description.getInfo())
                     .append("\n");
@@ -118,6 +125,9 @@ public class TalentService {
                             String nodeId,
                             int newRank) {
         RebirthTalentNode node = requireNode(nodeId);
+        PlayerRebirthStore rebirthStore = simulatorPlayer.getRebirthStore();
+        rebirthStore.addUpgrade(nodeId, newRank);
+
         rewardService.reward(node, simulatorPlayer);
         log.info("Upgraded talent node. playerId={}, nodeId={}, newRank={}",
                 simulatorPlayer.getId(), nodeId, newRank);

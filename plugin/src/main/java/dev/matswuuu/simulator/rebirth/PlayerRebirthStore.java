@@ -16,6 +16,10 @@ public class PlayerRebirthStore {
      */
     private Map<String, Integer> ranks = new HashMap<>();
 
+    public void addUpgrade(String id, int newRank) {
+        ranks.put(id, newRank);
+    }
+
     public int getTotalSpend() {
         return ranks.values().stream()
                 .mapToInt(Integer::intValue)

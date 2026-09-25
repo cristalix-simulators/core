@@ -5,9 +5,7 @@ import dev.matswuuu.simulator.reward.config.StatReward;
 import dev.matswuuu.simulator.reward.handler.RewardHandler;
 import dev.matswuuu.simulator.util.Description;
 
-public class StatRewardHandler implements RewardHandler<
-        SimulatorPlayer,
-        StatReward> {
+public class StatRewardHandler implements RewardHandler<SimulatorPlayer, StatReward> {
 
     @Override
     public void reward(SimulatorPlayer target,
