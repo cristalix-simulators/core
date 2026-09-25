@@ -1,15 +1,13 @@
 package dev.matswuuu.simulator.requriement.handler.player;
 
 import dev.matswuuu.simulator.number.BigNumber;
-import dev.matswuuu.simulator.player.SimulatorPlayer;
-import dev.matswuuu.simulator.player.statistics.StatisticsKey;
 import dev.matswuuu.simulator.requriement.config.JoinEventRequirement;
-import dev.matswuuu.simulator.requriement.context.PlayerRequirementContext;
-import dev.matswuuu.simulator.requriement.handler.RequirementHandler;
+import dev.matswuuu.simulator.requriement.context.RequirementContext;
+import dev.matswuuu.simulator.requriement.handler.AbstractRequirementHandler;
 import dev.matswuuu.simulator.util.Description;
 
 public class PlayerJoinEventRequirementHandler
-        implements RequirementHandler<PlayerRequirementContext, JoinEventRequirement> {
+        extends AbstractRequirementHandler<RequirementContext, JoinEventRequirement> {
 
     @Override
     public BigNumber getRequired(JoinEventRequirement requirement) {
@@ -17,17 +15,7 @@ public class PlayerJoinEventRequirementHandler
     }
 
     @Override
-    public BigNumber getCompleted(PlayerRequirementContext context,
-                                  JoinEventRequirement requirement) {
-//        String key = requirement.getEventId() != null
-//                ? StatisticsKey.joinedEvent(requirement.getEventId())
-//                : StatisticsKey.JOINED_EVENTS_TOTAL;
-//        return context.getPlayer().getStatistic(key);
-        return BigNumber.ZERO;
-    }
-
-    @Override
-    public Description getDescription(PlayerRequirementContext context,
+    public Description getDescription(RequirementContext context,
                                       JoinEventRequirement requirement) {
         int times = Math.max(1, requirement.getTimes());
         BigNumber completed = getCompleted(context, requirement);

@@ -16,7 +16,7 @@ public class BattlePassRequirementContext extends PlayerRequirementContext {
 
         @Override
         public BigNumber getRequired(Requirement requirement) {
-            return null;
+            throw new UnsupportedOperationException("Must never be called");
         }
 
         @Override

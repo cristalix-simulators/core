@@ -49,13 +49,30 @@ public class GenericUtils {
         return match(clazz, parameterized.getActualTypeArguments(), args);
     }
 
-    private Type[] getTypeArguments(Class<?> clazz) {
+    public Type[] getTypeArguments(Class<?> clazz) {
         for (Type type : clazz.getGenericInterfaces()) {
             if (type instanceof ParameterizedType parameterized) {
                 return parameterized.getActualTypeArguments();
             }
         }
 
+        throw new IllegalStateException("Cannot determine type of %s".formatted(clazz));
+    }
+
+    public Type[] getAnyTypeArguments(Class<?> clazz) {
+        Class<?> current = clazz;
+        while (current != null) {
+            Type superType = current.getGenericSuperclass();
+            if (superType instanceof ParameterizedType parameterized) {
+                return parameterized.getActualTypeArguments();
+            }
+            for (Type iface : current.getGenericInterfaces()) {
+                if (iface instanceof ParameterizedType parameterized) {
+                    return parameterized.getActualTypeArguments();
+                }
+            }
+            current = current.getSuperclass();
+        }
         throw new IllegalStateException("Cannot determine type of %s".formatted(clazz));
     }
 

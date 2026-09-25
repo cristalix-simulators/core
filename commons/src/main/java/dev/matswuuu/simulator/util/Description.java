@@ -1,5 +1,6 @@
 package dev.matswuuu.simulator.util;
 
+import lombok.AllArgsConstructor;
 import lombok.Builder;
 import lombok.Data;
 
@@ -7,12 +8,17 @@ import java.util.Collections;
 import java.util.Map;
 
 @Builder
+@AllArgsConstructor
 @Data
 public class Description {
 
-    private final String displayName;
-    private final String info;
+    private String displayName;
+    private String info;
     @Builder.Default
-    private final Map<String, String> text = Collections.emptyMap();
+    private Map<String, String> text = Collections.emptyMap();
+
+    public Description() {
+
+    }
 
 }

@@ -1,13 +1,11 @@
 package dev.matswuuu.simulator.guide.requirement.handler;
 
 import dev.matswuuu.config.wada.vanilladialog.VanillaDialogProperties;
-import dev.matswuuu.simulator.guide.GuideState;
 import dev.matswuuu.simulator.guide.TargetProvider;
 import dev.matswuuu.simulator.guide.requirement.TalkWithNpcRequirement;
 import dev.matswuuu.simulator.number.BigNumber;
-import dev.matswuuu.simulator.player.SimulatorPlayer;
-import dev.matswuuu.simulator.requriement.context.GuideRequirementContext;
-import dev.matswuuu.simulator.requriement.handler.RequirementHandler;
+import dev.matswuuu.simulator.requriement.context.RequirementContext;
+import dev.matswuuu.simulator.requriement.handler.AbstractRequirementHandler;
 import dev.matswuuu.simulator.util.Description;
 import gg.cristalix.wada.Wada;
 import gg.cristalix.wada.color.Color;
@@ -15,9 +13,9 @@ import gg.cristalix.wada.common.world.IWorldObjectManager;
 import gg.cristalix.wada.component.flexiblenpc.common.FlexibleNPC;
 import org.bukkit.Location;
 
-public class TalkWithNpcRequirementHandler implements
-        RequirementHandler<GuideRequirementContext, TalkWithNpcRequirement>,
-        TargetProvider<TalkWithNpcRequirement> {
+public class TalkWithNpcRequirementHandler
+        extends AbstractRequirementHandler<RequirementContext, TalkWithNpcRequirement>
+        implements TargetProvider<TalkWithNpcRequirement> {
 
     public static FlexibleNPC getNpc(String key) {
         IWorldObjectManager worldObjectManager = Wada.get().getWorldObjectManager();
@@ -34,15 +32,7 @@ public class TalkWithNpcRequirementHandler implements
     }
 
     @Override
-    public BigNumber getCompleted(GuideRequirementContext context,
-                                  TalkWithNpcRequirement requirement) {
-        SimulatorPlayer target = context.getSimulatorPlayer();
-        GuideState guideState = target.getGuideState();
-        return guideState.getProgress(requirement.getId());
-    }
-
-    @Override
-    public Description getDescription(GuideRequirementContext context,
+    public Description getDescription(RequirementContext context,
                                       TalkWithNpcRequirement requirement) {
         String npcName;
         if (requirement.getDialog() != null) {

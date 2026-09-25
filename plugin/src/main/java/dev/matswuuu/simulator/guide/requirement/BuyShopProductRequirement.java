@@ -20,6 +20,6 @@ public class BuyShopProductRequirement extends Requirement {
     @NotBlank
     private String productId;
     @Valid
-    private BigNumber quantity;
+    private BigNumber quantity = new BigNumber(1);
 
 }
