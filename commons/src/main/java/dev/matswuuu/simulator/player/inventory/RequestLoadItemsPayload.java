@@ -21,10 +21,19 @@ public class RequestLoadItemsPayload {
     private int count;
     private List<? extends GameObject> items;
 
+    private InventorySortSettings sortSettings;
+
     public RequestLoadItemsPayload(UUID playerId, String pageId, int offset) {
         this.playerId = playerId;
         this.pageId = pageId;
         this.offset = offset;
+    }
+
+    public RequestLoadItemsPayload(UUID playerId, String pageId, int offset, InventorySortSettings sortSettings) {
+        this.playerId = playerId;
+        this.pageId = pageId;
+        this.offset = offset;
+        this.sortSettings = sortSettings;
     }
 
 }

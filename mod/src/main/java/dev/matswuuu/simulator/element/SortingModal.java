@@ -42,7 +42,8 @@ import java.util.function.Consumer;
  * Rarity acts as the primary sort key, selected stats form the secondary keys
  * in priority order (lower ordinal means higher priority). The resulting
  * {@link SortConfig} is delivered through {@code onApply} for the owning page
- * (see Task5 {@code SelectablePage} integration) to apply locally.
+ * to send as sort settings in the load request; sorting itself is applied
+ * on the server and the ordered result is returned.
  *
  * <p>Stat-name key uniqueness invariant: stat names are matched case-insensitively.
  * {@code elementsByStat} is keyed by lower-cased stat name (one entry per key),

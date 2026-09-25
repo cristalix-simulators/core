@@ -24,7 +24,7 @@ public class RequestLoadItemsOtherPayloadListener implements PayloadListener<Req
         String pageId = payload.getPageId();
         if (!"other".equals(pageId)) return;
         SimulatorPlayer simulatorPlayer = player.getBungeePlayer();
-        inventoryMenu.loadItems(simulatorPlayer, payload.getPageId(), -1);
+        inventoryMenu.loadItems(simulatorPlayer, payload.getPageId(), -1, payload.getOffset(), payload.getSortSettings());
     }
 
 }

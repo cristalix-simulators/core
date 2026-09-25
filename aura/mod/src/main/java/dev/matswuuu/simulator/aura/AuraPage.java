@@ -5,11 +5,9 @@ import dev.matswuuu.simulator.element.HasRarityElement;
 import dev.matswuuu.simulator.player.InventoryMenu;
 import dev.matswuuu.simulator.player.SelectableItemElement;
 import dev.matswuuu.simulator.player.SelectablePage;
-import dev.matswuuu.simulator.rare.HasRarity;
 import gg.cristalix.enginex.math.V3;
 
 import java.util.*;
-import java.util.stream.Collectors;
 
 public class AuraPage extends SelectablePage<Aura> {
 
@@ -33,17 +31,6 @@ public class AuraPage extends SelectablePage<Aura> {
                 setLocked(item.isLocked());
             }
         };
-    }
-
-    @Override
-    protected List<Aura> sort(Collection<Aura> items) {
-        return items.stream()
-                .sorted(
-                        Comparator.comparing(Aura::isSelected)
-                                .reversed()
-                                .thenComparing(Comparator.comparing(Aura::getRarity).reversed())
-                )
-                .collect(Collectors.toList());
     }
 
     @Override

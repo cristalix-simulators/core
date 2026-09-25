@@ -53,16 +53,24 @@ public class InventoryMenu {
 
     public void loadItems(SimulatorPlayer simulatorPlayer,
                           String section,
-                          int maxSelected) {
+                          int maxSelected,
+                          int offset,
+                          InventorySortSettings sortSettings) {
         Set<String> hidden = inventoryConfig.get().getHiddenObjects();
         List<GameObject> items = simulatorPlayer.getInventory().getItems(section).stream()
                 .filter(item -> !hidden.contains(item.getName()))
                 .toList();
 
+        List<GameObject> sorted = InventorySortingService.sort(items, sortSettings, section);
+
         var payload = new RequestLoadItemsPayload();
+        payload.setPlayerId(simulatorPlayer.getId());
+        payload.setPageId(section);
+        payload.setOffset(offset);
+        payload.setSortSettings(sortSettings);
         payload.setMaxSelected(maxSelected);
-        payload.setCount(items.size());
-        payload.setItems(LazyLoadingUtils.getBatch(items, BATCH_SIZE, payload.getOffset()));
+        payload.setCount(sorted.size());
+        payload.setItems(LazyLoadingUtils.getBatch(sorted, BATCH_SIZE, offset));
         messageService.send(simulatorPlayer.getPlayer(), "sim:inv-items-res", payload);
     }
 

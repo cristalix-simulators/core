@@ -9,14 +9,8 @@ import dev.matswuuu.simulator.game.GameObject;
 import dev.matswuuu.simulator.game.booster.BoosterItem;
 import dev.matswuuu.simulator.game.payload.UseItemPayload;
 import dev.matswuuu.simulator.number.BigNumber;
-import dev.matswuuu.simulator.rare.HasRarity;
 import gg.cristalix.enginex.event.element.ButtonLeftActionEvent;
 import gg.cristalix.enginex.math.V3;
-
-import java.util.Collection;
-import java.util.Comparator;
-import java.util.List;
-import java.util.stream.Collectors;
 
 public class OtherItemsPage extends SelectablePage<GameObject> {
 
@@ -55,14 +49,6 @@ public class OtherItemsPage extends SelectablePage<GameObject> {
             });
         }
         return element;
-    }
-
-    @Override
-    protected List<GameObject> sort(Collection<GameObject> items) {
-        return items.stream()
-                .sorted(Comparator.comparing(o -> o.getClass().getName())
-                        .thenComparing(o -> o instanceof HasRarity ? ((HasRarity) o).getRarity().ordinal() : 0))
-                .collect(Collectors.toList());
     }
 
 }
