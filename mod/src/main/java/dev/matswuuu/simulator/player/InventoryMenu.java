@@ -183,10 +183,10 @@ public class InventoryMenu extends AbstractMenu {
             if (throwable != null) {
                 LoggerUtils.error("Unexpected error while using item", throwable);
                 raiseError("§cПроизошла непредвиденная ошибка");
+                onFail.run();
                 return;
             }
             onUsed.run();
-            close();
         });
     }
 
