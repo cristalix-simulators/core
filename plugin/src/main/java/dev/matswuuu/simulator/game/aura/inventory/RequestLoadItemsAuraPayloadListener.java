@@ -31,7 +31,7 @@ public class RequestLoadItemsAuraPayloadListener
     public void onMessage(@NotNull Player player, @NonNull RequestLoadItemsPayload payload) {
         if (!"aura".equals(payload.getPageId())) return;
         SimulatorPlayer simulatorPlayer = player.getBungeePlayer();
-        inventoryMenu.loadItems(simulatorPlayer, payload.getPageId(), 1);
+        inventoryMenu.loadItems(simulatorPlayer, payload.getPageId(), 1, payload.getOffset(), payload.getSortSettings());
     }
 
 }

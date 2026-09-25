@@ -12,12 +12,9 @@ import dev.matswuuu.simulator.game.CountableItem;
 import dev.matswuuu.simulator.game.GameObject;
 import dev.matswuuu.simulator.game.IdentifiableGameObject;
 import dev.matswuuu.simulator.player.inventory.DeleteItemsUpdatePayload;
+import dev.matswuuu.simulator.player.inventory.InventorySortSettings;
 import dev.matswuuu.simulator.player.inventory.RequestLoadItemsPayload;
 import dev.matswuuu.simulator.player.inventory.SelectableItemUpdatePayload;
-import dev.matswuuu.simulator.rare.HasRarity;
-import dev.matswuuu.simulator.rare.Rarity;
-import dev.matswuuu.simulator.stat.HasStats;
-import dev.matswuuu.simulator.stat.Stat;
 import gg.cristalix.enginex.Enginex;
 import gg.cristalix.enginex.color.palette.ButtonColor;
 import gg.cristalix.enginex.color.palette.Palette;
@@ -104,8 +101,6 @@ public abstract class SelectablePage<T extends GameObject> extends InventoryPage
     }
 
     protected abstract SelectableItemElement<T> createElement(T item);
-
-    protected abstract List<T> sort(Collection<T> items);
 
     private Button deleteButton() {
         ConfirmationElement confirmationElement = new ConfirmationElement();
@@ -213,7 +208,7 @@ public abstract class SelectablePage<T extends GameObject> extends InventoryPage
 
         MessageService.get().sendAndAwait(
                 "sim:inv-items-req",
-                new RequestLoadItemsPayload(menu.getPlayerId(), pageId, offset),
+                new RequestLoadItemsPayload(menu.getPlayerId(), pageId, offset, toSortSettings(sortConfig)),
                 "sim:inv-items-res",
                 RequestLoadItemsPayload.class
         ).thenAccept(response -> {
@@ -291,12 +286,8 @@ public abstract class SelectablePage<T extends GameObject> extends InventoryPage
     }
 
     private void renderItems() {
-        List<T> sorted = new ArrayList<T>(sort(items));
-        Comparator<T> modalComparator = buildSortComparator();
-        if (modalComparator != null) {
-            sorted.sort(modalComparator);
-        }
-        List<SelectableItemElement<T>> elements = sorted.stream()
+        List<T> ordered = new ArrayList<T>(items);
+        List<SelectableItemElement<T>> elements = ordered.stream()
                 .filter(item -> !(item instanceof CountableItem)
                         || ((CountableItem) item).getQuantity().greaterThanOrEqual(1))
                 .map(this::createElement)
@@ -323,67 +314,32 @@ public abstract class SelectablePage<T extends GameObject> extends InventoryPage
     }
 
     /**
-     * Applies a sorting configuration from {@link SortingModal} and re-renders
-     * already loaded items locally (view-only, no server state changes).
-     */
+      * Applies a sorting configuration from {@link SortingModal} by reloading
+      * items from the server with the new sort settings.
+      */
     protected void applySortConfig(SortingModal.SortConfig config) {
         this.sortConfig = config;
         sortingModal.setSortConfig(config);
-        renderItems();
+        reset();
+        scroll.manualLoading();
+        updateDeleteButton();
     }
 
-    /**
-     * Builds the modal comparator: rarity as the primary key, then one key per
-     * selected stat in priority order (lower ordinal means higher priority).
-     * Returns {@code null} when the config disables all sorting so the subclass
-     * {@link #sort(Collection)} order is preserved as-is.
-     */
-    protected Comparator<T> buildSortComparator() {
-        Comparator<T> comparator = null;
-        if (sortConfig.getRarityMode() == SortingModal.RarityMode.ASC) {
-            comparator = Comparator.comparingInt(SelectablePage::getRarityOrdinal);
-        } else if (sortConfig.getRarityMode() == SortingModal.RarityMode.DESC) {
-            comparator = Comparator.<T>comparingInt(SelectablePage::getRarityOrdinal).reversed();
-        }
-        List<String> orderedStats = sortConfig.getOrderedStatNames();
-        for (final String statName : orderedStats) {
-            if (statName == null) {
-                continue;
-            }
-            Comparator<Double> valueOrder = sortConfig.getStatDirection() == SortingModal.StatDirection.ASC
-                    ? Comparator.naturalOrder() : Comparator.reverseOrder();
-            Comparator<T> statComparator = Comparator.comparing(
-                    (T item) -> getStatValue(item, statName),
-                    Comparator.nullsLast(valueOrder)
+    private static InventorySortSettings toSortSettings(SortingModal.SortConfig config) {
+        if (config == null) {
+            return new InventorySortSettings(
+                    InventorySortSettings.RarityMode.DESC,
+                    InventorySortSettings.StatDirection.DESC,
+                    Collections.emptyList()
             );
-            comparator = comparator == null ? statComparator : comparator.thenComparing(statComparator);
         }
-        return comparator;
-    }
-
-    private static int getRarityOrdinal(GameObject item) {
-        if (!(item instanceof HasRarity)) {
-            return 0;
-        }
-        Rarity rarity = ((HasRarity) item).getRarity();
-        return rarity == null ? 0 : rarity.ordinal();
-    }
-
-    /**
-     * Looks up a stat value by name (case-insensitive). Returns {@code null}
-     * when the item has no such stat so the comparator puts it last.
-     */
-    protected static Double getStatValue(GameObject item, String statName) {
-        if (!(item instanceof HasStats) || statName == null) {
-            return null;
-        }
-        Collection<Stat> stats = ((HasStats) item).getStats();
-        for (Stat stat : stats) {
-            if (stat != null && stat.getName() != null && stat.getName().equalsIgnoreCase(statName)) {
-                return stat.getValue();
-            }
-        }
-        return null;
+        InventorySortSettings.RarityMode rarityMode = config.getRarityMode() == SortingModal.RarityMode.ASC
+                ? InventorySortSettings.RarityMode.ASC
+                : InventorySortSettings.RarityMode.DESC;
+        InventorySortSettings.StatDirection statDirection = config.getStatDirection() == SortingModal.StatDirection.ASC
+                ? InventorySortSettings.StatDirection.ASC
+                : InventorySortSettings.StatDirection.DESC;
+        return new InventorySortSettings(rarityMode, statDirection, config.getOrderedStatNames());
     }
 
 }

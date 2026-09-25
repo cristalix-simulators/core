@@ -7,7 +7,6 @@ import dev.matswuuu.simulator.player.SelectablePage;
 import gg.cristalix.enginex.math.V3;
 
 import java.util.*;
-import java.util.stream.Collectors;
 
 public class PetPage extends SelectablePage<Pet> {
 
@@ -35,17 +34,6 @@ public class PetPage extends SelectablePage<Pet> {
                 setLocked(item.isLocked());
             }
         };
-    }
-
-    @Override
-    protected List<Pet> sort(Collection<Pet> items) {
-        return items.stream()
-                .sorted(
-                        Comparator.comparing(Pet::isSelected)
-                                .reversed()
-                                .thenComparing(Comparator.comparing(Pet::getRarity).reversed())
-                )
-                .collect(Collectors.toList());
     }
 
     @Override
