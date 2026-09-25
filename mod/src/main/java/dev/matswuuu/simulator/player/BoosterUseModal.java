@@ -71,7 +71,11 @@ public class BoosterUseModal extends AbstractModal {
             menu.useItem(
                     booster.getName(),
                     new BigNumber(count),
-                    () -> confirmButton.setActiveInstant(true),
+                    () -> {
+                        SelectablePage<?> activePage = (SelectablePage<?>) menu.getActivePage();
+                        activePage.refresh();
+                        confirmButton.setActiveInstant(true);
+                    },
                     () -> confirmButton.setActiveInstant(true)
             );
         });
