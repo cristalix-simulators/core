@@ -95,21 +95,6 @@ public class TutorialHintElement extends Container {
         return this;
     }
 
-    public TutorialHintElement setTextScale(double scale) {
-        textElement.setScale(scale);
-        return this;
-    }
-
-    public TutorialHintElement setTextLineHeight(int lineHeight) {
-        textElement.setLineHeight(lineHeight);
-        return this;
-    }
-
-    public TutorialHintElement setTextOffset(V3 offset) {
-        textElement.setPos(offset);
-        return this;
-    }
-
     public TutorialHintElement setTextOriginAndAlign(V3 origin, V3 align) {
         textElement.setOrigin(origin);
         textElement.setAlign(align);
