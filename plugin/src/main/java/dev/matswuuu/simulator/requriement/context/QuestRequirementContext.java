@@ -3,7 +3,6 @@ package dev.matswuuu.simulator.requriement.context;
 import dev.matswuuu.simulator.number.BigNumber;
 import dev.matswuuu.simulator.player.SimulatorPlayer;
 import dev.matswuuu.simulator.quest.PlayerQuestStore;
-import dev.matswuuu.simulator.quest.QuestBranch;
 import dev.matswuuu.simulator.quest.QuestData;
 import dev.matswuuu.simulator.requriement.config.Requirement;
 import dev.matswuuu.simulator.requriement.handler.RequirementHandler;
@@ -21,29 +20,21 @@ public class QuestRequirementContext extends PlayerRequirementContext {
 
         @Override
         public BigNumber getCompleted(QuestRequirementContext context, Requirement requirement) {
-            SimulatorPlayer simulatorPlayer = context.getSimulatorPlayer();
             QuestData quest = context.getQuest();
-            String questId = quest.getId();
-            PlayerQuestStore questStore = simulatorPlayer.getQuestStore();
-            return questStore.isCompleted(questId) ? new BigNumber(1) : BigNumber.ZERO;
+            if (quest == null) {
+                return BigNumber.ZERO;
+            }
+
+            return quest.getRequirementsProgress()
+                    .getOrDefault(requirement.getId(), BigNumber.ZERO);
         }
 
     };
 
-    private final QuestBranch branch;
     private final QuestData quest;
 
-    public QuestRequirementContext(SimulatorPlayer player) {
-        this(player, null, null);
-    }
-
-    public QuestRequirementContext(SimulatorPlayer player, QuestData quest) {
-        this(player, null, quest);
-    }
-
-    public QuestRequirementContext(SimulatorPlayer player, QuestBranch branch, QuestData quest) {
-        super(player);
-        this.branch = branch;
+    public QuestRequirementContext(SimulatorPlayer simulatorPlayer, QuestData quest) {
+        super(simulatorPlayer);
         this.quest = quest;
     }
 

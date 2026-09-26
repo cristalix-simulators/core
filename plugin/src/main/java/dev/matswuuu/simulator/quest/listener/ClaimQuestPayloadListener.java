@@ -28,7 +28,7 @@ public class ClaimQuestPayloadListener implements PayloadListener<QuestClaimPayl
     @Override
     public void onMessage(@NotNull Player player, @NonNull QuestClaimPayload payload) {
         SimulatorPlayer simulatorPlayer = player.getBungeePlayer();
-        questService.claim(simulatorPlayer, payload.getBranchId(), payload.getQuestId());
+//        questService.claim(simulatorPlayer, payload.getBranchId(), payload.getQuestId());
         questMenu.open(simulatorPlayer);
     }
 

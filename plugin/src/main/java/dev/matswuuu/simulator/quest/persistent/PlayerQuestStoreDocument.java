@@ -9,19 +9,19 @@ import java.util.Set;
 @Data
 public class PlayerQuestStoreDocument {
 
-    private Set<String> completedQuestIds = new HashSet<>();
+    private Set<QuestDocument> quests = new HashSet<>();
 
     public static PlayerQuestStoreDocument from(PlayerQuestStore store) {
         PlayerQuestStoreDocument document = new PlayerQuestStoreDocument();
-        document.setCompletedQuestIds(new HashSet<>(store.getCompletedQuestIds()));
+//        document.setCompletedQuestIds(new HashSet<>(store.getCompletedQuestIds()));
         return document;
     }
 
     public static PlayerQuestStore to(PlayerQuestStoreDocument document) {
         PlayerQuestStore store = new PlayerQuestStore();
-        if (document.getCompletedQuestIds() != null) {
-            store.setCompletedQuestIds(new HashSet<>(document.getCompletedQuestIds()));
-        }
+//        if (document.getCompletedQuestIds() != null) {
+//            store.setCompletedQuestIds(new HashSet<>(document.getCompletedQuestIds()));
+//        }
         return store;
     }
 
