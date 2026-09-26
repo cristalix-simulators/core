@@ -4,13 +4,16 @@ import dev.matswuuu.config.ConfigSupplier;
 import dev.matswuuu.message.MessageService;
 import dev.matswuuu.simulator.game.GameObject;
 import dev.matswuuu.simulator.player.SimulatorPlayer;
+import dev.matswuuu.simulator.player.SimulatorPlayerInventory;
 import dev.matswuuu.simulator.util.LazyLoadingUtils;
 import ru.cristalix.core.permissions.IPermissionService;
 import ru.cristalix.core.tab.ITabService;
 
+import java.util.Collection;
 import java.util.List;
 import java.util.Set;
 import java.util.UUID;
+import java.util.stream.Collectors;
 
 public class InventoryMenu {
 
@@ -51,17 +54,32 @@ public class InventoryMenu {
         open(simulatorPlayer, simulatorPlayer.getId());
     }
 
+    private String resolveType(Collection<GameObject> items) {
+        List<String> types = items.stream()
+                .map(item -> GameObject.REGISTRY.getSubtype(item.getClass()))
+                .distinct()
+                .toList();
+        if (types.size() == 1) {
+            return types.getFirst();
+        } else {
+            return null;
+        }
+    }
+
     public void loadItems(SimulatorPlayer simulatorPlayer,
                           String section,
                           int maxSelected,
                           int offset,
                           InventorySortSettings sortSettings) {
         Set<String> hidden = inventoryConfig.get().getHiddenObjects();
-        List<GameObject> items = simulatorPlayer.getInventory().getItems(section).stream()
+        SimulatorPlayerInventory inventory = simulatorPlayer.getInventory();
+        List<GameObject> items = inventory.getItems(section).stream()
                 .filter(item -> !hidden.contains(item.getName()))
                 .toList();
 
         List<GameObject> sorted = InventorySortingService.sort(items, sortSettings, section);
+        // In case when page have only 1 item class
+        String objectType = resolveType(items);
 
         var payload = new RequestLoadItemsPayload();
         payload.setPlayerId(simulatorPlayer.getId());
@@ -69,6 +87,7 @@ public class InventoryMenu {
         payload.setOffset(offset);
         payload.setSortSettings(sortSettings);
         payload.setMaxSelected(maxSelected);
+        payload.setLimit(objectType == null ? -1 : inventory.getLimit(objectType));
         payload.setCount(sorted.size());
         payload.setItems(LazyLoadingUtils.getBatch(sorted, BATCH_SIZE, offset));
         messageService.send(simulatorPlayer.getPlayer(), "sim:inv-items-res", payload);

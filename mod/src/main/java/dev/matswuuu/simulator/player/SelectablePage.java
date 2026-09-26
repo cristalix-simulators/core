@@ -35,6 +35,8 @@ import java.util.stream.Collectors;
 
 public abstract class SelectablePage<T extends GameObject> extends InventoryPage {
 
+    protected final Text limitText;
+
     protected final Container sortSettingsContainer;
     protected final LazyVerticalScrollView<GridLayout> scroll;
     protected final Text emptyTextElement;
@@ -64,6 +66,11 @@ public abstract class SelectablePage<T extends GameObject> extends InventoryPage
         this.pageId = pageId;
 
         this.iconElement = new PageIconElement(displayName, this);
+
+        this.limitText = new Text()
+                .setPos(new V3(-14, 0))
+                .setOriginAndAlign(Relative.RIGHT)
+                .setTooltip("Всего / Лимит");
 
         this.sortSettingsContainer = new Container()
                 .setSize(new V3(getSizeX(), 38));
@@ -222,6 +229,13 @@ public abstract class SelectablePage<T extends GameObject> extends InventoryPage
             this.totalCount = response.getCount();
             items.addAll((Collection<? extends T>) response.getItems());
             renderItems();
+
+            if (response.getLimit() > 0) {
+                limitText.setEnabled(true);
+                limitText.setValue(totalCount + " из " + response.getLimit());
+            } else {
+                limitText.setEnabled(false);
+            }
         }).exceptionally(ex -> {
             renderItems();
             menu.raiseError("§cПроизошла непредвиденная ошибка");
@@ -286,7 +300,7 @@ public abstract class SelectablePage<T extends GameObject> extends InventoryPage
     }
 
     private void renderItems() {
-        List<T> ordered = new ArrayList<T>(items);
+        List<T> ordered = new ArrayList<>(items);
         List<SelectableItemElement<T>> elements = ordered.stream()
                 .filter(item -> !(item instanceof CountableItem)
                         || ((CountableItem) item).getQuantity().greaterThanOrEqual(1))
@@ -304,6 +318,13 @@ public abstract class SelectablePage<T extends GameObject> extends InventoryPage
     public void open() {
         super.open();
         refresh();
+        menu.getHeader().getBackgroundCarved().addChild(limitText);
+    }
+
+    @Override
+    public void close() {
+        super.close();
+        menu.getHeader().getBackgroundCarved().removeChild(limitText);
     }
 
     public void refresh() {

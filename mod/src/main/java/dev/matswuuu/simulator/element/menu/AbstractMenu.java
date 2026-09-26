@@ -30,6 +30,7 @@ import gg.cristalix.enginex.element.screen.type.GuiScreenResize;
 import gg.cristalix.enginex.manager.InteractionManager;
 import gg.cristalix.enginex.math.Relative;
 import gg.cristalix.enginex.math.V3;
+import lombok.Getter;
 import org.lwjgl.input.Keyboard;
 
 import java.util.*;
@@ -51,6 +52,7 @@ public abstract class AbstractMenu extends GuiScreenResize<VerticalLayout> imple
     protected final Set<KeyBind> keyBinds = new HashSet<>();
     protected final TutorialSequence tutorialSequence = new TutorialSequence(getTutorialId());
     protected final List<GuiModal> topLevelModals = new ArrayList<>();
+    @Getter
     protected Header header;
     protected Footer footer;
     protected boolean enableStack = true;
