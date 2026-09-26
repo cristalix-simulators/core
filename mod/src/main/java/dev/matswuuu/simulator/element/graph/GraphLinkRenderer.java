@@ -8,18 +8,21 @@ import gg.cristalix.enginex.Enginex;
 import gg.cristalix.enginex.color.Color;
 import gg.cristalix.enginex.element.AbstractElement;
 import gg.cristalix.enginex.math.V3;
+import lombok.Getter;
 import org.lwjgl.opengl.GL11;
 
+import java.util.Collections;
 import java.util.List;
 
 /**
  * Segmented graph link renderer extracted from {@code wada-mod.jar}
  * ({@code h.c.c} + {@code h.b.b}).
  *
- * <p>Wada draws every connection as small squares along the parent-child vector:
- * segment size {@code 3.0 + width}, link width from node size, animated dash offset
- * ({@code 0.02/sec}) for links leading to available nodes, two passes per frame
- * (stroke pass, then fill pass) with per-state colors.
+ * <p>Wada draws every connection as small squares along the parent-child
+ * vector:
+ * segment size {@code 3.0 + width}, link width from node size, animated dash
+ * offset ({@code 0.02/sec}) for links leading to available nodes, two passes
+ * per frame (stroke pass, then fill pass) with per-state colors.
  *
  * <p>Use with {@link dev.matswuuu.simulator.element.tree.DraggableContainer}:
  * {@code container.setLineRenderer(GraphLinkRenderer::render)} is not direct
@@ -27,13 +30,16 @@ import java.util.List;
  * your tree model and call {@link #renderLinks(List, double, double)} inside a
  * {@code PreRenderEvent}, or map each container connection to a {@link Link}.
  */
+@Getter
 public final class GraphLinkRenderer {
 
     private static final double SEGMENT_BASE = 3.0;
 
     private double animationOffset;
 
-    /** Advances dash animation. Call every frame with {@code deltaSeconds}. */
+    /**
+     * Advances dash animation. Call every frame with {@code deltaSeconds}.
+     */
     public void tick(double deltaSeconds) {
         if (deltaSeconds <= 0) {
             return;
@@ -44,15 +50,11 @@ public final class GraphLinkRenderer {
         }
     }
 
-    public double getAnimationOffset() {
-        return animationOffset;
-    }
-
     /**
      * Renders stroke pass first, then fill pass, mirroring wada's two loops.
      *
-     * @param links link models with resolved colors
-     * @param alpha global alpha multiplier (menu fade)
+     * @param links      link models with resolved colors
+     * @param alpha      global alpha multiplier (menu fade)
      * @param widthScale extra width added to the 3px segment base
      */
     public void renderLinks(List<Link> links, double alpha, double widthScale) {
@@ -65,7 +67,7 @@ public final class GraphLinkRenderer {
 
         Tessellator tessellator = Enginex.getTessellator();
         BufferBuilder buffer = tessellator.getBufferBuilder();
-        buffer.begin(GL11.GL_QUADS, DefaultVertexFormats.POSITION);
+        buffer.begin(GL11.GL_QUADS, DefaultVertexFormats.POSITION_COLOR);
         for (Link link : links) {
             if (link == null || link.stroke == null) {
                 continue;
@@ -95,7 +97,7 @@ public final class GraphLinkRenderer {
             return;
         }
         double segment = SEGMENT_BASE + width;
-        int count = (int) (length / Math.max(1.0, link.divisor <= 0 ? segment : link.divisor));
+        int count = segmentCount(length, width, link.divisor);
         if (count <= 0) {
             return;
         }
@@ -104,31 +106,37 @@ public final class GraphLinkRenderer {
         double offset = link.animated ? animationOffset : 0.0;
         double half = segment / 2.0;
 
-        color.alpha(alpha * link.alpha).apply();
+        // Per-vertex color like wada h/c/c; global GlStateManager color does not reach these quads.
+        int[] rgba = vertexRgba(color, alpha, link.alpha);
         for (int i = 0; i < count; i++) {
             double x = startX + stepX * (i + offset);
             double y = startY + stepY * (i + offset);
-            buffer.pos(x - half, y - half, 0).endVertex();
-            buffer.pos(x + half, y - half, 0).endVertex();
-            buffer.pos(x + half, y + half, 0).endVertex();
-            buffer.pos(x - half, y + half, 0).endVertex();
+            buffer.pos(x - half, y + half, 0).color(rgba[0], rgba[1], rgba[2], rgba[3]).endVertex();
+            buffer.pos(x + half, y + half, 0).color(rgba[0], rgba[1], rgba[2], rgba[3]).endVertex();
+            buffer.pos(x + half, y - half, 0).color(rgba[0], rgba[1], rgba[2], rgba[3]).endVertex();
+            buffer.pos(x - half, y - half, 0).color(rgba[0], rgba[1], rgba[2], rgba[3]).endVertex();
         }
     }
 
-    /**
-     * Convenience adapter for {@code DraggableContainer.setLineRenderer}: draws a
-     * single neutral link between two container elements.
-     */
-    public static void renderNeutral(AbstractElement<?> parent, AbstractElement<?> child, V3 start, V3 end) {
-        GraphLinkRenderer renderer = new GraphLinkRenderer();
-        Link link = new Link(start.getX(), start.getY(), end.getX(), end.getY());
-        link.fill = new Color(0.5, 0.5, 0.5, 0.62);
-        link.stroke = new Color(0.1, 0.1, 0.1, 0.62);
-        renderer.renderLinks(java.util.Collections.singletonList(link), 1.0, 0.0);
+    static int segmentCount(double length, double width, double divisor) {
+        double segment = SEGMENT_BASE + width;
+        return (int) (length / Math.max(1.0, divisor <= 0 ? segment : divisor));
     }
 
-    /** Minimal link model with pre-resolved wada-style colors. */
+    static int[] vertexRgba(Color color, double alpha, double linkAlpha) {
+        return new int[]{
+                color.getIntR(),
+                color.getIntG(),
+                color.getIntB(),
+                (int) (color.getIntAlpha() * alpha * linkAlpha)
+        };
+    }
+
+    /**
+     * Minimal link model with pre-resolved wada-style colors.
+     */
     public static class Link {
+
         public final double startX;
         public final double startY;
         public final double endX;
@@ -146,21 +154,6 @@ public final class GraphLinkRenderer {
             this.endY = endY;
         }
 
-        public static Link ofState(double startX, double startY, double endX, double endY,
-                                   GraphNodeState state, GraphLinkColors colors,
-                                   Color fallbackFill, Color fallbackStroke,
-                                   double width, boolean animated) {
-            Link link = new Link(startX, startY, endX, endY);
-            link.divisor = width;
-            link.animated = animated;
-            if (colors != null) {
-                link.fill = colors.fillFor(state, fallbackFill);
-                link.stroke = colors.strokeFor(state, fallbackStroke);
-            } else {
-                link.fill = fallbackFill;
-                link.stroke = fallbackStroke;
-            }
-            return link;
-        }
     }
+
 }
