@@ -582,7 +582,7 @@ public abstract class SimulatorModule<T extends ConfigModule> extends AbstractMo
         donateService.registerProcessor(new RezonitDonateProcessor(playerService));
         donateService.registerProcessor(new AwakeningProtectionCatalystDonateProcessor(gameObjectService, playerService));
         donateService.registerProcessor(new EventDonateProcessor(eventService));
-        donateService.registerProcessor(new CargoModuleDonateProcessor(perkService));
+        donateService.registerProcessor(new CargoModuleDonateProcessor(perkService, playerService));
         donateService.registerProcessor(new VipDonateProcessor(configModule.getVipConfig(), vipService));
         donateService.registerProcessor(new GameObjectSorterDonateProcessor());
         donateService.registerProcessor(new ResetRebirthTalentTreeDonateProcessor(talentService));
