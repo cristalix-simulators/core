@@ -18,6 +18,7 @@ public class RequestLoadItemsPayload {
     private int offset;
 
     private int maxSelected;
+    private int limit;
     private int count;
     private List<? extends GameObject> items;
 
