@@ -38,6 +38,9 @@ public abstract class SimulatorPlayerService<T extends SimulatorPlayer> {
             config.getCargoModuleLimits()
                     .forEach((key, value) -> limits.merge(key, value, Integer::sum));
         }
+
+        log.info("Initialized player inventory. playerId={}, limits={}",
+                simulatorPlayer.getId(), inventory.getLimits());
     }
 
     public boolean addItem(T simulatorPlayer, GameObject item) {
