@@ -11,7 +11,6 @@ import java.util.List;
 @Data
 public class QuestBranchDefinition {
 
-    private String id;
     @NotBlank
     private String displayName;
     @NotEmpty

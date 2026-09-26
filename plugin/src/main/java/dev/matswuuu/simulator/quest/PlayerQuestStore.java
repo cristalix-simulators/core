@@ -1,21 +1,17 @@
 package dev.matswuuu.simulator.quest;
 
+import dev.matswuuu.simulator.quest.persistent.QuestDocument;
 import lombok.Data;
 
-import java.util.HashSet;
-import java.util.Set;
+import java.util.*;
 
 @Data
 public class PlayerQuestStore {
 
-    private Set<String> completedQuestIds = new HashSet<>();
+    private Map<String, QuestData> quests = new HashMap<>();
 
-    public boolean isCompleted(String questId) {
-        return completedQuestIds.contains(questId);
-    }
-
-    public boolean markCompleted(String questId) {
-        return completedQuestIds.add(questId);
+    public Optional<QuestData> getQuest(String questId) {
+        return Optional.ofNullable(quests.get(questId));
     }
 
 }
