@@ -79,6 +79,10 @@ public class DraggableContainer<T> extends Mask {
         return context.getScale();
     }
 
+    public List<AbstractElement<?>> getNodeElements() {
+        return new ArrayList<>(context.getChildren());
+    }
+
     @Override
     public Mask addChild(AbstractElement<?>... elements) {
         context.addChild(elements);
@@ -152,13 +156,13 @@ public class DraggableContainer<T> extends Mask {
 
         for (Node<T> node : nodes) {
             AbstractElement<?> child = elements.get(node.getId());
-            if (node.getChildren() == null) {
+            if (node.getParents() == null) {
                 continue;
             }
-            for (String childId : node.getChildren()) {
-                AbstractElement<?> connected = elements.get(childId);
+            for (String parentId : node.getParents()) {
+                AbstractElement<?> connected = elements.get(parentId);
                 if (connected != null) {
-                    connections.add(new Connection(child, connected));
+                    connections.add(new Connection(connected, child));
                 }
             }
         }
