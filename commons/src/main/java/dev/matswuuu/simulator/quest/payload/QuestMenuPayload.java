@@ -16,13 +16,13 @@ public class QuestMenuPayload {
     public static final String OPEN_MENU = "sim:quest-open";
 
     private List<QuestBranch> branches;
+    private MenuSettings settings;
 
     @NoArgsConstructor
     @AllArgsConstructor
     @Data
     public static class QuestBranch {
 
-        private String id;
         private String displayName;
         private Map<String, QuestData> quests;
 
@@ -36,6 +36,8 @@ public class QuestMenuPayload {
         private String id;
         private List<Requirement> requirements;
         private List<Reward> rewards;
+        private List<String> parents;
+        private NodeSettings nodeSettings;
 
     }
 
