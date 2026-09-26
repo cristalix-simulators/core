@@ -161,6 +161,12 @@ public class LootBoxMenu extends AbstractMenu {
         super.close();
     }
 
+    @Override
+    public void raiseError(String errorText) {
+        super.raiseError(errorText);
+        setUnboxing(false);
+    }
+
     public void setSelectedSpeed(SpeedRollOption.RollSpeed selectedSpeed) {
         this.selectedSpeed = selectedSpeed;
         update();
@@ -189,9 +195,11 @@ public class LootBoxMenu extends AbstractMenu {
                 RollLootBoxPayload.class
         ).whenComplete((response, throwable) -> {
             if (throwable != null) {
-                setUnboxing(false);
-                raiseError("§cПроизошла непредвиденная ошибка");
-                LoggerUtils.error("Unexpected error while loading items", throwable);
+                if (!unboxing) {
+                    setUnboxing(false);
+                    raiseError("§cПроизошла непредвиденная ошибка");
+                    LoggerUtils.error("Unexpected error while loading items", throwable);
+                }
                 return;
             }
 
