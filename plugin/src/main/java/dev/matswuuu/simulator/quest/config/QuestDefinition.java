@@ -5,9 +5,12 @@ import dev.matswuuu.simulator.reward.config.Reward;
 import jakarta.validation.Valid;
 import jakarta.validation.constraints.NotBlank;
 import jakarta.validation.constraints.NotEmpty;
+import jakarta.validation.constraints.NotNull;
 import lombok.Data;
 
+import java.util.Collections;
 import java.util.List;
+import java.util.Set;
 
 @Data
 public class QuestDefinition {
@@ -15,8 +18,12 @@ public class QuestDefinition {
     @NotBlank
     private String id;
     @NotEmpty
-    private List<@Valid Requirement> requirements;
+    private Set<@Valid Requirement> requirements;
     @NotEmpty
     private List<@Valid Reward> rewards;
+    private List<@NotBlank String> parents = Collections.emptyList();
+    @Valid
+    @NotNull
+    private NodeSettings nodeSettings = new NodeSettings();
 
 }
