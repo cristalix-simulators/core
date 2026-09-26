@@ -48,9 +48,9 @@ public class GraphBackgroundElement extends Container {
     private static final int DEFAULT_DECOR_COUNT = 18;
 
     private final Image backgroundImage = new Image();
-    private final List<Image> decorImages = new ArrayList<Image>();
-    private final List<DecorSprite> decorSprites = new ArrayList<DecorSprite>();
-    private final List<NodeHalo> halos = new ArrayList<NodeHalo>();
+    private final List<Image> decorImages = new ArrayList<>();
+    private final List<DecorSprite> decorSprites = new ArrayList<>();
+    private final List<NodeHalo> halos = new ArrayList<>();
     private final Random random = new Random();
 
     private String backgroundTexture;
@@ -59,7 +59,7 @@ public class GraphBackgroundElement extends Container {
     private int backgroundWidth = DEFAULT_SOURCE_WIDTH;
     private int backgroundHeight = DEFAULT_SOURCE_HEIGHT;
 
-    private final List<String> decorTextures = new ArrayList<String>();
+    private final List<String> decorTextures = new ArrayList<>();
     private int decorCount = DEFAULT_DECOR_COUNT;
     private int decorFrames = 1;
 
@@ -172,7 +172,9 @@ public class GraphBackgroundElement extends Container {
         return this;
     }
 
-    /** Advances decor drift. Call every frame with {@code deltaSeconds}. */
+    /**
+     * Advances decor drift. Call every frame with {@code deltaSeconds}.
+     */
     public void tick(double deltaSeconds) {
         if (deltaSeconds <= 0 || decorSprites.isEmpty()) {
             return;
@@ -250,10 +252,7 @@ public class GraphBackgroundElement extends Container {
         double imageW = sourceW * scale;
         double imageH = sourceH * scale;
         backgroundImage.setSize(new V3(imageW, imageH));
-        backgroundImage.setPos(new V3(
-                (screenW - imageW) / 2.0 + clampParallax(parallaxX, imageW, screenW),
-                (screenH - imageH) / 2.0 + clampParallax(parallaxY, imageH, screenH)
-        ));
+        backgroundImage.setPos(new V3((screenW - imageW) / 2.0 + clampParallax(parallaxX, imageW, screenW), (screenH - imageH) / 2.0 + clampParallax(parallaxY, imageH, screenH)));
     }
 
     private double clampParallax(double parallax, double imageSize, double screenSize) {
@@ -279,14 +278,7 @@ public class GraphBackgroundElement extends Container {
         double screenH = size == null ? 600 : Math.max(1, size.getY());
         for (int i = 0; i < target; i++) {
             String texture = decorTextures.get(i % decorTextures.size());
-            DecorSprite sprite = new DecorSprite(
-                    random.nextDouble() * screenW,
-                    random.nextDouble() * screenH,
-                    0.5 + random.nextDouble() * 0.9,
-                    (random.nextDouble() - 0.5) * 8.0,
-                    (random.nextDouble() - 0.5) * 8.0,
-                    random.nextInt(Math.max(1, decorFrames))
-            );
+            DecorSprite sprite = new DecorSprite(random.nextDouble() * screenW, random.nextDouble() * screenH, 0.5 + random.nextDouble() * 0.9, (random.nextDouble() - 0.5) * 8.0, (random.nextDouble() - 0.5) * 8.0, random.nextInt(Math.max(1, decorFrames)));
             decorSprites.add(sprite);
             Image image = new Image(ResourceLocation.of(texture));
             image.setOriginAndAlign(Relative.CENTER);
@@ -418,8 +410,11 @@ public class GraphBackgroundElement extends Container {
         GlStateManager.color(1, 1, 1, 1);
     }
 
-    /** Diamond halo marker for a taken graph node. */
+    /**
+     * Diamond halo marker for a taken graph node.
+     */
     public static class NodeHalo {
+
         public final double x;
         public final double y;
         public final double nodeSize;
@@ -429,9 +424,11 @@ public class GraphBackgroundElement extends Container {
             this.y = y;
             this.nodeSize = nodeSize;
         }
+
     }
 
     private static class DecorSprite {
+
         double x;
         double y;
         final double scale;
@@ -447,5 +444,7 @@ public class GraphBackgroundElement extends Container {
             this.velocityY = velocityY;
             this.frame = frame;
         }
+
     }
+
 }

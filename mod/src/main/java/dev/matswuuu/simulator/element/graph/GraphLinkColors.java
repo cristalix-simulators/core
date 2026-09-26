@@ -1,12 +1,14 @@
 package dev.matswuuu.simulator.element.graph;
 
 import gg.cristalix.enginex.color.Color;
+import lombok.Getter;
 
 /**
  * Link fill colors per node state, extracted from {@code wada-mod.jar} node style.
  * Wada renders each link in two passes: a wider stroke quad strip, then the fill
  * strip ({@code h.c.c}), both as segmented squares so dashes can animate.
  */
+@Getter
 public class GraphLinkColors {
 
     private Color lockedFill;
@@ -21,17 +23,9 @@ public class GraphLinkColors {
     private Color excludedFill;
     private Color excludedStroke;
 
-    public Color getLockedFill() {
-        return lockedFill;
-    }
-
     public GraphLinkColors setLockedFill(Color lockedFill) {
         this.lockedFill = lockedFill;
         return this;
-    }
-
-    public Color getLockedStroke() {
-        return lockedStroke;
     }
 
     public GraphLinkColors setLockedStroke(Color lockedStroke) {
@@ -39,17 +33,9 @@ public class GraphLinkColors {
         return this;
     }
 
-    public Color getAvailableFill() {
-        return availableFill;
-    }
-
     public GraphLinkColors setAvailableFill(Color availableFill) {
         this.availableFill = availableFill;
         return this;
-    }
-
-    public Color getAvailableStroke() {
-        return availableStroke;
     }
 
     public GraphLinkColors setAvailableStroke(Color availableStroke) {
@@ -57,17 +43,9 @@ public class GraphLinkColors {
         return this;
     }
 
-    public Color getUnlockedFill() {
-        return unlockedFill;
-    }
-
     public GraphLinkColors setUnlockedFill(Color unlockedFill) {
         this.unlockedFill = unlockedFill;
         return this;
-    }
-
-    public Color getUnlockedStroke() {
-        return unlockedStroke;
     }
 
     public GraphLinkColors setUnlockedStroke(Color unlockedStroke) {
@@ -75,17 +53,9 @@ public class GraphLinkColors {
         return this;
     }
 
-    public Color getExcludedFill() {
-        return excludedFill;
-    }
-
     public GraphLinkColors setExcludedFill(Color excludedFill) {
         this.excludedFill = excludedFill;
         return this;
-    }
-
-    public Color getExcludedStroke() {
-        return excludedStroke;
     }
 
     public GraphLinkColors setExcludedStroke(Color excludedStroke) {

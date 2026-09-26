@@ -1,8 +1,11 @@
 package dev.matswuuu.simulator.element.graph;
 
+import lombok.Getter;
+
 /**
  * Node frame textures per state, extracted from {@code wada-mod.jar} node style.
  */
+@Getter
 public class GraphNodeFrames {
 
     private String locked;
@@ -11,17 +14,9 @@ public class GraphNodeFrames {
     private String affordable;
     private String unlocked;
 
-    public String getLocked() {
-        return locked;
-    }
-
     public GraphNodeFrames setLocked(String locked) {
         this.locked = locked;
         return this;
-    }
-
-    public String getExcluded() {
-        return excluded;
     }
 
     public GraphNodeFrames setExcluded(String excluded) {
@@ -29,26 +24,14 @@ public class GraphNodeFrames {
         return this;
     }
 
-    public String getAvailable() {
-        return available;
-    }
-
     public GraphNodeFrames setAvailable(String available) {
         this.available = available;
         return this;
     }
 
-    public String getAffordable() {
-        return affordable;
-    }
-
     public GraphNodeFrames setAffordable(String affordable) {
         this.affordable = affordable;
         return this;
-    }
-
-    public String getUnlocked() {
-        return unlocked;
     }
 
     public GraphNodeFrames setUnlocked(String unlocked) {
