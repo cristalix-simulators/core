@@ -12,7 +12,7 @@ import java.util.List;
 public class Node<T> {
 
     private String id;
-    private List<String> children = new ArrayList<>();
+    private List<String> parents = new ArrayList<>();
 
     private T data;
     private V3 pos = new V3();
