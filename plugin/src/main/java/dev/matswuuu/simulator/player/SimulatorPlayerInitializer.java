@@ -114,10 +114,10 @@ public abstract class SimulatorPlayerInitializer<T extends SimulatorPlayer> {
     }
 
     public void initializeData(T simulatorPlayer) {
+        perkService.initializePerks(simulatorPlayer);
         playerService.initializeInventory(simulatorPlayer);
         eventService.givePoints(simulatorPlayer);
         statService.registerStats(simulatorPlayer);
-        perkService.initializePerks(simulatorPlayer);
 
         Map<String, Double> initialResources = resourceConfig.get().getInitialResources();
         for (GameResourceDefinition definition : gameObjectService.getAllDefinitions(GameResourceDefinition.class)) {
