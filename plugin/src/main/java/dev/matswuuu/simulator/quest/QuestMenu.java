@@ -82,8 +82,16 @@ public class QuestMenu {
                 settings.isDottedBackground(),
                 payloadColors,
                 settings.getMinScale(),
-                settings.getMaxScale()
+                settings.getMaxScale(),
+                toList(settings.getList())
         );
+    }
+
+    private MenuSettings.QuestList toList(dev.matswuuu.simulator.quest.config.QuestMenuSettings.QuestList list) {
+        if (list == null) {
+            return null;
+        }
+        return new MenuSettings.QuestList(toDecimal(list.getSelectedColor()), list.getSelectedScale());
     }
 
     private static Integer toDecimal(Color color) {
@@ -111,6 +119,7 @@ public class QuestMenu {
 
         return new QuestMenuPayload.QuestData(
                 questDefinition.getId(),
+                questDefinition.getDisplayName(),
                 requirements,
                 rewards,
                 questDefinition.getParents(),
@@ -130,7 +139,11 @@ public class QuestMenu {
                 nodeSettings.getExcluded(),
                 nodeSettings.getAvailable(),
                 nodeSettings.getAffordable(),
-                nodeSettings.getUnlocked()
+                nodeSettings.getUnlocked(),
+                toDecimal(nodeSettings.getDefaultColor()),
+                toDecimal(nodeSettings.getHoverColor()),
+                toDecimal(nodeSettings.getActiveColor()),
+                toDecimal(nodeSettings.getNonActiveColor())
         );
     }
 

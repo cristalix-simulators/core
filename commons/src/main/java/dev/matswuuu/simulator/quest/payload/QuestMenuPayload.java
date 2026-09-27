@@ -34,10 +34,17 @@ public class QuestMenuPayload {
     public static class QuestData {
 
         private String id;
+        private String displayName;
         private List<Requirement> requirements;
         private List<Reward> rewards;
         private List<String> parents;
         private NodeSettings nodeSettings;
+
+        /** Derived, not part of the wire format: a quest is done once every requirement is. */
+        public boolean isCompleted() {
+            return requirements != null && requirements.stream()
+                    .allMatch(requirement -> requirement.getProgress() >= 1);
+        }
 
     }
 

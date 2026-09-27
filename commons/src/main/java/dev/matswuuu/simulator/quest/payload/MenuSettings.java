@@ -24,6 +24,17 @@ public class MenuSettings {
     private LinkColors linkColors;
     private double minScale;
     private double maxScale;
+    private QuestList list;
+
+    @NoArgsConstructor
+    @AllArgsConstructor
+    @Data
+    public static class QuestList {
+
+        private Integer selectedColor;
+        private double selectedScale;
+
+    }
 
     @NoArgsConstructor
     @AllArgsConstructor
