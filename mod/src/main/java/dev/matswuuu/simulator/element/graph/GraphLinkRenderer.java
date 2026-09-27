@@ -19,10 +19,16 @@ import java.util.List;
  * ({@code h.c.c} + {@code h.b.b}).
  *
  * <p>Wada draws every connection as small squares along the parent-child
- * vector:
- * segment size {@code 3.0 + width}, link width from node size, animated dash
- * offset ({@code 0.02/sec}) for links leading to available nodes, two passes
- * per frame (stroke pass, then fill pass) with per-state colors.
+ * vector: segment size {@code 3.0 + width}, link width from node size,
+ * animated dash offset ({@code 0.02/sec}) for links leading to available nodes,
+ * two passes per frame (stroke pass, then fill pass) with per-state colors.
+ *
+ * <p>Two routes are available. {@link #renderLinks(List, double, double)} lays
+ * squares along the direct parent-child vector. {@link #renderOrthogonalLinks(List, double, double)}
+ * lays them along a 90 degree path instead: node pairs that share an axis still
+ * render as a single straight leg, while angled pairs leave the parent
+ * vertically, turn at the child's row, and enter horizontally, with a corner
+ * square filling the turn.
  *
  * <p>Use with {@link dev.matswuuu.simulator.element.tree.DraggableContainer}:
  * {@code container.setLineRenderer(GraphLinkRenderer::render)} is not direct
@@ -34,6 +40,7 @@ import java.util.List;
 public final class GraphLinkRenderer {
 
     private static final double SEGMENT_BASE = 3.0;
+    private static final double AXIS_EPSILON = 1e-6;
 
     private double animationOffset;
 
@@ -58,6 +65,22 @@ public final class GraphLinkRenderer {
      * @param widthScale extra width added to the 3px segment base
      */
     public void renderLinks(List<Link> links, double alpha, double widthScale) {
+        render(links, alpha, widthScale, false);
+    }
+
+    /**
+     * Renders stroke pass first, then fill pass, laying squares along a 90 degree
+     * path instead of the direct parent-child vector.
+     *
+     * @param links      link models with resolved colors
+     * @param alpha      global alpha multiplier (menu fade)
+     * @param widthScale extra width added to the 3px segment base
+     */
+    public void renderOrthogonalLinks(List<Link> links, double alpha, double widthScale) {
+        render(links, alpha, widthScale, true);
+    }
+
+    private void render(List<Link> links, double alpha, double widthScale, boolean orthogonal) {
         if (links == null || links.isEmpty()) {
             return;
         }
@@ -72,13 +95,13 @@ public final class GraphLinkRenderer {
             if (link == null || link.stroke == null) {
                 continue;
             }
-            emitStrip(buffer, link, link.stroke, alpha, widthScale + 1.5);
+            emitPass(buffer, link, link.stroke, alpha, widthScale + 1.5, orthogonal);
         }
         for (Link link : links) {
             if (link == null || link.fill == null) {
                 continue;
             }
-            emitStrip(buffer, link, link.fill, alpha, widthScale);
+            emitPass(buffer, link, link.fill, alpha, widthScale, orthogonal);
         }
         tessellator.draw();
 
@@ -87,39 +110,71 @@ public final class GraphLinkRenderer {
         GlStateManager.color(1, 1, 1, 1);
     }
 
-    private void emitStrip(BufferBuilder buffer, Link link, Color color, double alpha, double width) {
+    private void emitPass(BufferBuilder buffer, Link link, Color color, double alpha, double width, boolean orthogonal) {
+        double segment = SEGMENT_BASE + width;
+        // Per-vertex color like wada h/c/c; global GlStateManager color does not reach these quads.
+        int[] rgba = vertexRgba(color, alpha, link.alpha);
+        if (orthogonal) {
+            emitOrthogonal(buffer, link, segment, rgba);
+        } else {
+            emitStraight(buffer, link, segment, rgba);
+        }
+    }
+
+    private void emitStraight(BufferBuilder buffer, Link link, double segment, int[] rgba) {
+        emitLeg(buffer, link.startX, link.startY, link.endX, link.endY, segment, link, rgba, false);
+    }
+
+    private void emitOrthogonal(BufferBuilder buffer, Link link, double segment, int[] rgba) {
         double startX = link.startX;
         double startY = link.startY;
-        double vectorX = link.endX - startX;
-        double vectorY = link.endY - startY;
+        double endX = link.endX;
+        double endY = link.endY;
+        if (Math.abs(endX - startX) <= AXIS_EPSILON) {
+            endX = startX;
+        } else if (Math.abs(endY - startY) <= AXIS_EPSILON) {
+            endY = startY;
+        }
+        if (endX == startX || endY == startY) {
+            emitLeg(buffer, startX, startY, endX, endY, segment, link, rgba, false);
+            return;
+        }
+        double cornerX = startX;
+        double cornerY = endY;
+        emitLeg(buffer, startX, startY, cornerX, cornerY, segment, link, rgba, false);
+        emitLeg(buffer, cornerX, cornerY, endX, endY, segment, link, rgba, true);
+        emitQuad(buffer, cornerX, cornerY, segment, rgba);
+    }
+
+    private void emitLeg(BufferBuilder buffer, double fromX, double fromY, double toX, double toY,
+                         double segment, Link link, int[] rgba, boolean skipStart) {
+        double vectorX = toX - fromX;
+        double vectorY = toY - fromY;
         double length = Math.sqrt(vectorX * vectorX + vectorY * vectorY);
         if (length <= 0) {
             return;
         }
-        double segment = SEGMENT_BASE + width;
-        int count = segmentCount(length, width, link.divisor);
+        int count = segmentCount(length, segment, link.divisor);
         if (count <= 0) {
             return;
         }
         double stepX = vectorX / count;
         double stepY = vectorY / count;
         double offset = link.animated ? animationOffset : 0.0;
-        double half = segment / 2.0;
-
-        // Per-vertex color like wada h/c/c; global GlStateManager color does not reach these quads.
-        int[] rgba = vertexRgba(color, alpha, link.alpha);
-        for (int i = 0; i < count; i++) {
-            double x = startX + stepX * (i + offset);
-            double y = startY + stepY * (i + offset);
-            buffer.pos(x - half, y + half, 0).color(rgba[0], rgba[1], rgba[2], rgba[3]).endVertex();
-            buffer.pos(x + half, y + half, 0).color(rgba[0], rgba[1], rgba[2], rgba[3]).endVertex();
-            buffer.pos(x + half, y - half, 0).color(rgba[0], rgba[1], rgba[2], rgba[3]).endVertex();
-            buffer.pos(x - half, y - half, 0).color(rgba[0], rgba[1], rgba[2], rgba[3]).endVertex();
+        for (int i = skipStart ? 1 : 0; i < count; i++) {
+            emitQuad(buffer, fromX + stepX * (i + offset), fromY + stepY * (i + offset), segment, rgba);
         }
     }
 
-    static int segmentCount(double length, double width, double divisor) {
-        double segment = SEGMENT_BASE + width;
+    private static void emitQuad(BufferBuilder buffer, double x, double y, double size, int[] rgba) {
+        double half = size / 2.0;
+        buffer.pos(x - half, y + half, 0).color(rgba[0], rgba[1], rgba[2], rgba[3]).endVertex();
+        buffer.pos(x + half, y + half, 0).color(rgba[0], rgba[1], rgba[2], rgba[3]).endVertex();
+        buffer.pos(x + half, y - half, 0).color(rgba[0], rgba[1], rgba[2], rgba[3]).endVertex();
+        buffer.pos(x - half, y - half, 0).color(rgba[0], rgba[1], rgba[2], rgba[3]).endVertex();
+    }
+
+    static int segmentCount(double length, double segment, double divisor) {
         return (int) (length / Math.max(1.0, divisor <= 0 ? segment : divisor));
     }
 
