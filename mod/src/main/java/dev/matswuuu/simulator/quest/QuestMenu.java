@@ -9,7 +9,7 @@ import dev.matswuuu.simulator.element.graph.GraphNodeElement;
 import dev.matswuuu.simulator.element.graph.GraphNodeFrames;
 import dev.matswuuu.simulator.element.graph.GraphNodeState;
 import dev.matswuuu.simulator.element.graph.GraphStyle;
-import dev.matswuuu.simulator.element.menu.AbstractMenu;
+import dev.matswuuu.simulator.element.menu.AbstractCanvasMenu;
 import dev.matswuuu.simulator.element.tooltip.Tooltip;
 import dev.matswuuu.simulator.element.tree.DraggableContainer;
 import dev.matswuuu.simulator.element.tree.Node;
@@ -42,7 +42,7 @@ import java.util.*;
 import java.util.function.Consumer;
 import java.util.function.Function;
 
-public class QuestMenu extends AbstractMenu {
+public class QuestMenu extends AbstractCanvasMenu<Container> {
 
     private static final V3 QUEST_SIZE = new V3(32, 32);
     private static final double NODE_OPEN_DURATION = 0.13;
@@ -55,7 +55,6 @@ public class QuestMenu extends AbstractMenu {
     private static final String NODE_SCALE_CLIP = "simple_scale";
     private static final double FOCUS_SCALE = 1.0;
 
-    private final Container root = new Container();
     private final DraggableContainer<Object> nodeContainer;
     private final GraphBackgroundElement background = new GraphBackgroundElement();
     private final QuestListElement listElement;
@@ -77,6 +76,10 @@ public class QuestMenu extends AbstractMenu {
     private Function<QuestData, AbstractElement<?>> questElementFactory = this::createQuestElement;
 
     public QuestMenu() {
+        // A plain container root, not a layout: every child below is placed by hand, in
+        // design pixels, against the box setSize() computes. The engine centres it.
+        super(new Container());
+
         this.nodeContainer = new DraggableContainer<>();
         nodeContainer.setNodeFactory(data -> questElementFactory.apply((QuestData) data));
         // The node cull has to land in the same frame as the link draw, and the link draw
@@ -112,10 +115,8 @@ public class QuestMenu extends AbstractMenu {
             background.tick(Enginex.getPartialTicks());
         });
 
-        root.addChild(background, nodeContainer, listElement);
-
         getRootElement()
-                .addChild(root);
+                .addChild(background, nodeContainer, listElement);
     }
 
     @Override
@@ -125,15 +126,21 @@ public class QuestMenu extends AbstractMenu {
                 even(resolution.getScaledWidth_double() * resolution.getScaleFactor()),
                 even(resolution.getScaledHeight_double() * resolution.getScaleFactor())
         );
-        root.setSize(design);
+        getRootElement().setSize(design);
 
-        // The scene is drawn full-bleed: updateResize fits the root into the screen box
-        // with a margin on every side, so the design box alone leaves that margin showing.
-        // Wada's talent menu covered it with a negative inset scaled by the menu scale; a
-        // layout inset cannot grow a fixed box here, so the viewport box is centred on
-        // the design box instead. The root keeps the design size on purpose — it is what
-        // updateResize fits against, so feeding the viewport back into it would shrink
-        // scaleGui on every resize.
+        // The scene is drawn full-bleed. The root is a plain container, not a layout: the
+        // engine centres it in the screen box, and updateResize hands us the box it fitted
+        // the root into — half the design box, because the design box is the unscaled
+        // resolution. So the viewport the children want is that box divided back by
+        // scaleGui, and it is wider than the design box by exactly the fit margin
+        // updateResize leaves on every side. Centring the viewport on the design box
+        // swallows the margin, which is what the negative offset below is for.
+        //
+        // The root keeps the design size on purpose: it is the box updateResize fits
+        // against and derives scaleGui from, so feeding the viewport back into it would
+        // shrink scaleGui on every resize. Nothing else may resize the root either — see
+        // DraggableContainer, whose link, halo and grid-mask maths all read a node's
+        // getPos() as its centre.
         V3 viewport = new V3(
                 even(size.getX() / getScaleGui()),
                 even(size.getY() / getScaleGui())
@@ -149,6 +156,14 @@ public class QuestMenu extends AbstractMenu {
         listElement.setPos(offset)
                 .setSize(new V3(QuestListElement.PANEL_WIDTH, viewport.getY()));
         return super.setSize(size);
+    }
+
+    @Override
+    public void open() {
+        super.open();
+        // AbstractCanvasMenu has no header to hang an open animation off, so the staggered
+        // node and link reveal is started here.
+        animationOpen();
     }
 
     /**
@@ -180,7 +195,7 @@ public class QuestMenu extends AbstractMenu {
         for (AbstractElement<?> node : nodeContainer.getNodeElements()) {
             animateNodeClose(node);
         }
-        Animation.play(root, "wait", NODE_CLOSE_DURATION, (e, p) -> {}).onComplete(e -> {
+        Animation.play(getRootElement(), "wait", NODE_CLOSE_DURATION, (e, p) -> {}).onComplete(e -> {
             fireEvent(new GuiScreenCloseEvent(this));
             Enginex.getMinecraft().displayScreen(null);
             Enginex.setCurrentScreen(null);

@@ -8,8 +8,10 @@ import lombok.Data;
 
 import java.time.LocalTime;
 import java.time.ZoneId;
+import java.time.temporal.ChronoUnit;
 import java.util.LinkedHashSet;
 import java.util.Set;
+import java.util.stream.Collectors;
 
 @JsonTypeInfo(
         use = JsonTypeInfo.Id.NAME,
@@ -28,5 +30,19 @@ public abstract class AbstractMessage {
     private Set<LocalTime> times = new LinkedHashSet<>();
     @NotNull
     private ZoneId zone = ZoneId.of("Europe/Moscow");
+
+    /**
+     * Normalises every time to the start of its minute. Checks run on whole minutes, so a
+     * configured second or millisecond would never match and the message would never fire.
+     */
+    public void setTimes(Set<LocalTime> times) {
+        if (times == null) {
+            this.times = null;
+            return;
+        }
+        this.times = times.stream()
+                .map(time -> time.truncatedTo(ChronoUnit.MINUTES))
+                .collect(Collectors.toCollection(LinkedHashSet::new));
+    }
 
 }

@@ -572,7 +572,9 @@ public abstract class SimulatorModule<T extends ConfigModule> extends AbstractMo
                 IRealmService.get(), ITransferService.get(), worldService, plugin);
         executor.scheduleAtFixedRate(restartService::tick, 1, 1, TimeUnit.SECONDS);
 
-        this.chatService = new ChatService(socketClient, plugin, IChatService.get());
+        this.chatService = new ChatService(socketClient, plugin, IChatService.get(), configModule.getChatConfig());
+        Bukkit.getScheduler().runTaskTimer(plugin, chatService::checkMessages,
+                ChatService.CHECK_INTERVAL_TICKS, ChatService.CHECK_INTERVAL_TICKS);
 
         this.settingsService = new PlayerSettingsService(messageService);
         settingsService.registerUpdateHandler(new PetSettingsHandler(messageService));
@@ -692,6 +694,7 @@ public abstract class SimulatorModule<T extends ConfigModule> extends AbstractMo
                         .onPlayerPressed((player, _) -> WadaAddons.get().getMenuManager().getDonateMenu().open(player))
                         .build()
         );
+        playerInitializer.setChatService(chatService);
 
         IInvoiceService invoiceService = CoreApi.get().getService(IInvoiceService.class);
 

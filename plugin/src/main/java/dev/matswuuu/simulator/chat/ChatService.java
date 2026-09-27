@@ -1,6 +1,13 @@
 package dev.matswuuu.simulator.chat;
 
+import dev.matswuuu.config.ConfigSupplier;
 import dev.matswuuu.simulator.SimulatorPlugin;
+import dev.matswuuu.simulator.chat.config.AbstractMessage;
+import dev.matswuuu.simulator.chat.config.ChatConfig;
+import dev.matswuuu.simulator.chat.config.ChatMessage;
+import dev.matswuuu.simulator.chat.config.NotificationMessage;
+import dev.matswuuu.simulator.notification.NotificationService;
+import dev.matswuuu.simulator.player.SimulatorPlayer;
 import gg.cristalix.wada.Wada;
 import gg.cristalix.wada.component.multichat.IMultiChatManager;
 import gg.cristalix.wada.component.multichat.data.ChatData;
@@ -22,6 +29,7 @@ import ru.cristalix.core.network.Capability;
 import ru.cristalix.core.network.ISocketClient;
 import ru.cristalix.core.realm.RealmId;
 
+import java.time.ZonedDateTime;
 import java.util.Collection;
 import java.util.List;
 import java.util.Map;
@@ -32,6 +40,12 @@ import java.util.stream.Collectors;
 
 @Slf4j
 public class ChatService {
+
+    /**
+     * How often {@link #checkMessages()} runs. Divides a minute evenly so every matching minute
+     * of a scheduled message contains at least one check.
+     */
+    public static final long CHECK_INTERVAL_TICKS = 600L;
 
     private final List<ChatFormatter> prefixes = List.of(ChatFormatter.VIP_FORMATTER);
     private final List<ChatFormatter> suffixes = List.of();
@@ -200,13 +214,17 @@ public class ChatService {
     }
 
     private void broadcast(BaseComponent[] message) {
+        if (Bukkit.isPrimaryThread()) {
+            Bukkit.broadcast(message);
+            return;
+        }
         Bukkit.getScheduler().runTask(plugin, () -> Bukkit.broadcast(message));
     }
 
     /**
      * Sends the configured join message to a single player. A chat message goes to that player
      * only, a notification message goes to that player with the configured vignette colour.
-     * Called once the client mod has loaded so a notification is not dropped.
+     * Called once the client mod has loaded so a notification is not dropped. Main thread only.
      */
     public void sendJoinMessage(SimulatorPlayer simulatorPlayer) {
         AbstractMessage message = chatConfig.get().getJoinMessage();
@@ -217,47 +235,70 @@ public class ChatService {
     }
 
     /**
-     * Sends every scheduled and random message that is due right now. Runs on the main thread
-     * from a repeating task. The config is read on every call, so a reload applies without a
-     * hook and no config value is cached.
+     * Sends every scheduled and random message that is due right now. The config is read on
+     * every call, so a reload applies within one check and no config value is cached.
+     *
+     * <p>Main thread only, driven by a repeating task. The schedule state is not thread safe.
      */
     public void checkMessages() {
         ChatConfig config = chatConfig.get();
-        for (AbstractMessage message : schedule.dueScheduledMessages(config, LocalTime::now)) {
+        for (AbstractMessage message : schedule.dueScheduledMessages(config, ZonedDateTime::now)) {
             broadcast(message);
         }
-        schedule.dueRandomMessage(config, System.currentTimeMillis())
+        schedule.dueRandomMessage(config, System.nanoTime())
                 .ifPresent(this::broadcast);
     }
 
     private void send(AbstractMessage message, SimulatorPlayer target) {
         if (message instanceof ChatMessage chatMessage) {
-            if (chatMessage.getText() != null && chatMessage.getText().length > 0) {
-                target.getPlayer().sendMessage(chatMessage.getText());
+            BaseComponent[] text = chatMessage.getText();
+            Player player = target.getPlayer();
+            if (player == null) {
+                log.debug("Skipping chat message for a player that left. messageId={}", message.getId());
+                return;
+            }
+            if (text != null && text.length > 0) {
+                player.sendMessage(text);
             }
             return;
         }
         if (message instanceof NotificationMessage notification) {
             NotificationService.sendWithVignette(target, notification.getColor(), notification.getText());
+            return;
         }
+        logUnsupported(message);
     }
 
     private void broadcast(AbstractMessage message) {
         if (message instanceof ChatMessage chatMessage) {
-            if (chatMessage.getText() != null && chatMessage.getText().length > 0) {
-                broadcast(chatMessage.getText());
+            BaseComponent[] text = chatMessage.getText();
+            if (text != null && text.length > 0) {
+                broadcast(text);
             }
             return;
         }
         if (message instanceof NotificationMessage notification) {
             for (Player player : Bukkit.getOnlinePlayers()) {
                 SimulatorPlayer simulatorPlayer = player.getBungeePlayer();
-                if (simulatorPlayer != null) {
+                if (simulatorPlayer == null || !simulatorPlayer.isModsLoaded()) {
+                    continue;
+                }
+                try {
                     NotificationService.sendWithVignette(simulatorPlayer, notification.getColor(),
                             notification.getText());
+                } catch (RuntimeException e) {
+                    log.error("Failed to send a notification to a player. messageId={}, playerId={}",
+                            message.getId(), simulatorPlayer.getId(), e);
                 }
             }
+            return;
         }
+        logUnsupported(message);
+    }
+
+    private void logUnsupported(AbstractMessage message) {
+        log.warn("Skipping a message of an unsupported type. type={}, messageId={}",
+                message.getClass().getSimpleName(), message.getId());
     }
 
 }

@@ -8,14 +8,20 @@ import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 
 import java.time.Duration;
+import java.time.LocalDate;
+import java.time.LocalDateTime;
 import java.time.LocalTime;
 import java.time.ZoneId;
+import java.time.ZoneOffset;
+import java.time.ZonedDateTime;
+import java.util.ArrayList;
 import java.util.List;
-import java.util.Map;
 import java.util.Optional;
+import java.util.Random;
 import java.util.Set;
 import java.util.function.Function;
 import java.util.stream.Collectors;
+import java.util.stream.IntStream;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertTrue;
@@ -23,10 +29,13 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 class ChatScheduleTest {
 
     private static final ZoneId MOSCOW = ZoneId.of("Europe/Moscow");
-    private static final ZoneId KALININGRAD = ZoneId.of("Europe/Kaliningrad");
+    private static final ZoneId BERLIN = ZoneId.of("Europe/Berlin");
 
+    private static final LocalDate DAY_ONE = LocalDate.of(2026, 5, 1);
+    private static final LocalDate DAY_TWO = LocalDate.of(2026, 5, 2);
     private static final LocalTime NOON = LocalTime.of(12, 0);
-    private static final long MINUTE = 60_000L;
+
+    private static final long TEN_MINUTES_NANOS = Duration.ofMinutes(10).toNanos();
 
     private static NotificationMessage message(String id, LocalTime... times) {
         NotificationMessage message = new NotificationMessage();
@@ -42,14 +51,18 @@ class ChatScheduleTest {
                                      List<AbstractMessage> random,
                                      Duration interval) {
         ChatConfig config = new ChatConfig();
-        config.setScheduledMessages(Set.copyOf(scheduled));
-        config.setRandomMessages(Set.copyOf(random));
+        config.setScheduledMessages(scheduled == null ? null : Set.copyOf(scheduled));
+        config.setRandomMessages(random == null ? null : Set.copyOf(random));
         config.setRandomMessageInterval(interval);
         return config;
     }
 
     private static ChatConfig config(List<AbstractMessage> scheduled, List<AbstractMessage> random) {
         return config(scheduled, random, Duration.ofMinutes(10));
+    }
+
+    private static ZonedDateTime at(LocalDate date, LocalTime time, ZoneId zone) {
+        return ZonedDateTime.of(date, time, zone);
     }
 
     private static List<String> ids(List<AbstractMessage> messages) {
@@ -62,9 +75,10 @@ class ChatScheduleTest {
         // given
         ChatSchedule schedule = new ChatSchedule();
         ChatConfig config = config(List.of(message("daily", NOON)), List.of());
+        Function<ZoneId, ZonedDateTime> clock = zone -> at(DAY_ONE, NOON, MOSCOW);
 
         // when
-        List<AbstractMessage> due = schedule.dueScheduledMessages(config, zone -> NOON);
+        List<AbstractMessage> due = schedule.dueScheduledMessages(config, clock);
 
         // then
         assertEquals(List.of("daily"), ids(due));
@@ -76,9 +90,10 @@ class ChatScheduleTest {
         // given
         ChatSchedule schedule = new ChatSchedule();
         ChatConfig config = config(List.of(message("daily", NOON)), List.of());
+        Function<ZoneId, ZonedDateTime> clock = zone -> at(DAY_ONE, NOON.plusMinutes(5), MOSCOW);
 
         // when
-        List<AbstractMessage> due = schedule.dueScheduledMessages(config, zone -> NOON.plusMinutes(5));
+        List<AbstractMessage> due = schedule.dueScheduledMessages(config, clock);
 
         // then
         assertTrue(due.isEmpty(), due.toString());
@@ -92,9 +107,10 @@ class ChatScheduleTest {
         ChatConfig config = config(List.of(message("daily", NOON)), List.of());
 
         // when / then - the minute has not started yet
-        assertTrue(schedule.dueScheduledMessages(config, zone -> NOON.minusSeconds(1)).isEmpty());
+        assertTrue(schedule.dueScheduledMessages(config, zone -> at(DAY_ONE, NOON.minusSeconds(1), MOSCOW)).isEmpty());
         // within the matching minute, however late the check runs
-        assertEquals(List.of("daily"), ids(schedule.dueScheduledMessages(config, zone -> NOON.plusSeconds(59))));
+        assertEquals(List.of("daily"),
+                ids(schedule.dueScheduledMessages(config, zone -> at(DAY_ONE, NOON.plusSeconds(59), MOSCOW))));
     }
 
     @Test
@@ -103,11 +119,12 @@ class ChatScheduleTest {
         // given
         ChatSchedule schedule = new ChatSchedule();
         ChatConfig config = config(List.of(message("daily", NOON)), List.of());
+        Function<ZoneId, ZonedDateTime> clock = zone -> at(DAY_ONE, NOON, MOSCOW);
 
         // when
-        List<AbstractMessage> first = schedule.dueScheduledMessages(config, zone -> NOON);
-        List<AbstractMessage> second = schedule.dueScheduledMessages(config, zone -> NOON);
-        List<AbstractMessage> third = schedule.dueScheduledMessages(config, zone -> NOON);
+        List<AbstractMessage> first = schedule.dueScheduledMessages(config, clock);
+        List<AbstractMessage> second = schedule.dueScheduledMessages(config, clock);
+        List<AbstractMessage> third = schedule.dueScheduledMessages(config, clock);
 
         // then
         assertEquals(List.of("daily"), ids(first));
@@ -116,20 +133,87 @@ class ChatScheduleTest {
     }
 
     @Test
-    @DisplayName("a scheduled message is due again in a later matching minute")
-    void scheduledMessageIsDueAgainNextMatchingMinute() {
+    @DisplayName("a scheduled message is due again in a later matching minute of the same day")
+    void scheduledMessageIsDueAgainInLaterMatchingMinute() {
         // given
         LocalTime evening = LocalTime.of(20, 0);
         ChatSchedule schedule = new ChatSchedule();
         ChatConfig config = config(List.of(message("daily", NOON, evening)), List.of());
 
         // when
-        List<AbstractMessage> first = schedule.dueScheduledMessages(config, zone -> NOON);
-        List<AbstractMessage> second = schedule.dueScheduledMessages(config, zone -> evening);
+        List<AbstractMessage> first = schedule.dueScheduledMessages(config, zone -> at(DAY_ONE, NOON, MOSCOW));
+        List<AbstractMessage> second = schedule.dueScheduledMessages(config, zone -> at(DAY_ONE, evening, MOSCOW));
 
         // then
         assertEquals(List.of("daily"), ids(first));
         assertEquals(List.of("daily"), ids(second));
+    }
+
+    @Test
+    @DisplayName("a daily scheduled message is due again the next day")
+    void dailyScheduledMessageIsDueAgainNextDay() {
+        // given
+        ChatSchedule schedule = new ChatSchedule();
+        ChatConfig config = config(List.of(message("daily", NOON)), List.of());
+        Function<ZoneId, ZonedDateTime> clock = zone -> at(DAY_ONE, NOON, MOSCOW);
+
+        // when
+        List<AbstractMessage> first = schedule.dueScheduledMessages(config, clock);
+        List<AbstractMessage> second = schedule.dueScheduledMessages(config, zone -> at(DAY_TWO, NOON, MOSCOW));
+        List<AbstractMessage> third = schedule.dueScheduledMessages(config, zone -> at(DAY_TWO.plusDays(1), NOON, MOSCOW));
+
+        // then
+        assertEquals(List.of("daily"), ids(first));
+        assertEquals(List.of("daily"), ids(second), "the next day must fire again");
+        assertEquals(List.of("daily"), ids(third), "and the day after that");
+    }
+
+    @Test
+    @DisplayName("a scheduled message is due again on a later day after its zone changed on reload")
+    void scheduledMessageIsDueAgainAfterZoneChangedOnReload() {
+        // given - fires today in Moscow
+        NotificationMessage message = message("zoned", NOON);
+        ChatSchedule schedule = new ChatSchedule();
+        schedule.dueScheduledMessages(config(List.of(message), List.of()), zone -> at(DAY_ONE, NOON, MOSCOW));
+
+        // when - the same id moves to a zone that is an hour behind
+        NotificationMessage moved = message("zoned", NOON);
+        moved.setZone(BERLIN);
+        List<AbstractMessage> sameLocalMinute = schedule.dueScheduledMessages(config(List.of(moved), List.of()),
+                zone -> at(DAY_ONE, NOON, BERLIN));
+        List<AbstractMessage> nextDay = schedule.dueScheduledMessages(config(List.of(moved), List.of()),
+                zone -> at(DAY_TWO, NOON, BERLIN));
+
+        // then - the zone change must not permanently kill the message
+        assertTrue(sameLocalMinute.isEmpty(), "the same local minute already fired");
+        assertEquals(List.of("zoned"), ids(nextDay), "the next day must fire in the new zone");
+    }
+
+    @Test
+    @DisplayName("a time repeated by a dst fall back fires only once")
+    void timeRepeatedByDstFallBackFiresOnlyOnce() {
+        // given - 02:30 happens twice on this date in Berlin
+        LocalDate dstEnd = LocalDate.of(2026, 10, 25);
+        LocalTime repeated = LocalTime.of(2, 30);
+        LocalDateTime ambiguous = LocalDateTime.of(dstEnd, repeated);
+        List<ZoneOffset> offsets = BERLIN.getRules().getValidOffsets(ambiguous);
+        assertEquals(2, offsets.size(), "the fixture must be an ambiguous local time");
+        ZonedDateTime firstOccurrence = ZonedDateTime.ofLocal(ambiguous, BERLIN, offsets.get(0));
+        ZonedDateTime secondOccurrence = ZonedDateTime.ofLocal(ambiguous, BERLIN, offsets.get(1));
+        assertTrue(firstOccurrence.toInstant().isBefore(secondOccurrence.toInstant()),
+                "the fixture must resolve to two distinct instants an hour apart");
+        ChatSchedule schedule = new ChatSchedule();
+        NotificationMessage message = message("dst", repeated);
+        message.setZone(BERLIN);
+        ChatConfig config = config(List.of(message), List.of());
+
+        // when
+        List<AbstractMessage> first = schedule.dueScheduledMessages(config, zone -> firstOccurrence);
+        List<AbstractMessage> second = schedule.dueScheduledMessages(config, zone -> secondOccurrence);
+
+        // then
+        assertEquals(List.of("dst"), ids(first));
+        assertTrue(second.isEmpty(), "the repeated local hour must not announce twice: " + second);
     }
 
     @Test
@@ -140,7 +224,23 @@ class ChatScheduleTest {
         ChatConfig config = config(List.of(message("never", new LocalTime[0])), List.of());
 
         // when
-        List<AbstractMessage> due = schedule.dueScheduledMessages(config, zone -> NOON);
+        List<AbstractMessage> due = schedule.dueScheduledMessages(config, zone -> at(DAY_ONE, NOON, MOSCOW));
+
+        // then
+        assertTrue(due.isEmpty(), due.toString());
+    }
+
+    @Test
+    @DisplayName("a scheduled message with null times is never due")
+    void scheduledMessageWithNullTimesIsNeverDue() {
+        // given
+        NotificationMessage message = message("null-times", NOON);
+        message.setTimes(null);
+        ChatSchedule schedule = new ChatSchedule();
+
+        // when
+        List<AbstractMessage> due = schedule.dueScheduledMessages(
+                config(List.of(message), List.of()), zone -> at(DAY_ONE, NOON, MOSCOW));
 
         // then
         assertTrue(due.isEmpty(), due.toString());
@@ -149,20 +249,20 @@ class ChatScheduleTest {
     @Test
     @DisplayName("each scheduled message is matched against its own zone")
     void eachScheduledMessageIsMatchedAgainstItsOwnZone() {
-        // given - the clock is noon in Kaliningrad, so Moscow is already 13:00
-        Map<ZoneId, LocalTime> perZone = Map.of(MOSCOW, LocalTime.of(13, 0), KALININGRAD, NOON);
-        Function<ZoneId, LocalTime> clock = perZone::get;
+        // given - one instant, and Moscow is an hour ahead of Berlin in May
+        ZonedDateTime instant = ZonedDateTime.of(DAY_ONE, LocalTime.of(10, 0), ZoneOffset.UTC);
         NotificationMessage moscow = message("moscow", NOON);
-        NotificationMessage kaliningrad = message("kaliningrad", NOON);
-        kaliningrad.setZone(KALININGRAD);
+        NotificationMessage berlin = message("berlin", NOON);
+        berlin.setZone(BERLIN);
         ChatSchedule schedule = new ChatSchedule();
-        ChatConfig config = config(List.of(moscow, kaliningrad), List.of());
+        ChatConfig config = config(List.of(moscow, berlin), List.of());
 
         // when
-        List<AbstractMessage> due = schedule.dueScheduledMessages(config, clock);
+        List<AbstractMessage> due = schedule.dueScheduledMessages(config,
+                zone -> instant.withZoneSameInstant(zone));
 
         // then
-        assertEquals(List.of("kaliningrad"), ids(due));
+        assertEquals(List.of("berlin"), ids(due), "12:00 in Berlin is 13:00 in Moscow at that instant");
     }
 
     @Test
@@ -175,11 +275,22 @@ class ChatScheduleTest {
                 List.of());
 
         // when
-        List<AbstractMessage> due = schedule.dueScheduledMessages(config, zone -> NOON);
+        List<AbstractMessage> due = schedule.dueScheduledMessages(config, zone -> at(DAY_ONE, NOON, MOSCOW));
 
         // then
         assertEquals(2, due.size());
         assertTrue(ids(due).containsAll(List.of("a", "b")));
+    }
+
+    @Test
+    @DisplayName("a null scheduled message set is treated as nothing due")
+    void nullScheduledMessageSetIsTreatedAsNothingDue() {
+        // given
+        ChatSchedule schedule = new ChatSchedule();
+        ChatConfig config = config(null, List.of());
+
+        // when / then
+        assertTrue(schedule.dueScheduledMessages(config, zone -> at(DAY_ONE, NOON, MOSCOW)).isEmpty());
     }
 
     @Test
@@ -190,7 +301,7 @@ class ChatScheduleTest {
         ChatConfig config = config(List.of(), List.of(message("tip")));
 
         // when
-        Optional<AbstractMessage> due = schedule.dueRandomMessage(config, 1_000_000L);
+        Optional<AbstractMessage> due = schedule.dueRandomMessage(config, 1_000_000_000L);
 
         // then
         assertTrue(due.isEmpty());
@@ -205,7 +316,7 @@ class ChatScheduleTest {
         schedule.dueRandomMessage(config, 0L);
 
         // when
-        Optional<AbstractMessage> due = schedule.dueRandomMessage(config, Duration.ofMinutes(10).toMillis());
+        Optional<AbstractMessage> due = schedule.dueRandomMessage(config, TEN_MINUTES_NANOS);
 
         // then
         assertEquals("tip", due.orElseThrow().getId());
@@ -220,7 +331,7 @@ class ChatScheduleTest {
         schedule.dueRandomMessage(config, 0L);
 
         // when
-        Optional<AbstractMessage> due = schedule.dueRandomMessage(config, Duration.ofMinutes(9).toMillis());
+        Optional<AbstractMessage> due = schedule.dueRandomMessage(config, Duration.ofMinutes(9).toNanos());
 
         // then
         assertTrue(due.isEmpty());
@@ -235,9 +346,9 @@ class ChatScheduleTest {
         schedule.dueRandomMessage(config, 0L);
 
         // when
-        Optional<AbstractMessage> first = schedule.dueRandomMessage(config, Duration.ofMinutes(10).toMillis());
-        Optional<AbstractMessage> tooSoon = schedule.dueRandomMessage(config, Duration.ofMinutes(15).toMillis());
-        Optional<AbstractMessage> second = schedule.dueRandomMessage(config, Duration.ofMinutes(20).toMillis());
+        Optional<AbstractMessage> first = schedule.dueRandomMessage(config, TEN_MINUTES_NANOS);
+        Optional<AbstractMessage> tooSoon = schedule.dueRandomMessage(config, Duration.ofMinutes(15).toNanos());
+        Optional<AbstractMessage> second = schedule.dueRandomMessage(config, Duration.ofMinutes(20).toNanos());
 
         // then
         assertTrue(first.isPresent());
@@ -249,15 +360,15 @@ class ChatScheduleTest {
     @DisplayName("a single entry random pool always yields that entry")
     void singleEntryRandomPoolAlwaysYieldsThatEntry() {
         // given
-        ChatSchedule schedule = new ChatSchedule();
+        ChatSchedule schedule = new ChatSchedule(new Random(1));
         ChatConfig config = config(List.of(), List.of(message("only")), Duration.ofMinutes(10));
 
         // when - a check every ten minutes, twenty times
-        List<String> picked = new java.util.ArrayList<>();
+        List<String> picked = new ArrayList<>();
         for (int i = 0; i < 20; i++) {
-            schedule.dueRandomMessage(config, i * Duration.ofMinutes(10).toMillis());
-            Optional<AbstractMessage> due = schedule.dueRandomMessage(config, (i + 1) * Duration.ofMinutes(10).toMillis());
-            due.ifPresent(message -> picked.add(message.getId()));
+            schedule.dueRandomMessage(config, i * TEN_MINUTES_NANOS);
+            schedule.dueRandomMessage(config, (i + 1) * TEN_MINUTES_NANOS)
+                    .ifPresent(message -> picked.add(message.getId()));
         }
 
         // then
@@ -274,26 +385,60 @@ class ChatScheduleTest {
 
         // when / then
         assertTrue(schedule.dueRandomMessage(config, 0L).isEmpty());
-        assertTrue(schedule.dueRandomMessage(config, Duration.ofDays(30).toMillis()).isEmpty());
+        assertTrue(schedule.dueRandomMessage(config, Duration.ofDays(30).toNanos()).isEmpty());
     }
 
     @Test
-    @DisplayName("a random message is always picked from the configured pool")
-    void randomMessageIsAlwaysPickedFromThePool() {
+    @DisplayName("a null random pool is never due")
+    void nullRandomPoolIsNeverDue() {
         // given
         ChatSchedule schedule = new ChatSchedule();
+        ChatConfig config = config(List.of(), null);
+
+        // when / then
+        assertTrue(schedule.dueRandomMessage(config, 0L).isEmpty());
+        assertTrue(schedule.dueRandomMessage(config, Duration.ofDays(30).toNanos()).isEmpty());
+    }
+
+    @Test
+    @DisplayName("a null or non positive interval is never due")
+    void nullOrNonPositiveIntervalIsNeverDue() {
+        // given
+        ChatSchedule schedule = new ChatSchedule();
+        ChatConfig nullInterval = config(List.of(), List.of(message("tip")), null);
+        ChatConfig zeroInterval = config(List.of(), List.of(message("tip")), Duration.ZERO);
+        ChatConfig negativeInterval = config(List.of(), List.of(message("tip")), Duration.ofSeconds(-5));
+
+        // when / then
+        schedule.dueRandomMessage(nullInterval, 0L);
+        assertTrue(schedule.dueRandomMessage(nullInterval, TEN_MINUTES_NANOS).isEmpty(), "null interval");
+        assertTrue(schedule.dueRandomMessage(zeroInterval, TEN_MINUTES_NANOS).isEmpty(), "zero interval");
+        assertTrue(schedule.dueRandomMessage(negativeInterval, TEN_MINUTES_NANOS).isEmpty(), "negative interval");
+    }
+
+    @Test
+    @DisplayName("a random message is picked roughly uniformly from the pool")
+    void randomMessageIsPickedRoughlyUniformlyFromThePool() {
+        // given
+        ChatSchedule schedule = new ChatSchedule(new Random(42));
         ChatConfig config = config(List.of(), List.of(message("a"), message("b"), message("c")),
                 Duration.ofSeconds(1));
 
-        // when
-        Set<String> picked = java.util.stream.LongStream.range(0, 30)
-                .mapToObj(i -> schedule.dueRandomMessage(config, i * 2_000L))
+        // when - the first call only arms the timer, then 600 draws, one per two seconds
+        schedule.dueRandomMessage(config, 0L);
+        List<String> picked = IntStream.range(0, 600)
+                .mapToObj(i -> schedule.dueRandomMessage(config, (2L * i + 2) * Duration.ofSeconds(1).toNanos()))
                 .flatMap(Optional::stream)
                 .map(AbstractMessage::getId)
-                .collect(Collectors.toSet());
+                .toList();
 
         // then
-        assertEquals(Set.of("a", "b", "c"), picked);
+        assertEquals(600, picked.size());
+        assertTrue(picked.stream().allMatch(Set.of("a", "b", "c")::contains), "picked outside the pool");
+        for (String id : List.of("a", "b", "c")) {
+            long count = picked.stream().filter(id::equals).count();
+            assertTrue(count > 120 && count < 280, "uneven distribution for " + id + ": " + count);
+        }
     }
 
     @Test
@@ -305,7 +450,7 @@ class ChatScheduleTest {
 
         // when - config reloaded with a one minute interval
         ChatConfig reloaded = config(List.of(), List.of(message("tip")), Duration.ofMinutes(1));
-        Optional<AbstractMessage> due = schedule.dueRandomMessage(reloaded, MINUTE);
+        Optional<AbstractMessage> due = schedule.dueRandomMessage(reloaded, Duration.ofMinutes(1).toNanos());
 
         // then
         assertTrue(due.isPresent());
@@ -316,11 +461,12 @@ class ChatScheduleTest {
     void removedScheduledMessageStopsBeingDue() {
         // given
         ChatSchedule schedule = new ChatSchedule();
-        schedule.dueScheduledMessages(config(List.of(message("daily", NOON)), List.of()), zone -> NOON);
+        schedule.dueScheduledMessages(config(List.of(message("daily", NOON)), List.of()),
+                zone -> at(DAY_ONE, NOON, MOSCOW));
 
         // when - config reloaded without the message
         List<AbstractMessage> due = schedule.dueScheduledMessages(
-                config(List.of(message("other", NOON)), List.of()), zone -> NOON);
+                config(List.of(message("other", NOON)), List.of()), zone -> at(DAY_ONE, NOON, MOSCOW));
 
         // then
         assertEquals(List.of("other"), ids(due));
@@ -331,14 +477,14 @@ class ChatScheduleTest {
     void dueTrackingIsBoundedByTheConfiguredMessages() {
         // given
         ChatSchedule schedule = new ChatSchedule();
-        List<AbstractMessage> many = java.util.stream.IntStream.range(0, 50)
+        List<AbstractMessage> many = IntStream.range(0, 50)
                 .mapToObj(i -> message("m" + i, NOON))
                 .collect(Collectors.toList());
-        schedule.dueScheduledMessages(config(many, List.of()), zone -> NOON);
+        schedule.dueScheduledMessages(config(many, List.of()), zone -> at(DAY_ONE, NOON, MOSCOW));
 
         // when - config shrinks to one message
         List<AbstractMessage> due = schedule.dueScheduledMessages(
-                config(List.of(message("m0", NOON)), List.of()), zone -> NOON);
+                config(List.of(message("m0", NOON)), List.of()), zone -> at(DAY_ONE, NOON, MOSCOW));
 
         // then
         assertTrue(due.isEmpty(), "m0 already fired this minute, so nothing is due");

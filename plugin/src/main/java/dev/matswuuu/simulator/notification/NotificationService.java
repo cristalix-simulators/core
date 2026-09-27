@@ -46,11 +46,14 @@ public class NotificationService {
         send(simulatorPlayer, notification);
     }
 
-    private static void sendWithVignette(SimulatorPlayer simulatorPlayer,
-                                         Color vignetteColor,
-                                         String message,
-                                         Object... args) {
+    public static void sendWithVignette(SimulatorPlayer simulatorPlayer,
+                                        Color vignetteColor,
+                                        String message,
+                                        Object... args) {
         send(simulatorPlayer, message, args);
+        if (simulatorPlayer.getPlayer() == null) {
+            return;
+        }
 
         Vignette vignette = Vignette.builder()
                 .color(vignetteColor)

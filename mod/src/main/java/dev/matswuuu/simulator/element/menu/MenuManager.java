@@ -14,7 +14,7 @@ public class MenuManager {
 
     private static final MenuManager INSTANCE = new MenuManager();
     @Getter
-    private final Deque<AbstractMenu> menuStack = new ArrayDeque<>();
+    private final Deque<AbstractCanvasMenu<?>> menuStack = new ArrayDeque<>();
 
     public static MenuManager get() {
         return INSTANCE;
@@ -27,8 +27,8 @@ public class MenuManager {
                     AbstractGuiScreen screen = Enginex.getCurrentScreen();
                     if (screen == null) return;
 
-                    if (screen instanceof AbstractMenu) {
-                        AbstractMenu menu = (AbstractMenu) screen;
+                    if (screen instanceof AbstractCanvasMenu<?>) {
+                        AbstractCanvasMenu<?> menu = (AbstractCanvasMenu<?>) screen;
                         menu.raiseError(payload.getErrorMessage());
                     } else {
                         screen.getModalList().stream()
@@ -44,13 +44,13 @@ public class MenuManager {
         );
     }
 
-    public void addMenu(AbstractMenu menu) {
+    public void addMenu(AbstractCanvasMenu<?> menu) {
         if (menuStack.peek() == menu) return;
         menuStack.push(menu);
     }
 
     public void popAndOpen() {
-        Deque<AbstractMenu> menuStack = MenuManager.get().getMenuStack();
+        Deque<AbstractCanvasMenu<?>> menuStack = MenuManager.get().getMenuStack();
         if (!menuStack.isEmpty()) {
             menuStack.pop();
             if (!menuStack.isEmpty()) {
