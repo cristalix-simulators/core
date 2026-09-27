@@ -3,6 +3,7 @@ package dev.matswuuu.simulator.player.notification;
 import dev.matswuuu.simulator.element.menu.AbstractMenu;
 import dev.matswuuu.simulator.notification.Notification;
 import dev.matswuuu.simulator.notification.NotificationElement;
+import dev.matswuuu.simulator.util.TimeUtils;
 import gg.cristalix.enginex.animation.Animation;
 import gg.cristalix.enginex.animation.simple.SimpleAnimation;
 import gg.cristalix.enginex.color.palette.MinecraftColor;
@@ -13,9 +14,6 @@ import gg.cristalix.enginex.event.input.MouseLeftClickEvent;
 import gg.cristalix.enginex.math.Relative;
 import gg.cristalix.enginex.math.V3;
 
-import java.time.ZoneId;
-import java.time.ZonedDateTime;
-import java.time.format.DateTimeFormatter;
 import java.util.function.Consumer;
 
 public class NotificationHistoryElement extends NotificationElement {
@@ -45,9 +43,7 @@ public class NotificationHistoryElement extends NotificationElement {
             ).onStop(e -> onRemove.accept(this))
         );
 
-
-        ZonedDateTime moscowTime = ZonedDateTime.now(ZoneId.of("Europe/Moscow"));
-        Text dateText = new Text(moscowTime.format(DateTimeFormatter.ofPattern("yyyy-MM-dd HH:mm:ss")) + " МСК")
+        Text dateText = new Text(TimeUtils.formatMoscowDate(notification.getCreatedAt()))
                 .setColor(MinecraftColor.MINECRAFT_7);
 
         layout.setInset(14)
