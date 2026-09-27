@@ -5,6 +5,8 @@ import dev.xdark.clientapi.render.BufferBuilder;
 import dev.xdark.clientapi.render.DefaultVertexFormats;
 import dev.xdark.clientapi.render.Tessellator;
 import gg.cristalix.enginex.Enginex;
+import gg.cristalix.enginex.animation.Animation;
+import gg.cristalix.enginex.animation.easing.EasingFunc;
 import gg.cristalix.enginex.color.Color;
 import gg.cristalix.enginex.color.palette.Palette;
 import gg.cristalix.enginex.element.AbstractElement;
@@ -27,6 +29,8 @@ import java.util.function.BiConsumer;
 import java.util.function.Function;
 
 public class DraggableContainer<T> extends Mask {
+
+    private static final double FOCUS_DURATION = 0.25;
 
     private final Container context;
     private final List<Connection> connections = new ArrayList<>();
@@ -83,6 +87,47 @@ public class DraggableContainer<T> extends Mask {
         return new ArrayList<>(context.getChildren());
     }
 
+    /**
+     * Moves the camera so {@code node} sits in the middle of the viewport, zooming to
+     * {@code targetScale} on the way. The target is clamped into the same pan limits as
+     * dragging, so an edge node may land off-centre instead of centred.
+     */
+    public void focusOn(AbstractElement<?> node, double targetScale) {
+        double scale = Math.min(Math.max(targetScale, minScale), maxScale);
+        V3 anchor = getNodeCenter(node);
+        V3 size = context.getSize();
+
+        V3 from = copyOf(context.getPos());
+        V3 fromScale = copyOf(context.getScale());
+
+        updateBounds(scale);
+
+        double targetX = (size.getX() / 2 - anchor.getX()) * scale;
+        double targetY = (size.getY() / 2 - anchor.getY()) * scale;
+        V3 target = new V3(
+                Math.min(Math.max(targetX, minPos.getX()), maxPos.getX()),
+                Math.min(Math.max(targetY, minPos.getY()), maxPos.getY()),
+                0
+        );
+
+        Animation.play(context, "camera", FOCUS_DURATION, EasingFunc.EASE_OUT_CIRC, (element, progress) -> {
+            element.setPos(new V3(
+                    from.getX() + (target.getX() - from.getX()) * progress,
+                    from.getY() + (target.getY() - from.getY()) * progress,
+                    0
+            ));
+            element.setScale(new V3(
+                    fromScale.getX() + (scale - fromScale.getX()) * progress,
+                    fromScale.getY() + (scale - fromScale.getY()) * progress,
+                    fromScale.getZ() + (scale - fromScale.getZ()) * progress
+            ));
+        });
+    }
+
+    private static V3 copyOf(V3 vector) {
+        return new V3(vector.getX(), vector.getY(), vector.getZ());
+    }
+
     @Override
     public Mask addChild(AbstractElement<?>... elements) {
         context.addChild(elements);
@@ -91,6 +136,10 @@ public class DraggableContainer<T> extends Mask {
     }
 
     private void updateBounds() {
+        updateBounds(getContextScale().getX());
+    }
+
+    private void updateBounds(double scale) {
         double minX = -150;
         double minY = -150;
         double maxX = 150;
@@ -103,7 +152,7 @@ public class DraggableContainer<T> extends Mask {
             maxY = Math.max(pos.getY(), maxY);
         }
 
-        double scaleFactor = 1 / getContextScale().getX();
+        double scaleFactor = 1 / scale;
         this.maxPos = new V3(minX, minY, 0).multiply(scaleFactor).add(-50, -50, 0).multiply(-1);
         this.minPos = new V3(maxX, maxY, 0).multiply(scaleFactor).add(50, 50, 0).multiply(-1);
     }
