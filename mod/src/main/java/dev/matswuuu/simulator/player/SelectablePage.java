@@ -244,7 +244,9 @@ public abstract class SelectablePage<T extends GameObject> extends InventoryPage
         ).thenAccept(response -> {
             if (offset > 0 && response.getCount() != totalCount) {
                 reset();
-                load(0);
+                // Re-arm through the scroll view: reset() drops the loading state, and
+                // onBatchReceived() discards everything while it is not loading.
+                scroll.manualLoading();
                 return;
             }
 
