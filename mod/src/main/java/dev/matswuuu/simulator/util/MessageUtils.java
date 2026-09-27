@@ -1,10 +1,12 @@
 package dev.matswuuu.simulator.util;
 
+import com.google.gson.Gson;
 import com.google.gson.GsonBuilder;
 import com.google.gson.JsonDeserializer;
 import com.google.gson.JsonObject;
 import dev.matswuuu.message.JsonUtils;
 import dev.matswuuu.simulator.TypeRegistry;
+import gg.cristalix.enginex.Enginex;
 import gg.cristalix.enginex.math.V3;
 import lombok.experimental.UtilityClass;
 
@@ -31,7 +33,10 @@ public class MessageUtils {
         JsonUtils.customize(builder -> registerDeserializer(builder, clazz, registry));
     }
 
-    public <T> void registerDeserializer(GsonBuilder builder, Class<?> clazz, TypeRegistry<T> registry) {
+    public <T> void registerDeserializer(GsonBuilder builder,
+                                         Class<?> clazz,
+                                         TypeRegistry<T> registry) {
+        Gson delegate = builder.create();
         builder.registerTypeAdapter(clazz, (JsonDeserializer<T>) (json, typeOfT, context) -> {
             JsonObject object = json.getAsJsonObject();
             String typeField = registry.getTypeField();
@@ -44,6 +49,11 @@ public class MessageUtils {
             if (subclass == null) {
                 throw new IllegalArgumentException("Unknown type: " + type);
             }
+
+            if (subclass == clazz) {
+                return delegate.fromJson(json, subclass);
+            }
+
             return context.deserialize(json, subclass);
         });
     }
