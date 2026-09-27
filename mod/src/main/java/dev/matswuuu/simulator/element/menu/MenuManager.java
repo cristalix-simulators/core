@@ -27,15 +27,19 @@ public class MenuManager {
                     AbstractGuiScreen screen = Enginex.getCurrentScreen();
                     if (screen == null) return;
 
-                    screen.getModalList().stream()
-                            .filter(modal -> modal instanceof ErrorModal)
-                            .map(ErrorModal.class::cast)
-                            .findFirst()
-                            .ifPresent(modal -> {
-                                String errorMessage = payload.getErrorMessage();
-                                modal.setErrorText(errorMessage);
-                                modal.open();
-                            });
+                    if (screen instanceof AbstractMenu) {
+                        AbstractMenu menu = (AbstractMenu) screen;
+                        menu.raiseError(payload.getErrorMessage());
+                    } else {
+                        screen.getModalList().stream()
+                                .filter(modal -> modal instanceof ErrorModal)
+                                .map(ErrorModal.class::cast)
+                                .findFirst()
+                                .ifPresent(modal -> {
+                                    modal.setErrorText(payload.getErrorMessage());
+                                    modal.open();
+                                });
+                    }
                 }
         );
     }
