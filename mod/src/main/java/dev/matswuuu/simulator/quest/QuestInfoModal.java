@@ -20,6 +20,8 @@ public class QuestInfoModal extends AbstractModal {
 
         this.rewardLayout = new HorizontalLayout()
                 .setSpacing(10);
+
+        setHeader("Информация об задании");
     }
 
 }
