@@ -5,6 +5,7 @@ import dev.matswuuu.simulator.battlepass.BattlePassService;
 import dev.matswuuu.simulator.booster.BoosterService;
 import dev.matswuuu.simulator.booster.handler.GlobalStatBoosterHandler;
 import dev.matswuuu.simulator.booster.handler.LocalStatBoosterHandler;
+import dev.matswuuu.simulator.chat.ChatService;
 import dev.matswuuu.simulator.event.EventService;
 import dev.matswuuu.simulator.game.GameObject;
 import dev.matswuuu.simulator.game.aura.AuraService;
@@ -30,6 +31,7 @@ import dev.matswuuu.simulator.world.SimulatorWorldService;
 import gg.cristalix.wada.Wada;
 import gg.cristalix.wada.component.keybinding.data.KeyBinding;
 import lombok.Getter;
+import lombok.extern.slf4j.Slf4j;
 import org.bukkit.GameMode;
 import org.bukkit.Location;
 import org.bukkit.attribute.Attribute;
@@ -37,6 +39,7 @@ import org.bukkit.entity.Player;
 
 import java.util.*;
 
+@Slf4j
 public abstract class SimulatorPlayerInitializer<T extends SimulatorPlayer> {
 
     private final List<KeyBinding> keyBindings = new ArrayList<>();
@@ -61,6 +64,7 @@ public abstract class SimulatorPlayerInitializer<T extends SimulatorPlayer> {
     protected final BoosterService boosterService;
     protected final RebirthService rebirthService;
     protected final VipService vipService;
+    protected ChatService chatService;
 
     protected SimulatorPlayerInitializer(String bindCategory,
                                          SimulatorWorldService worldService,
@@ -104,6 +108,14 @@ public abstract class SimulatorPlayerInitializer<T extends SimulatorPlayer> {
 
     public void addKeyBindings(KeyBinding... keyBindings) {
         this.keyBindings.addAll(Arrays.asList(keyBindings));
+    }
+
+    /**
+     * Injected by {@code SimulatorModule} instead of the constructor, so subclasses outside this
+     * repository keep compiling.
+     */
+    public void setChatService(ChatService chatService) {
+        this.chatService = chatService;
     }
 
     private void registerBoosterProviders(SimulatorPlayer simulatorPlayer) {
@@ -168,6 +180,11 @@ public abstract class SimulatorPlayerInitializer<T extends SimulatorPlayer> {
         settingsService.applySettings(simulatorPlayer, simulatorPlayer.getSettings());
         notificationService.sendPending(simulatorPlayer);
         guideService.showCurrentStage(simulatorPlayer);
+        if (chatService == null) {
+            log.warn("Join message skipped, no chat service was injected. setChatService was never called.");
+            return;
+        }
+        chatService.sendJoinMessage(simulatorPlayer);
     }
 
     public void destroy(T simulatorPlayer) {

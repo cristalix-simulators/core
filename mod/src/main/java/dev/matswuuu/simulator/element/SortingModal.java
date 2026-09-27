@@ -2,6 +2,7 @@ package dev.matswuuu.simulator.element;
 
 import dev.matswuuu.message.LoggerUtils;
 import dev.matswuuu.message.MessageService;
+import dev.matswuuu.simulator.element.menu.AbstractCanvasMenu;
 import dev.matswuuu.simulator.element.menu.AbstractMenu;
 import dev.matswuuu.simulator.element.menu.AbstractModal;
 import dev.matswuuu.simulator.player.inventory.SortingStatsRequestPayload;
@@ -289,8 +290,10 @@ public class SortingModal extends AbstractModal {
 
     private void raiseSortingError() {
         AbstractGuiScreen screen = getScreen();
-        if (screen instanceof AbstractMenu) {
-            ((AbstractMenu) screen).raiseError("§cНе удалось загрузить характеристики для сортировки");
+        // AbstractCanvasMenu, not AbstractMenu: a scene menu roots a plain container and
+        // never extends the layout-based AbstractMenu, and it still owns the error modal.
+        if (screen instanceof AbstractCanvasMenu) {
+            ((AbstractCanvasMenu<?>) screen).raiseError("§cНе удалось загрузить характеристики для сортировки");
         }
     }
 

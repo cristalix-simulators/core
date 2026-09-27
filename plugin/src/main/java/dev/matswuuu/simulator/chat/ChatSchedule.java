@@ -4,8 +4,10 @@ import dev.matswuuu.simulator.chat.config.AbstractMessage;
 import dev.matswuuu.simulator.chat.config.ChatConfig;
 
 import java.time.Duration;
+import java.time.LocalDateTime;
 import java.time.LocalTime;
 import java.time.ZoneId;
+import java.time.ZonedDateTime;
 import java.time.temporal.ChronoUnit;
 import java.util.ArrayList;
 import java.util.HashMap;
@@ -19,67 +21,86 @@ import java.util.function.Function;
 import java.util.stream.Collectors;
 
 /**
- * Decides which configured messages are due to be sent. Holds no bukkit or network state so the
- * timing rules can be tested against an injected clock.
+ * Decides which configured messages are due to be sent. Holds no bukkit or network state, and
+ * is not thread safe, so it is only ever used from the main thread.
  *
- * <p>Scheduled messages are matched on the minute, per message, in the message own zone. A
- * message is due once per matching minute even when several checks land inside that minute.
- * Random messages are due once their interval has elapsed, and are picked uniformly at random
- * from the configured pool.
+ * <p>Scheduled messages are matched on the minute, per message, in the message own zone. The
+ * minute is tracked per message id together with its date, so a daily message fires again the
+ * next day, and so a local time repeated by a dst fall back fires only once. Random messages
+ * are due once their interval has elapsed on a monotonic clock, and are picked uniformly at
+ * random from the configured pool.
  */
 class ChatSchedule {
 
-    private static final long FIRST_CHECK = Long.MIN_VALUE;
+    private final Map<String, LocalDateTime> lastScheduledFired = new HashMap<>();
+    private final Random random;
 
-    private final Map<String, LocalTime> lastScheduledFired = new HashMap<>();
-    private final Random random = new Random();
+    private long lastRandomSentAtNanos;
+    private boolean randomInitialised;
 
-    private long lastRandomSentAt = FIRST_CHECK;
+    ChatSchedule() {
+        this(new Random());
+    }
+
+    ChatSchedule(Random random) {
+        this.random = random;
+    }
 
     /**
      * @param config the current config, read on every check so a reload applies without a hook
      * @param clock resolves the current time for a zone
-     * @return every scheduled message that is due now, in config iteration order
+     * @return every scheduled message that is due now
      */
-    List<AbstractMessage> dueScheduledMessages(ChatConfig config, Function<ZoneId, LocalTime> clock) {
+    List<AbstractMessage> dueScheduledMessages(ChatConfig config, Function<ZoneId, ZonedDateTime> clock) {
         List<AbstractMessage> due = new ArrayList<>();
-        for (AbstractMessage message : config.getScheduledMessages()) {
+        Set<AbstractMessage> scheduled = config.getScheduledMessages();
+        if (scheduled == null || scheduled.isEmpty()) {
+            return due;
+        }
+        for (AbstractMessage message : scheduled) {
             Set<LocalTime> times = message.getTimes();
             if (times == null || times.isEmpty()) {
                 continue;
             }
-            LocalTime now = clock.apply(message.getZone()).truncatedTo(ChronoUnit.MINUTES);
-            if (!times.contains(now)) {
+            LocalDateTime minute = clock.apply(message.getZone())
+                    .truncatedTo(ChronoUnit.MINUTES)
+                    .toLocalDateTime();
+            if (!times.contains(minute.toLocalTime())) {
                 continue;
             }
-            if (now.equals(lastScheduledFired.put(message.getId(), now))) {
+            if (minute.equals(lastScheduledFired.put(message.getId(), minute))) {
                 continue;
             }
             due.add(message);
         }
-        prune(lastScheduledFired, config.getScheduledMessages());
+        prune(scheduled);
         return due;
     }
 
     /**
      * @param config the current config, read on every check so a reload applies without a hook
-     * @param nowMillis current wall clock in milliseconds
+     * @param nowNanos current value of a monotonic clock, see {@link System#nanoTime()}
      * @return the chosen random message when its interval elapsed, otherwise empty
      */
-    Optional<AbstractMessage> dueRandomMessage(ChatConfig config, long nowMillis) {
-        List<AbstractMessage> pool = new ArrayList<>(config.getRandomMessages());
-        if (pool.isEmpty()) {
+    Optional<AbstractMessage> dueRandomMessage(ChatConfig config, long nowNanos) {
+        Set<AbstractMessage> configured = config.getRandomMessages();
+        if (configured == null || configured.isEmpty()) {
             return Optional.empty();
         }
-        if (lastRandomSentAt == FIRST_CHECK) {
-            lastRandomSentAt = nowMillis;
+        if (!randomInitialised) {
+            randomInitialised = true;
+            lastRandomSentAtNanos = nowNanos;
             return Optional.empty();
         }
         Duration interval = config.getRandomMessageInterval();
-        if (nowMillis - lastRandomSentAt < interval.toMillis()) {
+        if (interval == null || interval.isZero() || interval.isNegative()) {
             return Optional.empty();
         }
-        lastRandomSentAt = nowMillis;
+        if (nowNanos - lastRandomSentAtNanos < interval.toNanos()) {
+            return Optional.empty();
+        }
+        lastRandomSentAtNanos = nowNanos;
+        List<AbstractMessage> pool = new ArrayList<>(configured);
         return Optional.of(pool.get(random.nextInt(pool.size())));
     }
 
@@ -87,11 +108,13 @@ class ChatSchedule {
         return lastScheduledFired.size();
     }
 
-    private static void prune(Map<String, LocalTime> tracked,
-                              Set<AbstractMessage> configured) {
+    private void prune(Set<AbstractMessage> configured) {
+        if (lastScheduledFired.isEmpty()) {
+            return;
+        }
         Set<String> ids = configured.stream()
                 .map(AbstractMessage::getId)
                 .collect(Collectors.toCollection(LinkedHashSet::new));
-        tracked.keySet().removeIf(id -> !ids.contains(id));
+        lastScheduledFired.keySet().removeIf(id -> !ids.contains(id));
     }
 }
