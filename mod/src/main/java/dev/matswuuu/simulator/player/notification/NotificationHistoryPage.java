@@ -9,6 +9,7 @@ import dev.matswuuu.simulator.player.InventoryMenu;
 import dev.matswuuu.simulator.player.InventoryPage;
 import gg.cristalix.enginex.Enginex;
 import gg.cristalix.enginex.color.palette.Palette;
+import gg.cristalix.enginex.element.Container;
 import gg.cristalix.enginex.element.Text;
 import gg.cristalix.enginex.element.button.Button;
 import gg.cristalix.enginex.element.layout.type.VerticalLayout;
@@ -50,7 +51,6 @@ public class NotificationHistoryPage extends InventoryPage {
         this.clearAllButton = new Button("Очистить все");
 
         this.scroll = new LazyVerticalScrollView<>(VerticalLayout.class)
-                .setSize(new V3(getSizeX() - 14, getSizeY() - 38 - 10))
                 .setPos(new V3(0, 38 + 10));
         scroll.getHandle()
                 .setColor(Palette.GREY_62);
@@ -75,6 +75,12 @@ public class NotificationHistoryPage extends InventoryPage {
 
         setLoadingEnabled(false);
         addChild(emptyText, clearAllButton, scroll);
+    }
+
+    @Override
+    public Container setSize(V3 size) {
+        scroll.setSize(new V3(size.getX() - 14, size.getY() - 38 - 10));
+        return super.setSize(size);
     }
 
     private boolean hasMoreData() {

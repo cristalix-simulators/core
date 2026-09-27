@@ -12,6 +12,8 @@ import dev.matswuuu.simulator.game.payload.UseItemPayload;
 import dev.matswuuu.simulator.game.perk.Perk;
 import dev.matswuuu.simulator.number.BigNumber;
 import dev.xdark.clientapi.entity.FakeEntityPlayer;
+import gg.cristalix.enginex.element.AbstractElement;
+import gg.cristalix.enginex.element.Container;
 import gg.cristalix.enginex.element.Text;
 import gg.cristalix.enginex.element.carved.CarvedRectangle;
 import gg.cristalix.enginex.element.layout.LayoutPriority;
@@ -30,18 +32,20 @@ import java.util.UUID;
 
 public class InventoryMenu extends AbstractMenu {
 
+    private static final int HEIGHT = 582;
+    private static final int MAX_RIGHT_PAGES = 8;
+
     private static FakeEntityPlayer ENTITY;
 
     @Getter
     private DonateModal donateModal = new DonateModal();
-    private double bodyWidth = 716;
-    private double bodyHeight = 552;
-    private CarvedRectangle leftBackground;
-    private CarvedRectangle rightBackground;
 
     @Getter
-    private final VerticalLayout pageIconLayout;
+    private final VerticalLayout rightPageIconLayout;
+    private final HorizontalLayout bottomPageIconLayout;
     private final VerticalLayout pageLayout;
+    private final CarvedRectangle rightBlock;
+
     private Text nameText;
     private Flex perkLayout;
     private PlayerModel playerModel;
@@ -54,19 +58,29 @@ public class InventoryMenu extends AbstractMenu {
     private InventoryPage activePage;
 
     public InventoryMenu() {
-        this.pageIconLayout = new VerticalLayout()
+        this.rightPageIconLayout = new VerticalLayout()
                 .setSpacing(10);
+        this.bottomPageIconLayout = new HorizontalLayout()
+                .setSpacing(10)
+                .setPos(new V3(0, 14))
+                .setOrigin(Relative.TOP_RIGHT)
+                .setAlign(Relative.BOTTOM_RIGHT);
+
         this.pageLayout = new VerticalLayout()
                 .setPos(new V3(14, 14));
 
         VerticalLayout leftBlock = leftBlock();
-        CarvedRectangle rightBlock = rightBlock();
+        this.rightBlock = rightBlock();
 
-        HorizontalLayout horizontalLayout = new HorizontalLayout()
+        HorizontalLayout right = new HorizontalLayout()
+                .setSpacing(10)
+                .addChild(rightBlock, rightPageIconLayout);
+
+        HorizontalLayout layout = new HorizontalLayout()
                 .setSpacing(14)
-                .addChild(leftBlock, rightBlock, pageIconLayout);
+                .addChild(leftBlock, right);
         getRootElement()
-                .addChild(horizontalLayout);
+                .addChild(layout);
         addModals(donateModal);
         setCloseKeys(SimulatorMod.OPEN_INVENTORY);
     }
@@ -93,9 +107,9 @@ public class InventoryMenu extends AbstractMenu {
                 .p13nRender(true)
                 .setPosition(new V3(0, -28));
 
-        this.leftBackground = new CarvedRectangle()
+        CarvedRectangle leftBackground = new CarvedRectangle()
                 .setColor(BACKGROUND_COLOR)
-                .setSize(new V3(436, 552))
+                .setSize(new V3(436, 582))
                 .addChild(nameBlock, perkLayout, playerModel);
 
         return new VerticalLayout()
@@ -104,33 +118,25 @@ public class InventoryMenu extends AbstractMenu {
     }
 
     private CarvedRectangle rightBlock() {
-        rightBackground = new CarvedRectangle()
+        return new CarvedRectangle()
                 .setColor(BACKGROUND_COLOR)
-                .setSize(new V3(716, 552))
-                .addChild(pageLayout);
-        return rightBackground;
-    }
-
-    public void setBodySize(double width, double height) {
-        if (width <= 28 || height <= 28) {
-            throw new IllegalArgumentException("Inventory body size is too small");
-        }
-
-        bodyWidth = width;
-        bodyHeight = height;
-
-        leftBackground.setSizeY(height);
-        rightBackground.setSize(new V3(width, height));
-
-        for (InventoryPage page : pageLayout.getChildren(InventoryPage.class)) {
-            page.setContentSize(width - 28, height - 28);
-        }
+                .setSize(new V3(716, HEIGHT))
+                .addChild(pageLayout, bottomPageIconLayout);
     }
 
     public void addPage(InventoryPage page) {
-        page.setContentSize(bodyWidth - 28, bodyHeight - 28);
+        page.setSize(new V3(716 - 28, HEIGHT - 28));
         pageLayout.addChild(page);
-        pageIconLayout.addChild(page.getIconElement());
+
+        if (rightPageIconLayout.getChildCount() == MAX_RIGHT_PAGES) {
+            bottomPageIconLayout.addChild(page.getIconElement());
+            rightBlock.setSizeY(HEIGHT - 14 - 64);
+            for (InventoryPage child : pageLayout.getChildren(InventoryPage.class)) {
+                child.setSize(new V3(716 - 28, HEIGHT - 28 - 64 - 14));
+            }
+        } else {
+            rightPageIconLayout.addChild(page.getIconElement());
+        }
     }
 
     public void setPlayer(UUID playerId,

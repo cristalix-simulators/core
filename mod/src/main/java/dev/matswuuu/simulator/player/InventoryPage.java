@@ -6,6 +6,7 @@ import dev.matswuuu.simulator.element.LoadingContainer;
 import dev.matswuuu.simulator.game.payload.UseItemPayload;
 import dev.matswuuu.simulator.number.BigNumber;
 import gg.cristalix.enginex.element.AbstractElement;
+import gg.cristalix.enginex.element.Container;
 import gg.cristalix.enginex.element.scrollview.AbstractScrollView;
 import gg.cristalix.enginex.math.V3;
 import lombok.Getter;
@@ -23,26 +24,7 @@ public abstract class InventoryPage extends LoadingContainer {
 
     public InventoryPage(InventoryMenu menu) {
         this.menu = menu;
-        setSize(new V3(716 - 28, 552 - 28));
         setEnabled(false);
-    }
-
-    public void setContentSize(double width, double height) {
-        double deltaX = width - getSizeX();
-        double deltaY = height - getSizeY();
-
-        if (deltaX == 0 && deltaY == 0) return;
-
-        setSize(new V3(width, height));
-
-        for (AbstractElement<?> child : getChildren()) {
-            if (child instanceof AbstractScrollView) {
-                child.setSize(new V3(
-                        child.getSizeX() + deltaX,
-                        child.getSizeY() + deltaY
-                ));
-            }
-        }
     }
 
     protected List<String> getFooterText() {
