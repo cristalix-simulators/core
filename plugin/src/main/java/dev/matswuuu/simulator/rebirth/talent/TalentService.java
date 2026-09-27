@@ -135,6 +135,8 @@ public class TalentService {
 
     public void resetTree(SimulatorPlayer simulatorPlayer) {
         PlayerRebirthStore rebirthStore = simulatorPlayer.getRebirthStore();
+        rebirthStore.getRanks().clear();
+
         int toReturn = rebirthStore.getTotalSpend();
         rebirthStore.setRebirthPoints(rebirthStore.getRebirthPoints() + toReturn);
 
