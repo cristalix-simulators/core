@@ -181,7 +181,7 @@ public abstract class SimulatorPlayerInitializer<T extends SimulatorPlayer> {
         notificationService.sendPending(simulatorPlayer);
         guideService.showCurrentStage(simulatorPlayer);
         if (chatService == null) {
-            log.warn("Join message skipped, no chat service was injected. setChatService was never called.");
+            log.warn("Join message skipped, no chat service was injected. setChatServiceCalled={}", false);
             return;
         }
         chatService.sendJoinMessage(simulatorPlayer);

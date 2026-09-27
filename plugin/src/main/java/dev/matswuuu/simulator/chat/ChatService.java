@@ -30,6 +30,7 @@ import ru.cristalix.core.network.ISocketClient;
 import ru.cristalix.core.realm.RealmId;
 
 import java.time.ZonedDateTime;
+import java.util.ArrayList;
 import java.util.Collection;
 import java.util.List;
 import java.util.Map;
@@ -42,8 +43,10 @@ import java.util.stream.Collectors;
 public class ChatService {
 
     /**
-     * How often {@link #checkMessages()} runs. Divides a minute evenly so every matching minute
-     * of a scheduled message contains at least one check.
+     * How often {@link #checkMessages()} runs. 600 ticks is 30s at 20 TPS. The period has to
+     * stay under 60s so every matching minute of a scheduled message contains at least one
+     * check, which holds for any server running at 10 TPS or above. Below that, minutes are
+     * skipped and the matching message is silently missed.
      */
     public static final long CHECK_INTERVAL_TICKS = 600L;
 
@@ -214,6 +217,9 @@ public class ChatService {
     }
 
     private void broadcast(BaseComponent[] message) {
+        if (message == null || message.length == 0) {
+            return;
+        }
         if (Bukkit.isPrimaryThread()) {
             Bukkit.broadcast(message);
             return;
@@ -231,7 +237,7 @@ public class ChatService {
         if (message == null) {
             return;
         }
-        send(message, simulatorPlayer);
+        deliver(message, List.of(simulatorPlayer));
     }
 
     /**
@@ -241,59 +247,72 @@ public class ChatService {
      * <p>Main thread only, driven by a repeating task. The schedule state is not thread safe.
      */
     public void checkMessages() {
-        ChatConfig config = chatConfig.get();
-        for (AbstractMessage message : schedule.dueScheduledMessages(config, ZonedDateTime::now)) {
-            broadcast(message);
+        try {
+            ChatConfig config = chatConfig.get();
+            for (AbstractMessage message : schedule.dueScheduledMessages(config, ZonedDateTime::now)) {
+                deliver(message, null);
+            }
+            schedule.dueRandomMessage(config, System.nanoTime())
+                    .ifPresent(message -> deliver(message, null));
+        } catch (RuntimeException e) {
+            // an escaping throw would make bukkit cancel the repeating task for good
+            log.error("Scheduled chat check failed.", e);
         }
-        schedule.dueRandomMessage(config, System.nanoTime())
-                .ifPresent(this::broadcast);
     }
 
-    private void send(AbstractMessage message, SimulatorPlayer target) {
+    /**
+     * @param targets the players to send to, or {@code null} to send to everyone online
+     */
+    private void deliver(AbstractMessage message, Collection<SimulatorPlayer> targets) {
         if (message instanceof ChatMessage chatMessage) {
-            BaseComponent[] text = chatMessage.getText();
-            Player player = target.getPlayer();
-            if (player == null) {
-                log.debug("Skipping chat message for a player that left. messageId={}", message.getId());
-                return;
-            }
-            if (text != null && text.length > 0) {
-                player.sendMessage(text);
-            }
+            deliverChat(chatMessage, targets);
             return;
         }
         if (message instanceof NotificationMessage notification) {
-            NotificationService.sendWithVignette(target, notification.getColor(), notification.getText());
-            return;
-        }
-        logUnsupported(message);
-    }
-
-    private void broadcast(AbstractMessage message) {
-        if (message instanceof ChatMessage chatMessage) {
-            BaseComponent[] text = chatMessage.getText();
-            if (text != null && text.length > 0) {
-                broadcast(text);
-            }
-            return;
-        }
-        if (message instanceof NotificationMessage notification) {
-            for (Player player : Bukkit.getOnlinePlayers()) {
-                SimulatorPlayer simulatorPlayer = player.getBungeePlayer();
-                if (simulatorPlayer == null || !simulatorPlayer.isModsLoaded()) {
-                    continue;
-                }
+            for (SimulatorPlayer target : notificationTargets(targets)) {
                 try {
-                    NotificationService.sendWithVignette(simulatorPlayer, notification.getColor(),
-                            notification.getText());
+                    NotificationService.sendWithVignette(target, notification.getColor(), notification.getText());
                 } catch (RuntimeException e) {
                     log.error("Failed to send a notification to a player. messageId={}, playerId={}",
-                            message.getId(), simulatorPlayer.getId(), e);
+                            message.getId(), target.getId(), e);
                 }
             }
             return;
         }
         logUnsupported(message);
+    }
+
+    private void deliverChat(ChatMessage message, Collection<SimulatorPlayer> targets) {
+        BaseComponent[] text = message.getText();
+        if (text == null || text.length == 0) {
+            return;
+        }
+        if (targets == null) {
+            broadcast(text);
+            return;
+        }
+        for (SimulatorPlayer target : targets) {
+            Player player = target.getPlayer();
+            if (player == null) {
+                log.debug("Skipping a chat message for a player that left. messageId={}", message.getId());
+                continue;
+            }
+            player.sendMessage(text);
+        }
+    }
+
+    private Collection<SimulatorPlayer> notificationTargets(Collection<SimulatorPlayer> targets) {
+        if (targets != null) {
+            return targets;
+        }
+        List<SimulatorPlayer> online = new ArrayList<>();
+        for (Player player : Bukkit.getOnlinePlayers()) {
+            SimulatorPlayer simulatorPlayer = player.getBungeePlayer();
+            if (simulatorPlayer != null && simulatorPlayer.isModsLoaded()) {
+                online.add(simulatorPlayer);
+            }
+        }
+        return online;
     }
 
     private void logUnsupported(AbstractMessage message) {

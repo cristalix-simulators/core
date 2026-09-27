@@ -59,7 +59,7 @@ class ChatSchedule {
         }
         for (AbstractMessage message : scheduled) {
             Set<LocalTime> times = message.getTimes();
-            if (times == null || times.isEmpty()) {
+            if (times == null || times.isEmpty() || message.getZone() == null) {
                 continue;
             }
             LocalDateTime minute = clock.apply(message.getZone())

@@ -149,9 +149,27 @@ class ChatConfigValidationTest {
     }
 
     @Test
+    @DisplayName("an explicitly null collection or interval is rejected")
+    void explicitlyNullCollectionOrIntervalIsRejected() {
+        // given / when / then
+        assertTrue(validate("{\"scheduledMessages\": null}").contains("scheduledMessages"),
+                "scheduledMessages must stay non null");
+        assertTrue(validate("{\"randomMessages\": null}").contains("randomMessages"),
+                "randomMessages must stay non null");
+        assertTrue(validate("{\"randomMessageInterval\": null}").contains("randomMessageInterval"),
+                "randomMessageInterval must stay non null");
+    }
+
+    @Test
+    @DisplayName("a config relying on the defaults produces no violations")
+    void configWithDefaultsHasNoViolations() {
+        // given / when / then
+        assertTrue(validate("{}").isEmpty(), validate("{}").toString());
+    }
+
+    @Test
     @DisplayName("a fully populated config produces no violations")
-    void fullyPopulatedConfigHasNoViolations() {
-        // given
+    void fullyPopulatedConfigHasNoViolations() {        // given
         String json = """
                 {
                   "joinMessage": {

@@ -7,7 +7,9 @@ import java.time.LocalTime;
 import java.util.LinkedHashSet;
 import java.util.Set;
 
+import static org.junit.jupiter.api.Assertions.assertDoesNotThrow;
 import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertNull;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 class AbstractMessageTest {
@@ -62,15 +64,15 @@ class AbstractMessageTest {
         message.setTimes(null);
 
         // then
-        assertEquals(null, message.getTimes());
+        assertNull(message.getTimes());
     }
 
     @Test
-    @DisplayName("a message without an explicit time set defaults to no times")
-    void messageWithoutExplicitTimesDefaultsToNoTimes() {
+    @DisplayName("a message without an explicit time set defaults to a mutable empty set")
+    void messageWithoutExplicitTimesDefaultsToMutableEmptySet() {
         // given / when / then
         assertTrue(new NotificationMessage().getTimes().isEmpty());
-        assertTrue(new NotificationMessage().getTimes().isEmpty(),
+        assertDoesNotThrow(() -> new NotificationMessage().getTimes().add(LocalTime.NOON),
                 "the default set must stay mutable so callers can add to it");
     }
 }
