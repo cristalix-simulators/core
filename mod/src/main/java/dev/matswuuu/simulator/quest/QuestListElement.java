@@ -8,7 +8,6 @@ import dev.matswuuu.simulator.quest.payload.QuestMenuPayload.QuestBranch;
 import dev.matswuuu.simulator.quest.payload.QuestMenuPayload.QuestData;
 import dev.xdark.clientapi.render.font.Font;
 import gg.cristalix.enginex.animation.Animation;
-import gg.cristalix.enginex.animation.easing.EasingFunc;
 import gg.cristalix.enginex.animation.simple.SimpleAnimation;
 import gg.cristalix.enginex.color.Color;
 import gg.cristalix.enginex.color.palette.MinecraftColor;
@@ -28,10 +27,6 @@ import lombok.Setter;
 import java.util.List;
 import java.util.function.Consumer;
 
-/**
- * Quest branch list: one {@link DetailsElement} per branch, one row per quest.
- * Mirrors the stage list of {@code GuideMenu}.
- */
 public class QuestListElement extends CarvedRectangle {
 
     public static final double PANEL_WIDTH = 400;
@@ -43,17 +38,16 @@ public class QuestListElement extends CarvedRectangle {
     private static final double SUMMARY_HEIGHT = 16;
     private static final double ARROW_SLOT = 16 + 8;
     private static final double SEPARATOR_HEIGHT = 2;
-    private static final double SELECT_DURATION = 0.12;
-    private static final double DEFAULT_SELECTED_SCALE = 1.1;
 
     private final VerticalScrollView<VerticalLayout> branchesScroll;
     private DetailsElement activeDetails;
     private Color selectedColor = Palette.BLUE;
-    private double selectedScale = DEFAULT_SELECTED_SCALE;
     private Container selectedRow;
     private DetailsElement selectedDetails;
     @Setter
     private Consumer<QuestData> onQuestSelected;
+    @Setter
+    private Consumer<QuestData> onQuestDeselected;
 
     public QuestListElement() {
         setColor(AbstractMenu.BACKGROUND_COLOR);
@@ -79,15 +73,16 @@ public class QuestListElement extends CarvedRectangle {
         return this;
     }
 
+    /**
+     * The selected scale of the list style is not a row concern: it is applied to the
+     * matching graph node, which {@link QuestMenu} reads from the same settings.
+     */
     public QuestListElement setStyle(MenuSettings.QuestList style) {
         if (style == null) {
             return this;
         }
         if (style.getSelectedColor() != null) {
             selectedColor = new Color(style.getSelectedColor());
-        }
-        if (style.getSelectedScale() > 0) {
-            selectedScale = style.getSelectedScale();
         }
         return this;
     }
@@ -105,7 +100,11 @@ public class QuestListElement extends CarvedRectangle {
             // Children go in directly so that only quest rows are clickable: DetailsElement#addContent
             // wires every child to selectContent, and that early-returns on an already selected
             // child, which would make the second click a no-op instead of an unselect.
-            details.getContentLayout().addChild(separator(details));
+
+            Rectangle separator = new Rectangle()
+                    .setSize(new V3(rowWidth(details), SEPARATOR_HEIGHT))
+                    .setColor(Palette.GRAY_62);
+            details.getContentLayout().addChild(separator);
 
             for (QuestData quest : branch.getQuests().values()) {
                 details.getContentLayout().addChild(questRow(quest, details));
@@ -150,11 +149,11 @@ public class QuestListElement extends CarvedRectangle {
     }
 
     /**
-     * The scale animation lives on the wrapper because {@link Text} re-runs its line
-     * wrapping on every scale change, which would make the row jitter mid-animation.
+     * The row is a container so the click target and the selection identity are the row
+     * itself; the label only carries the text and its selection color.
      */
     private Container questRow(QuestData quest, DetailsElement details) {
-        Text label = new Text(emoji(quest.isCompleted()) + " " + quest.getDisplayName())
+        Text label = new Text((quest.isCompleted() ? "§a\uE3F2§r" : "§c\uE3FB§r") + " " + quest.getDisplayName())
                 .setClientAutoSkip(rowWidth(details) / 2);
 
         Container row = new Container()
@@ -176,16 +175,17 @@ public class QuestListElement extends CarvedRectangle {
         row.registerEvent(DetailsContentSelectedEvent.class, event -> {
             if (event.isSelected()) {
                 label.setColor(selectedColor);
-                animateRowScale(row, selectedScale);
             } else {
                 // A summary click on another branch deselects through DetailsElement, so the
                 // list state has to follow the row rather than assume toggleQuest did it.
                 if (selectedRow == row) {
                     selectedRow = null;
                     selectedDetails = null;
+                    if (onQuestDeselected != null) {
+                        onQuestDeselected.accept(quest);
+                    }
                 }
                 label.setColor(row.isHover() ? Palette.BLUE_LIGHT : Palette.WHITE);
-                animateRowScale(row, 1);
             }
         });
         return row;
@@ -196,6 +196,7 @@ public class QuestListElement extends CarvedRectangle {
             clearSelection();
             return;
         }
+
         clearSelection();
         selectedRow = row;
         selectedDetails = details;
@@ -209,26 +210,10 @@ public class QuestListElement extends CarvedRectangle {
         if (selectedRow == null) {
             return;
         }
-        Container row = selectedRow;
         DetailsElement details = selectedDetails;
         selectedRow = null;
         selectedDetails = null;
         details.selectContent(null);
-    }
-
-    private static void animateRowScale(Container row, double scale) {
-        SimpleAnimation.playScale(
-                row,
-                new V3(scale, scale, 1),
-                SELECT_DURATION,
-                EasingFunc.EASE_OUT_CIRC
-        );
-    }
-
-    private Rectangle separator(DetailsElement details) {
-        return new Rectangle()
-                .setSize(new V3(rowWidth(details), SEPARATOR_HEIGHT))
-                .setColor(Palette.GRAY_62);
     }
 
     /**
@@ -261,10 +246,6 @@ public class QuestListElement extends CarvedRectangle {
 
     private double summaryWidth(DetailsElement details) {
         return Math.max(rowWidth(details) - ARROW_SLOT, 0);
-    }
-
-    private static String emoji(boolean completed) {
-        return completed ? "§a\uE3F2§r" : "§c\uE3FB§r";
     }
 
     private void activateDetails(DetailsElement details) {
