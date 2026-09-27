@@ -127,6 +127,7 @@ public class NotificationService implements Bean {
         }
 
         if (notification.isStoreInHistory()) {
+            notification.setCreatedAt(System.currentTimeMillis());
             notificationHistory.add(0, notification);
         }
 
