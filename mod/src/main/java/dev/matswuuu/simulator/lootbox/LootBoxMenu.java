@@ -164,7 +164,7 @@ public class LootBoxMenu extends AbstractMenu {
     @Override
     public void raiseError(String errorText) {
         super.raiseError(errorText);
-        setUnboxing(false);
+        stopUnboxing();
     }
 
     public void setSelectedSpeed(SpeedRollOption.RollSpeed selectedSpeed) {
