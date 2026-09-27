@@ -31,15 +31,11 @@ import gg.cristalix.enginex.element.screen.AbstractGuiScreen;
 import gg.cristalix.enginex.event.element.GuiScreenCloseEvent;
 import gg.cristalix.enginex.event.tick.PreRenderEvent;
 import gg.cristalix.enginex.math.V3;
+import gg.cristalix.enginex.math.util.MathUtil;
 import gg.cristalix.enginex.util.TimeUtil;
 import lombok.Setter;
 
-import java.util.ArrayList;
-import java.util.Collections;
-import java.util.HashMap;
-import java.util.IdentityHashMap;
-import java.util.List;
-import java.util.Map;
+import java.util.*;
 import java.util.function.Function;
 
 public class QuestMenu extends AbstractMenu {
@@ -51,8 +47,7 @@ public class QuestMenu extends AbstractMenu {
     private static final double NODE_CLOSE_DURATION = 0.1;
     private static final double LINK_OPEN_DURATION = 0.13;
     private static final double LINK_CLOSE_DURATION = 0.1;
-    private static final double NODE_SELECT_SCALE = 1.25;
-    private static final double NODE_SELECT_DURATION = 0.2;
+    private static final double DEFAULT_SELECTED_NODE_SCALE = 1.1;
     private static final double FOCUS_SCALE = 1.0;
 
     private final Container root = new Container();
@@ -63,6 +58,7 @@ public class QuestMenu extends AbstractMenu {
     private final Map<AbstractElement<?>, LinkAnim> linkAnimations = new IdentityHashMap<>();
     private GraphLinkColors linkColors;
     private Map<String, GraphNodeState> nodeStates = Collections.emptyMap();
+    private double selectedNodeScale = DEFAULT_SELECTED_NODE_SCALE;
     private double openElapsed;
     private long lastTick;
     private boolean linksClosing;
@@ -77,8 +73,8 @@ public class QuestMenu extends AbstractMenu {
         nodeContainer.registerEvent(PreRenderEvent.class, event -> tickLinks());
 
         this.listElement = new QuestListElement();
-        listElement.setPos(new V3(16, 16));
         listElement.setOnQuestSelected(this::highlightQuest);
+        listElement.setOnQuestDeselected(this::unhighlightQuest);
 
         background.registerEvent(PreRenderEvent.class, event -> {
             V3 contextPos = nodeContainer.getContextPos();
@@ -89,6 +85,7 @@ public class QuestMenu extends AbstractMenu {
             if (contextScale != null) {
                 background.setZoom(contextScale.getX());
             }
+            refreshHalos();
             background.tick(TICK_STEP);
         });
 
@@ -107,9 +104,9 @@ public class QuestMenu extends AbstractMenu {
         ).multiply(resolution.getScaleFactor());
 
         root.setSize(screenSize);
-        background.setSize(size);
+        background.setSize(screenSize);
         nodeContainer.setSize(screenSize);
-        listElement.setSize(new V3(QuestListElement.PANEL_WIDTH, screenSize.getY() - listElement.getPosY() * 2));
+        listElement.setSize(new V3(QuestListElement.PANEL_WIDTH, screenSize.getY()));
         return super.setSize(size);
     }
 
@@ -154,13 +151,9 @@ public class QuestMenu extends AbstractMenu {
         }
         openElapsed += delta;
         for (LinkAnim anim : linkAnimations.values()) {
-            double progress = clamp((openElapsed - anim.delay) / LINK_OPEN_DURATION);
+            double progress = MathUtil.clamp((openElapsed - anim.delay) / LINK_OPEN_DURATION, 0, 1);
             anim.progress = EasingFunc.EASE_OUT_CIRC.apply(progress);
         }
-    }
-
-    private static double clamp(double value) {
-        return Math.max(0, Math.min(1, value));
     }
 
     @SuppressWarnings({"unchecked", "rawtypes"})
@@ -182,17 +175,6 @@ public class QuestMenu extends AbstractMenu {
                 new V3(0, 0),
                 NODE_CLOSE_DURATION,
                 EasingFunc.EASE_OUT_CIRC
-        );
-    }
-
-    @SuppressWarnings({"unchecked", "rawtypes"})
-    private static void animateNodeSelect(AbstractElement<?> node) {
-        node.setScale(new V3(NODE_SELECT_SCALE, NODE_SELECT_SCALE, 1));
-        SimpleAnimation.playScale(
-                (AbstractElement) node,
-                new V3(1, 1),
-                NODE_SELECT_DURATION,
-                EasingFunc.EASE_OUT_ELASTIC
         );
     }
 
@@ -238,25 +220,55 @@ public class QuestMenu extends AbstractMenu {
     }
 
     private void highlightQuest(QuestData quest) {
+        findNode(quest).ifPresent(node -> {
+            node.setScale(new V3(selectedNodeScale, selectedNodeScale));
+            nodeContainer.focusOn(node, FOCUS_SCALE);
+        });
+    }
+
+    private void unhighlightQuest(QuestData quest) {
+        findNode(quest).ifPresent(node -> node.setScale(new V3(1, 1)));
+    }
+
+    private Optional<AbstractElement<?>> findNode(QuestData quest) {
+        return nodeContainer.getNodeElements().stream()
+                .filter(node -> node.getId().equals(quest.getId()))
+                .findFirst();
+    }
+
+    /**
+     * Feeds the background halo layer with the taken nodes. Halos are graph-space
+     * centers, so the background applies the same pan and zoom the container does.
+     */
+    private void refreshHalos() {
+        List<GraphBackgroundElement.NodeHalo> halos = new ArrayList<>();
         for (AbstractElement<?> node : nodeContainer.getNodeElements()) {
-            if (!quest.getId().equals(node.getId())) {
+            if (!isTaken(nodeState(node))) {
                 continue;
             }
-            animateNodeSelect(node);
-            nodeContainer.focusOn(node, FOCUS_SCALE);
-            return;
+            V3 center = nodeContainer.getNodeCenter(node);
+            halos.add(new GraphBackgroundElement.NodeHalo(
+                    center.getX(),
+                    center.getY(),
+                    node.getSize().getX()
+            ));
         }
+        background.setHalos(halos);
     }
 
     private void applySettings(MenuSettings settings) {
-        background.setBackgroundTexture(texturePath(settings.getBackgroundTexture()));
+        background.setBackgroundTexture(settings.getBackgroundTexture());
         background.setBackgroundMode(GraphBackgroundMode.valueOf(settings.getBackgroundMode()));
         background.setBackgroundParallax(settings.getBackgroundParallax());
         background.setBackgroundSourceSize(settings.getBackgroundWidth(), settings.getBackgroundHeight());
-        background.setDecorTextures(settings.getDecorTextures());
+        background.setDecorTextures(settings.getDecorDisplays());
         background.setDecorCount(settings.getDecorCount());
         background.setDecorFrames(settings.getDecorFrames());
         background.setDottedBackground(settings.isDottedBackground());
+        MenuSettings.QuestList list = settings.getList();
+        if (list != null && list.getSelectedScale() > 0) {
+            selectedNodeScale = list.getSelectedScale();
+        }
         if (settings.getMaxScale() > settings.getMinScale() && settings.getMinScale() > 0) {
             nodeContainer.setMinScale(settings.getMinScale());
             nodeContainer.setMaxScale(settings.getMaxScale());
