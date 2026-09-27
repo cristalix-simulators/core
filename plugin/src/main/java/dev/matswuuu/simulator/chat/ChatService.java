@@ -38,12 +38,16 @@ public class ChatService {
 
     private final Plugin plugin;
     private final IChatService chatService;
+    private final ConfigSupplier<ChatConfig> chatConfig;
+    private final ChatSchedule schedule = new ChatSchedule();
 
     public ChatService(ISocketClient socketClient,
                        Plugin plugin,
-                       IChatService chatService) {
+                       IChatService chatService,
+                       ConfigSupplier<ChatConfig> chatConfig) {
         this.plugin = plugin;
         this.chatService = chatService;
+        this.chatConfig = chatConfig;
 
         GlobalSerializers.configure(builder -> {
             builder.registerTypeAdapter(BaseComponent.class, new BaseComponentAdapter());
@@ -197,6 +201,63 @@ public class ChatService {
 
     private void broadcast(BaseComponent[] message) {
         Bukkit.getScheduler().runTask(plugin, () -> Bukkit.broadcast(message));
+    }
+
+    /**
+     * Sends the configured join message to a single player. A chat message goes to that player
+     * only, a notification message goes to that player with the configured vignette colour.
+     * Called once the client mod has loaded so a notification is not dropped.
+     */
+    public void sendJoinMessage(SimulatorPlayer simulatorPlayer) {
+        AbstractMessage message = chatConfig.get().getJoinMessage();
+        if (message == null) {
+            return;
+        }
+        send(message, simulatorPlayer);
+    }
+
+    /**
+     * Sends every scheduled and random message that is due right now. Runs on the main thread
+     * from a repeating task. The config is read on every call, so a reload applies without a
+     * hook and no config value is cached.
+     */
+    public void checkMessages() {
+        ChatConfig config = chatConfig.get();
+        for (AbstractMessage message : schedule.dueScheduledMessages(config, LocalTime::now)) {
+            broadcast(message);
+        }
+        schedule.dueRandomMessage(config, System.currentTimeMillis())
+                .ifPresent(this::broadcast);
+    }
+
+    private void send(AbstractMessage message, SimulatorPlayer target) {
+        if (message instanceof ChatMessage chatMessage) {
+            if (chatMessage.getText() != null && chatMessage.getText().length > 0) {
+                target.getPlayer().sendMessage(chatMessage.getText());
+            }
+            return;
+        }
+        if (message instanceof NotificationMessage notification) {
+            NotificationService.sendWithVignette(target, notification.getColor(), notification.getText());
+        }
+    }
+
+    private void broadcast(AbstractMessage message) {
+        if (message instanceof ChatMessage chatMessage) {
+            if (chatMessage.getText() != null && chatMessage.getText().length > 0) {
+                broadcast(chatMessage.getText());
+            }
+            return;
+        }
+        if (message instanceof NotificationMessage notification) {
+            for (Player player : Bukkit.getOnlinePlayers()) {
+                SimulatorPlayer simulatorPlayer = player.getBungeePlayer();
+                if (simulatorPlayer != null) {
+                    NotificationService.sendWithVignette(simulatorPlayer, notification.getColor(),
+                            notification.getText());
+                }
+            }
+        }
     }
 
 }
