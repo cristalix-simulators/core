@@ -3,7 +3,7 @@ package dev.matswuuu.simulator.quest;
 import dev.matswuuu.simulator.element.details.DetailsContentSelectedEvent;
 import dev.matswuuu.simulator.element.details.DetailsElement;
 import dev.matswuuu.simulator.element.menu.AbstractMenu;
-import dev.matswuuu.simulator.quest.payload.MenuSettings;
+import dev.matswuuu.simulator.menu.MenuBackgroundSettings;
 import dev.matswuuu.simulator.quest.payload.QuestMenuPayload.QuestBranch;
 import dev.matswuuu.simulator.quest.payload.QuestMenuPayload.QuestData;
 import dev.xdark.clientapi.render.font.Font;
@@ -20,6 +20,7 @@ import gg.cristalix.enginex.element.layout.type.VerticalLayout;
 import gg.cristalix.enginex.element.scrollview.type.VerticalScrollView;
 import gg.cristalix.enginex.event.HoverEvent;
 import gg.cristalix.enginex.event.input.MouseLeftClickEvent;
+import gg.cristalix.enginex.event.tick.PostRenderEvent;
 import gg.cristalix.enginex.math.Relative;
 import gg.cristalix.enginex.math.V3;
 import lombok.Setter;
@@ -48,36 +49,63 @@ public class QuestListElement extends CarvedRectangle {
     private Consumer<QuestData> onQuestSelected;
     @Setter
     private Consumer<QuestData> onQuestDeselected;
+    @Setter
+    private Consumer<QuestBranch> onBranchOpened;
+
+    private boolean barVisible = true;
 
     public QuestListElement() {
         setColor(AbstractMenu.BACKGROUND_COLOR);
 
         this.branchesScroll = new VerticalScrollView<>(VerticalLayout.class)
-                .setPos(new V3(PADDING, PADDING));
+                .setPos(new V3(PADDING, PADDING))
+                .setDisableBarOnInactive(true);
         branchesScroll.getBar().setColor(Palette.GRAY_DARK_62);
         branchesScroll.getHandle().setColor(Palette.GRAY_62);
         branchesScroll.getLayout().setSpacing(SPACING);
+        branchesScroll.registerEvent(PostRenderEvent.class, event -> syncScrollBarSlot());
         addChild(branchesScroll);
     }
 
     @Override
     public CarvedRectangle setSize(V3 size) {
         super.setSize(size);
+        applyScrollSize();
+        return this;
+    }
+
+    private void applyScrollSize() {
         branchesScroll.setSize(new V3(
-                Math.max(size.getX() - PADDING * 2 - SCROLL_BAR, 0),
-                Math.max(size.getY() - PADDING * 2, 0)
+                Math.max(getSizeX() - PADDING * 2 - scrollBarSlot(), 0),
+                Math.max(getSizeY() - PADDING * 2, 0)
         ));
         for (DetailsElement details : branchesScroll.getLayout().getChildren(DetailsElement.class)) {
             applyWidths(details);
         }
-        return this;
+    }
+
+    /**
+     * The bar draws over the content, so its slot is only reserved while it is visible.
+     * The scroll decides that in its own render pass, hence the re-layout on the change.
+     */
+    private void syncScrollBarSlot() {
+        boolean visible = branchesScroll.getBar().isEnabled();
+        if (visible == barVisible) {
+            return;
+        }
+        barVisible = visible;
+        applyScrollSize();
+    }
+
+    private double scrollBarSlot() {
+        return branchesScroll.getBar().isEnabled() ? SCROLL_BAR : 0;
     }
 
     /**
      * The selected scale of the list style is not a row concern: it is applied to the
      * matching graph node, which {@link QuestMenu} reads from the same settings.
      */
-    public QuestListElement setStyle(MenuSettings.QuestList style) {
+    public QuestListElement setStyle(MenuBackgroundSettings.QuestList style) {
         if (style == null) {
             return this;
         }
@@ -94,7 +122,7 @@ public class QuestListElement extends CarvedRectangle {
         selectedDetails = null;
 
         for (QuestBranch branch : branches) {
-            DetailsElement details = createDetails();
+            DetailsElement details = createDetails(branch);
             branchesScroll.addChild(details);
             details.setSummary(summary(branch, details));
             // Children go in directly so that only quest rows are clickable: DetailsElement#addContent
@@ -113,7 +141,7 @@ public class QuestListElement extends CarvedRectangle {
         return this;
     }
 
-    private DetailsElement createDetails() {
+    private DetailsElement createDetails(QuestBranch branch) {
         DetailsElement details = new DetailsElement();
         details.setInset(DETAILS_INSET);
         details.setColor(AbstractMenu.BACKGROUND_COLOR);
@@ -125,10 +153,24 @@ public class QuestListElement extends CarvedRectangle {
                 if (!wasOpen) {
                     details.setOpen(true);
                 }
-                activateDetails(details);
+                openBranch(branch, details);
             }
         });
         return details;
+    }
+
+    /**
+     * Runs when a branch becomes the open one. The graph is built from the payload
+     * here rather than up front, so the menu only ever holds the visible branch nodes.
+     */
+    private void openBranch(QuestBranch branch, DetailsElement details) {
+        if (activeDetails != null && activeDetails != details) {
+            activeDetails.setOpen(false);
+        }
+        activateDetails(details);
+        if (onBranchOpened != null) {
+            onBranchOpened.accept(branch);
+        }
     }
 
     private Container summary(QuestBranch branch, DetailsElement details) {
@@ -237,7 +279,7 @@ public class QuestListElement extends CarvedRectangle {
      */
     private double contentWidth() {
         double width = getSizeX() > 0 ? getSizeX() : PANEL_WIDTH;
-        return Math.max(width - PADDING * 2 - SCROLL_BAR, 0);
+        return Math.max(width - PADDING * 2 - scrollBarSlot(), 0);
     }
 
     private double rowWidth(DetailsElement details) {

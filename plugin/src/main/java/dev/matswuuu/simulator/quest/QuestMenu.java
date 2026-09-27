@@ -4,8 +4,8 @@ import dev.matswuuu.message.MessageService;
 import dev.matswuuu.simulator.player.SimulatorPlayer;
 import dev.matswuuu.simulator.quest.config.QuestBranchDefinition;
 import dev.matswuuu.simulator.quest.config.QuestDefinition;
-import dev.matswuuu.simulator.quest.payload.MenuSettings;
-import dev.matswuuu.simulator.quest.payload.NodeSettings;
+import dev.matswuuu.simulator.menu.MenuBackgroundSettings;
+import dev.matswuuu.simulator.menu.GraphNodeSettings;
 import dev.matswuuu.simulator.quest.payload.QuestMenuPayload;
 import dev.matswuuu.simulator.requriement.RequirementService;
 import gg.cristalix.wada.color.Color;
@@ -54,13 +54,13 @@ public class QuestMenu {
         messageService.send(simulatorPlayer.getPlayer(), QuestMenuPayload.OPEN_MENU, payload);
     }
 
-    private MenuSettings toMenuSettings(dev.matswuuu.simulator.quest.config.QuestMenuSettings settings) {
+    private MenuBackgroundSettings toMenuSettings(dev.matswuuu.simulator.quest.config.QuestMenuSettings settings) {
         if (settings == null) {
             return null;
         }
         dev.matswuuu.simulator.quest.config.QuestMenuSettings.LinkColors colors = settings.getLinkColors();
-        MenuSettings.LinkColors payloadColors = colors == null ? null
-                : new MenuSettings.LinkColors(
+        MenuBackgroundSettings.LinkColors payloadColors = colors == null ? null
+                : new MenuBackgroundSettings.LinkColors(
                         toDecimal(colors.getLockedFill()),
                         toDecimal(colors.getLockedStroke()),
                         toDecimal(colors.getAvailableFill()),
@@ -70,28 +70,28 @@ public class QuestMenu {
                         toDecimal(colors.getExcludedFill()),
                         toDecimal(colors.getExcludedStroke())
                 );
-        return new MenuSettings(
+        return new MenuBackgroundSettings(
                 settings.getBackgroundTexture(),
                 settings.getBackgroundMode() == null ? null : settings.getBackgroundMode().name(),
                 settings.getBackgroundParallax(),
                 settings.getBackgroundWidth(),
                 settings.getBackgroundHeight(),
+                settings.isDottedBackground(),
+                settings.getMinScale(),
+                settings.getMaxScale(),
                 settings.getDecorDisplays(),
                 settings.getDecorCount(),
                 settings.getDecorFrames(),
-                settings.isDottedBackground(),
                 payloadColors,
-                settings.getMinScale(),
-                settings.getMaxScale(),
                 toList(settings.getList())
         );
     }
 
-    private MenuSettings.QuestList toList(dev.matswuuu.simulator.quest.config.QuestMenuSettings.QuestList list) {
+    private MenuBackgroundSettings.QuestList toList(dev.matswuuu.simulator.quest.config.QuestMenuSettings.QuestList list) {
         if (list == null) {
             return null;
         }
-        return new MenuSettings.QuestList(toDecimal(list.getSelectedColor()), list.getSelectedScale());
+        return new MenuBackgroundSettings.QuestList(toDecimal(list.getSelectedColor()), list.getSelectedScale());
     }
 
     private static Integer toDecimal(Color color) {
@@ -127,11 +127,11 @@ public class QuestMenu {
         );
     }
 
-    private NodeSettings toNodeSettings(dev.matswuuu.simulator.quest.config.NodeSettings nodeSettings) {
+    private GraphNodeSettings toNodeSettings(dev.matswuuu.simulator.quest.config.NodeSettings nodeSettings) {
         if (nodeSettings == null) {
             return null;
         }
-        return new NodeSettings(
+        return new GraphNodeSettings(
                 nodeSettings.getPos(),
                 nodeSettings.getRotation(),
                 nodeSettings.getTexture(),
@@ -139,11 +139,7 @@ public class QuestMenu {
                 nodeSettings.getExcluded(),
                 nodeSettings.getAvailable(),
                 nodeSettings.getAffordable(),
-                nodeSettings.getUnlocked(),
-                toDecimal(nodeSettings.getDefaultColor()),
-                toDecimal(nodeSettings.getHoverColor()),
-                toDecimal(nodeSettings.getActiveColor()),
-                toDecimal(nodeSettings.getNonActiveColor())
+                nodeSettings.getUnlocked()
         );
     }
 

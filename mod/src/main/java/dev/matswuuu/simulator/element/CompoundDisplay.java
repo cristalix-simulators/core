@@ -10,7 +10,6 @@ import dev.matswuuu.simulator.visual.display.text.TextDisplay;
 import dev.matswuuu.simulator.visual.display.texture.TextureDisplay;
 import dev.xdark.clientapi.item.ItemStack;
 import dev.xdark.clientapi.resource.ResourceLocation;
-import gg.cristalix.enginex.Enginex;
 import gg.cristalix.enginex.element.AbstractElement;
 import gg.cristalix.enginex.element.Image;
 import gg.cristalix.enginex.element.Text;
@@ -40,15 +39,8 @@ public class CompoundDisplay extends AbstractElement<CompoundDisplay> {
     }
 
     public CompoundDisplay setTexture(String texture) {
-        if (texture.startsWith("http")) {
-            String path = "storage:" + texture;
-            Enginex.getMinecraft().execute(() ->
-                    Enginex.getTextureManager().loadDynamicTextureFromUrl(texture, path).thenAccept(this::setTexture)
-            );
-            return this;
-        } else {
-            return setTexture(ResourceLocation.of(texture));
-        }
+        SimulatorTexture.loadRemote(texture, this::setTexture);
+        return this;
     }
 
     public CompoundDisplay setTexture(ResourceLocation texture) {

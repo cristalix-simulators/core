@@ -5,8 +5,8 @@ import dev.matswuuu.simulator.visual.display.Display;
 import dev.xdark.clientapi.resource.ResourceLocation;
 import gg.cristalix.enginex.color.Color;
 import gg.cristalix.enginex.color.palette.Palette;
+import gg.cristalix.enginex.element.Container;
 import gg.cristalix.enginex.element.Image;
-import gg.cristalix.enginex.element.button.AbstractButton;
 import gg.cristalix.enginex.math.Relative;
 import gg.cristalix.enginex.math.V3;
 import lombok.Getter;
@@ -17,30 +17,33 @@ import lombok.Getter;
  *
  * <p>Wada composition, in order:
  * <ol>
- * <li>frame {@code Image} sized to the node (default 96px), texture picked from
- * the element's own {@link GraphNodeFrames} by {@link GraphNodeState};</li>
- * <li>center icon {@code Image} at {@code 0.65} of node size;</li>
- * <li>state tints: {@code 0.75} frame dim for locked, {@code 0.9 + 0.2} pulse
- * highlight for affordable nodes.</li>
+ * <li>frame {@link Image} sized to the node (default 96px) with a
+ * {@code 0.1}-of-node outline, texture picked from the element's own
+ * {@link GraphNodeFrames} by {@link GraphNodeState};</li>
+ * <li>icon holder {@link Container} at {@code 0.65} of node size, with the
+ * center icon {@link CompoundDisplay} inside it;</li>
+ * <li>state dim: the icon drops to {@code 0.75} alpha while the node is locked
+ * or excluded, so an inert node reads as inert without touching the frame.</li>
  * </ol>
  *
- * <p>The node is an {@link AbstractButton}, so the body fill behind the frame
- * texture carries the server-configured button colors and reacts to hover and
- * press. Locked and excluded nodes are driven non-active, which drops them onto
- * the non-active color.
+ * <p>A plain container, as in wada. Wada tints the frame on hover, but only for
+ * nodes without a frame texture ({@code h.b.e#h}), so a framed node — the
+ * normal case — gets no hover tint there either; the node's tooltip keeps hover
+ * interactive through {@code setTooltip}.
  */
-public class GraphNodeElement extends AbstractButton<GraphNodeElement> {
+public class GraphNodeElement extends Container {
 
     private static final double DEFAULT_SIZE = 96;
     private static final double ICON_SCALE = 0.65;
-    private static final double LOCKED_CONTENT_DIM = 0.75;
+    private static final double FRAME_OUTLINE = 0.1;
+    private static final double DIMMED_ICON_ALPHA = 0.75;
     private static final double AFFORDABLE_BASE = 0.9;
     private static final double AFFORDABLE_PULSE = 0.2;
 
     private final Image frameImage = new Image();
+    private final Container iconHolder = new Container();
     private final CompoundDisplay iconDisplay = new CompoundDisplay();
 
-    private GraphNodeKind kind = GraphNodeKind.NORMAL;
     @Getter
     private GraphNodeState state = GraphNodeState.LOCKED;
     private GraphNodeFrames ownFrames = new GraphNodeFrames();
@@ -48,12 +51,11 @@ public class GraphNodeElement extends AbstractButton<GraphNodeElement> {
     private double pulseTime;
 
     public GraphNodeElement() {
-        // Nodes register a tooltip but no click action, so the inherited click sound would fire for nothing.
-        setPlaySound(false);
-        textElement.setEnabled(false);
         frameImage.setOriginAndAlign(Relative.CENTER);
+        iconHolder.setOriginAndAlign(Relative.CENTER);
         iconDisplay.setOriginAndAlign(Relative.CENTER);
-        addChild(frameImage, iconDisplay);
+        iconHolder.addChild(iconDisplay);
+        addChild(frameImage, iconHolder);
         setSize(new V3(DEFAULT_SIZE, DEFAULT_SIZE));
         refresh();
     }
@@ -61,21 +63,16 @@ public class GraphNodeElement extends AbstractButton<GraphNodeElement> {
     /**
      * {@inheritDoc}
      *
-     * <p>AbstractElement's default casts a plain container to this type, which would
-     * throw. Clearing first stops the copied children from stacking on top of the
-     * ones the fresh node already built.
+     * <p>{@link Container#clone()} copies onto a plain container, so the default
+     * would return a {@link Container}. Clearing first stops the copied children
+     * from stacking on top of the ones the fresh node already built.
      */
     @Override
     public GraphNodeElement clone() {
         GraphNodeElement copy = new GraphNodeElement();
         copy.clearChildren();
-        return this.copy(copy);
-    }
-
-    public GraphNodeElement setKind(GraphNodeKind kind) {
-        this.kind = kind;
-        refresh();
-        return this;
+        this.copy(copy);
+        return copy;
     }
 
     public GraphNodeElement setState(GraphNodeState state) {
@@ -120,13 +117,10 @@ public class GraphNodeElement extends AbstractButton<GraphNodeElement> {
     }
 
     private void layoutChildren() {
-        // AbstractButton's constructor calls the overridable setSize before these fields are assigned.
-        if (frameImage == null) {
-            return;
-        }
         V3 size = getSize();
-        frameImage.setSize(size);
+        frameImage.setSize(size).setOutline(size.getX() * FRAME_OUTLINE);
         double iconSize = Math.min(size.getX(), size.getY()) * ICON_SCALE;
+        iconHolder.setSize(new V3(iconSize, iconSize));
         iconDisplay.setSize(new V3(iconSize, iconSize));
     }
 
@@ -138,25 +132,13 @@ public class GraphNodeElement extends AbstractButton<GraphNodeElement> {
             frameImage.setEnabled(true);
             frameImage.setTexture(ResourceLocation.of(frameTexture));
         }
-
-        switch (state) {
-            case LOCKED:
-                frameImage.setColor(new Color(1, 1, 1, LOCKED_CONTENT_DIM));
-                break;
-            default:
-                frameImage.setColor(Palette.WHITE);
-                break;
-        }
-        refreshActive();
+        frameImage.setColor(Palette.WHITE);
+        iconDisplay.setAlpha(isDimmed() ? DIMMED_ICON_ALPHA : 1.0);
         layoutChildren();
     }
 
-    /**
-     * Locked and excluded nodes drop onto the button's non-active color, which
-     * also removes their hover and press feedback.
-     */
-    private void refreshActive() {
-        setActiveInstant(state != GraphNodeState.LOCKED && state != GraphNodeState.EXCLUDED);
+    private boolean isDimmed() {
+        return state == GraphNodeState.LOCKED || state == GraphNodeState.EXCLUDED;
     }
 
 }

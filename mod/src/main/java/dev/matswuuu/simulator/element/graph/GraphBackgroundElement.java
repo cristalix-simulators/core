@@ -7,10 +7,11 @@ import dev.xdark.clientapi.opengl.GlStateManager;
 import dev.xdark.clientapi.render.BufferBuilder;
 import dev.xdark.clientapi.render.DefaultVertexFormats;
 import dev.xdark.clientapi.render.Tessellator;
-import dev.xdark.clientapi.resource.ResourceLocation;
 import gg.cristalix.enginex.Enginex;
 import gg.cristalix.enginex.color.palette.Palette;
 import gg.cristalix.enginex.element.Container;
+import gg.cristalix.enginex.element.Image;
+import gg.cristalix.enginex.event.tick.PostRenderEvent;
 import gg.cristalix.enginex.math.V3;
 import gg.cristalix.enginex.math.util.MathUtil;
 import org.lwjgl.opengl.GL11;
@@ -19,30 +20,6 @@ import java.util.ArrayList;
 import java.util.List;
 import java.util.Random;
 
-/**
- * Graph scene background extracted from {@code wada-mod.jar}.
- *
- * <p>Covers three wada renderers in one element, drawn in wada's order
- * (scene first, then halos, then grid):
- * <ul>
- * <li>scene texture with parallax and {@link GraphBackgroundMode}
- * ({@code h.c.d}: TILE repeat vs FILL cover, {@code backgroundParallax} 0.25,
- * source size 1920x1080);</li>
- * <li>dotted grid ({@code h.c.a}): 50px spacing drawn as GL points whose size
- * follows a highlight band traveling down the screen ({@code 0.01/sec}
- * phase), grey {@code 0.62} alpha;</li>
- * <li>drifting decor sprites ({@code h.c.d} + {@code h.c.b}):
- * {@code decorCount} 18 items, {@code decorFrames} horizontal sprite-sheet
- * frames, ~64px base size, diagonal drift with off-screen respawn;</li>
- * <li>node halo squares ({@code h.c.a}): squares around taken nodes with
- * half-extent {@code nodeSize * 0.85}, positioned and scaled by the graph
- * zoom.</li>
- * </ul>
- *
- * <p>Node coordinates supplied to {@link #setHalos(List)} are graph-space
- * centers; the element applies the pan offset and zoom the same way the node
- * container does, so halos stay glued to their nodes at any scale.
- */
 public class GraphBackgroundElement extends Container {
 
     private static final double GRID_SPACING = 50.0;
@@ -63,6 +40,7 @@ public class GraphBackgroundElement extends Container {
     private static final int MAX_DECOR_COUNT = 64;
     private static final int DECOR_FRAME_SEED_COUNT = 4;
 
+    private final Image sceneImage = new Image();
     private final List<String> decorTextures = new ArrayList<>();
     private final List<DecorSprite> decorSprites = new ArrayList<>();
     private final List<NodeHalo> halos = new ArrayList<>();
@@ -72,7 +50,6 @@ public class GraphBackgroundElement extends Container {
     private double zoom = 1.0;
     private double gridPhase;
 
-    private ResourceLocation backgroundLocation;
     private double backgroundParallax = DEFAULT_PARALLAX;
     private GraphBackgroundMode backgroundMode = GraphBackgroundMode.FILL;
     private int backgroundWidth = DEFAULT_SOURCE_WIDTH;
@@ -83,8 +60,23 @@ public class GraphBackgroundElement extends Container {
 
     private boolean dottedBackground = true;
 
+    public GraphBackgroundElement() {
+        addChild(sceneImage);
+        // The scene and the decor are children, so the raw overlay has to run after
+        // them to stay on top; PostRenderEvent fires inside this element's transform.
+        registerEvent(PostRenderEvent.class, event -> renderOverlay());
+    }
+
+    /**
+     * Binds the raw path as the texture location and lets the engine resolve it,
+     * instead of pre-downloading it under a {@code storage:} prefix. The talent menu
+     * binds the same way, and it is the only variant that loads.
+     */
     public GraphBackgroundElement setBackgroundTexture(String texture) {
-        this.backgroundLocation = SimulatorTexture.resolve(texture);
+        SimulatorTexture.loadRemote(texture, loaded -> {
+            sceneImage.setEnabled(loaded != null);
+            sceneImage.setTexture(loaded);
+        });
         return this;
     }
 
@@ -105,8 +97,8 @@ public class GraphBackgroundElement extends Container {
     }
 
     public GraphBackgroundElement setDecorTextures(List<Display> displays) {
+        clearDecorSprites();
         decorTextures.clear();
-        decorSprites.clear();
         if (displays != null) {
             for (Display display : displays) {
                 if (!(display instanceof TextureDisplay)) {
@@ -155,20 +147,6 @@ public class GraphBackgroundElement extends Container {
         return this;
     }
 
-    public GraphBackgroundElement addHalo(double x, double y, double nodeSize) {
-        this.halos.add(new NodeHalo(x, y, nodeSize));
-        return this;
-    }
-
-    public GraphBackgroundElement clearHalos() {
-        this.halos.clear();
-        return this;
-    }
-
-    /**
-     * Advances decor drift and the dotted grid highlight band.
-     * Call every frame with {@code deltaSeconds}.
-     */
     public void tick(double deltaSeconds) {
         if (deltaSeconds <= 0) {
             return;
@@ -189,69 +167,42 @@ public class GraphBackgroundElement extends Container {
     @Override
     public void render(double partialTicks, double mouseX, double mouseY) {
         V3 size = getSize();
-        if (size == null) {
-            return;
-        }
         double screenW = size.getX();
         double screenH = size.getY();
         double alpha = getAbsoluteAlpha();
         if (screenW <= 0 || screenH <= 0 || alpha <= 0) {
             return;
         }
-        renderScene(screenW, screenH, alpha);
-        if (dottedBackground) {
-            renderHalos(screenW, screenH, alpha);
-            renderDottedGrid(screenW, screenH, alpha);
+
+        layoutScene(screenW, screenH);
+        for (DecorSprite sprite : decorSprites) {
+            sprite.layout(screenW, decorFrames);
         }
     }
 
-    private void renderScene(double screenW, double screenH, double alpha) {
-        boolean drawn = false;
-        if (backgroundLocation != null) {
-            drawn = true;
-            boolean tile = backgroundMode == GraphBackgroundMode.TILE;
-            beginTextured();
-            bindTexture(backgroundLocation, tile);
-            GlStateManager.color(1.0f, 1.0f, 1.0f, (float) alpha);
-            if (tile) {
-                renderTiledBackground(screenW, screenH);
-            } else {
-                renderFittedBackground(screenW, screenH);
-            }
-        }
-        if (!decorSprites.isEmpty()) {
-            if (!drawn) {
-                beginTextured();
-            }
-            drawn = true;
-            renderDecor(screenW, alpha);
-        }
-        if (drawn) {
-            restore();
-        }
-    }
-
-    private void renderTiledBackground(double screenW, double screenH) {
-        double sourceW = backgroundWidth;
-        double sourceH = backgroundHeight;
-        if (sourceW <= 0 || sourceH <= 0) {
+    /**
+     * The scene is an {@link Image} placed over this element's box, so the fitted and
+     * tiled modes collapse into element geometry: the fitted modes scale the source to
+     * cover the box and centre it, the tiled mode keeps the box and scrolls the UV
+     * window with the parallax offset.
+     */
+    private void layoutScene(double screenW, double screenH) {
+        if (backgroundWidth <= 0 || backgroundHeight <= 0) {
             return;
         }
-        double u0 = -treeOffset.getX() * backgroundParallax / sourceW;
-        double v0 = -treeOffset.getY() * backgroundParallax / sourceH;
-        double u1 = u0 + screenW / sourceW;
-        double v1 = v0 + screenH / sourceH;
-        drawTexturedQuad(0.0, 0.0, screenW, screenH, u0, v0, u1, v1);
-    }
-
-    private void renderFittedBackground(double screenW, double screenH) {
-        double sourceW = backgroundWidth;
-        double sourceH = backgroundHeight;
-        if (sourceW <= 0 || sourceH <= 0) {
+        if (backgroundMode == GraphBackgroundMode.TILE) {
+            double u0 = -treeOffset.getX() * backgroundParallax / backgroundWidth;
+            double v0 = -treeOffset.getY() * backgroundParallax / backgroundHeight;
+            sceneImage
+                    .setRepeat(true)
+                    .setMinUV(new V3(u0, v0))
+                    .setMaxUV(new V3(u0 + screenW / backgroundWidth, v0 + screenH / backgroundHeight))
+                    .setPos(0.0, 0.0, 0.0)
+                    .setSize(screenW, screenH, 0.0);
             return;
         }
-        double widthScale = screenW / sourceW;
-        double heightScale = screenH / sourceH;
+        double widthScale = screenW / backgroundWidth;
+        double heightScale = screenH / backgroundHeight;
         double scale;
         switch (backgroundMode) {
             case NONE:
@@ -267,30 +218,42 @@ public class GraphBackgroundElement extends Container {
                 scale = Math.max(widthScale, heightScale);
                 break;
         }
-        double imageW = sourceW * scale;
-        double imageH = sourceH * scale;
+        double imageW = backgroundWidth * scale;
+        double imageH = backgroundHeight * scale;
         double overflowX = Math.max((imageW - screenW) / 2.0, 0.0);
         double overflowY = Math.max((imageH - screenH) / 2.0, 0.0);
         double x = (screenW - imageW) / 2.0
                 + MathUtil.clamp(treeOffset.getX() * backgroundParallax, -overflowX, overflowX);
         double y = (screenH - imageH) / 2.0
                 + MathUtil.clamp(treeOffset.getY() * backgroundParallax, -overflowY, overflowY);
-        drawTexturedQuad(x, y, imageW, imageH, 0.0, 0.0, 1.0, 1.0);
+        sceneImage
+                .setRepeat(false)
+                .setMinUV(new V3())
+                .setMaxUV(new V3(1.0, 1.0))
+                .setPos(x, y, 0.0)
+                .setSize(imageW, imageH, 0.0);
     }
 
-    private void renderDecor(double screenW, double alpha) {
-        double frameWidth = 1.0 / decorFrames;
-        for (DecorSprite sprite : decorSprites) {
-            double fade = sprite.alpha(screenW);
-            if (fade <= 0.0) {
-                continue;
-            }
-            double size = DECOR_BASE_SIZE * sprite.scale;
-            double u0 = sprite.frame * frameWidth;
-            bindTexture(sprite.texture, true);
-            GlStateManager.color((float) fade, (float) fade, (float) fade, (float) alpha);
-            drawTexturedQuad(sprite.x, sprite.y, size, size, u0, 0.0, u0 + frameWidth, 1.0);
+    /**
+     * Halos and the dotted grid stay on the raw untextured path, which this client
+     * honours, and run after the inline scene and decor so they are not covered.
+     */
+    private void renderOverlay() {
+        if (!dottedBackground) {
+            return;
         }
+        V3 size = getSize();
+        if (size == null) {
+            return;
+        }
+        double screenW = size.getX();
+        double screenH = size.getY();
+        double alpha = getAbsoluteAlpha();
+        if (screenW <= 0 || screenH <= 0 || alpha <= 0) {
+            return;
+        }
+        renderHalos(screenW, screenH, alpha);
+        renderDottedGrid(screenW, screenH, alpha);
     }
 
     private void renderHalos(double screenW, double screenH, double alpha) {
@@ -348,18 +311,32 @@ public class GraphBackgroundElement extends Container {
         restore();
     }
 
+    /**
+     * Drops every sprite together with its child image. Clearing the list alone leaves
+     * the images parented here, so a reopened menu stacks another set on top.
+     */
+    private void clearDecorSprites() {
+        for (DecorSprite sprite : decorSprites) {
+            removeChild(sprite.image);
+        }
+        decorSprites.clear();
+    }
+
     private void refreshDecor(double screenW, double screenH) {
         if (decorTextures.isEmpty() || decorCount <= 0) {
-            decorSprites.clear();
+            clearDecorSprites();
             return;
         }
         int target = Math.min(decorCount, MAX_DECOR_COUNT);
         while (decorSprites.size() < target) {
             String texture = decorTextures.get(decorSprites.size() % decorTextures.size());
-            decorSprites.add(new DecorSprite(SimulatorTexture.resolve(texture), random, screenW, screenH, true));
+            DecorSprite sprite = new DecorSprite(texture, random, screenW, screenH, true);
+            decorSprites.add(sprite);
+            addChild(sprite.image);
         }
         while (decorSprites.size() > target) {
-            decorSprites.remove(decorSprites.size() - 1);
+            DecorSprite sprite = decorSprites.remove(decorSprites.size() - 1);
+            removeChild(sprite.image);
         }
     }
 
@@ -367,35 +344,6 @@ public class GraphBackgroundElement extends Container {
         GlStateManager.enableBlend();
         GlStateManager.blendFunc(GL11.GL_SRC_ALPHA, GL11.GL_ONE_MINUS_SRC_ALPHA);
         GlStateManager.disableTexture2D();
-    }
-
-    private static void beginTextured() {
-        GlStateManager.enableBlend();
-        GlStateManager.blendFunc(GL11.GL_SRC_ALPHA, GL11.GL_ONE_MINUS_SRC_ALPHA);
-        GlStateManager.enableTexture2D();
-    }
-
-    private static void bindTexture(ResourceLocation location, boolean repeat) {
-        if (location == null) {
-            return;
-        }
-        Enginex.getClientApi().renderEngine().bindTexture(location);
-        if (repeat) {
-            GlStateManager.glTexParameteri(GL11.GL_TEXTURE_2D, GL11.GL_TEXTURE_WRAP_S, GL11.GL_REPEAT);
-            GlStateManager.glTexParameteri(GL11.GL_TEXTURE_2D, GL11.GL_TEXTURE_WRAP_T, GL11.GL_REPEAT);
-        }
-    }
-
-    private static void drawTexturedQuad(double x, double y, double width, double height,
-                                         double u0, double v0, double u1, double v1) {
-        Tessellator tessellator = Enginex.getTessellator();
-        BufferBuilder buffer = tessellator.getBufferBuilder();
-        buffer.begin(GL11.GL_QUADS, DefaultVertexFormats.POSITION_TEX);
-        buffer.pos(x, y, 0.0).tex(u0, v1).endVertex();
-        buffer.pos(x + width, y, 0.0).tex(u1, v1).endVertex();
-        buffer.pos(x + width, y + height, 0.0).tex(u1, v0).endVertex();
-        buffer.pos(x, y + height, 0.0).tex(u0, v0).endVertex();
-        tessellator.draw();
     }
 
     private static void restore() {
@@ -424,7 +372,7 @@ public class GraphBackgroundElement extends Container {
 
     private static class DecorSprite {
 
-        private final ResourceLocation texture;
+        private final Image image = new Image();
         private final Random random;
 
         private double x;
@@ -436,10 +384,30 @@ public class GraphBackgroundElement extends Container {
         private double frameElapsed;
         private double frameDuration;
 
-        private DecorSprite(ResourceLocation texture, Random random, double screenW, double screenH, boolean initial) {
-            this.texture = texture;
+        private DecorSprite(String path, Random random, double screenW, double screenH, boolean initial) {
             this.random = random;
+            image.setSkipRenderIfTextureNotLoaded(true);
+            SimulatorTexture.loadRemote(path, loaded -> {
+                image.setEnabled(loaded != null);
+                image.setTexture(loaded);
+            });
             respawn(screenW, screenH, initial);
+        }
+
+        /**
+         * Places the sprite for this frame. The sprite-sheet frame becomes the UV
+         * window, and the edge fade becomes the element alpha, which the engine
+         * multiplies with the absolute alpha of this element.
+         */
+        private void layout(double screenW, int frames) {
+            double size = DECOR_BASE_SIZE * scale;
+            double frameWidth = 1.0 / Math.max(frames, 1);
+            image
+                    .setMinUV(new V3(frame * frameWidth, 0.0))
+                    .setMaxUV(new V3((frame + 1) * frameWidth, 1.0))
+                    .setPos(x, y, 0.0)
+                    .setSize(size, size, 0.0)
+                    .setAlpha(alpha(screenW));
         }
 
         private void tick(double deltaSeconds, double screenW, double screenH, int frames) {

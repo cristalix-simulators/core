@@ -11,6 +11,7 @@ import dev.matswuuu.simulator.SimulatorPlugin;
 import dev.matswuuu.simulator.core.realm.RealmConfig;
 import dev.matswuuu.simulator.permission.PermissionConfig;
 import dev.matswuuu.simulator.resourcepack.ResourcePackConfig;
+import dev.matswuuu.simulator.whitelist.config.WhitelistConfig;
 import lombok.Getter;
 import tools.jackson.databind.ObjectMapper;
 
@@ -32,6 +33,8 @@ public abstract class BaseConfigModule implements AppModule {
     protected ConfigSupplier<RealmConfig> realmConfig;
     @Getter
     protected ConfigSupplier<PermissionConfig> permissionConfig;
+    @Getter
+    protected ConfigSupplier<WhitelistConfig> whitelistConfig;
     @Getter
     protected ConfigSupplier<ResourcePackConfig> resourcePackConfig;
 
@@ -70,6 +73,7 @@ public abstract class BaseConfigModule implements AppModule {
 
         this.realmConfig = service.registerConfig(RealmConfig.class, "core.realm");
         this.permissionConfig = service.registerConfig(PermissionConfig.class, "simulator.permission");
+        this.whitelistConfig = service.registerConfig(WhitelistConfig.class, "simulator.whitelist");
         this.resourcePackConfig = service.registerConfig(ResourcePackConfig.class, "simulator.resourcePack");
     }
 
