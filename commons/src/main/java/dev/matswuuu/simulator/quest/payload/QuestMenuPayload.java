@@ -1,5 +1,7 @@
 package dev.matswuuu.simulator.quest.payload;
 
+import dev.matswuuu.simulator.menu.MenuBackgroundSettings;
+import dev.matswuuu.simulator.menu.GraphNodeSettings;
 import dev.matswuuu.simulator.util.Description;
 import lombok.AllArgsConstructor;
 import lombok.Data;
@@ -16,7 +18,7 @@ public class QuestMenuPayload {
     public static final String OPEN_MENU = "sim:quest-open";
 
     private List<QuestBranch> branches;
-    private MenuSettings settings;
+    private MenuBackgroundSettings settings;
 
     @NoArgsConstructor
     @AllArgsConstructor
@@ -38,13 +40,23 @@ public class QuestMenuPayload {
         private List<Requirement> requirements;
         private List<Reward> rewards;
         private List<String> parents;
-        private NodeSettings nodeSettings;
+        private GraphNodeSettings nodeSettings;
 
         /** Derived, not part of the wire format: a quest is done once every requirement is. */
         public boolean isCompleted() {
             return requirements != null && requirements.stream()
                     .allMatch(requirement -> requirement.getProgress() >= 1);
         }
+
+    }
+
+    @NoArgsConstructor
+    @AllArgsConstructor
+    @Data
+    public static final class QuestInfoPage {
+
+        private String image;
+        private String text;
 
     }
 

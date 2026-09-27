@@ -6,25 +6,24 @@ import dev.matswuuu.simulator.element.graph.GraphLinkColors;
 import dev.matswuuu.simulator.element.graph.GraphLinkRenderer;
 import dev.matswuuu.simulator.element.graph.GraphNodeElement;
 import dev.matswuuu.simulator.element.graph.GraphNodeFrames;
-import dev.matswuuu.simulator.element.graph.GraphNodeKind;
 import dev.matswuuu.simulator.element.graph.GraphNodeState;
 import dev.matswuuu.simulator.element.menu.AbstractMenu;
 import dev.matswuuu.simulator.element.tooltip.Tooltip;
 import dev.matswuuu.simulator.element.tree.DraggableContainer;
 import dev.matswuuu.simulator.element.tree.Node;
-import dev.matswuuu.simulator.quest.payload.MenuSettings;
-import dev.matswuuu.simulator.quest.payload.NodeSettings;
+import dev.matswuuu.simulator.menu.GraphNodeSettings;
+import dev.matswuuu.simulator.menu.MenuBackgroundSettings;
 import dev.matswuuu.simulator.quest.payload.QuestMenuPayload;
+import dev.matswuuu.simulator.quest.payload.QuestMenuPayload.QuestBranch;
 import dev.matswuuu.simulator.quest.payload.QuestMenuPayload.QuestData;
 import dev.matswuuu.simulator.util.MessageUtils;
-import dev.matswuuu.simulator.visual.display.texture.TextureDisplay;
 import dev.xdark.clientapi.render.ScaledResolution;
 import gg.cristalix.enginex.Enginex;
 import gg.cristalix.enginex.animation.Animation;
+import gg.cristalix.enginex.animation.AnimationClip;
 import gg.cristalix.enginex.animation.easing.EasingFunc;
 import gg.cristalix.enginex.animation.simple.SimpleAnimation;
 import gg.cristalix.enginex.color.Color;
-import gg.cristalix.enginex.color.palette.ButtonColor;
 import gg.cristalix.enginex.element.AbstractElement;
 import gg.cristalix.enginex.element.Container;
 import gg.cristalix.enginex.element.screen.AbstractGuiScreen;
@@ -48,6 +47,8 @@ public class QuestMenu extends AbstractMenu {
     private static final double LINK_OPEN_DURATION = 0.13;
     private static final double LINK_CLOSE_DURATION = 0.1;
     private static final double DEFAULT_SELECTED_NODE_SCALE = 1.1;
+    /** Clip id behind {@link SimpleAnimation#playScale}, stopped before a direct scale write. */
+    private static final String NODE_SCALE_CLIP = "simple_scale";
     private static final double FOCUS_SCALE = 1.0;
 
     private final Container root = new Container();
@@ -60,6 +61,7 @@ public class QuestMenu extends AbstractMenu {
     private Map<String, GraphNodeState> nodeStates = Collections.emptyMap();
     private double selectedNodeScale = DEFAULT_SELECTED_NODE_SCALE;
     private double openElapsed;
+    private int branchGeneration;
     private long lastTick;
     private boolean linksClosing;
 
@@ -73,8 +75,10 @@ public class QuestMenu extends AbstractMenu {
         nodeContainer.registerEvent(PreRenderEvent.class, event -> tickLinks());
 
         this.listElement = new QuestListElement();
+        listElement.setCarveSize(0);
         listElement.setOnQuestSelected(this::highlightQuest);
         listElement.setOnQuestDeselected(this::unhighlightQuest);
+        listElement.setOnBranchOpened(this::showBranch);
 
         background.registerEvent(PreRenderEvent.class, event -> {
             V3 contextPos = nodeContainer.getContextPos();
@@ -98,16 +102,43 @@ public class QuestMenu extends AbstractMenu {
     @Override
     public AbstractGuiScreen setSize(V3 size) {
         ScaledResolution resolution = Enginex.getClientApi().resolution();
-        V3 screenSize = new V3(
-                resolution.getScaledWidth_double(),
-                resolution.getScaledHeight_double()
-        ).multiply(resolution.getScaleFactor());
+        V3 design = new V3(
+                even(resolution.getScaledWidth_double() * resolution.getScaleFactor()),
+                even(resolution.getScaledHeight_double() * resolution.getScaleFactor())
+        );
+        root.setSize(design);
 
-        root.setSize(screenSize);
-        background.setSize(screenSize);
-        nodeContainer.setSize(screenSize);
-        listElement.setSize(new V3(QuestListElement.PANEL_WIDTH, screenSize.getY()));
+        // The scene is drawn full-bleed: updateResize fits the root into the screen box
+        // with a margin on every side, so the design box alone leaves that margin showing.
+        // Wada's talent menu covered it with a negative inset scaled by the menu scale; a
+        // layout inset cannot grow a fixed box here, so the viewport box is centred on
+        // the design box instead. The root keeps the design size on purpose — it is what
+        // updateResize fits against, so feeding the viewport back into it would shrink
+        // scaleGui on every resize.
+        V3 viewport = new V3(
+                even(size.getX() / getScaleGui()),
+                even(size.getY() / getScaleGui())
+        );
+        V3 offset = new V3(
+                even(-(viewport.getX() - design.getX()) / 2),
+                even(-(viewport.getY() - design.getY()) / 2),
+                0
+        );
+
+        background.setPos(offset).setSize(viewport);
+        nodeContainer.setPos(offset).setSize(viewport);
+        listElement.setPos(offset)
+                .setSize(new V3(QuestListElement.PANEL_WIDTH, viewport.getY()));
         return super.setSize(size);
+    }
+
+    /**
+     * Snaps a length to the nearest even value. The viewport and the offset are both
+     * halved to centre one box on the other, so an odd input leaves a half unit behind
+     * and every child inside is laid out on a fractional pixel.
+     */
+    private static double even(double value) {
+        return Math.round(value / 2.0) * 2.0;
     }
 
     @Override
@@ -157,9 +188,9 @@ public class QuestMenu extends AbstractMenu {
     }
 
     @SuppressWarnings({"unchecked", "rawtypes"})
-    private static void animateNodeOpen(AbstractElement<?> node, double delay) {
-        node.setScale(new V3(0, 0, 1));
-        SimpleAnimation.playScale(
+    private static AnimationClip<?> animateNodeOpen(AbstractElement<?> node, double delay) {
+        node.setScale(new V3(0, 0));
+        return SimpleAnimation.playScale(
                 (AbstractElement) node,
                 new V3(1, 1),
                 NODE_OPEN_DURATION,
@@ -169,8 +200,8 @@ public class QuestMenu extends AbstractMenu {
     }
 
     @SuppressWarnings({"unchecked", "rawtypes"})
-    private static void animateNodeClose(AbstractElement<?> node) {
-        SimpleAnimation.playScale(
+    private static AnimationClip<?> animateNodeClose(AbstractElement<?> node) {
+        return SimpleAnimation.playScale(
                 (AbstractElement) node,
                 new V3(0, 0),
                 NODE_CLOSE_DURATION,
@@ -179,55 +210,88 @@ public class QuestMenu extends AbstractMenu {
     }
 
     public void setPayload(QuestMenuPayload payload) {
-        List<Node<Object>> nodes = new ArrayList<>();
-//        for (QuestBranch branch : payload.getBranches()) {
-//            for (QuestData quest : branch.getQuests().values()) {
-//                Node<Object> questNode = node(quest.getId(), quest, new V3(), QUEST_SIZE);
-//                questNode.setParents(quest.getParents());
-//                nodes.add(questNode);
-//            }
-//        }
-
-        payload.getBranches().stream()
-                .filter(branch -> branch.getDisplayName().equals("Лунный аванпост"))
-                .findAny()
-                .ifPresent(branch -> {
-                    nodeStates = resolveStates(branch.getQuests());
-                    for (QuestData quest : branch.getQuests().values()) {
-                        Node<Object> node = new Node<>();
-                        node.setId(quest.getId());
-                        node.setData(quest);
-                        NodeSettings nodeSettings = quest.getNodeSettings();
-                        double[] pos = nodeSettings == null ? null : nodeSettings.getPos();
-                        if (pos != null && pos.length > 0) {
-                            node.setPos(MessageUtils.from(pos));
-                        }
-                        double[] rotation = nodeSettings == null ? null : nodeSettings.getRotation();
-                        if (rotation != null && rotation.length > 0) {
-                            node.setRotation(MessageUtils.from(rotation));
-                        }
-                        node.setSize(QUEST_SIZE);
-                        node.setParents(quest.getParents());
-                        nodes.add(node);
-                    }
-                });
-
-        nodeContainer.setNodes(nodes);
+        this.nodeStates = new HashMap<>();
+        nodeContainer.setNodes(Collections.emptyList());
         linkAnimations.clear();
         listElement.setBranches(payload.getBranches());
         listElement.setStyle(payload.getSettings().getList());
         applySettings(payload.getSettings());
     }
 
+    /**
+     * Swaps the graph for the branch the list just opened. The nodes of the previous
+     * branch shrink out first and the new ones pop in, so only one branch is ever on
+     * screen. A branch picked mid-flight bumps the generation and drops the pending
+     * swap, which would otherwise rebuild the graph behind the newer request.
+     */
+    private void showBranch(QuestBranch branch) {
+        int generation = ++branchGeneration;
+        List<AbstractElement<?>> closing = nodeContainer.getNodeElements();
+        if (closing.isEmpty()) {
+            openBranch(branch);
+            return;
+        }
+        AnimationClip<?> last = null;
+        for (AbstractElement<?> node : closing) {
+            last = animateNodeClose(node);
+        }
+        if (last != null) {
+            last.onComplete(element -> {
+                if (generation == branchGeneration) {
+                    openBranch(branch);
+                }
+            });
+        }
+    }
+
+    /**
+     * Builds the graph for a branch and plays the open animation on it. Only the open
+     * branch is ever loaded, so opening another one replaces the nodes instead of adding.
+     */
+    private void openBranch(QuestBranch branch) {
+        nodeStates = resolveStates(branch.getQuests());
+        List<Node<Object>> nodes = new ArrayList<>();
+        for (QuestData quest : branch.getQuests().values()) {
+            GraphNodeSettings nodeSettings = quest.getNodeSettings();
+
+            Node<Object> node = new Node<>();
+            node.setId(quest.getId());
+            node.setData(quest);
+            node.setPos(MessageUtils.from(nodeSettings.getPos()));
+            node.setRotation(MessageUtils.from(nodeSettings.getRotation()));
+            node.setSize(QUEST_SIZE);
+            node.setParents(quest.getParents());
+            nodes.add(node);
+        }
+        nodeContainer.setNodes(nodes);
+
+        openElapsed = 0;
+        linksClosing = false;
+        lastTick = 0;
+        linkAnimations.clear();
+        List<AbstractElement<?>> opened = nodeContainer.getNodeElements();
+        for (int i = 0; i < opened.size(); i++) {
+            double delay = i * NODE_OPEN_STAGGER;
+            animateNodeOpen(opened.get(i), delay);
+            linkAnimations.put(opened.get(i), new LinkAnim(delay));
+        }
+    }
+
     private void highlightQuest(QuestData quest) {
         findNode(quest).ifPresent(node -> {
+            // The selection owns the scale from here on, so an in-flight open
+            // animation must not keep writing over it.
+            Animation.stop(node, NODE_SCALE_CLIP);
             node.setScale(new V3(selectedNodeScale, selectedNodeScale));
             nodeContainer.focusOn(node, FOCUS_SCALE);
         });
     }
 
     private void unhighlightQuest(QuestData quest) {
-        findNode(quest).ifPresent(node -> node.setScale(new V3(1, 1)));
+        findNode(quest).ifPresent(node -> {
+            Animation.stop(node, NODE_SCALE_CLIP);
+            node.setScale(new V3(1, 1));
+        });
     }
 
     private Optional<AbstractElement<?>> findNode(QuestData quest) {
@@ -256,7 +320,7 @@ public class QuestMenu extends AbstractMenu {
         background.setHalos(halos);
     }
 
-    private void applySettings(MenuSettings settings) {
+    private void applySettings(MenuBackgroundSettings settings) {
         background.setBackgroundTexture(settings.getBackgroundTexture());
         background.setBackgroundMode(GraphBackgroundMode.valueOf(settings.getBackgroundMode()));
         background.setBackgroundParallax(settings.getBackgroundParallax());
@@ -265,7 +329,7 @@ public class QuestMenu extends AbstractMenu {
         background.setDecorCount(settings.getDecorCount());
         background.setDecorFrames(settings.getDecorFrames());
         background.setDottedBackground(settings.isDottedBackground());
-        MenuSettings.QuestList list = settings.getList();
+        MenuBackgroundSettings.QuestList list = settings.getList();
         if (list != null && list.getSelectedScale() > 0) {
             selectedNodeScale = list.getSelectedScale();
         }
@@ -273,7 +337,7 @@ public class QuestMenu extends AbstractMenu {
             nodeContainer.setMinScale(settings.getMinScale());
             nodeContainer.setMaxScale(settings.getMaxScale());
         }
-        MenuSettings.LinkColors colors = settings.getLinkColors();
+        MenuBackgroundSettings.LinkColors colors = settings.getLinkColors();
         if (colors == null) {
             linkColors = null;
         } else {
@@ -289,41 +353,19 @@ public class QuestMenu extends AbstractMenu {
         }
     }
 
-    private static void setNodeButtonColor(GraphNodeElement element, NodeSettings nodeSettings) {
-        if (nodeSettings.getDefaultColor() == null || nodeSettings.getHoverColor() == null
-                || nodeSettings.getActiveColor() == null || nodeSettings.getNonActiveColor() == null) {
-            return;
-        }
-        element.setButtonColorInstant(new ButtonColor(
-                new Color(nodeSettings.getDefaultColor()),
-                new Color(nodeSettings.getHoverColor()),
-                new Color(nodeSettings.getActiveColor()),
-                new Color(nodeSettings.getNonActiveColor())
-        ));
-    }
-
-    private static String texturePath(TextureDisplay display) {
-        if (display == null || !display.isValid()) {
-            return null;
-        }
-        return display.getPath();
-    }
-
     private AbstractElement<?> createQuestElement(QuestData quest) {
         GraphNodeElement element = new GraphNodeElement()
-                .setKind(GraphNodeKind.NORMAL)
                 .setState(nodeStates.get(quest.getId()));
-        NodeSettings nodeSettings = quest.getNodeSettings();
+        GraphNodeSettings nodeSettings = quest.getNodeSettings();
         GraphNodeFrames frames = new GraphNodeFrames()
-                .setLocked(texturePath(nodeSettings.getLocked()))
-                .setExcluded(texturePath(nodeSettings.getExcluded()))
-                .setAvailable(texturePath(nodeSettings.getAvailable()))
-                .setAffordable(texturePath(nodeSettings.getAffordable()))
-                .setUnlocked(texturePath(nodeSettings.getUnlocked()));
+                .setLocked(nodeSettings.getLocked())
+                .setExcluded(nodeSettings.getExcluded())
+                .setAvailable(nodeSettings.getAvailable())
+                .setAffordable(nodeSettings.getAffordable())
+                .setUnlocked(nodeSettings.getUnlocked());
         if (!frames.isEmpty()) {
             element.setFrames(frames);
         }
-        setNodeButtonColor(element, nodeSettings);
         element.setDisplay(nodeSettings.getTexture());
         element.registerEvent(PreRenderEvent.class, event -> element.tick(TICK_STEP));
 

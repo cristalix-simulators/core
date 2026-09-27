@@ -9,6 +9,7 @@ import lombok.experimental.UtilityClass;
 
 import java.util.HashSet;
 import java.util.Set;
+import java.util.function.Consumer;
 
 @UtilityClass
 public class SimulatorTexture {
@@ -70,37 +71,34 @@ public class SimulatorTexture {
     }
 
     public void setTexture(Image image, String texture) {
-        if (texture.startsWith("http")) {
-            String path = "storage:" + texture;
-            Enginex.getMinecraft().execute(() ->
-                    Enginex.getTextureManager().loadDynamicTextureFromUrl(texture, path).thenAccept(image::setTexture)
-            );
-        } else {
-            image.setTexture(texture);
-        }
+        loadRemote(texture, image::setTexture);
     }
 
     /**
-     * Resolves a texture path to a bindable location, starting the dynamic load
-     * for remote textures. Use when the texture is drawn through a raw
-     * {@link dev.xdark.clientapi.texture.RenderEngine#bindTexture(ResourceLocation)}
-     * call instead of an {@link Image}.
+     * Resolves a texture path to a bindable location, downloading it first when it
+     * points at storage. A storage path is a remote URL, registered under
+     * {@code storage:<url>} and handed to {@code onLoaded} only once the download
+     * completes, so a caller never binds a location the render engine does not know
+     * yet. Anything else is not storage and resolves immediately.
      *
-     * @param texture texture path, or {@code null}/empty when unset
-     * @return the location to bind, or {@code null} when {@code texture} is unset
+     * @param texture texture path; {@code null}/empty invokes nothing
+     * @param onLoaded receives the location
      */
-    public ResourceLocation resolve(String texture) {
+    public void loadRemote(String texture, Consumer<ResourceLocation> onLoaded) {
         if (texture == null || texture.isEmpty()) {
-            return null;
+            onLoaded.accept(null);
+            return;
         }
-        if (texture.startsWith("http")) {
-            String path = "storage:" + texture;
-            Enginex.getMinecraft().execute(() ->
-                    Enginex.getTextureManager().loadDynamicTextureFromUrl(texture, path)
-            );
-            return ResourceLocation.of(path);
+        if (!texture.startsWith("http")) {
+            Enginex.sendChatMessage("Loading texture: " + texture);
+            onLoaded.accept(ResourceLocation.of(texture));
+            return;
         }
-        return ResourceLocation.of(texture);
+
+        String path = "storage:" + texture;
+        Enginex.getMinecraft().execute(() ->
+                Enginex.getTextureManager().loadDynamicTextureFromUrl(texture, path).thenAccept(onLoaded)
+        );
     }
 
 }

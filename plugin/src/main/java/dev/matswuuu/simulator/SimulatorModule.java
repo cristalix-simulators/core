@@ -188,6 +188,8 @@ import dev.matswuuu.simulator.visual.text.VisualTextManager;
 import dev.matswuuu.simulator.visual.tutorial.TutorialButtonManager;
 import dev.matswuuu.simulator.visual.tutorial.listener.ClickTutorialButtonPayloadListener;
 import dev.matswuuu.simulator.visual.worlddisplay.WorldDisplayManager;
+import dev.matswuuu.simulator.whitelist.WhitelistService;
+import dev.matswuuu.simulator.whitelist.listener.WhitelistListener;
 import dev.matswuuu.simulator.world.SimulatorWorldService;
 import dev.matswuuu.simulator.world.TeleportWorldMenu;
 import dev.matswuuu.simulator.world.command.OpenWorldTeleportMenuCommand;
@@ -237,6 +239,7 @@ public abstract class SimulatorModule<T extends ConfigModule> extends AbstractMo
     protected RewardService rewardService;
     protected GuideService guideService;
     protected PermissionService permissionService;
+    protected WhitelistService whitelistService;
     protected DonateService donateService;
     protected SimulatorWorldService worldService;
     protected ZoneIntersectionService zoneIntersectionService;
@@ -306,6 +309,8 @@ public abstract class SimulatorModule<T extends ConfigModule> extends AbstractMo
 
     @Override
     protected void registerEventListeners() {
+        CoreApi coreApi = CoreApi.get();
+
         PluginManager pluginManager = plugin.getServer().getPluginManager();
         pluginManager.registerEvents(zoneIntersectionService, plugin);
         pluginManager.registerEvents(new PlayerDataLoadEventListener(
@@ -314,10 +319,11 @@ public abstract class SimulatorModule<T extends ConfigModule> extends AbstractMo
         pluginManager.registerEvents(new ModLoadedEventListener(playerInitializer), plugin);
         pluginManager.registerEvents(new CancellablePlayerListener(worldService), plugin);
         pluginManager.registerEvents(new PermissionListener(permissionService), plugin);
+        pluginManager.registerEvents(new WhitelistListener(whitelistService, IPermissionService.get(), coreApi.bus()), plugin);
         pluginManager.registerEvents(new PlayerJoinLeaderboardEventListener(leaderboardService), plugin);
         pluginManager.registerEvents(new VisualObjectListener(visualObjectService), plugin);
         pluginManager.registerEvents(new RebirthTalentListener(talentService), plugin);
-        pluginManager.registerEvents(new PlayerChatListener(IRealmService.get(), CoreApi.get().getSocketClient(), chatService), plugin);
+        pluginManager.registerEvents(new PlayerChatListener(IRealmService.get(), coreApi.getSocketClient(), chatService), plugin);
 
         pluginManager.registerEvents(new WorldListener(worldService), plugin);
         pluginManager.registerEvents(new PlayerInteractLootBoxEventListener(lootBoxService, lootBoxMenu), plugin);
@@ -457,6 +463,7 @@ public abstract class SimulatorModule<T extends ConfigModule> extends AbstractMo
 
         this.resourcePackService = new ResourcePackService(executor, configModule.getResourcePackConfig());
         this.permissionService = new PermissionService(configModule.getPermissionConfig());
+        this.whitelistService = new WhitelistService(configModule.getWhitelistConfig());
         this.donateService = new DonateService(invoiceService, couponsService, configModule.getDonateConfig());
         this.vipService = new VipService(tabService);
         this.leaderboardService = new LeaderboardService(permissionService, playerDataService, configModule.getLeaderboardConfig());

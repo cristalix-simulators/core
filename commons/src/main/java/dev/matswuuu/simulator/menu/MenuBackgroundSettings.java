@@ -1,4 +1,4 @@
-package dev.matswuuu.simulator.quest.payload;
+package dev.matswuuu.simulator.menu;
 
 import dev.matswuuu.simulator.visual.display.Display;
 import lombok.AllArgsConstructor;
@@ -10,20 +10,24 @@ import java.util.List;
 @NoArgsConstructor
 @AllArgsConstructor
 @Data
-public class MenuSettings {
+public class MenuBackgroundSettings {
 
     private String backgroundTexture;
     private String backgroundMode;
     private double backgroundParallax;
     private int backgroundWidth;
     private int backgroundHeight;
+    private boolean dottedBackground;
+
+    private double minScale;
+    private double maxScale;
+
     private List<Display> decorDisplays;
     private int decorCount;
     private int decorFrames;
-    private boolean dottedBackground;
+
     private LinkColors linkColors;
-    private double minScale;
-    private double maxScale;
+
     private QuestList list;
 
     @NoArgsConstructor

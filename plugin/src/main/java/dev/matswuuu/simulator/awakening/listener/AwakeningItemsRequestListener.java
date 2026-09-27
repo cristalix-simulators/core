@@ -15,7 +15,7 @@ import java.util.*;
 
 public class AwakeningItemsRequestListener implements PayloadListener<AwakeningMenuPayload> {
 
-    private static final int PAGE_SIZE = 20;
+    private static final int PAGE_SIZE = 75;
 
     private final MessageService messageService;
 
