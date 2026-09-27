@@ -80,4 +80,27 @@ public class SimulatorTexture {
         }
     }
 
+    /**
+     * Resolves a texture path to a bindable location, starting the dynamic load
+     * for remote textures. Use when the texture is drawn through a raw
+     * {@link dev.xdark.clientapi.texture.RenderEngine#bindTexture(ResourceLocation)}
+     * call instead of an {@link Image}.
+     *
+     * @param texture texture path, or {@code null}/empty when unset
+     * @return the location to bind, or {@code null} when {@code texture} is unset
+     */
+    public ResourceLocation resolve(String texture) {
+        if (texture == null || texture.isEmpty()) {
+            return null;
+        }
+        if (texture.startsWith("http")) {
+            String path = "storage:" + texture;
+            Enginex.getMinecraft().execute(() ->
+                    Enginex.getTextureManager().loadDynamicTextureFromUrl(texture, path)
+            );
+            return ResourceLocation.of(path);
+        }
+        return ResourceLocation.of(texture);
+    }
+
 }
