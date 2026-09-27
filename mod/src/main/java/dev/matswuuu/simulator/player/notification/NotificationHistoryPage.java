@@ -67,10 +67,9 @@ public class NotificationHistoryPage extends InventoryPage {
         scroll.manualLoading();
 
         clearAllButton.registerEvent(ButtonLeftActionEvent.class, event -> {
-            scroll.clearChildren();
             notificationService.clearStoredNotifications();
             reset();
-            renderNotifications();
+            updateLazyState();
         });
 
         setLoadingEnabled(false);
@@ -87,13 +86,30 @@ public class NotificationHistoryPage extends InventoryPage {
         return notificationsCount > loadedNotificationsCount;
     }
 
+    /**
+     * The lazy scroll view only requests the next batch from a scroll event, and
+     * {@code tryLoadMore()} bails out while the content is not scrollable yet. A batch
+     * that still fits the viewport therefore leaves every remaining notification
+     * unreachable, so keep requesting batches until the content overflows the viewport or
+     * the stored notifications run out.
+     *
+     * @param batchNotEmpty whether the last load actually delivered notifications
+     */
+    private void loadUntilScrollable(boolean batchNotEmpty) {
+        if (!batchNotEmpty || !hasMoreData() || scroll.isLoading()) return;
+        if (scroll.getLayout().getSize().getY() > scroll.getSize().getY()) return;
+        scroll.loadNextBatch();
+    }
+
     private void loadNotifications(int offset) {
         emptyText.setEnabled(false);
 
         int storedNotificationsCount = notificationService.countStoredNotifications();
         if (offset > 0 && storedNotificationsCount != notificationsCount) {
             reset();
-            loadNotifications(0);
+            // Re-arm through the scroll view: reset() drops the loading state, and
+            // onBatchReceived() discards everything while it is not loading.
+            scroll.manualLoading();
             return;
         }
 
@@ -103,34 +119,51 @@ public class NotificationHistoryPage extends InventoryPage {
         loadedNotificationsCount = Math.max(loadedNotificationsCount, offset + loadedNotifications.size());
 
         notifications.addAll(loadedNotifications);
-        renderNotifications();
+        renderBatch(loadedNotifications);
+        loadUntilScrollable(!loadedNotifications.isEmpty());
     }
 
     private void reset() {
         notifications.clear();
         notificationsCount = 0;
         loadedNotificationsCount = 0;
+        scroll.clearChildren();
+        scroll.finishLoading();
     }
 
-    private void renderNotifications() {
-        List<NotificationHistoryElement> elements = notifications.stream()
-                .map(notification -> {
-                    Notification n = notification.copy();
-                    n.setMaxWidth(320);
-                    n.setEnableProgressLine(false);
-                    return new NotificationHistoryElement(n, element -> {
-                        scroll.removeChild(element);
-                        notifications.remove(notification);
-                        notificationService.removeStoredNotification(notification);
-                        notificationsCount = notificationService.countStoredNotifications();
-                        renderNotifications();
-                    });
-                })
+    /**
+     * Appends the elements of a freshly loaded batch. Already rendered elements are kept:
+     * {@code onBatchReceived()} snapshots the scroll offset before applying the batch and
+     * restores the same pixel offset afterward, so clearing the layout first would make
+     * that snapshot read an empty layout and snap the view back to the top on every batch.
+     */
+    private void renderBatch(List<Notification> batch) {
+        List<NotificationHistoryElement> elements = batch.stream()
+                .map(this::createElement)
                 .collect(Collectors.toList());
-        scroll.clearChildren().onBatchReceived(elements);
+        scroll.onBatchReceived(elements);
+        updateLazyState();
+    }
+
+    private NotificationHistoryElement createElement(Notification notification) {
+        Notification copy = notification.copy();
+        copy.setMaxWidth(320);
+        copy.setEnableProgressLine(false);
+        return new NotificationHistoryElement(copy, element -> {
+            // The element is already detached, so only the lazy state needs a refresh —
+            // rebuilding here would discard the current scroll position.
+            scroll.removeChild(element);
+            notifications.remove(notification);
+            notificationService.removeStoredNotification(notification);
+            notificationsCount = notificationService.countStoredNotifications();
+            updateLazyState();
+        });
+    }
+
+    private void updateLazyState() {
         scroll.getLoadingElement().setEnabled(hasMoreData());
 
-        boolean empty = elements.isEmpty();
+        boolean empty = scroll.getChildren(NotificationHistoryElement.class).isEmpty();
         emptyText.setEnabled(empty);
         clearAllButton.setEnabled(!empty);
         scroll.setEnabled(!empty);
