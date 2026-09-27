@@ -4,6 +4,7 @@ import dev.matswuuu.config.ConfigSupplier;
 import dev.matswuuu.config.ConfigurationService;
 import dev.matswuuu.simulator.awakening.config.AwakeningConfig;
 import dev.matswuuu.simulator.battlepass.config.BattlePassConfig;
+import dev.matswuuu.simulator.chat.config.ChatConfig;
 import dev.matswuuu.simulator.game.aura.config.AuraConfig;
 import dev.matswuuu.simulator.game.booster.config.BoosterItemConfig;
 import dev.matswuuu.simulator.game.perk.config.PerkConfig;
@@ -63,6 +64,7 @@ public abstract class ConfigModule extends BaseConfigModule {
     private ConfigSupplier<VisualObjectConfig> visualObjectConfig;
     private ConfigSupplier<BattlePassConfig> battlePassConfig;
     private ConfigSupplier<QuestConfig> questConfig;
+    private ConfigSupplier<ChatConfig> chatConfig;
 
     public ConfigModule(ObjectMapper objectMapper,
                         String username,
@@ -113,6 +115,7 @@ public abstract class ConfigModule extends BaseConfigModule {
         this.visualObjectConfig = service.registerConfig(VisualObjectConfig.class, "simulator.visual.object");
         this.battlePassConfig = service.registerConfig(BattlePassConfig.class, "simulator.battlePass");
         this.questConfig = service.registerConfig(QuestConfig.class, "simulator.quest");
+        this.chatConfig = service.registerConfig(ChatConfig.class, "simulator.chat");
     }
 
 }

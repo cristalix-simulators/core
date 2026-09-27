@@ -1,14 +1,7 @@
 package dev.matswuuu.simulator.element.tree;
 
-import dev.xdark.clientapi.opengl.GlStateManager;
-import dev.xdark.clientapi.render.BufferBuilder;
-import dev.xdark.clientapi.render.DefaultVertexFormats;
-import dev.xdark.clientapi.render.Tessellator;
-import gg.cristalix.enginex.Enginex;
 import gg.cristalix.enginex.animation.Animation;
 import gg.cristalix.enginex.animation.easing.EasingFunc;
-import gg.cristalix.enginex.color.Color;
-import gg.cristalix.enginex.color.palette.Palette;
 import gg.cristalix.enginex.element.AbstractElement;
 import gg.cristalix.enginex.element.Container;
 import gg.cristalix.enginex.element.mask.Mask;
@@ -19,15 +12,32 @@ import gg.cristalix.enginex.math.V3;
 import gg.cristalix.enginex.render.util.GLUtils;
 import lombok.Setter;
 import org.lwjgl.input.Mouse;
-import org.lwjgl.opengl.GL11;
 
 import java.util.ArrayList;
+import java.util.Collections;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
-import java.util.function.BiConsumer;
+import java.util.function.Consumer;
 import java.util.function.Function;
 
+/**
+ * The plane a graph lives in: a stencil-clipped viewport the player pans by dragging and
+ * zooms with the wheel, holding the panned and zoomed {@code context} container the node
+ * elements are built into. It moves the camera and keeps the pan limits, nothing else.
+ *
+ * <p><b>Never size {@code context}.</b> A node element's {@link AbstractElement#getPos()}
+ * <b>is</b> its centre, and every decoration layer reads it that way: the link pass
+ * registered through {@link #setLinkPass(Consumer)} emits raw graph coordinates, and the
+ * background's halos and grid mask place themselves off the same {@code getPos()}. That
+ * only works because {@code context} is unsized — the engine's {@code parentSize * align}
+ * term of the placement formula is then zero — and because {@link #setNodes} gives every
+ * node element a {@link Relative#CENTER} origin. Sizing {@code context} would make the
+ * engine shift the node elements by the align term while the link, halo and mask layers
+ * stayed put, silently detaching the decorations from the nodes.
+ *
+ * <p>The graph draws its own links now, so do not add a line renderer back here.
+ */
 public class DraggableContainer<T> extends Mask {
 
     private static final double FOCUS_DURATION = 0.25;
@@ -37,8 +47,6 @@ public class DraggableContainer<T> extends Mask {
 
     @Setter
     private Function<T, AbstractElement<?>> nodeFactory = o -> new Container();
-    @Setter
-    private BiConsumer<AbstractElement<?>, AbstractElement<?>> lineRenderer = this::renderLine;
     @Setter
     private double minScale = 0.1;
     @Setter
@@ -55,8 +63,6 @@ public class DraggableContainer<T> extends Mask {
                 .setOriginAndAlign(Relative.CENTER);
         super.addChild(context);
 
-        context.registerEvent(PreRenderEvent.class, event -> renderConnections());
-
         registerEvent(MouseWheelEvent.class, event -> {
             if (pressed) return;
             double scale = context.getScale().getX();
@@ -64,15 +70,6 @@ public class DraggableContainer<T> extends Mask {
             scale = Math.min(Math.max(scale, minScale), maxScale);
             context.setScale(new V3(scale, scale, scale));
         });
-    }
-
-    @Override
-    public Mask setSize(V3 size) {
-        return super.setSize(size);
-    }
-
-    public void setContextScale(double scale) {
-        context.setScale(new V3(scale, scale, scale));
     }
 
     public V3 getContextPos() {
@@ -83,18 +80,56 @@ public class DraggableContainer<T> extends Mask {
         return context.getScale();
     }
 
+    /**
+     * Registers {@code pass} as a draw pass that runs <b>inside the panned
+     * {@code context}</b>: on the {@link PreRenderEvent} of {@code context}, so it is
+     * emitted with the camera matrix already pushed <b>and</b> inside this mask's stencil.
+     * The pass is handed the absolute alpha of the element it draws into, so it does not
+     * have to reach up the parent chain for it.
+     *
+     * <p>Both halves of that placement are load bearing, and the pass cannot recover
+     * either by itself. The engine's {@code transformAndRender} runs {@code preRender}
+     * (where the event is fired) <b>before</b> {@code render} (where {@code AbstractMask}
+     * opens the stencil) and only then transforms the children, so the very same event
+     * registered on {@code this} fires before the stencil and before the camera — which
+     * is why the link pass must not be registered here. Vertices the pass emits are
+     * therefore raw graph coordinates, which is exactly what a node element's
+     * {@link AbstractElement#getPos()} is; the engine wraps them in the camera and the
+     * clip. See the class javadoc for why {@code getPos()} is the node centre.
+     *
+     * <p>The engine's {@code registerEvent} <b>adds</b> to a set of consumers, so calling
+     * this twice registers two passes that both run, in registration order. Call it once:
+     * there is only one place a decoration pass can live, so a second one has no way to be
+     * ordered against the first.
+     */
+    public void setLinkPass(Consumer<Double> pass) {
+        context.registerEvent(PreRenderEvent.class, event -> pass.accept(context.getAbsoluteAlpha()));
+    }
+
+    /**
+     * The node elements as an unmodifiable <b>view</b> of the live child list of the
+     * panned context, not a copy: do not mutate it, and do not expect a snapshot either,
+     * it changes as the graph changes. Use it within the frame it was asked for — a
+     * retained view goes stale, because {@link #setNodes} clears and rebuilds the child
+     * list rather than editing it in place. Copy it if the elements must outlive the
+     * call.
+     */
     public List<AbstractElement<?>> getNodeElements() {
-        return new ArrayList<>(context.getChildren());
+        return context.getChildren();
     }
 
     /**
      * Moves the camera so {@code node} sits in the middle of the viewport, zooming to
      * {@code targetScale} on the way. The target is clamped into the same pan limits as
      * dragging, so an edge node may land off-centre instead of centred.
+     *
+     * <p>The anchor is the node's own {@link AbstractElement#getPos()}, which is its
+     * centre for the reason the class javadoc gives: the same point the link and halo
+     * layers draw against, so the camera lands on the node rather than near it.
      */
     public void focusOn(AbstractElement<?> node, double targetScale) {
         double scale = Math.min(Math.max(targetScale, minScale), maxScale);
-        V3 anchor = getNodeCenter(node);
+        V3 anchor = node.getPos();
         V3 size = context.getSize();
 
         V3 from = copyOf(context.getPos());
@@ -219,64 +254,18 @@ public class DraggableContainer<T> extends Mask {
         updateBounds();
     }
 
-    private void renderConnections() {
-        for (Connection connection : connections) {
-            lineRenderer.accept(connection.parent, connection.child);
-        }
+    /**
+     * The connections of the loaded graph, in parent-to-child order. The endpoints are
+     * elements, not coordinates: the consumer decides how to draw between them, and a
+     * decoration pass registered through {@link #setLinkPass(Consumer)} is the place to
+     * draw, because it is the only one that carries the camera and the clip.
+     */
+    public List<Connection> getConnections() {
+        return Collections.unmodifiableList(connections);
     }
 
-    public V3 getNodeCenter(AbstractElement<?> element) {
-        return element.getPos()
-                .add(context.getSize().multiply(element.getAlign()))
-                .add(element.getOffset())
-                .subtract(element.getSize().multiply(element.getOrigin()))
-                .add(element.getSize().multiply(Relative.CENTER));
-    }
-
-    private void renderLine(AbstractElement<?> parent, AbstractElement<?> child) {
-        V3 start = getNodeCenter(parent);
-        V3 end = getNodeCenter(child);
-        V3 vector = end.subtract(start);
-        double length = vector.getLength();
-        if (length <= 0) return;
-
-        int count = (int) length;
-        if (count == 0) return;
-        V3 step = vector.divide(count);
-        double segmentSize = 3;
-
-        Color color = Palette.GREY_MIDDLE.alpha(0.62 * getAbsoluteAlpha());
-
-        GlStateManager.enableBlend();
-        GlStateManager.blendFunc(GL11.GL_SRC_ALPHA, GL11.GL_ONE_MINUS_SRC_ALPHA);
-        GlStateManager.disableTexture2D();
-        color.apply();
-
-        GlStateManager.pushMatrix();
-        GlStateManager.translate(start.getX(), start.getY(), 0);
-
-        Tessellator tessellator = Enginex.getTessellator();
-        BufferBuilder buffer = tessellator.getBufferBuilder();
-
-        buffer.begin(GL11.GL_QUADS, DefaultVertexFormats.POSITION);
-        for (int i = 0; i < count; i++) {
-            double x = step.getX() * i;
-            double y = step.getY() * i;
-
-            buffer.pos(x - segmentSize, y + segmentSize, 0).endVertex();
-            buffer.pos(x + segmentSize, y + segmentSize, 0).endVertex();
-            buffer.pos(x + segmentSize, y - segmentSize, 0).endVertex();
-            buffer.pos(x - segmentSize, y - segmentSize, 0).endVertex();
-        }
-        tessellator.draw();
-
-        GlStateManager.popMatrix();
-        GlStateManager.enableTexture2D();
-        GlStateManager.disableBlend();
-        GlStateManager.color(1, 1, 1, 1);
-    }
-
-    private static class Connection {
+    /** Exposed so a batch renderer can draw every connection in one pass. */
+    public static class Connection {
 
         private final AbstractElement<?> parent;
         private final AbstractElement<?> child;
@@ -284,6 +273,14 @@ public class DraggableContainer<T> extends Mask {
         private Connection(AbstractElement<?> parent, AbstractElement<?> child) {
             this.parent = parent;
             this.child = child;
+        }
+
+        public AbstractElement<?> getParent() {
+            return parent;
+        }
+
+        public AbstractElement<?> getChild() {
+            return child;
         }
 
     }

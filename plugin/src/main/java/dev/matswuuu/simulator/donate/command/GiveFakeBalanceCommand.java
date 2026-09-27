@@ -24,7 +24,7 @@ public class GiveFakeBalanceCommand extends BukkitCommand {
     public GiveFakeBalanceCommand() {
         super("fake");
         setAliases(CommandUtils.getAllAliases("fake"));
-        setPermission("simulator.donate.fake-balance");
+        setPermission("simulator.fake");
         setArguments(currencyArgument, amountArgument, targetArgument);
     }
 

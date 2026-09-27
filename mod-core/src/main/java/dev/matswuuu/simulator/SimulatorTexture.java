@@ -75,6 +75,35 @@ public class SimulatorTexture {
     }
 
     /**
+     * Resolves a texture path into a location the render engine can bind. A remote
+     * ({@code http}) path is registered as {@code storage:<url>} and downloaded in the
+     * background; the location comes back right away, so a caller may bind it before the
+     * download finishes and the texture shows up as soon as it lands. Anything else is a
+     * plain resource path and resolves immediately, silently.
+     *
+     * <p>Unlike {@link #loadRemote(String, Consumer)} nothing is deferred to a callback
+     * and no chat line is sent: this is for the paths a renderer binds on every frame.
+     *
+     * @param texture texture path, local or remote
+     * @return the location, or {@code null} when there is no path to resolve
+     */
+    public ResourceLocation resolve(String texture) {
+        if (texture == null || texture.isEmpty()) {
+            return null;
+        }
+        if (!texture.startsWith("http")) {
+            return ResourceLocation.of(texture);
+        }
+
+        String path = "storage:" + texture;
+        ResourceLocation location = register(path);
+        Enginex.getMinecraft().execute(() ->
+                Enginex.getTextureManager().loadDynamicTextureFromUrl(texture, path)
+        );
+        return location;
+    }
+
+    /**
      * Resolves a texture path to a bindable location, downloading it first when it
      * points at storage. A storage path is a remote URL, registered under
      * {@code storage:<url>} and handed to {@code onLoaded} only once the download

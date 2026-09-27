@@ -1,19 +1,23 @@
 package dev.matswuuu.simulator.element.graph;
 
 /**
- * How the graph scene texture is fitted to the screen.
- * Extracted from {@code wada-mod.jar} node style
- * ({@code GraphBackgroundMode}: NONE/TILE/FILL/FILL_WIDTH/FILL_HEIGHT).
+ * How the background image is laid onto the screen.
  */
 public enum GraphBackgroundMode {
-    /** Native size, centered, no scaling. */
+
+    /** Native size in the center, no scaling. */
     NONE,
-    /** Tiled repetition. */
+
+    /** Tiled: fits a 16x16 texture, the seams are never visible. */
     TILE,
-    /** Cover: scaled by the larger side, edges bleed off-screen. */
+
+    /** Cover: scaled by the larger side, the edges go off screen. */
     FILL,
-    /** Exact screen width, vertically centered. */
+
+    /** Exactly the screen width, centered by height. */
     FILL_WIDTH,
-    /** Exact screen height, horizontally centered. */
+
+    /** Exactly the screen height, centered by width. */
     FILL_HEIGHT
+
 }

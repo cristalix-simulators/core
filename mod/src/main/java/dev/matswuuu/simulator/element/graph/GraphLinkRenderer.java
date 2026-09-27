@@ -6,84 +6,42 @@ import dev.xdark.clientapi.render.DefaultVertexFormats;
 import dev.xdark.clientapi.render.Tessellator;
 import gg.cristalix.enginex.Enginex;
 import gg.cristalix.enginex.color.Color;
-import gg.cristalix.enginex.element.AbstractElement;
 import gg.cristalix.enginex.math.V3;
-import lombok.Getter;
 import org.lwjgl.opengl.GL11;
 
-import java.util.Collections;
 import java.util.List;
 
 /**
- * Segmented graph link renderer extracted from {@code wada-mod.jar}
- * ({@code h.c.c} + {@code h.b.b}).
+ * Draws every link of one graph in a single batch, as a dotted line. A link grows out of
+ * its parent towards its child: a progress of {@code 0} is a single point on the parent
+ * and draws nothing, {@code 1} spans the whole parent to child segment. The dot spacing
+ * and whether the dots crawl are decided per link by {@link GraphLink}, not here.
  *
- * <p>Wada draws every connection as small squares along the parent-child
- * vector: segment size {@code 3.0 + width}, link width from node size,
- * animated dash offset ({@code 0.02/sec}) for links leading to available nodes,
- * two passes per frame (stroke pass, then fill pass) with per-state colors.
- *
- * <p>Two routes are available. {@link #renderLinks(List, double, double)} lays
- * squares along the direct parent-child vector. {@link #renderOrthogonalLinks(List, double, double)}
- * lays them along a 90 degree path instead: node pairs that share an axis still
- * render as a single straight leg, while angled pairs leave the parent
- * vertically, turn at the child's row, and enter horizontally, with a corner
- * square filling the turn.
- *
- * <p>Use with {@link dev.matswuuu.simulator.element.tree.DraggableContainer}:
- * {@code container.setLineRenderer(GraphLinkRenderer::render)} is not direct
- * because this renderer needs link state; instead build {@link Link} lists from
- * your tree model and call {@link #renderLinks(List, double, double)} inside a
- * {@code PreRenderEvent}, or map each container connection to a {@link Link}.
+ * <p>The ported renderer took the style in its constructor and never read it, so the
+ * implicit constructor is the whole constructor: every value drawn here comes off the
+ * link.
  */
-@Getter
-public final class GraphLinkRenderer {
+public class GraphLinkRenderer {
 
-    private static final double SEGMENT_BASE = 3.0;
-    private static final double AXIS_EPSILON = 1e-6;
+    private static final double DOT_SIZE = 3;
+    private static final double STROKE_SIZE = 1.5;
+    private static final double ANIMATION_SPEED = 0.02;
 
-    private double animationOffset;
+    /** How far the crawling dots of a link have travelled, in dots. */
+    private double offset;
 
-    /**
-     * Advances dash animation. Call every frame with {@code deltaSeconds}.
-     */
-    public void tick(double deltaSeconds) {
-        if (deltaSeconds <= 0) {
-            return;
-        }
-        animationOffset -= 0.02 * deltaSeconds;
-        if (animationOffset <= 0) {
-            animationOffset += 1.0;
-        }
+    public void advance(double partialTicks) {
+        // Without the guard a zero delta still wraps the offset into the next period
+        // instead of leaving it where it is.
+        if (partialTicks <= 0) return;
+
+        offset -= ANIMATION_SPEED * partialTicks;
+        if (offset <= 0) offset += 1;
     }
 
-    /**
-     * Renders stroke pass first, then fill pass, mirroring wada's two loops.
-     *
-     * @param links      link models with resolved colors
-     * @param alpha      global alpha multiplier (menu fade)
-     * @param widthScale extra width added to the 3px segment base
-     */
-    public void renderLinks(List<Link> links, double alpha, double widthScale) {
-        render(links, alpha, widthScale, false);
-    }
+    public void render(List<GraphLink> links, double alpha) {
+        if (links.isEmpty()) return;
 
-    /**
-     * Renders stroke pass first, then fill pass, laying squares along a 90 degree
-     * path instead of the direct parent-child vector.
-     *
-     * @param links      link models with resolved colors
-     * @param alpha      global alpha multiplier (menu fade)
-     * @param widthScale extra width added to the 3px segment base
-     */
-    public void renderOrthogonalLinks(List<Link> links, double alpha, double widthScale) {
-        render(links, alpha, widthScale, true);
-    }
-
-    private void render(List<Link> links, double alpha, double widthScale, boolean orthogonal) {
-        if (links == null || links.isEmpty()) {
-            return;
-        }
         GlStateManager.enableBlend();
         GlStateManager.blendFunc(GL11.GL_SRC_ALPHA, GL11.GL_ONE_MINUS_SRC_ALPHA);
         GlStateManager.disableTexture2D();
@@ -91,18 +49,18 @@ public final class GraphLinkRenderer {
         Tessellator tessellator = Enginex.getTessellator();
         BufferBuilder buffer = tessellator.getBufferBuilder();
         buffer.begin(GL11.GL_QUADS, DefaultVertexFormats.POSITION_COLOR);
-        for (Link link : links) {
-            if (link == null || link.stroke == null) {
-                continue;
-            }
-            emitPass(buffer, link, link.stroke, alpha, widthScale + 1.5, orthogonal);
+
+        // Strokes before the fill, otherwise they would cover it.
+        for (GraphLink link : links) {
+            if (!link.isVisible() || link.getStrokeColor() == null) continue;
+            append(buffer, link, alpha, link.getStrokeColor(), STROKE_SIZE);
         }
-        for (Link link : links) {
-            if (link == null || link.fill == null) {
-                continue;
-            }
-            emitPass(buffer, link, link.fill, alpha, widthScale, orthogonal);
+
+        for (GraphLink link : links) {
+            if (!link.isVisible()) continue;
+            append(buffer, link, alpha, link.getColor(), 0);
         }
+
         tessellator.draw();
 
         GlStateManager.enableTexture2D();
@@ -110,105 +68,65 @@ public final class GraphLinkRenderer {
         GlStateManager.color(1, 1, 1, 1);
     }
 
-    private void emitPass(BufferBuilder buffer, Link link, Color color, double alpha, double width, boolean orthogonal) {
-        double segment = SEGMENT_BASE + width;
-        // Per-vertex color like wada h/c/c; global GlStateManager color does not reach these quads.
-        int[] rgba = vertexRgba(color, alpha, link.alpha);
-        if (orthogonal) {
-            emitOrthogonal(buffer, link, segment, rgba);
-        } else {
-            emitStraight(buffer, link, segment, rgba);
-        }
-    }
+    /**
+     * Appends one link as its run of dots, from the parent end towards the child end: a
+     * link below full progress is drawn shorter, with the child end still sliding back
+     * onto the parent, so it grows out of the parent towards the child and a progress of
+     * {@code 0} collapses onto the parent and draws nothing.
+     *
+     * @param bulge extra size added to the dot size, for the stroke
+     */
+    private void append(BufferBuilder buffer, GraphLink link, double alpha, Color color, double bulge) {
+        // A node element is placed at its node centre, so its position is the endpoint. The
+        // endpoints are carried as plain doubles from here on: V3 is immutable, so lerping
+        // the growing end through one would allocate once per link per pass, twice per
+        // link per frame once a stroke is set.
+        V3 parentPos = link.getParent().getPos();
+        V3 childPos = link.getChild().getPos();
 
-    private void emitStraight(BufferBuilder buffer, Link link, double segment, int[] rgba) {
-        emitLeg(buffer, link.startX, link.startY, link.endX, link.endY, segment, link, rgba, false);
-    }
+        double toX = parentPos.getX();
+        double toY = parentPos.getY();
 
-    private void emitOrthogonal(BufferBuilder buffer, Link link, double segment, int[] rgba) {
-        double startX = link.startX;
-        double startY = link.startY;
-        double endX = link.endX;
-        double endY = link.endY;
-        if (Math.abs(endX - startX) <= AXIS_EPSILON) {
-            endX = startX;
-        } else if (Math.abs(endY - startY) <= AXIS_EPSILON) {
-            endY = startY;
-        }
-        if (endX == startX || endY == startY) {
-            emitLeg(buffer, startX, startY, endX, endY, segment, link, rgba, false);
-            return;
-        }
-        double cornerX = startX;
-        double cornerY = endY;
-        emitLeg(buffer, startX, startY, cornerX, cornerY, segment, link, rgba, false);
-        emitLeg(buffer, cornerX, cornerY, endX, endY, segment, link, rgba, true);
-        emitQuad(buffer, cornerX, cornerY, segment, rgba);
-    }
+        double progress = Math.max(0, Math.min(1, link.getProgress()));
+        double fromX = toX + (childPos.getX() - toX) * progress;
+        double fromY = toY + (childPos.getY() - toY) * progress;
 
-    private void emitLeg(BufferBuilder buffer, double fromX, double fromY, double toX, double toY,
-                         double segment, Link link, int[] rgba, boolean skipStart) {
-        double vectorX = toX - fromX;
-        double vectorY = toY - fromY;
-        double length = Math.sqrt(vectorX * vectorX + vectorY * vectorY);
-        if (length <= 0) {
-            return;
-        }
-        int count = segmentCount(length, segment, link.divisor);
-        if (count <= 0) {
-            return;
-        }
-        double stepX = vectorX / count;
-        double stepY = vectorY / count;
-        double offset = link.animated ? animationOffset : 0.0;
-        for (int i = skipStart ? 1 : 0; i < count; i++) {
-            emitQuad(buffer, fromX + stepX * (i + offset), fromY + stepY * (i + offset), segment, rgba);
-        }
-    }
+        double deltaX = toX - fromX;
+        double deltaY = toY - fromY;
+        double length = Math.sqrt(deltaX * deltaX + deltaY * deltaY);
+        if (length <= 0) return;
 
-    private static void emitQuad(BufferBuilder buffer, double x, double y, double size, int[] rgba) {
-        double half = size / 2.0;
-        buffer.pos(x - half, y + half, 0).color(rgba[0], rgba[1], rgba[2], rgba[3]).endVertex();
-        buffer.pos(x + half, y + half, 0).color(rgba[0], rgba[1], rgba[2], rgba[3]).endVertex();
-        buffer.pos(x + half, y - half, 0).color(rgba[0], rgba[1], rgba[2], rgba[3]).endVertex();
-        buffer.pos(x - half, y - half, 0).color(rgba[0], rgba[1], rgba[2], rgba[3]).endVertex();
-    }
+        int count = (int) (length / dotStep(link.getDotStep()));
+        if (count <= 0) return;
 
-    static int segmentCount(double length, double segment, double divisor) {
-        return (int) (length / Math.max(1.0, divisor <= 0 ? segment : divisor));
-    }
+        double stepX = deltaX / count;
+        double stepY = deltaY / count;
+        double shift = link.isAnimated() ? offset : 0;
 
-    static int[] vertexRgba(Color color, double alpha, double linkAlpha) {
-        return new int[]{
-                color.getIntR(),
-                color.getIntG(),
-                color.getIntB(),
-                (int) (color.getIntAlpha() * alpha * linkAlpha)
-        };
+        int red = color.getIntR();
+        int green = color.getIntG();
+        int blue = color.getIntB();
+        int colorAlpha = (int) (color.getIntAlpha() * alpha);
+        double size = DOT_SIZE + bulge;
+
+        for (int index = 0; index < count; index++) {
+            double x = fromX + stepX * (index + shift);
+            double y = fromY + stepY * (index + shift);
+
+            buffer.pos(x - size, y + size, 0).color(red, green, blue, colorAlpha).endVertex();
+            buffer.pos(x + size, y + size, 0).color(red, green, blue, colorAlpha).endVertex();
+            buffer.pos(x + size, y - size, 0).color(red, green, blue, colorAlpha).endVertex();
+            buffer.pos(x - size, y - size, 0).color(red, green, blue, colorAlpha).endVertex();
+        }
     }
 
     /**
-     * Minimal link model with pre-resolved wada-style colors.
+     * The step comes from a public field, and a {@code 0} makes the dot count
+     * {@code Integer.MAX_VALUE}, which is a two billion vertex loop. A non-positive or
+     * non-finite step draws one dot per unit of length.
      */
-    public static class Link {
-
-        public final double startX;
-        public final double startY;
-        public final double endX;
-        public final double endY;
-        public Color fill;
-        public Color stroke;
-        public double alpha = 1.0;
-        public double divisor;
-        public boolean animated;
-
-        public Link(double startX, double startY, double endX, double endY) {
-            this.startX = startX;
-            this.startY = startY;
-            this.endX = endX;
-            this.endY = endY;
-        }
-
+    private static double dotStep(double step) {
+        return step <= 0 || !Double.isFinite(step) ? 1 : step;
     }
 
 }

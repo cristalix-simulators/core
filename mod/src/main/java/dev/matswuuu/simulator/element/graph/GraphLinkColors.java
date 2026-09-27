@@ -1,103 +1,65 @@
 package dev.matswuuu.simulator.element.graph;
 
 import gg.cristalix.enginex.color.Color;
-import lombok.Getter;
+import gg.cristalix.enginex.color.palette.Palette;
+import lombok.Setter;
+import lombok.experimental.Accessors;
 
 /**
- * Link fill colors per node state, extracted from {@code wada-mod.jar} node style.
- * Wada renders each link in two passes: a wider stroke quad strip, then the fill
- * strip ({@code h.c.c}), both as segmented squares so dashes can animate.
+ * Fill and stroke colour of a link per {@link GraphLinkState}.
+ *
+ * <p>A {@code null} stroke means fill only: {@link GraphLinkRenderer} then skips the
+ * stroke pass for that link and draws a single pass. {@link #getStroke(GraphLinkState)}
+ * returns {@code null} for a state that has no stroke set.
+ *
+ * <p>A consumer assigns these one per line from its own config, which stores colours as
+ * packed ARGB ints, so it converts them to {@link Color} on the way in. The setters are
+ * fluent to keep such an assignment a single expression.
+ *
+ * <p>The defaults, and anything a consumer assigns without cloning, are {@link Palette}
+ * constants handed out by reference. {@link #getFill(GraphLinkState)} and
+ * {@link #getStroke(GraphLinkState)} therefore return the palette's own instance, not a
+ * copy: a caller that mutates one corrupts the palette for every other graph.
+ * {@link GraphLink#refresh(GraphStyle)} clones before the link holds on to it.
  */
-@Getter
+@Setter
+@Accessors(chain = true)
 public class GraphLinkColors {
 
-    private Color lockedFill;
+    private Color lockedFill = Palette.GREY_DARK;
     private Color lockedStroke;
-
-    private Color availableFill;
+    private Color availableFill = Palette.GREY;
     private Color availableStroke;
-
-    private Color unlockedFill;
+    private Color unlockedFill = Palette.YELLOW;
     private Color unlockedStroke;
-
-    private Color excludedFill;
+    private Color excludedFill = Palette.RED_DARK;
     private Color excludedStroke;
 
-    public GraphLinkColors setLockedFill(Color lockedFill) {
-        this.lockedFill = lockedFill;
-        return this;
-    }
-
-    public GraphLinkColors setLockedStroke(Color lockedStroke) {
-        this.lockedStroke = lockedStroke;
-        return this;
-    }
-
-    public GraphLinkColors setAvailableFill(Color availableFill) {
-        this.availableFill = availableFill;
-        return this;
-    }
-
-    public GraphLinkColors setAvailableStroke(Color availableStroke) {
-        this.availableStroke = availableStroke;
-        return this;
-    }
-
-    public GraphLinkColors setUnlockedFill(Color unlockedFill) {
-        this.unlockedFill = unlockedFill;
-        return this;
-    }
-
-    public GraphLinkColors setUnlockedStroke(Color unlockedStroke) {
-        this.unlockedStroke = unlockedStroke;
-        return this;
-    }
-
-    public GraphLinkColors setExcludedFill(Color excludedFill) {
-        this.excludedFill = excludedFill;
-        return this;
-    }
-
-    public GraphLinkColors setExcludedStroke(Color excludedStroke) {
-        this.excludedStroke = excludedStroke;
-        return this;
-    }
-
-    public Color fillFor(GraphNodeState state, Color fallback) {
-        if (state == null) {
-            return availableFill != null ? availableFill : fallback;
-        }
+    public Color getFill(GraphLinkState state) {
         switch (state) {
-            case LOCKED:
-                return lockedFill != null ? lockedFill : fallback;
-            case EXCLUDED:
-                return excludedFill != null ? excludedFill : fallback;
-            case PARTIAL:
-            case MAXED:
-                return unlockedFill != null ? unlockedFill : fallback;
+            case UNLOCKED:
+                return unlockedFill;
             case AVAILABLE:
-            case AFFORDABLE:
+                return availableFill;
+            case EXCLUDED:
+                return excludedFill;
             default:
-                return availableFill != null ? availableFill : fallback;
+                return lockedFill;
         }
     }
 
-    public Color strokeFor(GraphNodeState state, Color fallback) {
-        if (state == null) {
-            return availableStroke != null ? availableStroke : fallback;
-        }
+    /** {@code null}, when no stroke is set. */
+    public Color getStroke(GraphLinkState state) {
         switch (state) {
-            case LOCKED:
-                return lockedStroke != null ? lockedStroke : fallback;
-            case EXCLUDED:
-                return excludedStroke != null ? excludedStroke : fallback;
-            case PARTIAL:
-            case MAXED:
-                return unlockedStroke != null ? unlockedStroke : fallback;
+            case UNLOCKED:
+                return unlockedStroke;
             case AVAILABLE:
-            case AFFORDABLE:
+                return availableStroke;
+            case EXCLUDED:
+                return excludedStroke;
             default:
-                return availableStroke != null ? availableStroke : fallback;
+                return lockedStroke;
         }
     }
+
 }

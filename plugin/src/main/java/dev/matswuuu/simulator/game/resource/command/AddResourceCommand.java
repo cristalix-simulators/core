@@ -24,7 +24,7 @@ public class AddResourceCommand extends BukkitCommand {
     public AddResourceCommand() {
         super("add-resource");
         setAliases(CommandUtils.getAllAliases("add-resource"));
-        setPermission("simulator.resource.add");
+        setPermission("simulator.add-resource");
         setArguments(resourceArgument, amountArgument, targetArgument);
     }
 

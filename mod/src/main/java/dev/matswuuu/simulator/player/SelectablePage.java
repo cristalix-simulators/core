@@ -257,10 +257,9 @@ public abstract class SelectablePage<T extends GameObject> extends InventoryPage
             renderBatch(batch);
 
             if (response.getLimit() > 0) {
-                limitText.setEnabled(true);
                 limitText.setValue(totalCount + " из " + response.getLimit());
             } else {
-                limitText.setEnabled(false);
+                limitText.setValue("");
             }
 
             loadUntilScrollable(!batch.isEmpty());
