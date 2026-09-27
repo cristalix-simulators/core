@@ -72,8 +72,7 @@ public abstract class SelectablePage<T extends GameObject> extends InventoryPage
                 .setOriginAndAlign(Relative.RIGHT)
                 .setTooltip("Всего / Лимит");
 
-        this.sortSettingsContainer = new Container()
-                .setSize(new V3(getSizeX(), 38));
+        this.sortSettingsContainer = new Container();
         this.scroll = new LazyVerticalScrollView<>(GridLayout.class);
         scroll.getHandle()
                 .setColor(Palette.GREY_62);
@@ -108,6 +107,14 @@ public abstract class SelectablePage<T extends GameObject> extends InventoryPage
     }
 
     protected abstract SelectableItemElement<T> createElement(T item);
+
+    @Override
+    public Container setSize(V3 size) {
+        super.setSize(size);
+        sortSettingsContainer.setSize(new V3(size.getX(), 38));
+        setSortSettingsEnabled(sortSettingsContainer.isEnabled());
+        return this;
+    }
 
     private Button deleteButton() {
         ConfirmationElement confirmationElement = new ConfirmationElement();
@@ -296,7 +303,7 @@ public abstract class SelectablePage<T extends GameObject> extends InventoryPage
         boolean deleteButtonEnabled = scroll.getChildren(SelectableItemElement.class).stream()
                 .anyMatch(SelectableItemElement::isMarkedForDeletion);
         deleteButton.setEnabled(deleteButtonEnabled);
-        menu.getPageIconLayout().setAlpha(deleteButtonEnabled ? 0 : 1);
+        menu.getRightPageIconLayout().setAlpha(deleteButtonEnabled ? 0 : 1);
     }
 
     private void renderItems() {

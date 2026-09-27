@@ -49,6 +49,12 @@ public abstract class SettingsPage<T extends SimulatorPlayerSettings> extends In
 
     protected abstract Class<T> getSettingsClass();
 
+    @Override
+    public Container setSize(V3 size) {
+        scroll.setSize(size);
+        return super.setSize(size);
+    }
+
     protected Container row(String text, AbstractElement<?> controlElement) {
         Text textElement = new Text(text)
                 .setClientAutoSkip(300)
