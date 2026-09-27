@@ -18,5 +18,9 @@ public class NodeSettings {
     private TextureDisplay available;
     private TextureDisplay affordable;
     private TextureDisplay unlocked;
+    private Integer defaultColor;
+    private Integer hoverColor;
+    private Integer activeColor;
+    private Integer nonActiveColor;
 
 }

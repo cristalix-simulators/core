@@ -17,6 +17,8 @@ public class QuestDefinition {
 
     @NotBlank
     private String id;
+    @NotBlank
+    private String displayName;
     @NotEmpty
     private Set<@Valid Requirement> requirements;
     @NotEmpty

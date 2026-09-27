@@ -32,6 +32,21 @@ public class QuestMenuSettings {
     private double minScale = 0.1;
     private double maxScale = 1.4;
 
+    @Valid
+    @NotNull
+    private QuestList list = new QuestList();
+
+    /**
+     * null selectedColor means the client falls back to its own default.
+     */
+    @Data
+    public static class QuestList {
+
+        private Color selectedColor;
+        private double selectedScale = 1.1;
+
+    }
+
     public enum BackgroundMode {
         NONE,
         TILE,
