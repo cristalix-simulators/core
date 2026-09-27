@@ -9,9 +9,11 @@ import dev.matswuuu.simulator.stat.config.StatConfig;
 import dev.matswuuu.simulator.stat.config.StatDefinition;
 import dev.matswuuu.simulator.stat.range.StatRange;
 import dev.matswuuu.simulator.stat.range.StatRangeSet;
+import lombok.extern.slf4j.Slf4j;
 
 import java.util.*;
 
+@Slf4j
 public class StatService {
 
     private final Set<EnrichingStatsProvider> enrichingProviders = new HashSet<>();
@@ -68,9 +70,13 @@ public class StatService {
 
     public void enrich(StatRangeSet statRangeSet) {
         for (StatRange<?> range : statRangeSet.getStats()) {
-            StatDefinition statDefinition = requireStatDefinition(range.getName());
-            range.setDisplayName(statDefinition.getDisplayName());
-            range.setTextureDisplay(statDefinition.getTextureDisplay());
+            getStatDefinition(range.getName()).ifPresentOrElse(
+                    statDefinition -> {
+                        range.setDisplayName(statDefinition.getDisplayName());
+                        range.setTextureDisplay(statDefinition.getTextureDisplay());
+                    },
+                    () -> log.warn("No stat found for name: {}", range.getName())
+            );
         }
     }
 
@@ -79,9 +85,13 @@ public class StatService {
     }
 
     public void enrich(Stat stat) {
-        StatDefinition statDefinition = requireStatDefinition(stat.getName());
-        stat.setDisplayName(statDefinition.getDisplayName());
-        stat.setTextureDisplay(statDefinition.getTextureDisplay());
+        getStatDefinition(stat.getName()).ifPresentOrElse(
+                statDefinition -> {
+                    stat.setDisplayName(statDefinition.getDisplayName());
+                    stat.setTextureDisplay(statDefinition.getTextureDisplay());
+                },
+                () -> log.warn("No stat found for name: {}", stat.getName())
+        );
     }
 
 }
