@@ -76,7 +76,7 @@ public class QuestMenu {
                 settings.getBackgroundParallax(),
                 settings.getBackgroundWidth(),
                 settings.getBackgroundHeight(),
-                settings.getDecorTextures(),
+                settings.getDecorDisplays(),
                 settings.getDecorCount(),
                 settings.getDecorFrames(),
                 settings.isDottedBackground(),

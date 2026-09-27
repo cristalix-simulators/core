@@ -1,6 +1,6 @@
 package dev.matswuuu.simulator.quest.config;
 
-import dev.matswuuu.simulator.visual.display.texture.TextureDisplay;
+import dev.matswuuu.simulator.visual.display.Display;
 import gg.cristalix.wada.color.Color;
 import jakarta.validation.Valid;
 import jakarta.validation.constraints.NotNull;
@@ -12,15 +12,14 @@ import java.util.List;
 @Data
 public class QuestMenuSettings {
 
-    @Valid
-    private TextureDisplay backgroundTexture;
+    private String backgroundTexture;
     @NotNull
     private BackgroundMode backgroundMode = BackgroundMode.FILL;
     private double backgroundParallax = 0.25;
     private int backgroundWidth = 1920;
     private int backgroundHeight = 1080;
 
-    private List<String> decorTextures = new ArrayList<>();
+    private List<Display> decorDisplays = new ArrayList<>();
     private int decorCount = 18;
     private int decorFrames = 1;
 

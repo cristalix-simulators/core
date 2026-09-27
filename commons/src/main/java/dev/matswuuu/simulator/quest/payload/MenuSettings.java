@@ -1,6 +1,6 @@
 package dev.matswuuu.simulator.quest.payload;
 
-import dev.matswuuu.simulator.visual.display.texture.TextureDisplay;
+import dev.matswuuu.simulator.visual.display.Display;
 import lombok.AllArgsConstructor;
 import lombok.Data;
 import lombok.NoArgsConstructor;
@@ -12,12 +12,12 @@ import java.util.List;
 @Data
 public class MenuSettings {
 
-    private TextureDisplay backgroundTexture;
+    private String backgroundTexture;
     private String backgroundMode;
     private double backgroundParallax;
     private int backgroundWidth;
     private int backgroundHeight;
-    private List<String> decorTextures;
+    private List<Display> decorDisplays;
     private int decorCount;
     private int decorFrames;
     private boolean dottedBackground;
