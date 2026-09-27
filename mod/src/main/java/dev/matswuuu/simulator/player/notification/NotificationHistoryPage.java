@@ -24,7 +24,7 @@ import java.util.stream.Collectors;
 
 public class NotificationHistoryPage extends InventoryPage {
 
-    private static final int BATCH_SIZE = 5;
+    private static final int BATCH_SIZE = 10;
 
     private final Text emptyText;
     private final Button clearAllButton;

@@ -17,7 +17,7 @@ import java.util.stream.Collectors;
 
 public class InventoryMenu {
 
-    private static final int BATCH_SIZE = 50;
+    private static final int BATCH_SIZE = 75;
 
     private final IPermissionService permissionService;
     private final ITabService tabService;
