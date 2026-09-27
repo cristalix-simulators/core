@@ -60,6 +60,7 @@ public class GuideHud extends VerticalLayout {
         setPos(new V3(16, 0));
         setOriginAndAlign(Relative.LEFT);
         addChild(header, descriptionText, contentLayout, footerText);
+        setSkipRenderWhenDebugInfoOpen(true);
 
         registerEvent(PreTickEvent.class, event -> {
             boolean hide = !isEnabled() || Enginex.getGameSettings().isChatScreenOpened();
