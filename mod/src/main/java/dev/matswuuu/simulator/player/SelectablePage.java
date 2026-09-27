@@ -11,6 +11,7 @@ import dev.matswuuu.simulator.element.donate.DonateModal;
 import dev.matswuuu.simulator.game.CountableItem;
 import dev.matswuuu.simulator.game.GameObject;
 import dev.matswuuu.simulator.game.IdentifiableGameObject;
+import dev.matswuuu.simulator.number.BigNumber;
 import dev.matswuuu.simulator.player.inventory.DeleteItemsUpdatePayload;
 import dev.matswuuu.simulator.player.inventory.InventorySortSettings;
 import dev.matswuuu.simulator.player.inventory.RequestLoadItemsPayload;
@@ -216,6 +217,21 @@ public abstract class SelectablePage<T extends GameObject> extends InventoryPage
         return totalCount == -1 || totalCount > items.size();
     }
 
+    /**
+     * The lazy scroll view only requests the next batch from a scroll event, and
+     * {@code tryLoadMore()} bails out while the content is not scrollable yet. A batch
+     * that still fits the viewport therefore leaves every remaining item unreachable, so
+     * keep requesting batches until the content overflows the viewport or the server runs
+     * out of items.
+     *
+     * @param batchNotEmpty whether the last response actually delivered items
+     */
+    private void loadUntilScrollable(boolean batchNotEmpty) {
+        if (!batchNotEmpty || !hasMoreData() || scroll.isLoading()) return;
+        if (scroll.getLayout().getSize().getY() > scroll.getSize().getY()) return;
+        scroll.loadNextBatch();
+    }
+
     @SuppressWarnings("unchecked")
     private void load(int offset) {
         emptyTextElement.setEnabled(false);
@@ -234,8 +250,9 @@ public abstract class SelectablePage<T extends GameObject> extends InventoryPage
 
             this.maxSelected = response.getMaxSelected();
             this.totalCount = response.getCount();
-            items.addAll((Collection<? extends T>) response.getItems());
-            renderItems();
+            List<T> batch = (List<T>) response.getItems();
+            items.addAll(batch);
+            renderBatch(batch);
 
             if (response.getLimit() > 0) {
                 limitText.setEnabled(true);
@@ -243,8 +260,11 @@ public abstract class SelectablePage<T extends GameObject> extends InventoryPage
             } else {
                 limitText.setEnabled(false);
             }
+
+            loadUntilScrollable(!batch.isEmpty());
         }).exceptionally(ex -> {
-            renderItems();
+            scroll.clearChildren();
+            renderBatch(items);
             menu.raiseError("§cПроизошла непредвиденная ошибка");
             LoggerUtils.error("Unexpected error while loading items", ex);
             return null;
@@ -306,17 +326,25 @@ public abstract class SelectablePage<T extends GameObject> extends InventoryPage
         menu.getRightPageIconLayout().setAlpha(deleteButtonEnabled ? 0 : 1);
     }
 
-    private void renderItems() {
-        List<T> ordered = new ArrayList<>(items);
-        List<SelectableItemElement<T>> elements = ordered.stream()
-                .filter(item -> !(item instanceof CountableItem)
-                        || ((CountableItem) item).getQuantity().greaterThanOrEqual(1))
+    /**
+     * Appends the elements of a freshly received batch. The already rendered elements are
+     * kept: {@code onBatchReceived()} snapshots the scroll offset before applying the batch
+     * and restores the same pixel offset afterward, so clearing the layout here would make
+     * that snapshot read an empty layout and snap the view back to the top on every batch.
+     */
+    private void renderBatch(List<T> batch) {
+        List<SelectableItemElement<T>> elements = batch.stream()
+                .filter(item -> {
+                    if (!(item instanceof CountableItem)) return true;
+                    BigNumber quantity = ((CountableItem) item).getQuantity();
+                    return quantity == null || quantity.greaterThanOrEqual(1);
+                })
                 .map(this::createElement)
                 .collect(Collectors.toList());
-        scroll.clearChildren().onBatchReceived(elements);
+        scroll.onBatchReceived(elements);
         scroll.getLoadingElement().setEnabled(hasMoreData());
 
-        boolean empty = elements.isEmpty();
+        boolean empty = scroll.getChildren(SelectableItemElement.class).isEmpty();
         emptyTextElement.setEnabled(empty);
         scroll.setEnabled(!empty);
     }
