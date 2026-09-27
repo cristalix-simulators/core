@@ -2,21 +2,14 @@ package dev.matswuuu.simulator.element.graph;
 
 import dev.matswuuu.simulator.element.CompoundDisplay;
 import dev.matswuuu.simulator.visual.display.Display;
-import dev.matswuuu.simulator.visual.display.texture.TextureDisplay;
 import dev.xdark.clientapi.resource.ResourceLocation;
 import gg.cristalix.enginex.color.Color;
 import gg.cristalix.enginex.color.palette.Palette;
-import gg.cristalix.enginex.element.Container;
 import gg.cristalix.enginex.element.Image;
-import gg.cristalix.enginex.element.Rectangle;
-import gg.cristalix.enginex.element.carved.CarvedRectangle;
-import gg.cristalix.enginex.event.tick.PreRenderEvent;
+import gg.cristalix.enginex.element.button.AbstractButton;
 import gg.cristalix.enginex.math.Relative;
 import gg.cristalix.enginex.math.V3;
 import lombok.Getter;
-
-import java.util.EnumMap;
-import java.util.Map;
 
 /**
  * Graph node renderer extracted from {@code wada-mod.jar}
@@ -25,57 +18,73 @@ import java.util.Map;
  * <p>Wada composition, in order:
  * <ol>
  * <li>frame {@code Image} sized to the node (default 96px), texture picked from
- * {@link GraphNodeFrames} by {@link GraphNodeState} and {@link GraphNodeKind};</li>
+ * the element's own {@link GraphNodeFrames} by {@link GraphNodeState};</li>
  * <li>center icon {@code Image} at {@code 0.65} of node size;</li>
- * <li>state overlays: {@code 0.55} grey dim for locked/excluded,
- * {@code 0.75} content dim for locked, {@code 0.9 + 0.2} pulse highlight for
- * affordable nodes.</li>
+ * <li>state tints: {@code 0.75} frame dim for locked, {@code 0.9 + 0.2} pulse
+ * highlight for affordable nodes.</li>
  * </ol>
+ *
+ * <p>The node is an {@link AbstractButton}, so the body fill behind the frame
+ * texture carries the server-configured button colors and reacts to hover and
+ * press. Locked and excluded nodes are driven non-active, which drops them onto
+ * the non-active color.
  */
-public class GraphNodeElement extends CarvedRectangle {
+public class GraphNodeElement extends AbstractButton<GraphNodeElement> {
 
     private static final double DEFAULT_SIZE = 96;
     private static final double ICON_SCALE = 0.65;
-    private static final double LOCKED_DIM = 0.55;
     private static final double LOCKED_CONTENT_DIM = 0.75;
     private static final double AFFORDABLE_BASE = 0.9;
     private static final double AFFORDABLE_PULSE = 0.2;
 
     private final Image frameImage = new Image();
     private final CompoundDisplay iconDisplay = new CompoundDisplay();
-    private final Rectangle dimOverlay = new Rectangle();
 
     private GraphNodeKind kind = GraphNodeKind.NORMAL;
     @Getter
     private GraphNodeState state = GraphNodeState.LOCKED;
-    private final GraphNodeFrames ownFrames = new GraphNodeFrames();
-    private final Map<GraphNodeKind, GraphNodeFrames> styleFrames = new EnumMap<>(GraphNodeKind.class);
+    private GraphNodeFrames ownFrames = new GraphNodeFrames();
 
     private double pulseTime;
 
     public GraphNodeElement() {
+        // Nodes register a tooltip but no click action, so the inherited click sound would fire for nothing.
+        setPlaySound(false);
+        textElement.setEnabled(false);
         frameImage.setOriginAndAlign(Relative.CENTER);
         iconDisplay.setOriginAndAlign(Relative.CENTER);
-        dimOverlay.setOriginAndAlign(Relative.CENTER);
-        dimOverlay.setEnabled(false);
-        addChild(frameImage, iconDisplay, dimOverlay);
+        addChild(frameImage, iconDisplay);
         setSize(new V3(DEFAULT_SIZE, DEFAULT_SIZE));
         refresh();
     }
 
+    /**
+     * {@inheritDoc}
+     *
+     * <p>AbstractElement's default casts a plain container to this type, which would
+     * throw. Clearing first stops the copied children from stacking on top of the
+     * ones the fresh node already built.
+     */
+    @Override
+    public GraphNodeElement clone() {
+        GraphNodeElement copy = new GraphNodeElement();
+        copy.clearChildren();
+        return this.copy(copy);
+    }
+
     public GraphNodeElement setKind(GraphNodeKind kind) {
-        this.kind = kind == null ? GraphNodeKind.NORMAL : kind;
+        this.kind = kind;
         refresh();
         return this;
     }
 
     public GraphNodeElement setState(GraphNodeState state) {
-        this.state = state == null ? GraphNodeState.LOCKED : state;
+        this.state = state;
         refresh();
         return this;
     }
 
-    public GraphNodeElement setIcon(Display display) {
+    public GraphNodeElement setDisplay(Display display) {
         if (display == null) {
             iconDisplay.setEnabled(false);
         } else {
@@ -86,19 +95,7 @@ public class GraphNodeElement extends CarvedRectangle {
     }
 
     public GraphNodeElement setFrames(GraphNodeFrames frames) {
-        ownFrames.setLocked(frames == null ? null : frames.getLocked());
-        ownFrames.setExcluded(frames == null ? null : frames.getExcluded());
-        ownFrames.setAvailable(frames == null ? null : frames.getAvailable());
-        ownFrames.setAffordable(frames == null ? null : frames.getAffordable());
-        ownFrames.setUnlocked(frames == null ? null : frames.getUnlocked());
-        refresh();
-        return this;
-    }
-
-    public GraphNodeElement setStyleFrames(GraphNodeKind kind, GraphNodeFrames frames) {
-        if (kind != null && frames != null) {
-            styleFrames.put(kind, frames);
-        }
+        this.ownFrames = frames;
         refresh();
         return this;
     }
@@ -122,24 +119,19 @@ public class GraphNodeElement extends CarvedRectangle {
         return this;
     }
 
-    private void applyIconTint(boolean grayScale, Color color) {
-        Image image = iconDisplay.getImage();
-        if (image != null) {
-            image.setGrayScale(grayScale);
-            image.setColor(color);
-        }
-    }
-
     private void layoutChildren() {
+        // AbstractButton's constructor calls the overridable setSize before these fields are assigned.
+        if (frameImage == null) {
+            return;
+        }
         V3 size = getSize();
         frameImage.setSize(size);
         double iconSize = Math.min(size.getX(), size.getY()) * ICON_SCALE;
         iconDisplay.setSize(new V3(iconSize, iconSize));
-        dimOverlay.setSize(size);
     }
 
     private void refresh() {
-        String frameTexture = resolveFrameTexture();
+        String frameTexture = ownFrames.frameFor(state);
         if (frameTexture == null || frameTexture.isEmpty()) {
             frameImage.setEnabled(false);
         } else {
@@ -149,52 +141,22 @@ public class GraphNodeElement extends CarvedRectangle {
 
         switch (state) {
             case LOCKED:
-                applyIconTint(true, new Color(1, 1, 1, LOCKED_CONTENT_DIM));
                 frameImage.setColor(new Color(1, 1, 1, LOCKED_CONTENT_DIM));
-                dimOverlay.setEnabled(true);
-                dimOverlay.setColor(Palette.BLACK.alpha(LOCKED_DIM));
-                break;
-            case EXCLUDED:
-                applyIconTint(true, new Color(1, 1, 1, LOCKED_CONTENT_DIM));
-                frameImage.setColor(Palette.WHITE);
-                dimOverlay.setEnabled(true);
-                dimOverlay.setColor(Palette.BLACK.alpha(LOCKED_DIM));
-                break;
-            case AVAILABLE:
-            case PARTIAL:
-            case MAXED:
-                applyIconTint(false, Palette.WHITE);
-                frameImage.setColor(Palette.WHITE);
-                dimOverlay.setEnabled(false);
-                break;
-            case AFFORDABLE:
-                applyIconTint(false, Palette.WHITE);
-                frameImage.setColor(Palette.WHITE);
-                dimOverlay.setEnabled(false);
                 break;
             default:
-                applyIconTint(false, Palette.WHITE);
-                dimOverlay.setEnabled(false);
+                frameImage.setColor(Palette.WHITE);
                 break;
         }
-        if (kind == GraphNodeKind.DECORATION) {
-            dimOverlay.setEnabled(false);
-        }
+        refreshActive();
         layoutChildren();
     }
 
-    private String resolveFrameTexture() {
-        String own = ownFrames.frameFor(state);
-        if (own != null && !own.isEmpty()) {
-            return own;
-        }
-        GraphNodeFrames styled = styleFrames.get(kind);
-        if (styled != null) {
-            String texture = styled.frameFor(state);
-            if (texture != null && !texture.isEmpty()) {
-                return texture;
-            }
-        }
-        return null;
+    /**
+     * Locked and excluded nodes drop onto the button's non-active color, which
+     * also removes their hover and press feedback.
+     */
+    private void refreshActive() {
+        setActiveInstant(state != GraphNodeState.LOCKED && state != GraphNodeState.EXCLUDED);
     }
+
 }
