@@ -25,6 +25,7 @@ import gg.cristalix.enginex.Enginex;
 import gg.cristalix.enginex.animation.easing.EasingFunc;
 import gg.cristalix.enginex.animation.simple.SimpleAnimation;
 import gg.cristalix.enginex.color.Color;
+import gg.cristalix.enginex.color.palette.ButtonColor;
 import gg.cristalix.enginex.element.AbstractElement;
 import gg.cristalix.enginex.element.Container;
 import gg.cristalix.enginex.element.screen.AbstractGuiScreen;
@@ -191,6 +192,19 @@ public class QuestMenu extends AbstractMenu {
         }
     }
 
+    private static void setNodeButtonColor(GraphNodeElement element, NodeSettings nodeSettings) {
+        if (nodeSettings.getDefaultColor() == null || nodeSettings.getHoverColor() == null
+                || nodeSettings.getActiveColor() == null || nodeSettings.getNonActiveColor() == null) {
+            return;
+        }
+        element.setButtonColorInstant(new ButtonColor(
+                new Color(nodeSettings.getDefaultColor()),
+                new Color(nodeSettings.getHoverColor()),
+                new Color(nodeSettings.getActiveColor()),
+                new Color(nodeSettings.getNonActiveColor())
+        ));
+    }
+
     private static GraphBackgroundMode parseBackgroundMode(String mode) {
         if (mode == null || mode.isEmpty()) {
             return GraphBackgroundMode.FILL;
@@ -219,7 +233,8 @@ public class QuestMenu extends AbstractMenu {
         if (!frames.isEmpty()) {
             element.setFrames(frames);
         }
-        element.setIcon(nodeSettings.getTexture());
+        setNodeButtonColor(element, nodeSettings);
+        element.setDisplay(nodeSettings.getTexture());
         element.registerEvent(PreRenderEvent.class, event -> element.tick(TICK_STEP));
 
         Tooltip.add(element, () -> Tooltip.update(

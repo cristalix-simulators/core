@@ -14,8 +14,4 @@ public enum GraphNodeKind {
     KEYSTONE,
     /** Picture only: not clickable, excluded from rules. */
     DECORATION;
-
-    public boolean isPurchasable() {
-        return this != DECORATION && this != START;
-    }
 }
