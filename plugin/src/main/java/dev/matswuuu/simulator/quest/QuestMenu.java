@@ -39,7 +39,7 @@ public class QuestMenu {
                     .collect(Collectors.toMap(
                             QuestDefinition::getId,
                             questDefinition -> toQuestData(simulatorPlayer, questDefinition),
-                            (first, second) -> first,
+                            (first, _) -> first,
                             LinkedHashMap::new
                     ));
 
