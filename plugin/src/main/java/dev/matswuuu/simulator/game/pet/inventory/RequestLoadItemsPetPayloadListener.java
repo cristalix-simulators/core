@@ -37,7 +37,13 @@ public class RequestLoadItemsPetPayloadListener
 
         SimulatorPlayer simulatorPlayer = player.getBungeePlayer();
         int maxSelected = petService.getMaxActivePets(simulatorPlayer);
-        inventoryMenu.loadItems(simulatorPlayer, payload.getPageId(), maxSelected, payload.getOffset(), payload.getSortSettings());
+        inventoryMenu.loadItems(
+                simulatorPlayer,
+                payload.getPageId(),
+                maxSelected,
+                payload.getOffset(),
+                payload.getSortSettings()
+        );
     }
 
 }
