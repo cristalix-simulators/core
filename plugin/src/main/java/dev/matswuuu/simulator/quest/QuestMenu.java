@@ -38,7 +38,9 @@ public class QuestMenu {
             var quests = branchDefinition.getQuests().stream()
                     .collect(Collectors.toMap(
                             QuestDefinition::getId,
-                            questDefinition -> toQuestData(simulatorPlayer, questDefinition)
+                            questDefinition -> toQuestData(simulatorPlayer, questDefinition),
+                            (first, second) -> first,
+                            LinkedHashMap::new
                     ));
 
             branches.add(new QuestMenuPayload.QuestBranch(
