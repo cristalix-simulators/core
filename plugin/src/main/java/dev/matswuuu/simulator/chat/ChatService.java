@@ -9,7 +9,6 @@ import net.md_5.bungee.api.ChatColor;
 import net.md_5.bungee.api.chat.BaseComponent;
 import net.md_5.bungee.api.chat.ComponentBuilder;
 import net.md_5.bungee.api.chat.TextComponent;
-import net.md_5.bungee.chat.ComponentSerializer;
 import org.bukkit.Bukkit;
 import org.bukkit.entity.Entity;
 import org.bukkit.entity.Player;
@@ -114,7 +113,11 @@ public class ChatService {
     public CompletableFuture<BaseComponent[]> formatMessage(PlayerSendChatMessagePayload event) {
         String json = event.getJson();
         if (json != null) {
-            return CompletableFuture.completedFuture(ComponentSerializer.parse(json));
+            try {
+                return CompletableFuture.completedFuture(ChatComponents.parse(json));
+            } catch (RuntimeException e) {
+                return CompletableFuture.failedFuture(e);
+            }
         }
 
         UUID playerId = event.getPlayerId();

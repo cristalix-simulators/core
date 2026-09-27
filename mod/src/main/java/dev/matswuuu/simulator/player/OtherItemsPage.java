@@ -34,6 +34,7 @@ public class OtherItemsPage extends SelectablePage<GameObject> {
         boosterUseModal.setOnUsed(this::refresh);
         menu.addModal(boosterUseModal);
 
+        limitText.setEnabled(false);
         setSelectionEnabled(false);
         setDeletionEnabled(false);
         setLockEnabled(false);

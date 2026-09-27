@@ -2,11 +2,13 @@ package dev.matswuuu.simulator.quest;
 
 import dev.matswuuu.simulator.element.graph.GraphBackgroundElement;
 import dev.matswuuu.simulator.element.graph.GraphBackgroundMode;
+import dev.matswuuu.simulator.element.graph.GraphLink;
 import dev.matswuuu.simulator.element.graph.GraphLinkColors;
 import dev.matswuuu.simulator.element.graph.GraphLinkRenderer;
 import dev.matswuuu.simulator.element.graph.GraphNodeElement;
 import dev.matswuuu.simulator.element.graph.GraphNodeFrames;
 import dev.matswuuu.simulator.element.graph.GraphNodeState;
+import dev.matswuuu.simulator.element.graph.GraphStyle;
 import dev.matswuuu.simulator.element.menu.AbstractMenu;
 import dev.matswuuu.simulator.element.tooltip.Tooltip;
 import dev.matswuuu.simulator.element.tree.DraggableContainer;
@@ -17,6 +19,8 @@ import dev.matswuuu.simulator.quest.payload.QuestMenuPayload;
 import dev.matswuuu.simulator.quest.payload.QuestMenuPayload.QuestBranch;
 import dev.matswuuu.simulator.quest.payload.QuestMenuPayload.QuestData;
 import dev.matswuuu.simulator.util.MessageUtils;
+import dev.matswuuu.simulator.visual.display.Display;
+import dev.matswuuu.simulator.visual.display.texture.TextureDisplay;
 import dev.xdark.clientapi.render.ScaledResolution;
 import gg.cristalix.enginex.Enginex;
 import gg.cristalix.enginex.animation.Animation;
@@ -35,12 +39,12 @@ import gg.cristalix.enginex.util.TimeUtil;
 import lombok.Setter;
 
 import java.util.*;
+import java.util.function.Consumer;
 import java.util.function.Function;
 
 public class QuestMenu extends AbstractMenu {
 
     private static final V3 QUEST_SIZE = new V3(32, 32);
-    private static final double TICK_STEP = 0.05;
     private static final double NODE_OPEN_DURATION = 0.13;
     private static final double NODE_OPEN_STAGGER = 0.02;
     private static final double NODE_CLOSE_DURATION = 0.1;
@@ -57,7 +61,11 @@ public class QuestMenu extends AbstractMenu {
     private final QuestListElement listElement;
     private final GraphLinkRenderer linkRenderer = new GraphLinkRenderer();
     private final Map<AbstractElement<?>, LinkAnim> linkAnimations = new IdentityHashMap<>();
-    private GraphLinkColors linkColors;
+    /** The connections of the open branch, built once when it opens and animated every frame. */
+    private final List<GraphLink> links = new ArrayList<>();
+    /** Reused so the per-frame draw of the links does not allocate. */
+    private final List<GraphLink> visibleLinks = new ArrayList<>();
+    private GraphStyle style = new GraphStyle();
     private Map<String, GraphNodeState> nodeStates = Collections.emptyMap();
     private double selectedNodeScale = DEFAULT_SELECTED_NODE_SCALE;
     private double openElapsed;
@@ -71,8 +79,21 @@ public class QuestMenu extends AbstractMenu {
     public QuestMenu() {
         this.nodeContainer = new DraggableContainer<>();
         nodeContainer.setNodeFactory(data -> questElementFactory.apply((QuestData) data));
-        nodeContainer.setLineRenderer(this::renderLink);
-        nodeContainer.registerEvent(PreRenderEvent.class, event -> tickLinks());
+        // The node cull has to land in the same frame as the link draw, and the link draw
+        // happens one level deeper: this mask's preRender runs before its children are
+        // transformed, so the pass registered below is still ahead of it. That ordering
+        // is the whole point of the split — the engine does it for us, in the one order
+        // that is right, with nothing to keep in sync by hand.
+        nodeContainer.registerEvent(PreRenderEvent.class, event -> {
+            tickLinks();
+            cullNodes();
+        });
+        // A link is drawn between the raw getPos() of its two nodes, so it has to be
+        // emitted from inside the panned context: that is the only transform that carries
+        // both the camera and the mask stencil. Drawn from this element's own preRender
+        // the vertices would be in screen space and would jump to the mirrored position
+        // as soon as focusOn moves the camera, while the nodes stayed put.
+        nodeContainer.setLinkPass(this::renderLinks);
 
         this.listElement = new QuestListElement();
         listElement.setCarveSize(0);
@@ -81,16 +102,14 @@ public class QuestMenu extends AbstractMenu {
         listElement.setOnBranchOpened(this::showBranch);
 
         background.registerEvent(PreRenderEvent.class, event -> {
-            V3 contextPos = nodeContainer.getContextPos();
-            if (contextPos != null) {
-                background.setTreeOffset(new V3(contextPos.getX(), contextPos.getY()));
-            }
             V3 contextScale = nodeContainer.getContextScale();
-            if (contextScale != null) {
-                background.setZoom(contextScale.getX());
-            }
-            refreshHalos();
-            background.tick(TICK_STEP);
+            // The background box is the viewport, so it only needs the camera the container
+            // hands down; its own element transform takes care of the rest.
+            background.setCamera(
+                    nodeContainer.getContextPos(),
+                    contextScale == null ? 1.0 : contextScale.getX()
+            );
+            background.tick(Enginex.getPartialTicks());
         });
 
         root.addChild(background, nodeContainer, listElement);
@@ -169,7 +188,7 @@ public class QuestMenu extends AbstractMenu {
     }
 
     private void tickLinks() {
-        linkRenderer.tick(TICK_STEP);
+        linkRenderer.advance(Enginex.getPartialTicks());
         long now = TimeUtil.monotonicMillis();
         double delta = lastTick == 0 ? 0 : (now - lastTick) / 1000.0;
         lastTick = now;
@@ -212,6 +231,10 @@ public class QuestMenu extends AbstractMenu {
     public void setPayload(QuestMenuPayload payload) {
         this.nodeStates = new HashMap<>();
         nodeContainer.setNodes(Collections.emptyList());
+        // The graph is empty now, so neither the links nor the halos of the previous
+        // payload may survive into it.
+        background.setNodes(graphNodes());
+        links.clear();
         linkAnimations.clear();
         listElement.setBranches(payload.getBranches());
         listElement.setStyle(payload.getSettings().getList());
@@ -264,6 +287,10 @@ public class QuestMenu extends AbstractMenu {
             nodes.add(node);
         }
         nodeContainer.setNodes(nodes);
+        // The background draws the halo behind every taken node and the stencil mask around
+        // every node, so it needs the branch it is showing.
+        background.setNodes(graphNodes());
+        buildLinks();
 
         openElapsed = 0;
         linksClosing = false;
@@ -300,35 +327,23 @@ public class QuestMenu extends AbstractMenu {
                 .findFirst();
     }
 
-    /**
-     * Feeds the background halo layer with the taken nodes. Halos are graph-space
-     * centers, so the background applies the same pan and zoom the container does.
-     */
-    private void refreshHalos() {
-        List<GraphBackgroundElement.NodeHalo> halos = new ArrayList<>();
-        for (AbstractElement<?> node : nodeContainer.getNodeElements()) {
-            if (!isTaken(nodeState(node))) {
-                continue;
-            }
-            V3 center = nodeContainer.getNodeCenter(node);
-            halos.add(new GraphBackgroundElement.NodeHalo(
-                    center.getX(),
-                    center.getY(),
-                    node.getSize().getX()
-            ));
-        }
-        background.setHalos(halos);
-    }
-
     private void applySettings(MenuBackgroundSettings settings) {
-        background.setBackgroundTexture(settings.getBackgroundTexture());
-        background.setBackgroundMode(GraphBackgroundMode.valueOf(settings.getBackgroundMode()));
-        background.setBackgroundParallax(settings.getBackgroundParallax());
-        background.setBackgroundSourceSize(settings.getBackgroundWidth(), settings.getBackgroundHeight());
-        background.setDecorTextures(settings.getDecorDisplays());
-        background.setDecorCount(settings.getDecorCount());
-        background.setDecorFrames(settings.getDecorFrames());
-        background.setDottedBackground(settings.isDottedBackground());
+        style = new GraphStyle()
+                .setBackgroundTexture(settings.getBackgroundTexture())
+                .setBackgroundParallax(settings.getBackgroundParallax())
+                .setBackgroundMode(resolveBackgroundMode(settings.getBackgroundMode()))
+                .setBackgroundWidth(settings.getBackgroundWidth())
+                .setBackgroundHeight(settings.getBackgroundHeight())
+                .setDecorTextures(resolveDecorTextures(settings.getDecorDisplays()))
+                .setDecorCount(settings.getDecorCount())
+                .setDecorFrames(settings.getDecorFrames())
+                .setDottedBackground(settings.isDottedBackground())
+                .setLinkColors(resolveLinkColors(settings.getLinkColors()));
+        // A new style rebuilds the renderers, so the already-built links resolve against
+        // the new colours.
+        background.setStyle(style);
+        links.forEach(link -> link.refresh(style));
+
         MenuBackgroundSettings.QuestList list = settings.getList();
         if (list != null && list.getSelectedScale() > 0) {
             selectedNodeScale = list.getSelectedScale();
@@ -337,19 +352,61 @@ public class QuestMenu extends AbstractMenu {
             nodeContainer.setMinScale(settings.getMinScale());
             nodeContainer.setMaxScale(settings.getMaxScale());
         }
-        MenuBackgroundSettings.LinkColors colors = settings.getLinkColors();
+    }
+
+    /**
+     * The mode travels as a raw config string, so a missing or misspelt one must not take
+     * the whole menu down with it: anything unresolvable falls back to {@code FILL}, the
+     * same default the style itself carries.
+     */
+    private static GraphBackgroundMode resolveBackgroundMode(String mode) {
+        if (mode == null || mode.trim().isEmpty()) {
+            return GraphBackgroundMode.FILL;
+        }
+        try {
+            return GraphBackgroundMode.valueOf(mode.trim().toUpperCase(Locale.ROOT));
+        } catch (IllegalArgumentException exception) {
+            return GraphBackgroundMode.FILL;
+        }
+    }
+
+    /** The style wants texture paths, the payload carries display objects: only the textures survive. */
+    private static List<String> resolveDecorTextures(List<Display> decorDisplays) {
+        List<String> textures = new ArrayList<>();
+        if (decorDisplays == null) {
+            return textures;
+        }
+        for (Display display : decorDisplays) {
+            if (display instanceof TextureDisplay && ((TextureDisplay) display).isValid()) {
+                textures.add(((TextureDisplay) display).getPath());
+            }
+        }
+        return textures;
+    }
+
+    /**
+     * Every colour is optional in the config, and a setter with a null argument would throw
+     * the default away, so only the entries the config actually carries are written.
+     */
+    private static GraphLinkColors resolveLinkColors(MenuBackgroundSettings.LinkColors colors) {
+        GraphLinkColors resolved = new GraphLinkColors();
         if (colors == null) {
-            linkColors = null;
-        } else {
-            linkColors = new GraphLinkColors()
-                    .setLockedFill(new Color(colors.getLockedFill()))
-                    .setLockedStroke(new Color(colors.getLockedStroke()))
-                    .setAvailableFill(new Color(colors.getAvailableFill()))
-                    .setAvailableStroke(new Color(colors.getAvailableStroke()))
-                    .setUnlockedFill(new Color(colors.getUnlockedFill()))
-                    .setUnlockedStroke(new Color(colors.getUnlockedStroke()))
-                    .setExcludedFill(new Color(colors.getExcludedFill()))
-                    .setExcludedStroke(new Color(colors.getExcludedStroke()));
+            return resolved;
+        }
+        color(resolved::setLockedFill, colors.getLockedFill());
+        color(resolved::setLockedStroke, colors.getLockedStroke());
+        color(resolved::setAvailableFill, colors.getAvailableFill());
+        color(resolved::setAvailableStroke, colors.getAvailableStroke());
+        color(resolved::setUnlockedFill, colors.getUnlockedFill());
+        color(resolved::setUnlockedStroke, colors.getUnlockedStroke());
+        color(resolved::setExcludedFill, colors.getExcludedFill());
+        color(resolved::setExcludedStroke, colors.getExcludedStroke());
+        return resolved;
+    }
+
+    private static void color(Consumer<Color> setter, Integer argb) {
+        if (argb != null) {
+            setter.accept(new Color(argb));
         }
     }
 
@@ -367,52 +424,94 @@ public class QuestMenu extends AbstractMenu {
             element.setFrames(frames);
         }
         element.setDisplay(nodeSettings.getTexture());
-        element.registerEvent(PreRenderEvent.class, event -> element.tick(TICK_STEP));
+        element.registerEvent(PreRenderEvent.class, event -> element.tick(Enginex.getPartialTicks()));
 
         Tooltip.add(element, () -> Tooltip.update(
-                quest.getId(),
+                quest.getDisplayName(),
                 Collections.emptyList(),
                 null
         ));
         return element;
     }
 
-    private static final Color LINK_GOLD = new Color(239 / 255.0, 172 / 255.0, 0.0, 1.0);
-    private static final Color LINK_GREY = new Color(112 / 255.0, 112 / 255.0, 112 / 255.0, 1.0);
-    private static final Color LINK_RED = new Color(74 / 255.0, 15 / 255.0, 21 / 255.0, 1.0);
-    private static final Color LINK_DARK = new Color(54 / 255.0, 54 / 255.0, 54 / 255.0, 1.0);
-
-    private void renderLink(AbstractElement<?> parent, AbstractElement<?> child) {
-        V3 start = nodeContainer.getNodeCenter(parent);
-        V3 end = nodeContainer.getNodeCenter(child);
-        double progress = linkProgress(child);
-        double tipX = start.getX() + (end.getX() - start.getX()) * progress;
-        double tipY = start.getY() + (end.getY() - start.getY()) * progress;
-        GraphLinkRenderer.Link link = new GraphLinkRenderer.Link(start.getX(), start.getY(), tipX, tipY);
-        Color defaultFill = new Color(0.5, 0.5, 0.5, 0.62);
-        Color defaultStroke = new Color(0.1, 0.1, 0.1, 0.62);
-        if (linkColors == null) {
-            styleLink(link, nodeState(parent), nodeState(child));
-        } else {
-            GraphNodeState state = nodeState(child);
-            link.fill = linkColors.fillFor(state, defaultFill);
-            link.stroke = linkColors.strokeFor(state, defaultStroke);
+    /**
+     * The graph nodes of the loaded branch, which is what the background derives its halos
+     * and its stencil mask from. The container hands back whatever the node factory built,
+     * so an element that is not a graph node is dropped here.
+     */
+    private List<GraphNodeElement> graphNodes() {
+        List<GraphNodeElement> nodes = new ArrayList<>();
+        for (AbstractElement<?> element : nodeContainer.getNodeElements()) {
+            if (element instanceof GraphNodeElement) {
+                nodes.add((GraphNodeElement) element);
+            }
         }
-        linkRenderer.renderLinks(Collections.singletonList(link), getAbsoluteAlpha(), 0.0);
+        return nodes;
     }
 
-    static void styleLink(GraphLinkRenderer.Link link, GraphNodeState parentState, GraphNodeState childState) {
-        if (parentState == GraphNodeState.EXCLUDED || childState == GraphNodeState.EXCLUDED) {
-            link.fill = LINK_RED;
-        } else if (isTaken(parentState) && isTaken(childState)) {
-            link.fill = LINK_GREY;
-        } else if (!isTaken(childState) || isTaken(parentState)) {
-            link.fill = LINK_GOLD;
-        } else {
-            link.fill = LINK_DARK;
+    /**
+     * Builds the links of the branch that just opened. A link holds the two node elements
+     * and the colours the style resolves for their states, so nothing about it changes
+     * while the branch is on screen and it is built once instead of per frame.
+     */
+    private void buildLinks() {
+        links.clear();
+        for (DraggableContainer.Connection connection : nodeContainer.getConnections()) {
+            AbstractElement<?> child = connection.getChild();
+            AbstractElement<?> parent = connection.getParent();
+            // A link joins two graph nodes, and the node factory is free to return
+            // something else.
+            if (nodeState(child) == null || nodeState(parent) == null) {
+                continue;
+            }
+            GraphLink link = new GraphLink((GraphNodeElement) child, (GraphNodeElement) parent);
+            link.refresh(style);
+            links.add(link);
         }
-        link.stroke = null;
-        link.animated = isTaken(childState) && !isTaken(parentState);
+    }
+
+    /**
+     * Advances the draw progress of the open branch and hands the visible links to the
+     * renderer, which draws them all in one batch. The container's per-connection callback
+     * is left unset: it would force one draw call per link.
+     *
+     * <p>Runs from the link pass inside the panned context, so the vertices below are raw
+     * graph coordinates and the engine applies the camera and the clip around them — see
+     * {@link DraggableContainer#setLinkPass(Consumer)}. {@code alpha} is the absolute alpha
+     * of the surface being drawn into, handed over by that pass.
+     */
+    private void renderLinks(double alpha) {
+        visibleLinks.clear();
+        for (GraphLink link : links) {
+            link.setProgress(linkProgress(link.getChild()));
+            if (link.isVisible()) {
+                visibleLinks.add(link);
+            }
+        }
+        linkRenderer.render(visibleLinks, alpha);
+    }
+
+    /**
+     * Hides the nodes the viewport has scrolled past, so a large tree does not pay
+     * for the nodes nobody can see. Runs before the children are drawn, and before the
+     * link pass: a link is visible while either of its nodes is, so a node culled after
+     * the draw would leave its links on screen for a frame.
+     */
+    private void cullNodes() {
+        V3 view = nodeContainer.getSize();
+        V3 canvasPos = nodeContainer.getContextPos();
+        V3 contextScale = nodeContainer.getContextScale();
+        if (view == null || canvasPos == null || contextScale == null) {
+            return;
+        }
+        double halfWidth = view.getX() / 2 + GraphNodeElement.CULL_MARGIN;
+        double halfHeight = view.getY() / 2 + GraphNodeElement.CULL_MARGIN;
+        double scale = contextScale.getX();
+        for (AbstractElement<?> element : nodeContainer.getNodeElements()) {
+            if (element instanceof GraphNodeElement) {
+                ((GraphNodeElement) element).updateVisibility(halfWidth, halfHeight, canvasPos, scale);
+            }
+        }
     }
 
     private static GraphNodeState nodeState(AbstractElement<?> element) {
@@ -420,10 +519,6 @@ public class QuestMenu extends AbstractMenu {
             return ((GraphNodeElement) element).getState();
         }
         return null;
-    }
-
-    private static boolean isTaken(GraphNodeState state) {
-        return state != null && state.isTaken();
     }
 
     static Map<String, GraphNodeState> resolveStates(Map<String, QuestData> quests) {

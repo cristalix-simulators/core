@@ -53,16 +53,6 @@ public class QuestMenuPayload {
     @NoArgsConstructor
     @AllArgsConstructor
     @Data
-    public static final class QuestInfoPage {
-
-        private String image;
-        private String text;
-
-    }
-
-    @NoArgsConstructor
-    @AllArgsConstructor
-    @Data
     public static class Requirement {
 
         private Description description;

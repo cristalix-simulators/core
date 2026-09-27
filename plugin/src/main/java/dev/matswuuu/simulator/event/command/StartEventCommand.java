@@ -36,7 +36,7 @@ public class StartEventCommand extends BukkitCommand {
                 .name("force")
                 .build();
 
-        setPermission("simulator.event.start");
+        setPermission("simulator.start-event");
         setArguments(eventArgument, forceArgument);
     }
 

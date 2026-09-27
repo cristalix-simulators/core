@@ -26,7 +26,7 @@ public class ClearPlayerDataCommand extends BukkitCommand {
     public ClearPlayerDataCommand() {
         super("clear-data");
         setAliases(CommandUtils.getAllAliases("clear-data"));
-        setPermission("simulator.clear-player-data");
+        setPermission("simulator.clear-data");
         setArguments(targetArgument);
     }
 
