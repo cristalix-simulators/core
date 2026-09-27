@@ -18,7 +18,9 @@ public final class InventorySortingService {
     private InventorySortingService() {
     }
 
-    public static <T extends GameObject> List<T> sort(List<T> items, InventorySortSettings settings, String pageId) {
+    public static <T extends GameObject> List<T> sort(List<T> items,
+                                                      InventorySortSettings settings,
+                                                      String pageId) {
         List<T> sorted = new ArrayList<>(items);
         Comparator<T> modalComparator = buildModalComparator(settings);
         Comparator<T> defaultComparator = buildDefaultComparator(pageId);
@@ -70,7 +72,7 @@ public final class InventorySortingService {
     @SuppressWarnings("unchecked")
     private static <T extends GameObject> Comparator<T> buildDefaultComparator(String pageId) {
         if ("aura".equals(pageId)) {
-            return (Comparator<T>) (Comparator<Aura>) Comparator.comparing(Aura::isSelected)
+            return (Comparator<T>) Comparator.comparing(Aura::isSelected)
                     .reversed()
                     .thenComparing(
                             Comparator.comparing(
@@ -80,7 +82,7 @@ public final class InventorySortingService {
                     );
         }
         if ("pet".equals(pageId)) {
-            return (Comparator<T>) (Comparator<Pet>) Comparator.comparing(Pet::isSelected)
+            return (Comparator<T>) Comparator.comparing(Pet::isSelected)
                     .reversed()
                     .thenComparing(
                             Comparator.comparing(
