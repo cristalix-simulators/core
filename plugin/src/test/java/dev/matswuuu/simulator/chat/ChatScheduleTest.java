@@ -294,6 +294,40 @@ class ChatScheduleTest {
     }
 
     @Test
+    @DisplayName("a scheduled message with a null zone is skipped instead of throwing")
+    void scheduledMessageWithNullZoneIsSkipped() {
+        // given - the clock resolves through the zone, exactly like ZonedDateTime.now does
+        NotificationMessage message = message("null-zone", NOON);
+        message.setZone(null);
+        NotificationMessage healthy = message("healthy", NOON);
+        ChatSchedule schedule = new ChatSchedule();
+        ChatConfig config = config(List.of(message, healthy), List.of());
+        Function<ZoneId, ZonedDateTime> clock = zone -> at(DAY_ONE, NOON, zone);
+
+        // when
+        List<AbstractMessage> due = schedule.dueScheduledMessages(config, clock);
+
+        // then - the broken entry is dropped, the healthy one still fires
+        assertEquals(List.of("healthy"), ids(due));
+    }
+
+    @Test
+    @DisplayName("the first random check only arms the timer")
+    void firstRandomCheckOnlyArmsTheTimer() {
+        // given
+        ChatSchedule schedule = new ChatSchedule();
+        ChatConfig config = config(List.of(), List.of(message("tip")), Duration.ofSeconds(1));
+
+        // when - the very first call is at t=0, so an interval of one second has not elapsed
+        Optional<AbstractMessage> first = schedule.dueRandomMessage(config, 0L);
+        Optional<AbstractMessage> second = schedule.dueRandomMessage(config, Duration.ofSeconds(1).toNanos());
+
+        // then
+        assertTrue(first.isEmpty(), "the first call must only arm the timer");
+        assertTrue(second.isPresent(), "one second later the message is due");
+    }
+
+    @Test
     @DisplayName("a random message is not due before the first interval has passed")
     void randomMessageIsNotDueBeforeFirstInterval() {
         // given
