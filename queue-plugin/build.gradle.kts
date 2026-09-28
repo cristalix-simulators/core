@@ -1,5 +1,8 @@
+import com.github.jengelman.gradle.plugins.shadow.tasks.ShadowJar
+
 plugins {
     id("org.hidetake.ssh") version "2.12.0"
+    id("com.gradleup.shadow") version "9.2.2"
 }
 
 apply {
@@ -10,6 +13,12 @@ ext {
     set("sourcePath", "${name}-${version}.jar")
     set("outputPath", "queue-server/plugin/queue-plugin.jar")
 }
+
+val shadedJarName = ext.get("sourcePath") as String
+
+// Namespace for everything the plugin shades in. Kept as a literal rather than derived from
+// project.group so renaming the maven coordinate cannot silently change the on-disk layout.
+val libPrefix = "dev.matswuuu.simulator.lib"
 
 java {
     targetCompatibility = JavaVersion.VERSION_25
@@ -24,27 +33,47 @@ dependencies {
 }
 
 tasks {
+    named<ShadowJar>("shadowJar") {
+        // deployment.gradle uploads build/libs/${sourcePath} and docker/plugin/Dockerfile copies
+        // build/libs/*.jar to plugins/app-plugin.jar, so the shaded jar keeps the plain name.
+        archiveFileName.set(shadedJarName)
+        archiveClassifier.set("")
+
+        // Shadow's own KDoc (ShadowJar.kt, "duplicatesStrategy" setter) states that
+        // ServiceFileTransformer does not work while the strategy is the default EXCLUDE: duplicate
+        // resource files are dropped before the transformer sees them. That would silently lose
+        // jackson-dataformat-yaml's YAMLMapper / YAMLFactory providers to jackson-databind's
+        // JsonMapper / JsonFactory. Setting the strategy task-wide instead is not an option - it
+        // yields ~1300 duplicate zip entries, .class files included.
+        //
+        // Declared as a local, not a script-level val: a filesMatching() spec is serialised into the
+        // task, and a script-level reference there breaks the configuration cache.
+        val serviceFileStrategy = DuplicatesStrategy.INCLUDE
+        filesMatching("META-INF/services/**") {
+            duplicatesStrategy = serviceFileStrategy
+        }
+        mergeServiceFiles()
+
+        // A filesMatching() child spec's duplicatesStrategy is not part of shadowJar's up-to-date
+        // fingerprint, so editing it leaves the task UP-TO-DATE and serves a stale jar from the
+        // build cache. Declaring the value as an input makes that impossible, and deriving it from
+        // the same local keeps the two from drifting apart.
+        inputs.property("serviceFileDuplicatesStrategy", serviceFileStrategy.name)
+
+        // The plugin must carry its own jackson, jakarta.validation and hibernate-validator - the
+        // DiamondPaper server jar and the CoreAPI plugin provide none of the validation stack, so
+        // these copies are the authoritative ones. Relocating pins them to this plugin instead of
+        // letting them bind against whatever else lands on the classpath; CoreAPI in particular
+        // bundles 1100+ com/fasterxml classes. org.hibernate.validator and com.fasterxml:classmate
+        // stay unrelocated and bind against the relocated jakarta.validation from inside this jar.
+        relocate("com.fasterxml", "$libPrefix.com.fasterxml")
+        relocate("tools.jackson", "$libPrefix.tools.jackson")
+        relocate("jakarta", "$libPrefix.jakarta")
+    }
+
+    // shadowJar owns ${shadedJarName}; the plain jar stays thin and is what maven publication
+    // (components["java"]) publishes. It is kept out of the docker build context via .dockerignore.
     jar {
-        dependsOn(configurations.runtimeClasspath)
-
-        duplicatesStrategy = DuplicatesStrategy.EXCLUDE
-
-        manifest {
-            attributes["Main-Class"] = "dev.matswuuu.simulator.Main"
-        }
-        exclude("META-INF/*.SF", "META-INF/*.DSA", "META-INF/*.RSA")
-        from(sourceSets.main.get().output)
-        from(
-            configurations.runtimeClasspath.get()
-                .filterNot { file -> file.path.contains("ru.cristalix.core") }
-                .map { file -> if (file.isDirectory) file else zipTree(file) }
-        )
-        from(
-            configurations.runtimeClasspath.get()
-                .filter { it.name.contains("microservice") }
-                .map { zipTree(it) }
-        ) {
-            exclude("com/fasterxml/jackson/**")
-        }
+        archiveClassifier.set("thin")
     }
 }
