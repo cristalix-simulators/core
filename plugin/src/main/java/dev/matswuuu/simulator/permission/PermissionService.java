@@ -20,6 +20,7 @@ public class PermissionService {
         UUID playerId = context.getId();
         Set<String> permissions = config.getPermissions().getOrDefault(playerId, Collections.emptySet());
         context.addPermissions(permissions);
+        context.addPermissions(config.getGlobalPermissions());
     }
 
 }
