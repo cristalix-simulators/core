@@ -694,7 +694,6 @@ public abstract class SimulatorModule<T extends ConfigModule> extends AbstractMo
                         .onPlayerPressed((player, _) -> WadaAddons.get().getMenuManager().getDonateMenu().open(player))
                         .build()
         );
-        playerInitializer.setChatService(chatService);
 
         IInvoiceService invoiceService = CoreApi.get().getService(IInvoiceService.class);
 

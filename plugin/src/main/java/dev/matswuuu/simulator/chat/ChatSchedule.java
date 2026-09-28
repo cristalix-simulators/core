@@ -54,23 +54,27 @@ class ChatSchedule {
     List<AbstractMessage> dueScheduledMessages(ChatConfig config, Function<ZoneId, ZonedDateTime> clock) {
         List<AbstractMessage> due = new ArrayList<>();
         Set<AbstractMessage> scheduled = config.getScheduledMessages();
-        if (scheduled == null || scheduled.isEmpty()) {
+        if (scheduled.isEmpty()) {
             return due;
         }
+
         for (AbstractMessage message : scheduled) {
             Set<LocalTime> times = message.getTimes();
-            if (times == null || times.isEmpty() || message.getZone() == null) {
+            if (times.isEmpty()) {
                 continue;
             }
+
             LocalDateTime minute = clock.apply(message.getZone())
                     .truncatedTo(ChronoUnit.MINUTES)
                     .toLocalDateTime();
             if (!times.contains(minute.toLocalTime())) {
                 continue;
             }
+
             if (minute.equals(lastScheduledFired.put(message.getId(), minute))) {
                 continue;
             }
+
             due.add(message);
         }
         prune(scheduled);
@@ -84,21 +88,25 @@ class ChatSchedule {
      */
     Optional<AbstractMessage> dueRandomMessage(ChatConfig config, long nowNanos) {
         Set<AbstractMessage> configured = config.getRandomMessages();
-        if (configured == null || configured.isEmpty()) {
+        if (configured.isEmpty()) {
             return Optional.empty();
         }
+
         if (!randomInitialised) {
             randomInitialised = true;
             lastRandomSentAtNanos = nowNanos;
             return Optional.empty();
         }
+
         Duration interval = config.getRandomMessageInterval();
         if (interval == null || interval.isZero() || interval.isNegative()) {
             return Optional.empty();
         }
+
         if (nowNanos - lastRandomSentAtNanos < interval.toNanos()) {
             return Optional.empty();
         }
+
         lastRandomSentAtNanos = nowNanos;
         List<AbstractMessage> pool = new ArrayList<>(configured);
         return Optional.of(pool.get(random.nextInt(pool.size())));
@@ -112,6 +120,7 @@ class ChatSchedule {
         if (lastScheduledFired.isEmpty()) {
             return;
         }
+
         Set<String> ids = configured.stream()
                 .map(AbstractMessage::getId)
                 .collect(Collectors.toCollection(LinkedHashSet::new));

@@ -55,7 +55,8 @@ public class QueueService {
         QueueConfig config = queueConfig.get();
         List<RealmInfo> availableRealms = realmService.getRealmsOfType(config.getRealmType()).stream()
                 .filter(realmInfo -> realmInfo.getStatus() == RealmStatus.WAITING_FOR_PLAYERS)
-                .filter(realmInfo -> config.getGroupName().equals(realmInfo.getGroupName()))
+                .filter(realmInfo -> config.getGroupName() == null
+                        || config.getGroupName().equals(realmInfo.getGroupName()))
                 .filter(realmInfo -> isInBounds(config, realmInfo))
                 .sorted(Comparator.comparingInt(RealmInfo::getCurrentPlayers))
                 .collect(Collectors.toList());
