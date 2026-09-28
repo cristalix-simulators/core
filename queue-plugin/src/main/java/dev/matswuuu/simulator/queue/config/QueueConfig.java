@@ -11,7 +11,6 @@ public class QueueConfig {
 
     @NotBlank
     private String realmType;
-    @NotBlank
     private String groupName;
     private List<Integer> bounds = List.of();
     @Min(1)

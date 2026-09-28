@@ -64,7 +64,7 @@ public abstract class SimulatorPlayerInitializer<T extends SimulatorPlayer> {
     protected final BoosterService boosterService;
     protected final RebirthService rebirthService;
     protected final VipService vipService;
-    protected ChatService chatService;
+    protected final ChatService chatService;
 
     protected SimulatorPlayerInitializer(String bindCategory,
                                          SimulatorWorldService worldService,
@@ -84,7 +84,8 @@ public abstract class SimulatorPlayerInitializer<T extends SimulatorPlayer> {
                                          BattlePassService battlePassService,
                                          BoosterService boosterService,
                                          RebirthService rebirthService,
-                                         VipService vipService) {
+                                         VipService vipService,
+                                         ChatService chatService) {
         this.bindCategory = bindCategory;
         this.worldService = worldService;
         this.playerService = playerService;
@@ -104,18 +105,11 @@ public abstract class SimulatorPlayerInitializer<T extends SimulatorPlayer> {
         this.boosterService = boosterService;
         this.rebirthService = rebirthService;
         this.vipService = vipService;
+        this.chatService = chatService;
     }
 
     public void addKeyBindings(KeyBinding... keyBindings) {
         this.keyBindings.addAll(Arrays.asList(keyBindings));
-    }
-
-    /**
-     * Injected by {@code SimulatorModule} instead of the constructor, so subclasses outside this
-     * repository keep compiling.
-     */
-    public void setChatService(ChatService chatService) {
-        this.chatService = chatService;
     }
 
     private void registerBoosterProviders(SimulatorPlayer simulatorPlayer) {
@@ -180,10 +174,6 @@ public abstract class SimulatorPlayerInitializer<T extends SimulatorPlayer> {
         settingsService.applySettings(simulatorPlayer, simulatorPlayer.getSettings());
         notificationService.sendPending(simulatorPlayer);
         guideService.showCurrentStage(simulatorPlayer);
-        if (chatService == null) {
-            log.warn("Join message skipped, no chat service was injected. setChatServiceCalled={}", false);
-            return;
-        }
         chatService.sendJoinMessage(simulatorPlayer);
     }
 

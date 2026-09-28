@@ -279,7 +279,9 @@ public class ChatService {
             }
             return;
         }
-        logUnsupported(message);
+
+        log.warn("Skipping a message of an unsupported type. type={}, messageId={}",
+                message.getClass().getSimpleName(), message.getId());
     }
 
     private void deliverChat(ChatMessage message, Collection<SimulatorPlayer> targets) {
@@ -291,12 +293,9 @@ public class ChatService {
             broadcast(text);
             return;
         }
+
         for (SimulatorPlayer target : targets) {
             Player player = target.getPlayer();
-            if (player == null) {
-                log.debug("Skipping a chat message for a player that left. messageId={}", message.getId());
-                continue;
-            }
             player.sendMessage(text);
         }
     }
@@ -313,11 +312,6 @@ public class ChatService {
             }
         }
         return online;
-    }
-
-    private void logUnsupported(AbstractMessage message) {
-        log.warn("Skipping a message of an unsupported type. type={}, messageId={}",
-                message.getClass().getSimpleName(), message.getId());
     }
 
 }
