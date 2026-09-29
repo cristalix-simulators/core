@@ -35,6 +35,14 @@ public class GraphDecorSprite {
     @Getter
     private final ResourceLocation location;
 
+    /**
+     * Frames in the sheet this sprite cycles, floored at {@code 1}. The sprite owns it
+     * because {@link #respawn} seeds the starting frame out of it, and the draw maps a
+     * frame to a u window of {@code 1 / frameCount}: a seed from any other range lands
+     * outside the sheet.
+     */
+    private final int frameCount;
+
     private final Random random;
 
     @Getter
@@ -54,14 +62,15 @@ public class GraphDecorSprite {
     private double frameTime;
     private double frameDelay;
 
-    public GraphDecorSprite(String texture, Random random, V3 viewSize) {
+    public GraphDecorSprite(String texture, Random random, V3 viewSize, int frameCount) {
         this.texture = texture;
         this.location = SimulatorTexture.resolve(texture);
+        this.frameCount = Math.max(1, frameCount);
         this.random = random;
         respawn(viewSize, true);
     }
 
-    public void advance(double partialTicks, V3 viewSize, int frameCount) {
+    public void advance(double partialTicks, V3 viewSize) {
         posX -= speed * partialTicks;
         posY += speed * partialTicks;
 
@@ -90,8 +99,13 @@ public class GraphDecorSprite {
 
         brightness = Math.min(MAX_BRIGHTNESS, MIN_BRIGHTNESS + random.nextDouble());
 
-        // The frame delay doubles as the range the starting frame is picked from.
-        frame = random.nextInt(Math.max(FRAME_DELAY, 1));
+        // The starting frame must be a frame of this sheet. The draw turns it into the u
+        // window [frame / frameCount, (frame + 1) / frameCount], and the texture wraps by
+        // default, so a seed outside the sheet does not fail loudly: the window wraps round
+        // to a whole number of sheets and the sprite draws the very same image again. A
+        // single-frame sheet has no advance() wrap to correct it either, so the seed is
+        // the only thing keeping the window inside the texture.
+        frame = random.nextInt(frameCount);
         frameDelay = FRAME_DELAY + random.nextDouble() * FRAME_DELAY;
         frameTime = 0;
 

@@ -46,7 +46,7 @@ public class GraphSceneRenderer {
 
         ensureDecor(viewSize);
         for (GraphDecorSprite sprite : decor) {
-            sprite.advance(partialTicks, viewSize, style.getDecorFrames());
+            sprite.advance(partialTicks, viewSize);
         }
     }
 
@@ -187,7 +187,7 @@ public class GraphSceneRenderer {
 
         while (decor.size() < target) {
             String texture = textures.get(decor.size() % textures.size());
-            decor.add(new GraphDecorSprite(texture, random, viewSize));
+            decor.add(new GraphDecorSprite(texture, random, viewSize, style.getDecorFrames()));
         }
         while (decor.size() > target) {
             decor.remove(decor.size() - 1);
