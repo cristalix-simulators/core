@@ -20,11 +20,15 @@ public class QuestMenuPayload {
     private List<QuestBranch> branches;
     private MenuBackgroundSettings settings;
 
+    /** The branch to open when the menu comes up, matched against {@link QuestBranch#getId()}; null opens the first branch. */
+    private String branchId;
+
     @NoArgsConstructor
     @AllArgsConstructor
     @Data
     public static class QuestBranch {
 
+        private String id;
         private String displayName;
         private Map<String, QuestData> quests;
 

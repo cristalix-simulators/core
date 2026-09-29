@@ -25,6 +25,7 @@ import gg.cristalix.enginex.math.Relative;
 import gg.cristalix.enginex.math.V3;
 import lombok.Setter;
 
+import java.util.ArrayList;
 import java.util.List;
 import java.util.function.Consumer;
 
@@ -115,15 +116,17 @@ public class QuestListElement extends CarvedRectangle {
         return this;
     }
 
-    public QuestListElement setBranches(List<QuestBranch> branches) {
+    public QuestListElement setBranches(List<QuestBranch> branches, String branchId) {
         branchesScroll.clearChildren();
         activeDetails = null;
         selectedRow = null;
         selectedDetails = null;
 
+        List<DetailsElement> created = new ArrayList<>(branches.size());
         for (QuestBranch branch : branches) {
             DetailsElement details = createDetails(branch);
             branchesScroll.addChild(details);
+            created.add(details);
             details.setSummary(summary(branch, details));
             // Children go in directly so that only quest rows are clickable: DetailsElement#addContent
             // wires every child to selectContent, and that early-returns on an already selected
@@ -138,7 +141,39 @@ public class QuestListElement extends CarvedRectangle {
                 details.getContentLayout().addChild(questRow(quest, details));
             }
         }
+
+        // Every branch is built collapsed, so without this the menu comes up on an empty
+        // graph until the player clicks a summary. setOpen alone stays quiet: the summary
+        // consumer is only wired to the click, so opening the branch here has to go
+        // through openBranch to reach onBranchOpened.
+        int initial = initialBranchIndex(branches, branchId);
+        if (initial >= 0) {
+            DetailsElement details = created.get(initial);
+            details.setOpen(true);
+            openBranch(branches.get(initial), details);
+        }
         return this;
+    }
+
+    /**
+     * The payload carries the id of the branch the menu should open; an absent or unknown id falls
+     * back to the first branch, so the menu never comes up with an empty graph. The id is compared
+     * against, not the display name, which is localized text.
+     * Returns -1 when there is no branch to open.
+     */
+    static int initialBranchIndex(List<QuestBranch> branches, String branchId) {
+        if (branches.isEmpty()) {
+            return -1;
+        }
+        if (branchId == null) {
+            return 0;
+        }
+        for (int i = 0; i < branches.size(); i++) {
+            if (branchId.equals(branches.get(i).getId())) {
+                return i;
+            }
+        }
+        return 0;
     }
 
     private DetailsElement createDetails(QuestBranch branch) {
