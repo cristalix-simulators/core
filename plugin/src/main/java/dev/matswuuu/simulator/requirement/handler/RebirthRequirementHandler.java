@@ -1,4 +1,4 @@
-package dev.matswuuu.simulator.requirement.handler.player;
+package dev.matswuuu.simulator.requirement.handler;
 
 import dev.matswuuu.simulator.number.BigNumber;
 import dev.matswuuu.simulator.player.SimulatorPlayer;
@@ -6,9 +6,8 @@ import dev.matswuuu.simulator.rebirth.PlayerRebirthStore;
 import dev.matswuuu.simulator.requirement.PlayerRequirementContext;
 import dev.matswuuu.simulator.util.Description;
 import dev.matswuuu.simulator.requirement.config.RebirthRequirement;
-import dev.matswuuu.simulator.requirement.handler.BigNumberRequirementHandler;
 
-public class PlayerRebirthRequirementHandler
+public class RebirthRequirementHandler
         extends BigNumberRequirementHandler<PlayerRequirementContext, RebirthRequirement> {
 
     @Override

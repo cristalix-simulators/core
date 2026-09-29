@@ -25,17 +25,17 @@ public abstract class AbstractRequirementHandler<
                 && delegates.stream().anyMatch(delegate -> delegate.supports(context, requirement));
     }
 
-    public void addDelegate(RequirementHandler<?, ?> resolver) {
-        delegates.add(resolver);
+    public void addDelegate(RequirementHandler<?, ?> delegate) {
+        delegates.add(delegate);
     }
 
     @Override
     @SuppressWarnings({"unchecked", "rawtypes"})
     public BigNumber getCompleted(C context, R requirement) {
         return delegates.stream()
-                .filter(resolver -> resolver.supports(context, requirement))
+                .filter(delegate -> delegate.supports(context, requirement))
                 .findFirst()
-                .map(resolver -> ((RequirementHandler) resolver).getCompleted(context, requirement))
+                .map(delegate -> ((RequirementHandler) delegate).getCompleted(context, requirement))
                 .orElseThrow();
     }
 

@@ -137,12 +137,12 @@ import dev.matswuuu.simulator.requirement.RequirementService;
 import dev.matswuuu.simulator.battlepass.BattlePassRequirementContext;
 import dev.matswuuu.simulator.guide.GuideRequirementContext;
 import dev.matswuuu.simulator.quest.QuestRequirementContext;
-import dev.matswuuu.simulator.requirement.handler.player.PlayerCompleteQuestRequirementHandler;
-import dev.matswuuu.simulator.requirement.handler.player.PlayerJoinEventRequirementHandler;
-import dev.matswuuu.simulator.requirement.handler.player.PlayerRebirthRequirementHandler;
-import dev.matswuuu.simulator.requirement.handler.player.PlayerRebornRequirementHandler;
-import dev.matswuuu.simulator.requirement.handler.player.PlayerResourceRequirementHandler;
-import dev.matswuuu.simulator.requirement.handler.player.PlayerTeleportToWorldRequirementHandler;
+import dev.matswuuu.simulator.requirement.handler.CompleteQuestRequirementHandler;
+import dev.matswuuu.simulator.requirement.handler.JoinEventRequirementHandler;
+import dev.matswuuu.simulator.requirement.handler.RebirthRequirementHandler;
+import dev.matswuuu.simulator.requirement.handler.RebornRequirementHandler;
+import dev.matswuuu.simulator.requirement.handler.ResourceRequirementHandler;
+import dev.matswuuu.simulator.requirement.handler.TeleportToWorldRequirementHandler;
 import dev.matswuuu.simulator.restart.RestartService;
 import dev.matswuuu.simulator.restart.command.RestartCommand;
 import dev.matswuuu.simulator.quest.QuestMenu;
@@ -636,15 +636,15 @@ public abstract class SimulatorModule<T extends ConfigModule> extends AbstractMo
         requirementService.registerHandler(goToPointRequirementHandler);
         requirementService.registerHandler(interactEntityRequirementHandler);
         requirementService.registerHandler(talkWithNpcRequirementHandler);
-        requirementService.registerHandler(new PlayerResourceRequirementHandler(gameObjectService));
-        requirementService.registerHandler(new PlayerRebirthRequirementHandler());
-        requirementService.registerHandler(new PlayerRebornRequirementHandler());
-        requirementService.registerHandler(new PlayerTeleportToWorldRequirementHandler(worldService) {{
+        requirementService.registerHandler(new ResourceRequirementHandler(gameObjectService));
+        requirementService.registerHandler(new RebirthRequirementHandler());
+        requirementService.registerHandler(new RebornRequirementHandler());
+        requirementService.registerHandler(new TeleportToWorldRequirementHandler(worldService) {{
             addDelegate(QuestRequirementContext.HANDLER);
             addDelegate(GuideRequirementContext.HANDLER);
             addDelegate(BattlePassRequirementContext.HANDLER);
         }});
-        requirementService.registerHandler(new PlayerJoinEventRequirementHandler() {{
+        requirementService.registerHandler(new JoinEventRequirementHandler() {{
             addDelegate(QuestRequirementContext.HANDLER);
             addDelegate(GuideRequirementContext.HANDLER);
             addDelegate(BattlePassRequirementContext.HANDLER);
@@ -664,7 +664,7 @@ public abstract class SimulatorModule<T extends ConfigModule> extends AbstractMo
             addDelegate(GuideRequirementContext.HANDLER);
             addDelegate(BattlePassRequirementContext.HANDLER);
         }});
-        requirementService.registerHandler(new PlayerCompleteQuestRequirementHandler(questService) {{
+        requirementService.registerHandler(new CompleteQuestRequirementHandler(questService) {{
             addDelegate(QuestRequirementContext.HANDLER);
             addDelegate(GuideRequirementContext.HANDLER);
             addDelegate(BattlePassRequirementContext.HANDLER);
