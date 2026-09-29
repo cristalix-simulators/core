@@ -1,8 +1,11 @@
 package dev.matswuuu.simulator.world;
 
 import dev.matswuuu.config.ConfigSupplier;
+import dev.matswuuu.simulator.guide.GuideRequirementContext;
 import dev.matswuuu.simulator.player.SimulatorPlayer;
 import dev.matswuuu.simulator.requirement.RequirementService;
+import dev.matswuuu.simulator.requirement.config.TeleportToWorldRequirement;
+import dev.matswuuu.simulator.requirement.listener.RequirementListener;
 import dev.matswuuu.simulator.world.config.SimulatorWorldDefinition;
 import dev.matswuuu.simulator.world.config.WorldConfig;
 import dev.matswuuu.simulator.world.provider.WorldEntityProvider;
@@ -120,6 +123,11 @@ public class SimulatorWorldService {
         Location location = world.requirePoint("spawn").getAdjustedLocation();
         simulatorPlayer.getPlayer().teleport(location);
         simulatorPlayer.setCurrentWorld(simulatorWorld);
+        requirementService.callListeners(
+                new GuideRequirementContext(simulatorPlayer),
+                TeleportToWorldRequirement.class,
+                new RequirementListener.Context(Map.of(
+                        TeleportToWorldRequirement.WORLD_NAME, simulatorWorld.getId())));
     }
 
     public void teleport(SimulatorPlayer simulatorPlayer,
