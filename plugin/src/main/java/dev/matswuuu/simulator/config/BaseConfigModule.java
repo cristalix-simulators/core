@@ -3,6 +3,7 @@ package dev.matswuuu.simulator.config;
 import dev.matswuuu.config.ConfigSupplier;
 import dev.matswuuu.config.ConfigurationService;
 import dev.matswuuu.config.format.ConfigFormatRegistry;
+import dev.matswuuu.config.provider.ConfigProvider;
 import dev.matswuuu.config.provider.GitConfigProvider;
 import dev.matswuuu.config.wada.WadaConfigModule;
 import dev.matswuuu.config.wada.addons.WadaAddonsConfigModule;
@@ -77,20 +78,22 @@ public abstract class BaseConfigModule implements AppModule {
         this.resourcePackConfig = service.registerConfig(ResourcePackConfig.class, "simulator.resourcePack");
     }
 
+    protected ConfigProvider createConfigProvider(ConfigFormatRegistry formatRegistry) {
+        return GitConfigProvider.builder()
+                .formatRegistry(formatRegistry)
+                .username(username)
+                .token(token)
+                .gitUrl(gitUrl)
+                .branch(branch)
+                .filter(getConfigFilter())
+                .build();
+    }
+
     @Override
     public void init() {
         ConfigFormatRegistry formatRegistry = ConfigFormatRegistry.defaultRegistry();
         this.configService = new ConfigurationService(objectMapper, formatRegistry);
-        configService.registerProvider(
-                GitConfigProvider.builder()
-                        .formatRegistry(formatRegistry)
-                        .username(username)
-                        .token(token)
-                        .gitUrl(gitUrl)
-                        .branch(branch)
-                        .filter(getConfigFilter())
-                        .build()
-        );
+        configService.registerProvider(createConfigProvider(formatRegistry));
         configService.setProfiles(SimulatorPlugin.PROFILE);
         registerConfigs(configService);
         configService.reload();
