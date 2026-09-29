@@ -33,6 +33,14 @@ public abstract class AbstractCanvasMenu<
      * the engine (see {@link #addModal(int, GuiModal)}).
      */
     protected final LinkedHashSet<GuiModal> topLevelModals = new LinkedHashSet<>();
+    /**
+     * The clip id {@code GuiScreenResize#animationClose} registers its close animation under
+     * (enginex 5.17.6; the engine exposes no accessor for it, hence the literal). If a future
+     * enginex renames it, both the guard in {@link #close(boolean)} and the stop in
+     * {@code AbstractMenu#animationOpen} degrade silently — the guard stops deduplicating and
+     * the stop becomes a no-op — and the menu reverts to opening invisible.
+     */
+    protected static final String CLOSE_ANIMATION = "close_animation";
     protected boolean enableStack = true;
 
     public AbstractCanvasMenu(T element) {
@@ -116,7 +124,15 @@ public abstract class AbstractCanvasMenu<
 
     @Override
     public void open() {
-        super.open();
+        MenuManager menuManager = MenuManager.get();
+        // Brackets the displayScreen call the engine makes from inside open(), so that the
+        // outgoing screen's close callback can tell it is being replaced rather than closed.
+        menuManager.beginOpen();
+        try {
+            super.open();
+        } finally {
+            menuManager.endOpen();
+        }
 
         errorModal.closeInstant();
 
@@ -126,9 +142,23 @@ public abstract class AbstractCanvasMenu<
     }
 
     @Override
+    public void close(Screen screen) {
+        // The engine runs this for every screen that goes away, including the one it closes
+        // on its way to putting another menu on screen. Only that second case keeps the
+        // entry: a menu opened on top of another has to leave the one underneath reachable
+        // with the back button. Every other close is a real one, and used to leave its entry
+        // behind — a stack that only ever grew, so count() drifted further from the truth
+        // the longer a session ran.
+        if (enableStack && !MenuManager.get().isOpening()) {
+            MenuManager.get().remove(this);
+        }
+        super.close(screen);
+    }
+
+    @Override
     public void close() {
         if (enableStack) {
-            MenuManager.get().getMenuStack().remove(this);
+            MenuManager.get().remove(this);
         }
         close(false);
     }
@@ -136,7 +166,7 @@ public abstract class AbstractCanvasMenu<
     public void close(boolean fromQueue) {
         if (fromQueue) {
             super.close();
-        } else if (!Animation.hasAnimation(getRootElement(), "close_animation")) {
+        } else if (!Animation.hasAnimation(getRootElement(), CLOSE_ANIMATION)) {
             animationClose();
         }
     }
