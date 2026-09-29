@@ -230,6 +230,7 @@ import tools.jackson.databind.ObjectMapper;
 import java.util.Collection;
 import java.util.Set;
 import java.util.concurrent.TimeUnit;
+import java.util.stream.Collectors;
 
 public abstract class SimulatorModule<T extends ConfigModule> extends AbstractModule<T> {
 
@@ -613,8 +614,11 @@ public abstract class SimulatorModule<T extends ConfigModule> extends AbstractMo
         this.awakeningMenu = new AwakeningMenu(awakeningService, playerService, messageService);
         this.eventMenu = new EventMenu(eventService, messageService);
         this.questService = new QuestService(requirementService, rewardService, configModule.getQuestConfig());
-//        TODO: statService.registerEnrichingProvider(new StatReward.EnrichingProvider(() ->
-//                configModule.getQuestConfig().get().getBranches()));
+        statService.registerEnrichingProvider(new StatReward.EnrichingProvider(() ->
+                configModule.getQuestConfig().get().getBranches().stream()
+                        .flatMap(branch -> branch.getQuests().stream())
+                        .collect(Collectors.toSet())
+        ));
 
         this.questMenu = new QuestMenu(questService, requirementService, rewardService, messageService);
         messageService.registerListener(new ClaimQuestPayloadListener(questService, questMenu));
