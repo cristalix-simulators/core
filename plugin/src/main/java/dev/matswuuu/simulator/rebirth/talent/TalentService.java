@@ -4,7 +4,6 @@ import dev.matswuuu.config.ConfigSupplier;
 import dev.matswuuu.config.wada.talent.TalentManagerCustomizer;
 import dev.matswuuu.simulator.notification.NotificationService;
 import dev.matswuuu.simulator.player.SimulatorPlayer;
-import dev.matswuuu.simulator.player.SimulatorPlayerService;
 import dev.matswuuu.simulator.rebirth.PlayerRebirthStore;
 import dev.matswuuu.simulator.rebirth.config.RebirthConfig;
 import dev.matswuuu.simulator.rebirth.config.RebirthTalentNode;
@@ -16,21 +15,15 @@ import dev.matswuuu.wada.WadaAddons;
 import dev.matswuuu.wada.menu.donate.IDonateMenuModule;
 import gg.cristalix.wada.Wada;
 import gg.cristalix.wada.common.menu.tooltip.Tooltip;
-import gg.cristalix.wada.component.menu.talent.data.TalentUpgradeResult;
-import gg.cristalix.wada.component.menu.talent.data.TalentUpgradeStatus;
 import gg.cristalix.wada.component.menu.talent.state.PlayerTalentState;
 import gg.cristalix.wada.component.menu.talent.tree.TalentNode;
 import gg.cristalix.wada.component.menu.talent.tree.TalentTree;
 import lombok.Getter;
 import lombok.extern.slf4j.Slf4j;
-import org.apache.commons.lang.text.StrBuilder;
 import org.bukkit.entity.Player;
 
-import java.util.HashMap;
-import java.util.List;
 import java.util.Objects;
-import java.util.concurrent.CompletableFuture;
-import java.util.function.Function;
+import java.util.StringJoiner;
 
 @Slf4j
 public class TalentService {
@@ -55,38 +48,35 @@ public class TalentService {
     private void initTree() {
         this.talentTree = Objects.requireNonNull(talentManager.getTree(TREE_KEY), "No rebirth talent tree is configured");
         talentTree.getNodes().forEach(this::normalizeNode);
-        talentTree.setUpgradeHandler((player, _) -> {
-            SimulatorPlayer simulatorPlayer = player.getBungeePlayer();
-            return purchaseNode(simulatorPlayer);
-        });
         talentTree.getButton("reset").onClick((player, _) -> {
             IDonateMenuModule donateMenu = WadaAddons.get().getMenuManager().getDonateMenu();
             donateMenu.openItem(ResetRebirthTalentTreeDonateProcessor.DONATE_ID, player);
         });
+
+        // The tree owns the balance (validateUpgrade/applyUpgrade) and the store only mirrors
+        // it, so no upgrade handler is needed. With usePoints=false the tree skips the cost
+        // check and charges nothing, making every node free, so fail fast on startup.
+        if (!talentTree.getRules().isUsePoints()) {
+            throw new IllegalStateException("The rebirth talent tree requires rules.usePoints=true");
+        }
     }
 
     private void normalizeNode(TalentNode uiNode) {
         RebirthTalentNode node = requireNode(uiNode.getNodeId());
 
-        StringBuilder builder = new StringBuilder();
+        StringJoiner joiner = new StringJoiner("\n");
         for (Reward reward : node.getRewards()) {
             Description description = rewardService.getDescription(null, null, reward);
-            builder.append("§r")
-                    .append(description.getDisplayName())
-                    .append(" - ")
-                    .append(description.getInfo())
-                    .append("\n");
+            joiner.add("§r" + description.getDisplayName()
+                    + " - "
+                    + description.getInfo());
         }
 
         Tooltip tooltip = Tooltip.builder()
-                .title("Награда")
-                .description(builder.toString())
+                .title(uiNode.getTitle())
+                .description("\n", "Награда", joiner.toString())
                 .build();
         uiNode.setTooltip(tooltip);
-    }
-
-    private int getUpgradePrice() {
-        return 1;
     }
 
     private RebirthTalentNode requireNode(String nodeId) {
@@ -101,36 +91,34 @@ public class TalentService {
         Player player = simulatorPlayer.getPlayer();
         PlayerRebirthStore store = simulatorPlayer.getRebirthStore();
 
-        PlayerTalentState talentState = talentTree.getState(player);
-        talentState.setAvailablePoints(store.getRebirthPoints());
+        // The store is the source of truth on open: the tree may still hold ranks and points
+        // from an earlier session. Build a fresh state instead of mutating the live object
+        // getState() returns, which survives a relog and would drag stale purchases back in.
+        PlayerTalentState talentState = new PlayerTalentState(store.getRebirthPoints());
         store.getRanks().forEach(talentState::setRank);
 
         talentTree.setState(player, talentState);
         Wada.get().getMenuManager().open(talentTree, player);
     }
 
-    private CompletableFuture<TalentUpgradeResult> purchaseNode(SimulatorPlayer simulatorPlayer) {
-        PlayerRebirthStore rebirthStore = simulatorPlayer.getRebirthStore();
-        int rebirthPoints = rebirthStore.getRebirthPoints();
-        int upgradePrice = getUpgradePrice();
-        if (rebirthPoints < upgradePrice) {
-            return CompletableFuture.completedFuture(TalentUpgradeResult.fail(TalentUpgradeStatus.NOT_ENOUGH_CURRENCY));
-        }
-
-        rebirthStore.setRebirthPoints(rebirthPoints - upgradePrice);
-        return CompletableFuture.completedFuture(TalentUpgradeResult.ok());
-    }
-
     public void upgradeNode(SimulatorPlayer simulatorPlayer,
                             String nodeId,
                             int newRank) {
-        RebirthTalentNode node = requireNode(nodeId);
         PlayerRebirthStore rebirthStore = simulatorPlayer.getRebirthStore();
+
+        // The tree already charged this in applyUpgrade before firing the event. Debit the
+        // same cost here as a delta rather than copying its balance: a rebirth grant can land
+        // while the menu is open, and a copy would silently erase it. Anything that can throw
+        // must stay above, or the points are spent with no store record and open() would then
+        // restore the old balance.
+        int cost = talentTree.getNode(nodeId).getCostForRank(newRank);
+        rebirthStore.setRebirthPoints(rebirthStore.getRebirthPoints() - cost);
         rebirthStore.addUpgrade(nodeId, newRank);
 
+        RebirthTalentNode node = requireNode(nodeId);
         rewardService.reward(node, simulatorPlayer);
-        log.info("Upgraded talent node. playerId={}, nodeId={}, newRank={}",
-                simulatorPlayer.getId(), nodeId, newRank);
+        log.info("Upgraded talent node. playerId={}, nodeId={}, newRank={}, cost={}, rebirthPoints={}",
+                simulatorPlayer.getId(), nodeId, newRank, cost, rebirthStore.getRebirthPoints());
     }
 
     public void resetTree(SimulatorPlayer simulatorPlayer) {
