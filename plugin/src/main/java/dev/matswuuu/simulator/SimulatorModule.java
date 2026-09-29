@@ -546,6 +546,9 @@ public abstract class SimulatorModule<T extends ConfigModule> extends AbstractMo
         requirementService.registerListener(new TeleportToWorldRequirementListener() {{
             addDelegate(guideRequirementDelegateListener);
         }});
+        requirementService.registerListener(new JoinEventRequirementListener() {{
+            addDelegate(guideRequirementDelegateListener);
+        }});
         requirementService.registerListener(new RebornRequirementListener() {{
             addDelegate(guideRequirementDelegateListener);
         }});
@@ -584,7 +587,7 @@ public abstract class SimulatorModule<T extends ConfigModule> extends AbstractMo
         this.glossaryService = new GlossaryService();
         this.notificationService = new NotificationService(messageService);
 
-        this.eventService = new EventService(socketClient, objectMapper, worldService, configModule.getEventConfig());
+        this.eventService = new EventService(socketClient, objectMapper, worldService, configModule.getEventConfig(), requirementService);
         Bukkit.getScheduler().runTaskTimer(plugin, () -> {
             eventService.checkPortalIntersection(eventMenu);
             eventService.updateTexts();
