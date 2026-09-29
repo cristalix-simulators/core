@@ -5,9 +5,9 @@ import dev.matswuuu.simulator.guide.GuideState;
 import dev.matswuuu.simulator.guide.requirement.BuyShopProductRequirement;
 import dev.matswuuu.simulator.number.BigNumber;
 import dev.matswuuu.simulator.player.SimulatorPlayer;
-import dev.matswuuu.simulator.requriement.RequirementListener;
-import dev.matswuuu.simulator.requriement.config.Requirement;
-import dev.matswuuu.simulator.requriement.context.GuideRequirementContext;
+import dev.matswuuu.simulator.requirement.RequirementListener;
+import dev.matswuuu.simulator.requirement.config.Requirement;
+import dev.matswuuu.simulator.requirement.context.GuideRequirementContext;
 
 public class GuideShopRequirementListener implements RequirementListener<GuideRequirementContext> {
 

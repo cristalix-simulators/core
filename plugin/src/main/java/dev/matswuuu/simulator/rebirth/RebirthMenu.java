@@ -2,10 +2,10 @@ package dev.matswuuu.simulator.rebirth;
 
 import dev.matswuuu.message.MessageService;
 import dev.matswuuu.simulator.player.SimulatorPlayer;
-import dev.matswuuu.simulator.requriement.context.RebirthRequirementContext;
+import dev.matswuuu.simulator.requirement.context.RebirthRequirementContext;
 import dev.matswuuu.simulator.util.Description;
-import dev.matswuuu.simulator.requriement.RequirementService;
-import dev.matswuuu.simulator.requriement.config.Requirement;
+import dev.matswuuu.simulator.requirement.RequirementService;
+import dev.matswuuu.simulator.requirement.config.Requirement;
 import dev.matswuuu.simulator.reward.RewardService;
 import dev.matswuuu.simulator.reward.config.Reward;
 

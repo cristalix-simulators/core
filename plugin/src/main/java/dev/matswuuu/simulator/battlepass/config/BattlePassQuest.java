@@ -1,6 +1,6 @@
 package dev.matswuuu.simulator.battlepass.config;
 
-import dev.matswuuu.simulator.requriement.config.Requirement;
+import dev.matswuuu.simulator.requirement.config.Requirement;
 import jakarta.validation.Valid;
 import jakarta.validation.constraints.NotNull;
 import jakarta.validation.constraints.Positive;

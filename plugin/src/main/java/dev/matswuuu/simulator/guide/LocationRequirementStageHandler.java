@@ -3,7 +3,7 @@ package dev.matswuuu.simulator.guide;
 import dev.matswuuu.simulator.guide.config.GuideStage;
 import dev.matswuuu.simulator.guide.requirement.LocationRequirement;
 import dev.matswuuu.simulator.player.SimulatorPlayer;
-import dev.matswuuu.simulator.requriement.config.Requirement;
+import dev.matswuuu.simulator.requirement.config.Requirement;
 import gg.cristalix.wada.Wada;
 import gg.cristalix.wada.color.palette.Palette;
 import gg.cristalix.wada.component.patharrow.data.PathArrow;

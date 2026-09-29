@@ -1,8 +1,8 @@
 package dev.matswuuu.simulator.quest;
 
 import dev.matswuuu.simulator.number.BigNumber;
-import dev.matswuuu.simulator.requriement.HasRequirements;
-import dev.matswuuu.simulator.requriement.config.Requirement;
+import dev.matswuuu.simulator.requirement.HasRequirements;
+import dev.matswuuu.simulator.requirement.config.Requirement;
 import dev.matswuuu.simulator.reward.HasRewards;
 import dev.matswuuu.simulator.reward.config.Reward;
 import lombok.Data;

@@ -6,8 +6,8 @@ import dev.matswuuu.simulator.quest.config.QuestBranchDefinition;
 import dev.matswuuu.simulator.quest.config.QuestConfig;
 import dev.matswuuu.simulator.quest.config.QuestDefinition;
 import dev.matswuuu.simulator.quest.config.QuestMenuSettings;
-import dev.matswuuu.simulator.requriement.RequirementService;
-import dev.matswuuu.simulator.requriement.config.Requirement;
+import dev.matswuuu.simulator.requirement.RequirementService;
+import dev.matswuuu.simulator.requirement.config.Requirement;
 import dev.matswuuu.simulator.reward.RewardService;
 import lombok.extern.slf4j.Slf4j;
 

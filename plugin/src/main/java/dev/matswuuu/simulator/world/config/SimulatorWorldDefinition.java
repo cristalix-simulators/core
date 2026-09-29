@@ -1,6 +1,6 @@
 package dev.matswuuu.simulator.world.config;
 
-import dev.matswuuu.simulator.requriement.config.Requirement;
+import dev.matswuuu.simulator.requirement.config.Requirement;
 import dev.matswuuu.simulator.visual.display.texture.TextureDisplay;
 import dev.matswuuu.simulator.world.config.worldentity.WorldEntityMetadataDefinition;
 import jakarta.validation.Valid;

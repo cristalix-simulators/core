@@ -8,7 +8,7 @@ import dev.matswuuu.simulator.guide.requirement.TalkWithNpcRequirement;
 import dev.matswuuu.simulator.guide.requirement.handler.TalkWithNpcRequirementHandler;
 import dev.matswuuu.simulator.number.BigNumber;
 import dev.matswuuu.simulator.player.SimulatorPlayer;
-import dev.matswuuu.simulator.requriement.config.Requirement;
+import dev.matswuuu.simulator.requirement.config.Requirement;
 import gg.cristalix.wada.Wada;
 import gg.cristalix.wada.common.mouse.MouseButton;
 import gg.cristalix.wada.component.dialog.data.Dialog;
