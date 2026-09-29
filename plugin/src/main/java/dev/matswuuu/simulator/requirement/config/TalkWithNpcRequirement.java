@@ -11,6 +11,9 @@ import lombok.EqualsAndHashCode;
 @EqualsAndHashCode(callSuper = true)
 public class TalkWithNpcRequirement extends Requirement implements LocationRequirement {
 
+    public static final String NPC_KEY = "npcKey";
+    public static final String COUNT = "count";
+
     @NotBlank
     private String npcKey;
     @Valid
