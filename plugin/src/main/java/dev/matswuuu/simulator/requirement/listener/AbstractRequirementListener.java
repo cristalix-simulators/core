@@ -21,11 +21,11 @@ public abstract class AbstractRequirementListener<
     protected abstract BigNumber getCount(Context context);
 
     @SuppressWarnings("unchecked")
-    protected <C extends RequirementContext> Optional<Delegate<C>> findDelegate(RequirementContext context) {
+    protected <T extends RequirementContext> Optional<Delegate<T>> findDelegate(RequirementContext context) {
         return delegates.stream()
                 .filter(delegate -> delegate.supports(context))
                 .findFirst()
-                .map(delegate -> (Delegate<C>) delegate);
+                .map(delegate -> (Delegate<T>) delegate);
     }
 
     @Override
