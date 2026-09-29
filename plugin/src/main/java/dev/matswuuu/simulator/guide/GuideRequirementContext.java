@@ -1,7 +1,6 @@
-package dev.matswuuu.simulator.requirement.context;
+package dev.matswuuu.simulator.guide;
 
 import dev.matswuuu.simulator.requirement.PlayerRequirementContext;
-import dev.matswuuu.simulator.guide.GuideState;
 import dev.matswuuu.simulator.guide.config.GuideStage;
 import dev.matswuuu.simulator.number.BigNumber;
 import dev.matswuuu.simulator.player.SimulatorPlayer;

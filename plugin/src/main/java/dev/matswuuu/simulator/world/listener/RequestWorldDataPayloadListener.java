@@ -4,7 +4,7 @@ import dev.matswuuu.config.ConfigSupplier;
 import dev.matswuuu.message.MessageService;
 import dev.matswuuu.message.PayloadListener;
 import dev.matswuuu.simulator.player.SimulatorPlayer;
-import dev.matswuuu.simulator.requirement.context.WorldRequirementContext;
+import dev.matswuuu.simulator.world.WorldRequirementContext;
 import dev.matswuuu.simulator.util.Description;
 import dev.matswuuu.simulator.requirement.RequirementService;
 import dev.matswuuu.simulator.world.SimulatorWorld;

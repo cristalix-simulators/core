@@ -1,10 +1,8 @@
-package dev.matswuuu.simulator.requirement.context;
+package dev.matswuuu.simulator.quest;
 
 import dev.matswuuu.simulator.requirement.PlayerRequirementContext;
 import dev.matswuuu.simulator.number.BigNumber;
 import dev.matswuuu.simulator.player.SimulatorPlayer;
-import dev.matswuuu.simulator.quest.PlayerQuestStore;
-import dev.matswuuu.simulator.quest.QuestData;
 import dev.matswuuu.simulator.requirement.config.Requirement;
 import dev.matswuuu.simulator.requirement.handler.RequirementHandler;
 import lombok.Getter;

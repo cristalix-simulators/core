@@ -14,7 +14,7 @@ import dev.matswuuu.simulator.player.SimulatorPlayerInventory;
 import dev.matswuuu.simulator.player.SimulatorPlayerService;
 import dev.matswuuu.simulator.requirement.RequirementListener;
 import dev.matswuuu.simulator.requirement.RequirementService;
-import dev.matswuuu.simulator.requirement.context.GuideRequirementContext;
+import dev.matswuuu.simulator.guide.GuideRequirementContext;
 import dev.matswuuu.simulator.util.NumberUtils;
 import dev.matswuuu.simulator.util.WeightedRandomPicker;
 import dev.matswuuu.simulator.world.SimulatorWorldService;

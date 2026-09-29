@@ -1,7 +1,6 @@
-package dev.matswuuu.simulator.requirement.context;
+package dev.matswuuu.simulator.battlepass;
 
 import dev.matswuuu.simulator.requirement.PlayerRequirementContext;
-import dev.matswuuu.simulator.battlepass.PlayerBattlePassStore;
 import dev.matswuuu.simulator.battlepass.config.BattlePassQuest;
 import dev.matswuuu.simulator.battlepass.config.BattlePassQuestCategory;
 import dev.matswuuu.simulator.number.BigNumber;

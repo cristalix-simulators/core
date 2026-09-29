@@ -5,7 +5,6 @@ import dev.matswuuu.simulator.player.SimulatorPlayer;
 import dev.matswuuu.simulator.rebirth.config.RebirthConfig;
 import dev.matswuuu.simulator.rebirth.config.RebirthLevelProperties;
 import dev.matswuuu.simulator.requirement.RequirementService;
-import dev.matswuuu.simulator.requirement.context.RebirthRequirementContext;
 import dev.matswuuu.simulator.reward.RewardService;
 import lombok.Getter;
 import lombok.Setter;
