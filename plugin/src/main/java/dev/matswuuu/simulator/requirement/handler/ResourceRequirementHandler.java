@@ -1,4 +1,4 @@
-package dev.matswuuu.simulator.requirement.handler.player;
+package dev.matswuuu.simulator.requirement.handler;
 
 import dev.matswuuu.simulator.game.GameObjectService;
 import dev.matswuuu.simulator.game.resource.GameResource;
@@ -8,14 +8,13 @@ import dev.matswuuu.simulator.player.SimulatorPlayer;
 import dev.matswuuu.simulator.requirement.PlayerRequirementContext;
 import dev.matswuuu.simulator.util.Description;
 import dev.matswuuu.simulator.requirement.config.ResourceRequirement;
-import dev.matswuuu.simulator.requirement.handler.BigNumberRequirementHandler;
 
-public class PlayerResourceRequirementHandler
+public class ResourceRequirementHandler
         extends BigNumberRequirementHandler<PlayerRequirementContext, ResourceRequirement> {
 
     private final GameObjectService gameObjectService;
 
-    public PlayerResourceRequirementHandler(GameObjectService gameObjectService) {
+    public ResourceRequirementHandler(GameObjectService gameObjectService) {
         this.gameObjectService = gameObjectService;
     }
 

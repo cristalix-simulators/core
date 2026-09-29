@@ -1,20 +1,19 @@
-package dev.matswuuu.simulator.requirement.handler.player;
+package dev.matswuuu.simulator.requirement.handler;
 
 import dev.matswuuu.simulator.number.BigNumber;
 import dev.matswuuu.simulator.player.SimulatorPlayer;
 import dev.matswuuu.simulator.quest.QuestService;
 import dev.matswuuu.simulator.requirement.config.CompleteQuestRequirement;
 import dev.matswuuu.simulator.requirement.RequirementContext;
-import dev.matswuuu.simulator.requirement.handler.AbstractRequirementHandler;
 import dev.matswuuu.simulator.util.Description;
 import dev.matswuuu.simulator.util.Humanizer;
 
-public class PlayerCompleteQuestRequirementHandler
+public class CompleteQuestRequirementHandler
         extends AbstractRequirementHandler<RequirementContext, CompleteQuestRequirement> {
 
     private final QuestService questService;
 
-    public PlayerCompleteQuestRequirementHandler(QuestService questService) {
+    public CompleteQuestRequirementHandler(QuestService questService) {
         this.questService = questService;
     }
 

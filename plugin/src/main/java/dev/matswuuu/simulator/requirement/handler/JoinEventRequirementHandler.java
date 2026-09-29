@@ -1,12 +1,11 @@
-package dev.matswuuu.simulator.requirement.handler.player;
+package dev.matswuuu.simulator.requirement.handler;
 
 import dev.matswuuu.simulator.number.BigNumber;
 import dev.matswuuu.simulator.requirement.config.JoinEventRequirement;
 import dev.matswuuu.simulator.requirement.RequirementContext;
-import dev.matswuuu.simulator.requirement.handler.AbstractRequirementHandler;
 import dev.matswuuu.simulator.util.Description;
 
-public class PlayerJoinEventRequirementHandler
+public class JoinEventRequirementHandler
         extends AbstractRequirementHandler<RequirementContext, JoinEventRequirement> {
 
     @Override
