@@ -1,16 +1,15 @@
-package dev.matswuuu.simulator.guide.requirement;
+package dev.matswuuu.simulator.requirement.config;
 
-import dev.matswuuu.simulator.requirement.config.Requirement;
 import jakarta.validation.constraints.NotBlank;
 import lombok.Data;
 import lombok.EqualsAndHashCode;
 
 @EqualsAndHashCode(callSuper = true)
 @Data
-public class GoToPointRequirement extends Requirement implements LocationRequirement {
+public class InteractEntityRequirement extends Requirement implements LocationRequirement {
 
     @NotBlank
-    private String pointName;
+    private String key;
     private boolean showPathArrow;
     private boolean showMarker;
     private boolean showWaypointArrow;

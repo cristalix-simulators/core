@@ -1,10 +1,9 @@
-package dev.matswuuu.simulator.guide.requirement.handler;
+package dev.matswuuu.simulator.requirement.handler;
 
 import dev.matswuuu.simulator.guide.TargetProvider;
-import dev.matswuuu.simulator.guide.requirement.GoToPointRequirement;
+import dev.matswuuu.simulator.requirement.config.GoToPointRequirement;
 import dev.matswuuu.simulator.number.BigNumber;
 import dev.matswuuu.simulator.requirement.RequirementContext;
-import dev.matswuuu.simulator.requirement.handler.AbstractRequirementHandler;
 import dev.matswuuu.simulator.util.Description;
 import dev.matswuuu.simulator.world.SimulatorWorld;
 import dev.matswuuu.simulator.world.SimulatorWorldService;

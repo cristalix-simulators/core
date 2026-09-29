@@ -1,9 +1,8 @@
-package dev.matswuuu.simulator.guide.requirement.handler;
+package dev.matswuuu.simulator.requirement.handler;
 
-import dev.matswuuu.simulator.guide.requirement.AwakeObjectRequirement;
+import dev.matswuuu.simulator.requirement.config.AwakeObjectRequirement;
 import dev.matswuuu.simulator.number.BigNumber;
 import dev.matswuuu.simulator.requirement.RequirementContext;
-import dev.matswuuu.simulator.requirement.handler.AbstractRequirementHandler;
 import dev.matswuuu.simulator.util.Description;
 
 public class AwakeObjectRequirementHandler

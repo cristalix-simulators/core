@@ -2,7 +2,7 @@ package dev.matswuuu.simulator.guide.requirement.listener;
 
 import dev.matswuuu.simulator.guide.GuideService;
 import dev.matswuuu.simulator.guide.GuideState;
-import dev.matswuuu.simulator.guide.requirement.BuyShopProductRequirement;
+import dev.matswuuu.simulator.requirement.config.BuyShopProductRequirement;
 import dev.matswuuu.simulator.number.BigNumber;
 import dev.matswuuu.simulator.player.SimulatorPlayer;
 import dev.matswuuu.simulator.requirement.RequirementListener;
