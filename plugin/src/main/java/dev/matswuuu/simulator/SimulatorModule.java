@@ -470,7 +470,7 @@ public abstract class SimulatorModule<T extends ConfigModule> extends AbstractMo
 
         this.resourcePackService = new ResourcePackService(executor, configModule.getResourcePackConfig());
         this.permissionService = new PermissionService(configModule.getPermissionConfig());
-        this.whitelistService = new WhitelistService(configModule.getWhitelistConfig());
+        this.whitelistService = new WhitelistService(configModule.getWhitelistConfig(), permissionService);
         this.donateService = new DonateService(invoiceService, couponsService, configModule.getDonateConfig());
         this.vipService = new VipService(tabService);
         this.leaderboardService = new LeaderboardService(permissionService, playerDataService, configModule.getLeaderboardConfig());
