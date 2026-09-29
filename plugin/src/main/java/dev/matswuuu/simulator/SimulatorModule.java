@@ -646,7 +646,11 @@ public abstract class SimulatorModule<T extends ConfigModule> extends AbstractMo
         requirementService.registerHandler(talkWithNpcRequirementHandler);
         requirementService.registerHandler(new ResourceRequirementHandler(gameObjectService));
         requirementService.registerHandler(new RebirthRequirementHandler());
-        requirementService.registerHandler(new RebornRequirementHandler());
+        requirementService.registerHandler(new RebornRequirementHandler() {{
+            addDelegate(QuestRequirementContext.HANDLER);
+            addDelegate(GuideRequirementContext.HANDLER);
+            addDelegate(BattlePassRequirementContext.HANDLER);
+        }});
         requirementService.registerHandler(new TeleportToWorldRequirementHandler(worldService) {{
             addDelegate(QuestRequirementContext.HANDLER);
             addDelegate(GuideRequirementContext.HANDLER);

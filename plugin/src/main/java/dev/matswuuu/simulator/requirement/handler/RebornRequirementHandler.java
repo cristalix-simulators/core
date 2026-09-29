@@ -7,18 +7,11 @@ import dev.matswuuu.simulator.requirement.PlayerRequirementContext;
 import dev.matswuuu.simulator.util.Description;
 
 public class RebornRequirementHandler
-        implements RequirementHandler<PlayerRequirementContext, RebornRequirement> {
+        extends AbstractRequirementHandler<PlayerRequirementContext, RebornRequirement> {
 
     @Override
     public BigNumber getRequired(RebornRequirement requirement) {
-        return new BigNumber(Math.max(1, requirement.getTimes()));
-    }
-
-    @Override
-    public BigNumber getCompleted(PlayerRequirementContext context,
-                                  RebornRequirement requirement) {
-        SimulatorPlayer target = context.getSimulatorPlayer();
-        return new BigNumber(target.getRebirth());
+        return new BigNumber(requirement.getTimes());
     }
 
     @Override
