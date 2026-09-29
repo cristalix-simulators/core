@@ -6,9 +6,9 @@ import dev.matswuuu.message.MessageService;
 import dev.matswuuu.simulator.guide.config.GuideStage;
 import dev.matswuuu.simulator.guide.payload.GuideHudPayload;
 import dev.matswuuu.simulator.player.SimulatorPlayer;
-import dev.matswuuu.simulator.requriement.RequirementService;
-import dev.matswuuu.simulator.requriement.config.Requirement;
-import dev.matswuuu.simulator.requriement.context.GuideRequirementContext;
+import dev.matswuuu.simulator.requirement.RequirementService;
+import dev.matswuuu.simulator.requirement.config.Requirement;
+import dev.matswuuu.simulator.requirement.context.GuideRequirementContext;
 import dev.matswuuu.simulator.util.Description;
 
 import java.util.List;

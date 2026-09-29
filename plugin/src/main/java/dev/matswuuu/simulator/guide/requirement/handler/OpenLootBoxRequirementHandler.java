@@ -4,8 +4,8 @@ import dev.matswuuu.simulator.guide.requirement.OpenLootBoxRequirement;
 import dev.matswuuu.simulator.lootbox.LootBoxService;
 import dev.matswuuu.simulator.lootbox.ServerLootBox;
 import dev.matswuuu.simulator.number.BigNumber;
-import dev.matswuuu.simulator.requriement.context.RequirementContext;
-import dev.matswuuu.simulator.requriement.handler.AbstractRequirementHandler;
+import dev.matswuuu.simulator.requirement.RequirementContext;
+import dev.matswuuu.simulator.requirement.handler.AbstractRequirementHandler;
 import dev.matswuuu.simulator.util.Description;
 
 public class OpenLootBoxRequirementHandler

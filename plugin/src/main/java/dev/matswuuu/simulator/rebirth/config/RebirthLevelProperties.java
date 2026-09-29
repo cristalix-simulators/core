@@ -1,8 +1,8 @@
 package dev.matswuuu.simulator.rebirth.config;
 
 import dev.matswuuu.config.ConfigSupplier;
-import dev.matswuuu.simulator.requriement.HasRequirements;
-import dev.matswuuu.simulator.requriement.config.Requirement;
+import dev.matswuuu.simulator.requirement.HasRequirements;
+import dev.matswuuu.simulator.requirement.config.Requirement;
 import dev.matswuuu.simulator.stat.EnrichingStatsProvider;
 import dev.matswuuu.simulator.stat.Stat;
 import dev.matswuuu.simulator.reward.HasRewards;

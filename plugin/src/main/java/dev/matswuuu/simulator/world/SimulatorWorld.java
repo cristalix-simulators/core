@@ -1,7 +1,7 @@
 package dev.matswuuu.simulator.world;
 
-import dev.matswuuu.simulator.requriement.HasRequirements;
-import dev.matswuuu.simulator.requriement.config.Requirement;
+import dev.matswuuu.simulator.requirement.HasRequirements;
+import dev.matswuuu.simulator.requirement.config.Requirement;
 import dev.matswuuu.simulator.visual.display.texture.TextureDisplay;
 import lombok.Getter;
 import lombok.Setter;

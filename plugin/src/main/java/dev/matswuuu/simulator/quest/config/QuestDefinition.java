@@ -1,6 +1,6 @@
 package dev.matswuuu.simulator.quest.config;
 
-import dev.matswuuu.simulator.requriement.config.Requirement;
+import dev.matswuuu.simulator.requirement.config.Requirement;
 import dev.matswuuu.simulator.reward.HasRewards;
 import dev.matswuuu.simulator.reward.config.Reward;
 import jakarta.validation.Valid;
