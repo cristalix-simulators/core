@@ -132,7 +132,7 @@ import dev.matswuuu.simulator.player.listener.PlayerJoinEventListener;
 import dev.matswuuu.simulator.rebirth.talent.ResetRebirthTalentTreeDonateProcessor;
 import dev.matswuuu.simulator.requirement.RequirementService;
 import dev.matswuuu.simulator.requirement.config.GoToPointRequirement;
-import dev.matswuuu.simulator.guide.GuideRequirementListener;
+import dev.matswuuu.simulator.guide.GuideRequirementDelegateListener;
 import dev.matswuuu.simulator.requirement.config.TalkWithNpcRequirement;
 import dev.matswuuu.simulator.requirement.handler.CompleteQuestRequirementHandler;
 import dev.matswuuu.simulator.requirement.handler.JoinEventRequirementHandler;
@@ -525,18 +525,18 @@ public abstract class SimulatorModule<T extends ConfigModule> extends AbstractMo
         statService.registerEnrichingProvider(new StatReward.EnrichingProvider(() ->
                 configModule.getGuideConfig().get().getStages()));
 
-        GuideRequirementListener guideRequirementListener = new GuideRequirementListener(guideService);
+        GuideRequirementDelegateListener guideRequirementDelegateListener = new GuideRequirementDelegateListener(guideService);
         requirementService.registerListener(new GuideShopRequirementListener() {{
-            addDelegate(guideRequirementListener);
+            addDelegate(guideRequirementDelegateListener);
         }});
         requirementService.registerListener(new OpenLootBoxRequirementListener() {{
-            addDelegate(guideRequirementListener);
+            addDelegate(guideRequirementDelegateListener);
         }});
         requirementService.registerListener(new GuideAwakeRequirementListener() {{
-            addDelegate(guideRequirementListener);
+            addDelegate(guideRequirementDelegateListener);
         }});
         requirementService.registerListener(new TalkWithNpcRequirementListener(requirementService) {{
-            addDelegate(guideRequirementListener);
+            addDelegate(guideRequirementDelegateListener);
             addContextProvider(GuideRequirementContext::new);
             addContextProvider(BattlePassRequirementContext::new);
             addContextProvider(RebirthRequirementContext::new);

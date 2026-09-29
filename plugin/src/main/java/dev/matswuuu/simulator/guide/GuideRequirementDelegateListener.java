@@ -9,11 +9,12 @@ import dev.matswuuu.simulator.requirement.listener.AbstractRequirementListener;
 import java.util.Collection;
 import java.util.Collections;
 
-public class GuideRequirementListener implements AbstractRequirementListener.Delegate<GuideRequirementContext> {
+public class GuideRequirementDelegateListener
+        implements AbstractRequirementListener.Delegate<GuideRequirementContext> {
 
     private final GuideService guideService;
 
-    public GuideRequirementListener(GuideService guideService) {
+    public GuideRequirementDelegateListener(GuideService guideService) {
         this.guideService = guideService;
     }
 
