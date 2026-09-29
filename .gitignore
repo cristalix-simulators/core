@@ -45,3 +45,7 @@ bin/
 
 wada-mod.jar
 talent.zip
+
+# Log4j2 output. The plugin config writes logs/simulator.log relative to the working
+# directory, which is the server root in production and the module dir under :plugin:test.
+logs/
