@@ -1,12 +1,7 @@
 package dev.matswuuu.simulator;
 
 import dev.matswuuu.simulator.config.BaseConfigModule;
-import dev.matswuuu.simulator.config.ConfigModule;
-import dev.matswuuu.simulator.core.realm.RealmInitializer;
 import org.bukkit.plugin.Plugin;
-import ru.cristalix.core.CoreApi;
-import ru.cristalix.core.realm.IRealmService;
-import ru.cristalix.core.realm.RealmStatus;
 import tools.jackson.databind.ObjectMapper;
 
 import java.util.concurrent.Executors;
