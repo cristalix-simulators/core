@@ -2,6 +2,7 @@ package dev.matswuuu.simulator;
 
 import com.destroystokyo.paper.PaperConfig;
 import dev.matswuuu.fakeentity.FakeEntityAPI;
+import dev.matswuuu.simulator.logging.SimulatorLoggingModule;
 import dev.matswuuu.simulator.world.zone.ZoneIntersectionListener;
 import net.cristalix.paper.DefaultChunkData;
 import net.cristalix.paper.biome.EmptyChunkBiome;
@@ -12,14 +13,17 @@ import org.bukkit.Bukkit;
 import org.bukkit.plugin.java.JavaPlugin;
 import org.spigotmc.SpigotConfig;
 
-import java.util.HashSet;
+import java.util.ArrayList;
+import java.util.Collections;
+import java.util.LinkedHashSet;
+import java.util.List;
 import java.util.Set;
 
 public abstract class SimulatorPlugin extends JavaPlugin {
 
     public static final String PROFILE = System.getenv("PROFILE");
     public static final String NAMESPACE = System.getenv("SIMULATOR_NAMESPACE");
-    private final Set<AppModule> modules = new HashSet<>();
+    private final Set<AppModule> modules = new LinkedHashSet<>();
     private FakeEntityAPI fakeEntityApi;
 
     public SimulatorPlugin() {
@@ -63,13 +67,16 @@ public abstract class SimulatorPlugin extends JavaPlugin {
 
     @Override
     public final void onEnable() {
+        registerModule(new SimulatorLoggingModule(NAMESPACE));
         fakeEntityApi = FakeEntityAPI.init(this);
         init();
     }
 
     @Override
     public final void onDisable() {
-        for (AppModule module : modules) {
+        List<AppModule> registered = new ArrayList<>(modules);
+        Collections.reverse(registered);
+        for (AppModule module : registered) {
             module.destroy();
         }
         fakeEntityApi.shutdown();
