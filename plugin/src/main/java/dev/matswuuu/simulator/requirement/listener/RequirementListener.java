@@ -1,4 +1,4 @@
-package dev.matswuuu.simulator.requirement;
+package dev.matswuuu.simulator.requirement.listener;
 
 import dev.matswuuu.simulator.requirement.config.Requirement;
 import dev.matswuuu.simulator.requirement.RequirementContext;

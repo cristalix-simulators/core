@@ -93,9 +93,10 @@ import dev.matswuuu.simulator.requirement.handler.InteractEntityRequirementHandl
 import dev.matswuuu.simulator.requirement.handler.OpenLootBoxRequirementHandler;
 import dev.matswuuu.simulator.requirement.handler.TalkWithNpcRequirementHandler;
 import dev.matswuuu.simulator.guide.listener.PlayerFlexibleNpcInteractGuideEventListener;
-import dev.matswuuu.simulator.guide.requirement.listener.GuideAwakeRequirementListener;
-import dev.matswuuu.simulator.guide.requirement.listener.GuideLootBoxRequirementListener;
-import dev.matswuuu.simulator.guide.requirement.listener.GuideShopRequirementListener;
+import dev.matswuuu.simulator.guide.GuideRequirementListener;
+import dev.matswuuu.simulator.requirement.listener.GuideAwakeRequirementListener;
+import dev.matswuuu.simulator.requirement.listener.GuideShopRequirementListener;
+import dev.matswuuu.simulator.requirement.listener.OpenLootBoxRequirementListener;
 import dev.matswuuu.simulator.guide.requirement.listener.TalkWithNpcInteractListener;
 import dev.matswuuu.simulator.glossary.GlossaryMenu;
 import dev.matswuuu.simulator.glossary.GlossaryService;
@@ -531,9 +532,16 @@ public abstract class SimulatorModule<T extends ConfigModule> extends AbstractMo
         statService.registerEnrichingProvider(new StatReward.EnrichingProvider(() ->
                 configModule.getGuideConfig().get().getStages()));
 
-        requirementService.registerListener(new GuideShopRequirementListener(guideService));
-        requirementService.registerListener(new GuideLootBoxRequirementListener(guideService));
-        requirementService.registerListener(new GuideAwakeRequirementListener(guideService));
+        GuideRequirementListener guideRequirementListener = new GuideRequirementListener(guideService);
+        requirementService.registerListener(new GuideShopRequirementListener() {{
+            addDelegate(guideRequirementListener);
+        }});
+        requirementService.registerListener(new OpenLootBoxRequirementListener() {{
+            addDelegate(guideRequirementListener);
+        }});
+        requirementService.registerListener(new GuideAwakeRequirementListener() {{
+            addDelegate(guideRequirementListener);
+        }});
         LocationRequirementStageHandler locationStageHandler = new LocationRequirementStageHandler();
         locationStageHandler.registerTargetProvider(GoToPointRequirement.class, goToPointRequirementHandler);
         locationStageHandler.registerTargetProvider(InteractEntityRequirement.class, interactEntityRequirementHandler);
