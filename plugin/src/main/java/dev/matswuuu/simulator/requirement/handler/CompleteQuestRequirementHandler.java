@@ -6,7 +6,6 @@ import dev.matswuuu.simulator.quest.QuestService;
 import dev.matswuuu.simulator.requirement.config.CompleteQuestRequirement;
 import dev.matswuuu.simulator.requirement.RequirementContext;
 import dev.matswuuu.simulator.util.Description;
-import dev.matswuuu.simulator.util.Humanizer;
 
 public class CompleteQuestRequirementHandler
         extends AbstractRequirementHandler<RequirementContext, CompleteQuestRequirement> {

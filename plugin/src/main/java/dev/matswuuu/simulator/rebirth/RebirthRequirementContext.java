@@ -1,8 +1,8 @@
 package dev.matswuuu.simulator.rebirth;
 
-import dev.matswuuu.simulator.requirement.PlayerRequirementContext;
 import dev.matswuuu.simulator.player.SimulatorPlayer;
 import dev.matswuuu.simulator.rebirth.config.RebirthLevelProperties;
+import dev.matswuuu.simulator.requirement.PlayerRequirementContext;
 import lombok.Getter;
 
 @Getter
