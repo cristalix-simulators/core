@@ -7,7 +7,7 @@ import dev.matswuuu.simulator.number.BigNumber;
 import dev.matswuuu.simulator.player.SimulatorPlayer;
 import dev.matswuuu.simulator.requirement.RequirementListener;
 import dev.matswuuu.simulator.requirement.config.Requirement;
-import dev.matswuuu.simulator.requirement.context.GuideRequirementContext;
+import dev.matswuuu.simulator.guide.GuideRequirementContext;
 
 public class GuideShopRequirementListener implements RequirementListener<GuideRequirementContext> {
 

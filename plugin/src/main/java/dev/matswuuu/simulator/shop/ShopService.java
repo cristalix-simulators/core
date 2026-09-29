@@ -11,7 +11,7 @@ import dev.matswuuu.simulator.player.SimulatorPlayer;
 import dev.matswuuu.simulator.player.SimulatorPlayerService;
 import dev.matswuuu.simulator.requirement.RequirementListener;
 import dev.matswuuu.simulator.requirement.RequirementService;
-import dev.matswuuu.simulator.requirement.context.GuideRequirementContext;
+import dev.matswuuu.simulator.guide.GuideRequirementContext;
 import dev.matswuuu.simulator.shop.config.ShopCategoryDefinition;
 import dev.matswuuu.simulator.shop.config.ShopConfig;
 import dev.matswuuu.simulator.shop.config.ShopDefinition;

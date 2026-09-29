@@ -1,7 +1,6 @@
 package dev.matswuuu.simulator.awakening;
 
 import dev.matswuuu.config.ConfigSupplier;
-import dev.matswuuu.simulator.awakening.Awakened;
 import dev.matswuuu.simulator.awakening.config.AwakeningConfig;
 import dev.matswuuu.simulator.awakening.config.AwakeningMachine;
 import dev.matswuuu.simulator.awakening.config.AwakeningProtectionCatalystDefinition;
@@ -15,7 +14,7 @@ import dev.matswuuu.simulator.rare.HasRarity;
 import dev.matswuuu.simulator.rare.Rarity;
 import dev.matswuuu.simulator.requirement.RequirementListener;
 import dev.matswuuu.simulator.requirement.RequirementService;
-import dev.matswuuu.simulator.requirement.context.GuideRequirementContext;
+import dev.matswuuu.simulator.guide.GuideRequirementContext;
 import dev.matswuuu.simulator.stat.HasStats;
 import dev.matswuuu.simulator.util.RarityUtils;
 import dev.matswuuu.simulator.visual.VisualObject;
