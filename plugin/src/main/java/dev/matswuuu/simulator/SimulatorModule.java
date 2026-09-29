@@ -89,7 +89,6 @@ import dev.matswuuu.simulator.requirement.config.*;
 import dev.matswuuu.simulator.requirement.handler.AwakeObjectRequirementHandler;
 import dev.matswuuu.simulator.requirement.handler.BuyShopProductRequirementHandler;
 import dev.matswuuu.simulator.requirement.handler.GoToPointRequirementHandler;
-import dev.matswuuu.simulator.requirement.handler.InteractEntityRequirementHandler;
 import dev.matswuuu.simulator.requirement.handler.OpenLootBoxRequirementHandler;
 import dev.matswuuu.simulator.requirement.handler.TalkWithNpcRequirementHandler;
 import dev.matswuuu.simulator.guide.listener.PlayerFlexibleNpcInteractGuideEventListener;
@@ -514,11 +513,6 @@ public abstract class SimulatorModule<T extends ConfigModule> extends AbstractMo
             addDelegate(GuideRequirementContext.HANDLER);
             addDelegate(BattlePassRequirementContext.HANDLER);
         }};
-        InteractEntityRequirementHandler interactEntityRequirementHandler = new InteractEntityRequirementHandler() {{
-            addDelegate(QuestRequirementContext.HANDLER);
-            addDelegate(GuideRequirementContext.HANDLER);
-            addDelegate(BattlePassRequirementContext.HANDLER);
-        }};
         TalkWithNpcRequirementHandler talkWithNpcRequirementHandler = new TalkWithNpcRequirementHandler() {{
             addDelegate(QuestRequirementContext.HANDLER);
             addDelegate(GuideRequirementContext.HANDLER);
@@ -552,7 +546,6 @@ public abstract class SimulatorModule<T extends ConfigModule> extends AbstractMo
         }});
         LocationRequirementStageHandler locationStageHandler = new LocationRequirementStageHandler();
         locationStageHandler.registerTargetProvider(GoToPointRequirement.class, goToPointRequirementHandler);
-        locationStageHandler.registerTargetProvider(InteractEntityRequirement.class, interactEntityRequirementHandler);
         locationStageHandler.registerTargetProvider(TalkWithNpcRequirement.class, talkWithNpcRequirementHandler);
         guideService.registerStageHandler(locationStageHandler);
         guideService.registerStageHandler(new TalkWithNpcStageHandler());
@@ -650,7 +643,6 @@ public abstract class SimulatorModule<T extends ConfigModule> extends AbstractMo
         this.remoteMenu = new RemoteMenu();
 
         requirementService.registerHandler(goToPointRequirementHandler);
-        requirementService.registerHandler(interactEntityRequirementHandler);
         requirementService.registerHandler(talkWithNpcRequirementHandler);
         requirementService.registerHandler(new ResourceRequirementHandler(gameObjectService));
         requirementService.registerHandler(new RebirthRequirementHandler());
