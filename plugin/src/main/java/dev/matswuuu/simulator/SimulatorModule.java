@@ -105,7 +105,6 @@ import dev.matswuuu.simulator.glossary.listener.PlayerFlexibleNpcInteractGlossar
 import dev.matswuuu.simulator.glossary.listener.RequestGlossaryItemsPayloadListener;
 import dev.matswuuu.simulator.leaderboard.LeaderboardService;
 import dev.matswuuu.simulator.leaderboard.command.LeaderboardCommand;
-import dev.matswuuu.simulator.leaderboard.listener.PlayerJoinLeaderboardEventListener;
 import dev.matswuuu.simulator.lootbox.LootBoxDonateProcessor;
 import dev.matswuuu.simulator.lootbox.LootBoxMenu;
 import dev.matswuuu.simulator.lootbox.LootBoxService;
@@ -321,7 +320,6 @@ public abstract class SimulatorModule<T extends ConfigModule> extends AbstractMo
         pluginManager.registerEvents(new CancellablePlayerListener(worldService), plugin);
         pluginManager.registerEvents(new PermissionListener(permissionService), plugin);
         pluginManager.registerEvents(new WhitelistListener(whitelistService, IPermissionService.get(), coreApi.bus()), plugin);
-        pluginManager.registerEvents(new PlayerJoinLeaderboardEventListener(leaderboardService), plugin);
         pluginManager.registerEvents(new VisualObjectListener(visualObjectService), plugin);
         pluginManager.registerEvents(new RebirthTalentListener(talentService), plugin);
         pluginManager.registerEvents(new PlayerChatListener(IRealmService.get(), coreApi.getSocketClient(), chatService), plugin);

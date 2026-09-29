@@ -16,6 +16,7 @@ import dev.matswuuu.simulator.game.resource.GameResource;
 import dev.matswuuu.simulator.game.resource.config.GameResourceConfig;
 import dev.matswuuu.simulator.game.resource.config.GameResourceDefinition;
 import dev.matswuuu.simulator.guide.GuideService;
+import dev.matswuuu.simulator.leaderboard.LeaderboardService;
 import dev.matswuuu.simulator.notification.NotificationService;
 import dev.matswuuu.simulator.number.BigNumber;
 import dev.matswuuu.simulator.queue.QueueTransferKeys;
@@ -65,6 +66,7 @@ public abstract class SimulatorPlayerInitializer<T extends SimulatorPlayer> {
     protected final RebirthService rebirthService;
     protected final VipService vipService;
     protected final ChatService chatService;
+    protected final LeaderboardService leaderboardService;
 
     protected SimulatorPlayerInitializer(String bindCategory,
                                          SimulatorWorldService worldService,
@@ -85,7 +87,8 @@ public abstract class SimulatorPlayerInitializer<T extends SimulatorPlayer> {
                                          BoosterService boosterService,
                                          RebirthService rebirthService,
                                          VipService vipService,
-                                         ChatService chatService) {
+                                         ChatService chatService,
+                                         LeaderboardService leaderboardService) {
         this.bindCategory = bindCategory;
         this.worldService = worldService;
         this.playerService = playerService;
@@ -106,6 +109,7 @@ public abstract class SimulatorPlayerInitializer<T extends SimulatorPlayer> {
         this.rebirthService = rebirthService;
         this.vipService = vipService;
         this.chatService = chatService;
+        this.leaderboardService = leaderboardService;
     }
 
     public void addKeyBindings(KeyBinding... keyBindings) {
@@ -166,6 +170,7 @@ public abstract class SimulatorPlayerInitializer<T extends SimulatorPlayer> {
         }
 
         Wada.get().getKeyBindingManager().add(player, keyBindings);
+        leaderboardService.updateSelfLeaderboards(player);
     }
 
     public void initializeMods(T simulatorPlayer) {
