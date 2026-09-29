@@ -8,6 +8,8 @@ import lombok.EqualsAndHashCode;
 @Data
 public class TeleportToWorldRequirement extends Requirement {
 
+    public static final String WORLD_NAME = "worldName";
+
     @NotBlank
     private String worldName;
 
