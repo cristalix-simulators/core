@@ -47,6 +47,7 @@ public abstract class AbstractRequirementListener<
         Delegate<C> delegate = this.<C>findDelegate(context)
                 .orElseThrow();
         delegate.getRequirements(context).stream()
+                .filter(targetRequirement::isInstance)
                 .filter(requirement -> supports(requirement, listenerContext))
                 .forEach(requirement -> delegate.addProgress(context, requirement, count));
     }
