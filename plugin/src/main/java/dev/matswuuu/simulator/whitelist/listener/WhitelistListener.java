@@ -6,12 +6,24 @@ import org.bukkit.event.Listener;
 import ru.cristalix.core.CoreApi;
 import ru.cristalix.core.EventBus;
 import ru.cristalix.core.event.AccountEvent;
+import ru.cristalix.core.permissions.IPermissionContext;
 import ru.cristalix.core.permissions.IPermissionService;
 
 import java.util.UUID;
+import java.util.concurrent.TimeUnit;
 
 @Slf4j
 public class WhitelistListener implements Listener {
+
+    /**
+     * CoreAPI reads {@code AccountEvent.Load#isCancelled} once, synchronously, on the line right
+     * after {@code EventBus#post} returns, and disallows the login there. This handler runs inside
+     * that same call stack, so the verdict must exist before it returns - a continuation runs on a
+     * socket thread afterwards and cancels an event nobody reads again, which let every player in
+     * regardless of the whitelist. AccountEvent.Load is posted from AsyncPlayerPreLoginEvent, the
+     * one phase where blocking is expected, so the permission context is awaited here instead.
+     */
+    private static final long CONTEXT_TIMEOUT_SECONDS = 5;
 
     public WhitelistListener(WhitelistService whitelistService,
                              IPermissionService permissionService,
@@ -22,20 +34,31 @@ public class WhitelistListener implements Listener {
             }
 
             UUID playerId = event.getUuid();
-            permissionService.getPermissionContext(playerId)
-                    .thenAccept(context -> {
-                        if (!whitelistService.isAllowed(context)) {
-                            event.setCancelled(true);
-                            event.setCancelReason("Вход недоступен");
-                        }
-                    })
-                    .exceptionally(e -> {
-                        log.error("Failed to check whitelist state. playerId={}", playerId, e);
-                        event.setCancelled(true);
-                        event.setCancelReason("Не удалось проверить состояние белого списка");
-                        return null;
-                    });
-        }, 101);
+            try {
+                IPermissionContext context = permissionService.getPermissionContext(playerId)
+                        .get(CONTEXT_TIMEOUT_SECONDS, TimeUnit.SECONDS);
+                if (!whitelistService.isAllowed(context)) {
+                    event.setCancelled(true);
+                    event.setCancelReason("Вход недоступен");
+                }
+            } catch (InterruptedException e) {
+                Thread.currentThread().interrupt();
+                log.error("Interrupted while checking whitelist state. playerId={}", playerId, e);
+                event.setCancelled(true);
+                event.setCancelReason("Не удалось проверить состояние белого списка");
+            } catch (Exception e) {
+                // Deliberately broader than the declared throws: hasPermission rethrows the
+                // checked exceptions of its own socket round-trip, and anything escaping into
+                // EventBus#post is logged and swallowed, which would leave the login unguarded.
+                log.error("Failed to check whitelist state. playerId={}", playerId, e);
+                event.setCancelled(true);
+                event.setCancelReason("Не удалось проверить состояние белого списка");
+            }
+        // Priority 99, not 101: EventBus dispatches in DESCENDING priority and CoreAPI registers
+        // its own permission loader on AccountEvent.Load at 100. Running after it means the context
+        // is already in PermissionService's map, so the blocking get() above resolves from cache
+        // instead of paying a socket round-trip on every login.
+        }, 99);
     }
 
 }
