@@ -13,16 +13,14 @@ import org.bukkit.Bukkit;
 import org.bukkit.plugin.java.JavaPlugin;
 import org.spigotmc.SpigotConfig;
 
-import java.util.ArrayList;
-import java.util.Collections;
-import java.util.LinkedHashSet;
-import java.util.List;
-import java.util.Set;
+import java.util.*;
 
 public abstract class SimulatorPlugin extends JavaPlugin {
 
-    public static final String PROFILE = System.getenv("PROFILE");
-    public static final String NAMESPACE = System.getenv("SIMULATOR_NAMESPACE");
+    public static final String PROFILE = Objects.requireNonNull(
+            System.getenv("PROFILE"), "PROFILE env is missing");
+    public static final String NAMESPACE = Objects.requireNonNull(
+            System.getenv("SIMULATOR_NAMESPACE"), "SIMULATOR_NAMESPACE env is missing");
     private final Set<AppModule> modules = new LinkedHashSet<>();
     private FakeEntityAPI fakeEntityApi;
 
