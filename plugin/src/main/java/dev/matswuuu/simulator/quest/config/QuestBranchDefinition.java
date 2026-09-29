@@ -12,6 +12,8 @@ import java.util.List;
 public class QuestBranchDefinition {
 
     @NotBlank
+    private String id;
+    @NotBlank
     private String displayName;
     @NotEmpty
     private List<@Valid @NotNull QuestDefinition> quests;

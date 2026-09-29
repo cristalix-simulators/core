@@ -33,6 +33,14 @@ public class QuestMenu {
     }
 
     public void open(SimulatorPlayer simulatorPlayer) {
+        open(simulatorPlayer, null);
+    }
+
+    /**
+     * Opens the quest menu, opening the branch with the id {@code branchId}. A null id leaves the choice to the
+     * client, which opens the first branch.
+     */
+    public void open(SimulatorPlayer simulatorPlayer, String branchId) {
         List<QuestMenuPayload.QuestBranch> branches = new ArrayList<>();
         for (QuestBranchDefinition branchDefinition : questService.getQuestBranches()) {
             var quests = branchDefinition.getQuests().stream()
@@ -44,13 +52,14 @@ public class QuestMenu {
                     ));
 
             branches.add(new QuestMenuPayload.QuestBranch(
+                    branchDefinition.getId(),
                     branchDefinition.getDisplayName(),
                     quests
             ));
         }
 
 
-        var payload = new QuestMenuPayload(branches, toMenuSettings(questService.getMenuSettings()));
+        var payload = new QuestMenuPayload(branches, toMenuSettings(questService.getMenuSettings()), branchId);
         messageService.send(simulatorPlayer.getPlayer(), QuestMenuPayload.OPEN_MENU, payload);
     }
 

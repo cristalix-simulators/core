@@ -245,15 +245,21 @@ public class QuestMenu extends AbstractCanvasMenu<Container> {
 
     public void setPayload(QuestMenuPayload payload) {
         this.nodeStates = new HashMap<>();
+        // The previous payload's branch swap may still be waiting on its close animation,
+        // and the graph it would rebuild no longer exists. Dropping it here also covers the
+        // empty branch list, where setBranches opens nothing and cannot bump the count.
+        branchGeneration++;
         nodeContainer.setNodes(Collections.emptyList());
         // The graph is empty now, so neither the links nor the halos of the previous
         // payload may survive into it.
         background.setNodes(graphNodes());
         links.clear();
         linkAnimations.clear();
-        listElement.setBranches(payload.getBranches());
-        listElement.setStyle(payload.getSettings().getList());
-        applySettings(payload.getSettings());
+        MenuBackgroundSettings settings = payload.getSettings();
+        listElement.setStyle(settings.getList());
+        applySettings(settings);
+        // Last, because opening the branch builds the graph against the style above.
+        listElement.setBranches(payload.getBranches(), payload.getBranchId());
     }
 
     /**
@@ -354,10 +360,9 @@ public class QuestMenu extends AbstractCanvasMenu<Container> {
                 .setDecorFrames(settings.getDecorFrames())
                 .setDottedBackground(settings.isDottedBackground())
                 .setLinkColors(resolveLinkColors(settings.getLinkColors()));
-        // A new style rebuilds the renderers, so the already-built links resolve against
-        // the new colours.
+        // A new style rebuilds the renderers against the new colours. The links are not
+        // refreshed here: buildLinks runs after this and colours each link as it builds it.
         background.setStyle(style);
-        links.forEach(link -> link.refresh(style));
 
         MenuBackgroundSettings.QuestList list = settings.getList();
         if (list != null && list.getSelectedScale() > 0) {

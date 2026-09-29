@@ -21,9 +21,10 @@ public class PlayerFlexibleNpcInteractQuestEventListener implements Listener {
         FlexibleNPC npc = event.getNpc();
         if (!npc.hasMetadata("questMenu")) return;
 
+        String branchId = npc.getMetadata("questBranch");
         Player player = event.getPlayer();
         SimulatorPlayer simulatorPlayer = player.getBungeePlayer();
-        questMenu.open(simulatorPlayer);
+        questMenu.open(simulatorPlayer, branchId);
     }
 
 }
