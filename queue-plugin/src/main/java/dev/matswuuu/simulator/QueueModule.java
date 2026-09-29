@@ -3,6 +3,8 @@ package dev.matswuuu.simulator;
 import dev.matswuuu.simulator.config.QueueConfigModule;
 import dev.matswuuu.simulator.config.command.ReloadConfigCommand;
 import dev.matswuuu.simulator.core.realm.RealmInitializer;
+import dev.matswuuu.simulator.permission.PermissionListener;
+import dev.matswuuu.simulator.permission.PermissionService;
 import dev.matswuuu.simulator.queue.QueueService;
 import dev.matswuuu.simulator.queue.command.BlockQueueCommand;
 import dev.matswuuu.simulator.queue.command.RestartCommand;
@@ -11,10 +13,13 @@ import dev.matswuuu.simulator.queue.initializer.WorldInitializer;
 import dev.matswuuu.simulator.queue.listener.CancellableQueueListener;
 import dev.matswuuu.simulator.queue.listener.PlayerListener;
 import dev.matswuuu.simulator.queue.restart.RestartService;
+import dev.matswuuu.simulator.whitelist.WhitelistService;
+import dev.matswuuu.simulator.whitelist.listener.WhitelistListener;
 import org.bukkit.plugin.Plugin;
 import org.bukkit.plugin.PluginManager;
 import ru.cristalix.core.CoreApi;
 import ru.cristalix.core.commander.IBukkitCommanderService;
+import ru.cristalix.core.permissions.IPermissionService;
 import ru.cristalix.core.realm.IRealmService;
 import ru.cristalix.core.realm.RealmStatus;
 import ru.cristalix.core.transfer.ITransferService;
@@ -27,6 +32,8 @@ public class QueueModule extends AbstractModule<QueueConfigModule> {
     private static final int TICK_PERIOD_SECONDS = 3;
     private static final int RESTART_TICK_PERIOD_SECONDS = 1;
 
+    private PermissionService permissionService;
+    private WhitelistService whitelistService;
     private QueueService queueService;
     private RestartService restartService;
 
@@ -38,6 +45,9 @@ public class QueueModule extends AbstractModule<QueueConfigModule> {
 
     @Override
     public void preInit() {
+        this.permissionService = new PermissionService(configModule.getPermissionConfig());
+        this.whitelistService = new WhitelistService(configModule.getWhitelistConfig());
+
         new WorldInitializer();
 
         IRealmService realmService = IRealmService.get();
@@ -58,9 +68,12 @@ public class QueueModule extends AbstractModule<QueueConfigModule> {
 
     @Override
     protected void registerEventListeners() {
+        CoreApi coreApi = CoreApi.get();
         PluginManager pluginManager = plugin.getServer().getPluginManager();
         pluginManager.registerEvents(new PlayerListener(plugin, queueService), plugin);
         pluginManager.registerEvents(new CancellableQueueListener(), plugin);
+        pluginManager.registerEvents(new PermissionListener(permissionService), plugin);
+        pluginManager.registerEvents(new WhitelistListener(whitelistService, IPermissionService.get(), coreApi.bus()), plugin);
     }
 
     @Override
