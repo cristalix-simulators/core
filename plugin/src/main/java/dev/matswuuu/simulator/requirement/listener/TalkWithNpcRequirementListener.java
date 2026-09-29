@@ -2,7 +2,6 @@ package dev.matswuuu.simulator.requirement.listener;
 
 import dev.matswuuu.config.wada.dialog.DialogProperties;
 import dev.matswuuu.config.wada.vanilladialog.VanillaDialogProperties;
-import dev.matswuuu.simulator.guide.GuideRequirementContext;
 import dev.matswuuu.simulator.player.SimulatorPlayer;
 import dev.matswuuu.simulator.requirement.PlayerRequirementContext;
 import dev.matswuuu.simulator.requirement.RequirementService;
@@ -68,17 +67,17 @@ public class TalkWithNpcRequirementListener
                 continue;
             }
 
-            showDialog(context.getSimulatorPlayer(), talkRequirement);
+            showDialog(context, talkRequirement);
             break;
         }
     }
 
-    private void showDialog(SimulatorPlayer simulatorPlayer,
-                            TalkWithNpcRequirement requirement) {
-        Player player = simulatorPlayer.getPlayer();
+    private <C extends PlayerRequirementContext> void showDialog(C context,
+                                                                  TalkWithNpcRequirement requirement) {
+        Player player = context.getSimulatorPlayer().getPlayer();
         Consumer<Player> onClose = _ ->
                 requirementService.callListeners(
-                        new GuideRequirementContext(simulatorPlayer),
+                        context,
                         TalkWithNpcRequirement.class,
                         new RequirementListener.Context(Map.of(
                                 TalkWithNpcRequirement.NPC_KEY, requirement.getNpcKey(),
@@ -114,8 +113,10 @@ public class TalkWithNpcRequirementListener
 
         for (var contextProvider : contextProviders) {
             C context = (C) contextProvider.apply(simulatorPlayer);
-            Delegate<C> delegate = this.<C>findDelegate(context).orElseThrow();
-            tryShowDialog(npc, context, delegate);
+            // A context only carries progress when a delegate was registered for it. Domains
+            // without a delegate are skipped instead of failing the whole interaction.
+            this.<C>findDelegate(context)
+                    .ifPresent(delegate -> tryShowDialog(npc, context, delegate));
         }
     }
 
