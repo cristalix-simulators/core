@@ -8,6 +8,8 @@ import lombok.EqualsAndHashCode;
 @Data
 public class JoinEventRequirement extends Requirement {
 
+    public static final String EVENT_ID = "eventId";
+
     /**
      * Joined event id. Null means any event.
      */

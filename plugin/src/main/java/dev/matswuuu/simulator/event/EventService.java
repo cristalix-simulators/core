@@ -7,6 +7,10 @@ import dev.matswuuu.simulator.event.config.EventConfig;
 import dev.matswuuu.simulator.event.config.EventProperties;
 import dev.matswuuu.simulator.menu.exception.MenuException;
 import dev.matswuuu.simulator.player.SimulatorPlayer;
+import dev.matswuuu.simulator.requirement.RequirementService;
+import dev.matswuuu.simulator.requirement.config.JoinEventRequirement;
+import dev.matswuuu.simulator.requirement.listener.RequirementListener;
+import dev.matswuuu.simulator.guide.GuideRequirementContext;
 import dev.matswuuu.simulator.world.SimulatorWorld;
 import dev.matswuuu.simulator.world.SimulatorWorldService;
 import dev.matswuuu.world.BaseWorld;
@@ -47,16 +51,19 @@ public class EventService {
     private final ObjectMapper objectMapper;
     private final SimulatorWorldService worldService;
     private final ConfigSupplier<EventConfig> eventConfig;
+    private final RequirementService requirementService;
     private final Map<String, EventData> activeEvents = new ConcurrentHashMap<>();
 
     public EventService(ISocketClient socketClient,
                         ObjectMapper objectMapper,
                         SimulatorWorldService worldService,
-                        ConfigSupplier<EventConfig> eventConfig) {
+                        ConfigSupplier<EventConfig> eventConfig,
+                        RequirementService requirementService) {
         this.socketClient = socketClient;
         this.objectMapper = objectMapper;
         this.worldService = worldService;
         this.eventConfig = eventConfig;
+        this.requirementService = requirementService;
         init(eventConfig.get());
     }
 
@@ -230,12 +237,15 @@ public class EventService {
 
     @SuppressWarnings({"unchecked", "rawtypes"})
     public CompletableFuture<Void> register(SimulatorPlayer simulatorPlayer, String eventId) {
-        if (!activeEvents.containsKey(eventId)) {
+        EventData eventData = activeEvents.get(eventId);
+        if (eventData == null) {
             CompletableFuture<Void> failed = new CompletableFuture<>();
             failed.completeExceptionally(new MenuException("Регистрация на событие закрыта"));
             return failed;
         }
         EventProperties eventProperties = requireEventProperties(eventId);
+        // Claimed before the write so a repeat click can never be credited twice.
+        boolean firstRegistration = eventData.registerOnce(simulatorPlayer.getId());
         EventSettings eventSettings = EventSettings.builder()
                 .type(eventId)
                 .minPlayers(eventProperties.getMinPlayers())
@@ -251,8 +261,16 @@ public class EventService {
         Map<UUID, JsonObject> players = Map.of(simulatorPlayer.getId(), playerMetadata);
         var payload = new PlayersJoinEventPayload(eventSettings, players);
         socketClient.write(SimulatorPlugin.NAMESPACE, payload);
+        if (firstRegistration) {
+            requirementService.callListeners(
+                    new GuideRequirementContext(simulatorPlayer),
+                    JoinEventRequirement.class,
+                    new RequirementListener.Context(Map.of(
+                            JoinEventRequirement.EVENT_ID, eventId)));
+        }
 
-        log.info("Send event queue join payload. players={}", players);
+        log.info("Send event queue join payload. players={}, firstRegistration={}",
+                players, firstRegistration);
         return CompletableFuture.completedFuture(null);
     }
 
