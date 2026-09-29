@@ -94,10 +94,11 @@ import dev.matswuuu.simulator.requirement.handler.OpenLootBoxRequirementHandler;
 import dev.matswuuu.simulator.requirement.handler.TalkWithNpcRequirementHandler;
 import dev.matswuuu.simulator.guide.listener.PlayerFlexibleNpcInteractGuideEventListener;
 import dev.matswuuu.simulator.guide.GuideRequirementListener;
+import dev.matswuuu.simulator.rebirth.RebirthRequirementContext;
 import dev.matswuuu.simulator.requirement.listener.GuideAwakeRequirementListener;
 import dev.matswuuu.simulator.requirement.listener.GuideShopRequirementListener;
 import dev.matswuuu.simulator.requirement.listener.OpenLootBoxRequirementListener;
-import dev.matswuuu.simulator.guide.requirement.listener.TalkWithNpcInteractListener;
+import dev.matswuuu.simulator.requirement.listener.TalkWithNpcRequirementListener;
 import dev.matswuuu.simulator.glossary.GlossaryMenu;
 import dev.matswuuu.simulator.glossary.GlossaryService;
 import dev.matswuuu.simulator.glossary.LootBoxDetailsProvider;
@@ -190,6 +191,7 @@ import dev.matswuuu.simulator.visual.worlddisplay.WorldDisplayManager;
 import dev.matswuuu.simulator.whitelist.WhitelistService;
 import dev.matswuuu.simulator.whitelist.listener.WhitelistListener;
 import dev.matswuuu.simulator.world.SimulatorWorldService;
+import dev.matswuuu.simulator.world.WorldRequirementContext;
 import dev.matswuuu.simulator.world.TeleportWorldMenu;
 import dev.matswuuu.simulator.world.command.GetWorldObjectsCommand;
 import dev.matswuuu.simulator.world.command.OpenWorldTeleportMenuCommand;
@@ -342,7 +344,6 @@ public abstract class SimulatorModule<T extends ConfigModule> extends AbstractMo
         pluginManager.registerEvents(new BattlePassGiftEventListener(battlePassService, donateService, IAccountService.get()), plugin);
         pluginManager.registerEvents(new BattlePassRewardEventListener(configModule.getBattlePassConfig()), plugin);
         pluginManager.registerEvents(new BattlePassSkipLevelEventListener(donateService, configModule.getBattlePassConfig()), plugin);
-        pluginManager.registerEvents(new TalkWithNpcInteractListener(guideService), plugin);
 
         IAddonsMenuManager menuManager = WadaAddons.get().getMenuManager();
         pluginManager.registerEvents(new PlayerFlexibleNpcInteractDonateEventListener(menuManager.getDonateMenu()), plugin);
@@ -541,6 +542,13 @@ public abstract class SimulatorModule<T extends ConfigModule> extends AbstractMo
         }});
         requirementService.registerListener(new GuideAwakeRequirementListener() {{
             addDelegate(guideRequirementListener);
+        }});
+        requirementService.registerListener(new TalkWithNpcRequirementListener(requirementService) {{
+            addDelegate(guideRequirementListener);
+            addContextProvider(GuideRequirementContext::new);
+            addContextProvider(BattlePassRequirementContext::new);
+            addContextProvider(RebirthRequirementContext::new);
+            addContextProvider(WorldRequirementContext::new);
         }});
         LocationRequirementStageHandler locationStageHandler = new LocationRequirementStageHandler();
         locationStageHandler.registerTargetProvider(GoToPointRequirement.class, goToPointRequirementHandler);
