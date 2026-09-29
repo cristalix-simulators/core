@@ -33,8 +33,11 @@ public class RequirementService {
                 .findFirst()
                 .map(handler -> (RequirementHandler<C, R>) handler)
                 .orElseThrow(() -> new IllegalStateException(
-                        "No RequirementHandler was found for %s and %s"
+                        "No RequirementHandler was found for %s and %s. Either the requirement type has no "
                                 .formatted(context.getClass(), requirement.getClass())
+                                + "handler, or the handler was registered without a delegate for this context."
+                                + " Progress-backed handlers are delegated per context; state-derived ones "
+                                + "(resource, rebirth) declare the context type themselves."
                 ));
     }
 
