@@ -108,8 +108,7 @@ sshHosts.each { name, cfg ->
                         rootProject.file("docker-compose.yml"),
                         rootProject.file("docker-compose.dev.yml"),
                         rootProject.file("docker-compose.test.yml"),
-                        rootProject.file("docker-compose.prod.yml"),
-                        rootProject.file("alloy")
+                        rootProject.file("docker-compose.prod.yml")
                 ]
 
                 logger.lifecycle("Uploading Docker assets to '${cfg.dest}'")
