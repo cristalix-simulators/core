@@ -26,8 +26,8 @@ public class RebornRequirementHandler
                                       RebornRequirement requirement) {
         SimulatorPlayer target = context.getSimulatorPlayer();
         return Description.builder()
-                .displayName("Перерождение")
-                .info("Перерождение %s из %s".formatted(
+                .displayName("Переродитесь")
+                .info("Переродитесь %s из %s".formatted(
                         target.getRebirth(), Math.max(1, requirement.getTimes())))
                 .build();
     }
