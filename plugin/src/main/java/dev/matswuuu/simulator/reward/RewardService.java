@@ -5,6 +5,7 @@ import dev.matswuuu.simulator.reward.handler.RewardHandler;
 import dev.matswuuu.simulator.util.Description;
 import org.jetbrains.annotations.Nullable;
 
+import java.util.Collection;
 import java.util.HashSet;
 import java.util.Set;
 
@@ -32,10 +33,14 @@ public class RewardService {
                 ));
     }
 
-    public void reward(HasRewards hasRewards, RewardTarget target) {
-        for (Reward reward : hasRewards.getRewards()) {
+    public void reward(Collection<Reward> rewards, RewardTarget target) {
+        for (Reward reward : rewards) {
             findHandler(target, reward).reward(target, reward);
         }
+    }
+
+    public void reward(HasRewards hasRewards, RewardTarget target) {
+        reward(hasRewards.getRewards(), target);
     }
 
     /**
