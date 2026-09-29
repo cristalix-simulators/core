@@ -35,7 +35,7 @@ public abstract class AbstractRequirementHandler<
         return delegates.stream()
                 .filter(delegate -> delegate.supports(context, requirement))
                 .findFirst()
-                .map(delegate -> ((RequirementHandler) delegate).getCompleted(context, requirement))
+                .map(resolver -> ((RequirementHandler) resolver).getCompleted(context, requirement))
                 .orElseThrow();
     }
 
