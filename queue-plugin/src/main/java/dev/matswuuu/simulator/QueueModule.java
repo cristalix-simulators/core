@@ -27,7 +27,6 @@ public class QueueModule extends AbstractModule<QueueConfigModule> {
     private static final int TICK_PERIOD_SECONDS = 3;
     private static final int RESTART_TICK_PERIOD_SECONDS = 1;
 
-    private IRealmService realmService;
     private QueueService queueService;
     private RestartService restartService;
 
@@ -41,7 +40,7 @@ public class QueueModule extends AbstractModule<QueueConfigModule> {
     public void preInit() {
         new WorldInitializer();
 
-        this.realmService = IRealmService.get();
+        IRealmService realmService = IRealmService.get();
         this.queueService = new QueueService(realmService, ITransferService.get(), configModule.getQueueConfig());
         executor.scheduleAtFixedRate(queueService::tick,
                 TICK_PERIOD_SECONDS, TICK_PERIOD_SECONDS, TimeUnit.SECONDS);
@@ -75,9 +74,13 @@ public class QueueModule extends AbstractModule<QueueConfigModule> {
 
     @Override
     public void init() {
+        IRealmService realmService = IRealmService.get();
         new RealmInitializer(realmService, configModule.getRealmConfig());
-        super.init();
         realmService.getCurrentRealmInfo().setStatus(RealmStatus.WAITING_FOR_PLAYERS);
+        super.init();
+        // QueueService.init() calls realmService.forceUpdate(), the only push of this realm's info
+        // anywhere in the codebase, so it has to stay after the RealmInitializer above - otherwise
+        // the backend would keep the unconfigured realm. super.init() creates queueService.
         queueService.init();
     }
 

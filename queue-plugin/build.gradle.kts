@@ -30,6 +30,9 @@ java {
 
 dependencies {
     implementation(project(":plugin"))
+
+    testImplementation("org.junit.jupiter:junit-jupiter:5.10.2")
+    testRuntimeOnly("org.junit.platform:junit-platform-launcher")
 }
 
 tasks {
@@ -75,5 +78,15 @@ tasks {
     // (components["java"]) publishes. It is kept out of the docker build context via .dockerignore.
     jar {
         archiveClassifier.set("thin")
+    }
+
+    test {
+        useJUnitPlatform()
+        // QueueModuleInitOrderTest reads the module's sources to assert the init ordering; declaring
+        // them as inputs keeps the task from staying UP-TO-DATE when only those files change.
+        inputs.dir(layout.projectDirectory.dir("src/main/java"))
+            .withPropertyName("mainSources")
+            .withPathSensitivity(PathSensitivity.RELATIVE)
+        workingDir = layout.projectDirectory.asFile
     }
 }
