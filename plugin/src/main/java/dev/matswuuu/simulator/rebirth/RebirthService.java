@@ -1,15 +1,19 @@
 package dev.matswuuu.simulator.rebirth;
 
 import dev.matswuuu.config.ConfigSupplier;
+import dev.matswuuu.simulator.guide.GuideRequirementContext;
 import dev.matswuuu.simulator.player.SimulatorPlayer;
 import dev.matswuuu.simulator.rebirth.config.RebirthConfig;
 import dev.matswuuu.simulator.rebirth.config.RebirthLevelProperties;
 import dev.matswuuu.simulator.requirement.RequirementService;
+import dev.matswuuu.simulator.requirement.config.RebornRequirement;
+import dev.matswuuu.simulator.requirement.listener.RequirementListener;
 import dev.matswuuu.simulator.reward.RewardService;
 import lombok.Getter;
 import lombok.Setter;
 import lombok.extern.slf4j.Slf4j;
 
+import java.util.Map;
 import java.util.Optional;
 
 @Slf4j
@@ -54,6 +58,10 @@ public class RebirthService {
         }
 
         simulatorPlayer.setRebirth(nextRebirth);
+        requirementService.callListeners(
+                new GuideRequirementContext(simulatorPlayer),
+                RebornRequirement.class,
+                new RequirementListener.Context(Map.of()));
         ((RebornHandler) rebornHandler).onReborn(simulatorPlayer, rebirthLevel);
         rewardService.reward(rebirthLevel, simulatorPlayer);
     }

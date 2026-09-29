@@ -546,6 +546,9 @@ public abstract class SimulatorModule<T extends ConfigModule> extends AbstractMo
         requirementService.registerListener(new TeleportToWorldRequirementListener() {{
             addDelegate(guideRequirementDelegateListener);
         }});
+        requirementService.registerListener(new RebornRequirementListener() {{
+            addDelegate(guideRequirementDelegateListener);
+        }});
         this.talkWithNpcRequirementListener = new TalkWithNpcRequirementListener(requirementService) {{
             addDelegate(guideRequirementDelegateListener);
             addContextProvider(GuideRequirementContext::new);
