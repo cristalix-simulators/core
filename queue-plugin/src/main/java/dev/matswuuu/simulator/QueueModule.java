@@ -46,7 +46,7 @@ public class QueueModule extends AbstractModule<QueueConfigModule> {
     @Override
     public void preInit() {
         this.permissionService = new PermissionService(configModule.getPermissionConfig());
-        this.whitelistService = new WhitelistService(configModule.getWhitelistConfig());
+        this.whitelistService = new WhitelistService(configModule.getWhitelistConfig(), IPermissionService.get());
 
         new WorldInitializer();
 

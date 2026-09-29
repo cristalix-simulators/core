@@ -3,17 +3,19 @@ package dev.matswuuu.simulator.whitelist;
 import dev.matswuuu.config.ConfigSupplier;
 import dev.matswuuu.simulator.whitelist.config.WhitelistConfig;
 import ru.cristalix.core.permissions.IPermissionContext;
+import ru.cristalix.core.permissions.IPermissionService;
 
-import java.util.Collections;
-import java.util.Set;
 import java.util.UUID;
 
 public class WhitelistService {
 
     private final ConfigSupplier<WhitelistConfig> whitelistConfig;
+    private final IPermissionService permissionService;
 
-    public WhitelistService(ConfigSupplier<WhitelistConfig> whitelistConfig) {
+    public WhitelistService(ConfigSupplier<WhitelistConfig> whitelistConfig,
+                            IPermissionService permissionService) {
         this.whitelistConfig = whitelistConfig;
+        this.permissionService = permissionService;
     }
 
     public boolean isAllowed(IPermissionContext permissionContext) {
@@ -27,12 +29,15 @@ public class WhitelistService {
             return false;
         }
 
-        Set<String> permissions = permissionContext.getPermissions();
-        if (!Collections.disjoint(permissions, config.getWhitelistedPermissions())) {
-            return true;
+        for (String permission : config.getWhitelistedPermissions()) {
+            if (!permissionService.hasPermission(playerId, permission)) {
+                return true;
+            }
         }
-        if (!Collections.disjoint(permissions, config.getBlacklistedPermissions())) {
-            return false;
+        for (String permission : config.getBlacklistedPermissions()) {
+            if (!permissionContext.getPermissions().contains(permission)) {
+                return false;
+            }
         }
 
         return config.getWhitelistedPlayers().isEmpty()
