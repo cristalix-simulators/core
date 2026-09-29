@@ -5,6 +5,7 @@ import dev.matswuuu.simulator.battlepass.PlayerBattlePassStore;
 import dev.matswuuu.simulator.battlepass.config.BattlePassConfig;
 import dev.matswuuu.simulator.battlepass.config.BattlePassLevel;
 import dev.matswuuu.simulator.player.SimulatorPlayer;
+import dev.matswuuu.simulator.reward.RewardService;
 import dev.matswuuu.simulator.reward.config.Reward;
 import dev.matswuuu.simulator.util.RandomUtils;
 import gg.cristalix.wada.component.menu.battlepass.event.reward.PlayerBattlePassClaimAllRewardsEvent;
@@ -20,9 +21,12 @@ import java.util.Set;
 
 public class BattlePassRewardEventListener implements Listener {
 
+    private final RewardService rewardService;
     private final ConfigSupplier<BattlePassConfig> battlePassConfig;
 
-    public BattlePassRewardEventListener(ConfigSupplier<BattlePassConfig> battlePassConfig) {
+    public BattlePassRewardEventListener(RewardService rewardService,
+                                         ConfigSupplier<BattlePassConfig> battlePassConfig) {
+        this.rewardService = rewardService;
         this.battlePassConfig = battlePassConfig;
     }
 
@@ -84,16 +88,11 @@ public class BattlePassRewardEventListener implements Listener {
         }
     }
 
-    private void giveRewards(SimulatorPlayer simulatorPlayer, Collection<Reward> rewards) {
-        // todo: add give logic
-    }
-
-
     private Collection<PlayerBattlePassClaimAllRewardsEvent.ClaimedRewardInfo> giveRewards(SimulatorPlayer simulatorPlayer,
                                                                                            int level,
                                                                                            BattlePassLevel levelProperties,
                                                                                            Collection<Reward> rewards) {
-        giveRewards(simulatorPlayer, rewards);
+        rewardService.reward(rewards, simulatorPlayer);
 
         var claimedRewards = new ArrayList<PlayerBattlePassClaimAllRewardsEvent.ClaimedRewardInfo>();
         for (Reward reward : rewards) {
@@ -141,10 +140,10 @@ public class BattlePassRewardEventListener implements Listener {
                 }
 
                 Reward reward = RandomUtils.choice(rewards);
-                giveRewards(simulatorPlayer, Set.of(reward));
+                rewardService.reward(Set.of(reward), simulatorPlayer);
             }
             case DIRECT, PICKED -> {
-                giveRewards(simulatorPlayer, rewards);
+                rewardService.reward(rewards, simulatorPlayer);
             }
             case SELECT -> {
                 Reward reward = levelProperties.getReward(premiumReward, rewardIndex);
@@ -157,7 +156,7 @@ public class BattlePassRewardEventListener implements Listener {
                     return;
                 }
 
-                giveRewards(simulatorPlayer, Set.of(reward));
+                rewardService.reward(Set.of(reward), simulatorPlayer);
             }
             default -> {
                 event.setResult(PlayerBattlePassRewardClaimEvent.ClaimResult.INTERNAL_ERROR);

@@ -342,12 +342,10 @@ public abstract class SimulatorModule<T extends ConfigModule> extends AbstractMo
         pluginManager.registerEvents(new PlayerFlexibleNpcInteractGuideEventListener(guideMenu), plugin);
         pluginManager.registerEvents(new PlayerFlexibleNpcInteractQuestEventListener(questMenu), plugin);
         pluginManager.registerEvents(new PlayerFlexibleNpcInteractBattlePassEventListener(battlePassMenu), plugin);
-        // Also a RequirementListener; without this its PlayerFlexibleNpcInteractEvent handler never runs,
-        // so talk-with-npc requirements never complete and their dialogs never open.
         pluginManager.registerEvents(talkWithNpcRequirementListener, plugin);
         pluginManager.registerEvents(new BattlePassPurchaseEventListener(donateService, configModule.getBattlePassConfig()), plugin);
         pluginManager.registerEvents(new BattlePassGiftEventListener(battlePassService, donateService, IAccountService.get()), plugin);
-        pluginManager.registerEvents(new BattlePassRewardEventListener(configModule.getBattlePassConfig()), plugin);
+        pluginManager.registerEvents(new BattlePassRewardEventListener(rewardService, configModule.getBattlePassConfig()), plugin);
         pluginManager.registerEvents(new BattlePassSkipLevelEventListener(donateService, configModule.getBattlePassConfig()), plugin);
 
         IAddonsMenuManager menuManager = WadaAddons.get().getMenuManager();
