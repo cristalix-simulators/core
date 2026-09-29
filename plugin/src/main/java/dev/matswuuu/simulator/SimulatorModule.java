@@ -238,6 +238,11 @@ public abstract class SimulatorModule<T extends ConfigModule> extends AbstractMo
     protected RequirementService requirementService;
     protected RewardService rewardService;
     protected GuideService guideService;
+    /**
+     * Both a requirement listener and a Bukkit listener, so it is kept as a field to be
+     * reachable from {@link #registerEventListeners()}.
+     */
+    protected TalkWithNpcRequirementListener talkWithNpcRequirementListener;
     protected PermissionService permissionService;
     protected WhitelistService whitelistService;
     protected DonateService donateService;
@@ -337,6 +342,9 @@ public abstract class SimulatorModule<T extends ConfigModule> extends AbstractMo
         pluginManager.registerEvents(new PlayerFlexibleNpcInteractGuideEventListener(guideMenu), plugin);
         pluginManager.registerEvents(new PlayerFlexibleNpcInteractQuestEventListener(questMenu), plugin);
         pluginManager.registerEvents(new PlayerFlexibleNpcInteractBattlePassEventListener(battlePassMenu), plugin);
+        // Also a RequirementListener; without this its PlayerFlexibleNpcInteractEvent handler never runs,
+        // so talk-with-npc requirements never complete and their dialogs never open.
+        pluginManager.registerEvents(talkWithNpcRequirementListener, plugin);
         pluginManager.registerEvents(new BattlePassPurchaseEventListener(donateService, configModule.getBattlePassConfig()), plugin);
         pluginManager.registerEvents(new BattlePassGiftEventListener(battlePassService, donateService, IAccountService.get()), plugin);
         pluginManager.registerEvents(new BattlePassRewardEventListener(configModule.getBattlePassConfig()), plugin);
@@ -535,13 +543,14 @@ public abstract class SimulatorModule<T extends ConfigModule> extends AbstractMo
         requirementService.registerListener(new GuideAwakeRequirementListener() {{
             addDelegate(guideRequirementDelegateListener);
         }});
-        requirementService.registerListener(new TalkWithNpcRequirementListener(requirementService) {{
+        this.talkWithNpcRequirementListener = new TalkWithNpcRequirementListener(requirementService) {{
             addDelegate(guideRequirementDelegateListener);
             addContextProvider(GuideRequirementContext::new);
             addContextProvider(BattlePassRequirementContext::new);
             addContextProvider(RebirthRequirementContext::new);
             addContextProvider(WorldRequirementContext::new);
-        }});
+        }};
+        requirementService.registerListener(talkWithNpcRequirementListener);
         LocationRequirementStageHandler locationStageHandler = new LocationRequirementStageHandler();
         locationStageHandler.registerTargetProvider(GoToPointRequirement.class, goToPointRequirementHandler);
         locationStageHandler.registerTargetProvider(TalkWithNpcRequirement.class, talkWithNpcRequirementHandler);
