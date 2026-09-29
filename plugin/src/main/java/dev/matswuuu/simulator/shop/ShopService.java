@@ -4,7 +4,7 @@ import dev.matswuuu.config.ConfigSupplier;
 import dev.matswuuu.simulator.game.GameObject;
 import dev.matswuuu.simulator.game.GameObjectService;
 import dev.matswuuu.simulator.game.resource.GameResource;
-import dev.matswuuu.simulator.guide.requirement.BuyShopProductRequirement;
+import dev.matswuuu.simulator.requirement.config.BuyShopProductRequirement;
 import dev.matswuuu.simulator.notification.NotificationService;
 import dev.matswuuu.simulator.number.BigNumber;
 import dev.matswuuu.simulator.player.SimulatorPlayer;

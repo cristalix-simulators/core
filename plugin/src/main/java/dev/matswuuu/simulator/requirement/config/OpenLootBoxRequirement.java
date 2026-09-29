@@ -1,7 +1,6 @@
-package dev.matswuuu.simulator.guide.requirement;
+package dev.matswuuu.simulator.requirement.config;
 
 import dev.matswuuu.simulator.number.BigNumber;
-import dev.matswuuu.simulator.requirement.config.Requirement;
 import jakarta.validation.Valid;
 import jakarta.validation.constraints.NotBlank;
 import lombok.Data;

@@ -1,10 +1,9 @@
-package dev.matswuuu.simulator.guide.requirement.handler;
+package dev.matswuuu.simulator.requirement.handler;
 
 import dev.matswuuu.simulator.game.GameObject;
-import dev.matswuuu.simulator.guide.requirement.BuyShopProductRequirement;
+import dev.matswuuu.simulator.requirement.config.BuyShopProductRequirement;
 import dev.matswuuu.simulator.number.BigNumber;
 import dev.matswuuu.simulator.requirement.RequirementContext;
-import dev.matswuuu.simulator.requirement.handler.AbstractRequirementHandler;
 import dev.matswuuu.simulator.shop.ShopService;
 import dev.matswuuu.simulator.shop.Shop;
 import dev.matswuuu.simulator.shop.ShopProduct;

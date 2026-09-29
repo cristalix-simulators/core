@@ -1,8 +1,8 @@
 package dev.matswuuu.simulator.guide;
 
 import dev.matswuuu.simulator.guide.config.GuideStage;
-import dev.matswuuu.simulator.guide.requirement.TalkWithNpcRequirement;
-import dev.matswuuu.simulator.guide.requirement.handler.TalkWithNpcRequirementHandler;
+import dev.matswuuu.simulator.requirement.config.TalkWithNpcRequirement;
+import dev.matswuuu.simulator.requirement.handler.TalkWithNpcRequirementHandler;
 import dev.matswuuu.simulator.player.SimulatorPlayer;
 import dev.matswuuu.simulator.requirement.config.Requirement;
 import gg.cristalix.wada.component.flexiblenpc.common.FlexibleNPC;

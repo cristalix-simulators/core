@@ -1,11 +1,10 @@
-package dev.matswuuu.simulator.guide.requirement.handler;
+package dev.matswuuu.simulator.requirement.handler;
 
 import dev.matswuuu.config.wada.vanilladialog.VanillaDialogProperties;
 import dev.matswuuu.simulator.guide.TargetProvider;
-import dev.matswuuu.simulator.guide.requirement.TalkWithNpcRequirement;
+import dev.matswuuu.simulator.requirement.config.TalkWithNpcRequirement;
 import dev.matswuuu.simulator.number.BigNumber;
 import dev.matswuuu.simulator.requirement.RequirementContext;
-import dev.matswuuu.simulator.requirement.handler.AbstractRequirementHandler;
 import dev.matswuuu.simulator.util.Description;
 import gg.cristalix.wada.Wada;
 import gg.cristalix.wada.color.Color;
