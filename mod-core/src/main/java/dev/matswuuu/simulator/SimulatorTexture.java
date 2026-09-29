@@ -1,5 +1,6 @@
 package dev.matswuuu.simulator;
 
+import dev.matswuuu.message.LoggerUtils;
 import dev.xdark.clientapi.resource.ResourceLocation;
 import dev.xdark.clientapi.texture.RenderEngine;
 import dev.xdark.clientapi.texture.Texture;
@@ -119,7 +120,7 @@ public class SimulatorTexture {
             return;
         }
         if (!texture.startsWith("http")) {
-            Enginex.sendChatMessage("Loading texture: " + texture);
+            LoggerUtils.debug("Loading texture %s", texture);
             onLoaded.accept(ResourceLocation.of(texture));
             return;
         }
