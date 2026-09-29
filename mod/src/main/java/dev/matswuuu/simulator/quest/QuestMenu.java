@@ -10,6 +10,7 @@ import dev.matswuuu.simulator.element.graph.GraphNodeFrames;
 import dev.matswuuu.simulator.element.graph.GraphNodeState;
 import dev.matswuuu.simulator.element.graph.GraphStyle;
 import dev.matswuuu.simulator.element.menu.AbstractCanvasMenu;
+import dev.matswuuu.simulator.element.menu.MenuManager;
 import dev.matswuuu.simulator.element.tooltip.Tooltip;
 import dev.matswuuu.simulator.element.tree.DraggableContainer;
 import dev.matswuuu.simulator.element.tree.Node;
@@ -160,6 +161,15 @@ public class QuestMenu extends AbstractCanvasMenu<Container> {
 
     @Override
     public void open() {
+        // The quest menu is a root screen: no header, so no back button and no chain to go
+        // back through. It also never joins the menu stack itself, being an
+        // AbstractCanvasMenu rather than an AbstractMenu. That combination used to leak:
+        // opening it over another menu kept that menu's entry, and closing the quest menu
+        // popped nothing because the quest menu was not on the stack to be popped. The
+        // stack was then left describing a chain that no longer existed, and the next menu
+        // to open came up with a back button pointing at a menu the player had left.
+        MenuManager.get().clearMenuStack();
+
         super.open();
         // AbstractCanvasMenu has no header to hang an open animation off, so the staggered
         // node and link reveal is started here.
