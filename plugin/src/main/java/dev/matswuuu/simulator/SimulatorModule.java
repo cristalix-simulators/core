@@ -191,6 +191,7 @@ import dev.matswuuu.simulator.whitelist.WhitelistService;
 import dev.matswuuu.simulator.whitelist.listener.WhitelistListener;
 import dev.matswuuu.simulator.world.SimulatorWorldService;
 import dev.matswuuu.simulator.world.TeleportWorldMenu;
+import dev.matswuuu.simulator.world.command.GetWorldObjectsCommand;
 import dev.matswuuu.simulator.world.command.OpenWorldTeleportMenuCommand;
 import dev.matswuuu.simulator.world.command.WorldTeleportCommand;
 import dev.matswuuu.simulator.world.listener.PlayerFlexibleNpcInteractWorldEventListener;
@@ -396,6 +397,7 @@ public abstract class SimulatorModule<T extends ConfigModule> extends AbstractMo
         commanderService.registerCommand(new AddResourceCommand());
         commanderService.registerCommand(new OpenWorldTeleportMenuCommand(teleportWorldMenu));
         commanderService.registerCommand(new WorldTeleportCommand(worldService));
+        commanderService.registerCommand(new GetWorldObjectsCommand(worldService, objectMapper));
         commanderService.registerCommand(new OpenGlossaryMenuCommand(glossaryMenu));
         commanderService.registerCommand(new StartEventCommand(eventService,
                 CoreApi.get().getSocketClient(), SimulatorPlugin.NAMESPACE));
