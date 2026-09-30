@@ -147,6 +147,10 @@ public class BattlePassService {
         return battlePassConfig.get().getLevels().get(level - 1);
     }
 
+    public BattlePassQuest getQuest(String categoryId, String questId) {
+        return battlePassConfig.get().getQuest(questId);
+    }
+
     public void resetPlayerQuests(SimulatorPlayer simulatorPlayer) {
         long now = System.currentTimeMillis();
 
