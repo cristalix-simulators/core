@@ -12,6 +12,7 @@ public class GraphNodeSettings {
 
     private double[] pos;
     private double[] rotation;
+    private double[] size;
     private Display texture;
     private String locked;
     private String excluded;

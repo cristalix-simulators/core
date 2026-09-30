@@ -142,6 +142,7 @@ public class QuestMenu {
         return new GraphNodeSettings(
                 nodeSettings.getPos(),
                 nodeSettings.getRotation(),
+                nodeSettings.getSize(),
                 nodeSettings.getTexture(),
                 nodeSettings.getLocked(),
                 nodeSettings.getExcluded(),

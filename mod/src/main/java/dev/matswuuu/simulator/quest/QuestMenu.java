@@ -313,7 +313,7 @@ public class QuestMenu extends AbstractCanvasMenu<Container> {
             node.setData(quest);
             node.setPos(MessageUtils.from(nodeSettings.getPos()));
             node.setRotation(MessageUtils.from(nodeSettings.getRotation()));
-            node.setSize(QUEST_SIZE);
+            node.setSize(MessageUtils.from(nodeSettings.getSize()));
             node.setParents(quest.getParents());
             nodes.add(node);
         }
