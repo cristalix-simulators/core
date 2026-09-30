@@ -15,7 +15,7 @@ public class QuestConfig {
     private List<@Valid QuestBranchDefinition> branches;
     private QuestMenuSettings menuSettings = new QuestMenuSettings();
 
-    private Map<String, QuestDefinition> questCache = new HashMap<>();
+    private final Map<String, QuestDefinition> questCache = new HashMap<>();
 
     public void setBranches(List<QuestBranchDefinition> branches) {
         this.branches = branches;
