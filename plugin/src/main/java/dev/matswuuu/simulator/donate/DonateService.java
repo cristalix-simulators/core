@@ -78,6 +78,15 @@ public class DonateService {
                 .findFirst();
     }
 
+    public List<String> getProductIds() {
+        return Stream.concat(
+               donateConfig.get().getProducts().stream(), runtimeProducts.stream())
+                .map(DonateProductProperties::getId)
+                .distinct()
+                .sorted()
+                .toList();
+    }
+
     public DonateProductProperties requireProduct(String id) {
         return getProduct(id).orElseThrow(() -> new IllegalStateException("Product not found: %s".formatted(id)));
     }
