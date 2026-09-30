@@ -1,5 +1,6 @@
 package dev.matswuuu.simulator.reward;
 
+import dev.matswuuu.simulator.number.BigNumber;
 import dev.matswuuu.simulator.reward.config.Reward;
 import dev.matswuuu.simulator.reward.handler.RewardHandler;
 import dev.matswuuu.simulator.util.Description;
@@ -59,6 +60,11 @@ public class RewardService {
                                       @Nullable Reward previousReward,
                                       Reward nextReward) {
         return findHandler(target, nextReward).getDescription(target, previousReward, nextReward);
+    }
+
+    public BigNumber getQuantity(RewardTarget target,
+                                 Reward reward) {
+        return findHandler(target, reward).getQuantity(target, reward);
     }
 
 }

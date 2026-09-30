@@ -5,6 +5,7 @@ import dev.matswuuu.simulator.game.GameObject;
 import dev.matswuuu.simulator.game.GameObjectDefinition;
 import dev.matswuuu.simulator.game.GameObjectService;
 import dev.matswuuu.simulator.game.resource.config.GameResourceDefinition;
+import dev.matswuuu.simulator.number.BigNumber;
 import dev.matswuuu.simulator.player.SimulatorPlayer;
 import dev.matswuuu.simulator.player.SimulatorPlayerService;
 import dev.matswuuu.simulator.reward.config.GameObjectReward;
@@ -39,13 +40,17 @@ public class GameObjectRewardHandler implements RewardHandler<
     public Description getDescription(SimulatorPlayer target,
                                       GameObjectReward previousReward,
                                       GameObjectReward nextReward) {
-        GameObjectDefinition<?> definition = gameObjectService.requireDefinition(nextReward.getName());
-        String info = "§a%s".formatted(nextReward.getQuantity().getFormatted());
-
+        GameObject gameObject = gameObjectService.create(nextReward.getName());
         return Description.builder()
-                .displayName(definition.getDisplayName())
-                .info(info)
+                .displayName(gameObject.getDisplayName())
+                .lore(gameObject.getExtraDescription())
+                .info(gameObject.getDescription())
                 .build();
+    }
+
+    @Override
+    public BigNumber getQuantity(SimulatorPlayer target, GameObjectReward reward) {
+        return reward.getQuantity();
     }
 
 }

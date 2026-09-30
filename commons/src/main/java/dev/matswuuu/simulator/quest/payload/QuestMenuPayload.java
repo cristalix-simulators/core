@@ -1,8 +1,11 @@
 package dev.matswuuu.simulator.quest.payload;
 
+import dev.matswuuu.simulator.game.GameObject;
 import dev.matswuuu.simulator.menu.MenuBackgroundSettings;
 import dev.matswuuu.simulator.menu.GraphNodeSettings;
+import dev.matswuuu.simulator.number.BigNumber;
 import dev.matswuuu.simulator.util.Description;
+import dev.matswuuu.simulator.visual.display.Display;
 import lombok.AllArgsConstructor;
 import lombok.Data;
 import lombok.NoArgsConstructor;
@@ -70,6 +73,8 @@ public class QuestMenuPayload {
     public static class Reward {
 
         private Description description;
+        private BigNumber quantity;
+        private Display display;
 
     }
 
