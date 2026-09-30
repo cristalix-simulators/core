@@ -2,10 +2,6 @@ package dev.matswuuu.simulator;
 
 import org.junit.jupiter.api.Test;
 
-import java.io.IOException;
-import java.io.UncheckedIOException;
-import java.nio.file.Files;
-import java.nio.file.Path;
 import java.util.LinkedHashSet;
 import java.util.Set;
 import java.util.regex.Matcher;
@@ -133,24 +129,11 @@ class QueueModuleInitOrderTest {
     }
 
     private static String readSource() {
-        return readSource(RELATIVE_SOURCE);
+        return JavaSource.read(RELATIVE_SOURCE);
     }
 
     private static String readSource(String relative) {
-        Path dir = Path.of("").toAbsolutePath();
-        while (dir != null) {
-            Path candidate = dir.resolve(relative);
-            if (Files.isRegularFile(candidate)) {
-                try {
-                    return Files.readString(candidate);
-                } catch (IOException e) {
-                    throw new UncheckedIOException("Failed to read " + candidate, e);
-                }
-            }
-            dir = dir.getParent();
-        }
-        throw new IllegalStateException(
-                "Could not locate " + relative + " walking up from " + Path.of("").toAbsolutePath());
+        return JavaSource.read(relative);
     }
 
     private static Set<String> declaredFields(String source) {
@@ -211,50 +194,8 @@ class QueueModuleInitOrderTest {
         return fail("Unbalanced braces in method '" + methodName + "' of QueueModule.java");
     }
 
-    /**
-     * Blanks out comments and string/char literals so that brace matching and identifier scans see
-     * only real code.
-     */
     private static String stripCommentsAndLiterals(String source) {
-        StringBuilder out = new StringBuilder(source.length());
-        int i = 0;
-        while (i < source.length()) {
-            char c = source.charAt(i);
-            char next = i + 1 < source.length() ? source.charAt(i + 1) : '\0';
-            if (c == '/' && next == '/') {
-                i = skipTo(source, i + 2, '\n');
-            } else if (c == '/' && next == '*') {
-                int end = source.indexOf("*/", i + 2);
-                i = end < 0 ? source.length() : end + 2;
-            } else if (c == '"' || c == '\'') {
-                out.append(' ');
-                i = skipLiteral(source, i + 1, c);
-            } else {
-                out.append(c);
-                i++;
-            }
-        }
-        return out.toString();
-    }
-
-    private static int skipTo(String source, int from, char terminator) {
-        int i = source.indexOf(terminator, from);
-        return i < 0 ? source.length() : i + 1;
-    }
-
-    private static int skipLiteral(String source, int from, char quote) {
-        int i = from;
-        while (i < source.length()) {
-            char c = source.charAt(i);
-            if (c == '\\') {
-                i += 2;
-            } else if (c == quote || c == '\n') {
-                return i + 1;
-            } else {
-                i++;
-            }
-        }
-        return i;
+        return JavaSource.stripCommentsAndLiterals(source);
     }
 
 }
