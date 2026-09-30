@@ -134,5 +134,4 @@ public class ShopProductElement extends Button {
     public void updateState(Collection<GameResource> balance) {
         priceLayout.setResources(product.getResourcePrice(), balance);
     }
-
 }
