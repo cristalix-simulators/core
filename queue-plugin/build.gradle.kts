@@ -31,6 +31,9 @@ java {
 dependencies {
     implementation(project(":plugin"))
 
+    // QueueWorldDragonFightTest parses the shipped paper.yml. Resolving it transitively through
+    // :plugin would leave the test one dependency drop away from an unresolved-symbol error.
+    testImplementation("tools.jackson.dataformat:jackson-dataformat-yaml:3.2.2")
     testImplementation("org.junit.jupiter:junit-jupiter:5.10.2")
     testRuntimeOnly("org.junit.platform:junit-platform-launcher")
 }
@@ -87,6 +90,14 @@ tasks {
         inputs.dir(layout.projectDirectory.dir("src/main/java"))
             .withPropertyName("mainSources")
             .withPathSensitivity(PathSensitivity.RELATIVE)
+        // QueueWorldDragonFightTest asserts on the shipped paper.yml for the same reason.
+        inputs.dir(layout.projectDirectory.dir("server-config"))
+            .withPropertyName("serverConfig")
+            .withPathSensitivity(PathSensitivity.RELATIVE)
+        // ...and on the docker wiring that decides whether that file reaches the server at all.
+        inputs.files(rootProject.layout.projectDirectory.file("docker/plugin/Dockerfile"),
+                     rootProject.layout.projectDirectory.file(".dockerignore"))
+            .withPropertyName("queueImageAssembly")
         workingDir = layout.projectDirectory.asFile
     }
 }
