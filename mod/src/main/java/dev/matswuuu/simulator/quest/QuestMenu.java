@@ -11,7 +11,6 @@ import dev.matswuuu.simulator.element.graph.GraphNodeState;
 import dev.matswuuu.simulator.element.graph.GraphStyle;
 import dev.matswuuu.simulator.element.menu.AbstractCanvasMenu;
 import dev.matswuuu.simulator.element.menu.MenuManager;
-import dev.matswuuu.simulator.element.tooltip.Tooltip;
 import dev.matswuuu.simulator.element.tree.DraggableContainer;
 import dev.matswuuu.simulator.element.tree.Node;
 import dev.matswuuu.simulator.menu.GraphNodeSettings;
@@ -483,11 +482,12 @@ public class QuestMenu extends AbstractCanvasMenu<Container> {
         element.setDisplay(nodeSettings.getTexture());
         element.registerEvent(PreRenderEvent.class, event -> element.tick(Enginex.getPartialTicks()));
 
-        Tooltip.add(element, () -> Tooltip.update(
-                quest.getDisplayName(),
-                Collections.emptyList(),
-                null
-        ));
+        element.setInteractive(true);
+        element.registerEvent(PreRenderEvent.class, event -> {
+            if (element.isHover()) {
+                QuestTooltip.update(quest);
+            }
+        });
         return element;
     }
 
