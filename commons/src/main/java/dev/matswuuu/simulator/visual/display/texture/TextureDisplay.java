@@ -10,6 +10,8 @@ public class TextureDisplay implements Display {
 
     private String path;
     private String hash;
+    private int frames;
+    private int fps;
 
     public boolean isValid() {
         String path = getPath();
