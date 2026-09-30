@@ -17,6 +17,7 @@ import dev.matswuuu.simulator.awakening.listener.AwakeningPurchaseListener;
 import dev.matswuuu.simulator.awakening.listener.PlayerFlexibleNpcInteractAwakeningEventListener;
 import dev.matswuuu.simulator.battlepass.BattlePassMenu;
 import dev.matswuuu.simulator.battlepass.BattlePassRequirementContext;
+import dev.matswuuu.simulator.battlepass.BattlePassRequirementDelegateListener;
 import dev.matswuuu.simulator.battlepass.BattlePassService;
 import dev.matswuuu.simulator.battlepass.command.BattlePassCommand;
 import dev.matswuuu.simulator.battlepass.listener.BattlePassGiftEventListener;
@@ -87,6 +88,7 @@ import dev.matswuuu.simulator.guide.LocationRequirementStageHandler;
 import dev.matswuuu.simulator.guide.TalkWithNpcStageHandler;
 import dev.matswuuu.simulator.guide.command.GuideCommand;
 import dev.matswuuu.simulator.guide.progress.GuideHudProgressView;
+import dev.matswuuu.simulator.quest.QuestRequirementDelegateListener;
 import dev.matswuuu.simulator.rebirth.RebirthRequirementContext;
 import dev.matswuuu.simulator.requirement.handler.AwakeObjectRequirementHandler;
 import dev.matswuuu.simulator.requirement.handler.BuyShopProductRequirementHandler;
@@ -294,6 +296,9 @@ public abstract class SimulatorModule<T extends ConfigModule> extends AbstractMo
     protected GuideMenu guideMenu;
     protected RemoteMenu remoteMenu;
 
+    protected QuestRequirementDelegateListener questRequirementDelegateListener;
+    protected BattlePassRequirementDelegateListener battlePassRequirementDelegateListener;
+    protected GuideRequirementDelegateListener guideRequirementDelegateListener;
     protected SimulatorDonateCustomizer donateCustomizer;
 
     protected SimulatorPlayerService<?> playerService;
@@ -531,23 +536,37 @@ public abstract class SimulatorModule<T extends ConfigModule> extends AbstractMo
         statService.registerEnrichingProvider(new StatReward.EnrichingProvider(() ->
                 configModule.getGuideConfig().get().getStages()));
 
-        GuideRequirementDelegateListener guideRequirementDelegateListener = new GuideRequirementDelegateListener(guideService);
+        this.questRequirementDelegateListener = new QuestRequirementDelegateListener();
+        this.battlePassRequirementDelegateListener = new BattlePassRequirementDelegateListener(battlePassService);
+        this.guideRequirementDelegateListener = new GuideRequirementDelegateListener(guideService);
         requirementService.registerListener(new GuideShopRequirementListener() {{
+            addDelegate(questRequirementDelegateListener);
+            addDelegate(battlePassRequirementDelegateListener);
             addDelegate(guideRequirementDelegateListener);
         }});
         requirementService.registerListener(new OpenLootBoxRequirementListener() {{
+            addDelegate(questRequirementDelegateListener);
+            addDelegate(battlePassRequirementDelegateListener);
             addDelegate(guideRequirementDelegateListener);
         }});
         requirementService.registerListener(new GuideAwakeRequirementListener() {{
+            addDelegate(questRequirementDelegateListener);
+            addDelegate(battlePassRequirementDelegateListener);
             addDelegate(guideRequirementDelegateListener);
         }});
         requirementService.registerListener(new TeleportToWorldRequirementListener() {{
+            addDelegate(questRequirementDelegateListener);
+            addDelegate(battlePassRequirementDelegateListener);
             addDelegate(guideRequirementDelegateListener);
         }});
         requirementService.registerListener(new JoinEventRequirementListener() {{
+            addDelegate(questRequirementDelegateListener);
+            addDelegate(battlePassRequirementDelegateListener);
             addDelegate(guideRequirementDelegateListener);
         }});
         requirementService.registerListener(new RebornRequirementListener() {{
+            addDelegate(questRequirementDelegateListener);
+            addDelegate(battlePassRequirementDelegateListener);
             addDelegate(guideRequirementDelegateListener);
         }});
         this.talkWithNpcRequirementListener = new TalkWithNpcRequirementListener(requirementService) {{

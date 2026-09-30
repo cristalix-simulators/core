@@ -9,7 +9,9 @@ import jakarta.validation.constraints.Positive;
 import lombok.Data;
 
 import java.time.ZoneId;
+import java.util.HashMap;
 import java.util.List;
+import java.util.Map;
 
 @Data
 public class BattlePassConfig {
@@ -24,5 +26,21 @@ public class BattlePassConfig {
     private List<@Valid BattlePassQuestCategory> questCategories;
     @Valid
     private BattlePassProperties menu;
+
+    private final Map<String, BattlePassQuest> questsCache = new HashMap<>();
+
+    public void setQuestCategories(List<BattlePassQuestCategory> questCategories) {
+        this.questCategories = questCategories;
+
+        for (BattlePassQuestCategory questCategory : questCategories) {
+            for (BattlePassQuest quest : questCategory.getQuests()) {
+                questsCache.put(quest.getRequirement().getId(), quest);
+            }
+        }
+    }
+
+    public BattlePassQuest getQuest(String questId) {
+        return questsCache.get(questId);
+    }
 
 }

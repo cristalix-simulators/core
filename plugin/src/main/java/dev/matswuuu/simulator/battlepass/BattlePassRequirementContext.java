@@ -36,10 +36,6 @@ public class BattlePassRequirementContext extends PlayerRequirementContext {
         this(player, null, null);
     }
 
-    public BattlePassRequirementContext(SimulatorPlayer player, BattlePassQuest quest) {
-        this(player, null, quest);
-    }
-
     public BattlePassRequirementContext(SimulatorPlayer player,
                                         BattlePassQuestCategory category,
                                         BattlePassQuest quest) {
