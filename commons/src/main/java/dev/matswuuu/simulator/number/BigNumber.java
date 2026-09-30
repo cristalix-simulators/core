@@ -281,15 +281,40 @@ public final class BigNumber implements Comparable<BigNumber> {
         }
     }
 
+    /**
+     * Orders two numbers by numeric value, comparing {@code exponent} before {@code mantissa} so
+     * precision beyond {@code double} range is preserved.
+     *
+     * <p>{@link #normalize()} pins the zero sentinel to {@code mantissa = 0, exponent = 0} instead of a
+     * magnitude exponent, so zero carries no comparable exponent and must be ranked by sign alone.
+     * Ordering by exponent first would sort every positive fraction below zero, and sort a large
+     * negative above a small one.
+     */
     @Override
     public int compareTo(@NonNull BigNumber other) {
-        if (mantissa == 0 && other.mantissa == 0)
-            return 0;
+        boolean thisZero = mantissa == 0;
+        boolean otherZero = other.mantissa == 0;
+        if (thisZero || otherZero) {
+            if (thisZero && otherZero) {
+                return 0;
+            }
+            // Zero is only ever decided by the other operand's sign, never by its exponent: it
+            // ranks between negatives and positives, so the direction of the pair decides the result.
+            if (thisZero) {
+                return other.mantissa > 0 ? -1 : 1;
+            }
+            return mantissa > 0 ? 1 : -1;
+        }
 
-        if (exponent != other.exponent)
-            return Long.compare(exponent, other.exponent);
+        boolean negative = mantissa < 0;
+        if (negative != (other.mantissa < 0)) {
+            return negative ? -1 : 1;
+        }
 
-        return Double.compare(mantissa, other.mantissa);
+        int magnitude = exponent != other.exponent
+                ? Long.compare(exponent, other.exponent)
+                : Double.compare(Math.abs(mantissa), Math.abs(other.mantissa));
+        return negative ? -magnitude : magnitude;
     }
 
     public boolean equals(BigNumber other) {
