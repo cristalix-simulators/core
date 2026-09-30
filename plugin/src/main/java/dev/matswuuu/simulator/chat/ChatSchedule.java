@@ -53,14 +53,17 @@ class ChatSchedule {
      */
     List<AbstractMessage> dueScheduledMessages(ChatConfig config, Function<ZoneId, ZonedDateTime> clock) {
         List<AbstractMessage> due = new ArrayList<>();
+        // Validation rejects these, but they stay reachable as null: AbstractMessage stores a null
+        // times/zone as given, and a config assembled in code never sees the validator. A single
+        // malformed entry must not suppress the healthy ones, so drop it and keep going.
         Set<AbstractMessage> scheduled = config.getScheduledMessages();
-        if (scheduled.isEmpty()) {
+        if (scheduled == null || scheduled.isEmpty()) {
             return due;
         }
 
         for (AbstractMessage message : scheduled) {
             Set<LocalTime> times = message.getTimes();
-            if (times.isEmpty()) {
+            if (times == null || times.isEmpty() || message.getZone() == null) {
                 continue;
             }
 
@@ -88,7 +91,7 @@ class ChatSchedule {
      */
     Optional<AbstractMessage> dueRandomMessage(ChatConfig config, long nowNanos) {
         Set<AbstractMessage> configured = config.getRandomMessages();
-        if (configured.isEmpty()) {
+        if (configured == null || configured.isEmpty()) {
             return Optional.empty();
         }
 
