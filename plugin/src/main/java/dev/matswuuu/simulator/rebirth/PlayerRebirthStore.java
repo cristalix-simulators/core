@@ -22,7 +22,7 @@ public class PlayerRebirthStore {
 
     public int getTotalSpend() {
         return ranks.values().stream()
-                .mapToInt(Integer::intValue)
+                .mapToInt(v -> v + 1)
                 .sum();
     }
 
