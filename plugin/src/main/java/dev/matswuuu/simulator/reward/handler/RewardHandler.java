@@ -1,5 +1,6 @@
 package dev.matswuuu.simulator.reward.handler;
 
+import dev.matswuuu.simulator.number.BigNumber;
 import dev.matswuuu.simulator.reward.RewardTarget;
 import dev.matswuuu.simulator.reward.config.Reward;
 import dev.matswuuu.simulator.util.Description;
@@ -15,6 +16,10 @@ public interface RewardHandler<C extends RewardTarget, U extends Reward> {
 
     default Description getDescription(C target, U previousReward, U nextReward) {
         return Description.builder().build();
+    }
+
+    default BigNumber getQuantity(C target, U reward) {
+        return new BigNumber(1);
     }
 
 }
