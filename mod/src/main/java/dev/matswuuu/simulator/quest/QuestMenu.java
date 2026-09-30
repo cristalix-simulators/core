@@ -45,7 +45,6 @@ import java.util.function.Function;
 
 public class QuestMenu extends AbstractCanvasMenu<Container> {
 
-    private static final V3 QUEST_SIZE = new V3(32, 32);
     private static final double NODE_OPEN_DURATION = 0.13;
     private static final double NODE_OPEN_STAGGER = 0.02;
     private static final double NODE_CLOSE_DURATION = 0.1;
@@ -80,6 +79,17 @@ public class QuestMenu extends AbstractCanvasMenu<Container> {
         // A plain container root, not a layout: every child below is placed by hand, in
         // design pixels, against the box setSize() computes. The engine centres it.
         super(new Container());
+
+        // The scene is drawn full-bleed, so it wants no fit margin. The engine fits the
+        // root against its own box *plus* spacing on every side, so a design box equal to
+        // the resolution always overflows that fit box and the engine answers with a
+        // fitted-down fractional scale instead of its clean base 0.5 — and that fraction is
+        // the scale every glyph and sprite is rasterised at, so a linear-filtered resample
+        // of the font atlas and the text comes out soft. With no margin the fit is an
+        // identity, scaleGui stays 0.5, and that is the same value every other enginex menu
+        // gets, which is why their text is crisp.
+        setSpacingX(0);
+        setSpacingY(0);
 
         this.nodeContainer = new DraggableContainer<>();
         nodeContainer.setNodeFactory(data -> questElementFactory.apply((QuestData) data));
@@ -121,41 +131,42 @@ public class QuestMenu extends AbstractCanvasMenu<Container> {
     }
 
     @Override
+    public void updateResize(AbstractElement<?> element, boolean modal) {
+        // The engine reads the root size at the top of updateResize and only calls setSize at
+        // the bottom, so it would fit the design box of the *previous* resolution. That fit is
+        // what scaleGui comes out of, and a stale box makes it fractional with nothing left to
+        // recompute it. Writing the box first makes the fit see the resolution it is fitting.
+        if (!modal && element == getRootElement()) {
+            getRootElement().setSize(designSize());
+        }
+        super.updateResize(element, modal);
+    }
+
+    @Override
     public AbstractGuiScreen setSize(V3 size) {
-        ScaledResolution resolution = Enginex.getClientApi().resolution();
-        V3 design = new V3(
-                even(resolution.getScaledWidth_double() * resolution.getScaleFactor()),
-                even(resolution.getScaledHeight_double() * resolution.getScaleFactor())
-        );
+        // The design box is the screen, one to one, so every child sits flush at the root's
+        // top-left corner with no margin to swallow and no offset to compensate. The lever
+        // that bought that is the zero spacing in the constructor, not anything decided here:
+        // the engine derives scaleGui from the root box and the spacing alone, and it never
+        // reads a word of this method. The viewport and offset that used to live here were
+        // the old margin being paid back — dividing the engine's box by the fitted-down
+        // scaleGui and centring the result — and with the margin gone they were the design
+        // box wearing a disguise.
+        //
+        // The size argument is ignored on purpose: it is the box the engine fitted the root
+        // into, which is half the design box and therefore only right by accident. Deriving
+        // the box from the resolution instead is what keeps this correct on the one path
+        // that reaches it, the updateResize above.
+        V3 design = designSize();
+        // The root keeps the design box on purpose: it is what updateResize fits against, so
+        // handing it the viewport would shrink scaleGui on every resize. Nothing else may
+        // resize the root either. (That is a different rule from the one in
+        // DraggableContainer, which is about its unsized panned context, not this root.)
         getRootElement().setSize(design);
 
-        // The scene is drawn full-bleed. The root is a plain container, not a layout: the
-        // engine centres it in the screen box, and updateResize hands us the box it fitted
-        // the root into — half the design box, because the design box is the unscaled
-        // resolution. So the viewport the children want is that box divided back by
-        // scaleGui, and it is wider than the design box by exactly the fit margin
-        // updateResize leaves on every side. Centring the viewport on the design box
-        // swallows the margin, which is what the negative offset below is for.
-        //
-        // The root keeps the design size on purpose: it is the box updateResize fits
-        // against and derives scaleGui from, so feeding the viewport back into it would
-        // shrink scaleGui on every resize. Nothing else may resize the root either — see
-        // DraggableContainer, whose link, halo and grid-mask maths all read a node's
-        // getPos() as its centre.
-        V3 viewport = new V3(
-                even(size.getX() / getScaleGui()),
-                even(size.getY() / getScaleGui())
-        );
-        V3 offset = new V3(
-                even(-(viewport.getX() - design.getX()) / 2),
-                even(-(viewport.getY() - design.getY()) / 2),
-                0
-        );
-
-        background.setPos(offset).setSize(viewport);
-        nodeContainer.setPos(offset).setSize(viewport);
-        listElement.setPos(offset)
-                .setSize(new V3(QuestListElement.PANEL_WIDTH, viewport.getY()));
+        background.setSize(design);
+        nodeContainer.setSize(design);
+        listElement.setSize(new V3(QuestListElement.PANEL_WIDTH, design.getY()));
         return super.setSize(size);
     }
 
@@ -177,12 +188,28 @@ public class QuestMenu extends AbstractCanvasMenu<Container> {
     }
 
     /**
-     * Snaps a length to the nearest even value. The viewport and the offset are both
-     * halved to centre one box on the other, so an odd input leaves a half unit behind
-     * and every child inside is laid out on a fractional pixel.
+     * The design box: the display resolution, unsnapped. A design unit is one unit of the
+     * root's own space, which is the screen's space, and this box is exactly twice the box
+     * {@code updateResize} fits the root against — that two to one is the whole invariant,
+     * because a root running at the engine's 0.5 turns it back into the screen at 1:1.
+     * Anything else, a rounding of this box included, overflows the fit box and brings back
+     * the fitted-down fractional scale.
+     *
+     * <p>That is the same relationship a normal menu's root-local units have to the screen,
+     * and preserving it is the point: {@code Text} renders its glyphs at twice its own local
+     * size, so a font pixel spans two design units and is rasterised exactly as it is in
+     * every other menu. An odd display dimension does cost a half logical pixel at one
+     * screen edge, because the engine rounds both the centring translate and the {@code
+     * Relative.CENTER} origin offset with {@code Math.round}; that is the engine's own
+     * rounding of an odd box, it moves the whole scene together rather than resampling
+     * anything, and snapping the box to dodge it only trades it for a fractional scale.
      */
-    private static double even(double value) {
-        return Math.round(value / 2.0) * 2.0;
+    private static V3 designSize() {
+        ScaledResolution resolution = Enginex.getClientApi().resolution();
+        return new V3(
+                resolution.getScaledWidth_double() * resolution.getScaleFactor(),
+                resolution.getScaledHeight_double() * resolution.getScaleFactor()
+        );
     }
 
     @Override
