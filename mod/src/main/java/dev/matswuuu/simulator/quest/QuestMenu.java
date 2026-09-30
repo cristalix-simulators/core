@@ -11,6 +11,7 @@ import dev.matswuuu.simulator.element.graph.GraphNodeState;
 import dev.matswuuu.simulator.element.graph.GraphStyle;
 import dev.matswuuu.simulator.element.menu.AbstractCanvasMenu;
 import dev.matswuuu.simulator.element.menu.MenuManager;
+import dev.matswuuu.simulator.element.tooltip.Tooltip;
 import dev.matswuuu.simulator.element.tree.DraggableContainer;
 import dev.matswuuu.simulator.element.tree.Node;
 import dev.matswuuu.simulator.menu.GraphNodeSettings;
@@ -32,6 +33,8 @@ import gg.cristalix.enginex.element.AbstractElement;
 import gg.cristalix.enginex.element.Container;
 import gg.cristalix.enginex.element.screen.AbstractGuiScreen;
 import gg.cristalix.enginex.event.element.GuiScreenCloseEvent;
+import gg.cristalix.enginex.event.input.MouseLeftClickEvent;
+import gg.cristalix.enginex.event.input.MouseLeftReleaseEvent;
 import gg.cristalix.enginex.event.tick.PreRenderEvent;
 import gg.cristalix.enginex.math.V3;
 import gg.cristalix.enginex.math.util.MathUtil;
@@ -488,6 +491,10 @@ public class QuestMenu extends AbstractCanvasMenu<Container> {
                 QuestTooltip.update(quest);
             }
         });
+        element.registerEvent(MouseLeftReleaseEvent.class, event -> {
+
+        });
+
         return element;
     }
 
