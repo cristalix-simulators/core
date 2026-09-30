@@ -42,23 +42,23 @@ public class Tooltip extends AbstractTooltip<VerticalLayout> {
     private final AbstractLayout<?> layout;
     private final Text descriptionText;
 
-    public Tooltip() {
+    private Tooltip() {
         super(new VerticalLayout());
 
-        nameText = new Text()
+        this.nameText = new Text()
                 .setScale(1.16)
                 .setFont(Font.MINECRAFT_FIVE)
                 .setPos(new V3(14, 14));
-        nameCarved = new CarvedRectangle()
+        this.nameCarved = new CarvedRectangle()
                 .setCarveCorners(true, true, false, false)
                 .setColor(Palette.GREY_MIDDLE)
                 .addChild(nameText);
-        characteristicsLayout = new VerticalLayout()
+        this.characteristicsLayout = new VerticalLayout()
                 .setSpacing(8);
-        descriptionText = new Text()
+        this.descriptionText = new Text()
                 .setColor(MinecraftColor.MINECRAFT_7);
 
-        layout = new VerticalLayout()
+        this.layout = new VerticalLayout()
                 .setSpacing(14)
                 .setInset(14)
                 .addChild(characteristicsLayout, descriptionText);
