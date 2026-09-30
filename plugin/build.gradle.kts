@@ -6,6 +6,23 @@ java {
     }
 }
 
+sourceSets {
+    create("jmh") {
+        java.srcDir("src/jmh/java")
+        // The benchmark drives the StatHolder implementations from the test source set and
+        // touches Stat/FlatStat/BigNumber, which live in commons, so it needs the test
+        // classpath (main output + every project dependency) plus the test output itself.
+        // Plainly "main.output + test.output" is not enough: commons is a dependency, not a
+        // plugin source set.
+        compileClasspath += sourceSets.test.get().compileClasspath + sourceSets.test.get().output
+        runtimeClasspath += sourceSets.test.get().runtimeClasspath + sourceSets.main.get().output
+    }
+}
+
+configurations {
+    create("jmh")
+}
+
 dependencies {
     api(project(":commons"))
     api(project(":tower-payload"))
@@ -37,6 +54,10 @@ dependencies {
     // JsonFormat$Shape.POJO). On the test runtime classpath it shadows jackson-annotations and
     // breaks every jackson test with NoSuchFieldError. Do not re-add it; use a non-shaded
     // bukkit artifact if a test ever needs the server api.
+
+    "jmhImplementation"(sourceSets.test.get().output)
+    "jmhImplementation"("org.openjdk.jmh:jmh-core:1.37")
+    "jmhAnnotationProcessor"("org.openjdk.jmh:jmh-generator-annprocess:1.37")
 }
 
 tasks {
@@ -45,5 +66,9 @@ tasks {
     }
     jar {
         dependsOn(configurations.runtimeClasspath)
+    }
+    register<JavaExec>("jmh") {
+        classpath = sourceSets["jmh"].runtimeClasspath
+        mainClass.set("org.openjdk.jmh.Main")
     }
 }

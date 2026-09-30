@@ -9,6 +9,7 @@ public class OptimizedStatHolder3 implements StatHolder {
     private final Map<String, Stat> stats = new HashMap<>();
     private final List<StatProvider> statProviders = new ArrayList<>();
     private final Map<String, CacheEntry> statValueCache = new HashMap<>();
+    private StatNormalizer statNormalizer = (stat, value) -> value;
 
     private static class CacheEntry {
         final BigNumber value;
@@ -32,6 +33,11 @@ public class OptimizedStatHolder3 implements StatHolder {
     @Override
     public void registerStatProvider(StatProvider statProvider) {
         statProviders.add(statProvider);
+    }
+
+    @Override
+    public void setStatNormalizer(StatNormalizer statNormalizer) {
+        this.statNormalizer = statNormalizer;
     }
 
     @Override
@@ -59,7 +65,7 @@ public class OptimizedStatHolder3 implements StatHolder {
             }
         }
 
-        BigNumber value = new BigNumber(result);
+        BigNumber value = statNormalizer.getNormalizedValue(baseStat, new BigNumber(result));
         statValueCache.put(statName, new CacheEntry(value, refs));
         return value;
     }

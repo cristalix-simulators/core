@@ -8,6 +8,7 @@ public class TestStatHolder implements StatHolder {
 
     private final Map<String, Stat> stats = new HashMap<>();
     private final Set<StatProvider> statProviders = new HashSet<>();
+    private StatNormalizer statNormalizer = (stat, value) -> value;
 
     @Override
     public void registerStat(Stat stat) {
@@ -23,6 +24,11 @@ public class TestStatHolder implements StatHolder {
         statProviders.add(statProvider);
     }
 
+    @Override
+    public void setStatNormalizer(StatNormalizer statNormalizer) {
+        this.statNormalizer = statNormalizer;
+    }
+
     private void mergeStats(Stat stat, Iterable<Stat> providerStats) {
         for (Stat providerStat : providerStats) {
             if (stat.canMerge(providerStat)) {
@@ -33,16 +39,16 @@ public class TestStatHolder implements StatHolder {
 
     @Override
     public BigNumber getStatValue(String statName) {
-        Stat stat = stats.get(statName);
-        if (stat == null) {
+        Stat baseStat = stats.get(statName);
+        if (baseStat == null) {
             throw new IllegalStateException("Stat " + statName + " is not registered");
         }
 
-        stat = stat.copy();
+        Stat stat = baseStat.copy();
         for (StatProvider statProvider : statProviders) {
             mergeStats(stat, statProvider.getStats());
         }
 
-        return new BigNumber(stat.getValue());
+        return statNormalizer.getNormalizedValue(baseStat, new BigNumber(stat.getValue()));
     }
 }
