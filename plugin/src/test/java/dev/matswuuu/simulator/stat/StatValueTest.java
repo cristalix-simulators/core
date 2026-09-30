@@ -14,8 +14,6 @@ class StatValueTest {
         stat.setName(name);
         stat.setDisplayName(name);
         stat.setValue(value);
-        stat.setMinValue(-Double.MAX_VALUE);
-        stat.setMaxValue(Double.MAX_VALUE);
         return stat;
     }
 
@@ -24,8 +22,6 @@ class StatValueTest {
         stat.setName(name);
         stat.setDisplayName(name);
         stat.setValue(value);
-        stat.setMinValue(-Double.MAX_VALUE);
-        stat.setMaxValue(Double.MAX_VALUE);
         return stat;
     }
 
