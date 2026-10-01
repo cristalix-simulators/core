@@ -9,15 +9,18 @@ import gg.cristalix.enginex.math.Relative;
 import gg.cristalix.enginex.math.V3;
 import lombok.AccessLevel;
 import lombok.experimental.FieldDefaults;
-import lombok.val;
 
 /**
  * One requirement row: what it asks for, a progress bar, and the completion line.
  *
- * <p>All three texts arrive from the server. {@code displayName} is already localized per profile,
- * and {@code progressText} is already formatted and colourised by
- * {@code RequirementData.getProgressText()} — there is no i18n key table or number formatter on the
- * client to reach for.
+ * <p>All three values arrive from the server already resolved. {@code progressText} is formatted and
+ * colourised by {@code RequirementData.getProgressText()}, and the row carries no i18n key, so there
+ * is no key table and no number formatter on the client to reach for.
+ *
+ * <p>{@code displayName} is the plain string the server read off the requirement description. It is
+ * <em>not</em> localized per profile: {@code RequirementDescription} holds a bare {@code String} and
+ * {@code QuestHudProvider.toRow} passes it through unchanged. If per-profile text is ever wanted it
+ * belongs on the server, in {@code RequirementService}.
  */
 @FieldDefaults(level = AccessLevel.PRIVATE, makeFinal = true)
 public class QuestHudRequirementElement extends VerticalLayout {
@@ -45,8 +48,9 @@ public class QuestHudRequirementElement extends VerticalLayout {
 
     /**
      * Gson leaves a field absent from the JSON at its default, so a row from an older or partial
-     * payload decodes with null text rather than failing. Render that as an empty line instead of
-     * handing null to the text element.
+     * payload decodes with a null string rather than failing. Both {@code Text}'s constructors and
+     * {@code setValue} substitute the literal {@code "null"} for a null argument, so this keeps that
+     * word off the HUD; it is cosmetic and guards no crash.
      */
     private static String text(String value) {
         return value == null ? "" : value;
