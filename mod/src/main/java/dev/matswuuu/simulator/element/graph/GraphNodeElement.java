@@ -25,6 +25,12 @@ import lombok.Getter;
  * on would be a false promise.</li>
  * </ul>
  *
+ * <p>One thing does not come from the state: {@link #setOnPath(boolean)} marks the node as
+ * part of a chain the consumer resolved — {@link GraphPathFinder} walks one back from a node
+ * to the first completed quest — and the skin answers it by painting the open frame and
+ * holding a white outline. Which nodes are on a chain, and when that changes, is entirely the
+ * consumer's; here it is a switch.
+ *
  * <p><b>Not ported.</b> The original was welded to its screen, and none of that is here:
  * <ul>
  * <li>the screen itself, and with it every {@code getStyle()}, {@code getTexts()},
@@ -35,8 +41,7 @@ import lombok.Getter;
  * at all;</li>
  * <li>the size multiplier per node kind: a kind is a talent concept, and the consumer
  * hands over the size it wants;</li>
- * <li>the path highlight and the tooltip assembly: the consumer attaches its own tooltip
- * to this element, and drives the selection from its list rather than from the node.</li>
+ * <li>the tooltip assembly: the consumer attaches its own tooltip to this element.</li>
  * </ul>
  */
 public class GraphNodeElement extends Container {
@@ -105,6 +110,15 @@ public class GraphNodeElement extends Container {
 
     public GraphNodeElement setPlateColor(Color color) {
         skin.setPlateColor(color);
+        return this;
+    }
+
+    /**
+     * Marks the node as part of the chain the consumer is pointing at. Call it again for the
+     * node that came off the chain, otherwise the outline stays up on it.
+     */
+    public GraphNodeElement setOnPath(boolean onPath) {
+        skin.setOnPath(onPath);
         return this;
     }
 

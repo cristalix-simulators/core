@@ -8,6 +8,7 @@ import dev.matswuuu.simulator.element.graph.GraphLinkRenderer;
 import dev.matswuuu.simulator.element.graph.GraphNodeElement;
 import dev.matswuuu.simulator.element.graph.GraphNodeFrames;
 import dev.matswuuu.simulator.element.graph.GraphNodeState;
+import dev.matswuuu.simulator.element.graph.GraphPathFinder;
 import dev.matswuuu.simulator.element.graph.GraphStyle;
 import dev.matswuuu.simulator.element.menu.AbstractCanvasMenu;
 import dev.matswuuu.simulator.element.menu.MenuManager;
@@ -32,8 +33,8 @@ import gg.cristalix.enginex.color.Color;
 import gg.cristalix.enginex.element.AbstractElement;
 import gg.cristalix.enginex.element.Container;
 import gg.cristalix.enginex.element.screen.AbstractGuiScreen;
+import gg.cristalix.enginex.event.HoverEvent;
 import gg.cristalix.enginex.event.element.GuiScreenCloseEvent;
-import gg.cristalix.enginex.event.input.MouseLeftClickEvent;
 import gg.cristalix.enginex.event.input.MouseLeftReleaseEvent;
 import gg.cristalix.enginex.event.tick.PreRenderEvent;
 import gg.cristalix.enginex.math.V3;
@@ -68,6 +69,17 @@ public class QuestMenu extends AbstractCanvasMenu<Container> {
     private final List<GraphLink> visibleLinks = new ArrayList<>();
     private GraphStyle style = new GraphStyle();
     private Map<String, GraphNodeState> nodeStates = Collections.emptyMap();
+    /**
+     * Resolves the chain from a node back to the nearest taken one. It is fed once per
+     * branch, where the parent lists and the taken ids are both in hand, and the hover
+     * handler then only reads: the branch graph does not change while a branch is on
+     * screen, so there is nothing per frame to recompute.
+     */
+    private final GraphPathFinder pathFinder = new GraphPathFinder();
+    /** The nodes of the highlighted chain, the taken anchor included, as node element ids. */
+    private final Set<String> pathNodes = new HashSet<>();
+    /** The node the cursor is on, or {@code null}. Held so a late hover-out can be recognised. */
+    private GraphNodeElement hoveredNode;
     private double selectedNodeScale = DEFAULT_SELECTED_NODE_SCALE;
     private double openElapsed;
     private int branchGeneration;
@@ -229,6 +241,9 @@ public class QuestMenu extends AbstractCanvasMenu<Container> {
 
     @Override
     protected void animationClose() {
+        // The nodes shrink out over NODE_CLOSE_DURATION and nothing polls hover while they
+        // do, so a highlight left standing would go off screen still marked.
+        clearHover();
         linksClosing = true;
         lastTick = 0;
         for (AbstractElement<?> node : nodeContainer.getNodeElements()) {
@@ -288,6 +303,9 @@ public class QuestMenu extends AbstractCanvasMenu<Container> {
         // and the graph it would rebuild no longer exists. Dropping it here also covers the
         // empty branch list, where setBranches opens nothing and cannot bump the count.
         branchGeneration++;
+        // Before the container is emptied, not after: the clear walks the elements the
+        // highlight points at, and there are none left to walk once it is.
+        clearHover();
         nodeContainer.setNodes(Collections.emptyList());
         // The graph is empty now, so neither the links nor the halos of the previous
         // payload may survive into it.
@@ -309,6 +327,10 @@ public class QuestMenu extends AbstractCanvasMenu<Container> {
      */
     private void showBranch(QuestBranch branch) {
         int generation = ++branchGeneration;
+        // The nodes below shrink out and are replaced, and their hover-out can only arrive
+        // while they are still around, so the highlight goes first, while the elements it
+        // points at still exist.
+        clearHover();
         List<AbstractElement<?>> closing = nodeContainer.getNodeElements();
         if (closing.isEmpty()) {
             openBranch(branch);
@@ -347,6 +369,7 @@ public class QuestMenu extends AbstractCanvasMenu<Container> {
             nodes.add(node);
         }
         nodeContainer.setNodes(nodes);
+        feedPathFinder(branch);
         // The background draws the halo behind every taken node and the stencil mask around
         // every node, so it needs the branch it is showing.
         background.setNodes(graphNodes());
@@ -362,6 +385,41 @@ public class QuestMenu extends AbstractCanvasMenu<Container> {
             animateNodeOpen(opened.get(i), delay);
             linkAnimations.put(opened.get(i), new LinkAnim(delay));
         }
+    }
+
+    /**
+     * Hands the path finder the two halves it chains on: who hangs off whom, and which
+     * nodes are already done. Both are branch-wide and neither changes while the branch is
+     * on screen, so they are resolved once here rather than per hover.
+     *
+     * <p>The key is the quest id, which is the node id {@link DraggableContainer#setNodes}
+     * puts on the element, and a path id is only ever matched against that. The map keeps the
+     * order the payload arrived in — the server collects the quests into a
+     * {@code LinkedHashMap} on purpose — because a config that lists a quest before its
+     * parents is the common case and the cheapest one to solve; the answer does not depend on
+     * the order, but the work does.
+     *
+     * <p>Every quest of the branch goes in, a root as well: an id that is only the parent of
+     * something else still anchors that something when it is done, and a root that is already
+     * done is exactly the case where leaving it out would leave a branch unanchored. A null
+     * parent list is written as an empty one rather than left as a null value, so a quest
+     * without parents reads as the root it is instead of as a hole in the branch.
+     */
+    private void feedPathFinder(QuestBranch branch) {
+        Map<String, List<String>> parents = new LinkedHashMap<>();
+        Set<String> taken = new HashSet<>();
+        for (QuestData quest : branch.getQuests().values()) {
+            List<String> questParents = quest.getParents();
+            parents.put(quest.getId(),
+                    questParents == null ? Collections.<String>emptyList() : questParents);
+            // isTaken() covers PARTIAL as well as MAXED, so a half-done node anchors a
+            // chain exactly like a finished one and the path stops there.
+            GraphNodeState state = nodeStates.get(quest.getId());
+            if (state != null && state.isTaken()) {
+                taken.add(quest.getId());
+            }
+        }
+        pathFinder.setParents(parents).setTaken(taken).recompute();
     }
 
     private void highlightQuest(QuestData quest) {
@@ -387,6 +445,123 @@ public class QuestMenu extends AbstractCanvasMenu<Container> {
                 .findFirst();
     }
 
+    /**
+     * The graph node element the chain is marked on, matched on the element id rather than
+     * on a map the container could keep, because {@link DraggableContainer#setNodes} owns
+     * the elements and rebuilds them wholesale per branch. Empty when the id is not a node
+     * of the open branch, or when the node factory returned something that is not a graph
+     * node at all — the same pair of cases {@link #graphNodes()} filters on.
+     *
+     * <p>The element list is walked inside the call and never kept: it is a live view of
+     * the context's children, so it goes stale on the next {@code setNodes}.
+     */
+    private Optional<GraphNodeElement> findNode(String id) {
+        for (AbstractElement<?> element : nodeContainer.getNodeElements()) {
+            // Objects.equals, not id.equals: a path id comes out of the payload and the
+            // renderer would dereference a null one on the frame, so a null has to come
+            // back as "no such node" like any other id that is not on screen.
+            if (element instanceof GraphNodeElement && Objects.equals(element.getId(), id)) {
+                return Optional.of((GraphNodeElement) element);
+            }
+        }
+        return Optional.empty();
+    }
+
+    /**
+     * Puts the chain to the hovered node on screen and takes the previous one off. Without
+     * it a node several steps away from anything done reads as merely unlocked, and the
+     * player is left counting links by eye to find out what it takes to get there.
+     *
+     * <p>This lives on the menu rather than on the element because of the guard below: an
+     * element sees its own hover rising and falling but cannot tell a fall that happened
+     * after a later rise on a different element, and clearing on it would wipe the path
+     * that was just built.
+     */
+    private void onNodeHover(GraphNodeElement element, boolean hovered) {
+        if (hovered) {
+            hoveredNode = element;
+            buildPath(element.getId());
+            return;
+        }
+
+        // Events do not arrive in order: the fall for the node the cursor just left can
+        // come after the rise for the one it is on now. Clearing there would take the
+        // fresh path down with it.
+        if (hoveredNode != element) {
+            return;
+        }
+
+        clearHover();
+    }
+
+    /**
+     * Forgets the hover and unmarks its chain. The talent port does this from a
+     * {@code disableHover} override on its screen, but {@link AbstractCanvasMenu} has no
+     * such hook, so the three places the graph stops being valid carry it instead: a new
+     * payload empties the graph, a branch swap shrinks the old nodes away while the
+     * cursor may still be over one of them, and a close animates them out with nothing
+     * polling hover. A fall arriving after any of those would otherwise mark elements
+     * that are no longer in the graph.
+     */
+    private void clearHover() {
+        hoveredNode = null;
+        clearPath();
+    }
+
+    /**
+     * Marks the chain from {@code id} back to the nearest taken node, replacing whatever
+     * was marked before it. An empty result is not a failure: it is what a taken node
+     * gets, and what a node with no route back to one gets, and in both cases there is
+     * simply nothing to mark.
+     */
+    private void buildPath(String id) {
+        clearPath();
+
+        for (String nodeId : pathFinder.pathTo(id)) {
+            pathNodes.add(nodeId);
+            // setOnPath only repaints the node, it does not rebuild the element list, so
+            // the live view below is not disturbed by the walk itself.
+            findNode(nodeId).ifPresent(node -> node.setOnPath(true));
+        }
+
+        refreshLinks();
+    }
+
+    /**
+     * Unmarks the chain and returns its links to the colours their two ends resolve to.
+     * The empty case is the common one and does nothing at all: crossing from a node to
+     * the gap between two nodes fires a fall with nothing marked, and only the rise on the
+     * next node left a path behind.
+     */
+    private void clearPath() {
+        if (pathNodes.isEmpty()) {
+            return;
+        }
+
+        for (String nodeId : pathNodes) {
+            findNode(nodeId).ifPresent(node -> node.setOnPath(false));
+        }
+
+        pathNodes.clear();
+        refreshLinks();
+    }
+
+    /**
+     * Resolves the colours of every link again. It runs on a hover transition and on a
+     * branch swap, never per frame: a link holds the two elements it joins, and those do
+     * not move relative to each other, so the list is built once per branch and only the
+     * colours are re-resolved. A link is on the path when both of its ends are, which is
+     * what turns the run between them white with a black stroke.
+     */
+    private void refreshLinks() {
+        for (GraphLink link : links) {
+            boolean onPath = !pathNodes.isEmpty()
+                    && pathNodes.contains(link.getChild().getId())
+                    && pathNodes.contains(link.getParent().getId());
+            link.refresh(style, onPath);
+        }
+    }
+
     private void applySettings(MenuBackgroundSettings settings) {
         style = new GraphStyle()
                 .setBackgroundTexture(settings.getBackgroundTexture())
@@ -400,7 +575,7 @@ public class QuestMenu extends AbstractCanvasMenu<Container> {
                 .setDottedBackground(settings.isDottedBackground())
                 .setLinkColors(resolveLinkColors(settings.getLinkColors()));
         // A new style rebuilds the renderers against the new colours. The links are not
-        // refreshed here: buildLinks runs after this and colours each link as it builds it.
+        // refreshed here: buildLinks runs after this and resolves them off the new style.
         background.setStyle(style);
 
         MenuBackgroundSettings.QuestList list = settings.getList();
@@ -486,6 +661,15 @@ public class QuestMenu extends AbstractCanvasMenu<Container> {
         element.registerEvent(PreRenderEvent.class, event -> element.tick(Enginex.getPartialTicks()));
 
         element.setInteractive(true);
+        // A second consumer of the same hover, not a merge of the other two: registerEvent
+        // adds to the set of consumers rather than replacing one, so the listener the element
+        // registered in its own constructor stays where it is. There is no order between them
+        // to rely on — the engine holds the consumers in a hash set — so the three of them
+        // have to stay independent: this one needs the whole graph, the skin's needs the
+        // plate, and the preRender below refreshes the tooltip. The id is read at event time,
+        // not now — setNodes is the one that puts it on the element, and it runs after this
+        // factory returns.
+        element.registerEvent(HoverEvent.class, event -> onNodeHover(element, event.isHover()));
         element.registerEvent(PreRenderEvent.class, event -> {
             if (element.isHover()) {
                 QuestTooltip.update(quest);
@@ -497,6 +681,7 @@ public class QuestMenu extends AbstractCanvasMenu<Container> {
 
         return element;
     }
+
 
     /**
      * The graph nodes of the loaded branch, which is what the background derives its halos
@@ -514,9 +699,10 @@ public class QuestMenu extends AbstractCanvasMenu<Container> {
     }
 
     /**
-     * Builds the links of the branch that just opened. A link holds the two node elements
-     * and the colours the style resolves for their states, so nothing about it changes
-     * while the branch is on screen and it is built once instead of per frame.
+     * Builds the links of the branch that just opened. A link holds the two node elements,
+     * which do not move relative to each other while the branch is on screen, so the list
+     * is built once per branch instead of per frame; the colours on it are resolved
+     * separately, by {@link #refreshLinks()}, on every hover transition as well.
      */
     private void buildLinks() {
         links.clear();
@@ -528,10 +714,9 @@ public class QuestMenu extends AbstractCanvasMenu<Container> {
             if (nodeState(child) == null || nodeState(parent) == null) {
                 continue;
             }
-            GraphLink link = new GraphLink((GraphNodeElement) child, (GraphNodeElement) parent);
-            link.refresh(style);
-            links.add(link);
+            links.add(new GraphLink((GraphNodeElement) child, (GraphNodeElement) parent));
         }
+        refreshLinks();
     }
 
     /**
