@@ -1,9 +1,8 @@
 package dev.matswuuu.simulator.requirement.listener;
 
 import dev.matswuuu.simulator.guide.GuideRequirementContext;
-import dev.matswuuu.simulator.requirement.config.Requirement;
-import dev.matswuuu.simulator.requirement.config.RebornRequirement;
-import dev.matswuuu.simulator.requirement.config.TeleportToWorldRequirement;
+import dev.matswuuu.simulator.requirement.config.rebirth.RebornRequirement;
+import dev.matswuuu.simulator.requirement.config.world.TeleportToWorldRequirement;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 

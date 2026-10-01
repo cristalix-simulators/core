@@ -4,7 +4,7 @@ import dev.matswuuu.config.ConfigSupplier;
 import dev.matswuuu.simulator.guide.GuideRequirementContext;
 import dev.matswuuu.simulator.player.SimulatorPlayer;
 import dev.matswuuu.simulator.requirement.RequirementService;
-import dev.matswuuu.simulator.requirement.config.TeleportToWorldRequirement;
+import dev.matswuuu.simulator.requirement.config.world.TeleportToWorldRequirement;
 import dev.matswuuu.simulator.requirement.listener.RequirementListener;
 import dev.matswuuu.simulator.world.config.SimulatorWorldDefinition;
 import dev.matswuuu.simulator.world.config.WorldConfig;

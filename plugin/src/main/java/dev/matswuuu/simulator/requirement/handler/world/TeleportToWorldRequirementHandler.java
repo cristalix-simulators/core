@@ -1,9 +1,10 @@
-package dev.matswuuu.simulator.requirement.handler;
+package dev.matswuuu.simulator.requirement.handler.world;
 
 import dev.matswuuu.simulator.number.BigNumber;
-import dev.matswuuu.simulator.requirement.config.TeleportToWorldRequirement;
+import dev.matswuuu.simulator.requirement.config.world.TeleportToWorldRequirement;
 import dev.matswuuu.simulator.requirement.RequirementContext;
 import dev.matswuuu.simulator.util.Description;
+import dev.matswuuu.simulator.requirement.handler.AbstractRequirementHandler;
 import dev.matswuuu.simulator.world.SimulatorWorld;
 import dev.matswuuu.simulator.world.SimulatorWorldService;
 
