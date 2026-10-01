@@ -61,17 +61,38 @@
 
 ### Task 1: `QuestHudPayload` wire DTO
 
+> **COMPLETE** — commits `fa9868d` + `b50aed4`. The Steps below are the original brief and are kept
+> for the record; they predate a review finding that changed the row shape (see the Interfaces block
+> above for the as-built `Requirement(displayName, progress, progressText)`). As built, the test class
+> holds 5 tests: `roundTrip_preservesQuestsAndRequirements`, `emptyPayload_decodesToEmptyList`,
+> `key_hasStableValue`, `serializedShape_carriesTheThreeRequirementFieldsAndNoBigNumber`,
+> `partialJson_decodesWithDefaultsRatherThanFailing`. Two files also changed beyond this task's
+> original scope: `commons/build.gradle.kts` gained a test-scoped Gson dependency (the module had
+> none, and the round-trip test needs one) and its javadoc uses `{@code}` rather than `{@link}` for
+> `UpdateHudPayload`, which lives only in `:plugin`/`:mod` and cannot resolve from `:commons`.
+
 **Files:**
 - Create: `commons/src/main/java/dev/matswuuu/simulator/quest/payload/QuestHudPayload.java`
 - Create: `commons/src/test/java/dev/matswuuu/simulator/quest/payload/QuestHudPayloadTest.java`
 
 **Interfaces:**
-- Consumes: `dev.matswuuu.simulator.requirement.RequirementData` (existing in `commons`; `@Data`, no-arg ctor, setters `setDescription`, `setRequired`, `setCompleted`, `setProgress`, and `getProgressText()`).
 - Produces:
-  - `public static final String QuestHudPayload.KEY` — the literal `"quest-hud"`.
+  - `public static final String QuestHudPayload.KEY` — the literal `"quest-hud"`. It is a field name
+    inside the `sim:update-hud` payload's `data` map, **not** a message channel, so it deliberately
+    carries no `sim:` prefix even though every sibling payload constant does.
   - `QuestHudPayload(List<Quest> quests)` and `QuestHudPayload()`.
-  - `QuestHudPayload.Quest(String id, String displayName, List<RequirementData> requirements)` and no-arg ctor; getters/setters for all three.
-  - Note the nested type is named `Quest`. `dev.matswuuu.simulator.quest.QuestData` already exists in `plugin` and is a different thing; the nested name keeps the two from colliding at the call site.
+  - `QuestHudPayload.Quest(String id, String displayName, List<Requirement> requirements)` and no-arg ctor.
+  - `QuestHudPayload.Requirement(String displayName, double progress, String progressText)` and no-arg ctor.
+  - The nested type is named `Quest` because `dev.matswuuu.simulator.quest.QuestData` already exists in
+    `plugin` and is a different thing; the nested name keeps the two from colliding at the call site.
+
+**The row deliberately carries no `BigNumber`.** `BigNumber` declares only `equals(BigNumber)` and
+`equals(double)` — both overloads, with no `equals(Object)` and no `hashCode()` — so it has identity
+equality. A payload containing one would never compare equal to the previous snapshot, and the
+server's `record Cache(Map<String,Object>).equals` gate would report "changed" every poll, shipping
+`sim:update-hud` 20 times a second to every player. The wire therefore carries `displayName`,
+`progress`, and the preformatted `progressText`; `RequirementData` stays untouched for the quest menu.
+This is why `Task 2` calls `RequirementService.getRequirementData` and then projects the result.
 
 - [ ] **Step 1: Write the failing round-trip test**
 
@@ -176,8 +197,9 @@ import java.util.List;
 public class QuestHudPayload {
 
     /**
-     * Key under which this payload travels in {@link dev.matswuuu.simulator.player.hud.UpdateHudPayload}.
-     * Shared by the server provider registration and the client updater registration.
+     * Field name inside {@code UpdateHudPayload}'s {@code data} map, not a message channel, so it
+     * deliberately has no {@code sim:} prefix unlike its sibling payload constants. Server and client
+     * must both use this constant.
      */
     public static final String KEY = "quest-hud";
 
@@ -190,7 +212,25 @@ public class QuestHudPayload {
 
         private String id;
         private String displayName;
-        private List<RequirementData> requirements = new ArrayList<>();
+        private List<Requirement> requirements = new ArrayList<>();
+    }
+
+    /**
+     * Gson builds this through its no-arg constructor and only overwrites fields present in the
+     * JSON, so a partial or older payload decodes with defaults instead of failing. The provider must
+     * always emit all three keys.
+     */
+    @Data
+    @NoArgsConstructor
+    @AllArgsConstructor
+    public static class Requirement {
+
+        private String displayName;
+
+        /** Completion fraction, 0-1. */
+        private double progress;
+
+        private String progressText;
     }
 
 }
@@ -218,21 +258,25 @@ git commit -m "feat(quest): add the quest HUD wire payload"
 - Create: `plugin/src/test/java/dev/matswuuu/simulator/quest/QuestHudProviderTest.java`
 
 **Interfaces:**
-- Consumes: `QuestHudPayload` and `QuestHudPayload.Quest` (Task 1); `QuestService.getQuestBranches()`; `RequirementService.getRequirementData(context, requirement)`; `QuestRequirementContext(SimulatorPlayer, QuestData)`; `SimulatorPlayer.getQuestStore()`.
+- Consumes: `QuestHudPayload`, `QuestHudPayload.Quest`, `QuestHudPayload.Requirement` (Task 1); `QuestService.getQuestBranches()`; `RequirementService.getRequirementData(context, requirement)`; `QuestRequirementContext(SimulatorPlayer, QuestData)`; `SimulatorPlayer.getQuestStore()`; the domain type `dev.matswuuu.simulator.requirement.config.Requirement`.
 - Produces:
   - `public QuestHudProvider(QuestService questService, RequirementService requirementService)`
   - `public QuestHudPayload snapshot(SimulatorPlayer player)`
-  - `static List<QuestHudPayload.Quest> select(Map<String, List<RequirementData>> requirementsByQuest, Map<String, String> displayNamesByQuest, Map<String, List<String>> parentsByQuest, List<String> configOrder)` — package-private, for tests.
+  - `static List<QuestHudPayload.Quest> select(Map<String, List<QuestHudPayload.Requirement>> requirementsByQuest, Map<String, String> displayNamesByQuest, Map<String, List<String>> parentsByQuest, List<String> configOrder)` — package-private, for tests.
+  - `static List<Requirement> sortedById(Collection<Requirement> requirements)` — package-private, for tests.
+- **Name collision**: `QuestHudPayload.Requirement` (the wire row) and
+  `dev.matswuuu.simulator.requirement.config.Requirement` (the config type) share a simple name. Import
+  the config type — it is the one named in the comparator and the stream lambda — and spell the wire row
+  `QuestHudPayload.Requirement` everywhere it must be named.
 
 - [ ] **Step 1: Write the failing selection tests**
 
 ```java
 package dev.matswuuu.simulator.quest;
 
-import dev.matswuuu.simulator.number.BigNumber;
 import dev.matswuuu.simulator.quest.payload.QuestHudPayload;
-import dev.matswuuu.simulator.requirement.RequirementData;
-import dev.matswuuu.simulator.requirement.RequirementDescription;
+import dev.matswuuu.simulator.requirement.config.Requirement;
+import dev.matswuuu.simulator.requirement.config.ResourceRequirement;
 import org.junit.jupiter.api.Test;
 
 import java.util.Arrays;
@@ -246,24 +290,23 @@ import static java.util.Collections.emptyList;
 
 class QuestHudProviderTest {
 
-    private static RequirementData at(double progress) {
-        RequirementDescription description = new RequirementDescription();
-        description.setDisplayName("req");
-        RequirementData data = new RequirementData();
-        data.setDescription(description);
-        data.setRequired(new BigNumber(10));
-        data.setCompleted(new BigNumber(10 * progress));
-        data.setProgress(progress);
-        return data;
+    private static QuestHudPayload.Requirement at(double progress) {
+        return new QuestHudPayload.Requirement("req", progress, "0 / 10");
     }
 
     private static List<String> ids(List<QuestHudPayload.Quest> quests) {
         return quests.stream().map(QuestHudPayload.Quest::getId).toList();
     }
 
+    private static Map<String, List<QuestHudPayload.Requirement>> reqs(String id, QuestHudPayload.Requirement... rows) {
+        Map<String, List<QuestHudPayload.Requirement>> map = new LinkedHashMap<>();
+        map.put(id, Arrays.asList(rows));
+        return map;
+    }
+
     @Test
     void noParents_notComplete_isSelected() {
-        Map<String, List<RequirementData>> reqs = new LinkedHashMap<>();
+        Map<String, List<QuestHudPayload.Requirement>> reqs = new LinkedHashMap<>();
         reqs.put("a", List.of(at(0.5)));
         Map<String, String> names = Map.of("a", "A");
         Map<String, List<String>> parents = Map.of("a", emptyList());
@@ -276,7 +319,7 @@ class QuestHudProviderTest {
 
     @Test
     void allRequirementsComplete_isExcluded() {
-        Map<String, List<RequirementData>> reqs = new LinkedHashMap<>();
+        Map<String, List<QuestHudPayload.Requirement>> reqs = new LinkedHashMap<>();
         reqs.put("a", List.of(at(1.0)));
         Map<String, List<String>> parents = Map.of("a", emptyList());
 
@@ -286,7 +329,7 @@ class QuestHudProviderTest {
 
     @Test
     void progressExactlyOne_isComplete() {
-        Map<String, List<RequirementData>> reqs = new LinkedHashMap<>();
+        Map<String, List<QuestHudPayload.Requirement>> reqs = new LinkedHashMap<>();
         reqs.put("a", List.of(at(1.0)));
         Map<String, List<String>> parents = Map.of("a", emptyList());
 
@@ -296,7 +339,7 @@ class QuestHudProviderTest {
 
     @Test
     void emptyRequirementList_isCompleteAndExcluded() {
-        Map<String, List<RequirementData>> reqs = new LinkedHashMap<>();
+        Map<String, List<QuestHudPayload.Requirement>> reqs = new LinkedHashMap<>();
         reqs.put("a", emptyList());
         Map<String, List<String>> parents = Map.of("a", emptyList());
 
@@ -306,7 +349,7 @@ class QuestHudProviderTest {
 
     @Test
     void incompleteParent_isExcluded() {
-        Map<String, List<RequirementData>> reqs = new LinkedHashMap<>();
+        Map<String, List<QuestHudPayload.Requirement>> reqs = new LinkedHashMap<>();
         reqs.put("parent", List.of(at(0.5)));
         reqs.put("child", List.of(at(0.0)));
         Map<String, List<String>> parents = new HashMap<>();
@@ -319,7 +362,7 @@ class QuestHudProviderTest {
 
     @Test
     void multipleParents_allMustBeComplete() {
-        Map<String, List<RequirementData>> reqs = new LinkedHashMap<>();
+        Map<String, List<QuestHudPayload.Requirement>> reqs = new LinkedHashMap<>();
         reqs.put("a", List.of(at(1.0)));
         reqs.put("b", List.of(at(0.5)));
         reqs.put("child", List.of(at(0.0)));
@@ -336,7 +379,7 @@ class QuestHudProviderTest {
 
     @Test
     void danglingParent_isExcluded() {
-        Map<String, List<RequirementData>> reqs = new LinkedHashMap<>();
+        Map<String, List<QuestHudPayload.Requirement>> reqs = new LinkedHashMap<>();
         reqs.put("child", List.of(at(0.0)));
         Map<String, List<String>> parents = Map.of("child", List.of("does-not-exist"));
 
@@ -346,7 +389,7 @@ class QuestHudProviderTest {
 
     @Test
     void nullParents_isExcluded() {
-        Map<String, List<RequirementData>> reqs = new LinkedHashMap<>();
+        Map<String, List<QuestHudPayload.Requirement>> reqs = new LinkedHashMap<>();
         reqs.put("child", List.of(at(0.0)));
 
         assertEquals(emptyList(), ids(QuestHudProvider.select(
@@ -355,7 +398,7 @@ class QuestHudProviderTest {
 
     @Test
     void configOrderIsPreserved() {
-        Map<String, List<RequirementData>> reqs = new LinkedHashMap<>();
+        Map<String, List<QuestHudPayload.Requirement>> reqs = new LinkedHashMap<>();
         reqs.put("z", List.of(at(0.1)));
         reqs.put("a", List.of(at(0.1)));
         reqs.put("m", List.of(at(0.1)));
@@ -372,16 +415,43 @@ class QuestHudProviderTest {
 
     @Test
     void selectionCarriesDisplayNameAndRequirements() {
-        Map<String, List<RequirementData>> reqs = new LinkedHashMap<>();
+        Map<String, List<QuestHudPayload.Requirement>> reqs = new LinkedHashMap<>();
         reqs.put("a", List.of(at(0.25)));
         Map<String, List<String>> parents = Map.of("a", emptyList());
 
         QuestHudPayload.Quest quest = QuestHudProvider.select(
-                reqs, Map.of("a", "Собрать мёд"), parents, List.of("a")).get(0);
+                reqs, Map.of("a", "Collect honey"), parents, List.of("a")).get(0);
 
-        assertEquals("Собрать мёд", quest.getDisplayName());
+        assertEquals("Collect honey", quest.getDisplayName());
         assertEquals(1, quest.getRequirements().size());
-        assertEquals(0.25, quest.getRequirements().get(0).getProgress());
+        assertEquals(0.25, quest.getRequirements().get(0).getProgress(), 1e-9);
+    }
+
+    @Test
+    void progressAboveOne_isClampedToOne() {
+        // The payload documents progress as [0, 1]; the provider is the one place that can enforce it.
+        Map<String, List<QuestHudPayload.Requirement>> reqs = new LinkedHashMap<>();
+        reqs.put("a", List.of(new QuestHudPayload.Requirement("req", 1.5, "done")));
+
+        assertEquals(1.0, QuestHudProvider.clampProgress(1.5), 1e-9);
+    }
+
+    @Test
+    void negativeProgress_isClampedToZero() {
+        assertEquals(0.0, QuestHudProvider.clampProgress(-0.5), 1e-9);
+    }
+
+    @Test
+    void negativeZero_isNormalizedToPositiveZero() {
+        // Lombok emits Double.compare for the primitive double, and that treats -0.0 as unequal to
+        // 0.0. A provider oscillating between them would reopen the server's change-detection gate
+        // and re-send the payload on every poll.
+        assertEquals(0.0, Math.copySign(1.0, QuestHudProvider.clampProgress(-0.0)), 1e-9);
+    }
+
+    @Test
+    void notANumber_becomesZero() {
+        assertEquals(0.0, QuestHudProvider.clampProgress(Double.NaN), 1e-9);
     }
 }
 ```
@@ -401,12 +471,13 @@ import dev.matswuuu.simulator.quest.config.QuestBranchDefinition;
 import dev.matswuuu.simulator.quest.config.QuestDefinition;
 import dev.matswuuu.simulator.quest.payload.QuestHudPayload;
 import dev.matswuuu.simulator.requirement.RequirementData;
+import dev.matswuuu.simulator.requirement.RequirementDescription;
 import dev.matswuuu.simulator.requirement.RequirementService;
 import dev.matswuuu.simulator.requirement.config.Requirement;
 
 import java.util.ArrayList;
+import java.util.Collection;
 import java.util.Comparator;
-import java.util.HashMap;
 import java.util.HashSet;
 import java.util.LinkedHashMap;
 import java.util.List;
@@ -432,7 +503,7 @@ public class QuestHudProvider {
     }
 
     public QuestHudPayload snapshot(SimulatorPlayer player) {
-        Map<String, List<RequirementData>> requirementsByQuest = new LinkedHashMap<>();
+        Map<String, List<QuestHudPayload.Requirement>> requirementsByQuest = new LinkedHashMap<>();
         Map<String, String> displayNamesByQuest = new LinkedHashMap<>();
         Map<String, List<String>> parentsByQuest = new LinkedHashMap<>();
         List<String> configOrder = new ArrayList<>();
@@ -444,9 +515,10 @@ public class QuestHudProvider {
 
                 // Sorted because QuestDefinition#getRequirements is a Set: the client pairs
                 // requirements to their rows by index, so the order has to be deterministic.
-                List<RequirementData> requirements = definition.getRequirements().stream()
-                        .sorted(Comparator.comparing(Requirement::getId))
-                        .map(requirement -> requirementService.getRequirementData(context, requirement))
+                List<QuestHudPayload.Requirement> requirements = sortedById(definition.getRequirements())
+                        .stream()
+                        .map(requirement -> toRow(
+                                requirementService.getRequirementData(context, requirement)))
                         .toList();
 
                 requirementsByQuest.put(definition.getId(), requirements);
@@ -460,12 +532,47 @@ public class QuestHudProvider {
                 requirementsByQuest, displayNamesByQuest, parentsByQuest, configOrder));
     }
 
-    static List<QuestHudPayload.Quest> select(Map<String, List<RequirementData>> requirementsByQuest,
+    /**
+     * Orders requirements so the client can pair them to their rows by index. Sorting by id is what
+     * makes that pairing stable: {@code QuestDefinition#getRequirements} is a {@code Set} and
+     * {@code docs/architecture.md} forbids depending on its iteration order.
+     */
+    static List<Requirement> sortedById(Collection<Requirement> requirements) {
+        return requirements.stream()
+                .sorted(Comparator.comparing(Requirement::getId))
+                .toList();
+    }
+
+    /**
+     * Projects the shared {@code RequirementData} onto the wire row.
+     *
+     * <p>The row carries no {@code BigNumber}: {@code BigNumber} has identity equality (its
+     * {@code equals} methods are overloads, with no {@code equals(Object)}), so a payload containing
+     * one would never compare equal to the previous snapshot and the server would re-send it on every
+     * poll. It carries the preformatted {@code progressText} instead, so the colourised string is
+     * produced once here rather than per client render.
+     */
+    private static QuestHudPayload.Requirement toRow(RequirementData data) {
+        RequirementDescription description = data.getDescription();
+        String displayName = description == null ? "" : description.getDisplayName();
+        return new QuestHudPayload.Requirement(displayName, clampProgress(data.getProgress()), data.getProgressText());
+    }
+
+    /** Forces progress into [0, 1] and normalizes -0.0, which {@code Double.compare} treats as distinct. */
+    static double clampProgress(double progress) {
+        if (Double.isNaN(progress)) {
+            return 0;
+        }
+        double clamped = Math.min(1, Math.max(0, progress));
+        return clamped == 0 ? 0 : clamped;
+    }
+
+    static List<QuestHudPayload.Quest> select(Map<String, List<QuestHudPayload.Requirement>> requirementsByQuest,
                                               Map<String, String> displayNamesByQuest,
                                               Map<String, List<String>> parentsByQuest,
                                               List<String> configOrder) {
         Set<String> completed = new HashSet<>();
-        for (Map.Entry<String, List<RequirementData>> entry : requirementsByQuest.entrySet()) {
+        for (Map.Entry<String, List<QuestHudPayload.Requirement>> entry : requirementsByQuest.entrySet()) {
             if (isCompleted(entry.getValue())) {
                 completed.add(entry.getKey());
             }
@@ -488,7 +595,7 @@ public class QuestHudProvider {
         return quests;
     }
 
-    private static boolean isCompleted(List<RequirementData> requirements) {
+    private static boolean isCompleted(List<QuestHudPayload.Requirement> requirements) {
         // Vacuously true for an empty list, matching QuestMenuPayload.QuestData#isCompleted().
         // QuestDefinition#getRequirements is @NotEmpty so this cannot arise from config, but the
         // two views must agree by construction.
@@ -500,39 +607,97 @@ public class QuestHudProvider {
 - [ ] **Step 4: Run the tests to verify they pass**
 
 Run: `./gradlew :plugin:test --tests "*QuestHudProviderTest*" --offline`
-Expected: PASS, 10 tests.
+Expected: PASS, 10 tests. (Steps 5 and 6 add more.)
 
-- [ ] **Step 5: Verify the requirement sort holds**
+- [ ] **Step 5: Test the ordering and progress-clamping invariants**
 
-Add to `QuestHudProviderTest`:
+The earlier draft of this step sorted a list with `Comparator.comparing(Requirement::getId)` and
+asserted the result — that tests the JDK, not `QuestHudProvider`, and would pass no matter what the
+provider did. Test the extracted method the provider actually calls instead. Add to
+`QuestHudProviderTest`:
 
 ```java
-    @Test
-    void requirementsAreSortedByIdInSnapshot() {
-        // Requirement ids are sorted before conversion so index pairing on the client is stable.
-        // getRequirementData is not exercised here (it needs a live SimulatorPlayer); this asserts
-        // the comparator the provider relies on.
-        List<Requirement> requirements = new java.util.ArrayList<>(Arrays.asList(
-                requirementWithId("zebra"), requirementWithId("apple")));
-        requirements.sort(Comparator.comparing(Requirement::getId));
-
-        assertEquals("apple", requirements.get(0).getId());
-    }
-
     private static Requirement requirementWithId(String id) {
         Requirement requirement = new ResourceRequirement();
         requirement.setId(id);
         return requirement;
     }
+
+    @Test
+    void sortedById_ordersAscending() {
+        List<Requirement> sorted = QuestHudProvider.sortedById(Arrays.asList(
+                requirementWithId("zebra"), requirementWithId("apple"), requirementWithId("mango")));
+
+        assertEquals(List.of("apple", "mango", "zebra"), sorted.stream()
+                .map(Requirement::getId).toList());
+    }
+
+    @Test
+    void sortedById_keepsAlreadySortedInputIntact() {
+        List<Requirement> sorted = QuestHudProvider.sortedById(Arrays.asList(
+                requirementWithId("a"), requirementWithId("b")));
+
+        assertEquals(List.of("a", "b"), sorted.stream().map(Requirement::getId).toList());
+    }
+
+    @Test
+    void sortedById_handlesEmptyInput() {
+        assertEquals(0, QuestHudProvider.sortedById(List.of()).size());
+    }
 ```
 
-with imports `dev.matswuuu.simulator.requirement.config.Requirement`,
-`dev.matswuuu.simulator.requirement.config.ResourceRequirement`, and `java.util.Comparator`.
+`Requirement` here is `dev.matswuuu.simulator.requirement.config.Requirement` — the config type, which
+carries the `id` field. `ResourceRequirement` is a concrete subclass, so it instantiates directly.
 
 Run: `./gradlew :plugin:test --tests "*QuestHudProviderTest*" --offline`
-Expected: PASS, 11 tests.
+Expected: PASS, 17 tests.
 
-- [ ] **Step 6: Commit**
+- [ ] **Step 6: Verify the provider emits every wire field**
+
+Gson builds the nested row through its no-arg constructor and only overwrites fields present in the
+JSON, so a row missing a key decodes to a default rather than failing — on the client that is a blank
+HUD line nobody can report. Add a test asserting `toRow` populates all three:
+
+```java
+    @Test
+    void toRow_populatesEveryWireField() {
+        RequirementDescription description = new RequirementDescription();
+        description.setDisplayName("Honey");
+        RequirementData data = new RequirementData();
+        data.setDescription(description);
+        data.setRequired(new BigNumber(2000));
+        data.setCompleted(new BigNumber(500));
+        data.setProgress(0.25);
+
+        QuestHudPayload.Requirement row = QuestHudProvider.toRow(data);
+
+        assertNotNull(row.getDisplayName(), "displayName must never be null");
+        assertNotNull(row.getProgressText(), "progressText must never be null");
+        assertEquals("Honey", row.getDisplayName());
+        assertEquals(0.25, row.getProgress(), 1e-9);
+    }
+
+    @Test
+    void toRow_toleratesAMissingDescription() {
+        RequirementData data = new RequirementData();
+        data.setRequired(new BigNumber(10));
+        data.setCompleted(new BigNumber(10));
+        data.setProgress(1.0);
+
+        assertEquals("", QuestHudProvider.toRow(data).getDisplayName());
+    }
+```
+
+`toRow` must therefore be package-private, not private. Add imports
+`dev.matswuuu.simulator.number.BigNumber`,
+`dev.matswuuu.simulator.requirement.RequirementData`,
+`dev.matswuuu.simulator.requirement.RequirementDescription`, and
+`static org.junit.jupiter.api.Assertions.assertNotNull`.
+
+Run: `./gradlew :plugin:test --tests "*QuestHudProviderTest*" --offline`
+Expected: PASS, 19 tests.
+
+- [ ] **Step 7: Commit**
 
 ```bash
 git add plugin/src/main/java/dev/matswuuu/simulator/quest/QuestHudProvider.java \
@@ -884,62 +1049,61 @@ git commit -m "feat(notification): expose a visibility listener for corner arbit
 - Modify: `mod/src/main/java/dev/matswuuu/simulator/quest/hud/QuestHudRequirementElement.java` (full rewrite — delete the beeswarm copy first)
 
 **Interfaces:**
-- Consumes: `dev.matswuuu.simulator.requirement.RequirementData` (`getDescription()`, `getDescription().getDisplayName()`, `getProgressText()`, `getProgress()`).
+- Consumes: `QuestHudPayload.Requirement` (Task 1) — `getDisplayName()`, `getProgressText()`,
+  `getProgress()`. **Not** `RequirementData`: the wire carries no `BigNumber`, so the client cannot
+  rehydrate one, and the colourised completion line arrives preformatted as `progressText`.
 - Produces:
-  - `public QuestHudRequirementElement(RequirementData requirementData)`
-  - `public void update(RequirementData requirementData)`
-  - `static double fraction(RequirementData requirementData)` — package-private, for tests.
+  - `public QuestHudRequirementElement(QuestHudPayload.Requirement requirement)`
+  - `public void update(QuestHudPayload.Requirement requirement)`
+  - `static double fraction(double progress)` — package-private, for tests.
 
 - [ ] **Step 1: Write the failing test for the progress fraction**
+
+The server already computes and clamps the fraction, so the client's job is to not trust it blindly:
+`ProgressBar`'s own clamp lets `NaN` through, and a `double` field decoded from a partial payload
+defaults to `0.0` rather than failing.
 
 Create `mod/src/test/java/dev/matswuuu/simulator/quest/hud/QuestHudRequirementElementTest.java`:
 
 ```java
 package dev.matswuuu.simulator.quest.hud;
 
-import dev.matswuuu.simulator.requirement.RequirementData;
 import org.junit.jupiter.api.Test;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 
 class QuestHudRequirementElementTest {
 
-    private static RequirementData withProgress(double progress) {
-        RequirementData data = new RequirementData();
-        data.setProgress(progress);
-        return data;
-    }
+    private static final double DELTA = 1e-9;
 
     @Test
     void halfProgress_isHalf() {
-        assertEquals(0.5, QuestHudRequirementElement.fraction(withProgress(0.5)));
+        assertEquals(0.5, QuestHudRequirementElement.fraction(0.5), DELTA);
     }
 
     @Test
     void zeroProgress_isZero() {
-        assertEquals(0.0, QuestHudRequirementElement.fraction(withProgress(0)));
+        assertEquals(0.0, QuestHudRequirementElement.fraction(0), DELTA);
     }
 
     @Test
     void fullProgress_isOne() {
-        assertEquals(1.0, QuestHudRequirementElement.fraction(withProgress(1)));
+        assertEquals(1.0, QuestHudRequirementElement.fraction(1), DELTA);
     }
 
     @Test
     void progressAboveOne_clampsToOne() {
-        assertEquals(1.0, QuestHudRequirementElement.fraction(withProgress(1.5)));
+        assertEquals(1.0, QuestHudRequirementElement.fraction(1.5), DELTA);
     }
 
     @Test
     void negativeProgress_clampsToZero() {
-        assertEquals(0.0, QuestHudRequirementElement.fraction(withProgress(-0.5)));
+        assertEquals(0.0, QuestHudRequirementElement.fraction(-0.5), DELTA);
     }
 
     @Test
     void notANumber_becomesZero() {
-        // A requirement configured at zero divides by zero server-side and arrives as NaN.
-        // ProgressBar's own clamp does not reject NaN, so it has to be sanitized here.
-        assertEquals(0.0, QuestHudRequirementElement.fraction(withProgress(Double.NaN)));
+        assertEquals(0.0, QuestHudRequirementElement.fraction(Double.NaN), DELTA);
     }
 }
 ```
@@ -956,8 +1120,7 @@ Overwrite `mod/src/main/java/dev/matswuuu/simulator/quest/hud/QuestHudRequiremen
 ```java
 package dev.matswuuu.simulator.quest.hud;
 
-import dev.matswuuu.simulator.requirement.RequirementData;
-import dev.matswuuu.simulator.requirement.RequirementDescription;
+import dev.matswuuu.simulator.quest.payload.QuestHudPayload;
 import gg.cristalix.enginex.color.palette.Palette;
 import gg.cristalix.enginex.element.Text;
 import gg.cristalix.enginex.element.carved.ProgressBar;
@@ -971,9 +1134,10 @@ import lombok.val;
 /**
  * One requirement row: what it asks for, a progress bar, and the completion line.
  *
- * <p>Both text lines come from {@link RequirementData} — the description is already localized by the
- * server per profile, and {@code getProgressText()} already formats the numbers through
- * {@code BigNumber}. There is no i18n key table in this package to derive either from.
+ * <p>All three texts arrive from the server. {@code displayName} is already localized per profile,
+ * and {@code progressText} is already formatted and colourised by
+ * {@code RequirementData.getProgressText()} — there is no i18n key table or number formatter on the
+ * client to reach for.
  */
 @FieldDefaults(level = AccessLevel.PRIVATE, makeFinal = true)
 public class QuestHudRequirementElement extends VerticalLayout {
@@ -983,8 +1147,8 @@ public class QuestHudRequirementElement extends VerticalLayout {
     ProgressBar progressBar;
     Text completionText;
 
-    public QuestHudRequirementElement(RequirementData requirementData) {
-        this.completionText = new Text()
+    public QuestHudRequirementElement(QuestHudPayload.Requirement requirement) {
+        this.completionText = new Text(text(requirement.getProgressText()))
                 .setClientAutoSkip(WIDTH);
         this.progressBar = new ProgressBar()
                 .setCarveSize(2)
@@ -993,34 +1157,31 @@ public class QuestHudRequirementElement extends VerticalLayout {
         progressBar.getBar().setColor(Palette.GREEN);
 
         setSpacing(10);
-        addChild(description(requirementData), progressBar, completionText);
+        addChild(new Text(text(requirement.getDisplayName()))
+                .setClientAutoSkip(WIDTH), progressBar, completionText);
 
-        update(requirementData);
-    }
-
-    private static Text description(RequirementData requirementData) {
-        RequirementDescription requirementDescription = requirementData.getDescription();
-        String displayName = requirementDescription == null
-                ? "" : String.valueOf(requirementDescription.getDisplayName());
-        return new Text(displayName)
-                .setClientAutoSkip(WIDTH);
-    }
-
-    public void update(RequirementData requirementData) {
-        completionText.setValue(requirementData.getProgressText());
-        progressBar.setProgress(fraction(requirementData));
+        update(requirement);
     }
 
     /**
-     * Completed share of {@code requirementData}, clamped to 0-1.
-     *
-     * <p>The value arrives already divided: {@code RequirementHandler#getProgress} computes
-     * {@code completed / required} server-side. A requirement configured at zero divides by zero and
-     * arrives as {@code NaN}, and {@link ProgressBar}'s own clamp lets {@code NaN} through, so it is
-     * sanitized here.
+     * Gson leaves a field absent from the JSON at its default, so a row from an older or partial
+     * payload decodes with null text rather than failing. Render that as an empty line instead of
+     * handing null to the text element.
      */
-    static double fraction(RequirementData requirementData) {
-        double progress = requirementData.getProgress();
+    private static String text(String value) {
+        return value == null ? "" : value;
+    }
+
+    public void update(QuestHudPayload.Requirement requirement) {
+        completionText.setValue(text(requirement.getProgressText()));
+        progressBar.setProgress(fraction(requirement.getProgress()));
+    }
+
+    /**
+     * Completed share, clamped to 0-1. The server already clamps, so this is defence in depth:
+     * ProgressBar's own clamp lets NaN through, and a partial payload decodes progress as 0.0.
+     */
+    static double fraction(double progress) {
         if (Double.isNaN(progress)) {
             return 0;
         }
@@ -1051,10 +1212,10 @@ git commit -m "feat(quest): render a HUD row per quest requirement"
 - Modify: `mod/src/main/java/dev/matswuuu/simulator/quest/hud/QuestHudElement.java` (full rewrite)
 
 **Interfaces:**
-- Consumes: `QuestHudRequirementElement` (Task 5), `RequirementData`.
+- Consumes: `QuestHudRequirementElement` (Task 5), `QuestHudPayload.Requirement` (Task 1).
 - Produces:
   - `public QuestHudElement(String questId, String displayName, Consumer<String> onTogglePin, Consumer<String> onToggleCollapse)`
-  - `public void update(List<RequirementData> requirements)` — rebuilds rows when the requirement count changes, otherwise updates in place.
+  - `public void update(List<QuestHudPayload.Requirement> requirements)` — rebuilds rows when the requirement count changes, otherwise updates in place.
   - `public void setPinned(boolean pinned)`
   - `public void setCollapsed(boolean collapsed)`
 
@@ -1114,7 +1275,7 @@ Overwrite `mod/src/main/java/dev/matswuuu/simulator/quest/hud/QuestHudElement.ja
 ```java
 package dev.matswuuu.simulator.quest.hud;
 
-import dev.matswuuu.simulator.requirement.RequirementData;
+import dev.matswuuu.simulator.quest.payload.QuestHudPayload;
 import gg.cristalix.enginex.color.palette.Palette;
 import gg.cristalix.enginex.element.Container;
 import gg.cristalix.enginex.element.Text;
@@ -1128,6 +1289,7 @@ import lombok.experimental.FieldDefaults;
 import lombok.val;
 
 import java.util.ArrayList;
+import java.util.Collections;
 import java.util.List;
 import java.util.function.Consumer;
 
@@ -1199,13 +1361,15 @@ public class QuestHudElement extends VerticalLayout {
      * element identity and lets ProgressBar animate. A changed count means the quest's requirements
      * changed and the rows have to be rebuilt.
      */
-    public void update(List<RequirementData> requirements) {
-        if (needsRebuild(requirementElements.size(), requirements.size())) {
-            rebuild(requirements);
+    public void update(List<QuestHudPayload.Requirement> requirements) {
+        List<QuestHudPayload.Requirement> rows = requirements == null
+                ? Collections.<QuestHudPayload.Requirement>emptyList() : requirements;
+        if (needsRebuild(requirementElements.size(), rows.size())) {
+            rebuild(rows);
             return;
         }
-        for (int index = 0; index < requirements.size(); index++) {
-            requirementElements.get(index).update(requirements.get(index));
+        for (int index = 0; index < rows.size(); index++) {
+            requirementElements.get(index).update(rows.get(index));
         }
     }
 
@@ -1213,10 +1377,10 @@ public class QuestHudElement extends VerticalLayout {
         return currentRows != incomingRows;
     }
 
-    private void rebuild(List<RequirementData> requirements) {
+    private void rebuild(List<QuestHudPayload.Requirement> requirements) {
         requirementLayout.clearChildren();
         requirementElements.clear();
-        for (RequirementData requirement : requirements) {
+        for (QuestHudPayload.Requirement requirement : requirements) {
             val element = new QuestHudRequirementElement(requirement);
             requirementElements.add(element);
             requirementLayout.addChild(element);
@@ -1319,9 +1483,25 @@ public class QuestHud extends VerticalLayout {
      * new quests get a card, and known quests have their requirements refreshed. Applying pin and
      * collapse on every payload is what makes the state survive a quest leaving and coming back.
      */
+    /**
+     * Reconciles the rendered cards against a snapshot.
+     *
+     * <p>A null {@code quests} list is reachable: {@code @AllArgsConstructor} bypasses the field
+     * initializer, and Gson only overwrites fields present in the JSON. {@code mod}'s
+     * {@code HudService.invokeUpdater} neither null-checks nor catches, so a null list would surface
+     * as a client crash rather than a degraded HUD — clear the cards instead.
+     */
     public void apply(QuestHudPayload payload, QuestHudState state) {
+        if (payload == null || payload.getQuests() == null) {
+            clear();
+            return;
+        }
+
         Map<String, QuestHudPayload.Quest> incoming = new LinkedHashMap<>();
         for (QuestHudPayload.Quest quest : payload.getQuests()) {
+            if (quest == null || quest.getId() == null) {
+                continue;
+            }
             incoming.put(quest.getId(), quest);
         }
 
@@ -1346,6 +1526,13 @@ public class QuestHud extends VerticalLayout {
             element.setPinned(state.isPinned(entry.getKey()));
             element.setCollapsed(state.isCollapsed(entry.getKey()));
         }
+    }
+
+    private void clear() {
+        for (QuestHudElement element : questMap.values()) {
+            removeChild(element);
+        }
+        questMap.clear();
     }
 
     /**
