@@ -49,25 +49,26 @@ public class QuestHudElement extends VerticalLayout {
     /**
      * @param questId          id handed back to both callbacks, so the card itself holds no reference
      *                         to the service that owns it
-     * @param displayName      the card title, as the server resolved it
+     * @param displayName      the card title, as the server resolved it. Null renders as a blank title
+     *                         rather than throwing - see {@link #text(String)}
      * @param onTogglePin      invoked with {@code questId} when the unpin control is clicked
      * @param onToggleCollapse invoked with {@code questId} when the collapse control is clicked
-     * @throws NullPointerException if any argument is null. Both consumers compile fine as null and
-     *                              would otherwise throw from deep inside EngineX event dispatch at
-     *                              click time, with no frame of reference back to this constructor.
+     * @throws NullPointerException if {@code questId}, {@code onTogglePin} or {@code onToggleCollapse}
+     *                              is null. Both consumers compile fine as null and would otherwise
+     *                              throw from deep inside EngineX event dispatch at click time, with
+     *                              no frame of reference back to this constructor.
      */
     public QuestHudElement(String questId,
                            String displayName,
                            Consumer<String> onTogglePin,
                            Consumer<String> onToggleCollapse) {
         Objects.requireNonNull(questId, "questId");
-        Objects.requireNonNull(displayName, "displayName");
         Objects.requireNonNull(onTogglePin, "onTogglePin");
         Objects.requireNonNull(onToggleCollapse, "onToggleCollapse");
 
         this.requirementElements = new ArrayList<>();
 
-        this.titleText = new Text(displayName)
+        this.titleText = new Text(text(displayName))
                 .setClientAutoSkip(QuestHudRequirementElement.WIDTH)
                 .setOriginAndAlign(Relative.LEFT);
 
@@ -99,6 +100,25 @@ public class QuestHudElement extends VerticalLayout {
         setCarveSize(2);
         setColor(Palette.BLACK_62);
         addChild(textContainer, requirementLayout);
+    }
+
+    /**
+     * A null display name renders as an empty line rather than the literal {@code "null"}, because both
+     * {@code Text}'s constructors and {@code setValue} substitute that word for a null argument. It is
+     * cosmetic and guards no crash.
+     *
+     * <p>Reachable two ways: Gson only overwrites the keys the JSON actually carries, so a payload with
+     * no {@code displayName} decodes as null; and {@code QuestHudProvider} puts
+     * {@code QuestDefinition#getDisplayName()} into its map unconditionally while Jakarta
+     * {@code @NotBlank} is declarative only and enforced nowhere in {@code plugin}, so a config row that
+     * omits the name yields a null outright.
+     *
+     * <p>This has to stay a blank line rather than a throw. {@code snapshot} runs on the shared 20-tick
+     * HUD poll and {@code HudService.updateHud} has no per-provider try/catch, so rejecting one
+     * malformed config row here would abort the HUD update for every online player, every tick.
+     */
+    private static String text(String value) {
+        return value == null ? "" : value;
     }
 
     /**
@@ -173,12 +193,13 @@ public class QuestHudElement extends VerticalLayout {
     }
 
     /**
-     * Replaces the card title.
+     * Replaces the card title. A null name renders as a blank title rather than throwing - see
+     * {@link #text(String)}.
      *
      * @param displayName the new title, as the server resolved it
      */
     public void setDisplayName(String displayName) {
-        titleText.setValue(displayName);
+        titleText.setValue(text(displayName));
     }
 
     /**
