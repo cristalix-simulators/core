@@ -11,6 +11,7 @@ import ru.cristalix.core.permissions.IPermissionService;
 
 import java.util.UUID;
 import java.util.concurrent.TimeUnit;
+import java.util.concurrent.TimeoutException;
 
 @Slf4j
 public class WhitelistListener implements Listener {
@@ -38,9 +39,19 @@ public class WhitelistListener implements Listener {
                 IPermissionContext context = permissionService.getPermissionContext(playerId)
                         .get(CONTEXT_TIMEOUT_SECONDS, TimeUnit.SECONDS);
                 if (!whitelistService.isAllowed(context)) {
+                    log.info("Whitelist check denied login. playerId={}, reason=not-whitelisted", playerId);
                     event.setCancelled(true);
                     event.setCancelReason("Вход недоступен");
+                } else {
+                    log.info("Whitelist check passed. playerId={}", playerId);
                 }
+            } catch (TimeoutException e) {
+                // Split out of the generic catch below: a slow Core API round-trip is not a crash,
+                // and error-level would page whoever watches the log for real faults.
+                log.warn("Timed out while checking whitelist state. playerId={}, timeoutSeconds={}",
+                        playerId, CONTEXT_TIMEOUT_SECONDS, e);
+                event.setCancelled(true);
+                event.setCancelReason("Не удалось проверить состояние белого списка");
             } catch (InterruptedException e) {
                 Thread.currentThread().interrupt();
                 log.error("Interrupted while checking whitelist state. playerId={}", playerId, e);
