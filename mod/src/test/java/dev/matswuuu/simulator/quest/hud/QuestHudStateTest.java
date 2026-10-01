@@ -126,4 +126,76 @@ class QuestHudStateTest {
         assertTrue(state.isPinned("a"));
         assertFalse(state.isCollapsed("a"));
     }
+
+    @Test
+    void objectEntryInHidden_isSkippedWithoutThrowing() {
+        QuestHudState state = loaded("{\"questHud\":{\"hidden\":[{}]}}");
+
+        assertTrue(state.isPinned("a"));
+        assertFalse(state.isCollapsed("a"));
+    }
+
+    @Test
+    void nullEntryInHidden_isSkippedWithoutThrowing() {
+        QuestHudState state = loaded("{\"questHud\":{\"hidden\":[null]}}");
+
+        assertTrue(state.isPinned("a"));
+        assertFalse(state.isCollapsed("a"));
+    }
+
+    @Test
+    void malformedEntriesCollapsed_areSkippedWithoutThrowing() {
+        QuestHudState state = loaded("{\"questHud\":{\"hidden\":[null,{}],\"collapsed\":[{},null]}}");
+
+        assertTrue(state.isPinned("a"));
+        assertFalse(state.isCollapsed("a"));
+    }
+
+    @Test
+    void mixedArray_keepsValidIdsAndSkipsTheRest() {
+        // The whole point of skipping the bad entries is that the good ones around them still land.
+        QuestHudState state = loaded("{\"questHud\":{\"hidden\":[\"a\",null,{},\"b\"],\"collapsed\":[{},null,\"c\"]}}");
+
+        assertFalse(state.isPinned("a"));
+        assertFalse(state.isPinned("b"));
+        assertTrue(state.isPinned("c"));
+
+        assertTrue(state.isCollapsed("c"));
+        assertFalse(state.isCollapsed("a"));
+    }
+
+    @Test
+    void secondLoad_replacesRatherThanMerges() {
+        QuestHudState state = loaded("{\"questHud\":{\"hidden\":[\"a\"],\"collapsed\":[\"b\"]}}");
+        // Diverge from the first document in every direction, so anything the second load failed to
+        // clear shows up as a surviving id rather than as an id that happens to look right.
+        state.setPinned("a", true);
+        state.toggleCollapsed("b");
+        state.setPinned("ghost", false);
+        state.toggleCollapsed("ghost");
+        assertFalse(state.isPinned("ghost"));
+        assertTrue(state.isCollapsed("ghost"));
+
+        state.load(JsonParser.parseString("{\"questHud\":{\"hidden\":[\"c\"]}}").getAsJsonObject());
+
+        assertFalse(state.isPinned("c"));
+        assertTrue(state.isPinned("a"));
+        assertTrue(state.isPinned("ghost"));
+        assertFalse(state.isCollapsed("b"));
+        assertFalse(state.isCollapsed("ghost"));
+    }
+
+    @Test
+    void secondLoadOfEmptyDocument_clearsPreviousState() {
+        // Nothing saved means everything pinned and expanded, so a load that finds no state at all
+        // has to reset too rather than leave the previous document's ids in place.
+        QuestHudState state = loaded("{\"questHud\":{\"hidden\":[\"a\"],\"collapsed\":[\"a\"]}}");
+        assertFalse(state.isPinned("a"));
+        assertTrue(state.isCollapsed("a"));
+
+        state.load(new JsonObject());
+
+        assertTrue(state.isPinned("a"));
+        assertFalse(state.isCollapsed("a"));
+    }
 }
