@@ -23,14 +23,16 @@ and UI conventions, and wire it end to end so the server drives it.
 
 **Explicitly out of scope:**
 
-- **Reviving the quest progress pipeline.** Quest progress is currently non-functional
-  (see [Known limitation](#known-limitation-quest-progress-is-always-zero)). The HUD will
-  render correctly but every requirement reads 0% until that pipeline is built. Not fixed here.
+- **Reviving the quest progress pipeline.** Per-quest progress is never stored and the
+  `QuestRequirementDelegateListener` never fires (see
+  [Known limitation](#known-limitation-per-quest-progress-is-never-stored)). Out of scope here. Note
+  this does **not** mean the HUD reads all zeros — see that section; several requirement types read
+  global player state and will show real progress.
 - Reward claiming. `ClaimQuestPayloadListener` is already commented out upstream; completed
   quests self-evict from the HUD under the available-only rule, so no completion event is needed.
 - Configurable HUD settings (position, spacing, colours). Hardcoded to match beeswarm.
 
-## Known limitation: quest progress is always zero
+## Known limitation: per-quest progress is never stored
 
 Discovered while mapping the server side. Three chained defects, all pre-existing and none
 introduced or fixed by this work:
@@ -55,12 +57,30 @@ introduced or fixed by this work:
 
    The sibling feature is correct: `GuideRequirementDelegateListener:36` passes `requirement.getId()`.
 
-Consequence: `QuestMenu.toQuestData` passes a null `QuestData` into `QuestRequirementContext`,
-so `HANDLER.getCompleted` returns `BigNumber.ZERO` for every requirement, always. The existing
-quest menu already displays 0% everywhere for the same reason.
+Consequence: nothing ever *stores* per-quest progress, and the delegate never fires.
 
-Fixing only defect 3 changes nothing — defect 1 masks it. Reviving the pipeline is a separate
-piece of work.
+**This does not mean the quest menu reads 0% everywhere.** Reading progress goes through
+`RequirementService.getRequirementsData(context, requirements)`, which resolves each requirement
+through `findHandler` to a concrete handler — not to `QuestRequirementContext.HANDLER`, which is
+only ever registered as a delegate (`addDelegate(...)`, `SimulatorModule:683` onward) and whose
+`getRequired` deliberately throws `UnsupportedOperationException`.
+
+So the value depends on the requirement type:
+
+- Handlers that **override** `getCompleted` read global player state — `ResourceRequirementHandler`
+  returns `target.getResource(...)`, `RebirthRequirementHandler` the rebirth stat. These produce
+  **real, non-zero progress**.
+- Handlers routed through `AbstractRequirementHandler.getCompleted` fall to the delegate, and for a
+  quest context that is `QuestRequirementContext.HANDLER.getCompleted`, which reads the
+  unpopulated `PlayerQuestStore`. These read **zero**.
+
+An earlier draft of this spec claimed the HUD would render 0% on every requirement. That was wrong:
+it assumed the dead store was the only read path. The HUD in fact calls the same
+`getRequirementsData` the quest menu already calls, so it renders whatever that call returns — a mix
+of real global-state progress and zeros, decided per requirement type.
+
+The three defects above are still real and still worth fixing. They are just not a prerequisite for
+the HUD displaying something meaningful.
 
 ## Architecture
 
@@ -420,7 +440,7 @@ complete.
 | Risk | Detail | Mitigation |
 |---|---|---|
 | Split-side deployment | Server provider without client updater throws client-side every tick | Both sides land in one change |
-| Progress always zero | Pre-existing pipeline defect, out of scope | Documented above; HUD renders the correct structure with 0% values |
+| Mixed progress values | Per-quest progress is never stored, so some requirement types read zero while others read global state | Documented above; the HUD and the quest menu share one `getRequirementsData` call, so they cannot disagree |
 | Tooltip regression | beeswarm's `setTooltip(t, true)` hides tooltips outside chat | One-arg `setTooltip` |
 | `Overlay.add` timing | Constructor-time add races render-context creation | Deferred through `Enginex.getMinecraft().execute(...)` |
 | Out-of-order payloads | beeswarm NPEs when a quest is pinned before it is added | Null guards plus id-keyed reconciliation |
