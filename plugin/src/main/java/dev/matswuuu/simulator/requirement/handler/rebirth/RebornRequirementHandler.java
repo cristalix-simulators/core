@@ -1,10 +1,11 @@
-package dev.matswuuu.simulator.requirement.handler;
+package dev.matswuuu.simulator.requirement.handler.rebirth;
 
 import dev.matswuuu.simulator.number.BigNumber;
 import dev.matswuuu.simulator.player.SimulatorPlayer;
-import dev.matswuuu.simulator.requirement.config.RebornRequirement;
+import dev.matswuuu.simulator.requirement.config.rebirth.RebornRequirement;
 import dev.matswuuu.simulator.requirement.PlayerRequirementContext;
 import dev.matswuuu.simulator.util.Description;
+import dev.matswuuu.simulator.requirement.handler.AbstractRequirementHandler;
 
 public class RebornRequirementHandler
         extends AbstractRequirementHandler<PlayerRequirementContext, RebornRequirement> {

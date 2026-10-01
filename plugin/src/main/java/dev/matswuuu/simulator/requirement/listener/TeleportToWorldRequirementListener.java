@@ -2,7 +2,7 @@ package dev.matswuuu.simulator.requirement.listener;
 
 import dev.matswuuu.simulator.number.BigNumber;
 import dev.matswuuu.simulator.requirement.config.Requirement;
-import dev.matswuuu.simulator.requirement.config.TeleportToWorldRequirement;
+import dev.matswuuu.simulator.requirement.config.world.TeleportToWorldRequirement;
 import dev.matswuuu.simulator.requirement.RequirementContext;
 
 /**

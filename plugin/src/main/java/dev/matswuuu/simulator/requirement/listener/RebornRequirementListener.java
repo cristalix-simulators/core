@@ -2,7 +2,7 @@ package dev.matswuuu.simulator.requirement.listener;
 
 import dev.matswuuu.simulator.number.BigNumber;
 import dev.matswuuu.simulator.requirement.config.Requirement;
-import dev.matswuuu.simulator.requirement.config.RebornRequirement;
+import dev.matswuuu.simulator.requirement.config.rebirth.RebornRequirement;
 import dev.matswuuu.simulator.requirement.RequirementContext;
 
 /**

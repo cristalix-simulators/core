@@ -1,7 +1,7 @@
 package dev.matswuuu.simulator.requirement.handler;
 
 import dev.matswuuu.simulator.requirement.config.AwakeObjectRequirement;
-import dev.matswuuu.simulator.requirement.config.GoToPointRequirement;
+import dev.matswuuu.simulator.requirement.config.world.GoToPointRequirement;
 import dev.matswuuu.simulator.number.BigNumber;
 import dev.matswuuu.simulator.player.SimulatorPlayer;
 import dev.matswuuu.simulator.requirement.RequirementContext;

@@ -1,5 +1,6 @@
-package dev.matswuuu.simulator.requirement.config;
+package dev.matswuuu.simulator.requirement.config.world;
 
+import dev.matswuuu.simulator.requirement.config.Requirement;
 import jakarta.validation.constraints.NotBlank;
 import lombok.Data;
 import lombok.EqualsAndHashCode;
