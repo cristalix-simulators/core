@@ -24,6 +24,7 @@ import java.util.ArrayList;
 import java.util.Collection;
 import java.util.Collections;
 import java.util.List;
+import java.util.function.Consumer;
 
 public class NotificationService implements Bean {
 
@@ -42,6 +43,8 @@ public class NotificationService implements Bean {
 
     private Container notificationContainer;
     private double socialOffset;
+    private final List<Consumer<Boolean>> visibilityListeners = new ArrayList<>();
+    private boolean notificationsVisible;
 
     @Override
     public void init() {
@@ -98,11 +101,33 @@ public class NotificationService implements Bean {
             return;
         }
 
-        notificationContainer.setEnabled(
-                settings.isDebugInfoHidden()
-                        && !settings.isSocialsCategoryOpened()
-                        && notificationContainer.getEnabledChildrenCount() > 0
-        );
+        boolean visible = settings.isDebugInfoHidden()
+                && !settings.isSocialsCategoryOpened()
+                && notificationContainer.getEnabledChildrenCount() > 0;
+
+        notificationContainer.setEnabled(visible);
+        publishVisibility(visible);
+    }
+
+    /**
+     * Notifies subscribers only on a change. This runs every game tick, so firing unconditionally
+     * would call every listener 20 times a second. A toast is removed from the container only once
+     * its hide animation completes, so {@code visible} only returns to false once the corner is
+     * genuinely clear.
+     */
+    private void publishVisibility(boolean visible) {
+        if (visible == notificationsVisible) {
+            return;
+        }
+        notificationsVisible = visible;
+        for (Consumer<Boolean> listener : visibilityListeners) {
+            listener.accept(visible);
+        }
+    }
+
+    public void addVisibilityListener(Consumer<Boolean> listener) {
+        visibilityListeners.add(listener);
+        listener.accept(notificationsVisible);
     }
 
     private void updateSocialsOffset(SocialsUpdateStateEvent event) {
