@@ -24,6 +24,7 @@ import java.util.ArrayList;
 import java.util.Collection;
 import java.util.Collections;
 import java.util.List;
+import java.util.concurrent.CopyOnWriteArrayList;
 import java.util.function.Consumer;
 
 public class NotificationService implements Bean {
@@ -43,7 +44,7 @@ public class NotificationService implements Bean {
 
     private Container notificationContainer;
     private double socialOffset;
-    private final List<Consumer<Boolean>> visibilityListeners = new ArrayList<>();
+    private final List<Consumer<Boolean>> visibilityListeners = new CopyOnWriteArrayList<>();
     private boolean notificationsVisible;
 
     @Override
@@ -112,8 +113,9 @@ public class NotificationService implements Bean {
     /**
      * Notifies subscribers only on a change. This runs every game tick, so firing unconditionally
      * would call every listener 20 times a second. A toast is removed from the container only once
-     * its hide animation completes, so {@code visible} only returns to false once the corner is
-     * genuinely clear.
+     * its hide animation completes, so the signal returns to false once the container is genuinely
+     * empty. The signal is the container's enabled state, not pixels actually drawn: render-gating
+     * beyond that (F1, the F3 player list, the chat screen) is the subscriber's own business.
      */
     private void publishVisibility(boolean visible) {
         if (visible == notificationsVisible) {
@@ -126,6 +128,9 @@ public class NotificationService implements Bean {
     }
 
     public void addVisibilityListener(Consumer<Boolean> listener) {
+        if (listener == null) {
+            throw new IllegalArgumentException("Visibility listener must not be null");
+        }
         visibilityListeners.add(listener);
         listener.accept(notificationsVisible);
     }
