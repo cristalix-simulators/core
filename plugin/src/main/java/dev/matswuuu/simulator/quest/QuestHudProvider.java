@@ -66,14 +66,36 @@ public class QuestHudProvider {
                 requirementsByQuest, displayNamesByQuest, parentsByQuest, configOrder));
     }
 
+/**
+     * A null requirement id sorts last instead of throwing.
+     *
+     * <p>{@code Requirement#id} carries no {@code @NotBlank} - unlike {@code QuestDefinition#id} - so a
+     * config row may legitimately omit it. A plain {@code Comparator.comparing(Requirement::getId)}
+     * would throw on such a row, and this runs from the shared 20-tick HUD poll, so the throw would
+     * repeat for every online player on every tick instead of failing once at config load.
+     *
+     * <p>The null ordering has to be attached to the <em>key</em> comparator:
+     * {@code Comparator.nullsLast(Comparator.comparing(Requirement::getId))} does not work, because
+     * {@code nullsLast} guards the elements it is handed, and here the element - the {@code
+     * Requirement} - is non-null while the null lives in the id it extracts. Guarding the elements
+     * therefore still reaches {@code String#compareTo(null)} and throws. This form compares the
+     * extracted ids and orders a null id last.
+     *
+     * <p>Sorting such a requirement last rather than filtering it out keeps it on the HUD: the player
+     * can still see and work on it, whereas dropping it would silently hide progress they are making.
+     */
+    private static final Comparator<Requirement> BY_ID_NULLS_LAST =
+            Comparator.comparing(Requirement::getId, Comparator.nullsLast(Comparator.naturalOrder()));
+
     /**
      * Orders requirements so the client can pair them to their rows by index. Sorting by id is what
      * makes that pairing stable: {@code QuestDefinition#getRequirements} is a {@code Set} and
-     * {@code docs/architecture.md} forbids depending on its iteration order.
+     * {@code docs/architecture.md} forbids depending on its iteration order. Sorting is also stable,
+     * so requirements sharing an id keep their relative order.
      */
     static List<Requirement> sortedById(Collection<Requirement> requirements) {
         return requirements.stream()
-                .sorted(Comparator.comparing(Requirement::getId))
+                .sorted(BY_ID_NULLS_LAST)
                 .toList();
     }
 
