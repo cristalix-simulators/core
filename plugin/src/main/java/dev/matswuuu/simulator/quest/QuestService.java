@@ -35,6 +35,22 @@ public class QuestService {
         return Optional.ofNullable(questConfig.get().getQuestDefinition(questId));
     }
 
+    public QuestDefinition requireQuestDefinition(String questId) {
+        return getQuestDefinition(questId)
+                .orElseThrow(() -> new IllegalStateException("No quest found for: %s".formatted(questId)));
+    }
+
+    public Optional<QuestBranchDefinition> getQuestBranchDefinition(String branchId) {
+        return questConfig.get().getBranches().stream()
+                .filter(branch -> branch.getId().equals(branchId))
+                .findFirst();
+    }
+
+    public QuestBranchDefinition requireQuestBranchDefinition(String branchId) {
+        return getQuestBranchDefinition(branchId)
+                .orElseThrow(() -> new IllegalStateException("No quest branch found for: %s".formatted(branchId)));
+    }
+
     public List<QuestBranchDefinition> getQuestBranches() {
         return questConfig.get().getBranches();
     }

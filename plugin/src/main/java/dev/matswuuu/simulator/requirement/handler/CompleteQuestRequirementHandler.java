@@ -1,11 +1,14 @@
 package dev.matswuuu.simulator.requirement.handler;
 
 import dev.matswuuu.simulator.number.BigNumber;
-import dev.matswuuu.simulator.player.SimulatorPlayer;
 import dev.matswuuu.simulator.quest.QuestService;
+import dev.matswuuu.simulator.quest.config.QuestBranchDefinition;
+import dev.matswuuu.simulator.quest.config.QuestDefinition;
+import dev.matswuuu.simulator.requirement.RequirementDescription;
 import dev.matswuuu.simulator.requirement.config.CompleteQuestRequirement;
 import dev.matswuuu.simulator.requirement.RequirementContext;
-import dev.matswuuu.simulator.requirement.RequirementDescription;
+import dev.matswuuu.simulator.util.Humanizer;
+import org.apache.commons.lang3.StringUtils;
 
 public class CompleteQuestRequirementHandler
         extends AbstractRequirementHandler<RequirementContext, CompleteQuestRequirement> {
@@ -24,19 +27,25 @@ public class CompleteQuestRequirementHandler
     @Override
     public RequirementDescription getDescription(RequirementContext context,
                                       CompleteQuestRequirement requirement) {
-        SimulatorPlayer target = context.getSimulatorPlayer();
-//        String displayName = questService.getBranch(requirement.getBranchId())
-//                .map(QuestBranch::getDisplayName)
-//                .orElse(requirement.getBranchId());
-//        long completed = questService.countCompleted(target, requirement.getBranchId());
-//        int required = Math.max(1, requirement.getQuantity());
+        if (StringUtils.isNotBlank(requirement.getQuestId())) {
+            QuestDefinition questDefinition = questService.requireQuestDefinition(requirement.getQuestId());
+            return RequirementDescription.builder()
+                    .displayName(questDefinition.getDisplayName())
+                    .build();
+        } else if (StringUtils.isNotBlank(requirement.getBranchId())) {
+            QuestBranchDefinition questBranchDefinition = questService.requireQuestBranchDefinition(requirement.getBranchId());
+            int required = requirement.getQuantity();
 
-//        String questsHumanized = Humanizer.plural(required, "квест", "квеста", "квестов");
+            return RequirementDescription.builder()
+                    .displayName("Выполните %s %s ветки «%s»".formatted(
+                            required,
+                            Humanizer.plural(required, "квест", "квеста", "квестов"),
+                            questBranchDefinition.getDisplayName()
+                    ))
+                    .build();
+        }
 
-        return RequirementDescription.builder()
-//                .displayName("Выполните %s %s ветки «%s»".formatted(required, questsHumanized, displayName))
-//                .info("Выполнено %s из %s".formatted(completed, required))
-                .build();
+        throw new IllegalStateException();
     }
 
 }
