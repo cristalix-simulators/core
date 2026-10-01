@@ -11,6 +11,9 @@ dependencies {
 
     testImplementation("org.junit.jupiter:junit-jupiter:5.10.2")
     testRuntimeOnly("org.junit.platform:junit-platform-launcher")
+    // The payload round-trip tests serialize the wire DTOs the way the server emits them. Test-only:
+    // the published artifact stays Gson-free, and the server/mod supply Gson at runtime.
+    testImplementation("com.google.code.gson:gson:2.14.0")
 }
 
 tasks.test {
