@@ -1,0 +1,236 @@
+package dev.matswuuu.simulator.quest;
+
+import dev.matswuuu.simulator.number.BigNumber;
+import dev.matswuuu.simulator.quest.payload.QuestHudPayload;
+import dev.matswuuu.simulator.requirement.RequirementData;
+import dev.matswuuu.simulator.requirement.RequirementDescription;
+import dev.matswuuu.simulator.requirement.config.Requirement;
+import dev.matswuuu.simulator.requirement.config.ResourceRequirement;
+import org.junit.jupiter.api.Test;
+
+import java.util.Arrays;
+import java.util.HashMap;
+import java.util.LinkedHashMap;
+import java.util.List;
+import java.util.Map;
+
+import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertNotNull;
+import static java.util.Collections.emptyList;
+
+class QuestHudProviderTest {
+
+    private static QuestHudPayload.Requirement at(double progress) {
+        return new QuestHudPayload.Requirement("req", progress, "0 / 10");
+    }
+
+    private static List<String> ids(List<QuestHudPayload.Quest> quests) {
+        return quests.stream().map(QuestHudPayload.Quest::getId).toList();
+    }
+
+    @Test
+    void noParents_notComplete_isSelected() {
+        Map<String, List<QuestHudPayload.Requirement>> reqs = new LinkedHashMap<>();
+        reqs.put("a", List.of(at(0.5)));
+        Map<String, String> names = Map.of("a", "A");
+        Map<String, List<String>> parents = Map.of("a", emptyList());
+
+        List<QuestHudPayload.Quest> selected =
+                QuestHudProvider.select(reqs, names, parents, List.of("a"));
+
+        assertEquals(List.of("a"), ids(selected));
+    }
+
+    @Test
+    void allRequirementsComplete_isExcluded() {
+        Map<String, List<QuestHudPayload.Requirement>> reqs = new LinkedHashMap<>();
+        reqs.put("a", List.of(at(1.0)));
+        Map<String, List<String>> parents = Map.of("a", emptyList());
+
+        assertEquals(emptyList(), ids(QuestHudProvider.select(
+                reqs, Map.of("a", "A"), parents, List.of("a"))));
+    }
+
+    @Test
+    void progressExactlyOne_isComplete() {
+        Map<String, List<QuestHudPayload.Requirement>> reqs = new LinkedHashMap<>();
+        reqs.put("a", List.of(at(1.0)));
+        Map<String, List<String>> parents = Map.of("a", emptyList());
+
+        assertEquals(emptyList(), ids(QuestHudProvider.select(
+                reqs, Map.of("a", "A"), parents, List.of("a"))));
+    }
+
+    @Test
+    void emptyRequirementList_isCompleteAndExcluded() {
+        Map<String, List<QuestHudPayload.Requirement>> reqs = new LinkedHashMap<>();
+        reqs.put("a", emptyList());
+        Map<String, List<String>> parents = Map.of("a", emptyList());
+
+        assertEquals(emptyList(), ids(QuestHudProvider.select(
+                reqs, Map.of("a", "A"), parents, List.of("a"))));
+    }
+
+    @Test
+    void incompleteParent_isExcluded() {
+        Map<String, List<QuestHudPayload.Requirement>> reqs = new LinkedHashMap<>();
+        reqs.put("parent", List.of(at(0.5)));
+        reqs.put("child", List.of(at(0.0)));
+        Map<String, List<String>> parents = new HashMap<>();
+        parents.put("parent", emptyList());
+        parents.put("child", List.of("parent"));
+
+        assertEquals(List.of("parent"), ids(QuestHudProvider.select(
+                reqs, Map.of("parent", "P", "child", "C"), parents, List.of("parent", "child"))));
+    }
+
+    @Test
+    void multipleParents_allMustBeComplete() {
+        Map<String, List<QuestHudPayload.Requirement>> reqs = new LinkedHashMap<>();
+        reqs.put("a", List.of(at(1.0)));
+        reqs.put("b", List.of(at(0.5)));
+        reqs.put("child", List.of(at(0.0)));
+        Map<String, List<String>> parents = new HashMap<>();
+        parents.put("a", emptyList());
+        parents.put("b", emptyList());
+        parents.put("child", Arrays.asList("a", "b"));
+
+        List<String> selected = ids(QuestHudProvider.select(
+                reqs, Map.of("a", "A", "b", "B", "child", "C"), parents, List.of("a", "b", "child")));
+
+        assertEquals(List.of("b"), selected);
+    }
+
+    @Test
+    void danglingParent_isExcluded() {
+        Map<String, List<QuestHudPayload.Requirement>> reqs = new LinkedHashMap<>();
+        reqs.put("child", List.of(at(0.0)));
+        Map<String, List<String>> parents = Map.of("child", List.of("does-not-exist"));
+
+        assertEquals(emptyList(), ids(QuestHudProvider.select(
+                reqs, Map.of("child", "C"), parents, List.of("child"))));
+    }
+
+    @Test
+    void nullParents_isExcluded() {
+        Map<String, List<QuestHudPayload.Requirement>> reqs = new LinkedHashMap<>();
+        reqs.put("child", List.of(at(0.0)));
+
+        assertEquals(emptyList(), ids(QuestHudProvider.select(
+                reqs, Map.of("child", "C"), new HashMap<>(), List.of("child"))));
+    }
+
+    @Test
+    void configOrderIsPreserved() {
+        Map<String, List<QuestHudPayload.Requirement>> reqs = new LinkedHashMap<>();
+        reqs.put("z", List.of(at(0.1)));
+        reqs.put("a", List.of(at(0.1)));
+        reqs.put("m", List.of(at(0.1)));
+        Map<String, List<String>> parents = new HashMap<>();
+        parents.put("z", emptyList());
+        parents.put("a", emptyList());
+        parents.put("m", emptyList());
+
+        List<String> selected = ids(QuestHudProvider.select(
+                reqs, Map.of("z", "Z", "a", "A", "m", "M"), parents, List.of("z", "a", "m")));
+
+        assertEquals(List.of("z", "a", "m"), selected);
+    }
+
+    @Test
+    void selectionCarriesDisplayNameAndRequirements() {
+        Map<String, List<QuestHudPayload.Requirement>> reqs = new LinkedHashMap<>();
+        reqs.put("a", List.of(at(0.25)));
+        Map<String, List<String>> parents = Map.of("a", emptyList());
+
+        QuestHudPayload.Quest quest = QuestHudProvider.select(
+                reqs, Map.of("a", "Collect honey"), parents, List.of("a")).get(0);
+
+        assertEquals("Collect honey", quest.getDisplayName());
+        assertEquals(1, quest.getRequirements().size());
+        assertEquals(0.25, quest.getRequirements().get(0).getProgress(), 1e-9);
+    }
+
+    @Test
+    void progressAboveOne_isClampedToOne() {
+        // The payload documents progress as [0, 1]; the provider is the one place that can enforce it.
+        Map<String, List<QuestHudPayload.Requirement>> reqs = new LinkedHashMap<>();
+        reqs.put("a", List.of(new QuestHudPayload.Requirement("req", 1.5, "done")));
+
+        assertEquals(1.0, QuestHudProvider.clampProgress(1.5), 1e-9);
+    }
+
+    @Test
+    void negativeProgress_isClampedToZero() {
+        assertEquals(0.0, QuestHudProvider.clampProgress(-0.5), 1e-9);
+    }
+
+    @Test
+    void negativeZero_isNormalizedToPositiveZero() {
+        // Lombok emits Double.compare for the primitive double, and that treats -0.0 as unequal to
+        // 0.0. A provider oscillating between them would reopen the server's change-detection gate
+        // and re-send the payload on every poll.
+        assertEquals(1.0, Math.copySign(1.0, QuestHudProvider.clampProgress(-0.0)), 1e-9);
+    }
+
+    @Test
+    void notANumber_becomesZero() {
+        assertEquals(0.0, QuestHudProvider.clampProgress(Double.NaN), 1e-9);
+    }
+
+    private static Requirement requirementWithId(String id) {
+        Requirement requirement = new ResourceRequirement();
+        requirement.setId(id);
+        return requirement;
+    }
+
+    @Test
+    void sortedById_ordersAscending() {
+        List<Requirement> sorted = QuestHudProvider.sortedById(Arrays.asList(
+                requirementWithId("zebra"), requirementWithId("apple"), requirementWithId("mango")));
+
+        assertEquals(List.of("apple", "mango", "zebra"), sorted.stream()
+                .map(Requirement::getId).toList());
+    }
+
+    @Test
+    void sortedById_keepsAlreadySortedInputIntact() {
+        List<Requirement> sorted = QuestHudProvider.sortedById(Arrays.asList(
+                requirementWithId("a"), requirementWithId("b")));
+
+        assertEquals(List.of("a", "b"), sorted.stream().map(Requirement::getId).toList());
+    }
+
+    @Test
+    void sortedById_handlesEmptyInput() {
+        assertEquals(0, QuestHudProvider.sortedById(List.of()).size());
+    }
+
+    @Test
+    void toRow_populatesEveryWireField() {
+        RequirementDescription description = new RequirementDescription();
+        description.setDisplayName("Honey");
+        RequirementData data = new RequirementData();
+        data.setDescription(description);
+        data.setRequired(new BigNumber(2000));
+        data.setCompleted(new BigNumber(500));
+        data.setProgress(0.25);
+
+        QuestHudPayload.Requirement row = QuestHudProvider.toRow(data);
+
+        assertNotNull(row.getDisplayName(), "displayName must never be null");
+        assertNotNull(row.getProgressText(), "progressText must never be null");
+        assertEquals("Honey", row.getDisplayName());
+        assertEquals(0.25, row.getProgress(), 1e-9);
+    }
+
+    @Test
+    void toRow_toleratesAMissingDescription() {
+        RequirementData data = new RequirementData();
+        data.setRequired(new BigNumber(10));
+        data.setCompleted(new BigNumber(10));
+        data.setProgress(1.0);
+
+        assertEquals("", QuestHudProvider.toRow(data).getDisplayName());
+    }
+}
