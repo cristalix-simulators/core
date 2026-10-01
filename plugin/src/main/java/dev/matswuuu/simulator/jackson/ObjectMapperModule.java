@@ -28,6 +28,8 @@ import dev.matswuuu.simulator.lootbox.LootBoxOptionMixin;
 import dev.matswuuu.simulator.lootbox.option.LootBoxOption;
 import dev.matswuuu.simulator.number.BigNumber;
 import dev.matswuuu.simulator.pet.Pet;
+import dev.matswuuu.simulator.reward.config.Reward;
+import dev.matswuuu.simulator.reward.RewardMixin;
 import dev.matswuuu.simulator.stat.*;
 import dev.matswuuu.simulator.stat.config.StatDefinition;
 import dev.matswuuu.simulator.stat.config.StatDefinitionMixin;
@@ -91,6 +93,7 @@ public class ObjectMapperModule implements AppModule {
             b.addMixIn(LootBoxOption.class, LootBoxOptionMixin.class);
             b.addMixIn(VisualObjectData.class, VisualObjectDataMixin.class);
             b.addMixIn(WorldEntity.class, WorldEntityMixin.class);
+            b.addMixIn(Reward.class, RewardMixin.class);
 
             b.addMixIn(dev.matswuuu.wada.visual.display.Display.class, dev.matswuuu.config.wada.addons.donate.mixin.DisplayMixin.class);
             b.addMixIn(ItemAmount.class, ItemAmountMixin.class);

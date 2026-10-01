@@ -1,0 +1,18 @@
+package dev.matswuuu.simulator.reward;
+
+import com.fasterxml.jackson.annotation.JsonSubTypes;
+import com.fasterxml.jackson.annotation.JsonTypeInfo;
+import dev.matswuuu.simulator.reward.config.GameObjectReward;
+import dev.matswuuu.simulator.reward.config.StatReward;
+
+@JsonTypeInfo(
+        use = JsonTypeInfo.Id.NAME,
+        property = "type"
+)
+@JsonSubTypes({
+        @JsonSubTypes.Type(value = StatReward.class, name = StatReward.TYPE),
+        @JsonSubTypes.Type(value = GameObjectReward.class, name = GameObjectReward.TYPE)
+})
+public abstract class RewardMixin {
+
+}
