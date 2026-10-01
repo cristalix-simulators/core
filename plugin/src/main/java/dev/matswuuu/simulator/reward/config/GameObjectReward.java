@@ -10,6 +10,8 @@ import lombok.EqualsAndHashCode;
 @Data
 public class GameObjectReward extends Reward {
 
+    public static final String TYPE = "game-object";
+
     @NotBlank
     private String name;
     @NotNull
@@ -17,8 +19,8 @@ public class GameObjectReward extends Reward {
 
     @Override
     public boolean isAncestorTo(Reward reward) {
-        if (!(reward instanceof GameObjectReward gameObjectReward)) return false;
-        return gameObjectReward.getName().equals(name);
+        if (!(reward instanceof GameObjectReward)) return false;
+        return ((GameObjectReward) reward).getName().equals(name);
     }
 
     @Override

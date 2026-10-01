@@ -16,12 +16,15 @@ import java.util.stream.Collectors;
 @Data
 public class StatReward extends Reward {
 
+    public static final String TYPE = "stat";
+
     @NotNull
     private Stat stat;
 
     @Override
     public boolean isAncestorTo(Reward reward) {
-        if (!(reward instanceof StatReward statReward)) return false;
+        if (!(reward instanceof StatReward)) return false;
+        StatReward statReward = (StatReward) reward;
         if (statReward.getStat().getClass() != stat.getClass()) return false;
         return statReward.getStat().getName().equals(stat.getName());
     }
