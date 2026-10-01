@@ -298,12 +298,6 @@ class QuestHudProviderTest {
         return quests.stream().map(QuestHudPayload.Quest::getId).toList();
     }
 
-    private static Map<String, List<QuestHudPayload.Requirement>> reqs(String id, QuestHudPayload.Requirement... rows) {
-        Map<String, List<QuestHudPayload.Requirement>> map = new LinkedHashMap<>();
-        map.put(id, Arrays.asList(rows));
-        return map;
-    }
-
     @Test
     void noParents_notComplete_isSelected() {
         Map<String, List<QuestHudPayload.Requirement>> reqs = new LinkedHashMap<>();
