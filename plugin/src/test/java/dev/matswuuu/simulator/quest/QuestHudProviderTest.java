@@ -207,6 +207,28 @@ class QuestHudProviderTest {
     }
 
     @Test
+    void sortedById_sortsANullIdLastInsteadOfThrowing() {
+        // Requirement#id has no @NotBlank, so a config row can omit it. snapshot() runs from the
+        // shared 20-tick HUD poll, so throwing here would break every online player every tick.
+        // Arrays.asList, not List.of: the expected list contains nulls and List.of rejects them.
+        List<Requirement> sorted = QuestHudProvider.sortedById(Arrays.asList(
+                requirementWithId(null), requirementWithId("apple")));
+
+        assertEquals(Arrays.asList("apple", null), sorted.stream()
+                .map(Requirement::getId).toList());
+    }
+
+    @Test
+    void sortedById_nullIdsDoNotDisturbTheOrderOfTheOthers() {
+        List<Requirement> sorted = QuestHudProvider.sortedById(Arrays.asList(
+                requirementWithId(null), requirementWithId("zebra"), requirementWithId("apple"),
+                requirementWithId(null), requirementWithId("mango")));
+
+        assertEquals(Arrays.asList("apple", "mango", "zebra", null, null), sorted.stream()
+                .map(Requirement::getId).toList());
+    }
+
+    @Test
     void toRow_populatesEveryWireField() {
         RequirementDescription description = new RequirementDescription();
         description.setDisplayName("Honey");
