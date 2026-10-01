@@ -14,6 +14,11 @@ import java.util.Set;
  * live client-side without the client becoming authoritative. Persisted through
  * {@code SimulatorMod.get().getData()}, the same store {@code NotificationService} uses for its
  * history.
+ *
+ * <p>Ids for quests that no longer exist are kept rather than pruned. That is deliberate: the
+ * entries here are only ever the player's own toggles, so the sets stay small in practice, and
+ * dropping stale ids would mean depending on a quest list this class has no business knowing
+ * about. It is the only path here that can grow over time.
  */
 public class QuestHudState {
 
@@ -56,6 +61,9 @@ public class QuestHudState {
     }
 
     public void save(JsonObject data) {
+        if (data == null) {
+            return;
+        }
         JsonObject state = new JsonObject();
         state.add(HIDDEN, toArray(hidden));
         state.add(COLLAPSED, toArray(collapsed));
@@ -70,6 +78,11 @@ public class QuestHudState {
         return array;
     }
 
+    /**
+     * A card is pinned unless the player hid it, so this is the negation of a membership test in
+     * {@code hidden} rather than a lookup of its own. The polarity is load-bearing: callers read it
+     * directly to decide whether to draw the card.
+     */
     public boolean isPinned(String questId) {
         return !hidden.contains(questId);
     }
@@ -79,6 +92,11 @@ public class QuestHudState {
     }
 
     public void setPinned(String questId, boolean pinned) {
+        // A null id is dropped rather than stored, because load skips it anyway: accepting it here
+        // would write an entry that silently comes back as pinned.
+        if (questId == null) {
+            return;
+        }
         if (pinned) {
             hidden.remove(questId);
         } else {
@@ -87,6 +105,9 @@ public class QuestHudState {
     }
 
     public void toggleCollapsed(String questId) {
+        if (questId == null) {
+            return;
+        }
         if (!collapsed.remove(questId)) {
             collapsed.add(questId);
         }
