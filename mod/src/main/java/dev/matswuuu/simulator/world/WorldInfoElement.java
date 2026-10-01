@@ -3,6 +3,8 @@ package dev.matswuuu.simulator.world;
 import dev.matswuuu.message.MessageService;
 import dev.matswuuu.simulator.element.CompoundDisplay;
 import dev.matswuuu.simulator.element.menu.AbstractMenu;
+import dev.matswuuu.simulator.requirement.RequirementData;
+import dev.matswuuu.simulator.requirement.RequirementDescription;
 import dev.matswuuu.simulator.util.Description;
 import dev.matswuuu.simulator.world.payload.OpenTeleportWorldMenuPayload;
 import dev.matswuuu.simulator.world.payload.RequestWorldDataPayload;
@@ -107,9 +109,11 @@ public class WorldInfoElement extends CarvedRectangle {
                     scroll.addChild(AbstractMenu.getBlock(group, 468, layout));
                 });
             } else {
-                for (Description description : response.getRequirements()) {
+                for (RequirementData requirement : response.getRequirements()) {
+                    RequirementDescription description = requirement.getDescription();
+
                     Text displayNameText = new Text("\uE389" + description.getDisplayName());
-                    Text infoText = new Text("§7" + description.getInfo());
+                    Text infoText = new Text(requirement.getProgressText());
                     VerticalLayout layout = new VerticalLayout()
                             .setSpacing(8)
                             .addChild(displayNameText, infoText);

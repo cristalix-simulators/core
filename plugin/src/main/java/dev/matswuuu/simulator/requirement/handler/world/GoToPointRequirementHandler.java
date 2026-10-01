@@ -1,10 +1,10 @@
 package dev.matswuuu.simulator.requirement.handler.world;
 
 import dev.matswuuu.simulator.guide.TargetProvider;
+import dev.matswuuu.simulator.requirement.RequirementDescription;
 import dev.matswuuu.simulator.requirement.config.world.GoToPointRequirement;
 import dev.matswuuu.simulator.number.BigNumber;
 import dev.matswuuu.simulator.requirement.RequirementContext;
-import dev.matswuuu.simulator.util.Description;
 import dev.matswuuu.simulator.requirement.handler.AbstractRequirementHandler;
 import dev.matswuuu.simulator.world.SimulatorWorld;
 import dev.matswuuu.simulator.world.SimulatorWorldService;
@@ -26,14 +26,14 @@ public class GoToPointRequirementHandler
     }
 
     @Override
-    public Description getDescription(RequirementContext context,
-                                      GoToPointRequirement requirement) {
+    public RequirementDescription getDescription(RequirementContext context,
+                                                 GoToPointRequirement requirement) {
         Location location = getTargetLocation(requirement);
         SimulatorWorld simulatorWorld = worldService.requireWorld(location.getWorld());
 
-        return Description.builder()
+        return RequirementDescription.builder()
                 .displayName("дойти до")
-                .info("<мир> <x> <y> <z>")
+//                .info("<мир> <x> <y> <z>")
                 .build();
     }
 

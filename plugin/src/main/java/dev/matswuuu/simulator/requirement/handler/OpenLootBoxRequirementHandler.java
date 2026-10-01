@@ -1,11 +1,11 @@
 package dev.matswuuu.simulator.requirement.handler;
 
+import dev.matswuuu.simulator.requirement.RequirementDescription;
 import dev.matswuuu.simulator.requirement.config.OpenLootBoxRequirement;
 import dev.matswuuu.simulator.lootbox.LootBoxService;
 import dev.matswuuu.simulator.lootbox.ServerLootBox;
 import dev.matswuuu.simulator.number.BigNumber;
 import dev.matswuuu.simulator.requirement.RequirementContext;
-import dev.matswuuu.simulator.util.Description;
 
 public class OpenLootBoxRequirementHandler
         extends AbstractRequirementHandler<RequirementContext, OpenLootBoxRequirement> {
@@ -22,15 +22,14 @@ public class OpenLootBoxRequirementHandler
     }
 
     @Override
-    public Description getDescription(RequirementContext context,
-                                      OpenLootBoxRequirement requirement) {
+    public RequirementDescription getDescription(RequirementContext context,
+                                                 OpenLootBoxRequirement requirement) {
         ServerLootBox lootBox = lootBoxService.getLootBox(requirement.getLootBoxId())
                 .orElseThrow(() -> new IllegalStateException(
                         "No loot box found for id: %s".formatted(requirement.getLootBoxId())));
         String title = lootBox.getSettings().getTitle();
-        return Description.builder()
-                .displayName("Откройте кейс «%s»".formatted(title))
-                .info("Откройте " + title)
+        return RequirementDescription.builder()
+                .displayName("Откройте кейс §a«%s»§r".formatted(title))
                 .build();
     }
 

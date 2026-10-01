@@ -2,10 +2,10 @@ package dev.matswuuu.simulator.requirement.handler.world;
 
 import dev.matswuuu.config.wada.vanilladialog.VanillaDialogProperties;
 import dev.matswuuu.simulator.guide.TargetProvider;
+import dev.matswuuu.simulator.requirement.RequirementDescription;
 import dev.matswuuu.simulator.requirement.config.world.TalkWithNpcRequirement;
 import dev.matswuuu.simulator.number.BigNumber;
 import dev.matswuuu.simulator.requirement.RequirementContext;
-import dev.matswuuu.simulator.util.Description;
 import dev.matswuuu.simulator.requirement.handler.AbstractRequirementHandler;
 import gg.cristalix.wada.Wada;
 import gg.cristalix.wada.color.Color;
@@ -32,7 +32,7 @@ public class TalkWithNpcRequirementHandler
     }
 
     @Override
-    public Description getDescription(RequirementContext context,
+    public RequirementDescription getDescription(RequirementContext context,
                                       TalkWithNpcRequirement requirement) {
         String npcName;
         if (requirement.getDialog() != null) {
@@ -44,9 +44,8 @@ public class TalkWithNpcRequirementHandler
             npcName = nameColor + vanillaDialog.getSpeakerName();
         }
 
-        return Description.builder()
-                .displayName("Поговорите с %s".formatted(npcName))
-                .info("Поговорите с %s".formatted(npcName))
+        return RequirementDescription.builder()
+                .displayName("Поговорите с §a«%s»§r".formatted(npcName))
                 .build();
     }
 

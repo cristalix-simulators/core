@@ -1,9 +1,9 @@
 package dev.matswuuu.simulator.requirement.handler;
 
 import dev.matswuuu.simulator.number.BigNumber;
+import dev.matswuuu.simulator.requirement.RequirementDescription;
 import dev.matswuuu.simulator.requirement.config.JoinEventRequirement;
 import dev.matswuuu.simulator.requirement.RequirementContext;
-import dev.matswuuu.simulator.util.Description;
 
 public class JoinEventRequirementHandler
         extends AbstractRequirementHandler<RequirementContext, JoinEventRequirement> {
@@ -14,20 +14,18 @@ public class JoinEventRequirementHandler
     }
 
     @Override
-    public Description getDescription(RequirementContext context,
-                                      JoinEventRequirement requirement) {
+    public RequirementDescription getDescription(RequirementContext context,
+                                                 JoinEventRequirement requirement) {
         int times = Math.max(1, requirement.getTimes());
         BigNumber completed = getCompleted(context, requirement);
         if (requirement.getEventId() != null) {
-            return Description.builder()
+            return RequirementDescription.builder()
                     .displayName("Участвуйте в событии «%s» %s раз".formatted(
                             requirement.getEventId(), times))
-                    .info("Участий %s из %s".formatted(completed.getFormatted(), times))
                     .build();
         }
-        return Description.builder()
+        return RequirementDescription.builder()
                 .displayName("Участвуйте в событиях %s раз".formatted(times))
-                .info("Участий %s из %s".formatted(completed.getFormatted(), times))
                 .build();
     }
 

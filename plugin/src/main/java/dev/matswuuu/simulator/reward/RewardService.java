@@ -3,7 +3,6 @@ package dev.matswuuu.simulator.reward;
 import dev.matswuuu.simulator.number.BigNumber;
 import dev.matswuuu.simulator.reward.config.Reward;
 import dev.matswuuu.simulator.reward.handler.RewardHandler;
-import dev.matswuuu.simulator.util.Description;
 import org.jetbrains.annotations.Nullable;
 
 import java.util.Collection;
@@ -56,9 +55,9 @@ public class RewardService {
         }
     }
 
-    public Description getDescription(RewardTarget target,
-                                      @Nullable Reward previousReward,
-                                      Reward nextReward) {
+    public RewardDescription getDescription(RewardTarget target,
+                                            @Nullable Reward previousReward,
+                                            Reward nextReward) {
         return findHandler(target, nextReward).getDescription(target, previousReward, nextReward);
     }
 

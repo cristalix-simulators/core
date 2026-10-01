@@ -1,7 +1,11 @@
 package dev.matswuuu.simulator.rebirth;
 
 import dev.matswuuu.message.MessageService;
+import dev.matswuuu.simulator.number.BigNumber;
 import dev.matswuuu.simulator.player.SimulatorPlayer;
+import dev.matswuuu.simulator.requirement.RequirementData;
+import dev.matswuuu.simulator.requirement.RequirementDescription;
+import dev.matswuuu.simulator.reward.RewardDescription;
 import dev.matswuuu.simulator.util.Description;
 import dev.matswuuu.simulator.requirement.RequirementService;
 import dev.matswuuu.simulator.requirement.config.Requirement;
@@ -22,17 +26,6 @@ public class RebirthMenu {
         this.messageService = messageService;
     }
 
-    private OpenRebirthMenuPayload.Requirement to(RebirthRequirementContext context,
-                                                  Requirement requirement) {
-        Description description = requirementService.getDescription(context, requirement);
-
-        var r = new OpenRebirthMenuPayload.Requirement();
-        r.setDisplayName(description.getDisplayName());
-        r.setDetails(description.getInfo());
-        r.setProgress(requirementService.getRequirementProgress(context, requirement));
-        return r;
-    }
-
     private OpenRebirthMenuPayload.Reward to(SimulatorPlayer target,
                                               Reward reward) {
         Reward previousReward = rebirthService.getRebirthLevel(target.getRebirth())
@@ -43,11 +36,10 @@ public class RebirthMenu {
                 .orElse(null);
 
         RewardService rewardService = rebirthService.getRewardService();
-        Description description = rewardService.getDescription(target, previousReward, reward);
+        RewardDescription description = rewardService.getDescription(target, previousReward, reward);
 
         var u = new OpenRebirthMenuPayload.Reward();
-        u.setDisplayName(description.getDisplayName());
-        u.setDisplayValue(description.getInfo());
+        u.setDescription(description);
         return u;
     }
 
@@ -61,10 +53,8 @@ public class RebirthMenu {
                     RebirthRequirementContext context = new RebirthRequirementContext(simulatorPlayer, rebirthLevel);
                     payload.setCurrentRebirth(currentRebirth);
                     payload.setApproximateRebirthLeftMillis(rebirthService.getApproximateRebirthTime(simulatorPlayer));
-                    payload.setMainRequirement(to(context, rebirthLevel.getMainRequirement()));
-                    payload.setRequirements(rebirthLevel.getSubrequirements().stream()
-                            .map(requirement -> to(context, requirement))
-                            .toList());
+                    payload.setMainRequirement(requirementService.getRequirementData(context, rebirthLevel.getMainRequirement()));
+                    payload.setRequirements(requirementService.getRequirementsData(context, rebirthLevel.getSubrequirements()));
                     payload.setRewards(rebirthLevel.getRewards().stream()
                             .map(reward -> to(simulatorPlayer, reward))
                             .toList());

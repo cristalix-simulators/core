@@ -1,13 +1,13 @@
 package dev.matswuuu.simulator.requirement.handler;
 
 import dev.matswuuu.simulator.game.GameObject;
+import dev.matswuuu.simulator.requirement.RequirementDescription;
 import dev.matswuuu.simulator.requirement.config.BuyShopProductRequirement;
 import dev.matswuuu.simulator.number.BigNumber;
 import dev.matswuuu.simulator.requirement.RequirementContext;
 import dev.matswuuu.simulator.shop.ShopService;
 import dev.matswuuu.simulator.shop.Shop;
 import dev.matswuuu.simulator.shop.ShopProduct;
-import dev.matswuuu.simulator.util.Description;
 
 public class BuyShopProductRequirementHandler
         extends AbstractRequirementHandler<RequirementContext, BuyShopProductRequirement> {
@@ -24,7 +24,7 @@ public class BuyShopProductRequirementHandler
     }
 
     @Override
-    public Description getDescription(RequirementContext context, BuyShopProductRequirement requirement) {
+    public RequirementDescription getDescription(RequirementContext context, BuyShopProductRequirement requirement) {
         Shop shop = shopService.getShop(requirement.getShopName())
                 .orElseThrow(() -> new IllegalStateException(
                         "No shop found for id: %s".formatted(requirement.getShopName())));
@@ -34,9 +34,8 @@ public class BuyShopProductRequirementHandler
                                 .formatted(requirement.getProductId(), requirement.getShopName())));
 
         GameObject gameObject = product.getGameObject();
-        return Description.builder()
-                .displayName("Купите %s«%s»".formatted(gameObject.getDisplayNameColor(), gameObject.getDisplayName()))
-                .info("Купите " + gameObject.getDisplayName())
+        return RequirementDescription.builder()
+                .displayName("Купите %s«%s»§r".formatted(gameObject.getDisplayNameColor(), gameObject.getDisplayName()))
                 .build();
     }
 

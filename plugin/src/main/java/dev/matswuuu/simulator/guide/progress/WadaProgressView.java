@@ -3,6 +3,7 @@ package dev.matswuuu.simulator.guide.progress;
 import com.google.common.cache.Cache;
 import com.google.common.cache.CacheBuilder;
 import dev.matswuuu.simulator.guide.config.GuideStage;
+import dev.matswuuu.simulator.requirement.RequirementDescription;
 import dev.matswuuu.simulator.requirement.config.AwakeObjectRequirement;
 import dev.matswuuu.simulator.requirement.config.BuyShopProductRequirement;
 import dev.matswuuu.simulator.requirement.config.LocationRequirement;
@@ -57,7 +58,7 @@ public class WadaProgressView implements ProgressView {
         List<TargetContent> contents = new ArrayList<>();
         GuideRequirementContext context = new GuideRequirementContext(simulatorPlayer, stage);
         for (Requirement requirement : stage.getRequirements()) {
-            Description description = requirementRegistry.getDescription(context, requirement);
+            RequirementDescription description = requirementRegistry.getDescription(context, requirement);
             int maxSteps = requirementRegistry.getRequired(context, requirement).toInt();
             int currentStep = requirementRegistry.getCompleted(context, requirement).toInt();
 

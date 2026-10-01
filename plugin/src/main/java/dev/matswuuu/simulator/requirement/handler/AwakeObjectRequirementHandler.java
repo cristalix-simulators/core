@@ -1,9 +1,9 @@
 package dev.matswuuu.simulator.requirement.handler;
 
+import dev.matswuuu.simulator.requirement.RequirementDescription;
 import dev.matswuuu.simulator.requirement.config.AwakeObjectRequirement;
 import dev.matswuuu.simulator.number.BigNumber;
 import dev.matswuuu.simulator.requirement.RequirementContext;
-import dev.matswuuu.simulator.util.Description;
 
 public class AwakeObjectRequirementHandler
         extends AbstractRequirementHandler<RequirementContext, AwakeObjectRequirement> {
@@ -14,11 +14,10 @@ public class AwakeObjectRequirementHandler
     }
 
     @Override
-    public Description getDescription(RequirementContext context,
-                                      AwakeObjectRequirement requirement) {
-        return Description.builder()
+    public RequirementDescription getDescription(RequirementContext context,
+                                                 AwakeObjectRequirement requirement) {
+        return RequirementDescription.builder()
                 .displayName("Пробудите питомца")
-                .info("Пробудите питомца")
                 .build();
     }
 

@@ -1,5 +1,7 @@
 package dev.matswuuu.simulator.rebirth;
 
+import dev.matswuuu.simulator.requirement.RequirementData;
+import dev.matswuuu.simulator.reward.RewardDescription;
 import lombok.Data;
 import lombok.Getter;
 import lombok.NoArgsConstructor;
@@ -15,26 +17,15 @@ public class OpenRebirthMenuPayload {
 
     private int currentRebirth;
     private long approximateRebirthLeftMillis;
-    private Requirement mainRequirement;
-    private List<Requirement> requirements;
+    private RequirementData mainRequirement;
+    private List<RequirementData> requirements;
     private List<Reward> rewards;
-
-    @Setter
-    @Getter
-    public static class Requirement {
-
-        private String displayName;
-        private String details;
-        private double progress;
-
-    }
 
     @Setter
     @Getter
     public static class Reward {
 
-        private String displayName;
-        private String displayValue;
+        private RewardDescription description;
 
     }
 

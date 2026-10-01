@@ -11,6 +11,7 @@ import java.util.Map;
 @Builder
 @AllArgsConstructor
 @Data
+@Deprecated
 public class Description {
 
     private String displayName;

@@ -1,5 +1,8 @@
 package dev.matswuuu.simulator.world.payload;
 
+import dev.matswuuu.simulator.number.BigNumber;
+import dev.matswuuu.simulator.requirement.RequirementData;
+import dev.matswuuu.simulator.requirement.RequirementDescription;
 import dev.matswuuu.simulator.util.Description;
 import dev.matswuuu.simulator.world.WorldEntity;
 import lombok.AllArgsConstructor;
@@ -20,7 +23,7 @@ public class RequestWorldDataPayload {
 
     private String worldId;
     private Map<String, List<WorldEntity>> entities = Collections.emptyMap();
-    private List<Description> requirements = Collections.emptyList();
+    private List<RequirementData> requirements = Collections.emptyList();
 
     public RequestWorldDataPayload(String worldId) {
         this.worldId = worldId;

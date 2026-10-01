@@ -2,15 +2,13 @@ package dev.matswuuu.simulator.reward.handler.player;
 
 import dev.matswuuu.simulator.game.CountableItem;
 import dev.matswuuu.simulator.game.GameObject;
-import dev.matswuuu.simulator.game.GameObjectDefinition;
 import dev.matswuuu.simulator.game.GameObjectService;
-import dev.matswuuu.simulator.game.resource.config.GameResourceDefinition;
 import dev.matswuuu.simulator.number.BigNumber;
 import dev.matswuuu.simulator.player.SimulatorPlayer;
 import dev.matswuuu.simulator.player.SimulatorPlayerService;
+import dev.matswuuu.simulator.reward.RewardDescription;
 import dev.matswuuu.simulator.reward.config.GameObjectReward;
 import dev.matswuuu.simulator.reward.handler.RewardHandler;
-import dev.matswuuu.simulator.util.Description;
 
 @SuppressWarnings({"rawtypes", "unchecked"})
 public class GameObjectRewardHandler implements RewardHandler<
@@ -37,14 +35,14 @@ public class GameObjectRewardHandler implements RewardHandler<
     }
 
     @Override
-    public Description getDescription(SimulatorPlayer target,
-                                      GameObjectReward previousReward,
-                                      GameObjectReward nextReward) {
+    public RewardDescription getDescription(SimulatorPlayer target,
+                                            GameObjectReward previousReward,
+                                            GameObjectReward nextReward) {
         GameObject gameObject = gameObjectService.create(nextReward.getName());
-        return Description.builder()
+        return RewardDescription.builder()
                 .displayName(gameObject.getDisplayName())
+                .description(gameObject.getDescription())
                 .lore(gameObject.getExtraDescription())
-                .info(gameObject.getDescription())
                 .build();
     }
 
