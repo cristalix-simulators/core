@@ -45,7 +45,7 @@ public class NotificationService implements Bean {
     private Container notificationContainer;
     private double socialOffset;
     private final List<Consumer<Boolean>> visibilityListeners = new CopyOnWriteArrayList<>();
-    private boolean notificationsVisible;
+    private volatile boolean notificationsVisible;
 
     @Override
     public void init() {
@@ -114,8 +114,10 @@ public class NotificationService implements Bean {
      * Notifies subscribers only on a change. This runs every game tick, so firing unconditionally
      * would call every listener 20 times a second. A toast is removed from the container only once
      * its hide animation completes, so the signal returns to false once the container is genuinely
-     * empty. The signal is the container's enabled state, not pixels actually drawn: render-gating
-     * beyond that (F1, the F3 player list, the chat screen) is the subscriber's own business.
+     * empty. The signal is the container's enabled state, not pixels actually drawn; the engine's own
+     * render gates (F1 via {@code PostOverlay}, the F3 player list via
+     * {@code skipRenderWhenPlayerListOpen}) and extra conditions such as the chat screen are outside
+     * what this signal observes, so whether to follow them is the subscriber's own business.
      */
     private void publishVisibility(boolean visible) {
         if (visible == notificationsVisible) {
