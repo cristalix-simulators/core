@@ -15,6 +15,14 @@ import lombok.Getter;
  * {@link Palette} constants, so a consumer that mutates a colour it got back corrupts the
  * palette for every other graph; {@link #refresh(GraphStyle)} clones before a link holds
  * on to it, and that is the only place the aliasing is broken.
+ *
+ * <p>One call bypasses those state colours altogether,
+ * {@link #refresh(GraphStyle, boolean)} with {@code highlighted}, which paints the link white
+ * on a black stroke at the dot spacing of a finished link. That is the link as a part of the
+ * chain {@link GraphPathFinder} resolved, and it cannot come out of the state colours: a
+ * chain crosses states by definition — its bottom end is completed and its top end is not —
+ * so the fill of any single link in it would misreport the chain, and a stroke is what keeps
+ * a white line from vanishing into a light background.
  */
 @Getter
 public class GraphLink {
@@ -73,9 +81,31 @@ public class GraphLink {
      * state of the two nodes. Call it again after either node changed state.
      */
     public void refresh(GraphStyle style) {
+        refresh(style, false);
+    }
+
+    /**
+     * The same resolution with the chain highlight on top of it.
+     *
+     * @param highlighted whether this link is part of the chain the consumer is pointing
+     *                    at, which wins over everything the states below resolve to
+     */
+    public void refresh(GraphStyle style, boolean highlighted) {
         GraphNodeState childState = stateOf(child);
         GraphNodeState parentState = stateOf(parent);
         boolean bothTaken = childState.isTaken() && parentState.isTaken();
+
+        // The chain reads as one line whatever states it crosses, so it gets its own colour
+        // rather than one of the four state fills. The dot spacing is the finished one
+        // because every link in the chain is walked by the viewer, and the crawl keeps its
+        // direction rule: the dots only run where the player can act next.
+        if (highlighted) {
+            this.color = Palette.WHITE.clone();
+            this.strokeColor = Palette.BLACK_62.clone();
+            this.dotStep = DOT_STEP_TAKEN;
+            this.animated = parentState.isTaken() && !childState.isTaken();
+            return;
+        }
 
         GraphLinkColors linkColors = style.getLinkColors();
         GraphLinkState linkState = resolveState(childState, parentState, bothTaken);

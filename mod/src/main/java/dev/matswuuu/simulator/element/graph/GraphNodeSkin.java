@@ -30,6 +30,23 @@ import gg.cristalix.enginex.math.util.MathUtil;
  *
  * <p>The pulse and the hover tint never reach the plate and the frame at the same time:
  * {@code framed} decides which of the two a highlight is drawn on.
+ *
+ * <p><b>The path marker.</b> One thing does not come from the node state:
+ * {@link #setOnPath(boolean)} marks the node as part of a chain the consumer resolved — with
+ * {@link GraphPathFinder} it walks from one node back to the first completed one — and it
+ * changes the look in two ways. A node on the chain resolves its frame as
+ * {@link GraphNodeState#AVAILABLE} until it is taken, so a closed node paints the open frame
+ * and reads as reachable; and it holds a white outline at {@link #PATH_OUTLINE_ALPHA} for as
+ * long as it is on the chain.
+ *
+ * <p>A node whose <b>frame state</b> has a texture of its own gets only the first of the two.
+ * On the chain the frame state is {@link GraphNodeState#AVAILABLE}, so the question is
+ * whether the node's frames carry an {@code available} texture, not whether they carry one
+ * for the state it is really in: a closed node configured with a {@code locked} texture and
+ * no {@code available} one does get the outline, the same node with both does not. That gate
+ * is the donor's and is kept as it is — {@code applyPulse} returns before the chain branch is
+ * ever reached — and a node that loses the outline answers the same question with the frame
+ * it switched to.
  */
 public class GraphNodeSkin {
 
@@ -38,6 +55,8 @@ public class GraphNodeSkin {
     private static final double ICON_SIZE_FACTOR = 0.65;
     /** How much the icon of a locked node dims. */
     private static final double ICON_DIM_ALPHA = 0.75;
+    /** Outline alpha of a node that sits on the chain the consumer is pointing at. */
+    private static final double PATH_OUTLINE_ALPHA = 0.9;
     private static final double PULSE_MIN_ALPHA = 0.2;
     private static final double PULSE_MAX_ALPHA = 1.0;
     /** How much the frame fades at the lowest point of the pulse. */
@@ -72,6 +91,7 @@ public class GraphNodeSkin {
     /** A frame is drawn right now, not a plate. */
     private boolean framed;
     private boolean pulsing;
+    private boolean onPath;
     private boolean hovered;
 
     public GraphNodeSkin(Container owner, GraphNodeElement node) {
@@ -127,6 +147,20 @@ public class GraphNodeSkin {
         refreshPlate();
     }
 
+    /**
+     * Marks the node as part of the chain the consumer is pointing at, which is what the
+     * white outline is for: it walks the chain from the hovered node back to the first
+     * completed one, so the viewer sees which quests the hover is about to unlock.
+     */
+    public void setOnPath(boolean onPath) {
+        if (this.onPath == onPath) return;
+        this.onPath = onPath;
+
+        // The path changes the frame texture, and applyState is only called on a state
+        // packet, so a state refresh alone would leave the old frame up.
+        refresh();
+    }
+
     /** The colour of the plate, the node backing drawn while there is no frame texture. */
     public GraphNodeSkin setPlateColor(Color color) {
         this.plateColor = color == null ? Palette.GREY_MIDDLE.clone() : color.clone();
@@ -142,9 +176,19 @@ public class GraphNodeSkin {
             return;
         }
 
+        // The chain is highlighted on every pulse tick, so the outline of a node that has no
+        // affordable pulse of its own is re-stated as often as one that does.
+        if (onPath) {
+            applyHighlight(Palette.WHITE, PATH_OUTLINE_ALPHA);
+            pulsing = true;
+            return;
+        }
+
         // Only AFFORDABLE blinks: on a node the viewer cannot pay for it would be a false
-        // promise.
-        if (frameState() != GraphNodeState.AFFORDABLE) {
+        // promise. The node state is read here rather than the frame state: on the chain a
+        // node resolves as AVAILABLE, and an affordable node that is on the chain still has
+        // to keep blinking, or it would go quiet exactly while the viewer is looking at it.
+        if (nodeState() != GraphNodeState.AFFORDABLE) {
             if (pulsing) {
                 pulsing = false;
                 clearHighlight();
@@ -177,8 +221,29 @@ public class GraphNodeSkin {
         return true;
     }
 
-    /** The state the frame texture and the plate alpha are resolved from. */
+    /**
+     * The state the frame texture is resolved from.
+     *
+     * <p>A node on the chain resolves as {@link GraphNodeState#AVAILABLE} while it is not
+     * taken yet: the frame a closed node would draw says "you cannot have this", and on the
+     * chain that is the wrong answer, because the chain is the list of what the hover is
+     * about to unlock. A taken node keeps its own frame, it has nothing left to promise.
+     *
+     * <p>This is the <b>frame</b> state and nothing else. The plate alpha, the dimmed icon
+     * and the affordable pulse all read {@link #nodeState()} instead, so a node on the chain
+     * is not also re-stated as open by its plate: those are answers about what the node
+     * <i>is</i>, and the chain does not change what it is.
+     */
     private GraphNodeState frameState() {
+        GraphNodeState state = nodeState();
+        return onPath && !state.isTaken() ? GraphNodeState.AVAILABLE : state;
+    }
+
+    /**
+     * The state the node is actually in, {@code LOCKED} while a foreign consumer never set
+     * one — {@link GraphNodeElement} normalises it too; this is the belt to that braces.
+     */
+    private GraphNodeState nodeState() {
         GraphNodeState state = node.getState();
         return state == null ? GraphNodeState.LOCKED : state;
     }
@@ -220,7 +285,7 @@ public class GraphNodeSkin {
                 ? Palette.getHoverColor(plateColor)
                 : plateColor;
 
-        plate.smoothChangeColor(target.clone().setAlpha(alphaOf(frameState())), 0.1);
+        plate.smoothChangeColor(target.clone().setAlpha(alphaOf(nodeState())), 0.1);
     }
 
     private void refreshIcon() {
@@ -281,7 +346,7 @@ public class GraphNodeSkin {
     }
 
     private boolean isDim() {
-        GraphNodeState state = frameState();
+        GraphNodeState state = nodeState();
         return state == GraphNodeState.LOCKED || state == GraphNodeState.EXCLUDED;
     }
 
@@ -310,8 +375,8 @@ public class GraphNodeSkin {
         return node.getFrames();
     }
 
-    // Not ported with the rest of the purchase affordance: the ported skin also drew a
-    // rank badge in the node corner and a white outline on the "chain you are about to
-    // buy". A rank is not a thing a graph node here has, and the path is decided by the
-    // consumer list rather than by hovering the node.
+    // Not ported with the rest of the purchase affordance: the donor also drew a rank badge
+    // in the corner of a node, counting how many points had gone into it across its ranks. A
+    // rank is not a thing a graph node here has — a quest is either completed or it is not,
+    // and it is completed once.
 }
