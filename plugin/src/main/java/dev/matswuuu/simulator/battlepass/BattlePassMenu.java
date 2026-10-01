@@ -9,6 +9,7 @@ import dev.matswuuu.simulator.battlepass.config.BattlePassQuestCategory;
 import dev.matswuuu.simulator.donate.DonateService;
 import dev.matswuuu.simulator.number.BigNumber;
 import dev.matswuuu.simulator.player.SimulatorPlayer;
+import dev.matswuuu.simulator.requirement.RequirementDescription;
 import dev.matswuuu.simulator.requirement.RequirementService;
 import dev.matswuuu.simulator.requirement.config.Requirement;
 import dev.matswuuu.simulator.util.Description;
@@ -60,7 +61,7 @@ public class BattlePassMenu {
                           BattlePassQuest quest) {
         BattlePassRequirementContext context = new BattlePassRequirementContext(simulatorPlayer, category, quest);
         Requirement requirement = quest.getRequirement();
-        Description description = requirementService.getDescription(context, requirement);
+        RequirementDescription description = requirementService.getDescription(context, requirement);
         BigNumber required = requirementService.getRequired(context, requirement);
         BigNumber completed = requirementService.getCompleted(context, requirement);
 

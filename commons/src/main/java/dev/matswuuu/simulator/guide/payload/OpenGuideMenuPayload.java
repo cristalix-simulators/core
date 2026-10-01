@@ -1,6 +1,8 @@
 package dev.matswuuu.simulator.guide.payload;
 
 import dev.matswuuu.simulator.number.BigNumber;
+import dev.matswuuu.simulator.requirement.RequirementData;
+import dev.matswuuu.simulator.requirement.RequirementDescription;
 import dev.matswuuu.simulator.util.Description;
 import lombok.Data;
 
@@ -16,17 +18,7 @@ public class OpenGuideMenuPayload {
     public static class Stage {
 
         private String displayName;
-        private List<Requirement> requirements;
-
-    }
-
-    @Data
-    public static class Requirement {
-
-        private Description description;
-        private BigNumber required;
-        private BigNumber completed;
-        private double progress;
+        private List<RequirementData> requirements;
 
     }
 

@@ -7,6 +7,7 @@ import dev.matswuuu.simulator.player.SimulatorPlayer;
 import dev.matswuuu.simulator.rebirth.PlayerRebirthStore;
 import dev.matswuuu.simulator.rebirth.config.RebirthConfig;
 import dev.matswuuu.simulator.rebirth.config.RebirthTalentNode;
+import dev.matswuuu.simulator.reward.RewardDescription;
 import dev.matswuuu.simulator.reward.RewardService;
 import dev.matswuuu.simulator.reward.config.Reward;
 import dev.matswuuu.simulator.util.Description;
@@ -66,10 +67,8 @@ public class TalentService {
 
         StringJoiner joiner = new StringJoiner("\n");
         for (Reward reward : node.getRewards()) {
-            Description description = rewardService.getDescription(null, null, reward);
-            joiner.add("§r" + description.getDisplayName()
-                    + " - "
-                    + description.getInfo());
+            RewardDescription description = rewardService.getDescription(null, null, reward);
+            joiner.add(description.getDisplayName());
         }
 
         Tooltip tooltip = Tooltip.builder()

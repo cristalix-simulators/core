@@ -4,7 +4,7 @@ import dev.matswuuu.simulator.number.BigNumber;
 import dev.matswuuu.simulator.player.SimulatorPlayer;
 import dev.matswuuu.simulator.rebirth.PlayerRebirthStore;
 import dev.matswuuu.simulator.requirement.PlayerRequirementContext;
-import dev.matswuuu.simulator.util.Description;
+import dev.matswuuu.simulator.requirement.RequirementDescription;
 import dev.matswuuu.simulator.requirement.config.rebirth.RebirthRequirement;
 import dev.matswuuu.simulator.requirement.handler.BigNumberRequirementHandler;
 
@@ -20,14 +20,12 @@ public class RebirthRequirementHandler
     }
 
     @Override
-    public Description getDescription(PlayerRequirementContext context,
+    public RequirementDescription getDescription(PlayerRequirementContext context,
                                       RebirthRequirement requirement) {
         SimulatorPlayer target = context.getSimulatorPlayer();
         PlayerRebirthStore rebirthStore = target.getRebirthStore();
-        return Description.builder()
+        return RequirementDescription.builder()
                 .displayName("Перерождение")
-                .info("Перерождение %s из %s".formatted(
-                        rebirthStore.getRebirth(), requirement.getValue().getFormatted()))
                 .build();
     }
 

@@ -5,6 +5,8 @@ import dev.matswuuu.simulator.element.details.DetailsElement;
 import dev.matswuuu.simulator.element.menu.AbstractMenu;
 import dev.matswuuu.simulator.guide.payload.OpenGuideMenuPayload;
 import dev.matswuuu.simulator.guide.payload.OpenGuideMenuPayload.Stage;
+import dev.matswuuu.simulator.requirement.RequirementData;
+import dev.matswuuu.simulator.requirement.RequirementDescription;
 import dev.matswuuu.simulator.util.Description;
 import dev.xdark.clientapi.render.font.Font;
 import gg.cristalix.enginex.Enginex;
@@ -129,7 +131,7 @@ public class GuideMenu extends AbstractMenu {
                     .setColor(Palette.GRAY_62);
             details.addContent(line);
 
-            for (OpenGuideMenuPayload.Requirement requirement : stage.getRequirements()) {
+            for (RequirementData requirement : stage.getRequirements()) {
                 addContentElement(requirement, details);
 
                 if (!opened && requirement.getProgress() < 1) {
@@ -180,8 +182,8 @@ public class GuideMenu extends AbstractMenu {
         details.setSummary(summaryContainer);
     }
 
-    private void addContentElement(OpenGuideMenuPayload.Requirement requirement, DetailsElement details) {
-        Description description = requirement.getDescription();
+    private void addContentElement(RequirementData requirement, DetailsElement details) {
+        RequirementDescription description = requirement.getDescription();
         Text requirementText = new Text(getEmoji(requirement.getProgress()) + " " + description.getDisplayName())
                 .setClientAutoSkip((details.getSizeX() - details.getInset().getX() * 2) / 2);
         requirementText.registerEvent(HoverEvent.class, event -> {
@@ -203,26 +205,26 @@ public class GuideMenu extends AbstractMenu {
         details.addContent(requirementText);
     }
 
-    private void selectRequirement(OpenGuideMenuPayload.Requirement requirement) {
+    private void selectRequirement(RequirementData requirement) {
         double progress = requirement.getProgress();
         progressBar.setProgressInstant(progress);
         progressBar.setText(((int) (progress * 100)) + "%");
 
-        Description description = requirement.getDescription();
+        RequirementDescription description = requirement.getDescription();
 
         textLayout.clearChildren();
-        description.getText().forEach((title, text) -> {
-            Text titleTextElement = new Text(title)
-                    .setFont(Font.MINECRAFT_FIVE)
-                    .setColor(MinecraftColor.MINECRAFT_7)
-                    .setScale(1.24);
-            Text textElement = new Text(text);
-
-            VerticalLayout layout = new VerticalLayout()
-                    .setSpacing(8)
-                    .addChild(titleTextElement, textElement);
-            textLayout.addChild(layout);
-        });
+//        description.getText().forEach((title, text) -> {
+//            Text titleTextElement = new Text(title)
+//                    .setFont(Font.MINECRAFT_FIVE)
+//                    .setColor(MinecraftColor.MINECRAFT_7)
+//                    .setScale(1.24);
+//            Text textElement = new Text(text);
+//
+//            VerticalLayout layout = new VerticalLayout()
+//                    .setSpacing(8)
+//                    .addChild(titleTextElement, textElement);
+//            textLayout.addChild(layout);
+//        });
     }
 
     private void activateDetails(DetailsElement details) {

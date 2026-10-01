@@ -103,14 +103,13 @@ public class RebirthMenu extends AbstractMenu {
         setHeader("Перерождение");
     }
 
-    private VerticalLayout createRequirement(String displayName, String details, boolean completed) {
+    private VerticalLayout createRequirement(String displayName, boolean completed) {
         String emoji = completed ? "\uE0EB" : "\uE0EC";
         Text textElement = new Text(emoji + " " + displayName);
         return new VerticalLayout()
                 .setInset(6)
                 .setCarveSize(2)
                 .setColor(completed ? Palette.GREEN_62 : Palette.RED_62)
-                .setTooltip(details)
                 .addChild(textElement);
     }
 
@@ -142,8 +141,8 @@ public class RebirthMenu extends AbstractMenu {
         progressBar.setProgressInstant(progress);
     }
 
-    public void addRequirement(String displayName, String details, double progress) {
-        requirementsLayout.addChild(createRequirement(displayName, details, progress >= 1));
+    public void addRequirement(String displayName, double progress) {
+        requirementsLayout.addChild(createRequirement(displayName, progress >= 1));
         requirementsGroup.setEnabled(true);
     }
 

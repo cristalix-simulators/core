@@ -6,6 +6,7 @@ import dev.matswuuu.message.MessageService;
 import dev.matswuuu.simulator.guide.config.GuideStage;
 import dev.matswuuu.simulator.guide.payload.GuideHudPayload;
 import dev.matswuuu.simulator.player.SimulatorPlayer;
+import dev.matswuuu.simulator.requirement.RequirementDescription;
 import dev.matswuuu.simulator.requirement.RequirementService;
 import dev.matswuuu.simulator.requirement.config.Requirement;
 import dev.matswuuu.simulator.guide.GuideRequirementContext;
@@ -47,7 +48,7 @@ public class GuideHudProgressView implements ProgressView {
 
     private GuideHudPayload.Content toContent(GuideRequirementContext context,
                                               Requirement requirement) {
-        Description description = requirementService.getDescription(context, requirement);
+        RequirementDescription description = requirementService.getDescription(context, requirement);
         int required = Math.max(1, requirementService.getRequired(context, requirement).toInt());
         int completed = Math.max(0, requirementService.getCompleted(context, requirement).toInt());
         int type = required > 1 ? 0 : 1;

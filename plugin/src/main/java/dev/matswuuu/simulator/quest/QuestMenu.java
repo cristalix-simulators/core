@@ -1,17 +1,14 @@
 package dev.matswuuu.simulator.quest;
 
 import dev.matswuuu.message.MessageService;
-import dev.matswuuu.simulator.game.CountableItem;
-import dev.matswuuu.simulator.game.GameObject;
-import dev.matswuuu.simulator.game.GameObjectService;
 import dev.matswuuu.simulator.player.SimulatorPlayer;
 import dev.matswuuu.simulator.quest.config.QuestBranchDefinition;
 import dev.matswuuu.simulator.quest.config.QuestDefinition;
 import dev.matswuuu.simulator.menu.MenuBackgroundSettings;
 import dev.matswuuu.simulator.menu.GraphNodeSettings;
 import dev.matswuuu.simulator.quest.payload.QuestMenuPayload;
+import dev.matswuuu.simulator.requirement.RequirementData;
 import dev.matswuuu.simulator.requirement.RequirementService;
-import dev.matswuuu.simulator.reward.config.GameObjectReward;
 import gg.cristalix.wada.color.Color;
 import dev.matswuuu.simulator.reward.RewardService;
 
@@ -114,14 +111,9 @@ public class QuestMenu {
                                                    QuestDefinition questDefinition) {
         PlayerQuestStore questStore = simulatorPlayer.getQuestStore();
         QuestData questData = questStore.getQuest(questDefinition.getId()).orElse(null);
-        QuestRequirementContext context = new QuestRequirementContext(simulatorPlayer, questData);
 
-        List<QuestMenuPayload.Requirement> requirements = questDefinition.getRequirements().stream()
-                .map(requirement -> new QuestMenuPayload.Requirement(
-                        requirementService.getDescription(context, requirement),
-                        requirementService.getRequirementProgress(context, requirement)
-                ))
-                .toList();
+        QuestRequirementContext context = new QuestRequirementContext(simulatorPlayer, questData);
+        List<RequirementData> requirements = requirementService.getRequirementsData(context, questDefinition.getRequirements());
 
         List<QuestMenuPayload.Reward> rewards = questDefinition.getRewards().stream()
                 .map(reward -> new QuestMenuPayload.Reward(

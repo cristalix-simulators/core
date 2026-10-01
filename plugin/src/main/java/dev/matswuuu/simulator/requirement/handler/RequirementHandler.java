@@ -2,7 +2,7 @@ package dev.matswuuu.simulator.requirement.handler;
 
 import dev.matswuuu.simulator.number.BigNumber;
 import dev.matswuuu.simulator.requirement.RequirementContext;
-import dev.matswuuu.simulator.util.Description;
+import dev.matswuuu.simulator.requirement.RequirementDescription;
 import dev.matswuuu.simulator.requirement.config.Requirement;
 import dev.matswuuu.simulator.util.GenericUtils;
 
@@ -29,8 +29,8 @@ public interface RequirementHandler<C extends RequirementContext, R extends Requ
         return getProgress(context, requirement) >= 1;
     }
 
-    default Description getDescription(C context, R requirement) {
-        return Description.builder().build();
+    default RequirementDescription getDescription(C context, R requirement) {
+        return RequirementDescription.builder().build();
     }
 
 }

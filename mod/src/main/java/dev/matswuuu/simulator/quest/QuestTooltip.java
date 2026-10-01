@@ -2,8 +2,10 @@ package dev.matswuuu.simulator.quest;
 
 import dev.matswuuu.simulator.element.CompoundDisplay;
 import dev.matswuuu.simulator.element.menu.AbstractMenu;
-import dev.matswuuu.simulator.element.tooltip.Tooltip;
+import dev.matswuuu.simulator.number.BigNumber;
 import dev.matswuuu.simulator.quest.payload.QuestMenuPayload;
+import dev.matswuuu.simulator.requirement.RequirementData;
+import dev.matswuuu.simulator.requirement.RequirementDescription;
 import dev.matswuuu.simulator.util.Description;
 import dev.xdark.clientapi.render.font.Font;
 import gg.cristalix.enginex.color.palette.Palette;
@@ -12,6 +14,7 @@ import gg.cristalix.enginex.element.carved.CarvedRectangle;
 import gg.cristalix.enginex.element.layout.AbstractLayout;
 import gg.cristalix.enginex.element.layout.type.HorizontalLayout;
 import gg.cristalix.enginex.element.layout.type.VerticalLayout;
+import gg.cristalix.enginex.math.Relative;
 import gg.cristalix.enginex.math.V3;
 import gg.cristalix.enginex.render.context.type.PostOverlay;
 import gg.cristalix.enginex.render.tooltip.AbstractTooltip;
@@ -70,9 +73,9 @@ public class QuestTooltip extends AbstractTooltip<VerticalLayout> {
         nameText.setValue(questData.getDisplayName());
 
         requirementsLayout.clearChildren();
-        for (QuestMenuPayload.Requirement requirement : questData.getRequirements()) {
-            Description description = requirement.getDescription();
-            Text text = new Text(description.getDisplayName() + " " + description.getInfo());
+        for (RequirementData requirement : questData.getRequirements()) {
+            RequirementDescription description = requirement.getDescription();
+            Text text = new Text(description.getDisplayName() + " " + requirement.getProgressText());
             requirementsLayout.addChild(text);
         }
 
@@ -80,24 +83,17 @@ public class QuestTooltip extends AbstractTooltip<VerticalLayout> {
         for (QuestMenuPayload.Reward reward : questData.getRewards()) {
             CompoundDisplay displayElement = new CompoundDisplay()
                     .setSize(new V3(48, 48))
+                    .setOriginAndAlign(Relative.CENTER)
                     .apply(reward.getDisplay());
             CarvedRectangle rewardElement = new CarvedRectangle()
                     .setColor(AbstractMenu.BACKGROUND_COLOR)
                     .setSize(new V3(64, 64))
                     .addChild(displayElement);
-            Tooltip.add(rewardElement, () -> {
-                Description description = reward.getDescription();
-                Tooltip.update(
-                        description.getDisplayName(),
-                        description.getLore(),
-                        description.getInfo()
-                );
-            });
-
             rewardsLayout.addChild(rewardElement);
         }
 
-        double x = Math.max(nameText.getScaledSizeX(), layout.getSize().getX());
+        double x = Math.max(nameText.getScaledSizeX(), requirementsLayout.getSize().getX());
+        x = Math.max(x, rewardsLayout.getSize().getX());
         x = Math.max(x, MIN_SIZE.getX());
         nameCarved.setSize(new V3(x + 28, nameText.getScaledSizeY() + 28));
 

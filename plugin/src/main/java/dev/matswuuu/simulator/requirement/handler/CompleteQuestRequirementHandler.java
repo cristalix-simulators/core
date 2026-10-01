@@ -5,7 +5,7 @@ import dev.matswuuu.simulator.player.SimulatorPlayer;
 import dev.matswuuu.simulator.quest.QuestService;
 import dev.matswuuu.simulator.requirement.config.CompleteQuestRequirement;
 import dev.matswuuu.simulator.requirement.RequirementContext;
-import dev.matswuuu.simulator.util.Description;
+import dev.matswuuu.simulator.requirement.RequirementDescription;
 
 public class CompleteQuestRequirementHandler
         extends AbstractRequirementHandler<RequirementContext, CompleteQuestRequirement> {
@@ -22,7 +22,7 @@ public class CompleteQuestRequirementHandler
     }
 
     @Override
-    public Description getDescription(RequirementContext context,
+    public RequirementDescription getDescription(RequirementContext context,
                                       CompleteQuestRequirement requirement) {
         SimulatorPlayer target = context.getSimulatorPlayer();
 //        String displayName = questService.getBranch(requirement.getBranchId())
@@ -33,7 +33,7 @@ public class CompleteQuestRequirementHandler
 
 //        String questsHumanized = Humanizer.plural(required, "квест", "квеста", "квестов");
 
-        return Description.builder()
+        return RequirementDescription.builder()
 //                .displayName("Выполните %s %s ветки «%s»".formatted(required, questsHumanized, displayName))
 //                .info("Выполнено %s из %s".formatted(completed, required))
                 .build();

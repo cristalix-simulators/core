@@ -4,9 +4,12 @@ import dev.matswuuu.simulator.number.BigNumber;
 import dev.matswuuu.simulator.requirement.config.Requirement;
 import dev.matswuuu.simulator.requirement.handler.RequirementHandler;
 import dev.matswuuu.simulator.requirement.listener.RequirementListener;
+import dev.matswuuu.simulator.reward.RewardDescription;
 import dev.matswuuu.simulator.util.Description;
 
+import java.util.Collection;
 import java.util.HashSet;
+import java.util.List;
 import java.util.Set;
 
 public class RequirementService {
@@ -62,8 +65,25 @@ public class RequirementService {
                 .allMatch(requirement -> isRequirementCompleted(context, requirement));
     }
 
-    public Description getDescription(RequirementContext context, Requirement requirement) {
+    public RequirementDescription getDescription(RequirementContext context, Requirement requirement) {
         return findHandler(context, requirement).getDescription(context, requirement);
+    }
+
+    public RequirementData getRequirementData(RequirementContext context,
+                                              Requirement requirement) {
+        RequirementData data = new RequirementData();
+        data.setDescription(getDescription(context, requirement));
+        data.setRequired(getRequired(context, requirement));
+        data.setCompleted(getCompleted(context, requirement));
+        data.setProgress(getRequirementProgress(context, requirement));
+        return data;
+    }
+
+    public List<RequirementData> getRequirementsData(RequirementContext context,
+                                                     Collection<Requirement> requirements) {
+        return requirements.stream()
+                .map(requirement -> getRequirementData(context, requirement))
+                .toList();
     }
 
     @SuppressWarnings({"rawtypes", "unchecked"})

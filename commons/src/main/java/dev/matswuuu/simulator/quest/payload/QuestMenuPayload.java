@@ -1,9 +1,11 @@
 package dev.matswuuu.simulator.quest.payload;
 
-import dev.matswuuu.simulator.game.GameObject;
 import dev.matswuuu.simulator.menu.MenuBackgroundSettings;
 import dev.matswuuu.simulator.menu.GraphNodeSettings;
 import dev.matswuuu.simulator.number.BigNumber;
+import dev.matswuuu.simulator.requirement.RequirementData;
+import dev.matswuuu.simulator.requirement.RequirementDescription;
+import dev.matswuuu.simulator.reward.RewardDescription;
 import dev.matswuuu.simulator.util.Description;
 import dev.matswuuu.simulator.visual.display.Display;
 import lombok.AllArgsConstructor;
@@ -44,7 +46,7 @@ public class QuestMenuPayload {
 
         private String id;
         private String displayName;
-        private List<Requirement> requirements;
+        private List<RequirementData> requirements;
         private List<Reward> rewards;
         private List<String> parents;
         private GraphNodeSettings nodeSettings;
@@ -60,19 +62,9 @@ public class QuestMenuPayload {
     @NoArgsConstructor
     @AllArgsConstructor
     @Data
-    public static class Requirement {
-
-        private Description description;
-        private double progress;
-
-    }
-
-    @NoArgsConstructor
-    @AllArgsConstructor
-    @Data
     public static class Reward {
 
-        private Description description;
+        private RewardDescription description;
         private BigNumber quantity;
         private Display display;
 
