@@ -16,14 +16,19 @@ import lombok.val;
 import java.util.ArrayList;
 import java.util.Collections;
 import java.util.List;
+import java.util.Objects;
 import java.util.function.Consumer;
 
 /**
  * One quest card: title, collapse and unpin controls, and the requirement rows.
  *
- * <p>Collapsing hides the rows via {@code setEnabled(false)}, which also stops the parent layout from
- * rescaling them — the behaviour copied from beeswarm, and the reason collapse and unpin are both
- * just an enabled flag.
+ * <p>Collapsing hides the rows with {@code setEnabled(false)}, which also stops the parent layout from
+ * rescaling them. Unpinning is the same one-liner for a different reason: a disabled card neither
+ * renders nor dispatches clicks, so a quest the player unpinned cannot be clicked back from here.
+ *
+ * <p>The title and the row names are refreshable rather than fixed at construction. The server emits
+ * the quest's display name on every snapshot, so a config rename reaches the client through
+ * {@link #setDisplayName(String)} instead of going stale for the life of the card.
  */
 @FieldDefaults(level = AccessLevel.PRIVATE, makeFinal = true)
 public class QuestHudElement extends VerticalLayout {
@@ -37,16 +42,32 @@ public class QuestHudElement extends VerticalLayout {
 
     List<QuestHudRequirementElement> requirementElements;
 
+    Text titleText;
     Text stateText;
     VerticalLayout requirementLayout;
 
+    /**
+     * @param questId          id handed back to both callbacks, so the card itself holds no reference
+     *                         to the service that owns it
+     * @param displayName      the card title, as the server resolved it
+     * @param onTogglePin      invoked with {@code questId} when the unpin control is clicked
+     * @param onToggleCollapse invoked with {@code questId} when the collapse control is clicked
+     * @throws NullPointerException if any argument is null. Both consumers compile fine as null and
+     *                              would otherwise throw from deep inside EngineX event dispatch at
+     *                              click time, with no frame of reference back to this constructor.
+     */
     public QuestHudElement(String questId,
                            String displayName,
                            Consumer<String> onTogglePin,
                            Consumer<String> onToggleCollapse) {
+        Objects.requireNonNull(questId, "questId");
+        Objects.requireNonNull(displayName, "displayName");
+        Objects.requireNonNull(onTogglePin, "onTogglePin");
+        Objects.requireNonNull(onToggleCollapse, "onToggleCollapse");
+
         this.requirementElements = new ArrayList<>();
 
-        val titleText = new Text(displayName)
+        this.titleText = new Text(displayName)
                 .setClientAutoSkip(QuestHudRequirementElement.WIDTH)
                 .setOriginAndAlign(Relative.LEFT);
 
@@ -85,6 +106,15 @@ public class QuestHudElement extends VerticalLayout {
      * the same requirements in the same order and the rows can be updated in place — which preserves
      * element identity and lets ProgressBar animate. A changed count means the quest's requirements
      * changed and the rows have to be rebuilt.
+     *
+     * <p>Names are refreshed on the in-place path too, so a requirement description edited in config
+     * shows up without a rebuild. On the rebuild path they need no second pass: every row was just
+     * constructed from the same incoming data.
+     *
+     * @param requirements the quest's requirements, already resolved server-side and sorted by id.
+     *                     Null is read as "no requirements" rather than as an error, because
+     *                     {@code QuestHudPayload} is decoded field-by-field and Gson only overwrites
+     *                     the keys the JSON actually carries.
      */
     public void update(List<QuestHudPayload.Requirement> requirements) {
         List<QuestHudPayload.Requirement> rows = requirements == null
@@ -94,12 +124,42 @@ public class QuestHudElement extends VerticalLayout {
             return;
         }
         for (int index = 0; index < rows.size(); index++) {
-            requirementElements.get(index).update(rows.get(index));
+            val row = rows.get(index);
+            val element = requirementElements.get(index);
+            element.setDisplayName(row.getDisplayName());
+            element.update(row);
         }
     }
 
+    /**
+     * Whether the rows have to be rebuilt rather than updated in place.
+     *
+     * @param currentRows  how many rows the card currently holds
+     * @param incomingRows how many rows the incoming payload carries
+     * @return true when the counts differ. This is the only sound signal available: the server sorts
+     *         requirements by id, so an equal count means the same requirements in the same order.
+     */
     static boolean needsRebuild(int currentRows, int incomingRows) {
         return currentRows != incomingRows;
+    }
+
+    /**
+     * Glyph shown on the collapse control. A collapsed card is already hidden, so it offers the
+     * action that would bring the rows back.
+     *
+     * @return {@link #EXPAND_GLYPH} when collapsed, {@link #COLLAPSE_GLYPH} otherwise
+     */
+    static String stateGlyph(boolean collapsed) {
+        return collapsed ? EXPAND_GLYPH : COLLAPSE_GLYPH;
+    }
+
+    /**
+     * Tooltip on the collapse control, paired with {@link #stateGlyph(boolean)} by the same polarity.
+     *
+     * @return {@link #EXPAND_TOOLTIP} when collapsed, {@link #COLLAPSE_TOOLTIP} otherwise
+     */
+    static String stateTooltip(boolean collapsed) {
+        return collapsed ? EXPAND_TOOLTIP : COLLAPSE_TOOLTIP;
     }
 
     private void rebuild(List<QuestHudPayload.Requirement> requirements) {
@@ -112,13 +172,33 @@ public class QuestHudElement extends VerticalLayout {
         }
     }
 
+    /**
+     * Replaces the card title.
+     *
+     * @param displayName the new title, as the server resolved it
+     */
+    public void setDisplayName(String displayName) {
+        titleText.setValue(displayName);
+    }
+
+    /**
+     * Shows or hides the whole card. Note the polarity: pinned means <em>enabled</em>. That is the
+     * inverse of what {@code QuestHudState} stores, which keeps the ids of <em>hidden</em> quests.
+     *
+     * @param pinned true to show the card, false to disable it
+     */
     public void setPinned(boolean pinned) {
         setEnabled(pinned);
     }
 
+    /**
+     * Folds or unfolds the requirement rows and re-labels the control to the action it now offers.
+     *
+     * @param collapsed true to hide the rows and show the expand control
+     */
     public void setCollapsed(boolean collapsed) {
-        stateText.setValue(collapsed ? EXPAND_GLYPH : COLLAPSE_GLYPH)
-                .setTooltip(collapsed ? EXPAND_TOOLTIP : COLLAPSE_TOOLTIP);
+        stateText.setValue(stateGlyph(collapsed))
+                .setTooltip(stateTooltip(collapsed));
         requirementLayout.setEnabled(!collapsed);
     }
 }
