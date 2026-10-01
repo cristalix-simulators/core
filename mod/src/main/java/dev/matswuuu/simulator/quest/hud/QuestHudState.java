@@ -12,7 +12,8 @@ import java.util.Set;
  *
  * <p>Presentation state, not game state: the server still owns every quest's content, so this can
  * live client-side without the client becoming authoritative. Persisted through
- * {@code Mod.getData()}, the same store {@code NotificationService} uses for its history.
+ * {@code SimulatorMod.get().getData()}, the same store {@code NotificationService} uses for its
+ * history.
  */
 public class QuestHudState {
 
@@ -23,7 +24,14 @@ public class QuestHudState {
     private final Set<String> hidden = new LinkedHashSet<>();
     private final Set<String> collapsed = new LinkedHashSet<>();
 
+    /**
+     * Replaces the current state with whatever the document holds, so repeated loads cannot
+     * accumulate. A document without a usable {@code questHud} object means "nothing saved", which
+     * is the same as everything pinned and expanded.
+     */
     public void load(JsonObject data) {
+        hidden.clear();
+        collapsed.clear();
         if (data == null || !data.has(KEY) || !data.get(KEY).isJsonObject()) {
             return;
         }
@@ -37,6 +45,12 @@ public class QuestHudState {
             return;
         }
         for (JsonElement element : state.getAsJsonArray(field)) {
+            // Only quest ids belong here, and getAsString() throws on anything that is not a
+            // primitive, so a hand-edited object or null entry would abort the whole load. Skip
+            // them and keep the ids around them.
+            if (!element.isJsonPrimitive()) {
+                continue;
+            }
             target.add(element.getAsString());
         }
     }
