@@ -27,10 +27,13 @@ public class QuestHudRequirementElement extends VerticalLayout {
 
     static final int WIDTH = 280;
 
+    Text nameText;
     ProgressBar progressBar;
     Text completionText;
 
     public QuestHudRequirementElement(QuestHudPayload.Requirement requirement) {
+        this.nameText = new Text(text(requirement.getDisplayName()))
+                .setClientAutoSkip(WIDTH);
         this.completionText = new Text(text(requirement.getProgressText()))
                 .setClientAutoSkip(WIDTH);
         this.progressBar = new ProgressBar()
@@ -40,8 +43,7 @@ public class QuestHudRequirementElement extends VerticalLayout {
         progressBar.getBar().setColor(Palette.GREEN);
 
         setSpacing(10);
-        addChild(new Text(text(requirement.getDisplayName()))
-                .setClientAutoSkip(WIDTH), progressBar, completionText);
+        addChild(nameText, progressBar, completionText);
 
         update(requirement);
     }
@@ -59,6 +61,18 @@ public class QuestHudRequirementElement extends VerticalLayout {
     public void update(QuestHudPayload.Requirement requirement) {
         completionText.setValue(text(requirement.getProgressText()));
         progressBar.setProgress(fraction(requirement.getProgress()));
+    }
+
+    /**
+     * Replaces what the row asks for. The name is a field rather than a constructor argument because
+     * the server re-emits it on every snapshot: a config rename of the requirement description reaches
+     * the client through this setter instead of going stale for the life of the row.
+     *
+     * @param displayName the new requirement description, already resolved server-side. Null renders as
+     *                    an empty line, not the literal {@code "null"} - see {@link #text(String)}.
+     */
+    public void setDisplayName(String displayName) {
+        nameText.setValue(text(displayName));
     }
 
     /**
