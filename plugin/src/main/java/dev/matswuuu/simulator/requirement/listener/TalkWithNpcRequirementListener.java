@@ -26,7 +26,6 @@ import java.util.Objects;
 import java.util.Set;
 import java.util.function.Consumer;
 import java.util.function.Function;
-import java.util.function.Supplier;
 
 public class TalkWithNpcRequirementListener
         extends AbstractRequirementListener<RequirementContext> implements Listener {
