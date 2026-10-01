@@ -1,16 +1,11 @@
 package dev.matswuuu.simulator.rebirth.config;
 
-import dev.matswuuu.config.ConfigSupplier;
-import dev.matswuuu.simulator.stat.EnrichingStatsProvider;
-import dev.matswuuu.simulator.stat.Stat;
-import dev.matswuuu.simulator.reward.config.StatReward;
 import it.unimi.dsi.fastutil.ints.Int2ObjectOpenHashMap;
 import jakarta.validation.Valid;
 import jakarta.validation.constraints.NotBlank;
 import jakarta.validation.constraints.NotEmpty;
 import lombok.Data;
 
-import java.util.Collection;
 import java.util.Map;
 import java.util.Set;
 
