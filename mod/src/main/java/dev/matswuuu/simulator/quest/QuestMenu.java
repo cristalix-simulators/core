@@ -35,10 +35,12 @@ import gg.cristalix.enginex.element.Container;
 import gg.cristalix.enginex.element.screen.AbstractGuiScreen;
 import gg.cristalix.enginex.event.HoverEvent;
 import gg.cristalix.enginex.event.element.GuiScreenCloseEvent;
+import gg.cristalix.enginex.event.input.MouseLeftClickEvent;
 import gg.cristalix.enginex.event.input.MouseLeftReleaseEvent;
 import gg.cristalix.enginex.event.tick.PreRenderEvent;
 import gg.cristalix.enginex.math.V3;
 import gg.cristalix.enginex.math.util.MathUtil;
+import gg.cristalix.enginex.render.util.GLUtils;
 import gg.cristalix.enginex.util.TimeUtil;
 import lombok.Setter;
 
@@ -57,10 +59,16 @@ public class QuestMenu extends AbstractCanvasMenu<Container> {
     /** Clip id behind {@link SimpleAnimation#playScale}, stopped before a direct scale write. */
     private static final String NODE_SCALE_CLIP = "simple_scale";
     private static final double FOCUS_SCALE = 1.0;
+    /**
+     * How far the cursor may travel, in scaled pixels, between a node press and its release
+     * before the gesture counts as a pan of the graph rather than a click on the node.
+     */
+    private static final double NODE_CLICK_TOLERANCE = 3;
 
     private final DraggableContainer<Object> nodeContainer;
     private final GraphBackgroundElement background = new GraphBackgroundElement();
     private final QuestListElement listElement;
+    private final QuestInfoModal infoModal = new QuestInfoModal();
     private final GraphLinkRenderer linkRenderer = new GraphLinkRenderer();
     private final Map<AbstractElement<?>, LinkAnim> linkAnimations = new IdentityHashMap<>();
     /** The connections of the open branch, built once when it opens and animated every frame. */
@@ -81,6 +89,8 @@ public class QuestMenu extends AbstractCanvasMenu<Container> {
     /** The node the cursor is on, or {@code null}. Held so a late hover-out can be recognised. */
     private GraphNodeElement hoveredNode;
     private double selectedNodeScale = DEFAULT_SELECTED_NODE_SCALE;
+    /** Where a node press landed, to tell a click on the node from a pan that ended on it. */
+    private V3 nodePressPos;
     private double openElapsed;
     private int branchGeneration;
     private long lastTick;
@@ -128,6 +138,10 @@ public class QuestMenu extends AbstractCanvasMenu<Container> {
         listElement.setOnQuestSelected(this::highlightQuest);
         listElement.setOnQuestDeselected(this::unhighlightQuest);
         listElement.setOnBranchOpened(this::showBranch);
+
+        // The modal answers node clicks, so it has to exist before the first one: the node
+        // factory below closes over this instance rather than building one per click.
+        addModals(infoModal);
 
         background.registerEvent(PreRenderEvent.class, event -> {
             V3 contextScale = nodeContainer.getContextScale();
@@ -675,13 +689,33 @@ public class QuestMenu extends AbstractCanvasMenu<Container> {
                 QuestTooltip.update(quest);
             }
         });
+        element.registerEvent(MouseLeftClickEvent.class, event -> nodePressPos = GLUtils.getMousePos());
         element.registerEvent(MouseLeftReleaseEvent.class, event -> {
-
+            // Panning is a left-drag over this very container, and it ends on whatever node the
+            // player happens to let go over. Enginex has no click-versus-drag notion: the release
+            // only knows that the press landed on the same element, so a pan that starts and ends
+            // on one node is indistinguishable from a click. The press position is what separates
+            // them, and it is safe to keep on the menu rather than per node, because only the
+            // element that took the press is the one the release is fired on.
+            if (!movedSinceNodePress()) {
+                infoModal.setData(quest);
+                infoModal.open();
+            }
         });
 
         return element;
     }
 
+    /** Whether the cursor travelled far enough since the node press for this to be a pan, not a click. */
+    private boolean movedSinceNodePress() {
+        V3 press = nodePressPos;
+        if (press == null) {
+            return false;
+        }
+        V3 offset = GLUtils.getMousePos().subtract(press);
+        return offset.getX() * offset.getX() + offset.getY() * offset.getY()
+                > NODE_CLICK_TOLERANCE * NODE_CLICK_TOLERANCE;
+    }
 
     /**
      * The graph nodes of the loaded branch, which is what the background derives its halos
