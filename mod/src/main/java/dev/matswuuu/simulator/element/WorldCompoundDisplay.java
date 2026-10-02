@@ -45,8 +45,9 @@ public class WorldCompoundDisplay extends AbstractElement<WorldCompoundDisplay> 
         removeChild(image, itemRender, model, text);
     }
 
-    public WorldCompoundDisplay setTexture(String texture) {
-        return setTexture(ResourceLocation.of(texture));
+    public WorldCompoundDisplay setTexture(String texture, int frames, int fps) {
+        SimulatorTexture.loadRemote(texture, frames, fps, this::setTexture);
+        return this;
     }
 
     public WorldCompoundDisplay setTexture(ResourceLocation texture) {
@@ -150,7 +151,11 @@ public class WorldCompoundDisplay extends AbstractElement<WorldCompoundDisplay> 
         if (display instanceof TextureDisplay) {
             TextureDisplay textureDisplay = (TextureDisplay) display;
             if (textureDisplay.isValid()) {
-                setTexture(textureDisplay.getPath());
+                setTexture(
+                        textureDisplay.getPath(),
+                        textureDisplay.getFrames(),
+                        textureDisplay.getFps()
+                );
             }
         } else if (display instanceof ModelDisplay) {
             ModelDisplay modelDisplay = (ModelDisplay) display;

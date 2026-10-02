@@ -38,8 +38,8 @@ public class CompoundDisplay extends AbstractElement<CompoundDisplay> {
         removeChild(image, itemRender, model, text);
     }
 
-    public CompoundDisplay setTexture(String texture) {
-        SimulatorTexture.loadRemote(texture, this::setTexture);
+    public CompoundDisplay setTexture(String texture, int frames, int fps) {
+        SimulatorTexture.loadRemote(texture, frames, fps, this::setTexture);
         return this;
     }
 
@@ -123,7 +123,11 @@ public class CompoundDisplay extends AbstractElement<CompoundDisplay> {
         if (display instanceof TextureDisplay) {
             TextureDisplay textureDisplay = (TextureDisplay) display;
             if (textureDisplay.isValid()) {
-                setTexture(textureDisplay.getPath());
+                setTexture(
+                        textureDisplay.getPath(),
+                        textureDisplay.getFrames(),
+                        textureDisplay.getFps()
+                );
             }
         } else if (display instanceof ModelDisplay) {
             ModelDisplay modelDisplay = (ModelDisplay) display;
