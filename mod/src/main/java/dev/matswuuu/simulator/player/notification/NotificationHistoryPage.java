@@ -7,7 +7,6 @@ import dev.matswuuu.simulator.notification.NotificationService;
 import dev.matswuuu.simulator.player.PageIconElement;
 import dev.matswuuu.simulator.player.InventoryMenu;
 import dev.matswuuu.simulator.player.InventoryPage;
-import gg.cristalix.enginex.Enginex;
 import gg.cristalix.enginex.color.palette.Palette;
 import gg.cristalix.enginex.element.Container;
 import gg.cristalix.enginex.element.Text;

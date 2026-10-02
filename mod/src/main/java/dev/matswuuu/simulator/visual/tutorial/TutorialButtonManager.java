@@ -3,7 +3,6 @@ package dev.matswuuu.simulator.visual.tutorial;
 import dev.matswuuu.message.MessageService;
 import dev.matswuuu.simulator.util.CooldownUtils;
 import dev.matswuuu.simulator.visual.VisualManager;
-import dev.matswuuu.simulator.visual.donate.ClickDonateButtonPayload;
 import dev.xdark.clientapi.event.input.MousePress;
 import gg.cristalix.enginex.Enginex;
 import gg.cristalix.enginex.math.boundingbox.util.BoundingBoxUtil;

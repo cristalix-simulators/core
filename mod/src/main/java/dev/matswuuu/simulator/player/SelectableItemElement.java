@@ -7,7 +7,6 @@ import dev.matswuuu.simulator.game.CountableItem;
 import dev.matswuuu.simulator.game.GameObject;
 import dev.matswuuu.simulator.number.BigNumber;
 import dev.matswuuu.simulator.rare.HasRarity;
-import gg.cristalix.enginex.Enginex;
 import gg.cristalix.enginex.animation.Animation;
 import gg.cristalix.enginex.color.palette.ButtonColor;
 import gg.cristalix.enginex.element.Text;
@@ -18,16 +17,12 @@ import gg.cristalix.enginex.event.element.ButtonLeftActionEvent;
 import gg.cristalix.enginex.event.element.ButtonReleaseActionEvent;
 import gg.cristalix.enginex.event.element.ButtonRightActionEvent;
 import gg.cristalix.enginex.event.input.MouseClickEvent;
-import gg.cristalix.enginex.event.tick.PreTickEvent;
 import gg.cristalix.enginex.math.Relative;
 import gg.cristalix.enginex.math.V3;
 import gg.cristalix.enginex.sound.SoundPlayer;
 import lombok.Getter;
-import lombok.Setter;
 import org.lwjgl.input.Keyboard;
 import org.lwjgl.input.Mouse;
-
-import java.util.function.Function;
 
 public class SelectableItemElement<T extends GameObject> extends Button {
 

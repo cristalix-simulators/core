@@ -3,7 +3,6 @@ package dev.matswuuu.simulator.menu;
 import dev.matswuuu.message.MessageService;
 import dev.matswuuu.simulator.menu.exception.MenuException;
 import dev.matswuuu.simulator.menu.payload.ShowMenuErrorPayload;
-import dev.matswuuu.simulator.notification.NotificationService;
 import dev.matswuuu.simulator.player.SimulatorPlayer;
 import lombok.extern.slf4j.Slf4j;
 import org.apache.commons.lang3.StringUtils;

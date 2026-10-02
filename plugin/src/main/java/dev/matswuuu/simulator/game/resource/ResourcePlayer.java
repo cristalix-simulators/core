@@ -2,7 +2,6 @@ package dev.matswuuu.simulator.game.resource;
 
 import dev.matswuuu.simulator.number.BigNumber;
 
-import java.util.Objects;
 import java.util.Optional;
 
 public interface ResourcePlayer {

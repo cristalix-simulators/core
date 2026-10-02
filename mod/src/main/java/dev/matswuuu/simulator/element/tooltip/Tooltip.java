@@ -1,29 +1,21 @@
 package dev.matswuuu.simulator.element.tooltip;
 
-import dev.matswuuu.simulator.SimulatorTexture;
 import dev.matswuuu.simulator.game.GameObject;
 import dev.xdark.clientapi.render.font.Font;
 import gg.cristalix.enginex.Enginex;
 import gg.cristalix.enginex.color.palette.MinecraftColor;
 import gg.cristalix.enginex.color.palette.Palette;
 import gg.cristalix.enginex.element.AbstractElement;
-import gg.cristalix.enginex.element.Container;
-import gg.cristalix.enginex.element.NineSlice;
 import gg.cristalix.enginex.element.Text;
 import gg.cristalix.enginex.element.carved.CarvedRectangle;
 import gg.cristalix.enginex.element.layout.AbstractLayout;
 import gg.cristalix.enginex.element.layout.type.VerticalLayout;
 import gg.cristalix.enginex.event.tick.PreRenderEvent;
-import gg.cristalix.enginex.math.Relative;
 import gg.cristalix.enginex.math.V3;
 import gg.cristalix.enginex.render.context.type.PostOverlay;
 import gg.cristalix.enginex.render.tooltip.AbstractTooltip;
-import gg.cristalix.enginex.render.tooltip.textured.TexturedTooltip;
-import gg.cristalix.enginex.render.tooltip.textured.data.TexturedTooltipData;
-import gg.cristalix.enginex.render.tooltip.textured.data.TooltipStyle;
 import gg.cristalix.enginex.render.util.GLUtils;
 
-import java.util.Collections;
 import java.util.List;
 
 public class Tooltip extends AbstractTooltip<VerticalLayout> {

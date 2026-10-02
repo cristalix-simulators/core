@@ -11,8 +11,6 @@ import dev.matswuuu.simulator.util.GenericUtils;
 import org.bukkit.entity.Player;
 import org.jetbrains.annotations.NotNull;
 
-import java.util.Optional;
-
 public abstract class UseItemHandler<
         T extends SimulatorPlayer,
         O extends GameObject> implements PayloadListener<UseItemPayload> {

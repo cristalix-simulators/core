@@ -2,11 +2,9 @@ package dev.matswuuu.simulator.quest;
 
 import dev.matswuuu.simulator.element.CompoundDisplay;
 import dev.matswuuu.simulator.element.menu.AbstractMenu;
-import dev.matswuuu.simulator.number.BigNumber;
 import dev.matswuuu.simulator.quest.payload.QuestMenuPayload;
 import dev.matswuuu.simulator.requirement.RequirementData;
 import dev.matswuuu.simulator.requirement.RequirementDescription;
-import dev.matswuuu.simulator.util.Description;
 import dev.xdark.clientapi.render.font.Font;
 import gg.cristalix.enginex.Enginex;
 import gg.cristalix.enginex.color.palette.Palette;

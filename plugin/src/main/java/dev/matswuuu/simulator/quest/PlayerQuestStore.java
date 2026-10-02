@@ -1,6 +1,5 @@
 package dev.matswuuu.simulator.quest;
 
-import dev.matswuuu.simulator.quest.persistent.QuestDocument;
 import lombok.Data;
 
 import java.util.*;

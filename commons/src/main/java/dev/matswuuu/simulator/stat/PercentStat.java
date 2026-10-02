@@ -1,6 +1,5 @@
 package dev.matswuuu.simulator.stat;
 
-import dev.matswuuu.simulator.number.BigNumber;
 import dev.matswuuu.simulator.util.NumberUtils;
 import lombok.Data;
 import lombok.EqualsAndHashCode;

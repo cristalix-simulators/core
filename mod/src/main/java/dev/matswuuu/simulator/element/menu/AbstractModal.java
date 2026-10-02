@@ -1,13 +1,10 @@
 package dev.matswuuu.simulator.element.menu;
 
 import dev.matswuuu.simulator.element.header.Header;
-import gg.cristalix.enginex.Enginex;
 import gg.cristalix.enginex.element.Text;
 import gg.cristalix.enginex.element.layout.type.VerticalLayout;
-import gg.cristalix.enginex.element.screen.AbstractGuiScreen;
 import gg.cristalix.enginex.element.screen.type.GuiModal;
 import gg.cristalix.enginex.math.Relative;
-import gg.cristalix.enginex.math.V3;
 
 public class AbstractModal extends GuiModal {
 

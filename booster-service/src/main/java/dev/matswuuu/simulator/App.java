@@ -3,7 +3,6 @@ package dev.matswuuu.simulator;
 import dev.matswuuu.simulator.base.BaseServiceApp;
 import dev.matswuuu.simulator.base.ServiceContext;
 import dev.matswuuu.simulator.booster.BoosterService;
-import dev.matswuuu.simulator.bot.SendBotNotificationPayload;
 import lombok.extern.slf4j.Slf4j;
 import ru.cristalix.core.CoreApi;
 import ru.cristalix.core.EventBus;

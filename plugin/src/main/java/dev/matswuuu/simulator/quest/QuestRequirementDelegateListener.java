@@ -1,11 +1,5 @@
 package dev.matswuuu.simulator.quest;
 
-import com.google.common.collect.Table;
-import dev.matswuuu.simulator.battlepass.BattlePassRequirementContext;
-import dev.matswuuu.simulator.battlepass.BattlePassService;
-import dev.matswuuu.simulator.battlepass.PlayerBattlePassStore;
-import dev.matswuuu.simulator.battlepass.config.BattlePassQuest;
-import dev.matswuuu.simulator.battlepass.config.BattlePassQuestCategory;
 import dev.matswuuu.simulator.number.BigNumber;
 import dev.matswuuu.simulator.player.SimulatorPlayer;
 import dev.matswuuu.simulator.requirement.config.Requirement;

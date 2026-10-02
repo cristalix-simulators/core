@@ -1,6 +1,5 @@
 package dev.matswuuu.simulator.guide;
 
-import dev.matswuuu.simulator.guide.config.GuideStage;
 import dev.matswuuu.simulator.number.BigNumber;
 import lombok.Data;
 

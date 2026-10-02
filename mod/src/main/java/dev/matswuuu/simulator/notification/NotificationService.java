@@ -16,12 +16,10 @@ import gg.cristalix.enginex.event.component.SocialsUpdateStateEvent;
 import gg.cristalix.enginex.math.Relative;
 import gg.cristalix.enginex.math.V3;
 import gg.cristalix.enginex.math.util.MathUtil;
-import gg.cristalix.enginex.render.context.type.Overlay;
 import gg.cristalix.enginex.render.context.type.PostOverlay;
 import gg.cristalix.enginex.settings.GameSettings;
 
 import java.util.ArrayList;
-import java.util.Collection;
 import java.util.Collections;
 import java.util.List;
 import java.util.concurrent.CopyOnWriteArrayList;

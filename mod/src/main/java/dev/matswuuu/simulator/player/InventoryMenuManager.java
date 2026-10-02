@@ -12,7 +12,6 @@ import gg.cristalix.enginex.util.EntityUtil;
 import lombok.Getter;
 
 import java.util.Collection;
-import java.util.Set;
 import java.util.UUID;
 
 public class InventoryMenuManager implements Bean {

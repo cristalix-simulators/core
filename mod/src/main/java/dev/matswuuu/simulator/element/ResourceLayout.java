@@ -10,7 +10,6 @@ import gg.cristalix.enginex.element.layout.type.HorizontalLayout;
 import gg.cristalix.enginex.math.V3;
 
 import java.util.Collection;
-import java.util.stream.Collectors;
 
 public class ResourceLayout extends HorizontalLayout {
 

@@ -8,9 +8,6 @@ import org.bukkit.entity.Player;
 import org.bukkit.event.EventHandler;
 import org.bukkit.event.Listener;
 
-import java.util.Collection;
-import java.util.List;
-
 public class PlayerFlexibleNpcInteractAwakeningEventListener implements Listener {
 
     private static final String METADATA_KEY = "awakening-machine";

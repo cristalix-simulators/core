@@ -3,7 +3,6 @@ package dev.matswuuu.simulator.guide;
 import dev.matswuuu.simulator.element.details.DetailsContentSelectedEvent;
 import dev.matswuuu.simulator.element.details.DetailsElement;
 import dev.matswuuu.simulator.element.menu.AbstractMenu;
-import dev.matswuuu.simulator.guide.payload.OpenGuideMenuPayload;
 import dev.matswuuu.simulator.guide.payload.OpenGuideMenuPayload.Stage;
 import dev.matswuuu.simulator.requirement.RequirementData;
 import dev.matswuuu.simulator.requirement.RequirementDescription;

@@ -12,8 +12,6 @@ import dev.matswuuu.simulator.game.payload.UseItemPayload;
 import dev.matswuuu.simulator.game.perk.Perk;
 import dev.matswuuu.simulator.number.BigNumber;
 import dev.xdark.clientapi.entity.FakeEntityPlayer;
-import gg.cristalix.enginex.element.AbstractElement;
-import gg.cristalix.enginex.element.Container;
 import gg.cristalix.enginex.element.Text;
 import gg.cristalix.enginex.element.carved.CarvedRectangle;
 import gg.cristalix.enginex.element.layout.LayoutPriority;

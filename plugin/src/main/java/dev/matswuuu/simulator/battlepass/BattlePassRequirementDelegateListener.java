@@ -3,10 +3,6 @@ package dev.matswuuu.simulator.battlepass;
 import com.google.common.collect.Table;
 import dev.matswuuu.simulator.battlepass.config.BattlePassQuest;
 import dev.matswuuu.simulator.battlepass.config.BattlePassQuestCategory;
-import dev.matswuuu.simulator.guide.GuideRequirementContext;
-import dev.matswuuu.simulator.guide.GuideService;
-import dev.matswuuu.simulator.guide.GuideState;
-import dev.matswuuu.simulator.guide.config.GuideStage;
 import dev.matswuuu.simulator.number.BigNumber;
 import dev.matswuuu.simulator.player.SimulatorPlayer;
 import dev.matswuuu.simulator.requirement.config.Requirement;
@@ -14,7 +10,6 @@ import dev.matswuuu.simulator.requirement.listener.AbstractRequirementListener;
 
 import java.util.ArrayList;
 import java.util.Collection;
-import java.util.Collections;
 
 public class BattlePassRequirementDelegateListener
         implements AbstractRequirementListener.Delegate<BattlePassRequirementContext> {

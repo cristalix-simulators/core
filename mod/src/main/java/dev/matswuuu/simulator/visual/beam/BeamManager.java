@@ -1,13 +1,9 @@
 package dev.matswuuu.simulator.visual.beam;
 
-import dev.matswuuu.simulator.Bean;
 import dev.matswuuu.simulator.util.MessageUtils;
 import dev.matswuuu.simulator.visual.VisualManager;
-import dev.matswuuu.simulator.visual.VisualObject;
 import dev.xdark.clientapi.resource.ResourceLocation;
 import gg.cristalix.enginex.color.Color;
-import gg.cristalix.enginex.element.AbstractElement;
-import gg.cristalix.enginex.math.V3;
 import gg.cristalix.enginex.render.context.type.WorldContext;
 
 import java.util.HashMap;

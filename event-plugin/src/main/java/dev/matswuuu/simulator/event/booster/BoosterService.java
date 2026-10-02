@@ -12,7 +12,6 @@ import dev.matswuuu.simulator.event.world.EventWorld;
 import dev.matswuuu.simulator.event.world.EventWorldService;
 import dev.matswuuu.simulator.util.ModelDisplayUtils;
 import dev.matswuuu.simulator.util.RandomUtils;
-import dev.matswuuu.simulator.visual.display.model.ModelDisplay;
 import dev.matswuuu.world.WorldPoint;
 import lombok.extern.slf4j.Slf4j;
 import org.bukkit.Location;
@@ -23,7 +22,6 @@ import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
-import java.util.concurrent.ThreadLocalRandom;
 
 @Slf4j
 public class BoosterService {

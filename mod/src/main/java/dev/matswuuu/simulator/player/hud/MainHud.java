@@ -1,15 +1,12 @@
 package dev.matswuuu.simulator.player.hud;
 
-import dev.matswuuu.message.MessageService;
 import dev.matswuuu.simulator.element.CompoundDisplay;
-import dev.matswuuu.simulator.player.ShowHudInfoPayload;
 import dev.matswuuu.simulator.settings.KeyBind;
 import dev.matswuuu.simulator.visual.display.Display;
 import dev.xdark.clientapi.resource.ResourceLocation;
 import gg.cristalix.enginex.Enginex;
 import gg.cristalix.enginex.animation.Animation;
 import gg.cristalix.enginex.animation.AnimationClip;
-import gg.cristalix.enginex.animation.easing.EasingFunc;
 import gg.cristalix.enginex.animation.simple.SimpleAnimation;
 import gg.cristalix.enginex.color.palette.ButtonColor;
 import gg.cristalix.enginex.color.palette.Palette;

@@ -7,9 +7,7 @@ import dev.matswuuu.simulator.guide.config.GuideStage;
 import dev.matswuuu.simulator.guide.payload.OpenGuideMenuPayload;
 import dev.matswuuu.simulator.guide.payload.OpenGuideMenuPayload.Stage;
 import dev.matswuuu.simulator.player.SimulatorPlayer;
-import dev.matswuuu.simulator.requirement.RequirementData;
 import dev.matswuuu.simulator.requirement.RequirementService;
-import dev.matswuuu.simulator.requirement.config.Requirement;
 
 import java.util.ArrayList;
 import java.util.List;

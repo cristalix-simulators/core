@@ -3,7 +3,6 @@ package dev.matswuuu.simulator.guide;
 import dev.matswuuu.simulator.element.PlaceholderText;
 import dev.xdark.clientapi.render.font.Font;
 import gg.cristalix.enginex.Enginex;
-import gg.cristalix.enginex.color.palette.MinecraftColor;
 import gg.cristalix.enginex.color.palette.Palette;
 import gg.cristalix.enginex.element.Container;
 import gg.cristalix.enginex.element.Rectangle;

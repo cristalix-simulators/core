@@ -1,8 +1,5 @@
 package dev.matswuuu.simulator;
 
-import com.google.gson.JsonObject;
-import dev.matswuuu.message.JsonUtils;
-import dev.matswuuu.message.LoggerUtils;
 import dev.matswuuu.simulator.awakening.AwakeningManager;
 import dev.matswuuu.simulator.awakening.AwakeningProtectionCatalyst;
 import dev.matswuuu.simulator.awakening.AwakeningTargetData;
@@ -10,13 +7,11 @@ import dev.matswuuu.simulator.element.HudService;
 import dev.matswuuu.simulator.event.EventMenuManager;
 import dev.matswuuu.simulator.game.GameObject;
 import dev.matswuuu.simulator.game.IdentifiableGameObject;
-import dev.matswuuu.simulator.game.booster.BoosterItem;
 import dev.matswuuu.simulator.game.booster.StatBoosterItem;
 import dev.matswuuu.simulator.game.perk.Perk;
 import dev.matswuuu.simulator.game.perk.VipPerk;
 import dev.matswuuu.simulator.game.resource.GameResource;
 import dev.matswuuu.simulator.glossary.GlossaryMenuManager;
-import dev.matswuuu.simulator.guide.GuideMenu;
 import dev.matswuuu.simulator.guide.GuideMenuManager;
 import dev.matswuuu.simulator.lootbox.LootBoxMenuManager;
 import dev.matswuuu.simulator.lootbox.option.LootBoxOption;
@@ -46,20 +41,10 @@ import dev.matswuuu.simulator.visual.tutorial.TutorialButtonData;
 import dev.matswuuu.simulator.visual.tutorial.TutorialButtonManager;
 import dev.matswuuu.simulator.visual.worlddisplay.WorldDisplayData;
 import dev.matswuuu.simulator.visual.worlddisplay.WorldDisplayManager;
-import dev.matswuuu.simulator.world.WorldEntity;
 import dev.matswuuu.simulator.world.WorldTeleportMenuManager;
 import dev.matswuuu.simulator.world.WorldEntity;
-import dev.xdark.clientapi.event.chat.ChatSend;
-import dev.xdark.clientapi.io.ClientPath;
 import gg.cristalix.enginex.Enginex;
-import gg.cristalix.enginex.JavaMod;
-import gg.cristalix.enginex.transfer.ModTransfer;
 import org.lwjgl.input.Keyboard;
-
-import java.io.BufferedReader;
-import java.io.IOException;
-import java.util.HashMap;
-import java.util.Map;
 
 public abstract class SimulatorMod extends Mod {
 

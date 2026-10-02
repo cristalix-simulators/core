@@ -1,8 +1,6 @@
 package dev.matswuuu.simulator.world.payload;
 
-import dev.matswuuu.simulator.number.BigNumber;
 import dev.matswuuu.simulator.requirement.RequirementData;
-import dev.matswuuu.simulator.requirement.RequirementDescription;
 import dev.matswuuu.simulator.world.WorldEntity;
 import lombok.AllArgsConstructor;
 import lombok.Data;

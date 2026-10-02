@@ -12,7 +12,6 @@ import dev.matswuuu.simulator.element.graph.GraphPathFinder;
 import dev.matswuuu.simulator.element.graph.GraphStyle;
 import dev.matswuuu.simulator.element.menu.AbstractCanvasMenu;
 import dev.matswuuu.simulator.element.menu.MenuManager;
-import dev.matswuuu.simulator.element.tooltip.Tooltip;
 import dev.matswuuu.simulator.element.tree.DraggableContainer;
 import dev.matswuuu.simulator.element.tree.Node;
 import dev.matswuuu.simulator.menu.GraphNodeSettings;

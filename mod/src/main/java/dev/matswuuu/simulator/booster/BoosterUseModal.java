@@ -9,7 +9,6 @@ import dev.matswuuu.simulator.game.payload.UseItemPayload;
 import dev.matswuuu.simulator.number.BigNumber;
 import dev.matswuuu.simulator.util.TimeUtils;
 import gg.cristalix.enginex.color.palette.ButtonColor;
-import gg.cristalix.enginex.element.Container;
 import gg.cristalix.enginex.element.Text;
 import gg.cristalix.enginex.element.button.Button;
 import gg.cristalix.enginex.element.layout.type.HorizontalLayout;
@@ -20,8 +19,6 @@ import gg.cristalix.enginex.event.element.SliderUpdateEvent;
 import gg.cristalix.enginex.math.V3;
 import lombok.Getter;
 import lombok.Setter;
-
-import java.util.concurrent.TimeUnit;
 
 /**
  * Modal for using booster items.

@@ -9,8 +9,6 @@ import ru.cristalix.core.commander.argument.StringArgument;
 import ru.cristalix.core.commander.execution.BukkitCommandExecution;
 import ru.cristalix.core.network.ISocketClient;
 
-import java.util.concurrent.CompletableFuture;
-
 public class StartEventCommand extends BukkitCommand {
 
     private static final String SERVICE_UNAVAILABLE = "Event service unavailable";

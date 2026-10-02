@@ -2,7 +2,6 @@ package dev.matswuuu.simulator.booster.command;
 
 import dev.matswuuu.simulator.booster.BoosterService;
 import dev.matswuuu.simulator.util.CommandUtils;
-import dev.matswuuu.simulator.util.CommandUtils;
 import ru.cristalix.core.commander.BukkitCommand;
 import ru.cristalix.core.commander.argument.StringArgument;
 import ru.cristalix.core.commander.execution.BukkitCommandExecution;

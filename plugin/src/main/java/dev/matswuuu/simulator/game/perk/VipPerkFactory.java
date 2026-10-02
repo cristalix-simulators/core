@@ -1,7 +1,6 @@
 package dev.matswuuu.simulator.game.perk;
 
 import dev.matswuuu.simulator.game.GameObjectFactory;
-import dev.matswuuu.simulator.game.perk.config.PerkDefinition;
 import dev.matswuuu.simulator.game.perk.config.VipPerkDefinition;
 
 public class VipPerkFactory implements GameObjectFactory<VipPerkDefinition, Perk> {

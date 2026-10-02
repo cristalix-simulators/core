@@ -2,7 +2,6 @@ package dev.matswuuu.simulator.element.block;
 
 import gg.cristalix.enginex.element.AbstractElement;
 import gg.cristalix.enginex.element.layout.type.VerticalLayout;
-import gg.cristalix.enginex.math.V3;
 import lombok.Getter;
 
 @Getter

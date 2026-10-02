@@ -7,15 +7,11 @@ import dev.matswuuu.simulator.lootbox.ServerLootBox;
 import dev.matswuuu.simulator.lootbox.option.SpeedRollOption;
 import dev.matswuuu.simulator.lootbox.payload.RollLootBoxPayload;
 import dev.matswuuu.simulator.menu.MenuService;
-import dev.matswuuu.simulator.menu.exception.MenuException;
-import dev.matswuuu.simulator.notification.NotificationService;
 import dev.matswuuu.simulator.player.SimulatorPlayer;
 import lombok.extern.slf4j.Slf4j;
 import org.bukkit.entity.Player;
 import org.jetbrains.annotations.NotNull;
 import org.jspecify.annotations.NonNull;
-
-import java.util.concurrent.CompletionException;
 
 @Slf4j
 public class RollLootBoxPayloadListener implements PayloadListener<RollLootBoxPayload> {

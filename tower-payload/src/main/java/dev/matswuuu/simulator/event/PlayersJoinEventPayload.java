@@ -7,7 +7,6 @@ import lombok.ToString;
 import ru.cristalix.core.network.CorePackage;
 
 import java.util.Map;
-import java.util.Set;
 import java.util.UUID;
 
 @ToString(callSuper = true)

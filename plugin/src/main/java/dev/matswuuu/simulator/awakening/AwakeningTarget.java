@@ -1,6 +1,5 @@
 package dev.matswuuu.simulator.awakening;
 
-import dev.matswuuu.simulator.player.SimulatorPlayer;
 import dev.matswuuu.simulator.util.MessageUtils;
 import dev.matswuuu.simulator.visual.RotatableWorldObject;
 import dev.matswuuu.simulator.visual.VisualObjectData;
