@@ -1504,10 +1504,13 @@ public class QuestHud extends VerticalLayout {
         setOriginAndAlign(Relative.TOP_RIGHT);
         setSkipRenderWhenPlayerListOpen(true);
 
-        // Only enabled while something is actually hidden, so the glyph costs nothing in the common case.
-        this.revealText = new Text(HIDE_GLYPH)
-                .setTooltip(HIDE_TOOLTIP)
-                .setOriginAndAlign(Relative.LEFT);
+        // Starts disabled: the server's first payload can arrive a tick or more after Overlay.add, and
+        // an enabled control before then would be clickable with nothing behind it. The initial glyph
+        // must be REVEAL, because revealHidden is false here and that is the action available.
+        this.revealText = new Text(REVEAL_GLYPH)
+                .setTooltip(REVEAL_TOOLTIP)
+                .setOriginAndAlign(Relative.LEFT)
+                .setEnabled(false);
         revealText.registerEvent(MouseLeftClickEvent.class, event -> onToggleReveal.run());
         addChild(revealText);
 
@@ -1518,10 +1521,11 @@ public class QuestHud extends VerticalLayout {
     /**
      * Reconciles the rendered cards against a snapshot.
      *
-     * <p>A null {@code quests} list is reachable: {@code @AllArgsConstructor} bypasses the field
-     * initializer, and Gson only overwrites fields present in the JSON. {@code mod}'s
-     * {@code HudService.invokeUpdater} neither null-checks nor catches, so a null list would surface
-     * as a client crash rather than a degraded HUD — clear the cards instead.
+     * <p>A null {@code quests} list is reachable through the all-args constructor or from an explicit
+     * {@code "quests": null}. Gson does run the no-args constructor and its field initializer, so an
+     * absent key decodes to an empty list rather than null. {@code mod}'s
+     * {@code HudService.invokeUpdater} neither null-checks nor catches, so a null list would surface as a
+     * client crash rather than a degraded HUD — clear the cards instead.
      *
      * <p>Applying pin and collapse on every payload is what makes the state survive a quest leaving
      * and coming back.
