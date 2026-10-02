@@ -16,16 +16,13 @@ public class JoinEventRequirementHandler
     @Override
     public RequirementDescription getDescription(RequirementContext context,
                                                  JoinEventRequirement requirement) {
-        int times = Math.max(1, requirement.getTimes());
-        BigNumber completed = getCompleted(context, requirement);
         if (requirement.getEventId() != null) {
             return RequirementDescription.builder()
-                    .displayName("Участвуйте в событии «%s» %s раз".formatted(
-                            requirement.getEventId(), times))
+                    .displayName("Поучаствуйте в событии «%s»".formatted(requirement.getEventId()))
                     .build();
         }
         return RequirementDescription.builder()
-                .displayName("Участвуйте в событиях %s раз".formatted(times))
+                .displayName("Поучаствуйте в любых событиях")
                 .build();
     }
 
