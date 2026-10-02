@@ -34,6 +34,15 @@ public class QuestMenuPayload {
         private String id;
         private String displayName;
         private Map<String, QuestData> quests;
+        /**
+         * Whether the player has met the requirements the branch is gated on, resolved on the
+         * server. The client renders an unavailable branch dimmed and never opens one.
+         *
+         * <p>Not to be read as {@code GraphNodeState.AVAILABLE}, which is the neighbouring
+         * meaning of the same word: that one is a quest whose parents are all done, decided per
+         * quest node from the branch this flag is about.
+         */
+        private boolean available;
 
     }
 

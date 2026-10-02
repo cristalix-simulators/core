@@ -7,14 +7,17 @@ import dev.matswuuu.simulator.quest.config.QuestDefinition;
 import dev.matswuuu.simulator.menu.MenuBackgroundSettings;
 import dev.matswuuu.simulator.menu.GraphNodeSettings;
 import dev.matswuuu.simulator.quest.payload.QuestMenuPayload;
+import dev.matswuuu.simulator.requirement.PlayerRequirementContext;
 import dev.matswuuu.simulator.requirement.RequirementData;
 import dev.matswuuu.simulator.requirement.RequirementService;
 import gg.cristalix.wada.color.Color;
 import dev.matswuuu.simulator.reward.RewardService;
+import lombok.extern.slf4j.Slf4j;
 
 import java.util.*;
 import java.util.stream.Collectors;
 
+@Slf4j
 public class QuestMenu {
 
     private final QuestService questService;
@@ -42,6 +45,7 @@ public class QuestMenu {
      */
     public void open(SimulatorPlayer simulatorPlayer, String branchId) {
         List<QuestMenuPayload.QuestBranch> branches = new ArrayList<>();
+        var context = new PlayerRequirementContext(simulatorPlayer);
         for (QuestBranchDefinition branchDefinition : questService.getQuestBranches()) {
             var quests = branchDefinition.getQuests().stream()
                     .collect(Collectors.toMap(
@@ -54,13 +58,45 @@ public class QuestMenu {
             branches.add(new QuestMenuPayload.QuestBranch(
                     branchDefinition.getId(),
                     branchDefinition.getDisplayName(),
-                    quests
+                    quests,
+                    isBranchAvailable(context, branchDefinition)
             ));
         }
 
 
         var payload = new QuestMenuPayload(branches, toMenuSettings(questService.getMenuSettings()), branchId);
         messageService.send(simulatorPlayer.getPlayer(), QuestMenuPayload.OPEN_MENU, payload);
+    }
+
+    /**
+     * Whether the player may open the branch, resolved from the requirements the branch itself
+     * declares rather than from the state of the quests in it. A branch without requirements is
+     * open to everyone, which is what every config written before this field existed gets.
+     *
+     * <p>The gate is a live read of player state, not a latch, because a branch has nowhere to
+     * record progress of its own. That makes the answer only as stable as the requirement behind
+     * it: a {@code rebirth} gate holds once met, while a {@code resource} gate opens when the
+     * balance reaches the value and closes again when the player spends it.
+     *
+     * <p>Only the requirement types that read their progress out of player state answer against a
+     * player context. A type that does not makes {@link RequirementService} throw, and a mis-typed
+     * branch gate should cost that one branch rather than the whole menu, so the miss is caught,
+     * logged, and the branch is locked.
+     */
+    private boolean isBranchAvailable(PlayerRequirementContext context,
+                                      QuestBranchDefinition branchDefinition) {
+        if (branchDefinition.getRequirements().isEmpty()) {
+            return true;
+        }
+
+        try {
+            return requirementService.areRequirementsCompleted(branchDefinition, context);
+        } catch (IllegalStateException exception) {
+            log.warn("Could not resolve the requirements of a quest branch, locking it instead. branchId={}, branchDisplayName={}, reason={}",
+                    branchDefinition.getId(), branchDefinition.getDisplayName(),
+                    exception.getMessage(), exception);
+            return false;
+        }
     }
 
     private MenuBackgroundSettings toMenuSettings(dev.matswuuu.simulator.quest.config.QuestMenuSettings settings) {

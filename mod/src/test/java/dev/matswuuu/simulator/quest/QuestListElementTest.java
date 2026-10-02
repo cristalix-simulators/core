@@ -12,8 +12,9 @@ import static org.junit.jupiter.api.Assertions.assertEquals;
 
 class QuestListElementTest {
 
+    /** Available, so that every test below exercises the id matching rather than the locked branch gate. */
     private static QuestBranch branch(String id, String displayName) {
-        return new QuestBranch(id, displayName, Collections.emptyMap());
+        return new QuestBranch(id, displayName, Collections.emptyMap(), true);
     }
 
     /**
