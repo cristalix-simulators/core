@@ -29,6 +29,7 @@ public class AuraService {
             TextureDisplay display = aura.getTextureDisplay();
             var visualAura = gg.cristalix.wada.component.aura.data.Aura.builder()
                     .entity(player)
+                    .animateTexture(display.getFrames(), display.getFps())
                     .texture(new AuraTexture(
                             display.getPath(),
                             display.getHash(),
