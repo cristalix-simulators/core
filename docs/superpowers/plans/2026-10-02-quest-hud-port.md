@@ -1449,6 +1449,7 @@ import gg.cristalix.enginex.math.Relative;
 import gg.cristalix.enginex.math.V3;
 import lombok.AccessLevel;
 import lombok.experimental.FieldDefaults;
+import lombok.experimental.NonFinal;
 import lombok.val;
 
 import java.util.Iterator;
@@ -1483,7 +1484,11 @@ public class QuestHud extends VerticalLayout {
     Consumer<String> onToggleCollapse;
     Runnable onToggleReveal;
     Text revealText;
+    // @FieldDefaults(makeFinal = true) makes EVERY non-static field final, primitives included, so
+    // these two mutable flags need @NonFinal. (Fields that are never reassigned must NOT carry it.)
+    @NonFinal
     boolean revealHidden;
+    @NonFinal
     boolean anyHidden;
 
     public QuestHud(Consumer<String> onTogglePin,
@@ -1547,7 +1552,7 @@ public class QuestHud extends VerticalLayout {
         for (Map.Entry<String, QuestHudPayload.Quest> entry : incoming.entrySet()) {
             String questId = entry.getKey();
             val quest = entry.getValue();
-            val element = questMap.get(questId);
+            QuestHudElement element = questMap.get(questId);
             if (element == null) {
                 element = new QuestHudElement(
                         questId, quest.getDisplayName(), onTogglePin, onToggleCollapse);
@@ -1757,6 +1762,12 @@ Expected: **BUILD SUCCESSFUL**. The baseline is 30 errors, all from the unresolv
 package plus `QuestMenuManager`'s `new QuestHud()`.
 
 - [ ] **Step 6: Run the accumulated client suite for the first time**
+
+`QuestHudStateTest` additionally needs a **test-scoped** Gson dependency in `mod/build.gradle.kts`:
+enginex puts Gson on the compile classpath as Maven `provided`, so it is absent at test *runtime* and
+`QuestHudStateTest` fails with `NoClassDefFoundError: com/google/gson/JsonElement`. Add
+`testImplementation("com.google.code.gson:gson:2.14.0")`, mirroring the identical line and version pin
+already in `commons/build.gradle.kts`.
 
 Run: `./gradlew :mod:test --offline`
 Expected: BUILD SUCCESSFUL. This is the first moment `QuestHudStateTest` (22 tests),
