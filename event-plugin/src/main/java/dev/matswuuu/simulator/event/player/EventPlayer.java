@@ -2,7 +2,6 @@ package dev.matswuuu.simulator.event.player;
 
 import dev.matswuuu.simulator.event.EventPlayerMetadata;
 import dev.matswuuu.simulator.number.BigNumber;
-import dev.matswuuu.simulator.stat.StatHolder;
 import dev.matswuuu.simulator.visual.VisualViewer;
 import dev.matswuuu.simulator.world.CustomWorldData;
 import dev.matswuuu.simulator.world.CustomWorldHolder;

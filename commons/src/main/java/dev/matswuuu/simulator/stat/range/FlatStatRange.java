@@ -3,8 +3,6 @@ package dev.matswuuu.simulator.stat.range;
 import dev.matswuuu.simulator.random.DoubleRange;
 import dev.matswuuu.simulator.stat.FlatStat;
 import dev.matswuuu.simulator.stat.Stat;
-import lombok.Data;
-import lombok.EqualsAndHashCode;
 
 public class FlatStatRange extends StatRange<FlatStat> {
 

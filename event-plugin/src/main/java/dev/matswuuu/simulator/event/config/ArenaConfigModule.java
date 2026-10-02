@@ -12,7 +12,6 @@ import dev.matswuuu.wada.WadaAddons;
 import lombok.Getter;
 
 import java.nio.file.Path;
-import java.sql.SQLOutput;
 import java.util.function.Predicate;
 
 public abstract class ArenaConfigModule extends BaseConfigModule {

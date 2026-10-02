@@ -7,7 +7,6 @@ import gg.cristalix.enginex.color.palette.Palette;
 import gg.cristalix.enginex.element.AbstractElement;
 import gg.cristalix.enginex.element.Container;
 import gg.cristalix.enginex.element.Text;
-import gg.cristalix.enginex.element.layout.type.HorizontalLayout;
 import gg.cristalix.enginex.element.layout.type.VerticalLayout;
 import gg.cristalix.enginex.element.scrollview.type.VerticalScrollView;
 import gg.cristalix.enginex.element.selector.DropDownList;
@@ -22,7 +21,6 @@ import gg.cristalix.enginex.math.V3;
 import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.List;
-import java.util.function.BiConsumer;
 import java.util.function.Consumer;
 
 public abstract class SettingsPage<T extends SimulatorPlayerSettings> extends InventoryPage {

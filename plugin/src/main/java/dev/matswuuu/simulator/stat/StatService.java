@@ -1,8 +1,6 @@
 package dev.matswuuu.simulator.stat;
 
 import dev.matswuuu.config.ConfigSupplier;
-import dev.matswuuu.simulator.game.GameObjectConfig;
-import dev.matswuuu.simulator.game.GameObjectDefinition;
 import dev.matswuuu.simulator.number.BigNumber;
 import dev.matswuuu.simulator.player.SimulatorPlayer;
 import dev.matswuuu.simulator.stat.config.StatConfig;

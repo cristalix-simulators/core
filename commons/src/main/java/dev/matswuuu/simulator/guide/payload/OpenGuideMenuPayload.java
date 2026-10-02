@@ -1,8 +1,6 @@
 package dev.matswuuu.simulator.guide.payload;
 
-import dev.matswuuu.simulator.number.BigNumber;
 import dev.matswuuu.simulator.requirement.RequirementData;
-import dev.matswuuu.simulator.requirement.RequirementDescription;
 import lombok.Data;
 
 import java.util.List;

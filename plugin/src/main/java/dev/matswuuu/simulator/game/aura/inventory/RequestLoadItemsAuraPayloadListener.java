@@ -1,17 +1,12 @@
 package dev.matswuuu.simulator.game.aura.inventory;
 
 import dev.matswuuu.message.PayloadListener;
-import dev.matswuuu.simulator.aura.Aura;
-import dev.matswuuu.simulator.game.aura.AuraPlayer;
 import dev.matswuuu.simulator.player.SimulatorPlayer;
 import dev.matswuuu.simulator.player.inventory.InventoryMenu;
 import dev.matswuuu.simulator.player.inventory.RequestLoadItemsPayload;
-import dev.matswuuu.simulator.util.LazyLoadingUtils;
 import org.bukkit.entity.Player;
 import org.jetbrains.annotations.NotNull;
 import org.jspecify.annotations.NonNull;
-
-import java.util.List;
 
 public class RequestLoadItemsAuraPayloadListener
         implements PayloadListener<RequestLoadItemsPayload> {

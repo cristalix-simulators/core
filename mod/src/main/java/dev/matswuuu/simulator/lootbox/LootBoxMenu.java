@@ -11,7 +11,6 @@ import dev.matswuuu.simulator.lootbox.option.SpeedRollOption;
 import dev.matswuuu.simulator.lootbox.payload.RollLootBoxPayload;
 import dev.matswuuu.simulator.rare.HasRarity;
 import dev.matswuuu.simulator.tutorial.TutorialHintElement;
-import gg.cristalix.enginex.Enginex;
 import gg.cristalix.enginex.color.Color;
 import gg.cristalix.enginex.element.Text;
 import gg.cristalix.enginex.element.carved.CarvedRectangle;

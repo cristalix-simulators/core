@@ -1,7 +1,6 @@
 package dev.matswuuu.simulator.event.lifecycle;
 
 import dev.matswuuu.config.wada.counting.CountingProperties;
-import dev.matswuuu.simulator.event.world.config.EventWorldConfig;
 import jakarta.validation.constraints.NotNull;
 import lombok.Data;
 import org.hibernate.validator.constraints.time.DurationMin;

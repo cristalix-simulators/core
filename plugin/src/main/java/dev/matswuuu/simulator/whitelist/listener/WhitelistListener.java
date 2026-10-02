@@ -3,7 +3,6 @@ package dev.matswuuu.simulator.whitelist.listener;
 import dev.matswuuu.simulator.whitelist.WhitelistService;
 import lombok.extern.slf4j.Slf4j;
 import org.bukkit.event.Listener;
-import ru.cristalix.core.CoreApi;
 import ru.cristalix.core.EventBus;
 import ru.cristalix.core.event.AccountEvent;
 import ru.cristalix.core.permissions.IPermissionContext;

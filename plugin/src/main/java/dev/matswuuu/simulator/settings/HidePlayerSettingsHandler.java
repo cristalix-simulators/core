@@ -1,6 +1,5 @@
 package dev.matswuuu.simulator.settings;
 
-import dev.matswuuu.simulator.SimulatorPlugin;
 import dev.matswuuu.simulator.player.SimulatorPlayer;
 import dev.matswuuu.simulator.player.SimulatorPlayerSettings;
 import lombok.extern.slf4j.Slf4j;

@@ -1,10 +1,6 @@
 package dev.matswuuu.simulator.visual.worlddisplay;
 
-import dev.matswuuu.simulator.Bean;
 import dev.matswuuu.simulator.visual.VisualManager;
-import dev.matswuuu.simulator.visual.VisualObject;
-import dev.matswuuu.simulator.visual.display.model.ModelDisplay;
-import gg.cristalix.enginex.Enginex;
 import gg.cristalix.enginex.render.context.type.WorldContext;
 
 import java.util.HashMap;

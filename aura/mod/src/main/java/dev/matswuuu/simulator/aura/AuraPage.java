@@ -1,7 +1,6 @@
 package dev.matswuuu.simulator.aura;
 
 import dev.matswuuu.simulator.SimulatorTexture;
-import dev.matswuuu.simulator.element.HasRarityElement;
 import dev.matswuuu.simulator.player.InventoryMenu;
 import dev.matswuuu.simulator.player.SelectableItemElement;
 import dev.matswuuu.simulator.player.SelectablePage;

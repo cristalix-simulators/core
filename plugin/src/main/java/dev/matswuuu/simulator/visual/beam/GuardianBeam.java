@@ -1,6 +1,5 @@
 package dev.matswuuu.simulator.visual.beam;
 
-import dev.matswuuu.simulator.player.SimulatorPlayer;
 import dev.matswuuu.simulator.util.MessageUtils;
 import dev.matswuuu.simulator.visual.VisualObjectData;
 import dev.matswuuu.simulator.visual.VisualViewer;

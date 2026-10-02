@@ -2,11 +2,7 @@ package dev.matswuuu.simulator.event.booster.handler;
 
 import dev.matswuuu.simulator.event.booster.config.EffectBoosterRewardDefinition;
 import dev.matswuuu.simulator.event.player.EventPlayer;
-import lombok.Getter;
 import org.bukkit.entity.Player;
-import org.bukkit.potion.PotionEffect;
-
-import java.util.List;
 
 public class EffectBoosterHandler implements BoosterHandler<EventPlayer, EffectBoosterRewardDefinition> {
 

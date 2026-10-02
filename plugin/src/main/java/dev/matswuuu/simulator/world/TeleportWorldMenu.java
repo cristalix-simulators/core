@@ -1,15 +1,8 @@
 package dev.matswuuu.simulator.world;
 
-import dev.matswuuu.config.ConfigSupplier;
 import dev.matswuuu.message.MessageService;
-import dev.matswuuu.simulator.menu.MenuService;
 import dev.matswuuu.simulator.player.SimulatorPlayer;
-import dev.matswuuu.simulator.world.config.WorldConfig;
 import dev.matswuuu.simulator.world.payload.OpenTeleportWorldMenuPayload;
-import jakarta.validation.constraints.NotBlank;
-
-import java.util.Map;
-import java.util.stream.Collectors;
 
 public class TeleportWorldMenu {
 

@@ -1,15 +1,11 @@
 package dev.matswuuu.simulator.element;
 
-import dev.matswuuu.simulator.SimulatorTexture;
 import dev.xdark.clientapi.resource.ResourceLocation;
 import gg.cristalix.enginex.color.Color;
 import gg.cristalix.enginex.element.Image;
 import gg.cristalix.enginex.element.mask.Mask;
-import gg.cristalix.enginex.math.Relative;
 import gg.cristalix.enginex.math.V3;
 import lombok.Getter;
-
-import java.util.function.Consumer;
 
 public class RarityHighlight extends Mask {
 

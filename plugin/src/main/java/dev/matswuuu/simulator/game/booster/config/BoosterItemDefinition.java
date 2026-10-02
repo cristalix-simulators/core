@@ -6,7 +6,6 @@ import dev.matswuuu.simulator.visual.display.Display;
 import dev.matswuuu.simulator.visual.display.item.BukkitItemDisplay;
 import dev.matswuuu.simulator.visual.display.texture.TextureDisplay;
 import jakarta.validation.constraints.NotBlank;
-import jakarta.validation.constraints.NotNull;
 import lombok.Data;
 
 import java.time.Duration;

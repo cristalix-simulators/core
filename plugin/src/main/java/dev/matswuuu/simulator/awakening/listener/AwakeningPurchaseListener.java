@@ -1,15 +1,11 @@
 package dev.matswuuu.simulator.awakening.listener;
 
-import dev.matswuuu.message.MessageService;
 import dev.matswuuu.message.PayloadListener;
 import dev.matswuuu.simulator.awakening.Awakened;
 import dev.matswuuu.simulator.awakening.AwakeningMenuPayload;
 import dev.matswuuu.simulator.awakening.AwakeningProtectionCatalyst;
 import dev.matswuuu.simulator.awakening.AwakeningService;
 import dev.matswuuu.simulator.awakening.config.AwakeningMachine;
-import dev.matswuuu.simulator.game.GameObject;
-import dev.matswuuu.simulator.game.IdentifiableGameObject;
-import dev.matswuuu.simulator.menu.MenuService;
 import dev.matswuuu.simulator.number.BigNumber;
 import dev.matswuuu.simulator.player.SimulatorPlayer;
 import dev.matswuuu.simulator.player.SimulatorPlayerInventory;

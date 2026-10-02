@@ -6,7 +6,6 @@ import com.google.gson.JsonDeserializer;
 import com.google.gson.JsonObject;
 import dev.matswuuu.message.JsonUtils;
 import dev.matswuuu.simulator.TypeRegistry;
-import gg.cristalix.enginex.Enginex;
 import gg.cristalix.enginex.math.V3;
 import lombok.experimental.UtilityClass;
 

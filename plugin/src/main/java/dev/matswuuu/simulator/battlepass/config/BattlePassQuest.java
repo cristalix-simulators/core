@@ -5,9 +5,6 @@ import jakarta.validation.Valid;
 import jakarta.validation.constraints.NotNull;
 import jakarta.validation.constraints.Positive;
 import lombok.Data;
-import org.hibernate.validator.constraints.time.DurationMin;
-
-import java.time.Duration;
 
 @Data
 public class BattlePassQuest {

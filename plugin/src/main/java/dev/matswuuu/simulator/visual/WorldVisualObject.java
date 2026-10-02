@@ -1,6 +1,5 @@
 package dev.matswuuu.simulator.visual;
 
-import dev.matswuuu.simulator.player.SimulatorPlayer;
 import lombok.Data;
 import lombok.EqualsAndHashCode;
 import net.minecraft.server.v1_12_R1.EntityPlayer;

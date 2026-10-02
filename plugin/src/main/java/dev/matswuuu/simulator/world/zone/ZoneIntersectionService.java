@@ -1,12 +1,10 @@
 package dev.matswuuu.simulator.world.zone;
 
 import dev.matswuuu.simulator.player.SimulatorPlayer;
-import org.bukkit.Bukkit;
 import org.bukkit.entity.Player;
 import org.bukkit.event.EventHandler;
 import org.bukkit.event.Listener;
 import org.bukkit.event.player.PlayerQuitEvent;
-import org.bukkit.plugin.Plugin;
 
 import java.util.HashSet;
 import java.util.Set;

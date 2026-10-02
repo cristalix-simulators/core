@@ -1,6 +1,5 @@
 package dev.matswuuu.simulator.element;
 
-import dev.matswuuu.simulator.SimulatorMod;
 import dev.matswuuu.simulator.settings.KeyBind;
 import gg.cristalix.enginex.element.Text;
 import gg.cristalix.enginex.util.function.TextFormatter;

@@ -1,6 +1,5 @@
 package dev.matswuuu.simulator.stat;
 
-import dev.matswuuu.simulator.number.BigNumber;
 import org.openjdk.jmh.annotations.*;
 import org.openjdk.jmh.infra.Blackhole;
 

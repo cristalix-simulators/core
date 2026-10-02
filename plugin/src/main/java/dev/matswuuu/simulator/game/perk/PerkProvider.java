@@ -1,6 +1,5 @@
 package dev.matswuuu.simulator.game.perk;
 
-import dev.matswuuu.simulator.game.GameObjectService;
 import dev.matswuuu.simulator.player.SimulatorPlayer;
 
 import java.util.Collection;

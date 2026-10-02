@@ -12,7 +12,6 @@ import dev.matswuuu.simulator.element.scroll.LazyVerticalScroll;
 import dev.matswuuu.simulator.glossary.GlossaryMenuPayload.ObjectData;
 import dev.matswuuu.simulator.rare.Rarity;
 import dev.matswuuu.simulator.stat.range.StatRange;
-import dev.matswuuu.simulator.stat.range.StatRangeSet;
 import dev.xdark.clientapi.render.font.Font;
 import gg.cristalix.enginex.color.Color;
 import gg.cristalix.enginex.color.palette.Palette;

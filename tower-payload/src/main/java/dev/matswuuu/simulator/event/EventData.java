@@ -2,7 +2,6 @@ package dev.matswuuu.simulator.event;
 
 import com.google.gson.JsonObject;
 import lombok.Data;
-import ru.cristalix.core.realm.RealmId;
 
 import java.util.*;
 

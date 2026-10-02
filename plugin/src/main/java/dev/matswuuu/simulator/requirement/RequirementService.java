@@ -4,7 +4,6 @@ import dev.matswuuu.simulator.number.BigNumber;
 import dev.matswuuu.simulator.requirement.config.Requirement;
 import dev.matswuuu.simulator.requirement.handler.RequirementHandler;
 import dev.matswuuu.simulator.requirement.listener.RequirementListener;
-import dev.matswuuu.simulator.reward.RewardDescription;
 
 import java.util.Collection;
 import java.util.HashMap;

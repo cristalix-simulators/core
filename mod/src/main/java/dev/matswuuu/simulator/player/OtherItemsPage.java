@@ -1,14 +1,11 @@
 package dev.matswuuu.simulator.player;
 
-import dev.matswuuu.message.MessageService;
 import dev.matswuuu.simulator.SimulatorTexture;
 import dev.matswuuu.simulator.booster.BoosterUseModal;
 import dev.matswuuu.simulator.element.confirmation.ConfirmationElement;
 import dev.matswuuu.simulator.element.confirmation.ConfirmationModal;
 import dev.matswuuu.simulator.game.GameObject;
 import dev.matswuuu.simulator.game.booster.BoosterItem;
-import dev.matswuuu.simulator.game.payload.UseItemPayload;
-import dev.matswuuu.simulator.number.BigNumber;
 import gg.cristalix.enginex.event.element.ButtonLeftActionEvent;
 import gg.cristalix.enginex.math.V3;
 

@@ -4,7 +4,6 @@ import dev.matswuuu.simulator.menu.MenuBackgroundSettings;
 import dev.matswuuu.simulator.menu.GraphNodeSettings;
 import dev.matswuuu.simulator.number.BigNumber;
 import dev.matswuuu.simulator.requirement.RequirementData;
-import dev.matswuuu.simulator.requirement.RequirementDescription;
 import dev.matswuuu.simulator.reward.RewardDescription;
 import dev.matswuuu.simulator.visual.display.Display;
 import lombok.AllArgsConstructor;

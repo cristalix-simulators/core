@@ -15,7 +15,6 @@ import dev.matswuuu.simulator.event.player.listener.ModLoadedEventListener;
 import dev.matswuuu.simulator.event.player.listener.PlayerJoinEventListener;
 import dev.matswuuu.simulator.game.GameObjectService;
 import dev.matswuuu.simulator.resourcepack.ResourcePackService;
-import dev.matswuuu.simulator.util.MessageUtils;
 import dev.matswuuu.simulator.visual.VisualObjectService;
 import dev.matswuuu.simulator.world.*;
 import dev.matswuuu.wada.WadaAddons;

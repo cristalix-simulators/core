@@ -1,11 +1,8 @@
 package dev.matswuuu.simulator.world;
 
-import dev.matswuuu.simulator.player.SimulatorPlayer;
 import dev.matswuuu.simulator.util.WorldUtils;
 import dev.matswuuu.simulator.world.config.AbstractWorldDefinition;
 import dev.matswuuu.simulator.world.config.MapProperties;
-import dev.matswuuu.simulator.world.config.SimulatorWorldDefinition;
-import dev.matswuuu.simulator.world.config.WorldConfig;
 import dev.matswuuu.world.BaseWorld;
 import net.minecraft.server.v1_12_R1.BlockPosition;
 import net.minecraft.server.v1_12_R1.MinecraftServer;
@@ -21,9 +18,6 @@ import ru.cristalix.core.tinyprotocol.ProtocolInjector;
 
 import java.util.*;
 import java.util.concurrent.CompletableFuture;
-import java.util.function.BiConsumer;
-import java.util.function.BiFunction;
-import java.util.function.Function;
 import java.util.stream.IntStream;
 
 public class WorldLoader {

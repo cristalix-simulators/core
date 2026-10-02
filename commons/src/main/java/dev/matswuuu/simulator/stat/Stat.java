@@ -1,7 +1,6 @@
 package dev.matswuuu.simulator.stat;
 
 import dev.matswuuu.simulator.TypeRegistry;
-import dev.matswuuu.simulator.number.BigNumber;
 import dev.matswuuu.simulator.visual.display.texture.TextureDisplay;
 import lombok.Data;
 

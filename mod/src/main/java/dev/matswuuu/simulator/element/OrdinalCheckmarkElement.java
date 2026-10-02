@@ -2,7 +2,6 @@ package dev.matswuuu.simulator.element;
 
 import dev.matswuuu.simulator.element.menu.AbstractMenu;
 import gg.cristalix.enginex.color.palette.Palette;
-import gg.cristalix.enginex.element.Container;
 import gg.cristalix.enginex.element.Text;
 import gg.cristalix.enginex.element.carved.CarvedRectangle;
 import gg.cristalix.enginex.event.input.MouseLeftClickEvent;

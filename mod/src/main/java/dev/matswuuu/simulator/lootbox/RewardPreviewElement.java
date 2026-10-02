@@ -4,7 +4,6 @@ import dev.matswuuu.message.MessageService;
 import dev.matswuuu.simulator.SimulatorTexture;
 import dev.matswuuu.simulator.element.CompoundDisplay;
 import dev.matswuuu.simulator.element.RarityHighlight;
-import dev.matswuuu.simulator.element.menu.AbstractMenu;
 import dev.matswuuu.simulator.element.tooltip.Tooltip;
 import dev.matswuuu.simulator.lootbox.payload.BanLootBoxRewardPayload;
 import gg.cristalix.enginex.color.Color;

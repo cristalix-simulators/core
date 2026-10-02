@@ -2,7 +2,6 @@ package dev.matswuuu.simulator.world;
 
 import com.fasterxml.jackson.annotation.JsonSubTypes;
 import com.fasterxml.jackson.annotation.JsonTypeInfo;
-import dev.matswuuu.simulator.world.config.worldentity.NpcMetadataDefinition;
 
 @JsonTypeInfo(
         use = JsonTypeInfo.Id.NAME,

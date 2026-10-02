@@ -2,39 +2,18 @@ package dev.matswuuu.simulator.element.menu;
 
 import dev.matswuuu.simulator.element.block.BlockElement;
 import dev.matswuuu.simulator.element.block.TitleElement;
-import dev.matswuuu.simulator.element.confirmation.ConfirmationElement;
-import dev.matswuuu.simulator.element.confirmation.ConfirmationModal;
-import dev.matswuuu.simulator.element.error.ErrorModal;
 import dev.matswuuu.simulator.element.header.Footer;
 import dev.matswuuu.simulator.element.header.Header;
-import dev.matswuuu.simulator.settings.KeyBind;
 import dev.matswuuu.simulator.tutorial.TutorialMenu;
-import dev.matswuuu.simulator.tutorial.TutorialModal;
-import dev.matswuuu.simulator.tutorial.TutorialSequence;
-import dev.xdark.clientapi.gui.Screen;
-import dev.xdark.clientapi.render.font.Font;
-import gg.cristalix.enginex.Enginex;
 import gg.cristalix.enginex.animation.Animation;
 import gg.cristalix.enginex.color.Color;
 import gg.cristalix.enginex.color.palette.ButtonColor;
 import gg.cristalix.enginex.color.palette.Palette;
 import gg.cristalix.enginex.element.AbstractElement;
-import gg.cristalix.enginex.element.Rectangle;
-import gg.cristalix.enginex.element.Text;
-import gg.cristalix.enginex.element.layout.type.HorizontalLayout;
 import gg.cristalix.enginex.element.layout.type.VerticalLayout;
-import gg.cristalix.enginex.element.mask.Mask;
-import gg.cristalix.enginex.element.screen.AbstractGuiScreen;
-import gg.cristalix.enginex.element.screen.type.GuiModal;
-import gg.cristalix.enginex.element.screen.type.GuiScreenResize;
-import gg.cristalix.enginex.manager.InteractionManager;
-import gg.cristalix.enginex.math.Relative;
-import gg.cristalix.enginex.math.V3;
 import lombok.Getter;
-import org.lwjgl.input.Keyboard;
 
 import java.util.*;
-import java.util.function.Consumer;
 
 public abstract class AbstractMenu extends AbstractCanvasMenu<VerticalLayout> implements TutorialMenu {
 

@@ -3,8 +3,6 @@ package dev.matswuuu.simulator.glossary;
 import dev.matswuuu.message.MessageService;
 import dev.matswuuu.simulator.game.GameObjectDefinition;
 import dev.matswuuu.simulator.game.GameObjectService;
-import dev.matswuuu.simulator.game.aura.config.AuraDefinition;
-import dev.matswuuu.simulator.game.pet.config.PetDefinition;
 import dev.matswuuu.simulator.glossary.GlossaryMenuPayload.ObjectData;
 import dev.matswuuu.simulator.player.SimulatorPlayer;
 import dev.matswuuu.simulator.rare.HasRarityDefinition;
@@ -12,10 +10,8 @@ import dev.matswuuu.simulator.stat.HasStatsDefinition;
 import dev.matswuuu.simulator.util.LazyLoadingUtils;
 import dev.matswuuu.simulator.world.SimulatorWorld;
 import dev.matswuuu.simulator.world.SimulatorWorldService;
-import org.bukkit.entity.Player;
 
 import java.util.*;
-import java.util.function.Function;
 import java.util.stream.Collectors;
 
 public class GlossaryMenu {

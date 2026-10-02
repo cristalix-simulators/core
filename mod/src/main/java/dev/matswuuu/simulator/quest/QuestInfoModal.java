@@ -4,7 +4,6 @@ import dev.matswuuu.simulator.element.CompoundDisplay;
 import dev.matswuuu.simulator.element.menu.AbstractMenu;
 import dev.matswuuu.simulator.element.menu.AbstractModal;
 import dev.matswuuu.simulator.element.tooltip.Tooltip;
-import dev.matswuuu.simulator.number.BigNumber;
 import dev.matswuuu.simulator.quest.payload.QuestMenuPayload.QuestData;
 import dev.matswuuu.simulator.quest.payload.QuestMenuPayload.Reward;
 import dev.matswuuu.simulator.requirement.RequirementData;

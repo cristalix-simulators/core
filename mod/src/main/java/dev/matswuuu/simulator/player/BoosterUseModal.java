@@ -1,11 +1,8 @@
 package dev.matswuuu.simulator.player;
 
-import dev.matswuuu.message.LoggerUtils;
-import dev.matswuuu.message.MessageService;
 import dev.matswuuu.simulator.element.menu.AbstractMenu;
 import dev.matswuuu.simulator.element.menu.AbstractModal;
 import dev.matswuuu.simulator.game.booster.BoosterItem;
-import dev.matswuuu.simulator.game.payload.UseItemPayload;
 import dev.matswuuu.simulator.number.BigNumber;
 import dev.matswuuu.simulator.util.TimeUtils;
 import gg.cristalix.enginex.color.palette.ButtonColor;
@@ -13,7 +10,6 @@ import gg.cristalix.enginex.element.Text;
 import gg.cristalix.enginex.element.button.Button;
 import gg.cristalix.enginex.element.layout.type.HorizontalLayout;
 import gg.cristalix.enginex.element.layout.type.VerticalLayout;
-import gg.cristalix.enginex.element.screen.AbstractGuiScreen;
 import gg.cristalix.enginex.element.selector.Slider;
 import gg.cristalix.enginex.event.element.ButtonLeftActionEvent;
 import gg.cristalix.enginex.event.element.SliderUpdateEvent;

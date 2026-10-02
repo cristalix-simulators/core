@@ -2,8 +2,6 @@ package dev.matswuuu.simulator.stat.config;
 
 import dev.matswuuu.simulator.stat.FlatStat;
 import dev.matswuuu.simulator.stat.Stat;
-import lombok.Data;
-import lombok.EqualsAndHashCode;
 
 public class FlatStatDefinition extends StatDefinition {
 

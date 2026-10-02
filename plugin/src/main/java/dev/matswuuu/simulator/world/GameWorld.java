@@ -2,7 +2,6 @@ package dev.matswuuu.simulator.world;
 
 import dev.matswuuu.world.BaseWorld;
 import lombok.Builder;
-import lombok.Data;
 import lombok.Getter;
 import lombok.experimental.SuperBuilder;
 
