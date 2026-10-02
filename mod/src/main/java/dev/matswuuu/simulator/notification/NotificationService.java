@@ -79,7 +79,9 @@ public class NotificationService implements Bean {
         });
         notificationContainer.registerEvent(SocialsUpdateStateEvent.class, this::updateSocialsOffset);
 
-        PostOverlay.add(notificationContainer);
+        // init() runs on the mod's background load thread, and PostOverlay is main-thread owned:
+        // a lazy singleton over a non-volatile field, whose constructor registers a render event.
+        Enginex.getMinecraft().execute(() -> PostOverlay.add(notificationContainer));
     }
 
     @Override

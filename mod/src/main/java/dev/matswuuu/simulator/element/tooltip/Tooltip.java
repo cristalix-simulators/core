@@ -32,7 +32,12 @@ public class Tooltip extends AbstractTooltip<VerticalLayout> {
     public static final Tooltip INSTANCE = new Tooltip();
 
     static {
-        PostOverlay.add(INSTANCE.getElement());
+        // This runs on whichever thread first touches the class, and PostOverlay is main-thread owned:
+        // a lazy singleton over a non-volatile field, whose constructor registers a render event.
+        // Element resolved here, only the add deferred, so the lambda does not depend on class
+        // initialisation still being in flight on the touching thread.
+        VerticalLayout element = INSTANCE.getElement();
+        Enginex.getMinecraft().execute(() -> PostOverlay.add(element));
     }
 
     private final Text nameText;

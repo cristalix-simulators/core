@@ -4,6 +4,7 @@ import dev.matswuuu.message.MessageService;
 import dev.matswuuu.simulator.Bean;
 import dev.matswuuu.simulator.guide.payload.GuideHudPayload;
 import dev.matswuuu.simulator.guide.payload.OpenGuideMenuPayload;
+import gg.cristalix.enginex.Enginex;
 import gg.cristalix.enginex.render.context.type.Overlay;
 import lombok.Getter;
 
@@ -44,7 +45,9 @@ public class GuideMenuManager implements Bean {
         );
 
         guideHud.setEnabled(false);
-        Overlay.add(guideHud);
+        // init() runs on the mod's background load thread, and Overlay is main-thread owned: a lazy
+        // singleton over a non-volatile field, whose constructor registers a render event.
+        Enginex.getMinecraft().execute(() -> Overlay.add(guideHud));
     }
 
 }
