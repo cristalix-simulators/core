@@ -27,7 +27,7 @@ public class Pet implements IdentifiableGameObject, HasRarity, HasStats, Awakene
     private String displayName;
     private String description;
     private Rarity rarity;
-    private Set<Stat> stats;
+    private Set<Stat> stats = new LinkedHashSet<>();
     private ModelDisplay modelDisplay;
     private boolean selected;
     private boolean locked;
@@ -79,6 +79,11 @@ public class Pet implements IdentifiableGameObject, HasRarity, HasStats, Awakene
                 .collect(Collectors.toSet());
         applyStatsBonus(stats);
         return stats;
+    }
+
+    @Override
+    public Collection<Stat> getRawStats() {
+        return Collections.unmodifiableCollection(this.stats);
     }
 
     @Override

@@ -7,35 +7,24 @@ import dev.matswuuu.config.wada.addons.donate.mixin.*;
 import dev.matswuuu.config.wada.color.ColorDeserializer;
 import dev.matswuuu.message.serializer.json.ItemStackJsonSerializer;
 import dev.matswuuu.simulator.AppModule;
-import dev.matswuuu.simulator.aura.Aura;
 import dev.matswuuu.simulator.awakening.AwakeningProtectionCatalyst;
 import dev.matswuuu.simulator.awakening.AwakeningTargetData;
 import dev.matswuuu.simulator.awakening.persistent.AwakeningProtectionCatalystDocument;
 import dev.matswuuu.simulator.core.realm.RealmIdDeserializer;
-import dev.matswuuu.simulator.game.GameObject;
-import dev.matswuuu.simulator.game.GameObjectMixin;
-import dev.matswuuu.simulator.game.aura.persistent.AuraDocument;
 import dev.matswuuu.simulator.game.booster.StatBoosterItem;
 import dev.matswuuu.simulator.game.booster.config.BoosterItemDefinition;
 import dev.matswuuu.simulator.game.booster.config.BoosterItemDefinitionMixin;
 import dev.matswuuu.simulator.game.booster.persistent.StatBoosterItemDocument;
 import dev.matswuuu.simulator.game.perk.Perk;
 import dev.matswuuu.simulator.game.perk.VipPerk;
-import dev.matswuuu.simulator.game.pet.persistent.PetDocument;
 import dev.matswuuu.simulator.game.resource.GameResource;
 import dev.matswuuu.simulator.game.resource.persistent.GameResourceDocument;
 import dev.matswuuu.simulator.lootbox.LootBoxOptionMixin;
 import dev.matswuuu.simulator.lootbox.option.LootBoxOption;
 import dev.matswuuu.simulator.number.BigNumber;
-import dev.matswuuu.simulator.pet.Pet;
 import dev.matswuuu.simulator.reward.config.Reward;
 import dev.matswuuu.simulator.reward.RewardMixin;
 import dev.matswuuu.simulator.stat.*;
-import dev.matswuuu.simulator.stat.config.StatDefinition;
-import dev.matswuuu.simulator.stat.config.StatDefinitionMixin;
-import dev.matswuuu.simulator.stat.persistent.FlatStatDocument;
-import dev.matswuuu.simulator.stat.persistent.PercentStatDocument;
-import dev.matswuuu.simulator.stat.range.StatRange;
 import dev.matswuuu.simulator.visual.VisualObjectData;
 import dev.matswuuu.simulator.visual.VisualObjectDataMixin;
 import dev.matswuuu.simulator.visual.beam.GuardianBeamData;
@@ -70,7 +59,6 @@ public class ObjectMapperModule implements AppModule {
     public ObjectMapperModule() {
         configure(b -> {
             SimpleModule module = new SimpleModule();
-            module.setSerializerModifier(new BackingFieldSerializerModifier());
             module.addDeserializer(String.class, new StringArrayToStringDeserializer());
             module.addSerializer(BigNumber.class, new BidNumberSerializer());
             module.addDeserializer(BigNumber.class, new BidNumberDeserializer());
@@ -81,13 +69,12 @@ public class ObjectMapperModule implements AppModule {
             module.addDeserializer(ItemStack.class, new ItemStackDeserializer());
             b.addModule(module);
 
+            // The game-object half of the setup, kept Bukkit-free so tests can drive it too.
+            GameObjectMapper.configure(b);
+
             b.addMixIn(Display.class, DisplayMixin.class);
 
-            b.addMixIn(GameObject.class, GameObjectMixin.class);
             b.addMixIn(BoosterItemDefinition.class, BoosterItemDefinitionMixin.class);
-            b.addMixIn(Stat.class, StatMixin.class);
-            b.addMixIn(StatRange.class, StatRangeMixin.class);
-            b.addMixIn(StatDefinition.class, StatDefinitionMixin.class);
 
             b.addMixIn(LootBoxOption.class, LootBoxOptionMixin.class);
             b.addMixIn(VisualObjectData.class, VisualObjectDataMixin.class);
@@ -112,18 +99,12 @@ public class ObjectMapperModule implements AppModule {
                     new NamedType(WorldDisplayData.class, WorldDisplayData.TYPE),
 
                     new NamedType(GameResource.class, GameResource.TYPE),
-                    new NamedType(Aura.class, Aura.TYPE),
-                    new NamedType(Pet.class, Pet.TYPE),
                     new NamedType(Perk.class, Perk.TYPE),
                     new NamedType(VipPerk.class, VipPerk.TYPE),
                     new NamedType(StatBoosterItem.class, StatBoosterItem.TYPE),
                     new NamedType(AwakeningProtectionCatalyst.class, AwakeningProtectionCatalyst.TYPE),
 
-                    new NamedType(FlatStatDocument.class, FlatStat.TYPE),
-                    new NamedType(PercentStatDocument.class, PercentStat.TYPE),
                     new NamedType(GameResourceDocument.class, GameResource.TYPE),
-                    new NamedType(AuraDocument.class, Aura.TYPE),
-                    new NamedType(PetDocument.class, Pet.TYPE),
                     new NamedType(StatBoosterItemDocument.class, StatBoosterItem.TYPE),
                     new NamedType(AwakeningProtectionCatalystDocument.class, AwakeningProtectionCatalyst.TYPE)
             );

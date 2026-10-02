@@ -30,12 +30,12 @@ public class WhitelistService {
         }
 
         for (String permission : config.getWhitelistedPermissions()) {
-            if (!permissionService.hasPermission(playerId, permission)) {
+            if (permissionService.hasPermission(playerId, permission)) {
                 return true;
             }
         }
         for (String permission : config.getBlacklistedPermissions()) {
-            if (!permissionContext.getPermissions().contains(permission)) {
+            if (permissionService.hasPermission(playerId, permission)) {
                 return false;
             }
         }

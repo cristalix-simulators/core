@@ -41,8 +41,7 @@ public class PetFactory implements GameObjectFactory<PetDefinition, Pet> {
             pet.setDescription(definition.getDescription());
             pet.setModelDisplay(definition.getModelDisplay());
             pet.setRarity(definition.getRarity());
-            definition.getStats().normalize(pet.getStats());
-            statService.enrich(pet);
+            statService.normalize(pet, definition.getStats());
             pet.setBaseStatUpgradePercent(awakeningService.getBaseStatUpgradePercent());
         }
     }
