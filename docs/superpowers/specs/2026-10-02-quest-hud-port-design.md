@@ -90,7 +90,14 @@ Three layers, following the repo's existing split.
 [plugin]  HudService.registerDataProvider("quest-hud", player -> snapshot(player))
              |  polled every 20 ticks (SimulatorModule:671), sent on change as sim:update-hud
              v
-[commons] UpdateHudPayload { Map<String, JsonElement> data }     (existing, unchanged)
+[commons] (nothing — see below)
+             |
+             v
+         UpdateHudPayload { Map<String, JsonElement> data }
+             ⚠ DUPLICATED, not in :commons: mod has Map<String,JsonElement>,
+               plugin has Map<String,Object>. No compiler-checked link across the
+               boundary — a shape change breaks at runtime only. Hoisting it into
+               :commons is trivial (both already api it) and is a follow-up ticket.
              |
              v
 [mod]     HudService.registerHudUpdater("quest-hud", QuestHudPayload.class, payload -> ...)
@@ -127,6 +134,11 @@ change; a server-only half throws on the client every tick.
 @AllArgsConstructor
 public class QuestHudPayload {
 
+    /**
+     * Field name inside the `sim:update-hud` payload's data map, not a message channel, so it
+     * deliberately has no {@code sim:} prefix unlike its sibling payload constants. Server and client
+     * must both use this constant.
+     */
     public static final String KEY = "quest-hud";
 
     private List<Quest> quests = new ArrayList<>();
@@ -138,25 +150,37 @@ public class QuestHudPayload {
 
         private String id;
         private String displayName;
-        private List<RequirementData> requirements = new ArrayList<>();
+        private List<Requirement> requirements = new ArrayList<>();
+    }
+
+    /**
+     * Gson builds this through its no-arg constructor and only overwrites fields present in the
+     * JSON, so a partial or older payload decodes with defaults instead of failing. The provider must
+     * always emit all three keys.
+     */
+    @Data
+    @NoArgsConstructor
+    @AllArgsConstructor
+    public static class Requirement {
+
+        private String displayName;
+
+        /** Completion fraction, 0-1. */
+        private double progress;
+
+        private String progressText;
     }
 
 }
 ```
 
-- Reuses `dev.matswuuu.simulator.requirement.RequirementData`, which already carries
-  `description`, `required`, `completed`, `progress`, and a `getProgressText()` helper backed by
-  `BigNumber#getFormatted()`. This avoids porting beeswarm's `NumberTextFormatter` and `I18n.of`
-  template machinery.
-- Flat rather than branch-nested: the HUD does not need rewards, parents, or node settings.
-- `RequirementData` holds a `RequirementDescription`, which is `@Data` with a single `displayName`
-  field — lightweight to serialise.
-- Java 8 compatible, Gson/Lombok only, no Bukkit or EngineX. Satisfies the `commons` rules.
-
-The payload rides inside the existing `UpdateHudPayload` `data` map under key `"quest-hud"`, so
-it needs no channel constant of its own. `KEY` is the shared key between the server provider
-registration and the client updater registration, and both reference
-`QuestHudPayload.KEY` rather than each other.
+The row carries no `BigNumber`, and that is load-bearing rather than incidental. `BigNumber` declares only
+`equals(BigNumber)` and `equals(double)` — both *overloads*, with no `equals(Object)` and no `hashCode()` —
+so it has identity equality. The server's `record Cache(Map<String,Object>).equals` gate is a value-wise
+comparison, so a payload containing a `BigNumber` would report "changed" on **every 20-tick poll for every
+player**. The wire instead carries `displayName`, `progress`, and the preformatted `progressText`; the
+colourised line is produced once server-side by `RequirementData.getProgressText()` rather than per client
+render. `RequirementData` itself is untouched and still used by the quest menu.
 
 ### `RequirementData` carries no requirement id
 
@@ -218,7 +242,8 @@ consistent by construction.
 The selection is written as a pure static function over plain data so it is unit-testable:
 
 ```java
-static List<QuestHudPayload.Quest> select(Map<String, List<RequirementData>> requirementsByQuest,
+static List<QuestHudPayload.Quest> select(Map<String, List<QuestHudPayload.Requirement>> requirementsByQuest,
+                                          Map<String, String> displayNamesByQuest,
                                           Map<String, List<String>> parentsByQuest,
                                           List<String> configOrder)
 ```
@@ -247,8 +272,19 @@ working tree, adapted. They are currently a verbatim copy from beeswarm and do n
 **`QuestHud`** (from beeswarm's `QuestHudLayout`) — `VerticalLayout`, root of the HUD.
 Top-right, `setPos(new V3(-16, 16))`, `setOriginAndAlign(Relative.TOP_RIGHT)`, and a
 `SocialsUpdateStateEvent` handler shifting `posX` to `-80` while the socials menu is open.
-Owns a `Map<String, QuestHudElement>`. Exposes `addQuest`, `removeQuest`, `updateQuest`,
-`pin`, `unpin`, `collapse`, `expand`.
+Owns a `Map<String, QuestHudElement>`. Exposes `apply(QuestHudPayload, QuestHudState)`, which reconciles
+the rendered cards against a snapshot by quest id — adding, removing, refreshing titles, refreshing
+requirement rows, and re-applying pin and collapse; plus `clear()`, `setSuppressed(boolean)`,
+`setRevealHidden(boolean)` and `isRevealHidden()`.
+
+**The reveal-hidden control is what makes unpin reversible.** `setPinned(false)` sets
+`setEnabled(false)`, and a disabled EngineX element neither renders nor dispatches clicks — so a hidden
+card's own unpin glyph is unreachable. Since the hidden set is persisted, unpin without a reveal path is a
+one-way door whose state outlives the session. The HUD root therefore carries one glyph, `\uE3FE` /
+`\uE3F2` with tooltips `Показать откреплённые задания` / `Скрыть откреплённые задания`, enabled only
+while something is actually hidden. Beeswart avoided this by putting re-pin on its quest menu; this repo's
+`QuestMenu` is an 847-line graph canvas with no pin surface, and this port is scoped to the HUD, so the
+affordance lives on the HUD instead.
 
 **`QuestHudElement`** — one card per quest. `VerticalLayout` with `inset 14`, `spacing 14`,
 `carveSize 2`, `Palette.BLACK_62`. Header is a `Container` of a title `Text` (left-aligned) plus a
@@ -378,14 +414,11 @@ subscription is order-independent because the hook replays current state on regi
 
 ## Cleanups
 
-- **Delete the four dead `pin` / `unpin` / `collapse` / `expand` private methods** in
-  `mod/.../quest/QuestMenuManager.java`. They reference `questMenu.pin(...)` and `questMenu.unpin(...)`,
-  which do not exist on this repo's `QuestMenu` (a `AbstractCanvasMenu<Container>` graph canvas with
-  only `open()` and `setPayload()`). They are two of the five reasons `:mod` does not compile, and
-  they are unreachable dead code. `QuestHudService` owns pin/collapse now.
-- **Revert `Overlay.add(questMenu)` in `QuestMenuManager.init()`.** It is new in this worktree diff
-  and unrelated to the HUD. `AbstractCanvasMenu` installs its own root element via
-  `GuiScreenResize`; adding the screen to `Overlay` as well risks a double render.
+No `QuestMenuManager` change ships. At the time the spec was written, the working tree held an uncommitted
+scratch version of that file calling `new QuestHud()` and four dead `pin`/`unpin`/`collapse`/`expand`
+privates that referenced `questMenu.pin(...)` / `questMenu.unpin(...)` — methods that do not exist on this
+repo's `QuestMenu`. That scratch was never committed, so `HEAD` was already clean and the file is absent
+from this branch's diff. `QuestHudService` owns pin/collapse now, and the reveal glyph owns re-pin.
 
 ## Testing
 
@@ -446,4 +479,4 @@ complete.
 | Out-of-order payloads | beeswarm NPEs when a quest is pinned before it is added | Null guards plus id-keyed reconciliation |
 | Division by zero | `required == 0` yields `NaN`; `ProgressBar` does not sanitize it | Guard before dividing |
 | No i18n | beeswarm's 6 keys have no counterpart here | Russian literals, matching repo convention |
-| Config has many available quests | Unpinned quests all render; cards can overflow the corner | Accept for this port; the notification arbitration already reserves the corner, and cap-or-default-unpinned can follow if it becomes a problem |
+| **The card stack has no vertical budget** | A requirement row is 60px (16 name + 10 + 8 bar + 10 + 16 completion), a card is `58 + 60n`, and the stack adds 16 for the reveal glyph at y=16. A 3-requirement quest is a 238px card; a 1080p client at GUI scale 4 has a 270px logical screen, at scale 5 only 240px. `VerticalLayout` has no scissor, so nothing clips — it simply runs off the bottom. **A single quest with several requirements overflows; this is more likely than "many available quests."** | Accepted for this port, documented here with the arithmetic rather than tuned blind: no quest config exists in this repo, so real requirement counts are unknown, and adjusting spacing or adding a `ScrollView` without being able to see the render risks making it worse. **Top item to check during smoke testing.** A cap on rows per card, or a `ScrollView` wrapper, is the follow-up if it bites. |
