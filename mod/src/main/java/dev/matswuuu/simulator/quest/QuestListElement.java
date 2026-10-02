@@ -156,24 +156,31 @@ public class QuestListElement extends CarvedRectangle {
     }
 
     /**
-     * The payload carries the id of the branch the menu should open; an absent or unknown id falls
-     * back to the first branch, so the menu never comes up with an empty graph. The id is compared
-     * against, not the display name, which is localized text.
-     * Returns -1 when there is no branch to open.
+     * The payload carries the id of the branch the menu should open; an absent, unknown, or
+     * unavailable id falls back to the first available branch, so the menu never comes up on a
+     * locked graph. The id is compared against, not the display name, which is localized text. An
+     * unavailable id falls back rather than opening, because a branch the player has not unlocked
+     * is not a branch to show them.
+     *
+     * <p>Returns -1 when there is nothing to open, which is the empty list and the case where
+     * every branch is locked alike. The second leaves the list up with no branch open and the
+     * graph empty; the first leaves it blank.
      */
     static int initialBranchIndex(List<QuestBranch> branches, String branchId) {
-        if (branches.isEmpty()) {
-            return -1;
-        }
-        if (branchId == null) {
-            return 0;
+        if (branchId != null) {
+            for (int i = 0; i < branches.size(); i++) {
+                QuestBranch branch = branches.get(i);
+                if (branch.isAvailable() && branchId.equals(branch.getId())) {
+                    return i;
+                }
+            }
         }
         for (int i = 0; i < branches.size(); i++) {
-            if (branchId.equals(branches.get(i).getId())) {
+            if (branches.get(i).isAvailable()) {
                 return i;
             }
         }
-        return 0;
+        return -1;
     }
 
     private DetailsElement createDetails(QuestBranch branch) {
@@ -182,6 +189,12 @@ public class QuestListElement extends CarvedRectangle {
         details.setColor(AbstractMenu.BACKGROUND_COLOR);
         details.setToggleOnClick(false);
         details.setOnSummaryClick(wasOpen -> {
+            // A locked branch is listed so the player can see it exists, but it does not open.
+            // Gating the summary click is the whole gate: the content stays collapsed, so its
+            // rows are never on screen to be hit.
+            if (!branch.isAvailable()) {
+                return;
+            }
             if (wasOpen && activeDetails == details) {
                 details.setOpen(false);
             } else {
@@ -217,6 +230,11 @@ public class QuestListElement extends CarvedRectangle {
         Text nameText = new Text(branch.getDisplayName())
                 .setFont(Font.MINECRAFT_FIVE)
                 .setOriginAndAlign(Relative.LEFT);
+        // Only a locked branch is dimmed. An available one keeps the color the text comes with,
+        // so a default this class never chose is not pinned here.
+        if (!branch.isAvailable()) {
+            nameText.setColor(Palette.GRAY_62);
+        }
         Text questsText = new Text(String.format("%s/%s", completed, total))
                 .setColor(MinecraftColor.MINECRAFT_7)
                 .setOriginAndAlign(Relative.RIGHT);
