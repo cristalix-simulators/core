@@ -6,7 +6,6 @@ import dev.matswuuu.simulator.player.SimulatorPlayer;
 import dev.matswuuu.simulator.requirement.RequirementData;
 import dev.matswuuu.simulator.requirement.RequirementDescription;
 import dev.matswuuu.simulator.reward.RewardDescription;
-import dev.matswuuu.simulator.util.Description;
 import dev.matswuuu.simulator.requirement.RequirementService;
 import dev.matswuuu.simulator.requirement.config.Requirement;
 import dev.matswuuu.simulator.reward.RewardService;

@@ -5,7 +5,6 @@ import dev.matswuuu.simulator.requirement.config.Requirement;
 import dev.matswuuu.simulator.requirement.handler.RequirementHandler;
 import dev.matswuuu.simulator.requirement.listener.RequirementListener;
 import dev.matswuuu.simulator.reward.RewardDescription;
-import dev.matswuuu.simulator.util.Description;
 
 import java.util.Collection;
 import java.util.HashMap;

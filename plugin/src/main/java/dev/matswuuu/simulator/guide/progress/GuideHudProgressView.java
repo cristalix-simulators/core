@@ -10,7 +10,6 @@ import dev.matswuuu.simulator.requirement.RequirementDescription;
 import dev.matswuuu.simulator.requirement.RequirementService;
 import dev.matswuuu.simulator.requirement.config.Requirement;
 import dev.matswuuu.simulator.guide.GuideRequirementContext;
-import dev.matswuuu.simulator.util.Description;
 
 import java.util.List;
 import java.util.concurrent.TimeUnit;
