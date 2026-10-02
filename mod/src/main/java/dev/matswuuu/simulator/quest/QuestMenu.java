@@ -31,11 +31,14 @@ import gg.cristalix.enginex.animation.simple.SimpleAnimation;
 import gg.cristalix.enginex.color.Color;
 import gg.cristalix.enginex.element.AbstractElement;
 import gg.cristalix.enginex.element.Container;
+import gg.cristalix.enginex.element.Text;
+import gg.cristalix.enginex.element.carved.CarvedRectangle;
 import gg.cristalix.enginex.element.screen.AbstractGuiScreen;
 import gg.cristalix.enginex.event.HoverEvent;
 import gg.cristalix.enginex.event.element.GuiScreenCloseEvent;
 import gg.cristalix.enginex.event.input.MouseLeftClickEvent;
 import gg.cristalix.enginex.event.input.MouseLeftReleaseEvent;
+import gg.cristalix.enginex.event.input.MouseRightReleaseEvent;
 import gg.cristalix.enginex.event.tick.PreRenderEvent;
 import gg.cristalix.enginex.math.V3;
 import gg.cristalix.enginex.math.util.MathUtil;
@@ -67,6 +70,7 @@ public class QuestMenu extends AbstractCanvasMenu<Container> {
     private final DraggableContainer<Object> nodeContainer;
     private final GraphBackgroundElement background = new GraphBackgroundElement();
     private final QuestListElement listElement;
+    private final QuestHelpElement helpElement;
     private final QuestInfoModal infoModal = new QuestInfoModal();
     private final GraphLinkRenderer linkRenderer = new GraphLinkRenderer();
     private final Map<AbstractElement<?>, LinkAnim> linkAnimations = new IdentityHashMap<>();
@@ -138,6 +142,8 @@ public class QuestMenu extends AbstractCanvasMenu<Container> {
         listElement.setOnQuestDeselected(this::unhighlightQuest);
         listElement.setOnBranchOpened(this::showBranch);
 
+        this.helpElement = new QuestHelpElement();
+
         // The modal answers node clicks, so it has to exist before the first one: the node
         // factory below closes over this instance rather than building one per click.
         addModals(infoModal);
@@ -154,7 +160,7 @@ public class QuestMenu extends AbstractCanvasMenu<Container> {
         });
 
         getRootElement()
-                .addChild(background, nodeContainer, listElement);
+                .addChild(background, nodeContainer, listElement, helpElement);
     }
 
     @Override
@@ -491,6 +497,9 @@ public class QuestMenu extends AbstractCanvasMenu<Container> {
      * that was just built.
      */
     private void onNodeHover(GraphNodeElement element, boolean hovered) {
+        helpElement.setEnabled(hovered);
+        helpElement.getStartQuestText().setEnabled(element.getState() == GraphNodeState.AVAILABLE);
+
         if (hovered) {
             hoveredNode = element;
             buildPath(element.getId());
@@ -689,31 +698,12 @@ public class QuestMenu extends AbstractCanvasMenu<Container> {
             }
         });
         element.registerEvent(MouseLeftClickEvent.class, event -> nodePressPos = GLUtils.getMousePos());
-        element.registerEvent(MouseLeftReleaseEvent.class, event -> {
-            // Panning is a left-drag over this very container, and it ends on whatever node the
-            // player happens to let go over. Enginex has no click-versus-drag notion: the release
-            // only knows that the press landed on the same element, so a pan that starts and ends
-            // on one node is indistinguishable from a click. The press position is what separates
-            // them, and it is safe to keep on the menu rather than per node, because only the
-            // element that took the press is the one the release is fired on.
-            if (!movedSinceNodePress()) {
-                infoModal.setData(quest);
-                infoModal.open();
-            }
+        element.registerEvent(MouseRightReleaseEvent.class, event -> {
+            infoModal.setData(quest);
+            infoModal.open();
         });
 
         return element;
-    }
-
-    /** Whether the cursor travelled far enough since the node press for this to be a pan, not a click. */
-    private boolean movedSinceNodePress() {
-        V3 press = nodePressPos;
-        if (press == null) {
-            return false;
-        }
-        V3 offset = GLUtils.getMousePos().subtract(press);
-        return offset.getX() * offset.getX() + offset.getY() * offset.getY()
-                > NODE_CLICK_TOLERANCE * NODE_CLICK_TOLERANCE;
     }
 
     /**

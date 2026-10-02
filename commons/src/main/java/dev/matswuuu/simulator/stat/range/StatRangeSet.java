@@ -23,17 +23,29 @@ public class StatRangeSet {
                 .collect(Collectors.toSet());
     }
 
+    /**
+     * The range a stat came from, or empty when none of them covers it. Exposed so a caller can say
+     * which bounds a value was held to instead of dumping the whole set.
+     */
+    public Optional<StatRange<?>> findRange(Stat stat) {
+        return stats.stream()
+                .filter(range -> range.supports(stat))
+                .findFirst();
+    }
+
     @SuppressWarnings({"rawtypes", "unchecked"})
     public void normalize(Collection<Stat> stats) {
-        statLoop: for (Stat stat : stats) {
-            for (StatRange range : this.stats) {
-                if (range.supports(stat)) {
-                    stat.setDisplayName(range.getDisplayName());
-                    stat.setTextureDisplay(range.getTextureDisplay());
-                    range.normalize(stat);
-                    continue statLoop;
-                }
+        for (Stat stat : stats) {
+            Optional<StatRange<?>> found = findRange(stat);
+            if (!found.isPresent()) {
+                continue;
             }
+            // Raw so that normalize(Stat) accepts this stat: the range matched by name, and each
+            // subclass guards the type itself in supports().
+            StatRange range = found.get();
+            stat.setDisplayName(range.getDisplayName());
+            stat.setTextureDisplay(range.getTextureDisplay());
+            range.normalize(stat);
         }
     }
 

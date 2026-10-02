@@ -79,7 +79,42 @@ public class StatService {
     }
 
     public void enrich(HasStats hasStats) {
-        hasStats.getStats().forEach(this::enrich);
+        // getStats() may hand back copies, so enrich the stats the object keeps.
+        hasStats.getRawStats().forEach(this::enrich);
+    }
+
+    /**
+     * Brings a loaded game object's stored stats back onto its definition: clamped to the range the
+     * definition rolls them from, then enriched from {@code stat.yml}.
+     *
+     * <p>Both steps have to write to {@link HasStats#getRawStats()} rather than {@code getStats()},
+     * which is a derived view, and the order matters - {@code enrich} fills the display fields that
+     * {@code StatRangeSet#normalize} also writes, so it has to run last to be the one that decides.
+     * Keeping the pair here makes that order something callers cannot get wrong.
+     *
+     * <p>A clamp is a write to data the player owns, so it is logged. Anything above the range is a
+     * stat that drifted in the config, or one written by a version that persisted the derived view
+     * and re-applied the awakening bonus on every load; either way the stored value is about to change
+     * and an operator should be able to see that it did.
+     */
+    public void normalize(HasStats hasStats, StatRangeSet statRangeSet) {
+        Map<Stat, Double> stored = new IdentityHashMap<>();
+        hasStats.getRawStats().forEach(stat -> stored.put(stat, stat.getValue()));
+
+        statRangeSet.normalize(hasStats.getRawStats());
+
+        for (Stat stat : hasStats.getRawStats()) {
+            Double previous = stored.get(stat);
+            if (previous != null && previous != stat.getValue()) {
+                // Only the bound that bit: a value above the range means the value drifted, below it
+                // means it was lowered. Which one is the difference between a repair and a truncation.
+                statRangeSet.findRange(stat).ifPresent(range -> log.warn(
+                        "Stored stat clamped to its definition range. stat={}, storedValue={}, clampedValue={}, bound={}",
+                        stat.getName(), previous, stat.getValue(), range.getValue()));
+            }
+        }
+
+        enrich(hasStats);
     }
 
     public void enrich(Stat stat) {

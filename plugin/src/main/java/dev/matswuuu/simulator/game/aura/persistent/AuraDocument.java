@@ -21,7 +21,10 @@ public class AuraDocument extends IdentifiableGameObjectDocument<Aura> {
     @Override
     protected void write(Aura object) {
         super.write(object);
-        setStats(object.getStats().stream()
+        // getRawStats(), not getStats(): getStats() is the view with the awakening bonus already
+        // applied, so persisting it would fold the bonus into the stored value and re-apply it on
+        // every load. What is stored is what getStats() multiplies on read.
+        setStats(object.getRawStats().stream()
                 .map(StatDocument::from)
                 .collect(Collectors.toSet()));
         setSelected(object.isSelected());

@@ -41,8 +41,7 @@ public class AuraFactory implements GameObjectFactory<AuraDefinition, Aura> {
             aura.setDescription(definition.getDescription());
             aura.setTextureDisplay(definition.getTextureDisplay());
             aura.setRarity(definition.getRarity());
-            definition.getStats().normalize(aura.getStats());
-            statService.enrich(aura);
+            statService.normalize(aura, definition.getStats());
             aura.setBaseStatUpgradePercent(awakeningService.getBaseStatUpgradePercent());
         }
     }
