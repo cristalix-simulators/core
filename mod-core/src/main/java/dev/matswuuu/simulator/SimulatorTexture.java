@@ -114,7 +114,10 @@ public class SimulatorTexture {
      * @param texture texture path; {@code null}/empty invokes nothing
      * @param onLoaded receives the location
      */
-    public void loadRemote(String texture, Consumer<ResourceLocation> onLoaded) {
+    public void loadRemote(String texture,
+                           int frames,
+                           int fps,
+                           Consumer<ResourceLocation> onLoaded) {
         if (texture == null || texture.isEmpty()) {
             onLoaded.accept(null);
             return;
@@ -126,9 +129,21 @@ public class SimulatorTexture {
         }
 
         String path = "storage:" + texture;
-        Enginex.getMinecraft().execute(() ->
-                Enginex.getTextureManager().loadDynamicTextureFromUrl(texture, path).thenAccept(onLoaded)
-        );
+        Enginex.getMinecraft().execute(() -> {
+            if (frames > 0 && fps > 0) {
+                Enginex.getTextureManager()
+                        .loadAnimatedDynamicTextureFromUrl(texture, path, frames, fps)
+                        .thenAccept(onLoaded);
+            } else {
+                Enginex.getTextureManager()
+                        .loadDynamicTextureFromUrl(texture, path)
+                        .thenAccept(onLoaded);
+            }
+        });
+    }
+
+    public void loadRemote(String texture, Consumer<ResourceLocation> onLoaded) {
+        loadRemote(texture, 0, 0, onLoaded);
     }
 
 }
