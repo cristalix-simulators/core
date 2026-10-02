@@ -16,8 +16,7 @@ public class StatReward extends Reward {
 
     @Override
     public boolean isAncestorTo(Reward reward) {
-        if (!(reward instanceof StatReward)) return false;
-        StatReward statReward = (StatReward) reward;
+        if (!(reward instanceof StatReward statReward)) return false;
         if (statReward.getStat().getClass() != stat.getClass()) return false;
         return statReward.getStat().getName().equals(stat.getName());
     }
