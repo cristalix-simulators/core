@@ -13,6 +13,7 @@ import dev.matswuuu.simulator.event.config.ArenaConfigModule;
 import dev.matswuuu.simulator.event.player.EventPlayerInitializer;
 import dev.matswuuu.simulator.event.player.listener.ModLoadedEventListener;
 import dev.matswuuu.simulator.event.player.listener.PlayerJoinEventListener;
+import dev.matswuuu.simulator.game.GameObjectService;
 import dev.matswuuu.simulator.resourcepack.ResourcePackService;
 import dev.matswuuu.simulator.util.MessageUtils;
 import dev.matswuuu.simulator.visual.VisualObjectService;
@@ -41,6 +42,7 @@ public abstract class ArenaModule<
     protected ResourcePackService resourcePackService;
     protected EventLifecycleService lifecycleService;
     protected PlayerService playerService;
+    protected GameObjectService gameObjectService;
     protected VisualObjectService visualObjectService;
     protected BoosterService boosterService;
 
@@ -100,6 +102,7 @@ public abstract class ArenaModule<
             playerService.updateAlivePlayers();
             playerService.updateTop();
         });
+        this.gameObjectService = new GameObjectService();
         this.visualObjectService = new VisualObjectService(messageService);
         this.boosterService = new BoosterService(arena, worldService, configModule.getBoosterConfig());
         boosterService.registerHandler(new EffectBoosterHandler());
