@@ -30,16 +30,15 @@ public class CompleteQuestRequirementHandler
         if (StringUtils.isNotBlank(requirement.getQuestId())) {
             QuestDefinition questDefinition = questService.requireQuestDefinition(requirement.getQuestId());
             return RequirementDescription.builder()
-                    .displayName(questDefinition.getDisplayName())
+                    .displayName("Выполните задание §a«%s»§r".formatted(questDefinition.getDisplayName()))
                     .build();
         } else if (StringUtils.isNotBlank(requirement.getBranchId())) {
             QuestBranchDefinition questBranchDefinition = questService.requireQuestBranchDefinition(requirement.getBranchId());
             int required = requirement.getQuantity();
 
             return RequirementDescription.builder()
-                    .displayName("Выполните %s %s ветки «%s»".formatted(
-                            required,
-                            Humanizer.plural(required, "квест", "квеста", "квестов"),
+                    .displayName("Выполните %s ветки §a«%s»§r".formatted(
+                            Humanizer.plural(required, "любое задание", "любые задания", "любых заданий"),
                             questBranchDefinition.getDisplayName()
                     ))
                     .build();
