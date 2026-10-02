@@ -126,8 +126,8 @@ public class QuestHud extends VerticalLayout {
                 questMap.put(questId, element);
                 addChild(element);
             }
-            // Required, not optional: the title and each row's name are constructor-only on the
-            // element, so without this a config rename never reaches the screen.
+            // Required, not optional: the server re-emits the name on every snapshot, so without this a
+            // config rename never reaches the screen.
             element.setDisplayName(quest.getDisplayName());
             element.update(quest.getRequirements());
 
@@ -138,6 +138,14 @@ public class QuestHud extends VerticalLayout {
             // While revealing, hidden cards stay enabled so their unpin glyph is clickable again.
             element.setPinned(pinned || revealHidden);
             element.setCollapsed(state.isCollapsed(questId));
+        }
+
+        // Nothing left to reveal, so the mode has nothing to offer. Without this it latches: the glyph is
+        // disabled, so it cannot be clicked off, and the flag would stay set for the rest of the session.
+        // This is the same root cause as clear() leaving it set, reached by the far more common path of
+        // re-pinning the last hidden quest.
+        if (!anyHidden) {
+            revealHidden = false;
         }
 
         revealText.setEnabled(anyHidden);

@@ -128,8 +128,9 @@ public class QuestHudElement extends VerticalLayout {
      * changed and the rows have to be rebuilt.
      *
      * <p>Names are refreshed on the in-place path too, so a requirement description edited in config
-     * shows up without a rebuild. On the rebuild path they need no second pass: every row was just
-     * constructed from the same incoming data.
+     * shows up without a rebuild — {@link QuestHudRequirementElement#update} applies the name as well as
+     * the progress, so a caller cannot forget it. On the rebuild path they need no second pass: every row
+     * was just constructed from the same incoming data.
      *
      * @param requirements the quest's requirements, already resolved server-side and sorted by id.
      *                     Null is read as "no requirements" rather than as an error, because
@@ -146,7 +147,6 @@ public class QuestHudElement extends VerticalLayout {
         for (int index = 0; index < rows.size(); index++) {
             val row = rows.get(index);
             val element = requirementElements.get(index);
-            element.setDisplayName(row.getDisplayName());
             element.update(row);
         }
     }

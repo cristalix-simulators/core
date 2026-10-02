@@ -1,5 +1,6 @@
 package dev.matswuuu.simulator.quest;
 
+import dev.matswuuu.simulator.number.BigNumber;
 import dev.matswuuu.simulator.player.SimulatorPlayer;
 import dev.matswuuu.simulator.quest.config.QuestBranchDefinition;
 import dev.matswuuu.simulator.quest.config.QuestDefinition;
@@ -55,10 +56,18 @@ public class QuestHudProvider {
                                 requirementService.getRequirementData(context, requirement)))
                         .toList();
 
+                // Nothing enforces that a quest id is unique across branches, so two branches can
+                // declare the same one. QuestMenu.open already collapses that with (first, _) -> first;
+                // recording the id twice here would emit the quest twice and disagree with the menu about
+                // the set. Read before the puts below, which is what makes it the "already seen" test.
+                boolean alreadySeen = requirementsByQuest.containsKey(definition.getId());
+
                 requirementsByQuest.put(definition.getId(), requirements);
                 displayNamesByQuest.put(definition.getId(), definition.getDisplayName());
                 parentsByQuest.put(definition.getId(), definition.getParents());
-                configOrder.add(definition.getId());
+                if (!alreadySeen) {
+                    configOrder.add(definition.getId());
+                }
             }
         }
 
@@ -107,11 +116,39 @@ public class QuestHudProvider {
      * one would never compare equal to the previous snapshot and the server would re-send it on every
      * poll. It carries the preformatted {@code progressText} instead, so the colourised string is
      * produced once here rather than per client render.
+     *
+     * <p>A null or zero {@code required} is read as no progress rather than as an error — see
+     * {@link #hasTarget(RequirementData)}.
      */
     static QuestHudPayload.Requirement toRow(RequirementData data) {
         RequirementDescription description = data.getDescription();
         String displayName = description == null ? "" : description.getDisplayName();
-        return new QuestHudPayload.Requirement(displayName, clampProgress(data.getProgress()), data.getProgressText());
+        boolean hasTarget = hasTarget(data);
+        // With no target, RequirementData#getProgressText would dereference the null on either branch
+        // before producing anything, and BigNumber.format already reads a null number as "0" — so "0" is
+        // the same text the healthy path yields for a zero target.
+        return new QuestHudPayload.Requirement(displayName,
+                clampProgress(hasTarget ? data.getProgress() : 0),
+                hasTarget ? data.getProgressText() : "0");
+    }
+
+    /**
+     * Whether the requirement has a target to measure against.
+     *
+     * <p>{@code BigNumberRequirement#value} carries only {@code @NotNull} and no {@code @Positive}, and
+     * Jakarta validation is enforced nowhere in {@code plugin}, so a config row may omit it or set it to
+     * zero. Both reach this method through {@link #snapshot}: {@code RequirementHandler#getProgress} is
+     * {@code completed.copy().divide(required).toDouble()}, and {@code BigNumber#divide} throws
+     * {@code ArithmeticException} on a zero divisor while a null target is dereferenced outright. A
+     * handler that overrides {@code getProgress} can also arrive here with a null or zero
+     * {@code required} and a progress of its own.
+     *
+     * <p>Reporting no progress keeps the row on the HUD as work the player can still make, which is the
+     * choice this class already makes for a requirement with no id.
+     */
+    private static boolean hasTarget(RequirementData data) {
+        BigNumber required = data.getRequired();
+        return required != null && required.toDouble() != 0;
     }
 
     /** Forces progress into [0, 1] and normalizes -0.0, which {@code Double.compare} treats as distinct. */

@@ -16,6 +16,7 @@ import java.util.Map;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertNotNull;
+import static org.junit.jupiter.api.Assertions.assertTrue;
 import static java.util.Collections.emptyList;
 
 class QuestHudProviderTest {
@@ -52,12 +53,15 @@ class QuestHudProviderTest {
     }
 
     @Test
-    void progressExactlyOne_isComplete() {
+    void progressJustBelowOne_isNotComplete() {
+        // The boundary worth pinning is the one just under 1. At exactly 1.0 the row is complete, which
+        // allRequirementsComplete_isExcluded already covers; 0.999 is what a fraction that came out a
+        // hair short has to keep the quest on the HUD.
         Map<String, List<QuestHudPayload.Requirement>> reqs = new LinkedHashMap<>();
-        reqs.put("a", List.of(at(1.0)));
+        reqs.put("a", List.of(at(0.999)));
         Map<String, List<String>> parents = Map.of("a", emptyList());
 
-        assertEquals(emptyList(), ids(QuestHudProvider.select(
+        assertEquals(List.of("a"), ids(QuestHudProvider.select(
                 reqs, Map.of("a", "A"), parents, List.of("a"))));
     }
 
@@ -254,5 +258,51 @@ class QuestHudProviderTest {
         data.setProgress(1.0);
 
         assertEquals("", QuestHudProvider.toRow(data).getDisplayName());
+    }
+
+    @Test
+    void toRow_survivesANullRequired() {
+        // BigNumberRequirement#value is @NotNull with no @Positive, and Jakarta validation is enforced
+        // nowhere in plugin, so a config row can omit it. RequirementData#getProgressText dereferences
+        // required on both branches, and snapshot runs from the shared 20-tick HUD poll for every online
+        // player, so this has to survive rather than throw.
+        RequirementData data = new RequirementData();
+        data.setCompleted(new BigNumber(5));
+        data.setProgress(1.0);
+
+        QuestHudPayload.Requirement row = QuestHudProvider.toRow(data);
+
+        assertEquals(0.0, row.getProgress(), 1e-9, "no target means no progress, so the quest stays on the HUD");
+        assertEquals("0", row.getProgressText());
+    }
+
+    @Test
+    void toRow_survivesAZeroRequired() {
+        // value: 0 makes BigNumber#divide throw ArithmeticException in RequirementHandler#getProgress.
+        // A handler that overrides getProgress can still deliver such a row here.
+        RequirementData data = new RequirementData();
+        data.setRequired(BigNumber.ZERO);
+        data.setCompleted(new BigNumber(5));
+        data.setProgress(0.5);
+
+        QuestHudPayload.Requirement row = QuestHudProvider.toRow(data);
+
+        assertEquals(0.0, row.getProgress(), 1e-9, "a zero target measures nothing");
+        assertEquals("0", row.getProgressText());
+    }
+
+    @Test
+    void toRow_keepsProgressWhenTheTargetIsUsable() {
+        // The guard must not swallow a legitimate row: 0 progress on a real target is still 0, but a
+        // partial row below 1 has to keep its own value rather than collapsing to the no-target answer.
+        RequirementData data = new RequirementData();
+        data.setRequired(new BigNumber(10));
+        data.setCompleted(new BigNumber(5));
+        data.setProgress(0.5);
+
+        QuestHudPayload.Requirement row = QuestHudProvider.toRow(data);
+
+        assertEquals(0.5, row.getProgress(), 1e-9);
+        assertTrue(row.getProgressText().contains("5"), row.getProgressText());
     }
 }

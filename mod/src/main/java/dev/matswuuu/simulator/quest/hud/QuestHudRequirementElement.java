@@ -58,7 +58,20 @@ public class QuestHudRequirementElement extends VerticalLayout {
         return value == null ? "" : value;
     }
 
+    /**
+     * Refreshes all three values from an incoming row.
+     *
+     * <p>The name is refreshed here rather than through a separate {@link #setDisplayName(String)} call at
+     * the call site. It is derived from the same payload as the other two, so leaving it out would let a
+     * future call site that only calls {@code update} reintroduce the display-name staleness bug with the
+     * whole suite green. {@link #setDisplayName(String)} stays for callers that want to override the name on
+     * its own.
+     *
+     * @param requirement the row, already resolved server-side. Null strings render as an empty line rather
+     *                     than the literal {@code "null"} - see {@link #text(String)}.
+     */
     public void update(QuestHudPayload.Requirement requirement) {
+        nameText.setValue(text(requirement.getDisplayName()));
         completionText.setValue(text(requirement.getProgressText()));
         progressBar.setProgress(fraction(requirement.getProgress()));
     }
