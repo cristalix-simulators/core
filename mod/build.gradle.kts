@@ -12,6 +12,11 @@ dependencies {
 
     testImplementation("org.junit.jupiter:junit-jupiter:5.10.2")
     testRuntimeOnly("org.junit.platform:junit-platform-launcher")
+    // EngineX reaches Gson on the compile classpath through message:mod, but only as `provided`, so it
+    // is absent from the test runtime classpath and QuestHudStateTest dies on JsonElement. The engine
+    // itself supplies Gson at runtime, so this stays test-only. Keep this version in sync with
+    // tower-payload/build.gradle.kts: one Gson across the repo.
+    testImplementation("com.google.code.gson:gson:2.14.0")
 }
 
 tasks.test {
