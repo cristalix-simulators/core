@@ -4,7 +4,6 @@ import dev.matswuuu.simulator.donate.DonateProcessor;
 import dev.matswuuu.simulator.donate.PurchaseData;
 import dev.matswuuu.simulator.donate.PurchaseStatus;
 import dev.matswuuu.simulator.player.SimulatorPlayer;
-import dev.matswuuu.simulator.rebirth.PlayerRebirthStore;
 
 public class ResetRebirthTalentTreeDonateProcessor
         implements DonateProcessor<SimulatorPlayer, Void> {
@@ -24,8 +23,7 @@ public class ResetRebirthTalentTreeDonateProcessor
 
     @Override
     public PurchaseStatus canPurchase(SimulatorPlayer simulatorPlayer, PurchaseData<Void> purchaseData) {
-        PlayerRebirthStore rebirthStore = simulatorPlayer.getRebirthStore();
-        if (rebirthStore.getTotalSpend() == 0) {
+        if (talentService.getSpentPoints(simulatorPlayer) == 0) {
             return PurchaseStatus.denied("§cДерево не имеет ни одного использованного улучшения!");
         }  else {
             return PurchaseStatus.allowed();

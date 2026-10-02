@@ -121,10 +121,7 @@ public class TalentService {
 
     public void resetTree(SimulatorPlayer simulatorPlayer) {
         PlayerRebirthStore rebirthStore = simulatorPlayer.getRebirthStore();
-        rebirthStore.getRanks().clear();
-
-        int toReturn = rebirthStore.getTotalSpend();
-        rebirthStore.setRebirthPoints(rebirthStore.getRebirthPoints() + toReturn);
+        int toReturn = rebirthStore.resetRanks(this::costForRank);
 
         NotificationService.success(
                 simulatorPlayer,
@@ -134,6 +131,29 @@ public class TalentService {
         );
         log.info("Reset talent tree. playerId={}, returnedPoints={}, rebirthPoints={}",
                 simulatorPlayer.getId(), toReturn, rebirthStore.getRebirthPoints());
+    }
+
+    /**
+     * Points the recorded ranks are worth, which is what a reset would hand back right now.
+     *
+     * <p>Reads the store rather than the tree's own state: the store is what {@link #open} rebuilds
+     * the tree from, so it stays the truth about the player even when the tree is closed or the player
+     * has relogged since the last purchase.
+     */
+    public int getSpentPoints(SimulatorPlayer simulatorPlayer) {
+        return simulatorPlayer.getRebirthStore().getTotalSpend(this::costForRank);
+    }
+
+    /**
+     * What one rank of one node cost, the same call that {@link #upgradeNode} debits.
+     *
+     * <p>A node the tree no longer knows is priced at 0, matching how Wada's own
+     * {@code recalculateSpent} treats it: a node removed from the config has no price to refund, and it
+     * must not stop the rest of the tree from being reset.
+     */
+    private int costForRank(String nodeId, int rank) {
+        TalentNode node = talentTree.getNode(nodeId);
+        return node != null ? node.getCostForRank(rank) : 0;
     }
 
 }
