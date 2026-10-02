@@ -93,7 +93,7 @@ public class ChatComponents {
                 && "".equals(text.getText())) {
             List<BaseComponent> extra = text.getExtra();
             if (extra != null && extra.size() == 1) {
-                return extra.get(0);
+                return extra.getFirst();
             }
         }
         return first;

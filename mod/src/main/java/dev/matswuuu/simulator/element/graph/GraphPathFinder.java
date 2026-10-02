@@ -140,11 +140,7 @@ public class GraphPathFinder {
                 continue;
             }
             for (String parentId : required) {
-                List<String> list = dependents.get(parentId);
-                if (list == null) {
-                    list = new ArrayList<>();
-                    dependents.put(parentId, list);
-                }
+                List<String> list = dependents.computeIfAbsent(parentId, k -> new ArrayList<>());
                 list.add(entry.getKey());
             }
         }

@@ -27,12 +27,12 @@ public class InventorySortSettings {
     private List<String> orderedStatNames;
 
     public List<String> getOrderedStatNames() {
-        return orderedStatNames == null ? new ArrayList<String>() : new ArrayList<String>(orderedStatNames);
+        return orderedStatNames == null ? new ArrayList<>() : new ArrayList<>(orderedStatNames);
     }
 
     public void setOrderedStatNames(List<String> orderedStatNames) {
         this.orderedStatNames = orderedStatNames == null
-                ? new ArrayList<String>()
-                : new ArrayList<String>(orderedStatNames);
+                ? new ArrayList<>()
+                : new ArrayList<>(orderedStatNames);
     }
 }
