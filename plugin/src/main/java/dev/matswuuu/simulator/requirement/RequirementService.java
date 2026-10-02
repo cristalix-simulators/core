@@ -8,14 +8,17 @@ import dev.matswuuu.simulator.reward.RewardDescription;
 import dev.matswuuu.simulator.util.Description;
 
 import java.util.Collection;
+import java.util.HashMap;
 import java.util.HashSet;
 import java.util.List;
+import java.util.Map;
 import java.util.Set;
 
 public class RequirementService {
 
     private final Set<RequirementHandler<?, ?>> handlers = new HashSet<>();
     private final Set<RequirementListener<?>> listeners = new HashSet<>();
+    private final Map<HandlerKey, RequirementHandler<?, ?>> handlerCache = new HashMap<>();
 
     public RequirementService() {
 
@@ -23,6 +26,11 @@ public class RequirementService {
 
     public void registerHandler(RequirementHandler<?, ?> handler) {
         handlers.add(handler);
+        // Cleared wholesale rather than per-key. A new handler does not only fill gaps: because
+        // `handlers` is a HashSet, "the first match" is not stable across mutations, so a late
+        // registration can also steal a key that already resolved to something else. Clearing is
+        // O(1) against a cache that holds at most (context types x requirement types) entries.
+        handlerCache.clear();
     }
 
     public void registerListener(RequirementListener<?> listener) {
@@ -31,10 +39,31 @@ public class RequirementService {
 
     @SuppressWarnings("unchecked")
     public <C extends RequirementContext, R extends Requirement> RequirementHandler<C, R> findHandler(C context, R requirement) {
+        // A null argument is not part of the key: `GenericUtils.match` skips nulls, so a null
+        // context or requirement matches by default, and `context.getClass()` would NPE where the
+        // uncached stream did not. Such a lookup falls through uncached rather than changing shape.
+        HandlerKey key = context == null || requirement == null
+                ? null
+                : new HandlerKey(context.getClass(), requirement.getClass());
+
+        if (key != null) {
+            RequirementHandler<?, ?> cached = handlerCache.get(key);
+            if (cached != null) {
+                return (RequirementHandler<C, R>) cached;
+            }
+        }
+
         return handlers.stream()
                 .filter(handler -> handler.supports(context, requirement))
                 .findFirst()
-                .map(handler -> (RequirementHandler<C, R>) handler)
+                .map(handler -> {
+                    // Only a hit is remembered. A miss throws, and caching it as absent would make
+                    // the throw permanent for that key even after the missing handler is registered.
+                    if (key != null) {
+                        handlerCache.put(key, handler);
+                    }
+                    return (RequirementHandler<C, R>) handler;
+                })
                 .orElseThrow(() -> new IllegalStateException(
                         "No RequirementHandler was found for %s and %s. Either the requirement type has no "
                                 .formatted(context.getClass(), requirement.getClass())
@@ -95,6 +124,34 @@ public class RequirementService {
                 listener.onCompleted(context, targetRequirement, listenerContext);
             }
         }
+    }
+
+    /**
+     * Identity of the two runtime types {@link #findHandler} dispatches on.
+     *
+     * <p>The key is sound because every {@code supports} implementation is a pure function of it, given a
+     * fixed set of handlers:
+     *
+     * <ul>
+     *   <li>{@link RequirementHandler#supports} resolves through
+     *       {@code GenericUtils.matchByGenericInterface(getClass(), context, requirement)}, which reads
+     *       {@code getClass().getGenericInterfaces()} — immutable for the life of a {@code Class} — and
+     *       tests the two arguments with {@code isAssignableFrom}, i.e. purely on their classes.
+     *   <li>{@link dev.matswuuu.simulator.requirement.handler.AbstractRequirementHandler#supports} adds
+     *       one more condition: a matching <em>delegate</em> must exist. That is the part worth thinking
+     *       about, because a delegate could in principle be added late and flip the answer. It does not
+     *       happen: {@code addDelegate} is called only from instance initialisers and from the statement
+     *       immediately following a handler's {@code new}, all during {@code SimulatorModule}'s wiring,
+     *       and {@code handlers} itself is only mutated through {@link #registerHandler}, which clears this
+     *       cache. So for a fixed handler set the delegate graph is fixed too, and the pair of classes
+     *       still determines the answer.
+     *   <li>A handler whose answer depended on anything other than those two classes would break the
+     *       cache. There are none, and any such handler must route the variable part through the
+     *       requirement's own data — which {@code findHandler} never inspects.
+     * </ul>
+     */
+    private record HandlerKey(Class<?> contextClass, Class<?> requirementClass) {
+
     }
 
 }
