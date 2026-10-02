@@ -18,7 +18,7 @@ class QuestHudPayloadTest {
     private static final Gson GSON = new GsonBuilder().create();
 
     /** Written as escapes: the root build passes no -encoding, so a literal here would depend on the JVM's charset. */
-    private static final String QUEST_NAME = "\u0421\u043E\u0431\u0440\u0430\u0442\u044C \u043C\u0451\u0434";
+    private static final String QUEST_NAME = "Соб\u0440а\u0442\u044C \u043C\u0451\u0434";
     private static final String REQUIREMENT_NAME = "\u041C\u0451\u0434";
     private static final String PROGRESS_TEXT = "\u00A7c500\u00A7r \u0438\u0437 \u00A7c2K\u00A7r";
 

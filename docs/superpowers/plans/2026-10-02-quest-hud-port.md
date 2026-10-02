@@ -4,7 +4,7 @@
 
 **Goal:** Port beeswarm's quest HUD into simulator-core as a working, server-driven top-right quest tracker.
 
-**Architecture:** Reuse the existing generic HUD registry rather than inventing a channel. The server registers a `quest-hud` data provider on `plugin`'s `HudService` (already polled every 20 ticks and diffed); the client registers a matching updater on `mod`'s `HudService` that drives a new `QuestHudService` bean. The three element classes copied from beeswarm are adapted to simulator-core's DTOs, Java 8, and no-i18n conventions.
+**Architecture:** Reuse the existing generic HUD registry rather than inventing a channel. The server registers a `quest-hud` data provider on `plugin`'s `HudService` (already polled every 20 ticks and diffed); the client registers a matching updater on `mod`'s `HudService` that drives the HUD half of the `QuestMenuManager` bean. The three element classes copied from beeswarm are adapted to simulator-core's DTOs, Java 8, and no-i18n conventions.
 
 **Tech Stack:** Java 8 (`commons`, `mod`), Java 25 (`plugin`), Gradle 9.5.0, Lombok 1.18.48, Gson, EngineX 5.17.6, JUnit 5.10.2, Wada/Bukkit on the server.
 
@@ -43,7 +43,7 @@
 | `plugin/src/test/java/dev/matswuuu/simulator/quest/QuestHudProviderTest.java` | Visible-quest selection rules. |
 | `mod/src/main/java/dev/matswuuu/simulator/quest/hud/QuestHudState.java` | Client-local pin/collapse sets, load/save against `Mod.getData()`. |
 | `mod/src/test/java/dev/matswuuu/simulator/quest/hud/QuestHudStateTest.java` | Pin/collapse resolution and persistence round-trip. |
-| `mod/src/main/java/dev/matswuuu/simulator/quest/hud/QuestHudService.java` | `Bean` owning the HUD: payload handling, callbacks, notification arbitration, lifecycle. |
+| `mod/src/main/java/dev/matswuuu/simulator/quest/hud/QuestHud.java` | `Bean`-less root layout; `apply(payload, state)` reconciles the rendered cards. |
 
 **Modified:**
 
@@ -53,8 +53,8 @@
 | `mod/src/main/java/dev/matswuuu/simulator/quest/hud/QuestHudElement.java` | Full rewrite from the beeswarm copy. |
 | `mod/src/main/java/dev/matswuuu/simulator/quest/hud/QuestHud.java` | Full rewrite from the beeswarm copy (`QuestHudLayout`), plus `apply` and notification suppression. |
 | `mod/src/main/java/dev/matswuuu/simulator/notification/NotificationService.java` | Add `addVisibilityListener`, fire only on change. |
-| `mod/src/main/java/dev/matswuuu/simulator/SimulatorMod.java` | `registerBean(new QuestHudService())`. |
-| `mod/src/main/java/dev/matswuuu/simulator/quest/QuestMenuManager.java` | Delete four dead privates; revert `Overlay.add(questMenu)`. |
+| `mod/src/main/java/dev/matswuuu/simulator/SimulatorMod.java` | No change: `QuestMenuManager` is already registered and now carries the HUD. |
+| `mod/src/main/java/dev/matswuuu/simulator/quest/QuestMenuManager.java` | Fold in the HUD: payload handling, callbacks, notification arbitration, lifecycle. Delete four dead privates; revert `Overlay.add(questMenu)`. |
 | `plugin/src/main/java/dev/matswuuu/simulator/SimulatorModule.java` | Construct `QuestHudProvider`, register the data provider. |
 
 ---
@@ -1408,13 +1408,12 @@ git commit -m "feat(quest): render a HUD card per available quest"
 
 ---
 
-### Task 7: Rewrite `QuestHud`, add `QuestHudService`, and make `:mod` compile
+### Task 7: Rewrite `QuestHud`, fold the HUD into `QuestMenuManager`, and make `:mod` compile
 
 **Files:**
 - Modify: `mod/src/main/java/dev/matswuuu/simulator/quest/hud/QuestHud.java` (full rewrite)
-- Create: `mod/src/main/java/dev/matswuuu/simulator/quest/hud/QuestHudService.java`
-- Modify: `mod/src/main/java/dev/matswuuu/simulator/SimulatorMod.java`
 - Modify: `mod/src/main/java/dev/matswuuu/simulator/quest/QuestMenuManager.java`
+- Modify: `mod/src/main/java/dev/matswuuu/simulator/SimulatorMod.java` (no change expected)
 
 **Interfaces:**
 - Consumes: `QuestHudPayload` (Task 1); `QuestHudElement` (Task 6) — ctor
@@ -1617,47 +1616,65 @@ public class QuestHud extends VerticalLayout {
 }
 ```
 
-- [ ] **Step 2: Create `QuestHudService`**
+- [ ] **Step 2: Fold the HUD into `QuestMenuManager`**
 
-Create `mod/src/main/java/dev/matswuuu/simulator/quest/hud/QuestHudService.java`:
+The HUD ships inside `QuestMenuManager` rather than as a `QuestHudService` bean. Both halves are
+driven by the same server snapshot and answer to the same feature, so a second owner would have
+split a lifecycle that is already shared. `QuestMenuManager` was already registered, so this task
+touches no other bean.
+
+Replace `mod/src/main/java/dev/matswuuu/simulator/quest/QuestMenuManager.java` with:
 
 ```java
-package dev.matswuuu.simulator.quest.hud;
+package dev.matswuuu.simulator.quest;
 
+import dev.matswuuu.message.MessageService;
 import dev.matswuuu.simulator.Bean;
 import dev.matswuuu.simulator.Mod;
 import dev.matswuuu.simulator.SimulatorMod;
 import dev.matswuuu.simulator.element.HudService;
 import dev.matswuuu.simulator.notification.NotificationService;
+import dev.matswuuu.simulator.quest.hud.QuestHud;
+import dev.matswuuu.simulator.quest.hud.QuestHudState;
 import dev.matswuuu.simulator.quest.payload.QuestHudPayload;
+import dev.matswuuu.simulator.quest.payload.QuestMenuPayload;
 import gg.cristalix.enginex.Enginex;
 import gg.cristalix.enginex.render.context.type.Overlay;
-import lombok.Getter;
 
 /**
- * Owns the quest HUD: receives snapshots, tracks pin and collapse, and yields the top-right corner
- * to notifications.
- *
- * <p>Registered as a bean rather than owned by {@code QuestMenuManager}, because the HUD has its own
- * lifecycle and its own persistence, and the menu is opened on demand while this is always resident.
+ * Owns both halves of the quest client UI: the menu, which is opened on demand, and the HUD, which
+ * is always resident. One bean rather than two because both are driven by the same server snapshot
+ * and both answer to the same feature — the split the {@code quest.hud} package still draws is
+ * between the elements and their lifecycle owner, not between two owners.
  */
-public class QuestHudService implements Bean {
+public class QuestMenuManager implements Bean {
+
+    private final QuestMenu questMenu = new QuestMenu();
 
     private final QuestHudState state = new QuestHudState();
 
-    @Getter
     private QuestHud questHud;
 
-    private QuestHudPayload lastPayload;
+    private volatile QuestHudPayload lastPayload;
 
     @Override
     public void init() {
+        MessageService.registerListener(
+                QuestMenuPayload.class, QuestMenuPayload.OPEN_MENU,
+                payload -> {
+                    questMenu.setPayload(payload);
+                    questMenu.open();
+                }
+        );
+
         state.load(SimulatorMod.get().getData());
 
         questHud = new QuestHud(this::togglePin, this::toggleCollapse, this::toggleReveal);
 
-        // Registering here is safe against HudService's listener: Mod runs every bean's init in one
-        // synchronous loop, so no payload can arrive between the two registrations.
+        // HudService's updaters map is field-initialised and only read when a payload arrives, so
+        // registering during mod load is what closes the window in which "quest-hud" is an unknown id
+        // and invokeUpdater would throw IllegalStateException. That holds regardless of whether this
+        // init runs before or after HudService's own.
         Mod.get().getBean(HudService.class)
                 .registerHudUpdater(QuestHudPayload.KEY, QuestHudPayload.class, this::apply);
 
@@ -1676,7 +1693,7 @@ public class QuestHudService implements Bean {
         }
     }
 
-    public void apply(QuestHudPayload payload) {
+    private void apply(QuestHudPayload payload) {
         if (payload == null) {
             return;
         }
@@ -1698,6 +1715,9 @@ public class QuestHudService implements Bean {
     }
 
     private void toggleReveal() {
+        if (questHud == null) {
+            return;
+        }
         questHud.setRevealHidden(!questHud.isRevealHidden());
         reapply();
     }
@@ -1708,49 +1728,16 @@ public class QuestHudService implements Bean {
             questHud.apply(lastPayload, state);
         }
     }
-}
-```
-
-- [ ] **Step 3: Register the bean**
-
-In `SimulatorMod.registerBeans()`, immediately after `registerBean(new QuestMenuManager());` add:
-
-```java
-        registerBean(new QuestHudService());
-```
-
-and add the import `dev.matswuuu.simulator.quest.hud.QuestHudService;` with the other quest imports.
-
-- [ ] **Step 4: Clean up `QuestMenuManager`**
-
-Replace `mod/src/main/java/dev/matswuuu/simulator/quest/QuestMenuManager.java` with:
-
-```java
-package dev.matswuuu.simulator.quest;
-
-import dev.matswuuu.message.MessageService;
-import dev.matswuuu.simulator.Bean;
-import dev.matswuuu.simulator.quest.payload.QuestMenuPayload;
-
-public class QuestMenuManager implements Bean {
-
-    private final QuestMenu questMenu = new QuestMenu();
-
-    @Override
-    public void init() {
-        MessageService.registerListener(
-                QuestMenuPayload.class, QuestMenuPayload.OPEN_MENU,
-                payload -> {
-                    questMenu.setPayload(payload);
-                    questMenu.open();
-                }
-        );
-    }
 
 }
 ```
 
-This drops the four dead `pin` / `unpin` / `collapse` / `expand` privates, which called
+`apply` is private because `this::apply` is its only consumer — the HUD updater registration. The
+`questHud != null` guard in `toggleReveal` is load-bearing even though `questHud` is assigned before
+`Overlay.add` is scheduled: the callback runs from enginex event dispatch, and a throw there would
+propagate out of the tick body that `NotificationService` drives.
+
+This also drops the four dead `pin` / `unpin` / `collapse` / `expand` privates, which called
 `questMenu.pin(...)` and `questMenu.unpin(...)` — neither exists on this repo's `QuestMenu`, which is
 an `AbstractCanvasMenu` graph canvas exposing only `open()` and `setPayload()`. It also drops the
 `Overlay.add(questMenu)` line added in the working tree: `AbstractCanvasMenu` installs its own root
@@ -1759,13 +1746,28 @@ element through `GuiScreenResize`, so adding the screen to `Overlay` too risks a
 The re-pin affordance deliberately lives on the HUD, not the menu: `QuestMenu` is an 847-line graph
 canvas and this port is scoped to the HUD.
 
-- [ ] **Step 5: Verify the client compiles — this is the gate for the whole port**
+- [ ] **Step 3: Confirm `SimulatorMod` needs no change**
+
+`registerBean(new QuestMenuManager());` is already in `SimulatorMod.registerBeans()`, and it is
+registered after both `HudService` and `NotificationService`. Do not move it: `Mod.asyncOnLoad()`
+runs `registerBeans()` to completion before any `init()`, so the `Mod.get().getBean(...)` calls
+inside `init()` resolve regardless of the order `initBeans()` walks its `HashMap`.
+
+Verify nothing still references a deleted class:
+
+```bash
+grep -rn "QuestHudService" mod/src/main/java
+```
+
+Expected: no matches.
+
+- [ ] **Step 4: Verify the client compiles — this is the gate for the whole port**
 
 Run: `./gradlew :mod:compileJava --offline`
 Expected: **BUILD SUCCESSFUL**. The baseline is 30 errors, all from the unresolved `dev.matswuuu.beeswarm`
 package plus `QuestMenuManager`'s `new QuestHud()`.
 
-- [ ] **Step 6: Run the accumulated client suite for the first time**
+- [ ] **Step 5: Run the accumulated client suite for the first time**
 
 `QuestHudStateTest` additionally needs a **test-scoped** Gson dependency in `mod/build.gradle.kts`:
 enginex puts Gson on the compile classpath as Maven `provided`, so it is absent at test *runtime* and
@@ -1779,12 +1781,10 @@ Expected: BUILD SUCCESSFUL. This is the first moment `QuestHudStateTest` (22 tes
 direct-JDK harness, so it also validates JUnit discovery in `:mod` for the first time. The pre-existing
 `QuestListElementTest` and `GraphPathFinderTest` must still pass.
 
-- [ ] **Step 7: Commit**
+- [ ] **Step 6: Commit**
 
 ```bash
 git add mod/src/main/java/dev/matswuuu/simulator/quest/hud/QuestHud.java \
-        mod/src/main/java/dev/matswuuu/simulator/quest/hud/QuestHudService.java \
-        mod/src/main/java/dev/matswuuu/simulator/SimulatorMod.java \
         mod/src/main/java/dev/matswuuu/simulator/quest/QuestMenuManager.java
 git commit -m "feat(quest): add the quest HUD client service"
 ```
@@ -1844,7 +1844,7 @@ recognise, and the server sends nothing while no provider is registered. Verify 
 
 ```bash
 grep -n "QuestHudPayload.KEY" plugin/src/main/java/dev/matswuuu/simulator/SimulatorModule.java \
-                        mod/src/main/java/dev/matswuuu/simulator/quest/hud/QuestHudService.java
+                        mod/src/main/java/dev/matswuuu/simulator/quest/QuestMenuManager.java
 ```
 
 Expected: exactly two matches, one per module, both referencing `QuestHudPayload.KEY`. A match in
