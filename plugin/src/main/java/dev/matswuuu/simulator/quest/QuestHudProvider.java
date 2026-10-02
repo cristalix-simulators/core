@@ -128,7 +128,7 @@ public class QuestHudProvider {
         // before producing anything, and BigNumber.format already reads a null number as "0" — so "0" is
         // the same text the healthy path yields for a zero target.
         return new QuestHudPayload.Requirement(displayName,
-                clampProgress(hasTarget ? data.getProgress() : 0),
+                Math.clamp(hasTarget ? data.getProgress() : 0, 0, 1),
                 hasTarget ? data.getProgressText() : "0");
     }
 
@@ -149,15 +149,6 @@ public class QuestHudProvider {
     private static boolean hasTarget(RequirementData data) {
         BigNumber required = data.getRequired();
         return required != null && required.toDouble() != 0;
-    }
-
-    /** Forces progress into [0, 1] and normalizes -0.0, which {@code Double.compare} treats as distinct. */
-    static double clampProgress(double progress) {
-        if (Double.isNaN(progress)) {
-            return 0;
-        }
-        double clamped = Math.min(1, Math.max(0, progress));
-        return clamped == 0 ? 0 : clamped;
     }
 
     static List<QuestHudPayload.Quest> select(Map<String, List<QuestHudPayload.Requirement>> requirementsByQuest,
