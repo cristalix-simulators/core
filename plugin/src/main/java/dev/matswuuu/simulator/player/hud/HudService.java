@@ -24,6 +24,23 @@ public class HudService {
         this.messageService = messageService;
     }
 
+    /**
+     * Registers the source of one HUD value for one player.
+     *
+     * <p>The returned value is kept by reference as the previous-value cache that
+     * {@code sim:update-hud} is diffed against, so <b>a provider must not hand back live game state</b>.
+     * {@code GameResource#getValue()} is the trap: it returns the resource's own mutable
+     * {@code BigNumber}, which {@code ResourcePlayer#addResource} mutates in place. Caching that
+     * reference means the cached value changes underneath the comparison - {@code equals} sees the same
+     * object against itself, reports no change, and the HUD freezes at whatever it first displayed.
+     * Return {@code requireResource(..).getValue().copy()}, or any value that is not aliased into
+     * player state.
+     *
+     * <p>Returning {@code null}, or throwing, means "no value this tick" - see
+     * {@link #collect(Map, SimulatorPlayer)}. Prefer a formatted {@code String} where the client only
+     * renders text; a {@code BigNumber} is compared by value, so it no longer forces a resend, but it
+     * still ships its mantissa/exponent pair and leaves the formatting to the client.
+     */
     @SuppressWarnings("unchecked")
     public <T extends SimulatorPlayer> void registerDataProvider(String id, Function<T, ?> provider) {
         providers.put(id, simulatorPlayer -> provider.apply((T) simulatorPlayer));
@@ -47,10 +64,22 @@ public class HudService {
         Cache cache = new Cache(data);
         Cache existing = caches.get(simulatorPlayer.getId());
 
-        if (!cache.equals(existing)) {
-            caches.put(simulatorPlayer.getId(), cache);
+        Map<String, Object> toUpdate;
+        if (existing == null) {
+            toUpdate = data;
+        } else {
+            toUpdate = new HashMap<>();
+            data.forEach((key, value) -> {
+                if (existing.shouldUpdate(key, value)) {
+                    toUpdate.put(key, value);
+                }
+            });
+        }
 
-            var payload = new UpdateHudPayload(data);
+        caches.put(simulatorPlayer.getId(), cache);
+
+        if (!toUpdate.isEmpty()) {
+            var payload = new UpdateHudPayload(toUpdate);
             messageService.send(simulatorPlayer.getPlayer(), "sim:update-hud", payload);
         }
     }
@@ -75,6 +104,16 @@ public class HudService {
      * feature module, and {@code Function#apply} declares no checked exception, so there is nothing else to
      * catch. {@link Error} is deliberately not caught either — swallowing an {@code OutOfMemoryError} or a
      * {@code NoClassDefFoundError} into a log line would hide a broken runtime.
+     *
+     * <p>A provider that <em>answers</em> {@code null} is skipped exactly as one that throws, and for the
+     * same reason: the value would otherwise be cached as the previous one and go out on the wire, where it
+     * arrives at the client updater as {@code null} for a type it is about to dereference. Keeping the key
+     * out of the snapshot instead means {@code Cache#shouldUpdate} can never be handed a null cached
+     * value, which is what used to abort the whole poll: the {@code NullPointerException} escaped
+     * {@code updateHud}, so no provider reached any player after this one that tick and
+     * {@code caches.keySet().retainAll(onlineIds)} never ran. Unlike the catch above, this is not logged:
+     * unlike an exception it is not exceptional, and the poll runs once a second per player, so a warn line
+     * here would drown the log for a condition the client already absorbs by keeping its last snapshot.
      */
     static Map<String, Object> collect(Map<String, Function<SimulatorPlayer, ?>> providers,
                                        SimulatorPlayer simulatorPlayer) {
@@ -85,6 +124,9 @@ public class HudService {
                 o = e.getValue().apply(simulatorPlayer);
             } catch (RuntimeException ex) {
                 log.error("HUD provider failed. providerId={}, playerId={}", e.getKey(), simulatorPlayer.getId(), ex);
+                continue;
+            }
+            if (o == null) {
                 continue;
             }
             data.put(e.getKey(), o);
@@ -116,6 +158,16 @@ public class HudService {
     }
 
     private record Cache(Map<String, Object> data) {
+
+        /**
+         * {@link Objects#equals}, not {@code data.get(key).equals(value)}: a provider that answered
+         * {@code null} once would leave a null here and the receiver - never the argument - is what the
+         * old spelling dereferenced, so the poll threw instead of diffing. {@link #collect} now keeps
+         * nulls out of the snapshot entirely; this is the second line of defence for the same trap.
+         */
+        public boolean shouldUpdate(String key, Object value) {
+            return !Objects.equals(data.get(key), value);
+        }
 
     }
 
