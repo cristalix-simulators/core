@@ -4,6 +4,7 @@ import lombok.Getter;
 import lombok.NonNull;
 
 import java.text.DecimalFormat;
+import java.util.Objects;
 
 @Getter
 public final class BigNumber implements Comparable<BigNumber> {
@@ -122,6 +123,12 @@ public final class BigNumber implements Comparable<BigNumber> {
 
     private void normalize() {
         if (mantissa == 0) {
+            // Assigned rather than left alone: the guard above is also true for -0.0, and keeping it
+            // would give one value two representations. That matters now that equals compares the
+            // mantissa - Double.compare separates -0.0 from +0.0 and Object#hashCode separates them too,
+            // while compareTo reports them equal via Math.abs. Canonicalising zero to +0.0 is what
+            // keeps equals, hashCode and compareTo telling the same story.
+            mantissa = 0;
             exponent = 0;
             return;
         }
@@ -317,8 +324,38 @@ public final class BigNumber implements Comparable<BigNumber> {
         return negative ? -magnitude : magnitude;
     }
 
+    /**
+     * Compares the mantissa/exponent pair, which {@code normalize} keeps the single representation of
+     * a value, so two numbers built by different routes to the same magnitude are equal.
+     *
+     * <p>Overriding {@code equals(Object)} is what makes the {@code equals(BigNumber)} overload below
+     * resolve here instead of leaving {@code Object#equals} - reference identity - as the method every
+     * {@code Object}-typed call site runs. Without it, {@code BigNumber} was the only numeric type in
+     * the codebase whose "equal" was "same object": a HUD value rebuilt each poll compared unequal to
+     * its predecessor and was re-sent every second, and {@code BigNumber} could not be used as a map
+     * key or set element. The overload is kept for the {@code BigNumber}-typed call sites that already
+     * read better without a cast.
+     */
+    @Override
+    public boolean equals(Object other) {
+        if (this == other) return true;
+        if (!(other instanceof BigNumber)) return false;
+        BigNumber number = (BigNumber) other;
+        return mantissa == number.mantissa && exponent == number.exponent;
+    }
+
+    /**
+     * {@code Objects#hash} on the two fields {@link #equals(Object)} compares, so equal values land in
+     * the same hash bucket. Declared before {@link #equals(Object)}'s overloads it would shadow nothing
+     * - it is a distinct name - but placing it here keeps the equality contract in one block.
+     */
+    @Override
+    public int hashCode() {
+        return Objects.hash(mantissa, exponent);
+    }
+
     public boolean equals(BigNumber other) {
-        return this.mantissa == other.mantissa && this.exponent == other.exponent;
+        return equals((Object) other);
     }
 
     public boolean equals(double other) {
