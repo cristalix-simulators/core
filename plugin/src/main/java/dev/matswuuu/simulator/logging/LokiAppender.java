@@ -43,8 +43,8 @@ import java.util.zip.GZIPOutputStream;
  *
  * <p>{@link #append} only offers to a bounded queue, so the calling thread never touches the network.
  * A single daemon thread batches and pushes. When Loki is slow, down, or missing, records are dropped
- * and counted rather than buffered without limit: the server's own {@code logs/latest.log} stays the
- * durable record, and a game server tick must never wait on a log sink.
+ * and counted rather than buffered without limit: {@code logs/simulator.log} stays the durable record,
+ * and a game server tick must never wait on a log sink.
  *
  * <p>Delivery is at-most-once. A request that Loki accepted but whose response was lost, or timed out,
  * is counted as dropped rather than retried, so records are never shipped twice; {@link #shipped()} and

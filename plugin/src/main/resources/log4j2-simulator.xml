@@ -32,8 +32,10 @@
     * <Root> - the root logger is shared with the whole server. SimulatorLoggingModule never grafts
       it, and it is left in the file only to document that the file appender owns nothing global.
 
-  Named off "Console" because the server already owns SYSTEM_OUT; a plugin appender called Console
-  would either collide with a server appender or duplicate every line on stdout.
+  No console appender is declared here. The server replaces System.out with a Log4j2 IoBuilder
+  stream bound to the root logger, so a Console appender writing there renders every plugin line
+  twice; SimulatorConsoleAppender writes to file descriptor 1 instead and SimulatorLoggingModule
+  attaches it. CONSOLE_LOG_PATTERN stays here because that is where the <Properties> block lives.
 
   This file is never auto-loaded. It is named log4j2-simulator.xml on purpose - Log4j2 only
   auto-discovers log4j2.xml and log4j2-test.xml, so the file can never hijack the server's own
@@ -49,12 +51,19 @@
         <Property name="FILE_LOG_PATTERN">%d{${sys:LOG_DATEFORMAT_PATTERN}} ${sys:LOG_LEVEL_PATTERN} %pid --- [%t] %-40.40c{1.} : %m%n${sys:LOG_EXCEPTION_CONVERSION_WORD}</Property>
     </Properties>
     <Appenders>
-        <!-- additivity is false on the logger below, so this is the one and only console writer for
-             dev.matswuuu records. Without the file appender they would also stop reaching
-             logs/latest.log, so FILE_LOG_PATTERN is kept to preserve that history. -->
-        <Console name="SimulatorConsole" target="SYSTEM_OUT" follow="true">
-            <PatternLayout pattern="${sys:CONSOLE_LOG_PATTERN}" charset="UTF-8"/>
-        </Console>
+        <!-- Only the file appender is declared, because a Console appender cannot work on this
+             server. DedicatedServer replaces System.out with a Log4j2 IoBuilder stream that re-logs
+             every stdout line on the root logger, so the rendered line comes back as a new record and
+             is rendered a second time behind the server's own timestamp and level. follow="true"
+             cannot help: the redirect predates plugin loading and follow only controls stream
+             closing. SimulatorConsoleAppender writes to file descriptor 1 instead and
+             SimulatorLoggingModule attaches it to the logger below, so additivity stays false and
+             the plugin still has exactly one console writer.
+
+             additivity="false" means dev.matswuuu records stay out of logs/latest.log, the server's
+             history for its own records. They were reaching it, in the double-rendered form, only as
+             a side effect of the redirect above; now that the console no longer re-enters the root
+             logger they no longer do. logs/simulator.log is the plugin's history. -->
         <!-- Async: a file write otherwise runs on the calling thread, including the main server
              thread. SimulatorLoggingModule follows the wrapper when grafting, so the wrapped
              appender is started too. -->
@@ -74,7 +83,6 @@
     </Appenders>
     <Loggers>
         <Logger name="dev.matswuuu" level="info" additivity="false">
-            <AppenderRef ref="SimulatorConsole"/>
             <AppenderRef ref="SimulatorAsync"/>
         </Logger>
     </Loggers>
