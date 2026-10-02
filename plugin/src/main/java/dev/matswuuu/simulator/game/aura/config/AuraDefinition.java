@@ -58,7 +58,7 @@ public class AuraDefinition implements GameObjectDefinition<Aura>, HasRarityDefi
             throw new IllegalStateException("Invalid aura texture for: %s".formatted(name));
         }
 
-        this.textureDisplay = new AuraTextureDisplay();
+        this.textureDisplay = textureDisplay.copy();
         this.textureDisplay.setPath(auraTexture.getUrl());
         this.textureDisplay.setHash(auraTexture.getHash());
     }
