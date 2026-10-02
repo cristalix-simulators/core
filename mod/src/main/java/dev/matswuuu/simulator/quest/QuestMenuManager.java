@@ -1,12 +1,41 @@
 package dev.matswuuu.simulator.quest;
 
+import com.google.gson.JsonArray;
+import com.google.gson.JsonElement;
+import com.google.gson.JsonObject;
 import dev.matswuuu.message.MessageService;
 import dev.matswuuu.simulator.Bean;
+import dev.matswuuu.simulator.Mod;
+import dev.matswuuu.simulator.SimulatorMod;
+import dev.matswuuu.simulator.element.HudService;
+import dev.matswuuu.simulator.notification.NotificationService;
+import dev.matswuuu.simulator.quest.hud.QuestHud;
+import dev.matswuuu.simulator.quest.payload.QuestHudPayload;
 import dev.matswuuu.simulator.quest.payload.QuestMenuPayload;
+import gg.cristalix.enginex.Enginex;
+import gg.cristalix.enginex.render.context.type.Overlay;
+
+import java.util.LinkedHashSet;
+import java.util.Set;
 
 public class QuestMenuManager implements Bean {
 
+    private static final String STATE_KEY = "questHud";
+    private static final String HIDDEN = "hidden";
+    private static final String COLLAPSED = "collapsed";
+
     private final QuestMenu questMenu = new QuestMenu();
+    private final QuestHud questHud = new QuestHud(this);
+
+    // Which cards the player has hidden and which they have folded to their title. Presentation state,
+    // not game state: the server still owns every quest's content. Ids for quests that no longer exist
+    // are kept rather than pruned, because these sets are only ever the player's own toggles and dropping
+    // stale ids would mean depending on a quest list this bean has no business knowing about.
+    private Set<String> hidden = new LinkedHashSet<>();
+    private Set<String> collapsed = new LinkedHashSet<>();
+
+
+    private QuestHudPayload lastPayload;
 
     @Override
     public void init() {
@@ -17,6 +46,84 @@ public class QuestMenuManager implements Bean {
                     questMenu.open();
                 }
         );
+
+        JsonObject data = SimulatorMod.get().getData();
+        if (data.has(STATE_KEY)) {
+            JsonObject state = data.getAsJsonObject(STATE_KEY);
+            this.hidden = fromArray(state.getAsJsonArray(HIDDEN));
+            this.collapsed = fromArray(state.getAsJsonArray(COLLAPSED));
+        }
+
+        // HudService's updaters map is field-initialised and only read when a payload arrives, so
+        // registering during mod load is what closes the window in which "quest-hud" is an unknown id
+        // and invokeUpdater would throw IllegalStateException. That holds regardless of whether this
+        // init runs before or after HudService's own.
+        Mod.get().getBean(HudService.class)
+                .registerHudUpdater(QuestHudPayload.KEY, QuestHudPayload.class, this::apply);
+
+        Mod.get().getBean(NotificationService.class)
+                .addVisibilityListener(suppressed -> questHud.setAlpha(suppressed ? 0 : 1));
+
+        // init() runs on the mod's background load thread, and Overlay is main-thread owned: a lazy
+        // singleton over a non-volatile field, whose constructor registers a render event.
+        Enginex.getMinecraft().execute(() -> Overlay.add(questHud));
+    }
+
+    @Override
+    public void destroy() {
+        JsonObject state = new JsonObject();
+        state.add(HIDDEN, toArray(hidden));
+        state.add(COLLAPSED, toArray(collapsed));
+        SimulatorMod.get().getData().add(STATE_KEY, state);
+    }
+
+    private static JsonArray toArray(Set<String> values) {
+        JsonArray array = new JsonArray();
+        for (String value : values) {
+            array.add(value);
+        }
+        return array;
+    }
+
+    private static Set<String> fromArray(JsonArray array) {
+        Set<String> set = new LinkedHashSet<>();
+        for (JsonElement element : array) {
+            set.add(element.getAsString());
+        }
+        return set;
+    }
+
+    private void apply(QuestHudPayload payload) {
+        lastPayload = payload;
+        questHud.apply(payload, hidden, collapsed);
+    }
+
+    public void togglePin(String questId) {
+        if (hidden.contains(questId)) {
+            hidden.remove(questId);
+        } else {
+            hidden.add(questId);
+        }
+        reapply();
+    }
+
+    public void toggleCollapse(String questId) {
+        if (!collapsed.remove(questId)) {
+            collapsed.add(questId);
+        }
+        reapply();
+    }
+
+    public void toggleReveal() {
+        questHud.setRevealHidden(!questHud.isRevealHidden());
+        reapply();
+    }
+
+    /** Re-renders from the last snapshot so a toggle takes effect without waiting for the next push. */
+    private void reapply() {
+        if (lastPayload != null) {
+            questHud.apply(lastPayload, hidden, collapsed);
+        }
     }
 
 }

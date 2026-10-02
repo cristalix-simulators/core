@@ -103,7 +103,7 @@ Three layers, following the repo's existing split.
 [mod]     HudService.registerHudUpdater("quest-hud", QuestHudPayload.class, payload -> ...)
              |
              v
-         QuestHudService (Bean)
+         QuestMenuManager (Bean)
              |
              v
          QuestHud  ->  QuestHudElement  ->  QuestHudRequirementElement
@@ -301,7 +301,7 @@ Each of these is a divergence forced by simulator-core, not a preference:
 | beeswarm | simulator-core | Reason |
 |---|---|---|
 | `import dev.matswuuu.beeswarm.data.quest.QuestData` | `QuestHudPayload.Quest` | no beeswarm dependency exists |
-| `QuestService` (sprukkit `Manager`) | `QuestHudService` (`Bean`) | different client lifecycle |
+| `QuestService` (sprukkit `Manager`) | `QuestMenuManager` (`Bean`) | different client lifecycle |
 | `var` | `lombok.var` | `:mod` is Java 8; `var` is Java 10+ and a hard error |
 | `setTooltip(text, true)` | `setTooltip(text)` | the boolean is `isTooltipChatScreenOnly`; `true` hides the tooltip outside the chat screen |
 | `NumberTextFormatter.newText(...)` | `new Text(...)` | no `NumberTextFormatter` here |
@@ -322,19 +322,24 @@ uses `"Инвентарь"` etc.):
 - expand toggle `\uE40D`, tooltip `Показать требования`
 - unpin `\uE0EC`, tooltip `Открепить задание`
 
-### QuestHudService
+### QuestMenuManager
 
-`mod/src/main/java/dev/matswuuu/simulator/quest/hud/QuestHudService.java`, a `Bean` registered in
-`SimulatorMod.registerBeans()` alongside the other HUD owners.
+`mod/src/main/java/dev/matswuuu/simulator/quest/QuestMenuManager.java`, a `Bean` registered in
+`SimulatorMod.registerBeans()`. It owns both halves of the quest client UI — the menu, which is
+opened on demand, and the HUD, which is always resident. One bean rather than two: both are driven by
+the same server snapshot and both answer to the same feature, so a second owner would have split a
+lifecycle that is already shared. The `quest.hud` package still separates the elements from their
+lifecycle owner, not two owners from each other.
 
-- owns a single `QuestHud` instance
+- owns a single `QuestMenu` instance and a single `QuestHud` instance
 - `init()`:
+  - registers the `QuestMenuPayload.OPEN_MENU` listener
   - reads pin/collapse state from `SimulatorMod.get().getData()`
   - registers the HUD updater via `Mod.get().getBean(HudService.class).registerHudUpdater(...)`
   - subscribes to notification visibility (below)
   - `Enginex.getMinecraft().execute(() -> Overlay.add(questHud))`
 - `destroy()`:
-  - writes pin/collapse state back to `Mod.get().getData()`
+  - writes pin/collapse state back to `SimulatorMod.get().getData()`
   - `Overlay.remove(questHud)`
 
 `Mod.asyncOnLoad()` runs `registerBeans()` to completion before any `init()`, so
@@ -372,7 +377,7 @@ Two string arrays, keyed by quest id — simpler than beeswarm's `Multimap<Strin
 and equivalent for a two-valued enum. A quest absent from `hidden` is pinned; a quest absent from
 `collapsed` is expanded.
 
-Because `QuestHudService` never enables a card until a payload supplies it, a quest that is hidden
+Because `QuestHud` never enables a card until a payload supplies it, a quest that is hidden
 stays hidden when it reappears, and a newly available quest is pinned by default.
 
 ## Notification interaction
@@ -409,16 +414,20 @@ The existing implementation has two early-return paths that affect this:
   after the last toast finishes animating out. That matches the intended semantics: the quest HUD
   returns once the corner is actually clear.
 
-`QuestHudService.init()` subscribes via `addVisibilityListener` and toggles the HUD. The
+`QuestMenuManager.init()` subscribes via `addVisibilityListener` and toggles the HUD. The
 subscription is order-independent because the hook replays current state on registration.
 
 ## Cleanups
 
-No `QuestMenuManager` change ships. At the time the spec was written, the working tree held an uncommitted
-scratch version of that file calling `new QuestHud()` and four dead `pin`/`unpin`/`collapse`/`expand`
-privates that referenced `questMenu.pin(...)` / `questMenu.unpin(...)` — methods that do not exist on this
-repo's `QuestMenu`. That scratch was never committed, so `HEAD` was already clean and the file is absent
-from this branch's diff. `QuestHudService` owns pin/collapse now, and the reveal glyph owns re-pin.
+The HUD originally shipped as a separate `QuestHudService` bean and was later folded into
+`QuestMenuManager`; the file is gone and the merged bean owns pin/collapse, the reveal glyph, the
+snapshot reconciliation and both lifecycles. The `quest.hud` package split is unchanged and still
+means elements versus their lifecycle owner. Separately, at the time this spec was written the
+working tree held an uncommitted scratch version of `QuestMenuManager` calling `new QuestHud()` and
+four dead `pin`/`unpin`/`collapse`/`expand` privates that referenced `questMenu.pin(...)` /
+`questMenu.unpin(...)` — methods that do not exist on this repo's `QuestMenu`. That scratch was
+never committed, so `HEAD` was already clean and the file was absent from this branch's diff; the
+real implementation lives in the `quest.hud` package and leaves `QuestMenu` untouched.
 
 ## Testing
 
