@@ -142,6 +142,7 @@ import dev.matswuuu.simulator.requirement.handler.rebirth.RebirthRequirementHand
 import dev.matswuuu.simulator.requirement.handler.rebirth.RebornRequirementHandler;
 import dev.matswuuu.simulator.requirement.handler.ResourceRequirementHandler;
 import dev.matswuuu.simulator.requirement.handler.world.TeleportToWorldRequirementHandler;
+import dev.matswuuu.simulator.requirement.handler.world.WorldRequirementHandler;
 import dev.matswuuu.simulator.requirement.listener.*;
 import dev.matswuuu.simulator.restart.RestartService;
 import dev.matswuuu.simulator.restart.command.RestartCommand;
@@ -687,6 +688,7 @@ public abstract class SimulatorModule<T extends ConfigModule> extends AbstractMo
         requirementService.registerHandler(talkWithNpcRequirementHandler);
         requirementService.registerHandler(new ResourceRequirementHandler(gameObjectService));
         requirementService.registerHandler(new RebirthRequirementHandler());
+        requirementService.registerHandler(new WorldRequirementHandler(worldService));
         requirementService.registerHandler(new RebornRequirementHandler(){{
             addDelegate(QuestRequirementContext.HANDLER);
             addDelegate(GuideRequirementContext.HANDLER);

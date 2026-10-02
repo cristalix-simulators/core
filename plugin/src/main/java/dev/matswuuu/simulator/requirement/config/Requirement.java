@@ -7,6 +7,7 @@ import dev.matswuuu.simulator.requirement.config.rebirth.RebornRequirement;
 import dev.matswuuu.simulator.requirement.config.world.GoToPointRequirement;
 import dev.matswuuu.simulator.requirement.config.world.TalkWithNpcRequirement;
 import dev.matswuuu.simulator.requirement.config.world.TeleportToWorldRequirement;
+import dev.matswuuu.simulator.requirement.config.world.WorldRequirement;
 import lombok.Data;
 
 @JsonTypeInfo(
@@ -25,6 +26,7 @@ import lombok.Data;
         @JsonSubTypes.Type(value = TalkWithNpcRequirement.class, name = "talk-with-npc"),
         @JsonSubTypes.Type(value = OpenLootBoxRequirement.class, name = "open-loot-box"),
         @JsonSubTypes.Type(value = AwakeObjectRequirement.class, name = "awake-object"),
+        @JsonSubTypes.Type(value = WorldRequirement.class, name = "world"),
 })
 @Data
 public abstract class Requirement {
