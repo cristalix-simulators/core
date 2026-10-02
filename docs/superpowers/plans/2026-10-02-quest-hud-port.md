@@ -1408,16 +1408,30 @@ git commit -m "feat(quest): render a HUD card per available quest"
 
 ---
 
-### Task 7: Rewrite `QuestHud` and register the client side
+### Task 7: Rewrite `QuestHud`, add `QuestHudService`, and make `:mod` compile
 
 **Files:**
 - Modify: `mod/src/main/java/dev/matswuuu/simulator/quest/hud/QuestHud.java` (full rewrite)
+- Create: `mod/src/main/java/dev/matswuuu/simulator/quest/hud/QuestHudService.java`
 - Modify: `mod/src/main/java/dev/matswuuu/simulator/SimulatorMod.java`
 - Modify: `mod/src/main/java/dev/matswuuu/simulator/quest/QuestMenuManager.java`
 
 **Interfaces:**
-- Consumes: `QuestHudPayload` (Task 1), `QuestHudElement` (Task 6), `QuestHudState` (Task 3), `NotificationService.addVisibilityListener` (Task 4), `dev.matswuuu.simulator.element.HudService.registerHudUpdater`.
+- Consumes: `QuestHudPayload` (Task 1); `QuestHudElement` (Task 6) — ctor
+  `(String, String, Consumer<String>, Consumer<String>)`, `update(List<Requirement>)`,
+  `setDisplayName(String)`, `setPinned(boolean)`, `setCollapsed(boolean)`;
+  `QuestHudState` (Task 3) — `load`/`save`/`isPinned`/`isCollapsed`/`setPinned`/`toggleCollapsed`;
+  `NotificationService.addVisibilityListener(Consumer<Boolean>)` (Task 4);
+  `dev.matswuuu.simulator.element.HudService.registerHudUpdater`.
 - Produces: the client half of the coupled registration pair completed by Task 8.
+
+**This is the gate task.** `QuestHud.java` is the last file blocking `:mod:compileJava`, so nothing in
+`:mod` can be tested until this lands.
+
+**Two amendments from Task 6's review are binding requirements, not optional polish.** The
+`QuestHudElement` javadoc already claims a config rename reaches the client through `setDisplayName`, and
+that claim is false until this task calls it. Because the row's name refresh is a separate public setter
+rather than folded into `update`, omitting the call reintroduces that bug with a fully green suite.
 
 - [ ] **Step 1: Rewrite `QuestHud`**
 
@@ -1427,8 +1441,10 @@ Overwrite `mod/src/main/java/dev/matswuuu/simulator/quest/hud/QuestHud.java`:
 package dev.matswuuu.simulator.quest.hud;
 
 import dev.matswuuu.simulator.quest.payload.QuestHudPayload;
+import gg.cristalix.enginex.element.Text;
 import gg.cristalix.enginex.element.layout.type.VerticalLayout;
 import gg.cristalix.enginex.event.component.SocialsUpdateStateEvent;
+import gg.cristalix.enginex.event.input.MouseLeftClickEvent;
 import gg.cristalix.enginex.math.Relative;
 import gg.cristalix.enginex.math.V3;
 import lombok.AccessLevel;
@@ -1446,6 +1462,10 @@ import java.util.function.Consumer;
  * <p>The corner is shared with {@code NotificationService}, which renders in PostOverlay and would
  * otherwise draw toasts over these cards. Rather than negotiating space, {@link #setSuppressed} hands
  * the corner over: the HUD is hidden for as long as anything is showing.
+ *
+ * <p>Hiding a card is only reversible through {@link #setRevealHidden}. Unpinning disables the card, and
+ * a disabled EngineX element neither renders nor dispatches clicks — so without a way to reveal the
+ * hidden ones, an unpin would be a one-way door whose state outlives the session.
  */
 @FieldDefaults(level = AccessLevel.PRIVATE, makeFinal = true)
 public class QuestHud extends VerticalLayout {
@@ -1453,30 +1473,43 @@ public class QuestHud extends VerticalLayout {
     private static final double SOCIALS_OFFSET = -80;
     private static final double X = -16;
     private static final double Y = 16;
+    private static final String REVEAL_GLYPH = "\uE3FE";
+    private static final String HIDE_GLYPH = "\uE3F2";
+    private static final String REVEAL_TOOLTIP = "Показать откреплённые задания";
+    private static final String HIDE_TOOLTIP = "Скрыть откреплённые задания";
 
     Map<String, QuestHudElement> questMap;
     Consumer<String> onTogglePin;
     Consumer<String> onToggleCollapse;
+    Runnable onToggleReveal;
+    Text revealText;
+    boolean revealHidden;
+    boolean anyHidden;
 
-    public QuestHud(Consumer<String> onTogglePin, Consumer<String> onToggleCollapse) {
+    public QuestHud(Consumer<String> onTogglePin,
+                    Consumer<String> onToggleCollapse,
+                    Runnable onToggleReveal) {
         this.questMap = new LinkedHashMap<>();
         this.onTogglePin = onTogglePin;
         this.onToggleCollapse = onToggleCollapse;
+        this.onToggleReveal = onToggleReveal;
 
         setSpacing(10);
         setPos(new V3(X, Y));
         setOriginAndAlign(Relative.TOP_RIGHT);
         setSkipRenderWhenPlayerListOpen(true);
 
+        // Only enabled while something is actually hidden, so the glyph costs nothing in the common case.
+        this.revealText = new Text(HIDE_GLYPH)
+                .setTooltip(HIDE_TOOLTIP)
+                .setOriginAndAlign(Relative.LEFT);
+        revealText.registerEvent(MouseLeftClickEvent.class, event -> onToggleReveal.run());
+        addChild(revealText);
+
         registerEvent(SocialsUpdateStateEvent.class,
                 event -> setPosX(event.isMenuOpened() ? SOCIALS_OFFSET : X));
     }
 
-    /**
-     * Reconciles the rendered cards against a snapshot: cards for quests that have left are removed,
-     * new quests get a card, and known quests have their requirements refreshed. Applying pin and
-     * collapse on every payload is what makes the state survive a quest leaving and coming back.
-     */
     /**
      * Reconciles the rendered cards against a snapshot.
      *
@@ -1484,6 +1517,9 @@ public class QuestHud extends VerticalLayout {
      * initializer, and Gson only overwrites fields present in the JSON. {@code mod}'s
      * {@code HudService.invokeUpdater} neither null-checks nor catches, so a null list would surface
      * as a client crash rather than a degraded HUD — clear the cards instead.
+     *
+     * <p>Applying pin and collapse on every payload is what makes the state survive a quest leaving
+     * and coming back.
      */
     public void apply(QuestHudPayload payload, QuestHudState state) {
         if (payload == null || payload.getQuests() == null) {
@@ -1507,19 +1543,34 @@ public class QuestHud extends VerticalLayout {
             }
         }
 
+        anyHidden = false;
         for (Map.Entry<String, QuestHudPayload.Quest> entry : incoming.entrySet()) {
+            String questId = entry.getKey();
             val quest = entry.getValue();
-            val element = questMap.get(entry.getKey());
+            val element = questMap.get(questId);
             if (element == null) {
                 element = new QuestHudElement(
-                        entry.getKey(), quest.getDisplayName(), onTogglePin, onToggleCollapse);
-                questMap.put(entry.getKey(), element);
+                        questId, quest.getDisplayName(), onTogglePin, onToggleCollapse);
+                questMap.put(questId, element);
                 addChild(element);
             }
+            // Required, not optional: the title and each row's name are constructor-only on the
+            // element, so without this a config rename never reaches the screen.
+            element.setDisplayName(quest.getDisplayName());
             element.update(quest.getRequirements());
-            element.setPinned(state.isPinned(entry.getKey()));
-            element.setCollapsed(state.isCollapsed(entry.getKey()));
+
+            boolean pinned = state.isPinned(questId);
+            if (!pinned) {
+                anyHidden = true;
+            }
+            // While revealing, hidden cards stay enabled so their unpin glyph is clickable again.
+            element.setPinned(pinned || revealHidden);
+            element.setCollapsed(state.isCollapsed(questId));
         }
+
+        revealText.setEnabled(anyHidden);
+        revealText.setValue(revealHidden ? HIDE_GLYPH : REVEAL_GLYPH);
+        revealText.setTooltip(revealHidden ? HIDE_TOOLTIP : REVEAL_TOOLTIP);
     }
 
     private void clear() {
@@ -1527,6 +1578,20 @@ public class QuestHud extends VerticalLayout {
             removeChild(element);
         }
         questMap.clear();
+        anyHidden = false;
+        revealText.setEnabled(false);
+    }
+
+    /**
+     * Reveals the hidden cards so they can be re-pinned. Flipping this needs no new payload: the
+     * caller re-renders from the last snapshot.
+     */
+    public void setRevealHidden(boolean revealHidden) {
+        this.revealHidden = revealHidden;
+    }
+
+    public boolean isRevealHidden() {
+        return revealHidden;
     }
 
     /**
@@ -1580,7 +1645,7 @@ public class QuestHudService implements Bean {
     public void init() {
         state.load(SimulatorMod.get().getData());
 
-        questHud = new QuestHud(this::togglePin, this::toggleCollapse);
+        questHud = new QuestHud(this::togglePin, this::toggleCollapse, this::toggleReveal);
 
         // Registering here is safe against HudService's listener: Mod runs every bean's init in one
         // synchronous loop, so no payload can arrive between the two registrations.
@@ -1623,6 +1688,11 @@ public class QuestHudService implements Bean {
         reapply();
     }
 
+    private void toggleReveal() {
+        questHud.setRevealHidden(!questHud.isRevealHidden());
+        reapply();
+    }
+
     /** Re-renders from the last snapshot so a toggle takes effect without waiting for the next push. */
     private void reapply() {
         if (questHud != null && lastPayload != null) {
@@ -1631,9 +1701,6 @@ public class QuestHudService implements Bean {
     }
 }
 ```
-
-Re-rendering from `lastPayload` rather than poking the rendered card: re-running `QuestHud.apply` is
-idempotent, since known quests update their rows in place instead of rebuilding.
 
 - [ ] **Step 3: Register the bean**
 
@@ -1680,17 +1747,22 @@ an `AbstractCanvasMenu` graph canvas exposing only `open()` and `setPayload()`. 
 `Overlay.add(questMenu)` line added in the working tree: `AbstractCanvasMenu` installs its own root
 element through `GuiScreenResize`, so adding the screen to `Overlay` too risks a double render.
 
-- [ ] **Step 5: Verify the client compiles**
+The re-pin affordance deliberately lives on the HUD, not the menu: `QuestMenu` is an 847-line graph
+canvas and this port is scoped to the HUD.
+
+- [ ] **Step 5: Verify the client compiles — this is the gate for the whole port**
 
 Run: `./gradlew :mod:compileJava --offline`
-Expected: **BUILD SUCCESSFUL**. This is the primary gate for the whole port — the baseline is 30
-errors from the unresolved `dev.matswuuu.beeswarm` package.
+Expected: **BUILD SUCCESSFUL**. The baseline is 30 errors, all from the unresolved `dev.matswuuu.beeswarm`
+package plus `QuestMenuManager`'s `new QuestHud()`.
 
-- [ ] **Step 6: Run the client tests**
+- [ ] **Step 6: Run the accumulated client suite for the first time**
 
 Run: `./gradlew :mod:test --offline`
-Expected: BUILD SUCCESSFUL, including the pre-existing `QuestListElementTest` and
-`GraphPathFinderTest`.
+Expected: BUILD SUCCESSFUL. This is the first moment `QuestHudStateTest` (22 tests),
+`QuestHudRequirementElementTest` (6) and `QuestHudElementTest` (9) execute under Gradle rather than on a
+direct-JDK harness, so it also validates JUnit discovery in `:mod` for the first time. The pre-existing
+`QuestListElementTest` and `GraphPathFinderTest` must still pass.
 
 - [ ] **Step 7: Commit**
 
@@ -1702,8 +1774,7 @@ git add mod/src/main/java/dev/matswuuu/simulator/quest/hud/QuestHud.java \
 git commit -m "feat(quest): add the quest HUD client service"
 ```
 
-**Do not deploy at this point.** The server half is Task 8, and the two halves are a coupled pair —
-see that task.
+**Do not deploy at this point.** The server half is Task 8, and the two halves are a coupled pair.
 
 ---
 
@@ -1782,9 +1853,15 @@ Not covered by any automated test, and not covered by CI. With the server and a 
 3. Trigger a toast. The HUD should vanish for as long as the toast is up and return once it is gone.
 4. Click the collapse glyph. The requirement rows fold away; the tooltip reads "Показать требования".
    Hover it — the tooltip must be visible without holding the chat screen.
-5. Click the unpin glyph. The card disappears.
-6. Reconnect. The pinned and collapsed choices must persist.
-7. Complete a quest's requirements. It should drop off the HUD on the next update tick.
+5. Click the unpin glyph. The card disappears, and the reveal glyph appears at the top of the stack.
+6. Click the reveal glyph. The hidden cards come back, still clickable.
+7. Click unpin again on the reappeared card. This is the round trip that must work — unpin has to be
+   reversible, because the hidden state is persisted and a disabled EngineX element dispatches no clicks.
+8. Reconnect. The pinned and collapsed choices must persist.
+9. Edit a quest's `displayName` in config and reload. The card's title, and each requirement row's name,
+   must update **without** the card being rebuilt or the quest leaving the screen. Nothing but this step
+   covers it: deleting the `setDisplayName` call compiles clean and fails silently.
+10. Complete a quest's requirements. It should drop off the HUD on the next update tick.
 
 ## Notes for the executor
 
