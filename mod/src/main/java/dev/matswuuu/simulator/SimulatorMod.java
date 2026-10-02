@@ -23,6 +23,7 @@ import dev.matswuuu.simulator.lootbox.option.LootBoxOption;
 import dev.matswuuu.simulator.notification.NotificationService;
 import dev.matswuuu.simulator.player.InventoryMenuManager;
 import dev.matswuuu.simulator.quest.QuestMenuManager;
+import dev.matswuuu.simulator.quest.hud.QuestHudService;
 import dev.matswuuu.simulator.rebirth.RebirthMenuManager;
 import dev.matswuuu.simulator.settings.KeyBind;
 import dev.matswuuu.simulator.shop.ShopMenuManager;
@@ -106,6 +107,7 @@ public abstract class SimulatorMod extends Mod {
         registerBean(new WorldTeleportMenuManager());
         registerBean(new EventMenuManager());
         registerBean(new QuestMenuManager());
+        registerBean(new QuestHudService());
         registerBean(new ShopMenuManager());
         registerBean(new GlossaryMenuManager());
         registerBean(new GuideMenuManager());
