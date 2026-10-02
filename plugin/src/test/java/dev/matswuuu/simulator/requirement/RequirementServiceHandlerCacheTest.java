@@ -183,4 +183,51 @@ class RequirementServiceHandlerCacheTest {
         assertSame(forAwakeObject, service.findHandler(new ContextA(), new AwakeObjectRequirement()));
         assertSame(forGoToPoint, service.findHandler(new ContextA(), new GoToPointRequirement()));
     }
+
+    @Test
+    void keysIncludeTheContextAsWellAsTheRequirementType() {
+        GoToPointHandler forContextA = new GoToPointHandler();
+        ContextBHandler forContextB = new ContextBHandler();
+        RequirementService service = new RequirementService();
+        service.registerHandler(forContextA);
+        service.registerHandler(forContextB);
+
+        // The mirror of keysIncludeTheRequirementTypeAsWellAsTheContext: same requirement type, two contexts.
+        // A key built from the requirement class alone passes that test and this one fails, because
+        // AbstractRequirementHandler#supports also consults its delegates, which differ per context. The
+        // symptom of dropping the context half is not a crash but a quest's requirement being resolved
+        // through the guide's handler - the exact confusion the key exists to prevent, so it cannot be
+        // caught by assertSame alone; each context has to be asked while the other's entry is cached.
+        GoToPointRequirement requirement = new GoToPointRequirement();
+        assertSame(forContextA, service.findHandler(new ContextA(), requirement));
+        assertSame(forContextB, service.findHandler(new ContextB(), requirement));
+        assertSame(forContextA, service.findHandler(new ContextA(), requirement));
+        assertSame(forContextB, service.findHandler(new ContextB(), requirement));
+    }
+
+    @Test
+    void aNullArgumentIsReportedInTheFailureMessageRatherThanAsAnNpe() {
+        // The miss message reads context.getClass() and requirement.getClass() to say which pair failed, so a
+        // null argument has to render as "null" there: reading the class instead trades the
+        // IllegalStateException this reports for a NullPointerException thrown from the failure path itself.
+        //
+        // Both lookups are misses, which takes two arrangements. GenericUtils.match skips null arguments, so
+        // a null context matches every handler and a null requirement matches every handler of that context -
+        // neither reaches the throw on its own, and a null/null lookup matches everything and returns.
+        RequirementService nullContext = new RequirementService();
+        nullContext.registerHandler(new GoToPointHandler());
+        // GoToPointHandler declares ContextA, so only the requirement rules it out here.
+        IllegalStateException missingContext = assertThrows(IllegalStateException.class,
+                () -> nullContext.findHandler(null, new AwakeObjectRequirement()));
+        assertTrue(missingContext.getMessage().contains("null and "), missingContext.getMessage());
+        assertTrue(missingContext.getMessage().contains("AwakeObjectRequirement"), missingContext.getMessage());
+
+        RequirementService nullRequirement = new RequirementService();
+        nullRequirement.registerHandler(new ContextBHandler());
+        // ContextBHandler declares ContextB, so only the context rules it out here.
+        IllegalStateException missingRequirement = assertThrows(IllegalStateException.class,
+                () -> nullRequirement.findHandler(new ContextA(), null));
+        assertTrue(missingRequirement.getMessage().contains("ContextA and null"),
+                missingRequirement.getMessage());
+    }
 }

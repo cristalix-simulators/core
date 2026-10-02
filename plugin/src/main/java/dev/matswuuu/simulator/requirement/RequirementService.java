@@ -66,7 +66,11 @@ public class RequirementService {
                 })
                 .orElseThrow(() -> new IllegalStateException(
                         "No RequirementHandler was found for %s and %s. Either the requirement type has no "
-                                .formatted(context.getClass(), requirement.getClass())
+                                // The classes are read inside the message builder, so a null argument would
+                                // trade the IllegalStateException this reports for a NullPointerException
+                                // thrown from the failure path itself.
+                                .formatted(context == null ? "null" : context.getClass(),
+                                        requirement == null ? "null" : requirement.getClass())
                                 + "handler, or the handler was registered without a delegate for this context."
                                 + " Progress-backed handlers are delegated per context; state-derived ones "
                                 + "(resource, rebirth) declare the context type themselves."
