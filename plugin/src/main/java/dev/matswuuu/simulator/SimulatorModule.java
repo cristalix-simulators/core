@@ -145,12 +145,14 @@ import dev.matswuuu.simulator.requirement.handler.world.TeleportToWorldRequireme
 import dev.matswuuu.simulator.requirement.listener.*;
 import dev.matswuuu.simulator.restart.RestartService;
 import dev.matswuuu.simulator.restart.command.RestartCommand;
+import dev.matswuuu.simulator.quest.QuestHudProvider;
 import dev.matswuuu.simulator.quest.QuestMenu;
 import dev.matswuuu.simulator.quest.QuestRequirementContext;
 import dev.matswuuu.simulator.quest.QuestService;
 import dev.matswuuu.simulator.quest.command.QuestCommand;
 import dev.matswuuu.simulator.quest.listener.ClaimQuestPayloadListener;
 import dev.matswuuu.simulator.quest.listener.PlayerFlexibleNpcInteractQuestEventListener;
+import dev.matswuuu.simulator.quest.payload.QuestHudPayload;
 import dev.matswuuu.simulator.rebirth.RebirthMenu;
 import dev.matswuuu.simulator.rebirth.RebirthService;
 import dev.matswuuu.simulator.rebirth.listener.PlayerFlexibleNpcInteractRebirthEventListener;
@@ -266,6 +268,7 @@ public abstract class SimulatorModule<T extends ConfigModule> extends AbstractMo
     protected RestartService restartService;
     protected ChatService chatService;
     protected QuestService questService;
+    protected QuestHudProvider questHudProvider;
     protected BattlePassService battlePassService;
     protected BoosterService boosterService;
     protected VisualObjectService visualObjectService;
@@ -668,6 +671,9 @@ public abstract class SimulatorModule<T extends ConfigModule> extends AbstractMo
         Bukkit.getScheduler().runTaskTimer(plugin, battlePassService::resetAllQuests, 0, 1200);
         this.battlePassMenu = new BattlePassMenu(requirementService, battlePassService, donateService, configModule.getBattlePassConfig());
         this.hudService = new HudService(messageService);
+        this.questHudProvider = new QuestHudProvider(questService, requirementService);
+        this.hudService.registerDataProvider(
+                QuestHudPayload.KEY, player -> questHudProvider.snapshot(player));
         Bukkit.getScheduler().runTaskTimer(plugin, () -> hudService.updateHud(), 0, 20);
         this.teleportWorldMenu = new TeleportWorldMenu(worldService, messageService);
         this.glossaryService.registerDetailsProvider(new LootBoxDetailsProvider(lootBoxService, worldService));
