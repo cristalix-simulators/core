@@ -17,6 +17,11 @@ import org.junit.jupiter.api.BeforeAll;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 
+import org.w3c.dom.Document;
+import org.w3c.dom.Element;
+import org.w3c.dom.NamedNodeMap;
+import org.w3c.dom.NodeList;
+
 import java.io.InputStream;
 import java.net.URL;
 import java.util.ArrayDeque;
@@ -26,8 +31,11 @@ import java.util.List;
 import java.util.Map;
 import java.util.Set;
 
+import javax.xml.parsers.DocumentBuilderFactory;
+
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
+import static org.junit.jupiter.api.Assertions.assertNotEquals;
 import static org.junit.jupiter.api.Assertions.assertNotNull;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
@@ -60,11 +68,13 @@ class SimulatorLoggingConfigTest {
     @DisplayName("declares exactly the one logger the module grafts")
     void declaresSinglePluginLogger() {
         assertEquals(Set.of(LOGGER), parsed.getLoggers().keySet());
-        // additivity is false: the plugin owns its console appender, so inheriting the server's would
-        // print every record twice. logs/latest.log is covered by the file appender instead.
+        // additivity is false: the plugin dispatches to its own appenders only. The console appender
+        // is attached in code, to file descriptor 1, and the file appender is here because
+        // logs/simulator.log is the plugin's history - records left logs/latest.log with the console
+        // appender that was the only reason they ever reached it.
         assertFalse(parsed.getLoggers().get(LOGGER).isAdditive());
-        assertEquals(Set.of("SimulatorConsole", "SimulatorAsync"),
-                parsed.getLoggers().get(LOGGER).getAppenders().keySet());
+        // No SimulatorConsole ref: SimulatorLoggingModule attaches that one after grafting.
+        assertEquals(Set.of("SimulatorAsync"), parsed.getLoggers().get(LOGGER).getAppenders().keySet());
     }
 
     @Test
@@ -124,16 +134,67 @@ class SimulatorLoggingConfigTest {
     }
 
     @Test
+    @DisplayName("declares no console appender, which the server renders a second time")
+    void declaresNoConsoleAppender() throws Exception {
+        // Regression guard, and the assertion this file previously lacked. DedicatedServer replaces
+        // System.out with a Log4j2 IoBuilder stream bound to the root logger, so every line written
+        // there returns as a new record: a Console appender has its already-rendered line rendered
+        // again behind the server's own timestamp and level. follow="true" cannot prevent it, because
+        // the redirect happens before any plugin is loaded and follow only controls stream closing.
+        //
+        // Console exposes no accessor for its target, so the XML document is asserted on directly
+        // rather than the appenders the parser built from it.
+        assertNoConsoleAppender(document().getDocumentElement());
+        // The DOM guard cannot see anything the plugin builds in code, and this cannot see what the
+        // XML only spells indirectly; a console appender has to fail both to slip through.
+        assertFalse(parsed.getAppenders().keySet().contains("SimulatorConsole"),
+                "the parsed configuration built a SimulatorConsole appender");
+    }
+
+    private static Document document() throws Exception {
+        DocumentBuilderFactory factory = DocumentBuilderFactory.newInstance();
+        try (InputStream in = SimulatorLoggingConfigTest.class.getResourceAsStream(CONFIG)) {
+            assertNotNull(in, CONFIG + " is missing from the plugin resources");
+            return factory.newDocumentBuilder().parse(in);
+        }
+    }
+
+    private static void assertNoConsoleAppender(Element element) {
+        assertNotEquals("Console", element.getTagName(),
+                "a Console appender renders every record twice on this server");
+        NamedNodeMap attributes = element.getAttributes();
+        for (int i = 0; i < attributes.getLength(); i++) {
+            String value = attributes.item(i).getNodeValue();
+            assertNotEquals("SYSTEM_OUT", value,
+                    "<" + element.getTagName() + " " + attributes.item(i).getNodeName()
+                            + "> writes to System.out, which the server re-logs");
+            assertNotEquals("SYSTEM_ERR", value,
+                    "<" + element.getTagName() + " " + attributes.item(i).getNodeName()
+                            + "> writes to System.err, which the server re-logs");
+        }
+        NodeList children = element.getChildNodes();
+        for (int i = 0; i < children.getLength(); i++) {
+            if (children.item(i) instanceof Element child) {
+                assertNoConsoleAppender(child);
+            }
+        }
+    }
+
+    @Test
     @DisplayName("the console pattern colours, the file pattern never does")
     void onlyTheConsolePatternEmitsAnsi() {
         String console = property("CONSOLE_LOG_PATTERN");
         String file = property("FILE_LOG_PATTERN");
+        // The console pattern is no longer read off an XML layout, since there is no console appender
+        // in the file. SimulatorConsoleAppenderTest covers the layout the module builds from it.
         assertTrue(console.contains("%style") || console.contains("%highlight"), console);
+        assertFalse(console.contains("${"), "unresolved: " + console);
         assertFalse(file.contains("%style"), file);
         assertFalse(file.contains("%highlight"), file);
-        // An unset ${sys:CONSOLE_LOG_CHARSET} makes Log4j answer an unresolvable charset with an
-        // IllegalCharsetNameException stack trace at boot, so the charset is pinned, not looked up.
-        assertEquals("UTF-8", layoutOf("SimulatorConsole").getCharset().name());
+        // Spring's charset="${sys:CONSOLE_LOG_CHARSET}" is unset here, and Log4j answers an
+        // unresolvable charset with an IllegalCharsetNameException stack trace at boot, so the file
+        // appender pins its own. The console layout has no XML to sit in: SimulatorConsoleAppender
+        // pins UTF-8 on it, which its own test asserts.
         assertEquals("UTF-8", layoutOf("SimulatorFile").getCharset().name());
     }
 

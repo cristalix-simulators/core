@@ -2,10 +2,12 @@ package dev.matswuuu.simulator.logging;
 
 import dev.matswuuu.simulator.AppModule;
 import lombok.extern.slf4j.Slf4j;
+import org.apache.logging.log4j.Level;
 import org.apache.logging.log4j.LogManager;
 import org.apache.logging.log4j.core.Appender;
 import org.apache.logging.log4j.core.LoggerContext;
 import org.apache.logging.log4j.core.appender.AsyncAppender;
+import org.apache.logging.log4j.core.appender.WriterAppender;
 import org.apache.logging.log4j.core.config.AbstractConfiguration;
 import org.apache.logging.log4j.core.config.Configuration;
 import org.apache.logging.log4j.core.config.ConfigurationSource;
@@ -30,8 +32,14 @@ import java.util.Set;
  * any plugin class exists, and never reconfigures it afterwards. Replacing it from a plugin is
  * therefore only possible at the cost of the server's console appender and {@code logs/latest.log},
  * which is why this module grafts the plugin's appenders onto the live global {@link Configuration}
- * instead. Every record written through the server's SLF4J binding then reaches both the plugin's
- * dedicated file and the server's own appenders.
+ * instead. A record logged under a logger this module owns reaches the plugin's own file, its own
+ * console appender and the optional Loki appender, and nothing else: the grafted logger declares
+ * {@code additivity="false"}, so the server's console and {@code logs/latest.log} keep only the
+ * server's own records.
+ *
+ * <p>The console appender is built in code rather than declared in the XML, because on this server
+ * {@code System.out} is a Log4j2 re-entry stream and a {@code Console} appender writing there renders
+ * every plugin line twice. See {@link SimulatorConsoleAppender}.
  *
  * <p>The configuration is the {@code log4j2-simulator.xml} bundled in the plugin jar. There is no
  * on-disk override: editing it requires a rebuild, and a file dropped in the plugin data folder is
@@ -54,6 +62,12 @@ public class SimulatorLoggingModule implements AppModule {
      * parsed configuration, not live: the <Properties> block belongs to the plugin's file.
      */
     static final String LOKI_LOG_PATTERN = "${FILE_LOG_PATTERN}";
+    /**
+     * The pattern console records are rendered with, and the only remaining reason the plugin's file
+     * declares a {@code <Properties>} block of its own. Resolved against the parsed configuration, not
+     * live, exactly like {@link #LOKI_LOG_PATTERN}.
+     */
+    static final String CONSOLE_LOG_PATTERN = "${CONSOLE_LOG_PATTERN}";
 
     /** Becomes the {@code app} label when LOKI_APP is unset. Null is fine. */
     private final String namespace;
@@ -179,6 +193,7 @@ public class SimulatorLoggingModule implements AppModule {
             live.addLogger(name, logger);
             graftedLoggers.add(name);
         }
+        attachConsole(parsed, live, loggers);
         attachLoki(parsed, loggers);
         context.updateLoggers(live);
 
@@ -188,6 +203,58 @@ public class SimulatorLoggingModule implements AppModule {
         }
         log.info("Simulator logging installed. config={} loggerCount={} appenderCount={}",
                 config, graftedLoggers.size(), graftedAppenders.size());
+    }
+
+    /**
+     * Attaches the plugin's console appender to the live configuration.
+     *
+     * <p>It cannot be declared in the XML at all: {@code System.out} is a Log4j2 re-entry stream on
+     * this server, so a {@code Console} appender writing there renders every record twice. See
+     * {@link SimulatorConsoleAppender}, which also explains why there is no XML spelling of it.
+     *
+     * <p>A failure here must cost the console line and nothing else, so this swallows rather than
+     * propagates: the file appender is already grafted by the time it runs. {@link LinkageError} is
+     * caught for the reason {@link #init()} catches {@link Throwable} at all - a class the server jar
+     * does not carry fails to link, and init() answers that by tearing the whole graft down.
+     */
+    private void attachConsole(Configuration parsed, Configuration live, List<LoggerConfig> loggers) {
+        List<LoggerConfig> targets = loggers.stream()
+                .filter(logger -> live.getLoggers().containsKey(logger.getName()))
+                .toList();
+        if (targets.isEmpty()) {
+            log.warn("Simulator console disabled. reason=no-plugin-logger-to-attach-to");
+            return;
+        }
+        // Resolved against the parsed configuration, not live: the <Properties> block belongs to the
+        // plugin's own file. live is the server's configuration and knows nothing about it.
+        String pattern = parsed.getStrSubstitutor().replace(CONSOLE_LOG_PATTERN);
+        if (pattern.contains("${")) {
+            log.warn("Simulator console disabled. reason={} did not resolve to a pattern", CONSOLE_LOG_PATTERN);
+            return;
+        }
+        if (live.getAppenders().containsKey(SimulatorConsoleAppender.NAME)) {
+            log.warn("Console appender skipped. name={} reason=already-registered-by-server",
+                    SimulatorConsoleAppender.NAME);
+            return;
+        }
+        WriterAppender appender = null;
+        try {
+            appender = SimulatorConsoleAppender.create(live, pattern);
+            // Bookkeeping before start(), not after: a started appender holds a manager in Log4j's
+            // JVM-global registry, so a failure from here on has to leave destroy() something to stop.
+            graftedAppenders.add(appender);
+            appender.start();
+            live.addAppender(appender);
+            for (LoggerConfig logger : targets) {
+                logger.addAppender(appender, Level.ALL, null);
+            }
+        } catch (Exception | LinkageError e) {
+            // Harmless on an appender that was never started, which is the likely case here.
+            if (appender != null) {
+                appender.stop();
+            }
+            log.warn("Simulator console disabled. reason=attach-failed error={}", e.toString());
+        }
     }
 
     /**
@@ -243,15 +310,21 @@ public class SimulatorLoggingModule implements AppModule {
                     .withPattern(pattern)
                     .build();
             lokiAppender = new LokiAppender(LOKI_APPENDER, null, layout, lokiConfig);
+            // Bookkeeping before start(), not after: a started appender holds a manager in Log4j's
+            // JVM-global registry, so a failure from here on has to leave destroy() something to stop.
+            graftedAppenders.add(lokiAppender);
             lokiAppender.start();
             live.addAppender(lokiAppender);
-            graftedAppenders.add(lokiAppender);
             // append() is a queue offer, so unlike the file appender this needs no Async wrapper.
             // Only the level on the appender matters: raising the LoggerConfig would widen the
             // dedicated file too, which is not what an operator asking for a Loki knob wants.
             logger.addAppender(lokiAppender, lokiConfig.minLevel(), null);
             log.info("Loki shipping enabled. config={} minLevel={}", lokiConfig, lokiConfig.minLevel());
-        } catch (Exception e) {
+        } catch (Exception | LinkageError e) {
+            // Harmless on an appender that was never started, which is the likely case here.
+            if (lokiAppender != null) {
+                lokiAppender.stop();
+            }
             log.warn("Loki shipping disabled. reason={} error={}", lokiConfig, e.toString());
         }
     }
