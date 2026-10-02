@@ -10,7 +10,6 @@ import dev.matswuuu.simulator.quest.payload.QuestMenuPayload.Reward;
 import dev.matswuuu.simulator.requirement.RequirementData;
 import dev.matswuuu.simulator.requirement.RequirementDescription;
 import dev.matswuuu.simulator.reward.RewardDescription;
-import dev.matswuuu.simulator.util.Description;
 import gg.cristalix.enginex.color.palette.Palette;
 import gg.cristalix.enginex.element.Rectangle;
 import gg.cristalix.enginex.element.Text;

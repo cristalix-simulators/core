@@ -12,7 +12,6 @@ import dev.matswuuu.simulator.player.SimulatorPlayer;
 import dev.matswuuu.simulator.requirement.RequirementService;
 import dev.matswuuu.simulator.requirement.config.Requirement;
 import dev.matswuuu.simulator.guide.GuideRequirementContext;
-import dev.matswuuu.simulator.util.Description;
 import gg.cristalix.wada.Wada;
 import gg.cristalix.wada.component.target.common.TargetContent;
 import gg.cristalix.wada.component.target.common.TargetDisplay;

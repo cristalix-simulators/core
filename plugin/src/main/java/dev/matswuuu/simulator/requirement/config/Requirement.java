@@ -7,7 +7,6 @@ import dev.matswuuu.simulator.requirement.config.rebirth.RebornRequirement;
 import dev.matswuuu.simulator.requirement.config.world.GoToPointRequirement;
 import dev.matswuuu.simulator.requirement.config.world.TalkWithNpcRequirement;
 import dev.matswuuu.simulator.requirement.config.world.TeleportToWorldRequirement;
-import dev.matswuuu.simulator.util.Description;
 import lombok.Data;
 
 @JsonTypeInfo(
@@ -31,6 +30,5 @@ import lombok.Data;
 public abstract class Requirement {
 
     private String id;
-    private Description description = Description.builder().build();
 
 }

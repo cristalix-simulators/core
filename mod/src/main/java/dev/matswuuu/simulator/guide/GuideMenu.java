@@ -7,7 +7,6 @@ import dev.matswuuu.simulator.guide.payload.OpenGuideMenuPayload;
 import dev.matswuuu.simulator.guide.payload.OpenGuideMenuPayload.Stage;
 import dev.matswuuu.simulator.requirement.RequirementData;
 import dev.matswuuu.simulator.requirement.RequirementDescription;
-import dev.matswuuu.simulator.util.Description;
 import dev.xdark.clientapi.render.font.Font;
 import gg.cristalix.enginex.Enginex;
 import gg.cristalix.enginex.animation.Animation;

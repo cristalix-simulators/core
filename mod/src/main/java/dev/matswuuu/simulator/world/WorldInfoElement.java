@@ -5,7 +5,6 @@ import dev.matswuuu.simulator.element.CompoundDisplay;
 import dev.matswuuu.simulator.element.menu.AbstractMenu;
 import dev.matswuuu.simulator.requirement.RequirementData;
 import dev.matswuuu.simulator.requirement.RequirementDescription;
-import dev.matswuuu.simulator.util.Description;
 import dev.matswuuu.simulator.world.payload.OpenTeleportWorldMenuPayload;
 import dev.matswuuu.simulator.world.payload.RequestWorldDataPayload;
 import gg.cristalix.enginex.color.palette.ButtonColor;

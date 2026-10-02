@@ -10,7 +10,6 @@ import dev.matswuuu.simulator.rebirth.config.RebirthTalentNode;
 import dev.matswuuu.simulator.reward.RewardDescription;
 import dev.matswuuu.simulator.reward.RewardService;
 import dev.matswuuu.simulator.reward.config.Reward;
-import dev.matswuuu.simulator.util.Description;
 import dev.matswuuu.simulator.util.Humanizer;
 import dev.matswuuu.wada.WadaAddons;
 import dev.matswuuu.wada.menu.donate.IDonateMenuModule;
