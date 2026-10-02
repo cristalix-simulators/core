@@ -8,6 +8,7 @@ import dev.matswuuu.simulator.requirement.RequirementData;
 import dev.matswuuu.simulator.requirement.RequirementDescription;
 import dev.matswuuu.simulator.util.Description;
 import dev.xdark.clientapi.render.font.Font;
+import gg.cristalix.enginex.Enginex;
 import gg.cristalix.enginex.color.palette.Palette;
 import gg.cristalix.enginex.element.Text;
 import gg.cristalix.enginex.element.carved.CarvedRectangle;
@@ -26,7 +27,12 @@ public class QuestTooltip extends AbstractTooltip<VerticalLayout> {
     public static final QuestTooltip INSTANCE = new QuestTooltip();
 
     static {
-        PostOverlay.add(INSTANCE.getElement());
+        // This runs on whichever thread first touches the class, and PostOverlay is main-thread owned:
+        // a lazy singleton over a non-volatile field, whose constructor registers a render event.
+        // Element resolved here, only the add deferred, so the lambda does not depend on class
+        // initialisation still being in flight on the touching thread.
+        VerticalLayout element = INSTANCE.getElement();
+        Enginex.getMinecraft().execute(() -> PostOverlay.add(element));
     }
 
     private final Text nameText;
