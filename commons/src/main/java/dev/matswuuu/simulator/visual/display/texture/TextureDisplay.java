@@ -28,6 +28,8 @@ public class TextureDisplay implements Display {
     protected void copyTo(TextureDisplay target) {
         target.setPath(getPath());
         target.setHash(getHash());
+        target.setFrames(getFrames());
+        target.setFps(getFps());
     }
 
 }
