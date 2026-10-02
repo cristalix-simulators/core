@@ -31,7 +31,6 @@ public class PlayerJoinEventListener implements Listener {
         EventPlayerMetadata playerMetadata = eventArenaMetadata.getPlayerMetadata(playerId)
                 .orElseGet(() -> {
                     EventPlayerMetadata metadata = playerInitializer.getPlayerMetadata(player);
-                    metadata.setBaseFrom(player);
                     eventArenaMetadata.addPlayerMetadata(playerId, metadata);
                     return metadata;
                 });
