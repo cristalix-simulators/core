@@ -75,6 +75,27 @@ final class QuestTestFixture {
     }
 
     /**
+     * A handler that reports no target at all, the way a config row that omits
+     * {@code BigNumberRequirement#value} does. That field carries {@code @NotNull} with no
+     * initialiser and Jakarta validation is enforced nowhere in {@code plugin}, so the omission
+     * survives load instead of being rejected, and {@link QuestService#isCompleted} has to read the
+     * absent target as unmet rather than dereference it.
+     */
+    static RequirementHandler<PlayerRequirementContext, TestRequirement> nullTargetHandler() {
+        return new RequirementHandler<PlayerRequirementContext, TestRequirement>() {
+            @Override
+            public BigNumber getRequired(TestRequirement requirement) {
+                return null;
+            }
+
+            @Override
+            public BigNumber getCompleted(PlayerRequirementContext context, TestRequirement requirement) {
+                return new BigNumber(10);
+            }
+        };
+    }
+
+    /**
      * A handler that fails the way a mis-typed gate does. {@code RequirementService#findHandler}
      * throws {@code IllegalStateException} for an unresolvable pair, and
      * {@link QuestService#isBranchAvailable} has to turn that into a locked branch rather than let

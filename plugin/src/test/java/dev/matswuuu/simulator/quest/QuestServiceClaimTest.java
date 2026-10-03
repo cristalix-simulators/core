@@ -10,6 +10,7 @@ import dev.matswuuu.simulator.requirement.RequirementService;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 
+import java.util.ArrayList;
 import java.util.Collections;
 import java.util.List;
 import java.util.Set;
@@ -17,6 +18,7 @@ import java.util.UUID;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
+import static org.junit.jupiter.api.Assertions.assertNotSame;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 class QuestServiceClaimTest {
@@ -96,7 +98,10 @@ class QuestServiceClaimTest {
         // Reward is abstract, so a test needs a concrete type. StatReward needs a Stat for
         // isAncestorTo, which nothing here calls, so it is constructed bare.
         StatReward reward = new StatReward();
-        root.setRewards(List.of(reward));
+        // A mutable list, because that is what Jackson hands the config loader, and because
+        // List.copyOf hands an already-immutable source straight back: given List.of(...) it would
+        // return the very same instance and the identity assertion below would prove nothing.
+        root.setRewards(new ArrayList<>(List.of(reward)));
 
         assertEquals(ClaimResult.ACCEPTED, questService.claim(player, "main", "root"),
                 "a parentless quest must be accepted");
@@ -111,6 +116,11 @@ class QuestServiceClaimTest {
                         + stored.getRequirements());
         assertEquals(List.of(reward), stored.getRewards(),
                 "the definition's rewards must be copied onto the stored quest");
+        // Reference comparison, because the equality above cannot tell a copy from an alias: Reward is
+        // @Data and compares by value. One shared instance would let a config reload or a reward grant
+        // mutate every player's quest through the live QuestDefinition.
+        assertNotSame(root.getRewards(), stored.getRewards(),
+                "the stored rewards must not be the config's own list instance");
     }
 
     @Test
@@ -257,6 +267,19 @@ class QuestServiceClaimTest {
 
         assertFalse(questService.isCompleted(player, questRequiring("gather-honey")),
                 "a requirement with no target cannot be met, so it must not be skipped");
+    }
+
+    /**
+     * The null half of that guard, where {@code value: 0} is the other half. Both are real config
+     * shapes: a {@code BigNumberRequirement} that omits {@code value} arrives as null, and Jakarta
+     * validation is enforced nowhere in {@code plugin}, so neither is turned away at load.
+     */
+    @Test
+    void isCompleted_isFalseWhenARequirementHasANullTarget() {
+        requirementService.registerHandler(QuestTestFixture.nullTargetHandler());
+
+        assertFalse(questService.isCompleted(player, questRequiring("gather-honey")),
+                "a requirement whose target is absent cannot be met either, and must not be skipped");
     }
 
     @Test
