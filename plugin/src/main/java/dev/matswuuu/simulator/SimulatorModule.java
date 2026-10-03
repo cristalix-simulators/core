@@ -675,8 +675,6 @@ public abstract class SimulatorModule<T extends ConfigModule> extends AbstractMo
         this.questHudProvider = new QuestHudProvider(questService, requirementService);
         this.hudService.registerDataProvider(
                 QuestHudPayload.KEY, player -> questHudProvider.snapshot(player));
-        // Safe even though the requirementService.registerHandler calls further down run after this:
-        // Bukkit defers a delay-0 first run to the next tick, so every handler is in place by then.
         Bukkit.getScheduler().runTaskTimer(plugin, () -> hudService.updateHud(), 0, 20);
         this.teleportWorldMenu = new TeleportWorldMenu(worldService, messageService);
         this.glossaryService.registerDetailsProvider(new LootBoxDetailsProvider(lootBoxService, worldService));
