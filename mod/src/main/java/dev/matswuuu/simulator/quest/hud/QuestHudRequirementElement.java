@@ -10,7 +10,7 @@ import gg.cristalix.enginex.math.V3;
 
 public class QuestHudRequirementElement extends VerticalLayout {
 
-    static final int WIDTH = 280;
+    static final int WIDTH = 300;
 
     private final Text nameText;
     private final ProgressBar progressBar;
