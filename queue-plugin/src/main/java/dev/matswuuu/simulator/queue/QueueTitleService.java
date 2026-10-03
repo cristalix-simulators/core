@@ -75,13 +75,13 @@ public class QueueTitleService {
     /** Shows the current title to one player, or hides it when nothing is configured. */
     public void apply(Player player) {
         TitleProperties titleProperties = state.getTitleProperties();
-        if (titleProperties.getTitle() == null) {
-            player.resetTitle();
-            return;
-        }
-        player.sendTitle(colorize(titleProperties.getTitle()),
+        player.sendTitle(
+                colorize(titleProperties.getTitle()),
                 colorize(titleProperties.getSubtitle()),
-                FADE_IN_TICKS, STAY_TICKS, FADE_OUT_TICKS);
+                FADE_IN_TICKS,
+                STAY_TICKS,
+                FADE_OUT_TICKS
+        );
     }
 
     private void refresh() {
