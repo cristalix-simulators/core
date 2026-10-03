@@ -149,6 +149,7 @@ import dev.matswuuu.simulator.restart.command.RestartCommand;
 import dev.matswuuu.simulator.quest.QuestHudProvider;
 import dev.matswuuu.simulator.quest.QuestMenu;
 import dev.matswuuu.simulator.quest.QuestRequirementContext;
+import dev.matswuuu.simulator.quest.QuestRequirementCompletedListener;
 import dev.matswuuu.simulator.quest.QuestService;
 import dev.matswuuu.simulator.quest.command.QuestCommand;
 import dev.matswuuu.simulator.quest.listener.ClaimQuestPayloadListener;
@@ -668,6 +669,10 @@ public abstract class SimulatorModule<T extends ConfigModule> extends AbstractMo
         this.awakeningMenu = new AwakeningMenu(awakeningService, playerService, messageService);
         this.eventMenu = new EventMenu(eventService, messageService);
         this.questService = new QuestService(requirementService, configModule.getQuestConfig());
+        // Registered here rather than beside the other requirement listeners above: it needs a
+        // QuestService, which does not exist until this line.
+        requirementService.registerCompletedListener(
+                new QuestRequirementCompletedListener(questService, rewardService));
         statService.registerEnrichingProvider(new StatRewardEnrichingProvider(() ->
                 configModule.getQuestConfig().get().getBranches().stream()
                         .flatMap(branch -> branch.getQuests().stream())
