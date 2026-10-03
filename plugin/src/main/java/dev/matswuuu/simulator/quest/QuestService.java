@@ -108,14 +108,24 @@ public class QuestService {
      * row at progress {@code 0}, and a quest the HUD still offers must not be one this lets through
      * as complete.
      *
+     * <p>A quest with no requirements cannot be finished. The map is empty only when every entry of the
+     * configured {@code requirements} set was null and {@link #applyDefinition} dropped it — {@code
+     * QuestDefinition#requirements} is {@code @NotEmpty}, so there is no legitimately requirement-less quest
+     * to reach this. An empty map read vacuously as complete would report the quest as done on the very first
+     * check and unlock its whole subtree, which is the unsafe direction: the player would be handed quests the
+     * config never asked them to complete.
+     *
      * <p>The target is read and checked before any progress is resolved rather than after, because
      * resolving it is what breaks. {@code RequirementHandler#getProgress} is
-     * {@code completed.divide(required)}, which throws {@code ArithmeticException} on a zero divisor
-     * and dereferences a null outright. Validation rejects an absent target at load — the field is
+     * {@code completed.copy().divide(required).toDouble()}, which throws {@code ArithmeticException} on a zero
+     * divisor and dereferences a null outright. Validation rejects an absent target at load — the field is
      * {@code @NotNull} — but there is no {@code @Positive}, so a target of zero passes and is the
      * case that actually reaches the divide.
      */
     public boolean isCompleted(SimulatorPlayer simulatorPlayer, QuestData quest) {
+        if (quest.getRequirements().isEmpty()) {
+            return false;
+        }
         QuestRequirementContext context = new QuestRequirementContext(simulatorPlayer, quest);
         for (Requirement requirement : quest.getRequirements()) {
             BigNumber required = requirementService.getRequired(context, requirement);
@@ -256,11 +266,15 @@ public class QuestService {
      * <p>Shared by {@link #claim} and {@link #normalizeQuests} so the two cannot drift: a quest
      * taken now and a quest loaded from storage have to end up in the same shape.
      *
-     * <p>Duplicate requirement ids collapse rather than throwing. {@code Collectors#toMap} without a
-     * merge function raises on a duplicate key, and the merge function is defensive rather than
-     * reachable: {@code requirements} is a {@code Set} and {@code Requirement} compares by id, so a
-     * config cannot name one id twice. Keeping it means a future requirement type with a looser
-     * equals costs the player one requirement rather than the whole quest.
+     * <p>Duplicate requirement ids collapse rather than throwing, and the merge is live rather than
+     * defensive. {@code Collectors#toMap} without a merge function raises on a duplicate key, but the field
+     * cannot rule one out: {@code Requirement} is {@code @Data} over {@code id} and every subclass is
+     * {@code @EqualsAndHashCode(callSuper = true) @Data}, so equality is the id <em>plus the subclass's own
+     * fields</em>. Two config rows naming the same id with different values are unequal, so both survive the
+     * {@code Set}, and the merge then decides between them by {@code HashSet} iteration order — which nothing
+     * specifies and {@code docs/architecture.md} forbids depending on. Keeping the function means a config
+     * that names one id twice costs the player whichever row the set happened to yield first rather than the
+     * whole quest.
      *
      * <p>A null entry in the set is dropped, which is not the same thing as the null requirement id
      * that {@code QuestHudProvider#BY_ID_NULLS_LAST} sorts last. A null id is a real

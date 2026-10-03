@@ -14,7 +14,6 @@ import dev.matswuuu.simulator.reward.RewardService;
 import lombok.extern.slf4j.Slf4j;
 
 import java.util.*;
-import java.util.stream.Collectors;
 
 @Slf4j
 public class QuestMenu {
@@ -41,22 +40,20 @@ public class QuestMenu {
     /**
      * Opens the quest menu, opening the branch with the id {@code branchId}. A null id leaves the choice to the
      * client, which opens the first branch.
+     *
+     * <p>This is reachable from a channel any client can write to: {@code ClaimQuestPayloadListener}
+     * re-pushes the menu straight after a claim that {@code QuestService} has already accepted and stored. A
+     * throw here would therefore leave the player holding a quest the menu never showed them — the node would
+     * still read AVAILABLE, a second click would be refused as ALREADY_ACCEPTED, and nothing would be re-pushed
+     * to recover.
      */
     public void open(SimulatorPlayer simulatorPlayer, String branchId) {
         List<QuestMenuPayload.QuestBranch> branches = new ArrayList<>();
         for (QuestBranchDefinition branchDefinition : questService.getQuestBranches()) {
-            var quests = branchDefinition.getQuests().stream()
-                    .collect(Collectors.toMap(
-                            QuestDefinition::getId,
-                            questDefinition -> toQuestData(simulatorPlayer, questDefinition),
-                            (first, _) -> first,
-                            LinkedHashMap::new
-                    ));
-
             branches.add(new QuestMenuPayload.QuestBranch(
                     branchDefinition.getId(),
                     branchDefinition.getDisplayName(),
-                    quests,
+                    toQuests(simulatorPlayer, branchDefinition),
                     questService.isBranchAvailable(simulatorPlayer, branchDefinition)
             ));
         }
@@ -64,6 +61,73 @@ public class QuestMenu {
 
         var payload = new QuestMenuPayload(branches, toMenuSettings(questService.getMenuSettings()), branchId);
         messageService.send(simulatorPlayer.getPlayer(), QuestMenuPayload.OPEN_MENU, payload);
+    }
+
+    /**
+     * One branch's quests, keyed by id, first declaration winning.
+     *
+     * <p>Resolved quest by quest rather than through a single {@code Collectors#toMap} because {@code toQuestData}
+     * is the one resolve path in the quest code with no containment: it streams a quest's requirements and its
+     * rewards into {@code RequirementService} and {@code RewardService}, and three config shapes reach a
+     * {@code BigNumber#divide} or a dereference from there. {@code QuestService#isCompleted} and
+     * {@code QuestHudProvider#toRow} already guard the same hazard on the paths they sit on; this is the third.
+     *
+     * <p>The catch is per quest rather than per menu on purpose. A malformed quest is one row of one branch, and
+     * the menu is opened from a writable channel right after a claim has already mutated the store: a single
+     * throw here costs the player every quest in the tree and leaves a quest they now hold invisible, which is
+     * the dead end the containment exists to prevent. Containing per branch would still throw away a whole
+     * branch for one bad row.
+     */
+    private Map<String, QuestMenuPayload.QuestData> toQuests(SimulatorPlayer simulatorPlayer,
+                                                             QuestBranchDefinition branchDefinition) {
+        Map<String, QuestMenuPayload.QuestData> quests = new LinkedHashMap<>();
+        for (QuestDefinition questDefinition : branchDefinition.getQuests()) {
+            quests.merge(questDefinition.getId(),
+                    toQuestDataOrPlaceholder(simulatorPlayer, branchDefinition, questDefinition),
+                    (first, _) -> first);
+        }
+        return quests;
+    }
+
+    private QuestMenuPayload.QuestData toQuestDataOrPlaceholder(SimulatorPlayer simulatorPlayer,
+                                                               QuestBranchDefinition branchDefinition,
+                                                               QuestDefinition questDefinition) {
+        try {
+            return toQuestData(simulatorPlayer, questDefinition);
+        } catch (RuntimeException exception) {
+            // Catches RuntimeException rather than Exception because nothing on this path declares a checked
+            // one, and Error is deliberately left to propagate: swallowing a NoClassDefFoundError into a log
+            // line would hide a broken runtime rather than a bad config row.
+            log.warn("Could not resolve a quest for the menu, showing it without its contents. branchId={}, branchDisplayName={}, questId={}, reason={}",
+                    branchDefinition.getId(), branchDefinition.getDisplayName(), questDefinition.getId(),
+                    exception.getMessage(), exception);
+            return toPlaceholderQuestData(simulatorPlayer, questDefinition);
+        }
+    }
+
+    /**
+     * A quest rendered with no requirements and no rewards.
+     *
+     * <p>A placeholder rather than a dropped entry: a quest the player can see but cannot complete is
+     * recoverable — the node stays in the tree, so it still costs them nothing and the config row is still
+     * diagnosable from the log line above. A quest missing from the tree reads as the feature being broken.
+     *
+     * <p>Layout is carried over rather than nulled because it is the one half of the row the client needs to
+     * draw the node at all. {@code accepted} is read from the store, which is the one thing here that cannot
+     * throw: without it a quest the player has already taken would render AVAILABLE and offer a second click
+     * the server refuses, which is the dead end the containment above exists to prevent.
+     */
+    private QuestMenuPayload.QuestData toPlaceholderQuestData(SimulatorPlayer simulatorPlayer,
+                                                             QuestDefinition questDefinition) {
+        return new QuestMenuPayload.QuestData(
+                questDefinition.getId(),
+                questDefinition.getDisplayName(),
+                List.of(),
+                List.of(),
+                toParents(questDefinition.getParents()),
+                toNodeSettings(questDefinition.getNodeSettings()),
+                simulatorPlayer.getQuestStore().getQuest(questDefinition.getId()).isPresent()
+        );
     }
 
     private MenuBackgroundSettings toMenuSettings(dev.matswuuu.simulator.quest.config.QuestMenuSettings settings) {
@@ -110,6 +174,10 @@ public class QuestMenu {
         return color == null ? null : color.getDecimal();
     }
 
+    /**
+     * Resolves one quest's requirements and rewards against the player. Throws whatever the requirement and
+     * reward handlers throw — the containment lives in {@link #toQuestDataOrPlaceholder}, its only caller.
+     */
     private QuestMenuPayload.QuestData toQuestData(SimulatorPlayer simulatorPlayer,
                                                    QuestDefinition questDefinition) {
         PlayerQuestStore questStore = simulatorPlayer.getQuestStore();

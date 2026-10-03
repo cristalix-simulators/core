@@ -13,12 +13,14 @@ import java.util.List;
  * <p>Flatter than {@link QuestMenuPayload}: the HUD renders only a display name, a bar fraction and a
  * preformatted line per requirement, so it needs no rewards, parents, or node settings.
  *
- * <p>It also deliberately carries no {@code BigNumber}. {@code BigNumber} declares only the
- * {@code equals} overloads, never {@code equals(Object)}, so it has identity equality; a payload holding
- * one would compare unequal to an identical copy of itself and the server's HUD change detection would
- * ship {@code sim:update-hud} on every poll. Every field here is a plain value type, so a payload compares
- * by value and the send is skipped while nothing moved. {@code RequirementData} is untouched by this and
- * still carries the menu's {@code BigNumber} values.
+ * <p>It also deliberately carries no {@code BigNumber}. {@code BigNumber} is a value type, so a payload holding
+ * one would still compare by value and the send would still be skipped while nothing moved - but the client only
+ * renders this number, never computes with it, so the field would make it deserialize a {@code BigNumber} on every
+ * HUD update to draw text it could have been handed ready-made. That is what the preformatted {@code progressText}
+ * is for: the colourised string is built once per player per tick here, on the server that already holds the number,
+ * rather than rebuilt by each client every time it renders. Every field here is a plain value type, so the payload
+ * compares by value and {@code RequirementData}, which the quest menu reads, is untouched by this and still carries
+ * the menu's {@code BigNumber} values.
  *
  * <p>Requirement order is stable because the server sorts by requirement id before emitting - see
  * {@code QuestHudProvider}.
