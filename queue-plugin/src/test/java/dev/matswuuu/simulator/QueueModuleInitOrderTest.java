@@ -168,30 +168,11 @@ class QueueModuleInitOrderTest {
     }
 
     private static String methodBody(String source, String methodName) {
-        // Anchored to a declaration at the start of a line so a nested or anonymous class with its
-        // own `void init()` earlier in the file cannot retarget the match.
-        Matcher matcher = Pattern
-                .compile("^\\s*(?:(?:public|protected|private|static|final|abstract)\\s+)*void\\s+"
-                        + Pattern.quote(methodName) + "\\s*\\(", Pattern.MULTILINE)
-                .matcher(source);
-        if (!matcher.find()) {
-            return fail("Could not find a declaration of 'void " + methodName + "()' in the source");
+        try {
+            return JavaSource.methodBody(source, methodName);
+        } catch (IllegalStateException e) {
+            return fail(e.getMessage());
         }
-        int signature = matcher.start();
-        int open = source.indexOf('{', signature);
-        if (open < 0) {
-            fail("Method '" + methodName + "' has no body in QueueModule.java");
-        }
-        int depth = 0;
-        for (int i = open; i < source.length(); i++) {
-            char c = source.charAt(i);
-            if (c == '{') {
-                depth++;
-            } else if (c == '}' && --depth == 0) {
-                return source.substring(open + 1, i);
-            }
-        }
-        return fail("Unbalanced braces in method '" + methodName + "' of QueueModule.java");
     }
 
     private static String stripCommentsAndLiterals(String source) {
