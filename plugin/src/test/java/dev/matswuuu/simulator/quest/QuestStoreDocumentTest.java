@@ -64,8 +64,13 @@ class QuestStoreDocumentTest {
         assertTrue(store.getQuests().isEmpty(), "a document without quests must load as no quests");
     }
 
+    /**
+     * A quest's persisted form carries the id the store is keyed by and the progress recorded against
+     * it, which is everything {@link PlayerQuestStoreDocument#to} needs to rebuild the entry.
+     * Requirements and rewards are config and are re-attached on load, not persisted.
+     */
     @Test
-    void questDocument_carriesOnlyTheIdAndProgress() {
+    void questDocument_carriesTheQuestIdAndItsRecordedProgress() {
         QuestDocument document = QuestDocument.from(quest("honey-1", 3));
 
         assertEquals("honey-1", document.getId(), "the quest id must be persisted");
