@@ -58,8 +58,11 @@ public class QuestHudProvider {
             }
             QuestDefinition definition = questService.getQuestDefinition(questId).orElse(null);
             if (definition == null) {
-                // Both this and the order lookup above resolve the same reloadable config, so they normally
-                // fail together; kept separately because a reload can land between the two reads.
+                // This and the order lookup above resolve the same reloadable config, so under a
+                // consistent config they fail together; kept separately as defence in depth on a
+                // per-tick path. Order is read once before the loop, this per quest, so a swap
+                // between them would tear the pair apart - reachable only if the poll or the reload
+                // ever leaves the main thread, which neither does today.
                 continue;
             }
 
