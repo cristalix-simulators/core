@@ -8,6 +8,10 @@ import lombok.EqualsAndHashCode;
 @Data
 public class CompleteQuestRequirement extends Requirement {
 
+    public static final String BRANCH_ID = "branchId";
+    public static final String QUEST_ID = "questId";
+    public static final String QUANTITY = "quantity";
+
     private String branchId;
     private String questId;
     @Min(1)

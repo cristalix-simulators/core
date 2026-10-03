@@ -233,6 +233,22 @@ public class QuestService {
                 .orElseThrow(() -> new IllegalStateException("No quest branch found for: %s".formatted(branchId)));
     }
 
+    /**
+     * The branch declaring {@code questId}, or nothing when the config does not name it.
+     *
+     * <p>Read by the quest payout, so an absent branch list has to end the lookup rather than the
+     * payout: {@code branches} is {@code @NotEmpty} and validation rejects the empty config at load,
+     * but the caller only ever wants a branch id to publish, and a quest whose branch the config no
+     * longer names must not take the payout down with it. Absent means the same thing as a quest in
+     * no branch.
+     */
+    public Optional<QuestBranchDefinition> getQuestBranchByQuestId(String questId) {
+        return getQuestBranches().stream()
+                .filter(branch -> branch.getQuests().stream()
+                        .anyMatch(quest -> quest.getId().equals(questId)))
+                .findFirst();
+    }
+
     public List<QuestBranchDefinition> getQuestBranches() {
         return questConfig.get().getBranches();
     }
