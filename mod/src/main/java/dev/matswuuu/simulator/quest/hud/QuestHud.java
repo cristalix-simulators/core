@@ -2,14 +2,10 @@ package dev.matswuuu.simulator.quest.hud;
 
 import dev.matswuuu.simulator.quest.QuestMenuManager;
 import dev.matswuuu.simulator.quest.payload.QuestHudPayload;
-import gg.cristalix.enginex.element.Text;
 import gg.cristalix.enginex.element.layout.type.VerticalLayout;
 import gg.cristalix.enginex.event.component.SocialsUpdateStateEvent;
-import gg.cristalix.enginex.event.input.MouseLeftClickEvent;
 import gg.cristalix.enginex.math.Relative;
 import gg.cristalix.enginex.math.V3;
-import lombok.Getter;
-import lombok.Setter;
 
 import java.util.Iterator;
 import java.util.LinkedHashMap;
@@ -21,24 +17,9 @@ public class QuestHud extends VerticalLayout {
     private static final double SOCIALS_OFFSET = -80;
     private static final double X = -16;
     private static final double Y = 16;
-    private static final String REVEAL_GLYPH = "\uE3FE";
-    private static final String HIDE_GLYPH = "\uE3F2";
-    private static final String REVEAL_TOOLTIP = "Показать откреплённые задания";
-    private static final String HIDE_TOOLTIP = "Скрыть откреплённые задания";
 
     private final Map<String, QuestHudElement> questMap;
     private final QuestMenuManager manager;
-    private final Text revealText;
-    /**
-     * -- SETTER --
-     *  Reveals the hidden cards so they can be re-pinned. Flipping this needs no new payload: the
-     *  caller re-renders from the last snapshot.
-     */
-    // The only mutable fields in the class: the render state the cards and the reveal glyph are
-    // reconciled against.
-    @Getter
-    @Setter
-    private boolean revealHidden;
 
     public QuestHud(QuestMenuManager manager) {
         this.questMap = new LinkedHashMap<>();
@@ -48,16 +29,6 @@ public class QuestHud extends VerticalLayout {
         setPos(new V3(X, Y));
         setOriginAndAlign(Relative.TOP_RIGHT);
         setSkipRenderWhenPlayerListOpen(true);
-
-        // Starts disabled: the server's first payload can arrive a tick or more after Overlay.add, and
-        // an enabled control before then would be clickable with nothing behind it. The initial glyph
-        // must be REVEAL, because revealHidden is false here and that is the action available.
-        this.revealText = new Text(REVEAL_GLYPH)
-                .setTooltip(REVEAL_TOOLTIP)
-                .setOriginAndAlign(Relative.LEFT)
-                .setEnabled(false);
-        revealText.registerEvent(MouseLeftClickEvent.class, event -> manager.toggleReveal());
-        addChild(revealText);
 
         registerEvent(SocialsUpdateStateEvent.class,
                 event -> setPosX(event.isMenuOpened() ? SOCIALS_OFFSET : X));
@@ -77,7 +48,6 @@ public class QuestHud extends VerticalLayout {
             }
         }
 
-        boolean anyHidden = false;
         for (Map.Entry<String, QuestHudPayload.Quest> entry : incoming.entrySet()) {
             String questId = entry.getKey();
             QuestHudPayload.Quest quest = entry.getValue();
@@ -93,26 +63,13 @@ public class QuestHud extends VerticalLayout {
             element.setDisplayName(quest.getDisplayName());
             element.update(quest.getRequirements());
 
-            boolean pinned = manager.isPinned(questId);
-            if (!pinned) {
-                anyHidden = true;
-            }
-            // While revealing, hidden cards stay enabled so their unpin glyph is clickable again.
-            element.setPinned(pinned || revealHidden);
+            // An unpinned card is disabled, and a disabled element takes no clicks, so this card's own
+            // unpin glyph cannot be pressed either. Re-pinning lives in the quest menu's pin control and
+            // nowhere else: a card the player unpinned here stays hidden until they open the quest it
+            // belongs to. That is deliberate, and it is why the pin control in the info modal exists.
+            element.setPinned(manager.isPinned(questId));
             element.setCollapsed(collapsed.contains(questId));
         }
-
-        // Nothing left to reveal, so the mode has nothing to offer. Without this it latches: the glyph is
-        // disabled, so it cannot be clicked off, and the flag would stay set for the rest of the session.
-        // This is the same root cause as clear() leaving it set, reached by the far more common path of
-        // re-pinning the last hidden quest.
-        if (!anyHidden) {
-            revealHidden = false;
-        }
-
-        revealText.setEnabled(anyHidden);
-        revealText.setValue(revealHidden ? HIDE_GLYPH : REVEAL_GLYPH);
-        revealText.setTooltip(revealHidden ? HIDE_TOOLTIP : REVEAL_TOOLTIP);
     }
 
 }
