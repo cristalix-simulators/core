@@ -19,6 +19,7 @@ public class RequirementService {
 
     private final Set<RequirementHandler<?, ?>> handlers = new HashSet<>();
     private final Set<RequirementListener<?>> listeners = new HashSet<>();
+    private final Set<RequirementCompletedListener<?>> completedListeners = new HashSet<>();
     private final Set<Function<SimulatorPlayer, Collection<RequirementContext>>> contextProviders = new HashSet<>();
 
     private final Map<HandlerKey, RequirementHandler<?, ?>> handlerCache = new HashMap<>();
@@ -38,6 +39,19 @@ public class RequirementService {
 
     public void registerListener(RequirementListener<?> listener) {
         listeners.add(listener);
+    }
+
+    /**
+     * Registers a consumer of the moment a requirement crosses to complete.
+     *
+     * <p>Separate from {@link #registerListener} because the two fire on opposite edges of the same
+     * credit: a requirement listener <em>causes</em> progress by crediting a requirement, and a
+     * completed listener <em>observes</em> the credit that finished one. Registering a consumer
+     * through {@link #registerListener} would have it fire on every credit instead of only the one
+     * that completed the requirement.
+     */
+    public void registerCompletedListener(RequirementCompletedListener<?> listener) {
+        completedListeners.add(listener);
     }
 
     @SuppressWarnings("unchecked")
@@ -152,6 +166,25 @@ public class RequirementService {
                               RequirementListener.Context listenerContext) {
         for (RequirementContext context : getContexts(simulatorPlayer)) {
             callListeners(context, targetRequirement, listenerContext);
+        }
+    }
+
+    /**
+     * Notifies every completed listener that supports {@code context} that {@code requirement} has
+     * just become complete.
+     *
+     * <p>Unlike {@link #callListeners} this takes the context rather than fanning out over a
+     * player's: the crossing is observed against the one context whose progress was written, so
+     * there is nothing to fan out to. The caller is
+     * {@code AbstractRequirementListener#credit}, which has already bracketed the credit and knows
+     * the requirement was incomplete beforehand.
+     */
+    @SuppressWarnings({"rawtypes", "unchecked"})
+    public void callCompletedListeners(RequirementContext context, Requirement requirement) {
+        for (RequirementCompletedListener listener : completedListeners) {
+            if (listener.supports(context)) {
+                listener.onRequirementCompleted(context, requirement);
+            }
         }
     }
 

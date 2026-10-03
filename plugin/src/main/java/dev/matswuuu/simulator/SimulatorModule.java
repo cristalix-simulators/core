@@ -553,32 +553,32 @@ public abstract class SimulatorModule<T extends ConfigModule> extends AbstractMo
         this.questRequirementDelegateListener = new QuestRequirementDelegateListener();
         this.battlePassRequirementDelegateListener = new BattlePassRequirementDelegateListener(battlePassService);
         this.guideRequirementDelegateListener = new GuideRequirementDelegateListener(guideService);
-        requirementService.registerListener(new GuideShopRequirementListener() {{
+        requirementService.registerListener(new GuideShopRequirementListener(requirementService) {{
             addDelegate(questRequirementDelegateListener);
             addDelegate(battlePassRequirementDelegateListener);
             addDelegate(guideRequirementDelegateListener);
         }});
-        requirementService.registerListener(new OpenLootBoxRequirementListener() {{
+        requirementService.registerListener(new OpenLootBoxRequirementListener(requirementService) {{
             addDelegate(questRequirementDelegateListener);
             addDelegate(battlePassRequirementDelegateListener);
             addDelegate(guideRequirementDelegateListener);
         }});
-        requirementService.registerListener(new GuideAwakeRequirementListener() {{
+        requirementService.registerListener(new GuideAwakeRequirementListener(requirementService) {{
             addDelegate(questRequirementDelegateListener);
             addDelegate(battlePassRequirementDelegateListener);
             addDelegate(guideRequirementDelegateListener);
         }});
-        requirementService.registerListener(new TeleportToWorldRequirementListener() {{
+        requirementService.registerListener(new TeleportToWorldRequirementListener(requirementService) {{
             addDelegate(questRequirementDelegateListener);
             addDelegate(battlePassRequirementDelegateListener);
             addDelegate(guideRequirementDelegateListener);
         }});
-        requirementService.registerListener(new JoinEventRequirementListener() {{
+        requirementService.registerListener(new JoinEventRequirementListener(requirementService) {{
             addDelegate(questRequirementDelegateListener);
             addDelegate(battlePassRequirementDelegateListener);
             addDelegate(guideRequirementDelegateListener);
         }});
-        requirementService.registerListener(new RebornRequirementListener() {{
+        requirementService.registerListener(new RebornRequirementListener(requirementService) {{
             addDelegate(questRequirementDelegateListener);
             addDelegate(battlePassRequirementDelegateListener);
             addDelegate(guideRequirementDelegateListener);

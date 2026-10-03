@@ -4,6 +4,7 @@ import dev.matswuuu.simulator.number.BigNumber;
 import dev.matswuuu.simulator.requirement.config.Requirement;
 import dev.matswuuu.simulator.requirement.config.rebirth.RebornRequirement;
 import dev.matswuuu.simulator.requirement.RequirementContext;
+import dev.matswuuu.simulator.requirement.RequirementService;
 
 /**
  * Credits {@link RebornRequirement} progress on every successful rebirth. The requirement has no
@@ -11,6 +12,10 @@ import dev.matswuuu.simulator.requirement.RequirementContext;
  */
 public class RebornRequirementListener
         extends AbstractRequirementListener<RequirementContext> {
+
+    public RebornRequirementListener(RequirementService requirementService) {
+        super(requirementService);
+    }
 
     @Override
     protected boolean supports(Requirement requirement, Context context) {
