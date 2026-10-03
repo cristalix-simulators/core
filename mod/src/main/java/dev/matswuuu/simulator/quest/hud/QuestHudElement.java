@@ -1,6 +1,7 @@
 package dev.matswuuu.simulator.quest.hud;
 
 import dev.matswuuu.simulator.quest.payload.QuestHudPayload;
+import dev.xdark.clientapi.render.font.Font;
 import gg.cristalix.enginex.color.palette.Palette;
 import gg.cristalix.enginex.element.Container;
 import gg.cristalix.enginex.element.Text;
@@ -37,6 +38,7 @@ public class QuestHudElement extends VerticalLayout {
         this.requirementElements = new ArrayList<>();
 
         this.titleText = new Text(text(displayName))
+                .setFont(Font.MINECRAFT_FIVE)
                 .setClientAutoSkip(QuestHudRequirementElement.WIDTH)
                 .setOriginAndAlign(Relative.LEFT);
 
