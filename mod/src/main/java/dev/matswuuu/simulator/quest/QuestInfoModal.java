@@ -17,6 +17,7 @@ import gg.cristalix.enginex.element.layout.type.HorizontalLayout;
 import gg.cristalix.enginex.element.layout.type.VerticalLayout;
 import gg.cristalix.enginex.element.mask.Mask;
 import gg.cristalix.enginex.event.element.LayoutRescaleEvent;
+import gg.cristalix.enginex.event.input.MouseLeftClickEvent;
 import gg.cristalix.enginex.math.Relative;
 import gg.cristalix.enginex.math.V3;
 
@@ -26,13 +27,37 @@ public class QuestInfoModal extends AbstractModal {
 
     private static final double WIDTH = 450;
 
+    private static final String PIN_GLYPH = "\uE0EC";
+    private static final String PIN_TOOLTIP = "Закрепить задание";
+    private static final String UNPIN_TOOLTIP = "Открепить задание";
+    private static final String PINNED = "§a" + PIN_GLYPH + "§r";
+    private static final String UNPINNED = "§7" + PIN_GLYPH + "§r";
+
+    private final QuestMenuManager manager;
     private final VerticalLayout requirementLayout;
     private final HorizontalLayout rewardLayout;
+    private final Text pinText;
+    /** The quest on screen, so a pin click knows what to toggle. Set in {@link #setData}. */
+    private String currentQuestId;
 
-    public QuestInfoModal() {
+    public QuestInfoModal(QuestMenuManager manager) {
+        this.manager = manager;
         this.requirementLayout = new VerticalLayout();
         this.rewardLayout = new HorizontalLayout()
                 .setSpacing(10);
+
+        // Colour rather than enablement, unlike the HUD card where unpinning disables the whole
+        // card: here both states are live actions, so the glyph stays clickable and only says
+        // which one it currently is. The colours match QuestListElement#marker.
+        this.pinText = new Text(PINNED)
+                .setPos(new V3(-14, 0))
+                .setOriginAndAlign(Relative.RIGHT);
+        // One-arg setTooltip on purpose: the two-arg overload's boolean is isTooltipChatScreenOnly,
+        // so passing true hides the tooltip everywhere except while the chat screen is open. This
+        // mirrors QuestHudElement#unpinText.
+        pinText.setTooltip(UNPIN_TOOLTIP);
+        pinText.registerEvent(MouseLeftClickEvent.class,
+                event -> onPinClick(currentQuestId));
 
         Mask requirementMask = new Mask()
                 .setOutlineColor(Palette.getOutlineColor(AbstractMenu.BACKGROUND_COLOR))
@@ -59,6 +84,32 @@ public class QuestInfoModal extends AbstractModal {
         setRequirements(quest.getRequirements());
         setRewards(quest.getRewards());
         setHeader(quest.getDisplayName());
+
+        this.currentQuestId = quest.getId();
+        // setHeader builds a brand new Header, and the pin control lives inside that header's
+        // background. It has to be pulled out of the previous one or it stays parented to a detached
+        // element and silently stops rendering.
+        header.getBackgroundCarved().removeChild(pinText);
+        header.getBackgroundCarved().addChild(pinText);
+        updatePin(quest.getId());
+        // A card only exists on the HUD for a quest the player holds and has not finished, so a pin
+        // control on any other quest would promise something the UI cannot deliver.
+        pinText.setEnabled(quest.isAccepted() && !quest.isCompleted());
+    }
+
+    /**
+     * Pins or unpins, then re-reads: the toggle lives in the manager, so this element cannot know the
+     * new state without asking.
+     */
+    private void onPinClick(String questId) {
+        manager.togglePin(questId);
+        updatePin(questId);
+    }
+
+    private void updatePin(String questId) {
+        boolean pinned = manager.isPinned(questId);
+        pinText.setValue(pinned ? PINNED : UNPINNED);
+        pinText.setTooltip(pinned ? UNPIN_TOOLTIP : PIN_TOOLTIP);
     }
 
     private void setRequirements(List<RequirementData> requirements) {

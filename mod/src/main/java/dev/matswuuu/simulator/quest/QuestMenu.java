@@ -69,11 +69,12 @@ public class QuestMenu extends AbstractCanvasMenu<Container> {
      */
     private static final double NODE_CLICK_TOLERANCE = 3;
 
+    private final QuestMenuManager manager;
     private final DraggableContainer<Object> nodeContainer;
     private final GraphBackgroundElement background = new GraphBackgroundElement();
     private final QuestListElement listElement;
     private final QuestHelpElement helpElement;
-    private final QuestInfoModal infoModal = new QuestInfoModal();
+    private final QuestInfoModal infoModal;
     private final GraphLinkRenderer linkRenderer = new GraphLinkRenderer();
     private final Map<AbstractElement<?>, LinkAnim> linkAnimations = new IdentityHashMap<>();
     /** The connections of the open branch, built once when it opens and animated every frame. */
@@ -106,10 +107,15 @@ public class QuestMenu extends AbstractCanvasMenu<Container> {
     @Setter
     private Function<QuestData, AbstractElement<?>> questElementFactory = this::createQuestElement;
 
-    public QuestMenu() {
+    public QuestMenu(QuestMenuManager manager) {
         // A plain container root, not a layout: every child below is placed by hand, in
         // design pixels, against the box setSize() computes. The engine centres it.
         super(new Container());
+
+        this.manager = manager;
+        // The modal owns a pin control, so it has to be handed the manager that owns the pin
+        // state rather than a callback per quest.
+        this.infoModal = new QuestInfoModal(manager);
 
         // The scene is drawn full-bleed, so it wants no fit margin. The engine fits the
         // root against its own box *plus* spacing on every side, so a design box equal to
