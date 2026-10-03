@@ -107,10 +107,17 @@ public class ShopService {
             if (succeed) {
                 simulatorPlayer.getShopStore().addBought(productId, product.getQuantity().copy());
                 playerService.takeItems(simulatorPlayer, product.getResourcePrice());
-                requirementService.callListeners(new GuideRequirementContext(simulatorPlayer), BuyShopProductRequirement.class, new RequirementListener.Context(Map.of(
-                        BuyShopProductRequirement.SHOP_NAME, shop.getId(),
-                        BuyShopProductRequirement.PRODUCT_ID, gameObject.getName(),
-                        BuyShopProductRequirement.QUANTITY, product.getQuantity().copy())));
+
+                GuideRequirementContext context = new GuideRequirementContext(simulatorPlayer);
+                requirementService.callListeners(
+                        context,
+                        BuyShopProductRequirement.class,
+                        new RequirementListener.Context(Map.of(
+                                BuyShopProductRequirement.SHOP_NAME, shop.getId(),
+                                BuyShopProductRequirement.PRODUCT_ID, gameObject.getName(),
+                                BuyShopProductRequirement.QUANTITY, product.getQuantity().copy())
+                        )
+                );
 
                 NotificationService.success(simulatorPlayer,
                         "§aПокупка «%s» прошла успешна!".formatted(gameObject.getDisplayName()));
