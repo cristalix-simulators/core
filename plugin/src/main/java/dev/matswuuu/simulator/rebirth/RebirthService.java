@@ -59,9 +59,10 @@ public class RebirthService {
 
         simulatorPlayer.setRebirth(nextRebirth);
         requirementService.callListeners(
-                new GuideRequirementContext(simulatorPlayer),
+                simulatorPlayer,
                 RebornRequirement.class,
-                new RequirementListener.Context(Map.of()));
+                new RequirementListener.Context(Map.of())
+        );
         ((RebornHandler) rebornHandler).onReborn(simulatorPlayer, rebirthLevel);
         rewardService.reward(rebirthLevel, simulatorPlayer);
     }

@@ -263,10 +263,12 @@ public class EventService {
         socketClient.write(SimulatorPlugin.NAMESPACE, payload);
         if (firstRegistration) {
             requirementService.callListeners(
-                    new GuideRequirementContext(simulatorPlayer),
+                    simulatorPlayer,
                     JoinEventRequirement.class,
                     new RequirementListener.Context(Map.of(
-                            JoinEventRequirement.EVENT_ID, eventId)));
+                            JoinEventRequirement.EVENT_ID, eventId)
+                    )
+            );
         }
 
         log.info("Send event queue join payload. players={}, firstRegistration={}",
