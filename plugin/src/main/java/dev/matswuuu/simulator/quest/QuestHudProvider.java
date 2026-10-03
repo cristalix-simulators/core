@@ -165,13 +165,17 @@ public class QuestHudProvider {
     /**
      * Whether the requirement has a target to measure against.
      *
-     * <p>{@code BigNumberRequirement#value} carries {@code @NotNull} but no {@code @Positive}, so the
-     * config loader rejects an absent target and accepts a zero one. Both reach this method through
-     * {@link #snapshot}: {@code RequirementHandler#getProgress} is
-     * {@code completed.copy().divide(required).toDouble()}, and {@code BigNumber#divide} throws
-     * {@code ArithmeticException} on a zero divisor while a null target is dereferenced outright. A
-     * handler that overrides {@code getProgress} can also arrive here with a null or zero
-     * {@code required} and a progress of its own.
+     * <p>Reached with a null or zero {@code required} only by a handler that <em>overrides</em>
+     * {@code RequirementHandler#getProgress}, which can then hand {@link #toRow} a target of its own without
+     * ever dividing by it. {@link #snapshot} hands {@code toRow} what {@code RequirementService} built, and for
+     * a handler that leaves {@code getProgress} at its default that is the wrong order: {@code getRequirementData}
+     * computes the progress — {@code completed.copy().divide(required).toDouble()} — and
+     * {@code BigNumber#divide} throws {@code ArithmeticException} on a zero divisor while a null target is
+     * dereferenced outright, so the throw happens before this method is ever entered. That upstream throw is
+     * contained by {@code HudService#collect}, which drops the whole quest HUD for that player for one tick.
+     *
+     * <p>The default-handler shapes are reachable from config: {@code BigNumberRequirement#value} carries
+     * {@code @NotNull} but no {@code @Positive}, so the loader rejects an absent target and accepts a zero one.
      *
      * <p>Reporting no progress keeps the row on the HUD as work the player can still make, which is the
      * choice this class already makes for a requirement with no id.

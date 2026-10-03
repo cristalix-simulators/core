@@ -23,7 +23,14 @@ public class QuestDocument {
     public static QuestData to(QuestDocument document) {
         QuestData questData = new QuestData();
         questData.setId(document.getId());
-        questData.setRequirementsProgress(new HashMap<>(document.getRequirementsProgress()));
+        // Defends the same way PlayerQuestStoreDocument#to defends its own set: deserialisation runs
+        // this field initialiser for an absent "requirementsProgress" key, so only a hand-edited or
+        // corrupt document carries an explicit null — and new HashMap<>(null) would throw out of the
+        // player load listener, which kicks on any exception. #from is the only writer and never emits
+        // it. An absent map means no recorded progress, which is exactly what the initialiser holds.
+        questData.setRequirementsProgress(document.getRequirementsProgress() == null
+                ? new HashMap<>()
+                : new HashMap<>(document.getRequirementsProgress()));
         return questData;
     }
 
