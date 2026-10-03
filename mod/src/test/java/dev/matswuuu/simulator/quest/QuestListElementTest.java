@@ -151,7 +151,7 @@ class QuestListElementTest {
                 "an accepted quest the player is still working on is partial, not available");
     }
 
-    /** Completion has to beat acceptance, or a finished quest would render as in progress. */
+    /** An accepted quest that is also finished reads as finished, not as still in progress. */
     @Test
     void resolveStates_completionIsCheckedBeforeAcceptance() {
         Map<String, GraphNodeState> states =
@@ -181,6 +181,24 @@ class QuestListElementTest {
 
         assertEquals(GraphNodeState.LOCKED, states.get("child"),
                 "a quest whose parent is not finished is locked");
+    }
+
+    /**
+     * A parent the player does not hold unlocks nothing, however much of it the player already
+     * meets: {@code isCompleted} reads live player state, so a met-but-untaken parent looks
+     * finished on its own. {@code QuestService#areParentsCompleted} looks the parent up in the
+     * store and treats a miss as unsatisfied, so accepting the child here would offer a click the
+     * server answers with PARENT_INCOMPLETE.
+     */
+    @Test
+    void resolveStates_aParentThePlayerDoesNotHoldDoesNotUnlockItsChild() {
+        Map<String, GraphNodeState> states = QuestMenu.resolveStates(quests(
+                quest("parent", false, true),
+                quest("child", false, false, "parent")
+        ));
+
+        assertEquals(GraphNodeState.LOCKED, states.get("child"),
+                "a parent the player has not taken must not unlock its child");
     }
 
     /** A parent id that is not a quest of this branch must read as unfinished, never as satisfied. */
