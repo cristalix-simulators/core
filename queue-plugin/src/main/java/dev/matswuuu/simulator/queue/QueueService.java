@@ -62,11 +62,13 @@ public class QueueService {
                 .sorted(Comparator.comparingInt(RealmInfo::getCurrentPlayers))
                 .collect(Collectors.toList());
         if (availableRealms.isEmpty()) {
+            log.info("No available realms found. Skipping player splitting");
             return;
         }
 
         List<QueueData> players = pollPlayers(config.getLimit(availableRealms.size()));
         if (players.isEmpty()) {
+            log.info("No waiting players found");
             return;
         }
 
@@ -84,12 +86,9 @@ public class QueueService {
     }
 
     public void addToQueue(QueueData queueData) {
-        System.out.println(1);
         queue.add(queueData);
-        System.out.println(2);
         log.info("Added {} to queue with priority {}, properties {}",
                 queueData.playerId(), queueData.priority(), queueData.transferProperties());
-        System.out.println(3);
     }
 
     public void removeFromQueue(Player player) {

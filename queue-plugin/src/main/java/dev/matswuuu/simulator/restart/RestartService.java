@@ -36,7 +36,6 @@ public class RestartService {
         );
         socketClient.addListener(ScheduleRestartPayload.class,
                 (_, payload) -> schedule(payload.getDelayMillis(), payload.getReason()));
-        log.info("Restart service initialized");
     }
 
     public boolean isScheduled() {
