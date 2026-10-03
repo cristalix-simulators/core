@@ -1,6 +1,7 @@
 package dev.matswuuu.simulator.requirement;
 
 import dev.matswuuu.simulator.number.BigNumber;
+import dev.matswuuu.simulator.player.SimulatorPlayer;
 import dev.matswuuu.simulator.requirement.config.Requirement;
 import dev.matswuuu.simulator.requirement.handler.RequirementHandler;
 import dev.matswuuu.simulator.requirement.listener.RequirementListener;
@@ -11,11 +12,15 @@ import java.util.HashSet;
 import java.util.List;
 import java.util.Map;
 import java.util.Set;
+import java.util.function.Function;
+import java.util.stream.Collectors;
 
 public class RequirementService {
 
     private final Set<RequirementHandler<?, ?>> handlers = new HashSet<>();
     private final Set<RequirementListener<?>> listeners = new HashSet<>();
+    private final Set<Function<SimulatorPlayer, Collection<RequirementContext>>> contextProviders = new HashSet<>();
+
     private final Map<HandlerKey, RequirementHandler<?, ?>> handlerCache = new HashMap<>();
 
     public RequirementService() {
@@ -75,6 +80,20 @@ public class RequirementService {
                 ));
     }
 
+    public void addContextsProvider(Function<SimulatorPlayer, Collection<RequirementContext>> provider) {
+        contextProviders.add(provider);
+    }
+
+    public void addContextProvider(Function<SimulatorPlayer, RequirementContext> provider) {
+        contextProviders.add(simulatorPlayer -> Set.of(provider.apply(simulatorPlayer)));
+    }
+
+    public Set<RequirementContext> getContexts(SimulatorPlayer simulatorPlayer) {
+        return contextProviders.stream()
+                .flatMap(provider -> provider.apply(simulatorPlayer).stream())
+                .collect(Collectors.toSet());
+    }
+
     public BigNumber getRequired(RequirementContext context, Requirement requirement) {
         return findHandler(context, requirement).getRequired(requirement);
     }
@@ -125,6 +144,14 @@ public class RequirementService {
             if (listener.supports(context)) {
                 listener.onCompleted(context, targetRequirement, listenerContext);
             }
+        }
+    }
+
+    public void callListeners(SimulatorPlayer simulatorPlayer,
+                              Class<? extends Requirement> targetRequirement,
+                              RequirementListener.Context listenerContext) {
+        for (RequirementContext context : getContexts(simulatorPlayer)) {
+            callListeners(context, targetRequirement, listenerContext);
         }
     }
 

@@ -20,27 +20,18 @@ import org.bukkit.entity.Player;
 import org.bukkit.event.EventHandler;
 import org.bukkit.event.Listener;
 
-import java.util.HashSet;
-import java.util.Map;
-import java.util.Objects;
-import java.util.Set;
+import java.util.*;
 import java.util.function.Consumer;
 import java.util.function.Function;
 
 public class TalkWithNpcRequirementListener
         extends AbstractRequirementListener<RequirementContext> implements Listener {
 
-    private final Set<Function<SimulatorPlayer, RequirementContext>> contextProviders = new HashSet<>();
     private final RequirementService requirementService;
 
     public TalkWithNpcRequirementListener(RequirementService requirementService) {
         this.requirementService = requirementService;
     }
-
-    public void addContextProvider(Function<SimulatorPlayer, RequirementContext> provider) {
-        contextProviders.add(provider);
-    }
-
     @Override
     protected boolean supports(Requirement requirement, Context context) {
         String npcKey = context.getData(TalkWithNpcRequirement.NPC_KEY);
@@ -71,9 +62,9 @@ public class TalkWithNpcRequirementListener
         }
     }
 
-    private <C extends PlayerRequirementContext> void showDialog(C context,
-                                                                  TalkWithNpcRequirement requirement) {
-        Player player = context.getSimulatorPlayer().getPlayer();
+    private void showDialog(RequirementContext context, TalkWithNpcRequirement requirement) {
+        SimulatorPlayer simulatorPlayer = context.getSimulatorPlayer();
+        Player player = simulatorPlayer.getPlayer();
         Consumer<Player> onClose = _ ->
                 requirementService.callListeners(
                         context,
@@ -110,12 +101,9 @@ public class TalkWithNpcRequirementListener
         SimulatorPlayer simulatorPlayer = player.getBungeePlayer();
         FlexibleNPC npc = event.getNpc();
 
-        for (var contextProvider : contextProviders) {
-            C context = (C) contextProvider.apply(simulatorPlayer);
-            // A context only carries progress when a delegate was registered for it. Domains
-            // without a delegate are skipped instead of failing the whole interaction.
+        for (RequirementContext context : requirementService.getContexts(simulatorPlayer)) {
             this.<C>findDelegate(context)
-                    .ifPresent(delegate -> tryShowDialog(npc, context, delegate));
+                    .ifPresent(delegate -> tryShowDialog(npc, (C) context, delegate));
         }
     }
 
