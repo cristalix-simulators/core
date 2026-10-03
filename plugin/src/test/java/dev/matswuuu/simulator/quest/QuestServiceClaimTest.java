@@ -8,11 +8,13 @@ import dev.matswuuu.simulator.quest.config.QuestDefinition;
 import dev.matswuuu.simulator.reward.config.Reward;
 import dev.matswuuu.simulator.reward.config.StatReward;
 import dev.matswuuu.simulator.requirement.RequirementService;
+import dev.matswuuu.simulator.requirement.config.Requirement;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 
 import java.util.ArrayList;
 import java.util.Collections;
+import java.util.HashSet;
 import java.util.List;
 import java.util.Set;
 import java.util.UUID;
@@ -146,6 +148,30 @@ class QuestServiceClaimTest {
                 "the malformed entry has to survive the copy rather than be dropped");
         assertNotSame(root.getRewards(), stored.getRewards(),
                 "and the copy still has to be a copy");
+    }
+
+    /**
+ * A null entry in a definition's requirements set is dropped rather than propagated, and that is not
+ * the same as the null requirement id QuestHudProvider keeps visible by sorting it last: a null entry
+ * is no object, so no id and no row could be drawn for it anyway. Either way the claim has to go
+ * through, because this runs on the claim path.
+ */
+@Test
+    void accepts_aQuestWhoseRequirementsHoldANullEntry() {
+        QuestTestFixture.TestRequirement requirement = new QuestTestFixture.TestRequirement();
+        requirement.setId("gather-honey");
+        Set<Requirement> requirements = new HashSet<>();
+        requirements.add(requirement);
+        requirements.add(null);
+        root.setRequirements(requirements);
+
+        assertEquals(ClaimResult.ACCEPTED, questService.claim(player, "main", "root"),
+                "a null requirement entry must not stop the quest being given");
+
+        QuestData stored = player.getQuestStore().getQuest("root").orElseThrow();
+        assertEquals(Set.of(requirement), stored.getRequirements(),
+                "only the real requirement should reach the stored quest, found: "
+                        + stored.getRequirements());
     }
 
     @Test

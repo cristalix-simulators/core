@@ -17,6 +17,7 @@ import java.util.Collections;
 import java.util.List;
 import java.util.Objects;
 import java.util.Optional;
+import java.util.Set;
 import java.util.function.Function;
 import java.util.stream.Collectors;
 
@@ -248,9 +249,24 @@ public class QuestService {
      * reachable: {@code requirements} is a {@code Set} and {@code Requirement} compares by id, so a
      * config cannot name one id twice. Keeping it means a future requirement type with a looser
      * equals costs the player one requirement rather than the whole quest.
+     *
+     * <p>A null entry in the set is dropped, which is not the same thing as the null requirement id
+     * that {@code QuestHudProvider#BY_ID_NULLS_LAST} sorts last. A null id is a real
+     * {@link Requirement} with no name, so the client can still render it as a row; a null entry is
+     * no object at all, with no id, no display name and no row to draw. Nothing can be shown for it,
+     * so it is logged and skipped here rather than dereferenced.
      */
     private static void applyDefinition(QuestData questData, QuestDefinition questDefinition) {
-        questData.setRequirements(questDefinition.getRequirements().stream()
+        Set<Requirement> configured = questDefinition.getRequirements();
+        List<Requirement> present = configured.stream()
+                .filter(Objects::nonNull)
+                .toList();
+        if (present.size() != configured.size()) {
+            // Quest id only. The row is malformed config, so it is the same defect for every player
+            // and naming one would repeat an identical warning once per player who touches the quest.
+            log.warn("Dropped a null requirement entry from a quest definition. questId={}", questDefinition.getId());
+        }
+        questData.setRequirements(present.stream()
                 .collect(Collectors.toMap(Requirement::getId, Function.identity(), (first, _) -> first)));
         // A real copy rather than handing the config's own list over: an alias would leave the
         // stored quest reading whatever the config says now instead of the snapshot it was claimed
