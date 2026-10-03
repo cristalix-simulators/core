@@ -109,10 +109,11 @@ public class QuestService {
      * as complete.
      *
      * <p>The target is read and checked before any progress is resolved rather than after, because
-     * resolving it is what breaks. The target carries only {@code @NotNull} and no
-     * {@code @Positive}, Jakarta validation is enforced nowhere in {@code plugin}, and
-     * {@code RequirementHandler#getProgress} is {@code completed.divide(required)} — which throws
-     * {@code ArithmeticException} on a zero divisor and dereferences a null outright.
+     * resolving it is what breaks. {@code RequirementHandler#getProgress} is
+     * {@code completed.divide(required)}, which throws {@code ArithmeticException} on a zero divisor
+     * and dereferences a null outright. Validation rejects an absent target at load — the field is
+     * {@code @NotNull} — but there is no {@code @Positive}, so a target of zero passes and is the
+     * case that actually reaches the divide.
      */
     public boolean isCompleted(SimulatorPlayer simulatorPlayer, QuestData quest) {
         QuestRequirementContext context = new QuestRequirementContext(simulatorPlayer, quest);
@@ -145,14 +146,19 @@ public class QuestService {
      * player context, and only the types that declare a target divide by one. A gate that does
      * neither makes the resolution throw rather than answer false: an unhandled type raises
      * {@link IllegalStateException} from {@link RequirementService}, and a missing or zero
-     * {@code value} reaches {@code BigNumber#divide} as a null dereference or a zero divisor. Both
-     * are reachable from config, since Jakarta validation is enforced nowhere in {@code plugin}, and
-     * a misconfigured gate should cost that one branch rather than the whole menu, so the throw is
-     * caught, logged, and the branch is locked.
+     * {@code value} reaches {@code BigNumber#divide} as a null dereference or a zero divisor.
+     * Validation rejects the missing target at load, but a zero target carries no {@code @Positive}
+     * to catch it. Either way a misconfigured gate should cost that one branch rather than the whole
+     * menu, so the throw is caught, logged, and the branch is locked.
      */
     public boolean isBranchAvailable(SimulatorPlayer simulatorPlayer,
                                       QuestBranchDefinition branchDefinition) {
-        if (branchDefinition.getRequirements().isEmpty()) {
+        // No constraint on this field, only an emptySet default, so validation does not turn away a
+        // config that sets the key with nothing under it and the field arrives null. Absent and empty
+        // mean the same thing here — no gate — and returning early also keeps the null field away from
+        // areRequirementsCompleted, which streams it directly.
+        Set<Requirement> requirements = branchDefinition.getRequirements();
+        if (requirements == null || requirements.isEmpty()) {
             return true;
         }
 
@@ -172,8 +178,14 @@ public class QuestService {
      * parent id that names nothing can never make a quest look available.
      */
     private boolean areParentsCompleted(SimulatorPlayer simulatorPlayer, QuestDefinition questDefinition) {
+        // No constraint at all on this field, only an emptyList default, so validation does not turn
+        // away a config that sets parents with nothing under it and the field arrives null. Absent
+        // means no parents, read the same way applyDefinition reads an absent list.
+        List<String> parentIds = questDefinition.getParents() == null
+                ? List.of()
+                : questDefinition.getParents();
         PlayerQuestStore store = simulatorPlayer.getQuestStore();
-        for (String parentId : questDefinition.getParents()) {
+        for (String parentId : parentIds) {
             QuestData parent = parentId == null ? null : store.getQuest(parentId).orElse(null);
             if (parent == null || !isCompleted(simulatorPlayer, parent)) {
                 return false;
@@ -254,42 +266,43 @@ public class QuestService {
      * that {@code QuestHudProvider#BY_ID_NULLS_LAST} sorts last. A null id is a real
      * {@link Requirement} with no name, so the client can still render it as a row; a null entry is
      * no object at all, with no id, no display name and no row to draw. Nothing can be shown for it,
-     * so it is logged and skipped here rather than dereferenced.
+     * so it is logged and skipped here rather than dereferenced. Unlike the absent-list guards, that
+     * one is live: the element type is annotated {@code @Valid} with no {@code @NotNull}, so a null
+     * entry satisfies validation and reaches this method.
      */
     private static void applyDefinition(QuestData questData, QuestDefinition questDefinition) {
-        // One rule covers every guard below. This runs on the claim path, a client can reach that
-        // path, and the config is not validated: there is no jakarta Validator in plugin, so the
-        // @NotEmpty and @NotNull on QuestDefinition describe an intent that rejects nothing. A
-        // malformed list or entry is therefore dropped and logged here instead of thrown, which keeps
-        // one bad config row from turning into a failed claim or a failed load.
+        // A throw here fails a claim or a whole load outright, so every shape below is absorbed rather
+        // than propagated. Config validation runs on load and does turn away some of them — an absent
+        // @NotEmpty list never arrives — but it has no @NotNull on either element type, so a null entry
+        // in a list does arrive. The two kinds of guard are labelled accordingly.
         Set<Requirement> configured = questDefinition.getRequirements();
         if (configured == null) {
-            // The same decision as the rewards guard below, read the same way: QuestDefinition declares
-            // this @NotEmpty but gives it no initialiser, so a config that omits it hands over null.
-            // A quest with no requirements configured is a quest with no requirements, not a broken one.
+            // Defence-in-depth. @NotEmpty on this field aborts the reload before an absent list can
+            // reach here, so a validated config cannot take this branch. Absent means no requirements.
             questData.setRequirements(Collections.emptyMap());
         } else {
             List<Requirement> present = configured.stream()
                     .filter(Objects::nonNull)
                     .toList();
             if (present.size() != configured.size()) {
-                // Quest id only. The row is malformed config, so it is the same defect for every player
-                // and naming one would repeat an identical warning once per player who touches the quest.
+                // Live, and questId alone pins it: a malformed row is one defect in the config, shared
+                // by every player rather than belonging to whichever one happened to claim it.
                 log.warn("Dropped a null requirement entry from a quest definition. questId={}", questDefinition.getId());
             }
-            questData.setRequirements(present.stream()
-                    .collect(Collectors.toMap(Requirement::getId, Function.identity(), (first, _) -> first)));
+            // Unmodifiable to match the empty case and the rewards list below, so all three shapes a
+            // stored quest can find its config half in are the same kind of collection.
+            questData.setRequirements(Collections.unmodifiableMap(present.stream()
+                    .collect(Collectors.toMap(Requirement::getId, Function.identity(), (first, _) -> first))));
         }
-        // A real copy rather than handing the config's own list over: an alias would leave the
-        // stored quest reading whatever the config says now instead of the snapshot it was claimed
-        // with. List.copyOf cannot be used for it, because that rejects null elements and a rewards
-        // entry written as a bare "-" arrives as one — nothing in plugin rejects it at load, since
-        // Jakarta validation is enforced nowhere. ArrayList plus unmodifiableList copies the list and
-        // keeps its entries as they are. A null rewards list stays null for the same reason:
-        // QuestDefinition#rewards has no initialiser and its @NotEmpty is not enforced, so a config
-        // can omit the list outright.
+        // A real copy rather than handing the config's own list over: an alias would hand out the
+        // config's own mutable ArrayList through QuestData#getRewards to every player, so a future
+        // in-place edit of a config-owned list would reach into stored player data. List.copyOf cannot
+        // be used for it, because that rejects null elements and this one is live for the same reason
+        // as the requirement entry above. ArrayList plus unmodifiableList copies the list and keeps
+        // its entries as they are. An absent list is defence-in-depth, as with the requirements set
+        // above, and is read as an empty one so that this and that branch degrade identically.
         questData.setRewards(questDefinition.getRewards() == null
-                ? null
+                ? Collections.emptyList()
                 : Collections.unmodifiableList(new ArrayList<>(questDefinition.getRewards())));
     }
 }
