@@ -159,6 +159,11 @@ public class QuestMenu {
                 ))
                 .toList();
 
+        // Reuses the store lookup already made above for the requirement context rather than reading
+        // the store a second time. The client needs the flag: without it an accepted, unfinished
+        // quest still reads as AVAILABLE and offers a second click that the server refuses.
+        boolean accepted = questData != null;
+
         return new QuestMenuPayload.QuestData(
                 questDefinition.getId(),
                 questDefinition.getDisplayName(),
@@ -166,10 +171,7 @@ public class QuestMenu {
                 rewards,
                 questDefinition.getParents(),
                 toNodeSettings(questDefinition.getNodeSettings()),
-                // The store was already read above for the requirement context, so this costs one
-                // isPresent(). The client needs it: without it an accepted, unfinished quest still
-                // reads as AVAILABLE and offers a second click that the server refuses.
-                questData != null
+                accepted
         );
     }
 
