@@ -103,9 +103,13 @@ class QuestHudProviderTest {
     }
 
     /**
-     * The store is a HashMap, and the payload is compared by value to decide whether to ship, so a
-     * map-order snapshot would compare unequal to an identical previous one and re-send on every
-     * 20-tick poll for every online player. Two snapshots of one store must be equal.
+     * Two snapshots of one unchanged store must be equal: the poll compares the fresh payload against
+     * the last one to decide whether to ship {@code sim:update-hud}, so an unequal pair re-sends on
+     * every 20-tick poll for every online player.
+     *
+     * <p>This pins payload equality as a property, not the ordering: the store's key set is the same
+     * across both calls, so it would iterate identically either way.
+     * {@code snapshot_ordersByConfigAppearanceNotByStoreOrder} is what pins the config-order sort.
      */
     @Test
     void snapshot_isStableAcrossCalls() {

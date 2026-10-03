@@ -9,7 +9,6 @@ import dev.matswuuu.simulator.requirement.RequirementData;
 import dev.matswuuu.simulator.requirement.RequirementDescription;
 import dev.matswuuu.simulator.requirement.RequirementService;
 import dev.matswuuu.simulator.requirement.config.Requirement;
-import lombok.extern.slf4j.Slf4j;
 
 import java.util.ArrayList;
 import java.util.Collection;
@@ -29,7 +28,6 @@ import java.util.Map;
  * {@link dev.matswuuu.simulator.quest.payload.QuestMenuPayload.QuestData#isCompleted()} computes it,
  * so the HUD and the quest menu can never disagree about whether a quest is done.
  */
-@Slf4j
 public class QuestHudProvider {
 
     private final QuestService questService;
@@ -60,6 +58,8 @@ public class QuestHudProvider {
             }
             QuestDefinition definition = questService.getQuestDefinition(questId).orElse(null);
             if (definition == null) {
+                // Both this and the order lookup above resolve the same reloadable config, so they normally
+                // fail together; kept separately because a reload can land between the two reads.
                 continue;
             }
 
@@ -139,11 +139,10 @@ public class QuestHudProvider {
     /**
      * Projects the shared {@code RequirementData} onto the wire row.
      *
-     * <p>The row carries no {@code BigNumber}: {@code BigNumber} has identity equality (its
-     * {@code equals} methods are overloads, with no {@code equals(Object)}), so a payload containing
-     * one would never compare equal to the previous snapshot and the server would re-send it on every
-     * poll. It carries the preformatted {@code progressText} instead, so the colourised string is
-     * produced once here rather than per client render.
+     * <p>The row carries no {@code BigNumber}. The client only renders this value, so a number on the
+     * wire would have it deserialise a {@code BigNumber} on every HUD update to draw text it could
+     * have been handed ready-made. That is what the preformatted {@code progressText} is for: the
+     * colourised string is built once here rather than per client render.
      *
      * <p>A null or zero {@code required} is read as no progress rather than as an error — see
      * {@link #hasTarget(RequirementData)}.
