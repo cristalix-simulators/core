@@ -61,6 +61,7 @@ public class QuestHudProvider {
                 // per player per tick. QuestService#normalizeQuests already warned once, at load.
                 continue;
             }
+
             QuestDefinition definition = questService.getQuestDefinition(questId).orElse(null);
             if (definition == null) {
                 // This and the order lookup above resolve the same reloadable config, so under a
