@@ -37,12 +37,29 @@ import java.util.List;
  */
 public class GraphBackgroundElement extends Container {
 
-    /** Half extent of the halo behind a taken node, in fractions of its size. */
-    private static final double HALO_SCALE = 0.85;
-    private static final double HALO_BASE_ALPHA = 0.5;
+    /**
+     * Half extent of the halo behind a taken node, in fractions of its size.
+     *
+     * <p>Narrower than the node looks like it should be: the falloff has to finish inside the frame
+     * the node already draws, or the glow becomes a second edge to read instead of a light behind
+     * one. The figure this replaced was tuned against a hard-edged quad, where the full width was
+     * the point.
+     */
+    private static final double HALO_SCALE = 0.62;
+    /**
+     * Strength at the centre of the halo, and zero at its rim.
+     *
+     * <p>Low, because the centre sits over the node's own art: a falloff strong enough to read on
+     * its own would wash the frame and the icon it is meant to sit behind.
+     */
+    private static final double HALO_BASE_ALPHA = 0.34;
 
-    /** Segments one halo is built from. Enough that the rim does not read as a polygon. */
-    private static final int HALO_SEGMENTS = 24;
+    /**
+     * Segments one halo is built from. Enough that the rim does not read as a polygon at the top of
+     * the zoom range, where the rim is at its largest on screen and any faceting is at its most
+     * visible. Two more than a circle strictly needs, since the vertices land on the axes.
+     */
+    private static final int HALO_SEGMENTS = 32;
 
     private final List<GraphNodeElement> nodes = new ArrayList<>();
 
