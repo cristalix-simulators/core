@@ -61,14 +61,19 @@ class QuestMenuPayloadTest {
     }
 
     /**
-     * Pins that {@code isCompleted()} is vacuously true on an empty requirement list. The flag
-     * passed here is decorative: {@code isCompleted()} never reads it, and the assertion holds for
-     * {@code quest(false)} identically. What the case establishes is the precondition the later
-     * client mapping relies on, because that mapping checks completion before acceptance.
+     * Pins that an empty requirement list reads as unfinished rather than as vacuously finished. An
+     * empty list is what the server's menu placeholder carries for a quest it failed to resolve, so
+     * the client must not offer that quest as done - the node would render {@code MAXED}, the list
+     * row a green tick, and its children {@code AVAILABLE}, while {@code QuestService#isCompleted}
+     * answers {@code false} and the server refuses every one of those clicks with
+     * {@code PARENT_INCOMPLETE}. The flag passed here is decorative: {@code isCompleted()} never
+     * reads it, and the assertion holds for {@code quest(false)} identically.
      */
     @Test
-    void acceptedQuestWithNoRequirements_isCompleted() {
-        assertTrue(quest(true).isCompleted(),
-                "an accepted quest with no requirements satisfies every requirement vacuously");
+    void acceptedQuestWithNoRequirements_isNotCompleted() {
+        assertFalse(quest(true).isCompleted(),
+                "an empty requirement list means the requirements could not be resolved - the "
+                        + "placeholder path - so the quest must read as unfinished, not as satisfying "
+                        + "every requirement vacuously");
     }
 }

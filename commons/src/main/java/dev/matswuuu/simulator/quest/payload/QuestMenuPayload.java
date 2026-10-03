@@ -69,9 +69,20 @@ public class QuestMenuPayload {
          */
         private boolean accepted;
 
-        /** Derived, not part of the wire format: a quest is done once every requirement is. */
+        /**
+         * Derived, not part of the wire format: a quest is done once every requirement is.
+         *
+         * <p>An empty requirement list reads as unfinished, not as vacuously finished. It does not mean
+         * the quest has no requirements - it means they could not be resolved: the server's
+         * {@code QuestDefinition#requirements} is {@code @NotEmpty}, so a quest that resolved
+         * successfully always carries at least one row, and the only ways to arrive here with none are
+         * a config whose requirement entries were all dropped and the placeholder the server substitutes
+         * for a quest it failed to resolve. Reading either as complete is what makes the menu advertise
+         * a quest the server then refuses every click on with {@code PARENT_INCOMPLETE}, and {@code
+         * QuestService#isCompleted} answers {@code false} for the same input.
+         */
         public boolean isCompleted() {
-            return requirements != null && requirements.stream()
+            return requirements != null && !requirements.isEmpty() && requirements.stream()
                     .allMatch(requirement -> requirement.getProgress() >= 1);
         }
 

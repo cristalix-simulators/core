@@ -26,7 +26,12 @@ import java.util.Map;
  *
  * <p>Completion is computed exactly as
  * {@link dev.matswuuu.simulator.quest.payload.QuestMenuPayload.QuestData#isCompleted()} computes it,
- * so the HUD and the quest menu can never disagree about whether a quest is done.
+ * and that is the rule {@link QuestService#isCompleted} applies server-side, so the HUD row and the
+ * quest menu agree about whether a quest is done rather than merely happening to. The agreement
+ * covers the empty requirement list as well: the payload reads one as unfinished, because a quest
+ * whose requirements could not be resolved is not a finished quest. {@link #isCompleted(List)} below
+ * is the one place that still reads such a list as vacuously finished, which is unreachable rather
+ * than agreed - see there.
  */
 public class QuestHudProvider {
 
@@ -186,9 +191,13 @@ public class QuestHudProvider {
     }
 
     private static boolean isCompleted(List<QuestHudPayload.Requirement> requirements) {
-        // Vacuously true for an empty list, matching QuestMenuPayload.QuestData#isCompleted().
-        // QuestDefinition#getRequirements is @NotEmpty so this cannot arise from config, but the
-        // two views must agree by construction.
+        // Vacuously true for an empty list, unlike QuestMenuPayload.QuestData#isCompleted(), which
+        // reads an empty list as unfinished. That is the one input on which the two views - this row
+        // check and the derivation the mod reads off the payload - do not agree, and it cannot reach
+        // either of them: QuestDefinition#getRequirements is @NotEmpty, so a resolved quest never
+        // yields an empty list, and an unresolvable one never yields a row list at all, because
+        // getRequirementData throws on it first and HudService#collect contains that throw. Every
+        // quest that does reach either check is therefore read the same way by both.
         return requirements.stream().allMatch(requirement -> requirement.getProgress() >= 1);
     }
 }
