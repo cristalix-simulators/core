@@ -257,17 +257,29 @@ public class QuestService {
      * so it is logged and skipped here rather than dereferenced.
      */
     private static void applyDefinition(QuestData questData, QuestDefinition questDefinition) {
+        // One rule covers every guard below. This runs on the claim path, a client can reach that
+        // path, and the config is not validated: there is no jakarta Validator in plugin, so the
+        // @NotEmpty and @NotNull on QuestDefinition describe an intent that rejects nothing. A
+        // malformed list or entry is therefore dropped and logged here instead of thrown, which keeps
+        // one bad config row from turning into a failed claim or a failed load.
         Set<Requirement> configured = questDefinition.getRequirements();
-        List<Requirement> present = configured.stream()
-                .filter(Objects::nonNull)
-                .toList();
-        if (present.size() != configured.size()) {
-            // Quest id only. The row is malformed config, so it is the same defect for every player
-            // and naming one would repeat an identical warning once per player who touches the quest.
-            log.warn("Dropped a null requirement entry from a quest definition. questId={}", questDefinition.getId());
+        if (configured == null) {
+            // The same decision as the rewards guard below, read the same way: QuestDefinition declares
+            // this @NotEmpty but gives it no initialiser, so a config that omits it hands over null.
+            // A quest with no requirements configured is a quest with no requirements, not a broken one.
+            questData.setRequirements(Collections.emptyMap());
+        } else {
+            List<Requirement> present = configured.stream()
+                    .filter(Objects::nonNull)
+                    .toList();
+            if (present.size() != configured.size()) {
+                // Quest id only. The row is malformed config, so it is the same defect for every player
+                // and naming one would repeat an identical warning once per player who touches the quest.
+                log.warn("Dropped a null requirement entry from a quest definition. questId={}", questDefinition.getId());
+            }
+            questData.setRequirements(present.stream()
+                    .collect(Collectors.toMap(Requirement::getId, Function.identity(), (first, _) -> first)));
         }
-        questData.setRequirements(present.stream()
-                .collect(Collectors.toMap(Requirement::getId, Function.identity(), (first, _) -> first)));
         // A real copy rather than handing the config's own list over: an alias would leave the
         // stored quest reading whatever the config says now instead of the snapshot it was claimed
         // with. List.copyOf cannot be used for it, because that rejects null elements and a rewards
