@@ -9,24 +9,27 @@ import dev.matswuuu.simulator.requirement.RequirementData;
 import dev.matswuuu.simulator.requirement.RequirementDescription;
 import dev.matswuuu.simulator.requirement.RequirementService;
 import dev.matswuuu.simulator.requirement.config.Requirement;
+import lombok.extern.slf4j.Slf4j;
 
 import java.util.ArrayList;
 import java.util.Collection;
 import java.util.Comparator;
-import java.util.HashSet;
-import java.util.LinkedHashMap;
+import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
-import java.util.Set;
 
 /**
- * Builds the quest HUD snapshot for a player.
+ * Builds the quest HUD snapshot for a player: the quests they hold and have not finished.
  *
- * <p>The HUD shows quests that are <em>available</em>: every parent complete, the quest itself not.
- * Completion is computed exactly as
+ * <p>A view of {@link PlayerQuestStore}, not a recomputation of which quests look available. A quest
+ * reaches the HUD by being taken in the menu and leaves it by being finished, and nothing here
+ * decides either — {@link QuestService#claim} does.
+ *
+ * <p>Completion is computed exactly as
  * {@link dev.matswuuu.simulator.quest.payload.QuestMenuPayload.QuestData#isCompleted()} computes it,
  * so the HUD and the quest menu can never disagree about whether a quest is done.
  */
+@Slf4j
 public class QuestHudProvider {
 
     private final QuestService questService;
@@ -37,45 +40,70 @@ public class QuestHudProvider {
         this.requirementService = requirementService;
     }
 
-    public QuestHudPayload snapshot(SimulatorPlayer player) {
-        Map<String, List<QuestHudPayload.Requirement>> requirementsByQuest = new LinkedHashMap<>();
-        Map<String, String> displayNamesByQuest = new LinkedHashMap<>();
-        Map<String, List<String>> parentsByQuest = new LinkedHashMap<>();
-        List<String> configOrder = new ArrayList<>();
-
-        for (QuestBranchDefinition branch : questService.getQuestBranches()) {
-            for (QuestDefinition definition : branch.getQuests()) {
-                QuestRequirementContext context = new QuestRequirementContext(
-                        player, player.getQuestStore().getQuest(definition.getId()).orElse(null));
-
-                // Sorted because QuestDefinition#getRequirements is a Set: the client pairs
-                // requirements to their rows by index, so the order has to be deterministic.
-                List<QuestHudPayload.Requirement> requirements = sortedById(definition.getRequirements())
-                        .stream()
-                        .map(requirement -> toRow(
-                                requirementService.getRequirementData(context, requirement)))
-                        .toList();
-
-                // Nothing enforces that a quest id is unique across branches, so two branches can
-                // declare the same one. QuestMenu.open already collapses that with (first, _) -> first;
-                // recording the id twice here would emit the quest twice and disagree with the menu about
-                // the set. Read before the puts below, which is what makes it the "already seen" test.
-                boolean alreadySeen = requirementsByQuest.containsKey(definition.getId());
-
-                requirementsByQuest.put(definition.getId(), requirements);
-                displayNamesByQuest.put(definition.getId(), definition.getDisplayName());
-                parentsByQuest.put(definition.getId(), definition.getParents());
-                if (!alreadySeen) {
-                    configOrder.add(definition.getId());
-                }
-            }
-        }
-
-        return new QuestHudPayload(select(
-                requirementsByQuest, displayNamesByQuest, parentsByQuest, configOrder));
+    /** One quest's position in the config, carried alongside the payload so the sort has a key. */
+    private record Held(int order, QuestHudPayload.Quest quest) {
     }
 
-/**
+    public QuestHudPayload snapshot(SimulatorPlayer player) {
+        Map<String, Integer> order = configOrder();
+        PlayerQuestStore store = player.getQuestStore();
+
+        List<Held> held = new ArrayList<>();
+        for (QuestData questData : store.getQuests().values()) {
+            String questId = questData.getId();
+            Integer position = order.get(questId);
+            if (position == null) {
+                // The quest was deleted from the config after it was taken. Skipped silently on
+                // purpose: this runs on the 20-tick HUD poll, so a warning here would repeat once
+                // per player per tick. QuestService#normalizeQuests already warned once, at load.
+                continue;
+            }
+            QuestDefinition definition = questService.getQuestDefinition(questId).orElse(null);
+            if (definition == null) {
+                continue;
+            }
+
+            List<QuestHudPayload.Requirement> requirements = sortedById(definition.getRequirements())
+                    .stream()
+                    .map(requirement -> toRow(requirementService.getRequirementData(
+                            new QuestRequirementContext(player, questData), requirement)))
+                    .toList();
+
+            if (isCompleted(requirements)) {
+                continue;
+            }
+
+            held.add(new Held(position,
+                    new QuestHudPayload.Quest(questId, definition.getDisplayName(), requirements)));
+        }
+
+        held.sort(Comparator.comparingInt(Held::order));
+        return new QuestHudPayload(held.stream().map(Held::quest).toList());
+    }
+
+    /**
+     * Each quest's position in the quest config, first declaration winning.
+     *
+     * <p>The order has to come from here and not from the store: {@code PlayerQuestStore#quests} is a
+     * {@code HashMap}, and {@code QuestHudPayload} is compared by value to decide whether to ship
+     * {@code sim:update-hud}. Map order would make an unchanged store produce an unequal payload and
+     * re-send on every poll.
+     *
+     * <p>Nothing enforces that a quest id is unique across branches, so the first branch to declare
+     * one owns its position — the same {@code (first, _) -> first} collapse
+     * {@code QuestMenu.open} applies, so the HUD and the menu cannot disagree about the set.
+     */
+    private Map<String, Integer> configOrder() {
+        Map<String, Integer> order = new HashMap<>();
+        for (QuestBranchDefinition branch : questService.getQuestBranches()) {
+            for (QuestDefinition definition : branch.getQuests()) {
+                order.putIfAbsent(definition.getId(), order.size());
+            }
+        }
+        return order;
+    }
+
+    /**
      * A null requirement id sorts last instead of throwing.
      *
      * <p>{@code Requirement#id} carries no {@code @NotBlank} - unlike {@code QuestDefinition#id} - so a
@@ -135,9 +163,9 @@ public class QuestHudProvider {
     /**
      * Whether the requirement has a target to measure against.
      *
-     * <p>{@code BigNumberRequirement#value} carries only {@code @NotNull} and no {@code @Positive}, and
-     * Jakarta validation is enforced nowhere in {@code plugin}, so a config row may omit it or set it to
-     * zero. Both reach this method through {@link #snapshot}: {@code RequirementHandler#getProgress} is
+     * <p>{@code BigNumberRequirement#value} carries {@code @NotNull} but no {@code @Positive}, so the
+     * config loader rejects an absent target and accepts a zero one. Both reach this method through
+     * {@link #snapshot}: {@code RequirementHandler#getProgress} is
      * {@code completed.copy().divide(required).toDouble()}, and {@code BigNumber#divide} throws
      * {@code ArithmeticException} on a zero divisor while a null target is dereferenced outright. A
      * handler that overrides {@code getProgress} can also arrive here with a null or zero
@@ -149,34 +177,6 @@ public class QuestHudProvider {
     private static boolean hasTarget(RequirementData data) {
         BigNumber required = data.getRequired();
         return required != null && required.toDouble() != 0;
-    }
-
-    static List<QuestHudPayload.Quest> select(Map<String, List<QuestHudPayload.Requirement>> requirementsByQuest,
-                                              Map<String, String> displayNamesByQuest,
-                                              Map<String, List<String>> parentsByQuest,
-                                              List<String> configOrder) {
-        Set<String> completed = new HashSet<>();
-        for (Map.Entry<String, List<QuestHudPayload.Requirement>> entry : requirementsByQuest.entrySet()) {
-            if (isCompleted(entry.getValue())) {
-                completed.add(entry.getKey());
-            }
-        }
-
-        List<QuestHudPayload.Quest> quests = new ArrayList<>();
-        for (String questId : configOrder) {
-            if (completed.contains(questId)) {
-                continue;
-            }
-            // A null or dangling parent is treated as unsatisfied, so a missing parent can never
-            // make a quest look available.
-            List<String> parents = parentsByQuest.get(questId);
-            if (parents == null || !completed.containsAll(parents)) {
-                continue;
-            }
-            quests.add(new QuestHudPayload.Quest(
-                    questId, displayNamesByQuest.get(questId), requirementsByQuest.get(questId)));
-        }
-        return quests;
     }
 
     private static boolean isCompleted(List<QuestHudPayload.Requirement> requirements) {
