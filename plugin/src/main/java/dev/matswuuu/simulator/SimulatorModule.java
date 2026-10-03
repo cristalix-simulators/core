@@ -462,6 +462,16 @@ public abstract class SimulatorModule<T extends ConfigModule> extends AbstractMo
         this.visualObjectService = new VisualObjectService(messageService);
 
         this.requirementService = new RequirementService();
+        requirementService.addContextsProvider(simulatorPlayer ->
+                simulatorPlayer.getQuestStore().getQuests().values().stream()
+                        .map(quest -> new QuestRequirementContext(simulatorPlayer, quest))
+                        .collect(Collectors.toSet())
+        );
+        requirementService.addContextProvider(GuideRequirementContext::new);
+        requirementService.addContextProvider(BattlePassRequirementContext::new);
+        requirementService.addContextProvider(RebirthRequirementContext::new);
+        requirementService.addContextProvider(WorldRequirementContext::new);
+
         this.rewardService = new RewardService();
 
         this.worldService = new SimulatorWorldService(plugin, mapService, configModule.getWorldConfig(), requirementService);
@@ -574,11 +584,9 @@ public abstract class SimulatorModule<T extends ConfigModule> extends AbstractMo
             addDelegate(guideRequirementDelegateListener);
         }});
         this.talkWithNpcRequirementListener = new TalkWithNpcRequirementListener(requirementService) {{
+            addDelegate(questRequirementDelegateListener);
+            addDelegate(battlePassRequirementDelegateListener);
             addDelegate(guideRequirementDelegateListener);
-            addContextProvider(GuideRequirementContext::new);
-            addContextProvider(BattlePassRequirementContext::new);
-            addContextProvider(RebirthRequirementContext::new);
-            addContextProvider(WorldRequirementContext::new);
         }};
         requirementService.registerListener(talkWithNpcRequirementListener);
         LocationRequirementStageHandler locationStageHandler = new LocationRequirementStageHandler();
