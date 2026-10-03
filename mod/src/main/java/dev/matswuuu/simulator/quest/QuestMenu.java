@@ -1,5 +1,6 @@
 package dev.matswuuu.simulator.quest;
 
+import dev.matswuuu.message.MessageService;
 import dev.matswuuu.simulator.element.graph.GraphBackgroundElement;
 import dev.matswuuu.simulator.element.graph.GraphBackgroundMode;
 import dev.matswuuu.simulator.element.graph.GraphLink;
@@ -16,6 +17,7 @@ import dev.matswuuu.simulator.element.tree.DraggableContainer;
 import dev.matswuuu.simulator.element.tree.Node;
 import dev.matswuuu.simulator.menu.GraphNodeSettings;
 import dev.matswuuu.simulator.menu.MenuBackgroundSettings;
+import dev.matswuuu.simulator.quest.payload.QuestClaimPayload;
 import dev.matswuuu.simulator.quest.payload.QuestMenuPayload;
 import dev.matswuuu.simulator.quest.payload.QuestMenuPayload.QuestBranch;
 import dev.matswuuu.simulator.quest.payload.QuestMenuPayload.QuestData;
@@ -94,6 +96,8 @@ public class QuestMenu extends AbstractCanvasMenu<Container> {
     private double selectedNodeScale = DEFAULT_SELECTED_NODE_SCALE;
     /** Where a node press landed, to tell a click on the node from a pan that ended on it. */
     private V3 nodePressPos;
+    /** The branch currently on screen, so a node click can name it. Set in {@link #openBranch}. */
+    private String branchId;
     private double openElapsed;
     private int branchGeneration;
     private long lastTick;
@@ -373,6 +377,7 @@ public class QuestMenu extends AbstractCanvasMenu<Container> {
      * branch is ever loaded, so opening another one replaces the nodes instead of adding.
      */
     private void openBranch(QuestBranch branch) {
+        this.branchId = branch.getId();
         nodeStates = resolveStates(branch.getQuests());
         List<Node<Object>> nodes = new ArrayList<>();
         for (QuestData quest : branch.getQuests().values()) {
@@ -698,12 +703,37 @@ public class QuestMenu extends AbstractCanvasMenu<Container> {
             }
         });
         element.registerEvent(MouseLeftClickEvent.class, event -> nodePressPos = GLUtils.getMousePos());
+        element.registerEvent(MouseLeftReleaseEvent.class, event -> onNodeRelease(element, quest));
         element.registerEvent(MouseRightReleaseEvent.class, event -> {
             infoModal.setData(quest);
             infoModal.open();
         });
 
         return element;
+    }
+
+    /**
+     * Asks the server for the quest when the gesture was a click on an available node.
+     *
+     * <p>The press recorded where the cursor went down. If it has travelled further than
+     * {@link #NODE_CLICK_TOLERANCE} since, the player dragged the graph and merely happened to let
+     * go over a node, so the release is not a click on it.
+     *
+     * <p>Only an {@code AVAILABLE} node is claimable. The server re-checks all of this — a client can
+     * write to the channel — but a node that offers a click the server will refuse is a node that
+     * lies, and {@link QuestHelpElement} only advertises the action on an available node.
+     */
+    private void onNodeRelease(GraphNodeElement element, QuestData quest) {
+        V3 press = nodePressPos;
+        nodePressPos = null;
+        if (press == null || element.getState() != GraphNodeState.AVAILABLE) {
+            return;
+        }
+        if (press.distance(GLUtils.getMousePos()) > NODE_CLICK_TOLERANCE) {
+            return;
+        }
+        MessageService.get().sendJson(QuestClaimPayload.REQUEST,
+                new QuestClaimPayload(branchId, quest.getId()));
     }
 
     /**
@@ -801,10 +831,24 @@ public class QuestMenu extends AbstractCanvasMenu<Container> {
         return states;
     }
 
+    /**
+     * The node state the server's payload describes.
+     *
+     * <p>Completion first: an accepted quest that is also finished is finished, and checking
+     * acceptance first would render it as still in progress. Acceptance next, because a quest the
+     * player already holds must not read as available — the server would refuse a second claim, and a
+     * node that offers a click it will refuse is a node that lies.
+     *
+     * <p>A parent id that resolves to nothing counts as unfinished, so a dangling id can never make a
+     * quest look available.
+     */
     private static GraphNodeState stateOf(QuestData quest,
                                           Map<String, QuestData> quests) {
         if (quest.isCompleted()) {
             return GraphNodeState.MAXED;
+        }
+        if (quest.isAccepted()) {
+            return GraphNodeState.PARTIAL;
         }
         List<String> parents = quest.getParents();
         boolean parentsDone = parents.stream()

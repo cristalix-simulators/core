@@ -248,7 +248,7 @@ public class QuestListElement extends CarvedRectangle {
      * itself; the label only carries the text and its selection color.
      */
     private Container questRow(QuestData quest, DetailsElement details) {
-        Text label = new Text((quest.isCompleted() ? "§a\uE3F2§r" : "§c\uE3FB§r") + " " + quest.getDisplayName())
+        Text label = new Text(marker(quest) + " " + quest.getDisplayName())
                 .setClientAutoSkip(rowWidth(details) / 2);
 
         Container row = new Container()
@@ -284,6 +284,19 @@ public class QuestListElement extends CarvedRectangle {
             }
         });
         return row;
+    }
+
+    /**
+     * The mark in front of a quest's name: a tick once it is finished, a dot once the player is
+     * working on it, an empty circle while it is still to be taken. Without the middle case an
+     * accepted quest is indistinguishable from an available one, and the list would offer a claim the
+     * server refuses.
+     */
+    private static String marker(QuestData quest) {
+        if (quest.isCompleted()) {
+            return "§a\uE3F2§r";
+        }
+        return quest.isAccepted() ? "§e\uE3F2§r" : "§c\uE3FB§r";
     }
 
     private void toggleQuest(Container row, DetailsElement details, QuestData quest) {

@@ -17,6 +17,11 @@ dependencies {
     // itself supplies Gson at runtime, so this stays test-only. Keep this version in sync with
     // tower-payload/build.gradle.kts: one Gson across the repo.
     testImplementation("com.google.code.gson:gson:2.14.0")
+    // EngineX declares clientapi in its api variant only, so it reaches testCompileClasspath and not
+    // testRuntimeClasspath: QuestListElementTest can compile against QuestMenu but loading it dies on
+    // ScreenDrawHandler. The real client supplies these classes at runtime, so this stays test-only.
+    // Keep this version in sync with the clientapi EngineX itself declares, currently 3.3.1.
+    testRuntimeOnly("ru.cristalix.client:clientapi:3.3.1")
 }
 
 tasks.test {
