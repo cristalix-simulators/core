@@ -153,7 +153,7 @@ class QuestListElementTest {
 
     /** An accepted quest that is also finished reads as finished, not as still in progress. */
     @Test
-    void resolveStates_completionIsCheckedBeforeAcceptance() {
+    void resolveStates_anAcceptedFinishedQuestIsMaxed() {
         Map<String, GraphNodeState> states =
                 QuestMenu.resolveStates(quests(quest("a", true, true)));
 

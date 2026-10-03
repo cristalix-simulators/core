@@ -222,8 +222,11 @@ public class QuestListElement extends CarvedRectangle {
     }
 
     private Container summary(QuestBranch branch, DetailsElement details) {
+        // Gated on acceptance for the reason marker is: isCompleted reads live player state, so a
+        // quest the player has never taken can read as finished. Counting it here would put a
+        // number over the branch that a row of the same branch renders as an untaken circle.
         long completed = branch.getQuests().values().stream()
-                .filter(QuestData::isCompleted)
+                .filter(quest -> quest.isAccepted() && quest.isCompleted())
                 .count();
         int total = branch.getQuests().size();
 
@@ -292,11 +295,12 @@ public class QuestListElement extends CarvedRectangle {
      * middle case an accepted quest is indistinguishable from an available one, and the list would
      * offer a claim the server refuses.
      *
-     * <p>Acceptance gates and completion only refines, the order {@code QuestMenu#stateOf} resolves
-     * its nodes in. The two render the same fact in two places — the row here and the node on the
-     * graph — so they have to agree: isCompleted reads live player state for the requirement types
-     * that measure against it, and testing it first would tick off a quest the player has never
-     * taken and that its own node still offers as available to take.
+     * <p>Acceptance gates, and completion only refines; the order is the one
+     * {@code QuestMenu#stateOf} resolves its nodes in. The two render the same fact in two
+     * places — the row here and the node on the graph — so they have to agree: isCompleted
+     * reads live player state for the requirement types that measure against it, and testing
+     * it first would tick off a quest the player has never taken and that its own node still
+     * offers as available to take.
      */
     private static String marker(QuestData quest) {
         if (!quest.isAccepted()) {
