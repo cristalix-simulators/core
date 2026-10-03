@@ -174,6 +174,24 @@ class QuestServiceClaimTest {
                         + stored.getRequirements());
     }
 
+    /**
+ * A definition whose requirements set is absent entirely — {@code QuestDefinition#requirements} is
+ * {@code @NotEmpty} with no initialiser and no Validator runs, so a config can omit it. A quest with
+ * no requirements configured is a quest with no requirements, and the claim still has to go through.
+ */
+@Test
+    void accepts_aQuestWhoseRequirementsSetIsAbsent() {
+        root.setRequirements(null);
+
+        assertEquals(ClaimResult.ACCEPTED, questService.claim(player, "main", "root"),
+                "an absent requirements set must not stop the quest being given");
+
+        QuestData stored = player.getQuestStore().getQuest("root").orElseThrow();
+        assertTrue(stored.getRequirements().isEmpty(),
+                "a quest configured with no requirements is stored with none, found: "
+                        + stored.getRequirements());
+    }
+
     @Test
     void rejects_anUnknownBranch() {
         assertEquals(ClaimResult.UNKNOWN_BRANCH, questService.claim(player, "nope", "root"),
