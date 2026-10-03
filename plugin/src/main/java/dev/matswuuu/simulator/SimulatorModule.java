@@ -584,6 +584,11 @@ public abstract class SimulatorModule<T extends ConfigModule> extends AbstractMo
             addDelegate(battlePassRequirementDelegateListener);
             addDelegate(guideRequirementDelegateListener);
         }});
+        requirementService.registerListener(new CompleteQuestRequirementListener(requirementService) {{
+            addDelegate(questRequirementDelegateListener);
+            addDelegate(battlePassRequirementDelegateListener);
+            addDelegate(guideRequirementDelegateListener);
+        }});
         this.talkWithNpcRequirementListener = new TalkWithNpcRequirementListener(requirementService) {{
             addDelegate(questRequirementDelegateListener);
             addDelegate(battlePassRequirementDelegateListener);
@@ -672,7 +677,7 @@ public abstract class SimulatorModule<T extends ConfigModule> extends AbstractMo
         // Registered here rather than beside the other requirement listeners above: it needs a
         // QuestService, which does not exist until this line.
         requirementService.registerCompletedListener(
-                new QuestRequirementCompletedListener(questService, rewardService));
+                new QuestRequirementCompletedListener(questService, rewardService, requirementService));
         statService.registerEnrichingProvider(new StatRewardEnrichingProvider(() ->
                 configModule.getQuestConfig().get().getBranches().stream()
                         .flatMap(branch -> branch.getQuests().stream())
