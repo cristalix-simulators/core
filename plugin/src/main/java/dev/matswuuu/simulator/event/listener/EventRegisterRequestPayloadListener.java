@@ -34,7 +34,7 @@ public class EventRegisterRequestPayloadListener implements PayloadListener<Even
         menuService.handleError(simulatorPlayer, future)
                 .thenAccept(success -> {
                     if (success) {
-                        NotificationService.success(simulatorPlayer, "Вы успешно зарегистрировались на событие");
+                        NotificationService.success(simulatorPlayer, "§aВы успешно зарегистрировались на событие");
                     }
                 });
     }

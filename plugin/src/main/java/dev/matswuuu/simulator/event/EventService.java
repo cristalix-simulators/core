@@ -240,7 +240,7 @@ public class EventService {
         EventData eventData = activeEvents.get(eventId);
         if (eventData == null) {
             CompletableFuture<Void> failed = new CompletableFuture<>();
-            failed.completeExceptionally(new MenuException("Регистрация на событие закрыта"));
+            failed.completeExceptionally(new MenuException("§cРегистрация на событие закрыта"));
             return failed;
         }
         EventProperties eventProperties = requireEventProperties(eventId);
