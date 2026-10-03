@@ -63,7 +63,7 @@ public class QuestHud extends VerticalLayout {
                 event -> setPosX(event.isMenuOpened() ? SOCIALS_OFFSET : X));
     }
 
-    public void apply(QuestHudPayload payload, Set<String> hidden, Set<String> collapsed) {
+    public void apply(QuestHudPayload payload, Set<String> collapsed) {
         Map<String, QuestHudPayload.Quest> incoming = new LinkedHashMap<>();
         for (QuestHudPayload.Quest quest : payload.getQuests()) {
             incoming.put(quest.getId(), quest);
@@ -93,9 +93,7 @@ public class QuestHud extends VerticalLayout {
             element.setDisplayName(quest.getDisplayName());
             element.update(quest.getRequirements());
 
-            // Pinned is the negation of a membership test in hidden rather than a lookup of its own:
-            // the sets the owner passes hold hidden quests, not pinned ones.
-            boolean pinned = !hidden.contains(questId);
+            boolean pinned = manager.isPinned(questId);
             if (!pinned) {
                 anyHidden = true;
             }
