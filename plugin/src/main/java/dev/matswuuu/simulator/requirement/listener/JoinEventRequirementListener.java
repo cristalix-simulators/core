@@ -4,6 +4,7 @@ import dev.matswuuu.simulator.number.BigNumber;
 import dev.matswuuu.simulator.requirement.config.JoinEventRequirement;
 import dev.matswuuu.simulator.requirement.config.Requirement;
 import dev.matswuuu.simulator.requirement.RequirementContext;
+import dev.matswuuu.simulator.requirement.RequirementService;
 
 /**
  * Credits {@link JoinEventRequirement} progress on every event registration. A requirement with a
@@ -12,6 +13,10 @@ import dev.matswuuu.simulator.requirement.RequirementContext;
  */
 public class JoinEventRequirementListener
         extends AbstractRequirementListener<RequirementContext> {
+
+    public JoinEventRequirementListener(RequirementService requirementService) {
+        super(requirementService);
+    }
 
     @Override
     protected boolean supports(Requirement requirement, Context context) {

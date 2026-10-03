@@ -4,6 +4,7 @@ import dev.matswuuu.simulator.number.BigNumber;
 import dev.matswuuu.simulator.requirement.config.Requirement;
 import dev.matswuuu.simulator.requirement.config.world.TeleportToWorldRequirement;
 import dev.matswuuu.simulator.requirement.RequirementContext;
+import dev.matswuuu.simulator.requirement.RequirementService;
 
 /**
  * Credits {@link TeleportToWorldRequirement} progress when a player arrives in the pinned world.
@@ -11,6 +12,10 @@ import dev.matswuuu.simulator.requirement.RequirementContext;
  */
 public class TeleportToWorldRequirementListener
         extends AbstractRequirementListener<RequirementContext> {
+
+    public TeleportToWorldRequirementListener(RequirementService requirementService) {
+        super(requirementService);
+    }
 
     @Override
     protected boolean supports(Requirement requirement, Context context) {

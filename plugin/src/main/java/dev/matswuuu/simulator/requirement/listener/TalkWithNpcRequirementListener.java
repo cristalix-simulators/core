@@ -27,11 +27,10 @@ import java.util.function.Function;
 public class TalkWithNpcRequirementListener
         extends AbstractRequirementListener<RequirementContext> implements Listener {
 
-    private final RequirementService requirementService;
-
     public TalkWithNpcRequirementListener(RequirementService requirementService) {
-        this.requirementService = requirementService;
+        super(requirementService);
     }
+
     @Override
     protected boolean supports(Requirement requirement, Context context) {
         String npcKey = context.getData(TalkWithNpcRequirement.NPC_KEY);
