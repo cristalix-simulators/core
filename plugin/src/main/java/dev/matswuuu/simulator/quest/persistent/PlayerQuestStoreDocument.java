@@ -16,6 +16,9 @@ public class PlayerQuestStoreDocument {
      * Only the id and the recorded progress are written. Requirements and rewards are config, and
      * {@code QuestService#normalizeQuests} re-attaches them from the current config on load — so
      * persisting them would only let a stale copy survive a config change.
+     *
+     * <p>The set keeps {@code PlayerQuestStore#quests}' iteration order, so two saves of an unchanged
+     * store produce the same document.
      */
     public static PlayerQuestStoreDocument from(PlayerQuestStore store) {
         PlayerQuestStoreDocument document = new PlayerQuestStoreDocument();
@@ -29,8 +32,10 @@ public class PlayerQuestStoreDocument {
 
     public static PlayerQuestStore to(PlayerQuestStoreDocument document) {
         PlayerQuestStore store = new PlayerQuestStore();
-        // A document written before quests were persisted carries no set at all. That has to read
-        // as "held nothing" rather than throw, or a returning player cannot load.
+        // Gson runs the field initialiser, so a document written before quests were persisted — whose
+        // "quests" key is absent — deserialises to an empty set rather than a null one. Only a
+        // hand-built or hand-edited document can carry an explicit null, and that has to read as
+        // "held nothing" rather than throw, or the player cannot load.
         if (document.getQuests() == null) {
             return store;
         }
@@ -39,4 +44,5 @@ public class PlayerQuestStoreDocument {
         }
         return store;
     }
+
 }
