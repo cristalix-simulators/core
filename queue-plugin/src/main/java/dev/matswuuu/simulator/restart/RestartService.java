@@ -1,4 +1,4 @@
-package dev.matswuuu.simulator.queue.restart;
+package dev.matswuuu.simulator.restart;
 
 import dev.matswuuu.simulator.SimulatorPlugin;
 import dev.matswuuu.simulator.restart.RestartStatePayload;

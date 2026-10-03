@@ -1,6 +1,6 @@
 package dev.matswuuu.simulator.queue.command;
 
-import dev.matswuuu.simulator.queue.restart.RestartService;
+import dev.matswuuu.simulator.restart.RestartService;
 import dev.matswuuu.simulator.util.CommandUtils;
 import ru.cristalix.core.commander.BukkitCommand;
 
