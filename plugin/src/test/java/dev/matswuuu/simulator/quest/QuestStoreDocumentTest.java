@@ -49,9 +49,10 @@ class QuestStoreDocumentTest {
     }
 
     /**
-     * A document written before this field existed carries no {@code quests} key. Gson leaves the
-     * field at its initialiser, but a hand-built or legacy document can carry an explicit null, and
-     * a returning player must load as an empty store rather than be kicked.
+     * A document written before this field existed carries no {@code quests} key. Deserialisation runs
+     * the no-arg constructor, so it runs the field initialiser too and leaves the field at it, but a
+     * hand-built or legacy document can carry an explicit null, and a returning player must load as an
+     * empty store rather than be kicked.
      */
     @Test
     void to_nullQuestsSet_loadsAsAnEmptyStore() {

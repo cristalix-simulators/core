@@ -32,10 +32,11 @@ public class PlayerQuestStoreDocument {
 
     public static PlayerQuestStore to(PlayerQuestStoreDocument document) {
         PlayerQuestStore store = new PlayerQuestStore();
-        // Gson runs the field initialiser, so a document written before quests were persisted — whose
-        // "quests" key is absent — deserialises to an empty set rather than a null one. Only a
-        // hand-built or hand-edited document can carry an explicit null, and that has to read as
-        // "held nothing" rather than throw, or the player cannot load.
+        // Deserialisation runs the no-arg constructor, so it runs the field initialiser too, and a
+        // document written before quests were persisted — whose "quests" key is absent — deserialises
+        // to an empty set rather than a null one. Only a hand-built or hand-edited document can carry
+        // an explicit null, and that has to read as "held nothing" rather than throw, or the player
+        // cannot load.
         if (document.getQuests() == null) {
             return store;
         }
