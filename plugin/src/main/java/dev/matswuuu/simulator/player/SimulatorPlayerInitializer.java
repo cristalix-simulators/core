@@ -151,6 +151,8 @@ public abstract class SimulatorPlayerInitializer<T extends SimulatorPlayer> {
         // Held quests carry their own copy of the config half, so it is re-read here rather than
         // at accept time: a config reload can change a quest's requirements or rewards after the
         // player took it, and nothing else would refresh that copy before it is read.
+        // This is the only place it happens, so a player who is online across a reload keeps the copy
+        // they loaded with until they next log in.
         questService.normalizeQuests(simulatorPlayer);
         registerBoosterProviders(simulatorPlayer);
     }

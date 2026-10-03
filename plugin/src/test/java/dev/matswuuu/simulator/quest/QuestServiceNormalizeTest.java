@@ -31,8 +31,7 @@ class QuestServiceNormalizeTest {
         requirementService = new RequirementService();
         player = new QuestTestFixture.TestPlayer(UUID.randomUUID());
 
-        QuestTestFixture.TestRequirement requirement = new QuestTestFixture.TestRequirement();
-        requirement.setId("gather-honey");
+        QuestTestFixture.TestRequirement requirement = requirementWithId("gather-honey");
         // Reward is abstract; StatReward is concrete and nothing under test calls isAncestorTo,
         // which is the only member that would touch its null Stat.
         reward = new StatReward();
@@ -47,12 +46,27 @@ class QuestServiceNormalizeTest {
         QuestBranchDefinition branch = new QuestBranchDefinition();
         branch.setId("main");
         branch.setDisplayName("Main");
-        branch.setQuests(List.of(definition));
+        // A second quest, declaring a different requirement, so a test can tell this definition from
+        // another: with one quest in the config, a definition resolved for the wrong id still looks
+        // right, because it is the only one there is.
+        QuestDefinition other = new QuestDefinition();
+        other.setId("wax-1");
+        other.setDisplayName("Wax");
+        other.setRequirements(Set.of(requirementWithId("gather-wax")));
+        other.setRewards(List.of(reward));
+        other.setParents(Collections.emptyList());
+        branch.setQuests(List.of(definition, other));
 
         QuestConfig config = new QuestConfig();
         config.setBranches(List.of(branch));
 
         questService = new QuestService(requirementService, QuestTestFixture.config(config));
+    }
+
+    private static QuestTestFixture.TestRequirement requirementWithId(String id) {
+        QuestTestFixture.TestRequirement requirement = new QuestTestFixture.TestRequirement();
+        requirement.setId(id);
+        return requirement;
     }
 
     /**
@@ -117,5 +131,36 @@ class QuestServiceNormalizeTest {
 
         assertTrue(player.getQuestStore().getQuest("removed-from-config").isPresent(),
                 "an unrecognised held quest must be left in place rather than dropped");
+    }
+
+    /**
+     * Replacing, not merging. A requirement dropped from config has to disappear from a held quest:
+     * merged into, it would survive every later load, which is the stale copy the load-time re-read
+     * exists to clear.
+     *
+     * <p>Both passes run here so the starting state is a quest that really does hold the old
+     * requirement, and the equality covers the wrong definition too — the fixture's second quest is
+     * there so a quest that picked up another quest's requirement cannot satisfy it.
+     */
+    @Test
+    void normalizeQuests_replacesRequirementsRatherThanMergingThem() {
+        QuestData stored = new QuestData();
+        stored.setId("honey-1");
+        player.getQuestStore().getQuests().put("honey-1", stored);
+
+        questService.normalizeQuests(player);
+
+        assertTrue(hasRequirement(player.getQuestStore().getQuest("honey-1").orElseThrow(), "gather-honey"),
+                "the first pass must attach the requirement the definition declares, so the second has "
+                        + "something to replace");
+
+        definition.setRequirements(Set.of(requirementWithId("gather-bees")));
+
+        questService.normalizeQuests(player);
+
+        QuestData normalized = player.getQuestStore().getQuest("honey-1").orElseThrow();
+        assertEquals(Set.of(requirementWithId("gather-bees")), normalized.getRequirements(),
+                "only the newly configured requirement may be left: the one removed from config must not "
+                        + "survive, found: " + normalized.getRequirements());
     }
 }
