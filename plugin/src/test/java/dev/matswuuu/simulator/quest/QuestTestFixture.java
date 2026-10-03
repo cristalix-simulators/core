@@ -75,11 +75,10 @@ final class QuestTestFixture {
     }
 
     /**
-     * A handler that reports no target at all, the way a config row that omits
-     * {@code BigNumberRequirement#value} does. That field carries {@code @NotNull} with no
-     * initialiser and Jakarta validation is enforced nowhere in {@code plugin}, so the omission
-     * survives load instead of being rejected, and {@link QuestService#isCompleted} has to read the
-     * absent target as unmet rather than dereference it.
+     * A handler that reports no target at all. {@code BigNumberRequirement#value} is
+     * {@code @NotNull}, so validation turns an absent target away at load and a validated config
+     * cannot produce this; the handler exists so the guard in {@link QuestService#isCompleted} that
+     * reads an absent target as unmet is pinned rather than merely asserted.
      */
     static RequirementHandler<PlayerRequirementContext, TestRequirement> nullTargetHandler() {
         return new RequirementHandler<PlayerRequirementContext, TestRequirement>() {
