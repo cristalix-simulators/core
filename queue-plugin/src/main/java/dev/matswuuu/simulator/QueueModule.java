@@ -6,6 +6,7 @@ import dev.matswuuu.simulator.core.realm.RealmInitializer;
 import dev.matswuuu.simulator.permission.PermissionListener;
 import dev.matswuuu.simulator.permission.PermissionService;
 import dev.matswuuu.simulator.queue.QueueService;
+import dev.matswuuu.simulator.queue.QueueTitleService;
 import dev.matswuuu.simulator.queue.command.BlockQueueCommand;
 import dev.matswuuu.simulator.queue.command.RestartCommand;
 import dev.matswuuu.simulator.queue.command.TransferCommand;
@@ -35,6 +36,7 @@ public class QueueModule extends AbstractModule<QueueConfigModule> {
     private PermissionService permissionService;
     private WhitelistService whitelistService;
     private QueueService queueService;
+    private QueueTitleService titleService;
     private RestartService restartService;
 
     public QueueModule(Plugin plugin,
@@ -55,6 +57,8 @@ public class QueueModule extends AbstractModule<QueueConfigModule> {
         executor.scheduleAtFixedRate(queueService::tick,
                 TICK_PERIOD_SECONDS, TICK_PERIOD_SECONDS, TimeUnit.SECONDS);
 
+        this.titleService = new QueueTitleService(configModule.getQueueConfig());
+
         this.restartService = new RestartService(CoreApi.get().getSocketClient(), realmService);
         restartService.init();
         executor.scheduleAtFixedRate(restartService::tick,
@@ -70,7 +74,7 @@ public class QueueModule extends AbstractModule<QueueConfigModule> {
     protected void registerEventListeners() {
         CoreApi coreApi = CoreApi.get();
         PluginManager pluginManager = plugin.getServer().getPluginManager();
-        pluginManager.registerEvents(new PlayerListener(plugin, queueService), plugin);
+        pluginManager.registerEvents(new PlayerListener(plugin, queueService, titleService), plugin);
         pluginManager.registerEvents(new CancellableQueueListener(), plugin);
         pluginManager.registerEvents(new PermissionListener(permissionService), plugin);
         pluginManager.registerEvents(new WhitelistListener(whitelistService, IPermissionService.get(), coreApi.bus()), plugin);
@@ -82,7 +86,7 @@ public class QueueModule extends AbstractModule<QueueConfigModule> {
         commanderService.registerCommand(new ReloadConfigCommand(executor, configModule.getConfigService()));
         commanderService.registerCommand(new TransferCommand());
         commanderService.registerCommand(new BlockQueueCommand(queueService));
-        commanderService.registerCommand(new RestartCommand(restartService));
+        commanderService.registerCommand(new RestartCommand(restartService, titleService));
     }
 
     @Override

@@ -2,6 +2,7 @@ package dev.matswuuu.simulator.queue.listener;
 
 import dev.matswuuu.simulator.queue.QueueData;
 import dev.matswuuu.simulator.queue.QueueService;
+import dev.matswuuu.simulator.queue.QueueTitleService;
 import dev.matswuuu.simulator.util.PlayerUtils;
 import org.bukkit.Bukkit;
 import org.bukkit.GameMode;
@@ -23,10 +24,12 @@ public class PlayerListener implements Listener {
 
     private final Plugin plugin;
     private final QueueService queueService;
+    private final QueueTitleService titleService;
 
-    public PlayerListener(Plugin plugin, QueueService queueService) {
+    public PlayerListener(Plugin plugin, QueueService queueService, QueueTitleService titleService) {
         this.plugin = plugin;
         this.queueService = queueService;
+        this.titleService = titleService;
     }
 
     @EventHandler
@@ -36,6 +39,9 @@ public class PlayerListener implements Listener {
         hideFromOthers(player);
         teleportToSpawn(player);
         enqueue(player);
+        // After enqueue so a join racing a transfer still lands on the title of the state it
+        // joined into. The title is the only thing telling a waiting player why they are here.
+        titleService.apply(player);
     }
 
     @EventHandler
