@@ -9,6 +9,7 @@ import jakarta.validation.constraints.Positive;
 import lombok.Data;
 
 import java.util.ArrayList;
+import java.util.Collections;
 import java.util.List;
 
 @Data
@@ -19,13 +20,11 @@ public class BattlePassLevel {
 
     @NotNull
     private RewardType rewardType;
-    @NotEmpty
-    private List<BattlePassReward> rewards;
+    private List<BattlePassReward> rewards = Collections.emptyList();
 
     @NotNull
     private RewardType premiumRewardType;
-    @NotEmpty
-    private List<BattlePassReward> premiumRewards;
+    private List<BattlePassReward> premiumRewards = Collections.emptyList();
 
     private List<Reward> getRewards() {
         return rewards.stream()
