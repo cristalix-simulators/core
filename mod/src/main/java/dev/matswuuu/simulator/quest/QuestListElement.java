@@ -291,12 +291,18 @@ public class QuestListElement extends CarvedRectangle {
      * once the player is working on it, an empty circle while it is still to be taken. Without the
      * middle case an accepted quest is indistinguishable from an available one, and the list would
      * offer a claim the server refuses.
+     *
+     * <p>Acceptance gates and completion only refines, the order {@code QuestMenu#stateOf} resolves
+     * its nodes in. The two render the same fact in two places — the row here and the node on the
+     * graph — so they have to agree: isCompleted reads live player state for the requirement types
+     * that measure against it, and testing it first would tick off a quest the player has never
+     * taken and that its own node still offers as available to take.
      */
     private static String marker(QuestData quest) {
-        if (quest.isCompleted()) {
-            return "§a\uE3F2§r";
+        if (!quest.isAccepted()) {
+            return "§c\uE3FB§r";
         }
-        return quest.isAccepted() ? "§e\uE3F2§r" : "§c\uE3FB§r";
+        return quest.isCompleted() ? "§a\uE3F2§r" : "§e\uE3F2§r";
     }
 
     private void toggleQuest(Container row, DetailsElement details, QuestData quest) {

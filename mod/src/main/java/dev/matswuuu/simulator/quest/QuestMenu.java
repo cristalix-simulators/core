@@ -428,8 +428,11 @@ public class QuestMenu extends AbstractCanvasMenu<Container> {
      * the order, but the work does.
      *
      * <p>Every quest of the branch goes in, a root as well: an id that is only the parent of
-     * something else still anchors that something when it is done, and a root that is already
-     * done is exactly the case where leaving it out would leave a branch unanchored. A null
+     * something else still anchors that something once it is taken and finished, and a root
+     * that already is anchors its branch just the same. Anchoring therefore means held as well
+     * as done — isTaken() covers PARTIAL and MAXED, and an untaken quest whose target the player
+     * already meets does not anchor — which is the same taken-and-finished rule the parent check
+     * in {@link #stateOf} applies, and the reason the chain agrees with the server. A null
      * parent list is written as an empty one rather than left as a null value, so a quest
      * without parents reads as the root it is instead of as a hole in the branch.
      */
@@ -849,8 +852,10 @@ public class QuestMenu extends AbstractCanvasMenu<Container> {
      * accepted and unfinished is PARTIAL. Accepted can never read as AVAILABLE — the server refuses a
      * second claim, and a node that offers a click it will refuse is a node that lies.
      *
-     * <p>A parent id that resolves to nothing counts as unfinished, so a dangling id can never make a
-     * quest look available.
+     * <p>A parent counts once it is held <em>and</em> finished. {@code QuestService#areParentsCompleted} looks a
+     * parent up in the player's store, so a parent that was never taken is unsatisfied however much of it the
+     * player already meets; requiring acceptance here is what makes the client agree with it. A parent id that
+     * resolves to nothing counts as unfinished too, so a dangling id can never make a quest look available.
      */
     private static GraphNodeState stateOf(QuestData quest,
                                           Map<String, QuestData> quests) {
@@ -865,7 +870,13 @@ public class QuestMenu extends AbstractCanvasMenu<Container> {
             }
             boolean parentsDone = parents.stream()
                     .map(quests::get)
-                    .allMatch(parent -> parent != null && parent.isCompleted());
+                    // A parent has to be held as well as finished. isCompleted reads live player
+                    // state for the requirement types that measure against it, so an untaken parent
+                    // whose target the player already meets reads as finished; the server looks the
+                    // parent up in its store instead and treats the miss as unsatisfied, so taking
+                    // isCompleted alone would unlock a quest the claim is answered with
+                    // PARENT_INCOMPLETE on.
+                    .allMatch(parent -> parent != null && parent.isAccepted() && parent.isCompleted());
             return parentsDone ? GraphNodeState.AVAILABLE : GraphNodeState.LOCKED;
         }
         return quest.isCompleted() ? GraphNodeState.MAXED : GraphNodeState.PARTIAL;
