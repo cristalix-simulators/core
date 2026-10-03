@@ -74,7 +74,7 @@ public class QueueModule extends AbstractModule<QueueConfigModule> {
     protected void registerEventListeners() {
         CoreApi coreApi = CoreApi.get();
         PluginManager pluginManager = plugin.getServer().getPluginManager();
-        pluginManager.registerEvents(new PlayerListener(plugin, queueService, titleService), plugin);
+        pluginManager.registerEvents(new PlayerListener(plugin, queueService, titleService, IPermissionService.get()), plugin);
         pluginManager.registerEvents(new CancellableQueueListener(), plugin);
         pluginManager.registerEvents(new PermissionListener(permissionService), plugin);
         pluginManager.registerEvents(new WhitelistListener(whitelistService, IPermissionService.get(), coreApi.bus()), plugin);

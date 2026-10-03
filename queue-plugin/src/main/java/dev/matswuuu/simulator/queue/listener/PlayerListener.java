@@ -14,6 +14,7 @@ import org.bukkit.event.Listener;
 import org.bukkit.event.player.PlayerJoinEvent;
 import org.bukkit.event.player.PlayerQuitEvent;
 import org.bukkit.plugin.Plugin;
+import ru.cristalix.core.event.permission.PermissionContextLoadedEvent;
 import ru.cristalix.core.permissions.IPermissionService;
 
 import java.util.Map;
@@ -27,11 +28,16 @@ public class PlayerListener implements Listener {
     private final Plugin plugin;
     private final QueueService queueService;
     private final QueueTitleService titleService;
+    private final IPermissionService permissionService;
 
-    public PlayerListener(Plugin plugin, QueueService queueService, QueueTitleService titleService) {
+    public PlayerListener(Plugin plugin,
+                          QueueService queueService,
+                          QueueTitleService titleService,
+                          IPermissionService permissionService) {
         this.plugin = plugin;
         this.queueService = queueService;
         this.titleService = titleService;
+        this.permissionService = permissionService;
     }
 
     @EventHandler
@@ -74,10 +80,13 @@ public class PlayerListener implements Listener {
 
     private void enqueue(Player player) {
         UUID playerId = player.getUniqueId();
-        IPermissionService.get().getPermissionContext(playerId)
+        System.out.println(1);
+        permissionService.getPermissionContext(playerId)
                 .thenAccept(context -> {
+                    System.out.println(2);
                     int priority = context.getBestGroup().getPriority();
                     Map<String, String> transferProperties = PlayerUtils.getProfileProperties(player);
+                    System.out.println(3);
                     queueService.addToQueue(new QueueData(playerId, priority, transferProperties));
                 })
                 .exceptionally(e -> {
