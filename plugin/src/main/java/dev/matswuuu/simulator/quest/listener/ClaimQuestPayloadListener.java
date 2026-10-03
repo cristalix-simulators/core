@@ -58,23 +58,31 @@ public class ClaimQuestPayloadListener implements PayloadListener<QuestClaimPayl
      * Tells the player why a claim was refused — per reason and in the player's language, rather
      * than one prefix around a result constant the player has no way to read.
      *
-     * <p>Only the three refusals a player can reach are narrated. {@code UNKNOWN_BRANCH} and
-     * {@code NOT_IN_BRANCH} exist for a crafted payload: the menu cannot produce them, and
-     * {@code claim} resolves the quest within the branch it has already matched, so a player who
-     * reaches one has found a bug rather than made a mistake. Those two stay in the log line
+     * <p>{@code UNKNOWN_BRANCH} and {@code NOT_IN_BRANCH} mean the click matches nothing in the
+     * config as it stands: the id was crafted, or a branch or quest left the config between the
+     * menu being pushed and the click, since {@code claim} reads the config live and an admin can
+     * reload it under a menu that is already open. Both get one generic notice, because neither
+     * cause is anything the player can see or act on, and the result itself stays in the log line
      * {@code QuestService#reject} already writes for every refusal.
      */
     private void reportRefusal(SimulatorPlayer simulatorPlayer, QuestService.ClaimResult result) {
         switch (result) {
             case BRANCH_LOCKED -> NotificationService.fail(simulatorPlayer, "§cВетка заданий пока закрыта");
             case ALREADY_ACCEPTED -> NotificationService.fail(simulatorPlayer, "§cВы уже взяли это задание");
-            case PARENT_INCOMPLETE -> NotificationService.fail(simulatorPlayer, "§cЗавершите предыдущее задание");
-            case UNKNOWN_BRANCH, NOT_IN_BRANCH -> {
-                // Unreachable from the menu, so there is no player-facing wording to give them.
-            }
+            // A quest can name several parents, so the copy asks for the prerequisites rather than
+            // for a single previous quest. Which one blocks goes unnamed: this holds no quest data.
+            case PARENT_INCOMPLETE -> NotificationService.fail(simulatorPlayer, "§cСначала выполните предыдущие задания");
+            case UNKNOWN_BRANCH, NOT_IN_BRANCH -> NotificationService.fail(simulatorPlayer, "§cЗадание сейчас недоступно");
             case ACCEPTED -> {
                 // Not a refusal. The caller has already branched on it.
             }
+            // Raised rather than left silent, because only a switch expression has to be exhaustive:
+            // a new ClaimResult would otherwise match no arm and the player would be told nothing,
+            // which is the one outcome a decision record must not fail silently into. The dispatcher
+            // catches Throwable and logs it, so this surfaces instead of reaching the player.
+            default -> throw new IllegalStateException(
+                    "Unhandled quest claim result: %s. Teach ClaimQuestPayloadListener#reportRefusal about it."
+                            .formatted(result));
         }
     }
 }
