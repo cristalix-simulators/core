@@ -12,7 +12,9 @@ public interface RequirementListener<C extends RequirementContext> {
         return GenericUtils.matchByGenericInterface(getClass(), context);
     }
 
-    void onCompleted(C context, Class<? extends Requirement> targetRequirement, Context listenerContext);
+    void onCompleted(C context,
+                     Class<? extends Requirement> targetRequirement,
+                     Context listenerContext);
 
     record Context(Map<String, Object> data) {
 
