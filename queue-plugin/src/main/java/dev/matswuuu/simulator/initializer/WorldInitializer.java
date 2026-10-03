@@ -1,4 +1,4 @@
-package dev.matswuuu.simulator.queue.initializer;
+package dev.matswuuu.simulator.initializer;
 
 import dev.matswuuu.simulator.util.EmptyChunkGenerator;
 import lombok.extern.slf4j.Slf4j;
