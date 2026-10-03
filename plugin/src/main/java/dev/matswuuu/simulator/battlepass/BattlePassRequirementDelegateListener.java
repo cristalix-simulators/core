@@ -27,9 +27,14 @@ public class BattlePassRequirementDelegateListener
         Table<String, String, BigNumber> questProgress = battlePassStore.getQuestProgress();
 
         Collection<Requirement> requirements = new ArrayList<>();
-        for (String categoryId : questProgress.columnKeySet()) {
-            for (String questId : questProgress.rowKeySet()) {
+        for (String categoryId : questProgress.rowKeySet()) {
+            for (String questId : questProgress.row(categoryId).keySet()) {
                 BattlePassQuest quest = battlePassService.getQuest(categoryId, questId);
+
+                if (quest == null) {
+                    continue;
+                }
+
                 requirements.add(quest.getRequirement());
             }
         }
