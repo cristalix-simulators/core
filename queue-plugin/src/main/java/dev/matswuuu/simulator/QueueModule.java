@@ -20,10 +20,12 @@ import org.bukkit.plugin.Plugin;
 import org.bukkit.plugin.PluginManager;
 import ru.cristalix.core.CoreApi;
 import ru.cristalix.core.commander.IBukkitCommanderService;
+import ru.cristalix.core.network.ISocketClient;
 import ru.cristalix.core.permissions.IPermissionService;
 import ru.cristalix.core.realm.IRealmService;
 import ru.cristalix.core.realm.RealmStatus;
 import ru.cristalix.core.transfer.ITransferService;
+import ru.cristalix.core.transfer.TransferService;
 import tools.jackson.databind.ObjectMapper;
 
 import java.util.concurrent.TimeUnit;
@@ -47,13 +49,19 @@ public class QueueModule extends AbstractModule<QueueConfigModule> {
 
     @Override
     public void preInit() {
+        CoreApi coreApi = CoreApi.get();
+        ISocketClient socketClient = coreApi.getSocketClient();
+
+        ITransferService transferService = new TransferService(socketClient);
+        coreApi.registerService(ITransferService.class, transferService);
+
         this.permissionService = new PermissionService(configModule.getPermissionConfig());
         this.whitelistService = new WhitelistService(configModule.getWhitelistConfig(), IPermissionService.get());
 
         new WorldInitializer();
 
         IRealmService realmService = IRealmService.get();
-        this.queueService = new QueueService(realmService, ITransferService.get(), configModule.getQueueConfig());
+        this.queueService = new QueueService(realmService, transferService, configModule.getQueueConfig());
         executor.scheduleAtFixedRate(queueService::tick,
                 TICK_PERIOD_SECONDS, TICK_PERIOD_SECONDS, TimeUnit.SECONDS);
 

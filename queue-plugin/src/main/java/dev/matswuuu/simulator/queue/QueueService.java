@@ -141,7 +141,12 @@ public class QueueService {
             }
 
             log.info("Transferring {} players to {}", ids.size(), realmId);
-            transferService.transferBatch(ids, realmId, Map.of(QueueTransferKeys.QUEUE_KEY, "true"), playerMetadata);
+            transferService.transferBatch(
+                    ids,
+                    realmId,
+                    Map.of(QueueTransferKeys.QUEUE_KEY, "true"),
+                    playerMetadata
+            );
         }
 
         return untransferredPlayers;
