@@ -5,6 +5,7 @@ import dev.matswuuu.simulator.quest.QuestService.ClaimResult;
 import dev.matswuuu.simulator.quest.config.QuestBranchDefinition;
 import dev.matswuuu.simulator.quest.config.QuestConfig;
 import dev.matswuuu.simulator.quest.config.QuestDefinition;
+import dev.matswuuu.simulator.reward.config.Reward;
 import dev.matswuuu.simulator.reward.config.StatReward;
 import dev.matswuuu.simulator.requirement.RequirementService;
 import org.junit.jupiter.api.BeforeEach;
@@ -117,10 +118,34 @@ class QuestServiceClaimTest {
         assertEquals(List.of(reward), stored.getRewards(),
                 "the definition's rewards must be copied onto the stored quest");
         // Reference comparison, because the equality above cannot tell a copy from an alias: Reward is
-        // @Data and compares by value. One shared instance would let a config reload or a reward grant
-        // mutate every player's quest through the live QuestDefinition.
+        // @Data and compares by value. An alias would leave the stored quest reading whatever the
+        // config says now rather than the snapshot taken when the quest was claimed, so a later
+        // config change would retroactively alter what the player is owed.
         assertNotSame(root.getRewards(), stored.getRewards(),
                 "the stored rewards must not be the config's own list instance");
+    }
+
+    /**
+     * A rewards entry written as a bare "-" parses to null and nothing in plugin turns it away at
+     * load. Both the claim and the load path run through applyDefinition, and neither may fail over a
+     * malformed config row, so the entry has to be carried rather than throw — which also means it
+     * must not be quietly filtered out on the way.
+     */
+    @Test
+    void accepts_aQuestWhoseRewardsListHoldsANullEntry() {
+        List<Reward> rewards = new ArrayList<>();
+        rewards.add(new StatReward());
+        rewards.add(null);
+        root.setRewards(rewards);
+
+        assertEquals(ClaimResult.ACCEPTED, questService.claim(player, "main", "root"),
+                "a null reward entry must not stop the quest being given");
+
+        QuestData stored = player.getQuestStore().getQuest("root").orElseThrow();
+        assertEquals(2, stored.getRewards().size(),
+                "the malformed entry has to survive the copy rather than be dropped");
+        assertNotSame(root.getRewards(), stored.getRewards(),
+                "and the copy still has to be a copy");
     }
 
     @Test

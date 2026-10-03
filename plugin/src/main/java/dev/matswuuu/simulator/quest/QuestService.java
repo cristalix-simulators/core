@@ -12,6 +12,8 @@ import dev.matswuuu.simulator.requirement.RequirementService;
 import dev.matswuuu.simulator.requirement.config.Requirement;
 import lombok.extern.slf4j.Slf4j;
 
+import java.util.ArrayList;
+import java.util.Collections;
 import java.util.List;
 import java.util.Objects;
 import java.util.Optional;
@@ -250,13 +252,16 @@ public class QuestService {
     private static void applyDefinition(QuestData questData, QuestDefinition questDefinition) {
         questData.setRequirements(questDefinition.getRequirements().stream()
                 .collect(Collectors.toMap(Requirement::getId, Function.identity(), (first, _) -> first)));
-        // List.copyOf rather than handing the config's own list straight over, which would leave
-        // every player's QuestData sharing one mutable List instance with the live QuestDefinition.
-        // A null rewards list stays null: QuestDefinition#rewards carries @NotEmpty with no
-        // initialiser and Jakarta validation is enforced nowhere, so a config can omit it, and
-        // List.copyOf would turn that omission into an NPE here instead of at load.
+        // A real copy rather than handing the config's own list over: an alias would leave the
+        // stored quest reading whatever the config says now instead of the snapshot it was claimed
+        // with. List.copyOf cannot be used for it, because that rejects null elements and a rewards
+        // entry written as a bare "-" arrives as one — nothing in plugin rejects it at load, since
+        // Jakarta validation is enforced nowhere. ArrayList plus unmodifiableList copies the list and
+        // keeps its entries as they are. A null rewards list stays null for the same reason:
+        // QuestDefinition#rewards has no initialiser and its @NotEmpty is not enforced, so a config
+        // can omit the list outright.
         questData.setRewards(questDefinition.getRewards() == null
                 ? null
-                : List.copyOf(questDefinition.getRewards()));
+                : Collections.unmodifiableList(new ArrayList<>(questDefinition.getRewards())));
     }
 }
