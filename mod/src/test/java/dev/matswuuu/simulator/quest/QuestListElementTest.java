@@ -202,4 +202,39 @@ class QuestListElementTest {
         assertTrue(states.get("a").isTaken(),
                 "PARTIAL must count as taken so the path chain anchors on a half-done quest");
     }
+
+    /**
+     * isCompleted reads live player state for the requirement types that derive their target that
+     * way, so a quest the player has never taken can read as finished the moment the player meets
+     * its target. Maxing such a quest offers no click — the click is gated on AVAILABLE — and
+     * the server has no completion gate, so the quest would be claimable if it could be clicked.
+     * Acceptance is therefore checked before completion, not after.
+     */
+    @Test
+    void resolveStates_anUnacceptedQuestWhoseRequirementsAreMetIsStillAvailable() {
+        Map<String, GraphNodeState> states = QuestMenu.resolveStates(quests(
+                quest("parent", true, true),
+                quest("child", false, true, "parent")
+        ));
+
+        assertEquals(GraphNodeState.AVAILABLE, states.get("child"),
+                "a quest the player has not taken is available on its parents, however much of it "
+                        + "they already meet, or it could never be claimed");
+    }
+
+    /**
+     * {@code QuestDefinition#parents} carries no constraint, only an emptyList default, so a config
+     * that sets the key with nothing under it sends a null — which the client decodes as null again.
+     * Absent means no parents, the reading {@code QuestService#areParentsCompleted} already chose.
+     */
+    @Test
+    void resolveStates_absentParentsResolvesAsNoParents() {
+        QuestData quest = quest("a", false, false);
+        quest.setParents(null);
+
+        Map<String, GraphNodeState> states = QuestMenu.resolveStates(quests(quest));
+
+        assertEquals(GraphNodeState.AVAILABLE, states.get("a"),
+                "a quest carrying no parents has nothing blocking it, so it must not throw");
+    }
 }

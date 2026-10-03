@@ -377,7 +377,10 @@ public class QuestMenu extends AbstractCanvasMenu<Container> {
      * branch is ever loaded, so opening another one replaces the nodes instead of adding.
      */
     private void openBranch(QuestBranch branch) {
-        this.branchId = branch.getId();
+        // The branch is named below, after setNodes and after the states resolve. branchId means the
+        // branch currently on screen, and the nodes on screen are still the previous branch's until
+        // setNodes replaces them — so a throw in between would leave the field naming a branch whose
+        // elements never made it there.
         nodeStates = resolveStates(branch.getQuests());
         List<Node<Object>> nodes = new ArrayList<>();
         for (QuestData quest : branch.getQuests().values()) {
@@ -393,6 +396,7 @@ public class QuestMenu extends AbstractCanvasMenu<Container> {
             nodes.add(node);
         }
         nodeContainer.setNodes(nodes);
+        this.branchId = branch.getId();
         feedPathFinder(branch);
         // The background draws the halo behind every taken node and the stencil mask around
         // every node, so it needs the branch it is showing.
@@ -834,27 +838,37 @@ public class QuestMenu extends AbstractCanvasMenu<Container> {
     /**
      * The node state the server's payload describes.
      *
-     * <p>Completion first: an accepted quest that is also finished is finished, and checking
-     * acceptance first would render it as still in progress. Acceptance next, because a quest the
-     * player already holds must not read as available — the server would refuse a second claim, and a
-     * node that offers a click it will refuse is a node that lies.
+     * <p>Acceptance first, and it decides the shape of the answer rather than only refining it: a
+     * quest the player does not hold is decided by its parents alone. {@code isCompleted} answers a
+     * different question — whether the player meets this quest's requirements — and for the
+     * requirement types that read their progress out of live player state it answers yes for a quest
+     * the player has never taken. Treating the two as one would hand such a quest a MAXED node, which
+     * offers no click while {@code QuestService#claim} would have given it away: an unclaimable quest.
+     *
+     * <p>Completion then only refines a quest the player does hold: accepted and finished is MAXED,
+     * accepted and unfinished is PARTIAL. Accepted can never read as AVAILABLE — the server refuses a
+     * second claim, and a node that offers a click it will refuse is a node that lies.
      *
      * <p>A parent id that resolves to nothing counts as unfinished, so a dangling id can never make a
      * quest look available.
      */
     private static GraphNodeState stateOf(QuestData quest,
                                           Map<String, QuestData> quests) {
-        if (quest.isCompleted()) {
-            return GraphNodeState.MAXED;
+        if (!quest.isAccepted()) {
+            List<String> parents = quest.getParents();
+            // No constraint on this field, only an emptyList default, so a config that sets parents
+            // with nothing under it sends a null and Gson decodes it as one. Absent means no parents,
+            // the reading QuestService#areParentsCompleted already chose; the server normalises it at
+            // the payload too, but this DTO is not the server's to own.
+            if (parents == null) {
+                return GraphNodeState.AVAILABLE;
+            }
+            boolean parentsDone = parents.stream()
+                    .map(quests::get)
+                    .allMatch(parent -> parent != null && parent.isCompleted());
+            return parentsDone ? GraphNodeState.AVAILABLE : GraphNodeState.LOCKED;
         }
-        if (quest.isAccepted()) {
-            return GraphNodeState.PARTIAL;
-        }
-        List<String> parents = quest.getParents();
-        boolean parentsDone = parents.stream()
-                .map(quests::get)
-                .allMatch(parent -> parent != null && parent.isCompleted());
-        return parentsDone ? GraphNodeState.AVAILABLE : GraphNodeState.LOCKED;
+        return quest.isCompleted() ? GraphNodeState.MAXED : GraphNodeState.PARTIAL;
     }
 
     private double linkProgress(AbstractElement<?> child) {

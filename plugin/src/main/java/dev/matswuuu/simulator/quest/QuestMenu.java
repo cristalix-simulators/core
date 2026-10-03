@@ -136,10 +136,21 @@ public class QuestMenu {
                 questDefinition.getDisplayName(),
                 requirements,
                 rewards,
-                questDefinition.getParents(),
+                toParents(questDefinition.getParents()),
                 toNodeSettings(questDefinition.getNodeSettings()),
                 accepted
         );
+    }
+
+    /**
+     * The parent ids as the client will read them. {@code QuestDefinition#parents} carries no
+     * constraint, only an emptyList default, so validation does not turn away a config that sets the
+     * key with nothing under it and the field arrives null. Written here rather than left, because
+     * this is the one place the payload is built: absent means no parents, the reading
+     * {@link QuestService#areParentsCompleted} already chose, and the client streams the list.
+     */
+    private static List<String> toParents(List<String> parents) {
+        return parents == null ? Collections.emptyList() : parents;
     }
 
     private GraphNodeSettings toNodeSettings(dev.matswuuu.simulator.quest.config.NodeSettings nodeSettings) {

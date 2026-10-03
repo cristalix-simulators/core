@@ -287,10 +287,10 @@ public class QuestListElement extends CarvedRectangle {
     }
 
     /**
-     * The mark in front of a quest's name: a tick once it is finished, a dot once the player is
-     * working on it, an empty circle while it is still to be taken. Without the middle case an
-     * accepted quest is indistinguishable from an available one, and the list would offer a claim the
-     * server refuses.
+     * The mark in front of a quest's name: a green tick once it is finished, that same tick in yellow
+     * once the player is working on it, an empty circle while it is still to be taken. Without the
+     * middle case an accepted quest is indistinguishable from an available one, and the list would
+     * offer a claim the server refuses.
      */
     private static String marker(QuestData quest) {
         if (quest.isCompleted()) {
