@@ -552,6 +552,7 @@ public abstract class SimulatorModule<T extends ConfigModule> extends AbstractMo
                 configModule.getGuideConfig().get().getStages()));
 
         this.questRequirementDelegateListener = new QuestRequirementDelegateListener();
+        this.battlePassService = new BattlePassService(requirementService, configModule.getBattlePassConfig(), socketClient, playerDataService);
         this.battlePassRequirementDelegateListener = new BattlePassRequirementDelegateListener(battlePassService);
         this.guideRequirementDelegateListener = new GuideRequirementDelegateListener(guideService);
         requirementService.registerListener(new GuideShopRequirementListener(requirementService) {{
@@ -686,7 +687,6 @@ public abstract class SimulatorModule<T extends ConfigModule> extends AbstractMo
 
         this.questMenu = new QuestMenu(questService, requirementService, rewardService, messageService);
         messageService.registerListener(new ClaimQuestPayloadListener(questService, questMenu));
-        this.battlePassService = new BattlePassService(requirementService, configModule.getBattlePassConfig(), socketClient, playerDataService);
         Bukkit.getScheduler().runTaskTimer(plugin, battlePassService::resetAllQuests, 0, 1200);
         this.battlePassMenu = new BattlePassMenu(requirementService, battlePassService, donateService, configModule.getBattlePassConfig());
         this.hudService = new HudService(messageService);
