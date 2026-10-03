@@ -44,10 +44,10 @@ class QuestServiceClaimTest {
         root.setId("root");
         root.setDisplayName("Root");
         root.setParents(Collections.emptyList());
-        // QuestDefinition#requirements and #rewards carry @NotEmpty/@NotNull but no initialiser and
-        // Jakarta validation is enforced nowhere in plugin, so a hand-built definition is null on
-        // both. applyDefinition streams requirements and assigns rewards, so leaving them null would
-        // NPE on every successful claim rather than fail the test that forgot them.
+        // QuestDefinition#requirements and #rewards carry @NotEmpty but no initialiser. Validation runs on a
+        // config load, which a hand-built definition never goes through, so both fields start null.
+        // applyDefinition reads each, so leaving them out would fail the test that forgot them rather
+        // than the line that should.
         root.setRequirements(Collections.emptySet());
         root.setRewards(Collections.emptyList());
 
@@ -120,9 +120,11 @@ class QuestServiceClaimTest {
         assertEquals(List.of(reward), stored.getRewards(),
                 "the definition's rewards must be copied onto the stored quest");
         // Reference comparison, because the equality above cannot tell a copy from an alias: Reward is
-        // @Data and compares by value. An alias would leave the stored quest reading whatever the
-        // config says now rather than the snapshot taken when the quest was claimed, so a later
-        // config change would retroactively alter what the player is owed.
+        // @Data and compares by value. A reload installs a new object graph rather than mutating the
+        // old one, so an alias would be orphaned rather than re-pointed and reads would be identical.
+        // What an alias does hand out is the config's own mutable list, through
+        // QuestData#getRewards to every player, so any future in-place edit of a config-owned rewards
+        // list would reach into stored player data.
         assertNotSame(root.getRewards(), stored.getRewards(),
                 "the stored rewards must not be the config's own list instance");
     }
@@ -151,12 +153,12 @@ class QuestServiceClaimTest {
     }
 
     /**
- * A null entry in a definition's requirements set is dropped rather than propagated, and that is not
- * the same as the null requirement id QuestHudProvider keeps visible by sorting it last: a null entry
- * is no object, so no id and no row could be drawn for it anyway. Either way the claim has to go
- * through, because this runs on the claim path.
- */
-@Test
+     * A null entry in a definition's requirements set is dropped rather than propagated, and that is not
+     * the same as the null requirement id QuestHudProvider keeps visible by sorting it last: a null entry
+     * is no object, so no id and no row could be drawn for it anyway. Either way the claim has to go
+     * through, because this runs on the claim path.
+     */
+    @Test
     void accepts_aQuestWhoseRequirementsHoldANullEntry() {
         QuestTestFixture.TestRequirement requirement = new QuestTestFixture.TestRequirement();
         requirement.setId("gather-honey");
@@ -175,11 +177,12 @@ class QuestServiceClaimTest {
     }
 
     /**
- * A definition whose requirements set is absent entirely — {@code QuestDefinition#requirements} is
- * {@code @NotEmpty} with no initialiser and no Validator runs, so a config can omit it. A quest with
- * no requirements configured is a quest with no requirements, and the claim still has to go through.
- */
-@Test
+     * A definition whose requirements set is absent entirely. {@code QuestDefinition#requirements} is
+     * {@code @NotEmpty} with no initialiser, so validation turns this away at load and a validated
+     * config cannot produce it — what this pins is the guard in applyDefinition that reads it as an
+     * empty map rather than throwing, which a hand-built definition can still reach.
+     */
+    @Test
     void accepts_aQuestWhoseRequirementsSetIsAbsent() {
         root.setRequirements(null);
 
@@ -190,6 +193,20 @@ class QuestServiceClaimTest {
         assertTrue(stored.getRequirements().isEmpty(),
                 "a quest configured with no requirements is stored with none, found: "
                         + stored.getRequirements());
+    }
+
+    /**
+     * A quest whose parents list arrived null. {@code QuestDefinition#parents} carries no constraint at
+     * all, only an {@code emptyList} default, so validation does not turn away a config that sets the
+     * key with nothing under it — unlike the requirements set above, which {@code @NotEmpty} catches.
+     * Absent means no parents, so there is nothing left to block the claim.
+     */
+    @Test
+    void accepts_aQuestWhoseParentsArrivedAbsent() {
+        root.setParents(null);
+
+        assertEquals(ClaimResult.ACCEPTED, questService.claim(player, "main", "root"),
+                "an absent parents list means no parents, so it must not stop the claim");
     }
 
     @Test
@@ -227,6 +244,20 @@ class QuestServiceClaimTest {
 
         assertEquals(ClaimResult.ACCEPTED, questService.claim(player, "main", "root"),
                 "a branch whose gate is met is open");
+    }
+
+    /**
+     * A branch whose requirements arrived null. {@code QuestBranchDefinition#requirements} carries no
+     * constraint on the field, only an {@code emptySet} default, so validation lets this through where
+     * {@code @NotEmpty} would not. An absent gate means no gate, so the branch is open — and the guard
+     * has to return before {@code areRequirementsCompleted}, which streams the same field.
+     */
+    @Test
+    void accepts_aBranchWhoseGateArrivedAbsent() {
+        branch.setRequirements(null);
+
+        assertEquals(ClaimResult.ACCEPTED, questService.claim(player, "main", "root"),
+                "a branch with no configured gate is open, so the claim must go through");
     }
 
     @Test
@@ -339,9 +370,10 @@ class QuestServiceClaimTest {
     }
 
     /**
-     * The null half of that guard, where {@code value: 0} is the other half. Both are real config
-     * shapes: a {@code BigNumberRequirement} that omits {@code value} arrives as null, and Jakarta
-     * validation is enforced nowhere in {@code plugin}, so neither is turned away at load.
+     * The null half of that guard, where {@code value: 0} is the other half. They differ in whether a
+     * config can produce them: {@code BigNumberRequirement#value} is {@code @NotNull}, so validation
+     * turns an absent value away at load, while it carries no {@code @Positive}, so a zero target is
+     * accepted and reaches the divide. The null case is therefore the defence-in-depth half.
      */
     @Test
     void isCompleted_isFalseWhenARequirementHasANullTarget() {
