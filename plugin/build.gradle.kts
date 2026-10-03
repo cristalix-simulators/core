@@ -63,6 +63,15 @@ dependencies {
 tasks {
     test {
         useJUnitPlatform()
+        // Gradle offers every class in the test output to JUnit, nested ones included, and JUnit
+        // reflects over a candidate's entire method list before deciding it holds no tests. For
+        // QuestTestFixture$TestPlayer that resolves SimulatorPlayer#getPlayer, whose org.bukkit return
+        // type only the server supplies, so discovery aborts for the whole suite with a
+        // NoClassDefFoundError. Scaffolding is not a test class, so it is excluded rather than
+        // dragging the 62 MB server jar onto the test classpath. Nothing the quest suites exercise
+        // calls getPlayer(), so execution itself needs no Bukkit. A top-level SimulatorPlayer
+        // subclass would need the same exclusion.
+        exclude("**/QuestTestFixture*")
     }
     jar {
         dependsOn(configurations.runtimeClasspath)

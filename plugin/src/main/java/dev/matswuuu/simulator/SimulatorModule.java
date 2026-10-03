@@ -659,7 +659,7 @@ public abstract class SimulatorModule<T extends ConfigModule> extends AbstractMo
         this.rebirthMenu = new RebirthMenu(rebirthService, requirementService, messageService);
         this.awakeningMenu = new AwakeningMenu(awakeningService, playerService, messageService);
         this.eventMenu = new EventMenu(eventService, messageService);
-        this.questService = new QuestService(requirementService, rewardService, configModule.getQuestConfig());
+        this.questService = new QuestService(requirementService, configModule.getQuestConfig());
         statService.registerEnrichingProvider(new StatRewardEnrichingProvider(() ->
                 configModule.getQuestConfig().get().getBranches().stream()
                         .flatMap(branch -> branch.getQuests().stream())
