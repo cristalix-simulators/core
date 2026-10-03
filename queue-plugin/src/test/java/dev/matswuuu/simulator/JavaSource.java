@@ -4,6 +4,8 @@ import java.io.IOException;
 import java.io.UncheckedIOException;
 import java.nio.file.Files;
 import java.nio.file.Path;
+import java.util.regex.Matcher;
+import java.util.regex.Pattern;
 
 /**
  * Resolves and reads the repository files that the guards in this module assert on.
@@ -95,6 +97,37 @@ final class JavaSource {
             }
         }
         return i;
+    }
+
+    /**
+     * Returns the body of the first {@code void methodName(...)} whose declaration starts a line,
+     * brace-matched so a nested or anonymous class cannot end the search early.
+     *
+     * @throws IllegalStateException if there is no such declaration, or its braces do not balance
+     */
+    static String methodBody(String source, String methodName) {
+        Matcher matcher = Pattern
+                .compile("^\\s*(?:(?:public|protected|private|static|final|abstract)\\s+)*void\\s+"
+                        + Pattern.quote(methodName) + "\\s*\\(", Pattern.MULTILINE)
+                .matcher(source);
+        if (!matcher.find()) {
+            throw new IllegalStateException(
+                    "Could not find a declaration of 'void " + methodName + "()' in the source");
+        }
+        int open = source.indexOf('{', matcher.start());
+        if (open < 0) {
+            throw new IllegalStateException("Method '" + methodName + "' has no body");
+        }
+        int depth = 0;
+        for (int i = open; i < source.length(); i++) {
+            char c = source.charAt(i);
+            if (c == '{') {
+                depth++;
+            } else if (c == '}' && --depth == 0) {
+                return source.substring(open + 1, i);
+            }
+        }
+        throw new IllegalStateException("Unbalanced braces in method '" + methodName + "'");
     }
 
 }
