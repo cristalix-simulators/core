@@ -52,8 +52,11 @@ dependencies {
     testImplementation(rootProject.libs.log4j.core) { isTransitive = false }
     // bukkit-api is a fat jar that bundles a pre-2.12 com.fasterxml.jackson.annotation (no
     // JsonFormat$Shape.POJO). On the test runtime classpath it shadows jackson-annotations and
-    // breaks every jackson test with NoSuchFieldError. Do not re-add it; use a non-shaded
-    // bukkit artifact if a test ever needs the server api.
+    // breaks every jackson test with NoSuchFieldError. Do not re-add it — and do not go looking for
+    // a non-shaded replacement, because there is not one to find: bukkit-api 1.17.0 contains no
+    // org/bukkit entries at all (1153 com/fasterxml ones instead), so it cannot supply the server api
+    // in any variant. The only artifact that has org/bukkit is gg.cristalix:diamondpaper, which is
+    // the 62 MB server jar, and the exclude below is what keeps it off the test classpath.
 
     "jmhImplementation"(sourceSets.test.get().output)
     "jmhImplementation"("org.openjdk.jmh:jmh-core:1.37")

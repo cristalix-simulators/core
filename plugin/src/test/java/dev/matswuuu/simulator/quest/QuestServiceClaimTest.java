@@ -137,9 +137,17 @@ class QuestServiceClaimTest {
     }
 
     @Test
-    void accepts_aBranchWithNoRequirements() {
+    void accepts_aBranchWhoseGateIsMet() {
+        // A gate that is present and met, not an absent one. An empty requirement set is also
+        // accepted, but only through the isEmpty short-circuit, so asserting on it would pass whether
+        // or not that short-circuit exists.
+        QuestTestFixture.TestRequirement gate = new QuestTestFixture.TestRequirement();
+        gate.setId("gate");
+        branch.setRequirements(Set.of(gate));
+        completeRequirements();
+
         assertEquals(ClaimResult.ACCEPTED, questService.claim(player, "main", "root"),
-                "a branch without a gate is open to everyone");
+                "a branch whose gate is met is open");
     }
 
     @Test
@@ -150,7 +158,7 @@ class QuestServiceClaimTest {
         requirementService.registerHandler(QuestTestFixture.throwingHandler());
 
         assertEquals(ClaimResult.BRANCH_LOCKED, questService.claim(player, "main", "root"),
-                "an unresolvable gate must lock the branch, not propagate out of the listener");
+                "an unresolvable gate must lock the branch rather than propagate out of the claim");
     }
 
     @Test
@@ -234,6 +242,21 @@ class QuestServiceClaimTest {
 
         assertFalse(questService.isCompleted(player, questRequiring("gather-honey")),
                 "an unmet requirement means incomplete");
+    }
+
+    /**
+     * A requirement with no target is unmet rather than skipped. Skipping it would report a quest as
+     * finished, while {@code QuestHudProvider#toRow} reads the same targetless row at progress 0 and
+     * keeps it on the HUD — so the unlock rule would disagree with the display of the very same row.
+     * Zero is the case worth pinning because it is what a config author types and because it is the
+     * one that reaches {@code BigNumber#divide} as a zero divisor.
+     */
+    @Test
+    void isCompleted_isFalseWhenARequirementHasNoTarget() {
+        requirementService.registerHandler(QuestTestFixture.handler(BigNumber.ZERO, new BigNumber(10)));
+
+        assertFalse(questService.isCompleted(player, questRequiring("gather-honey")),
+                "a requirement with no target cannot be met, so it must not be skipped");
     }
 
     @Test

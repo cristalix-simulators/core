@@ -8,7 +8,6 @@ import dev.matswuuu.simulator.quest.config.QuestConfig;
 import dev.matswuuu.simulator.quest.config.QuestDefinition;
 import dev.matswuuu.simulator.quest.config.QuestMenuSettings;
 import dev.matswuuu.simulator.requirement.PlayerRequirementContext;
-import dev.matswuuu.simulator.requirement.RequirementData;
 import dev.matswuuu.simulator.requirement.RequirementService;
 import dev.matswuuu.simulator.requirement.config.Requirement;
 import lombok.extern.slf4j.Slf4j;
@@ -52,10 +51,10 @@ public class QuestService {
     /**
      * Hands the player the quest, if they are allowed it.
      *
-     * <p>This is the one place that decides whether a quest can be taken. The quest menu and the
-     * quest HUD read the same config and the same store, and a client can write to the channel this
-     * is reached from, so a check that lived in a listener or a UI would be one a crafted payload
-     * could walk around.
+     * <p>This is the one place that decides whether a quest can be taken, because the quest menu and
+     * the quest HUD read the same config and the same store. The claim payload listener is wired to
+     * call this in a later change, and a client can write to the channel it listens on, so a check
+     * that lived in that listener or in the menu would be one a crafted payload could walk around.
      *
      * <p>Order matters and reads as the rules a player already knows: the branch has to exist, then
      * be unlocked, then declare the quest, then the player must not already hold it, then every
@@ -101,22 +100,28 @@ public class QuestService {
     /**
      * Whether every requirement of a held quest is met.
      *
-     * <p>A requirement with no target to measure against counts as unmet rather than as an error.
-     * The target carries only {@code @NotNull} and no {@code @Positive}, Jakarta validation is
-     * enforced nowhere in {@code plugin}, and {@code RequirementHandler#getProgress} is
-     * {@code completed.divide(required)} — which throws {@code ArithmeticException} on a zero
-     * divisor and dereferences a null outright. The target is therefore read and checked before any
-     * progress is resolved, rather than after.
+     * <p>A requirement with no target to measure against is unmet, not skipped, so a misconfigured
+     * target cannot make a quest look finished: {@code QuestHudProvider#toRow} reads the very same
+     * row at progress {@code 0}, and a quest the HUD still offers must not be one this lets through
+     * as complete.
+     *
+     * <p>The target is read and checked before any progress is resolved rather than after, because
+     * resolving it is what breaks. The target carries only {@code @NotNull} and no
+     * {@code @Positive}, Jakarta validation is enforced nowhere in {@code plugin}, and
+     * {@code RequirementHandler#getProgress} is {@code completed.divide(required)} — which throws
+     * {@code ArithmeticException} on a zero divisor and dereferences a null outright.
      */
     public boolean isCompleted(SimulatorPlayer simulatorPlayer, QuestData quest) {
         QuestRequirementContext context = new QuestRequirementContext(simulatorPlayer, quest);
         for (Requirement requirement : quest.getRequirements()) {
             BigNumber required = requirementService.getRequired(context, requirement);
             if (required == null || required.toDouble() == 0) {
-                continue;
+                return false;
             }
-            RequirementData data = requirementService.getRequirementData(context, requirement);
-            if (data.getProgress() < 1) {
+            // getRequirementProgress rather than getRequirementData, whose description is never read
+            // here and whose other fields re-read the target already in hand. The target is read once
+            // more inside getProgress, and it is the check above that keeps that read safe.
+            if (requirementService.getRequirementProgress(context, requirement) < 1) {
                 return false;
             }
         }
@@ -134,9 +139,13 @@ public class QuestService {
      * reaches the value and closes again when the player spends it.
      *
      * <p>Only the requirement types that read their progress out of player state answer against a
-     * player context. A type that does not makes {@link RequirementService} throw, and a mis-typed
-     * branch gate should cost that one branch rather than the whole menu, so the miss is caught,
-     * logged, and the branch is locked.
+     * player context, and only the types that declare a target divide by one. A gate that does
+     * neither makes the resolution throw rather than answer false: an unhandled type raises
+     * {@link IllegalStateException} from {@link RequirementService}, and a missing or zero
+     * {@code value} reaches {@code BigNumber#divide} as a null dereference or a zero divisor. Both
+     * are reachable from config, since Jakarta validation is enforced nowhere in {@code plugin}, and
+     * a misconfigured gate should cost that one branch rather than the whole menu, so the throw is
+     * caught, logged, and the branch is locked.
      */
     public boolean isBranchAvailable(SimulatorPlayer simulatorPlayer,
                                       QuestBranchDefinition branchDefinition) {
@@ -147,7 +156,7 @@ public class QuestService {
         try {
             return requirementService.areRequirementsCompleted(branchDefinition,
                     new PlayerRequirementContext(simulatorPlayer));
-        } catch (IllegalStateException exception) {
+        } catch (RuntimeException exception) {
             log.warn("Could not resolve the requirements of a quest branch, locking it instead. branchId={}, branchDisplayName={}, reason={}",
                     branchDefinition.getId(), branchDefinition.getDisplayName(),
                     exception.getMessage(), exception);
@@ -233,12 +242,21 @@ public class QuestService {
      * taken now and a quest loaded from storage have to end up in the same shape.
      *
      * <p>Duplicate requirement ids collapse rather than throwing. {@code Collectors#toMap} without a
-     * merge function raises on a duplicate key, and a config that names one requirement id twice
-     * should cost the player one requirement, not the whole quest.
+     * merge function raises on a duplicate key, and the merge function is defensive rather than
+     * reachable: {@code requirements} is a {@code Set} and {@code Requirement} compares by id, so a
+     * config cannot name one id twice. Keeping it means a future requirement type with a looser
+     * equals costs the player one requirement rather than the whole quest.
      */
     private static void applyDefinition(QuestData questData, QuestDefinition questDefinition) {
         questData.setRequirements(questDefinition.getRequirements().stream()
                 .collect(Collectors.toMap(Requirement::getId, Function.identity(), (first, _) -> first)));
-        questData.setRewards(questDefinition.getRewards());
+        // List.copyOf rather than handing the config's own list straight over, which would leave
+        // every player's QuestData sharing one mutable List instance with the live QuestDefinition.
+        // A null rewards list stays null: QuestDefinition#rewards carries @NotEmpty with no
+        // initialiser and Jakarta validation is enforced nowhere, so a config can omit it, and
+        // List.copyOf would turn that omission into an NPE here instead of at load.
+        questData.setRewards(questDefinition.getRewards() == null
+                ? null
+                : List.copyOf(questDefinition.getRewards()));
     }
 }
