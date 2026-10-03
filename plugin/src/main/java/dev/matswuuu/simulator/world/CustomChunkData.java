@@ -74,6 +74,7 @@ public class CustomChunkData {
         return clone;
     }
 
+    @SuppressWarnings("deprecation")
     public static Chunk copyChunkWithOverrides(Chunk baseChunk, Collection<CustomBlockData> blocks) {
         Chunk overlay = new Chunk(baseChunk.getWorld(), baseChunk.locX, baseChunk.locZ);
         ChunkSection[] originalSections = baseChunk.getSections();
@@ -92,8 +93,8 @@ public class CustomChunkData {
                 overlaySections[sectionY] = section;
             }
 
-            IBlockData data = Block.getByCombinedId(
-                    (block.getTypeId() & 0xFFF) | ((block.getData() & 0xF) << 12));
+            IBlockData data = Block.getById(block.getTypeId())
+                    .fromLegacyData(block.getData() & 0xFF);
             section.setType(block.getX() & 15, block.getY() & 15, block.getZ() & 15, data);
         }
 
