@@ -24,7 +24,7 @@ public class QuestMenuManager implements Bean {
     private static final String HIDDEN = "hidden";
     private static final String COLLAPSED = "collapsed";
 
-    private final QuestMenu questMenu = new QuestMenu();
+    private final QuestMenu questMenu = new QuestMenu(this);
     private final QuestHud questHud = new QuestHud(this);
 
     // Which cards the player has hidden and which they have folded to their title. Presentation state,
@@ -105,6 +105,16 @@ public class QuestMenuManager implements Bean {
             hidden.add(questId);
         }
         reapply();
+    }
+
+    /**
+     * Whether the quest's HUD card is pinned rather than hidden.
+     *
+     * <p>Named here so the inversion lives in one place: the set is called {@code hidden}, so pinned
+     * means <em>absent</em> from it. {@link QuestHud#apply} used to compute that negation inline.
+     */
+    public boolean isPinned(String questId) {
+        return !hidden.contains(questId);
     }
 
     public void toggleCollapse(String questId) {
