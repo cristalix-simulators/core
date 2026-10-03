@@ -1,14 +1,20 @@
 package dev.matswuuu.simulator.quest;
 
+import dev.matswuuu.simulator.element.graph.GraphNodeState;
 import dev.matswuuu.simulator.quest.payload.QuestMenuPayload.QuestBranch;
+import dev.matswuuu.simulator.quest.payload.QuestMenuPayload.QuestData;
+import dev.matswuuu.simulator.requirement.RequirementData;
 import org.junit.jupiter.api.Test;
 
 import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.Collections;
+import java.util.LinkedHashMap;
 import java.util.List;
+import java.util.Map;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertTrue;
 
 class QuestListElementTest {
 
@@ -96,5 +102,104 @@ class QuestListElementTest {
         // "Daily" is the display name of the second branch, not its id, so nothing matches.
         assertEquals(0, QuestListElement.initialBranchIndex(branches, "Daily"));
         assertEquals(0, QuestListElement.initialBranchIndex(branches, "Side"));
+    }
+
+    /**
+     * A quest as the payload carries it. Completion is not a field: it is derived from the
+     * requirement rows, so a "completed" quest here is one carrying a row that is already full.
+     *
+     * <p>The row is always there, never an empty list for the unfinished case: {@code isCompleted}
+     * is vacuously true on an empty list, so a quest with no rows at all would read as finished and
+     * these cases would all be measuring MAXED.
+     */
+    private static QuestData quest(String id, boolean accepted, boolean completed, String... parents) {
+        RequirementData requirement = new RequirementData();
+        requirement.setProgress(completed ? 1.0 : 0.0);
+        QuestData quest = new QuestData();
+        quest.setId(id);
+        quest.setDisplayName(id);
+        quest.setAccepted(accepted);
+        quest.setRequirements(Collections.singletonList(requirement));
+        quest.setParents(Arrays.asList(parents));
+        return quest;
+    }
+
+    /** Keyed by id, the way a branch carries its quests, and in the order the quests are given. */
+    private static Map<String, QuestData> quests(QuestData... values) {
+        Map<String, QuestData> map = new LinkedHashMap<>();
+        for (QuestData quest : values) {
+            map.put(quest.getId(), quest);
+        }
+        return map;
+    }
+
+    @Test
+    void resolveStates_aFinishedQuestIsMaxed() {
+        Map<String, GraphNodeState> states =
+                QuestMenu.resolveStates(quests(quest("a", true, true)));
+
+        assertEquals(GraphNodeState.MAXED, states.get("a"),
+                "a quest with every requirement met is finished");
+    }
+
+    @Test
+    void resolveStates_anAcceptedUnfinishedQuestIsPartial() {
+        Map<String, GraphNodeState> states =
+                QuestMenu.resolveStates(quests(quest("a", true, false)));
+
+        assertEquals(GraphNodeState.PARTIAL, states.get("a"),
+                "an accepted quest the player is still working on is partial, not available");
+    }
+
+    /** Completion has to beat acceptance, or a finished quest would render as in progress. */
+    @Test
+    void resolveStates_completionIsCheckedBeforeAcceptance() {
+        Map<String, GraphNodeState> states =
+                QuestMenu.resolveStates(quests(quest("a", true, true)));
+
+        assertEquals(GraphNodeState.MAXED, states.get("a"),
+                "an accepted quest that is also finished is finished");
+    }
+
+    @Test
+    void resolveStates_anUnacceptedQuestWithFinishedParentsIsAvailable() {
+        Map<String, GraphNodeState> states = QuestMenu.resolveStates(quests(
+                quest("parent", true, true),
+                quest("child", false, false, "parent")
+        ));
+
+        assertEquals(GraphNodeState.AVAILABLE, states.get("child"),
+                "a quest whose parents are all finished is available to take");
+    }
+
+    @Test
+    void resolveStates_anUnacceptedQuestWithUnfinishedParentsIsLocked() {
+        Map<String, GraphNodeState> states = QuestMenu.resolveStates(quests(
+                quest("parent", true, false),
+                quest("child", false, false, "parent")
+        ));
+
+        assertEquals(GraphNodeState.LOCKED, states.get("child"),
+                "a quest whose parent is not finished is locked");
+    }
+
+    /** A parent id that is not a quest of this branch must read as unfinished, never as satisfied. */
+    @Test
+    void resolveStates_aDanglingParentIdLocksTheQuest() {
+        Map<String, GraphNodeState> states = QuestMenu.resolveStates(quests(
+                quest("child", false, false, "not-in-this-branch")
+        ));
+
+        assertEquals(GraphNodeState.LOCKED, states.get("child"),
+                "a parent id that resolves to nothing must not unlock anything");
+    }
+
+    @Test
+    void resolveStates_isPartialTaken_soTheChainAnchorsOnIt() {
+        Map<String, GraphNodeState> states =
+                QuestMenu.resolveStates(quests(quest("a", true, false)));
+
+        assertTrue(states.get("a").isTaken(),
+                "PARTIAL must count as taken so the path chain anchors on a half-done quest");
     }
 }
