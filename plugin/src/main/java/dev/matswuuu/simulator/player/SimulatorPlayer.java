@@ -261,4 +261,12 @@ public abstract class SimulatorPlayer implements
         return Objects.hash(id);
     }
 
+    @Override
+    public boolean equals(Object object) {
+        if (!(object instanceof SimulatorPlayer that)) {
+            return false;
+        }
+        return Objects.equals(id, that.id);
+    }
+
 }
