@@ -5,6 +5,7 @@ import dev.xdark.clientapi.render.BufferBuilder;
 import dev.xdark.clientapi.render.DefaultVertexFormats;
 import dev.xdark.clientapi.render.Tessellator;
 import gg.cristalix.enginex.Enginex;
+import gg.cristalix.enginex.color.Color;
 import gg.cristalix.enginex.color.palette.Palette;
 import gg.cristalix.enginex.element.Container;
 import gg.cristalix.enginex.event.tick.PostRenderEvent;
@@ -17,7 +18,9 @@ import java.util.List;
 
 /**
  * The graph background as a single child element: the scene image with its drifting
- * decor, the dotted grid and the halos behind the taken nodes.
+ * decor, the dotted grid and the halos behind the taken nodes. A halo is a radial
+ * falloff that reaches transparent at its rim rather than a filled box, which is what
+ * makes it read as a glow instead of a plate lying on the background.
  *
  * <p>The element box is the viewport. Everything is drawn in local coordinates, so a
  * caller only has to place and size it; the graph pan and zoom arrive through
@@ -37,6 +40,9 @@ public class GraphBackgroundElement extends Container {
     /** Half extent of the halo behind a taken node, in fractions of its size. */
     private static final double HALO_SCALE = 0.85;
     private static final double HALO_BASE_ALPHA = 0.5;
+
+    /** Segments one halo is built from. Enough that the rim does not read as a polygon. */
+    private static final int HALO_SEGMENTS = 24;
 
     private final List<GraphNodeElement> nodes = new ArrayList<>();
 
@@ -138,11 +144,19 @@ public class GraphBackgroundElement extends Container {
         GlStateManager.enableBlend();
         GlStateManager.blendFunc(GL11.GL_SRC_ALPHA, GL11.GL_ONE_MINUS_SRC_ALPHA);
         GlStateManager.disableTexture2D();
-        Palette.GREY_MIDDLE.apply(HALO_BASE_ALPHA * alpha);
+
+        Color halo = Palette.GREY_MIDDLE;
+        int red = halo.getIntR();
+        int green = halo.getIntG();
+        int blue = halo.getIntB();
+        int centerAlpha = (int) (halo.getIntAlpha() * HALO_BASE_ALPHA * alpha);
 
         Tessellator tessellator = Enginex.getTessellator();
         BufferBuilder buffer = tessellator.getBufferBuilder();
-        buffer.begin(GL11.GL_QUADS, DefaultVertexFormats.POSITION);
+        // Independent triangles, not a fan: a fan would treat its first vertex as a shared
+        // centre and every later one as a new edge, so two nodes' fans in one buffer would
+        // draw triangles spanning the gap between them.
+        buffer.begin(GL11.GL_TRIANGLES, DefaultVertexFormats.POSITION_COLOR);
 
         double centerX = size.getX() / 2 + cameraOffset.getX();
         double centerY = size.getY() / 2 + cameraOffset.getY();
@@ -156,10 +170,18 @@ public class GraphBackgroundElement extends Container {
             double y = centerY + nodePos.getY() * zoom;
             double half = nodeSize.getX() * HALO_SCALE * zoom;
 
-            buffer.pos(x - half, y + half, 0).endVertex();
-            buffer.pos(x + half, y + half, 0).endVertex();
-            buffer.pos(x + half, y - half, 0).endVertex();
-            buffer.pos(x - half, y - half, 0).endVertex();
+            // Centre at full strength, rim at zero: the falloff is what makes this a halo. One
+            // flat quad at one alpha reads as a rectangle lying on the background instead.
+            for (int segment = 0; segment < HALO_SEGMENTS; segment++) {
+                double from = 2 * Math.PI * segment / HALO_SEGMENTS;
+                double to = 2 * Math.PI * (segment + 1) / HALO_SEGMENTS;
+
+                buffer.pos(x, y, 0).color(red, green, blue, centerAlpha).endVertex();
+                buffer.pos(x + Math.cos(from) * half, y + Math.sin(from) * half, 0)
+                        .color(red, green, blue, 0).endVertex();
+                buffer.pos(x + Math.cos(to) * half, y + Math.sin(to) * half, 0)
+                        .color(red, green, blue, 0).endVertex();
+            }
         }
         tessellator.draw();
 
