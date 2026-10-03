@@ -80,13 +80,10 @@ public class PlayerListener implements Listener {
 
     private void enqueue(Player player) {
         UUID playerId = player.getUniqueId();
-        System.out.println(1);
         permissionService.getPermissionContext(playerId)
                 .thenAccept(context -> {
-                    System.out.println(2);
                     int priority = context.getBestGroup().getPriority();
                     Map<String, String> transferProperties = PlayerUtils.getProfileProperties(player);
-                    System.out.println(3);
                     queueService.addToQueue(new QueueData(playerId, priority, transferProperties));
                 })
                 .exceptionally(e -> {

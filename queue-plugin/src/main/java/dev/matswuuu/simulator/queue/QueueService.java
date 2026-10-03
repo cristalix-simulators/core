@@ -49,6 +49,7 @@ public class QueueService {
 
     public void tick() {
         if (queueBlocked) {
+            log.info("Queue is blocked. Skipping player splitting");
             return;
         }
 
@@ -83,9 +84,12 @@ public class QueueService {
     }
 
     public void addToQueue(QueueData queueData) {
+        System.out.println(1);
         queue.add(queueData);
+        System.out.println(2);
         log.info("Added {} to queue with priority {}, properties {}",
                 queueData.playerId(), queueData.priority(), queueData.transferProperties());
+        System.out.println(3);
     }
 
     public void removeFromQueue(Player player) {
