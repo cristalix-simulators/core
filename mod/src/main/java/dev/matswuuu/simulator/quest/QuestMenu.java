@@ -417,7 +417,7 @@ public class QuestMenu extends AbstractCanvasMenu<Container> {
 
     /**
      * Hands the path finder the two halves it chains on: who hangs off whom, and which
-     * nodes are already done. Both are branch-wide and neither changes while the branch is
+     * nodes are already held. Both are branch-wide and neither changes while the branch is
      * on screen, so they are resolved once here rather than per hover.
      *
      * <p>The key is the quest id, which is the node id {@link DraggableContainer#setNodes}
@@ -428,12 +428,14 @@ public class QuestMenu extends AbstractCanvasMenu<Container> {
      * the order, but the work does.
      *
      * <p>Every quest of the branch goes in, a root as well: an id that is only the parent of
-     * something else still anchors that something once it is taken and finished, and a root
-     * that already is anchors its branch just the same. Anchoring therefore means held as well
-     * as done — isTaken() covers PARTIAL and MAXED, and an untaken quest whose target the player
-     * already meets does not anchor — which is the same taken-and-finished rule the parent check
-     * in {@link #stateOf} applies, and the reason the chain agrees with the server. A null
-     * parent list is written as an empty one rather than left as a null value, so a quest
+     * something else still anchors that something once it is taken, and a root that already is
+     * anchors its branch just the same. Anchoring therefore means taken and not merely met:
+     * {@code isTaken()} covers PARTIAL as well as MAXED, so a half-done node anchors its chain
+     * exactly like a finished one, while an untaken quest whose target the player already meets
+     * anchors nothing at all. That is the same held-not-merely-met test the parent check in
+     * {@link #stateOf} applies, and the reason the chain agrees with the server; the two differ
+     * only in the second half, where a parent also has to be finished before it unlocks a child.
+     * A null parent list is written as an empty one rather than left as a null value, so a quest
      * without parents reads as the root it is instead of as a hole in the branch.
      */
     private void feedPathFinder(QuestBranch branch) {
