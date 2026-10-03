@@ -48,7 +48,8 @@ public class QuestInfoModal extends AbstractModal {
 
         // Colour rather than enablement, unlike the HUD card where unpinning disables the whole
         // card: here both states are live actions, so the glyph stays clickable and only says
-        // which one it currently is. The colours match QuestListElement#marker.
+        // which one it currently is. §a is the completed marker's colour in QuestListElement#marker;
+        // there is no §7 there, so the unpinned grey is this control's own.
         this.pinText = new Text(PINNED)
                 .setPos(new V3(-14, 0))
                 .setOriginAndAlign(Relative.RIGHT);
@@ -86,15 +87,25 @@ public class QuestInfoModal extends AbstractModal {
         setHeader(quest.getDisplayName());
 
         this.currentQuestId = quest.getId();
-        // setHeader builds a brand new Header, and the pin control lives inside that header's
-        // background. It has to be pulled out of the previous one or it stays parented to a detached
-        // element and silently stops rendering.
-        header.getBackgroundCarved().removeChild(pinText);
+        // setHeader swaps in a brand new Header and detaches the previous one from root, so the pin
+        // control has to go onto the new header's background to be on screen: exactly once, and not
+        // left parented to an element nobody renders any more.
         header.getBackgroundCarved().addChild(pinText);
         updatePin(quest.getId());
-        // A card only exists on the HUD for a quest the player holds and has not finished, so a pin
-        // control on any other quest would promise something the UI cannot deliver.
-        pinText.setEnabled(quest.isAccepted() && !quest.isCompleted());
+        // A card exists on the HUD only for a quest the player holds, whose requirements resolved,
+        // and which they have not finished — so the pin control is live only in that case. The
+        // resolved half is not redundant with the rest: the placeholder the server substitutes for a
+        // quest whose requirements it could not resolve (QuestMenu#toPlaceholderQuestData) sends an
+        // empty list, which QuestData#isCompleted reads as unfinished, while QuestHudProvider#snapshot
+        // throws on that same quest and HudService#collect drops the whole quest-hud entry for it. A
+        // pin control left enabled there is a live click that changes nothing and persists an id the
+        // player cannot clear. QuestDefinition#requirements is @NotEmpty, so non-empty is exactly
+        // "resolved".
+        List<RequirementData> requirements = quest.getRequirements();
+        pinText.setEnabled(quest.isAccepted()
+                && requirements != null
+                && !requirements.isEmpty()
+                && !quest.isCompleted());
     }
 
     /**

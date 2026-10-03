@@ -69,7 +69,6 @@ public class QuestMenu extends AbstractCanvasMenu<Container> {
      */
     private static final double NODE_CLICK_TOLERANCE = 3;
 
-    private final QuestMenuManager manager;
     private final DraggableContainer<Object> nodeContainer;
     private final GraphBackgroundElement background = new GraphBackgroundElement();
     private final QuestListElement listElement;
@@ -112,7 +111,6 @@ public class QuestMenu extends AbstractCanvasMenu<Container> {
         // design pixels, against the box setSize() computes. The engine centres it.
         super(new Container());
 
-        this.manager = manager;
         // The modal owns a pin control, so it has to be handed the manager that owns the pin
         // state rather than a callback per quest.
         this.infoModal = new QuestInfoModal(manager);

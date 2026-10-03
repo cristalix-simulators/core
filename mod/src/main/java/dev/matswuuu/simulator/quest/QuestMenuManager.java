@@ -24,9 +24,11 @@ public class QuestMenuManager implements Bean {
     private static final String HIDDEN = "hidden";
     private static final String COLLAPSED = "collapsed";
 
-    private final QuestMenu questMenu = new QuestMenu(this);
-    private final QuestHud questHud = new QuestHud(this);
-
+    // Assigned above the two elements built from `this` below, so a constructor that reads this bean
+    // cannot see a null set: a field initialiser hands out `this` before the constructor body runs, and
+    // declaration order is the only thing that decides what is initialised by that point. Neither
+    // constructor reads the manager today, and this keeps that true without anyone having to re-check.
+    //
     // Which cards the player has hidden and which they have folded to their title. Presentation state,
     // not game state: the server still owns every quest's content. Ids for quests that no longer exist
     // are kept rather than pruned, because these sets are only ever the player's own toggles and dropping
@@ -34,6 +36,8 @@ public class QuestMenuManager implements Bean {
     private Set<String> hidden = new LinkedHashSet<>();
     private Set<String> collapsed = new LinkedHashSet<>();
 
+    private final QuestMenu questMenu = new QuestMenu(this);
+    private final QuestHud questHud = new QuestHud(this);
 
     private QuestHudPayload lastPayload;
 
@@ -95,7 +99,7 @@ public class QuestMenuManager implements Bean {
 
     private void apply(QuestHudPayload payload) {
         lastPayload = payload;
-        questHud.apply(payload, hidden, collapsed);
+        questHud.apply(payload, collapsed);
     }
 
     public void togglePin(String questId) {
@@ -111,7 +115,8 @@ public class QuestMenuManager implements Bean {
      * Whether the quest's HUD card is pinned rather than hidden.
      *
      * <p>Named here so the inversion lives in one place: the set is called {@code hidden}, so pinned
-     * means <em>absent</em> from it. {@link QuestHud#apply} used to compute that negation inline.
+     * means <em>absent</em> from it. {@link QuestHud#apply} and {@link QuestInfoModal} both ask here
+     * rather than repeating the negation.
      */
     public boolean isPinned(String questId) {
         return !hidden.contains(questId);
@@ -132,7 +137,7 @@ public class QuestMenuManager implements Bean {
     /** Re-renders from the last snapshot so a toggle takes effect without waiting for the next push. */
     private void reapply() {
         if (lastPayload != null) {
-            questHud.apply(lastPayload, hidden, collapsed);
+            questHud.apply(lastPayload, collapsed);
         }
     }
 
