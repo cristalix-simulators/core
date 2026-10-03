@@ -129,11 +129,6 @@ public class QuestMenuManager implements Bean {
         reapply();
     }
 
-    public void toggleReveal() {
-        questHud.setRevealHidden(!questHud.isRevealHidden());
-        reapply();
-    }
-
     /** Re-renders from the last snapshot so a toggle takes effect without waiting for the next push. */
     private void reapply() {
         if (lastPayload != null) {
