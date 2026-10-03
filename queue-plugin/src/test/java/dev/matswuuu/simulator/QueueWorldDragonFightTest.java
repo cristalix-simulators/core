@@ -40,7 +40,7 @@ class QueueWorldDragonFightTest {
     private static final String RELATIVE_DOCKERIGNORE = ".dockerignore";
 
     private static final String RELATIVE_WORLD_INITIALIZER =
-            "src/main/java/dev/matswuuu/simulator/queue/initializer/WorldInitializer.java";
+            "src/main/java/dev/matswuuu/simulator/initializer/WorldInitializer.java";
 
     /**
      * Paper resolves this through {@code PaperWorldConfig#getBoolean}, which looks up
