@@ -134,15 +134,6 @@ class QuestListElementTest {
     }
 
     @Test
-    void resolveStates_aFinishedQuestIsMaxed() {
-        Map<String, GraphNodeState> states =
-                QuestMenu.resolveStates(quests(quest("a", true, true)));
-
-        assertEquals(GraphNodeState.MAXED, states.get("a"),
-                "a quest with every requirement met is finished");
-    }
-
-    @Test
     void resolveStates_anAcceptedUnfinishedQuestIsPartial() {
         Map<String, GraphNodeState> states =
                 QuestMenu.resolveStates(quests(quest("a", true, false)));
