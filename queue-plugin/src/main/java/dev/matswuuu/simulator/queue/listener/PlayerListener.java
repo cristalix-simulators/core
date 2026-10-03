@@ -4,6 +4,7 @@ import dev.matswuuu.simulator.queue.QueueData;
 import dev.matswuuu.simulator.queue.QueueService;
 import dev.matswuuu.simulator.queue.QueueTitleService;
 import dev.matswuuu.simulator.util.PlayerUtils;
+import lombok.extern.slf4j.Slf4j;
 import org.bukkit.Bukkit;
 import org.bukkit.GameMode;
 import org.bukkit.World;
@@ -18,6 +19,7 @@ import ru.cristalix.core.permissions.IPermissionService;
 import java.util.Map;
 import java.util.UUID;
 
+@Slf4j
 public class PlayerListener implements Listener {
 
     private static final String QUEUE_WORLD_NAME = "end";
@@ -39,8 +41,6 @@ public class PlayerListener implements Listener {
         hideFromOthers(player);
         teleportToSpawn(player);
         enqueue(player);
-        // After enqueue so a join racing a transfer still lands on the title of the state it
-        // joined into. The title is the only thing telling a waiting player why they are here.
         titleService.apply(player);
     }
 
@@ -74,11 +74,16 @@ public class PlayerListener implements Listener {
 
     private void enqueue(Player player) {
         UUID playerId = player.getUniqueId();
-        IPermissionService.get().getPermissionContext(playerId).thenAccept(context -> {
-            int priority = context.getBestGroup().getPriority();
-            Map<String, String> transferProperties = PlayerUtils.getProfileProperties(player);
-            queueService.addToQueue(new QueueData(playerId, priority, transferProperties));
-        });
+        IPermissionService.get().getPermissionContext(playerId)
+                .thenAccept(context -> {
+                    int priority = context.getBestGroup().getPriority();
+                    Map<String, String> transferProperties = PlayerUtils.getProfileProperties(player);
+                    queueService.addToQueue(new QueueData(playerId, priority, transferProperties));
+                })
+                .exceptionally(e -> {
+                    log.error("Failed to enqueue player. playerId={}", playerId, e);
+                    return null;
+                });
     }
 
 }

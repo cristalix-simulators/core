@@ -28,8 +28,7 @@ public class QueueConfig {
     private int maxLimit = 100;
     @Min(1)
     private int limitPerRealm = 20;
-    @Valid
-    private Map<String, TitleProperties> titles = Collections.emptyMap();
+    private Map<@NotBlank String, @Valid TitleProperties> titles = Collections.emptyMap();
 
     public int getLimit(int realms) {
         return Math.clamp((long) realms * limitPerRealm, minLimit, maxLimit);
