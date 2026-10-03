@@ -383,12 +383,26 @@ class QuestServiceClaimTest {
                 "a requirement whose target is absent cannot be met either, and must not be skipped");
     }
 
+    /**
+     * A quest whose stored requirement map is empty cannot be finished.
+     *
+     * <p>The map is empty only when every entry of the configured {@code requirements} set was null and
+     * {@code QuestService#applyDefinition} dropped it — {@code QuestDefinition#requirements} is
+     * {@code @NotEmpty}, so no legitimately requirement-less quest reaches this. Reading the empty map
+     * vacuously as complete reports the quest as done on the very first check and hands the player its
+     * whole subtree, which is the unsafe direction: those quests are ones the config never asked them to
+     * complete, and the rows showing that are not on the screen.
+     *
+     * <p>Pinned on {@code QuestData} rather than on a config, because the shape that produces it is a config
+     * this suite already covers dropping — {@code accepts_aQuestWhoseRequirementsHoldANullEntry} — and what
+     * the map means afterwards is this method's decision alone.
+     */
     @Test
-    void isCompleted_isVacuouslyTrueForAQuestWithNoRequirements() {
+    void isCompleted_isFalseWhenEveryRequirementWasDropped() {
         QuestData quest = new QuestData();
         quest.setId("q");
 
-        assertTrue(questService.isCompleted(player, quest),
-                "a quest with no requirements satisfies every requirement vacuously");
+        assertFalse(questService.isCompleted(player, quest),
+                "an empty requirement map must not report the quest finished and unlock its subtree");
     }
 }
