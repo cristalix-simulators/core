@@ -1,17 +1,20 @@
 package dev.matswuuu.simulator.quest;
 
 import dev.matswuuu.config.ConfigSupplier;
+import dev.matswuuu.simulator.number.BigNumber;
 import dev.matswuuu.simulator.player.SimulatorPlayer;
 import dev.matswuuu.simulator.quest.config.QuestBranchDefinition;
 import dev.matswuuu.simulator.quest.config.QuestConfig;
 import dev.matswuuu.simulator.quest.config.QuestDefinition;
 import dev.matswuuu.simulator.quest.config.QuestMenuSettings;
+import dev.matswuuu.simulator.requirement.PlayerRequirementContext;
+import dev.matswuuu.simulator.requirement.RequirementData;
 import dev.matswuuu.simulator.requirement.RequirementService;
 import dev.matswuuu.simulator.requirement.config.Requirement;
-import dev.matswuuu.simulator.reward.RewardService;
 import lombok.extern.slf4j.Slf4j;
 
 import java.util.List;
+import java.util.Objects;
 import java.util.Optional;
 import java.util.function.Function;
 import java.util.stream.Collectors;
@@ -19,16 +22,161 @@ import java.util.stream.Collectors;
 @Slf4j
 public class QuestService {
 
+    /**
+     * Why a claim did or did not hand the player the quest.
+     *
+     * <p>"Claim" here means <em>take</em> the quest, not collect its reward: reward claiming is a
+     * separate concern that this does not implement.
+     *
+     * <p>A result rather than a boolean, so a caller can tell the player which rule refused them and
+     * a test can assert which rule fired. Every value other than {@link #ACCEPTED} is also logged.
+     */
+    public enum ClaimResult {
+        ACCEPTED,
+        UNKNOWN_BRANCH,
+        BRANCH_LOCKED,
+        NOT_IN_BRANCH,
+        ALREADY_ACCEPTED,
+        PARENT_INCOMPLETE
+    }
+
     private final RequirementService requirementService;
-    private final RewardService rewardService;
     private final ConfigSupplier<QuestConfig> questConfig;
 
     public QuestService(RequirementService requirementService,
-                        RewardService rewardService,
                         ConfigSupplier<QuestConfig> questConfig) {
         this.questConfig = questConfig;
         this.requirementService = requirementService;
-        this.rewardService = rewardService;
+    }
+
+    /**
+     * Hands the player the quest, if they are allowed it.
+     *
+     * <p>This is the one place that decides whether a quest can be taken. The quest menu and the
+     * quest HUD read the same config and the same store, and a client can write to the channel this
+     * is reached from, so a check that lived in a listener or a UI would be one a crafted payload
+     * could walk around.
+     *
+     * <p>Order matters and reads as the rules a player already knows: the branch has to exist, then
+     * be unlocked, then declare the quest, then the player must not already hold it, then every
+     * parent must be finished.
+     */
+    public ClaimResult claim(SimulatorPlayer simulatorPlayer, String branchId, String questId) {
+        Optional<QuestBranchDefinition> branch = getQuestBranchDefinition(branchId);
+        if (branch.isEmpty()) {
+            return reject(simulatorPlayer, branchId, questId, ClaimResult.UNKNOWN_BRANCH);
+        }
+        QuestBranchDefinition branchDefinition = branch.get();
+
+        if (!isBranchAvailable(simulatorPlayer, branchDefinition)) {
+            return reject(simulatorPlayer, branchId, questId, ClaimResult.BRANCH_LOCKED);
+        }
+
+        // Scoped to the branch on purpose: a quest id that resolves somewhere in the config is not
+        // enough, because that somewhere may be a branch this player cannot reach.
+        Optional<QuestDefinition> quest = branchDefinition.getQuests().stream()
+                .filter(definition -> Objects.equals(definition.getId(), questId))
+                .findFirst();
+        if (quest.isEmpty()) {
+            return reject(simulatorPlayer, branchId, questId, ClaimResult.NOT_IN_BRANCH);
+        }
+        QuestDefinition questDefinition = quest.get();
+
+        PlayerQuestStore store = simulatorPlayer.getQuestStore();
+        if (store.getQuest(questId).isPresent()) {
+            return reject(simulatorPlayer, branchId, questId, ClaimResult.ALREADY_ACCEPTED);
+        }
+
+        if (!areParentsCompleted(simulatorPlayer, questDefinition)) {
+            return reject(simulatorPlayer, branchId, questId, ClaimResult.PARENT_INCOMPLETE);
+        }
+
+        QuestData questData = new QuestData();
+        questData.setId(questDefinition.getId());
+        applyDefinition(questData, questDefinition);
+        store.getQuests().put(questId, questData);
+        return ClaimResult.ACCEPTED;
+    }
+
+    /**
+     * Whether every requirement of a held quest is met.
+     *
+     * <p>A requirement with no target to measure against counts as unmet rather than as an error.
+     * The target carries only {@code @NotNull} and no {@code @Positive}, Jakarta validation is
+     * enforced nowhere in {@code plugin}, and {@code RequirementHandler#getProgress} is
+     * {@code completed.divide(required)} — which throws {@code ArithmeticException} on a zero
+     * divisor and dereferences a null outright. The target is therefore read and checked before any
+     * progress is resolved, rather than after.
+     */
+    public boolean isCompleted(SimulatorPlayer simulatorPlayer, QuestData quest) {
+        QuestRequirementContext context = new QuestRequirementContext(simulatorPlayer, quest);
+        for (Requirement requirement : quest.getRequirements()) {
+            BigNumber required = requirementService.getRequired(context, requirement);
+            if (required == null || required.toDouble() == 0) {
+                continue;
+            }
+            RequirementData data = requirementService.getRequirementData(context, requirement);
+            if (data.getProgress() < 1) {
+                return false;
+            }
+        }
+        return true;
+    }
+
+    /**
+     * Whether the player may open the branch, resolved from the requirements the branch itself
+     * declares rather than from the state of the quests in it. A branch without requirements is
+     * open to everyone, which is what every config written before this field existed gets.
+     *
+     * <p>The gate is a live read of player state, not a latch, because a branch has nowhere to
+     * record progress of its own. That makes the answer only as stable as the requirement behind it:
+     * a {@code rebirth} gate holds once met, while a {@code resource} gate opens when the balance
+     * reaches the value and closes again when the player spends it.
+     *
+     * <p>Only the requirement types that read their progress out of player state answer against a
+     * player context. A type that does not makes {@link RequirementService} throw, and a mis-typed
+     * branch gate should cost that one branch rather than the whole menu, so the miss is caught,
+     * logged, and the branch is locked.
+     */
+    public boolean isBranchAvailable(SimulatorPlayer simulatorPlayer,
+                                      QuestBranchDefinition branchDefinition) {
+        if (branchDefinition.getRequirements().isEmpty()) {
+            return true;
+        }
+
+        try {
+            return requirementService.areRequirementsCompleted(branchDefinition,
+                    new PlayerRequirementContext(simulatorPlayer));
+        } catch (IllegalStateException exception) {
+            log.warn("Could not resolve the requirements of a quest branch, locking it instead. branchId={}, branchDisplayName={}, reason={}",
+                    branchDefinition.getId(), branchDefinition.getDisplayName(),
+                    exception.getMessage(), exception);
+            return false;
+        }
+    }
+
+    /**
+     * Whether every parent of the quest is finished. An unfinished or absent parent blocks, so a
+     * parent id that names nothing can never make a quest look available.
+     */
+    private boolean areParentsCompleted(SimulatorPlayer simulatorPlayer, QuestDefinition questDefinition) {
+        PlayerQuestStore store = simulatorPlayer.getQuestStore();
+        for (String parentId : questDefinition.getParents()) {
+            QuestData parent = parentId == null ? null : store.getQuest(parentId).orElse(null);
+            if (parent == null || !isCompleted(simulatorPlayer, parent)) {
+                return false;
+            }
+        }
+        return true;
+    }
+
+    private ClaimResult reject(SimulatorPlayer simulatorPlayer,
+                               String branchId,
+                               String questId,
+                               ClaimResult result) {
+        log.warn("Refused to give a quest. result={}, playerId={}, branchId={}, questId={}",
+                result, simulatorPlayer.getId(), branchId, questId);
+        return result;
     }
 
     public Optional<QuestDefinition> getQuestDefinition(String questId) {
@@ -59,21 +207,38 @@ public class QuestService {
         return questConfig.get().getMenuSettings();
     }
 
+    /**
+     * Re-attaches the config half of every held quest, so a stored quest reflects the current
+     * config rather than the copy that was current when it was accepted.
+     *
+     * <p>Run at load rather than at accept time: a config reload can change a quest's requirements
+     * after a player accepted it, and the stored {@link QuestData} holds its own copy of them.
+     */
     public void normalizeQuests(SimulatorPlayer simulatorPlayer) {
         PlayerQuestStore questStore = simulatorPlayer.getQuestStore();
         for (QuestData questData : questStore.getQuests().values()) {
             String questId = questData.getId();
             getQuestDefinition(questId).ifPresentOrElse(
-                    questDefinition -> normalizeQuest(questData, questDefinition),
-                    () -> log.warn("No quest found. playerId={}, questId={}", simulatorPlayer.getId(), questData)
+                    questDefinition -> applyDefinition(questData, questDefinition),
+                    () -> log.warn("Could not find the definition of a held quest, skipping it. playerId={}, questId={}",
+                            simulatorPlayer.getId(), questId)
             );
         }
     }
 
-    private void normalizeQuest(QuestData questData, QuestDefinition questDefinition) {
+    /**
+     * Copies the config-owned half of a quest onto its held record.
+     *
+     * <p>Shared by {@link #claim} and {@link #normalizeQuests} so the two cannot drift: a quest
+     * taken now and a quest loaded from storage have to end up in the same shape.
+     *
+     * <p>Duplicate requirement ids collapse rather than throwing. {@code Collectors#toMap} without a
+     * merge function raises on a duplicate key, and a config that names one requirement id twice
+     * should cost the player one requirement, not the whole quest.
+     */
+    private static void applyDefinition(QuestData questData, QuestDefinition questDefinition) {
         questData.setRequirements(questDefinition.getRequirements().stream()
-                .collect(Collectors.toMap(Requirement::getId, Function.identity())));
-        questData.setRewards(questData.getRewards());
+                .collect(Collectors.toMap(Requirement::getId, Function.identity(), (first, _) -> first)));
+        questData.setRewards(questDefinition.getRewards());
     }
-
 }

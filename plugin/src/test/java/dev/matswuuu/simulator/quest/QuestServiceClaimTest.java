@@ -1,0 +1,247 @@
+package dev.matswuuu.simulator.quest;
+
+import dev.matswuuu.simulator.number.BigNumber;
+import dev.matswuuu.simulator.quest.QuestService.ClaimResult;
+import dev.matswuuu.simulator.quest.config.QuestBranchDefinition;
+import dev.matswuuu.simulator.quest.config.QuestConfig;
+import dev.matswuuu.simulator.quest.config.QuestDefinition;
+import dev.matswuuu.simulator.reward.config.StatReward;
+import dev.matswuuu.simulator.requirement.RequirementService;
+import org.junit.jupiter.api.BeforeEach;
+import org.junit.jupiter.api.Test;
+
+import java.util.Collections;
+import java.util.List;
+import java.util.Set;
+import java.util.UUID;
+
+import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertFalse;
+import static org.junit.jupiter.api.Assertions.assertTrue;
+
+class QuestServiceClaimTest {
+
+    private static final UUID PLAYER_ID = UUID.randomUUID();
+
+    private RequirementService requirementService;
+    private QuestTestFixture.TestPlayer player;
+    private QuestService questService;
+    private QuestBranchDefinition branch;
+    private QuestDefinition root;
+    private QuestDefinition child;
+
+    @BeforeEach
+    void setUp() {
+        requirementService = new RequirementService();
+        player = new QuestTestFixture.TestPlayer(PLAYER_ID);
+
+        root = new QuestDefinition();
+        root.setId("root");
+        root.setDisplayName("Root");
+        root.setParents(Collections.emptyList());
+        // QuestDefinition#requirements and #rewards carry @NotEmpty/@NotNull but no initialiser and
+        // Jakarta validation is enforced nowhere in plugin, so a hand-built definition is null on
+        // both. applyDefinition streams requirements and assigns rewards, so leaving them null would
+        // NPE on every successful claim rather than fail the test that forgot them.
+        root.setRequirements(Collections.emptySet());
+        root.setRewards(Collections.emptyList());
+
+        child = new QuestDefinition();
+        child.setId("child");
+        child.setDisplayName("Child");
+        child.setParents(List.of("root"));
+        child.setRequirements(Collections.emptySet());
+        child.setRewards(Collections.emptyList());
+
+        branch = new QuestBranchDefinition();
+        branch.setId("main");
+        branch.setDisplayName("Main");
+        branch.setQuests(List.of(root, child));
+
+        QuestConfig config = new QuestConfig();
+        // setBranches, not addBranches: it is what fills the private cache getQuestDefinition reads.
+        config.setBranches(List.of(branch));
+
+        questService = new QuestService(requirementService, QuestTestFixture.config(config));
+    }
+
+    private void completeRequirements() {
+        requirementService.registerHandler(QuestTestFixture.handler(new BigNumber(10), new BigNumber(10)));
+    }
+
+    private void incompleteRequirements() {
+        requirementService.registerHandler(QuestTestFixture.handler(new BigNumber(10), BigNumber.ZERO));
+    }
+
+    private static QuestData questRequiring(String requirementId) {
+        QuestTestFixture.TestRequirement requirement = new QuestTestFixture.TestRequirement();
+        requirement.setId(requirementId);
+        QuestData quest = new QuestData();
+        quest.setId("q");
+        quest.setRequirements(Collections.singletonMap(requirementId, requirement));
+        return quest;
+    }
+
+    @Test
+    void accepts_aQuestWithNoParents() {
+        assertEquals(ClaimResult.ACCEPTED, questService.claim(player, "main", "root"),
+                "a parentless quest in an open branch is always available");
+    }
+
+    @Test
+    void accepts_storesRequirementsAndRewards() {
+        QuestTestFixture.TestRequirement requirement = new QuestTestFixture.TestRequirement();
+        requirement.setId("gather-honey");
+        root.setRequirements(Set.of(requirement));
+        // Reward is abstract, so a test needs a concrete type. StatReward needs a Stat for
+        // isAncestorTo, which nothing here calls, so it is constructed bare.
+        StatReward reward = new StatReward();
+        root.setRewards(List.of(reward));
+
+        assertEquals(ClaimResult.ACCEPTED, questService.claim(player, "main", "root"),
+                "a parentless quest must be accepted");
+
+        QuestData stored = player.getQuestStore().getQuest("root").orElseThrow();
+        assertEquals("root", stored.getId(), "the stored quest must carry its id");
+        // QuestData#getRequirements narrows its own id-keyed map to a Set for HasRequirements, and
+        // the keying itself has no accessor, so the copy is checked as a set. Requirement equality is
+        // by id, which pins that the definition's id travelled with the requirement.
+        assertEquals(Set.of(requirement), stored.getRequirements(),
+                "the definition's requirements must be copied onto the stored quest, found: "
+                        + stored.getRequirements());
+        assertEquals(List.of(reward), stored.getRewards(),
+                "the definition's rewards must be copied onto the stored quest");
+    }
+
+    @Test
+    void rejects_anUnknownBranch() {
+        assertEquals(ClaimResult.UNKNOWN_BRANCH, questService.claim(player, "nope", "root"),
+                "a branch id that resolves to nothing must be rejected");
+    }
+
+    @Test
+    void rejects_aNullBranch() {
+        assertEquals(ClaimResult.UNKNOWN_BRANCH, questService.claim(player, null, "root"),
+                "a null branch id must be rejected rather than dereferenced");
+    }
+
+    @Test
+    void rejects_aBranchWhoseGateIsNotMet() {
+        QuestTestFixture.TestRequirement gate = new QuestTestFixture.TestRequirement();
+        gate.setId("gate");
+        branch.setRequirements(Set.of(gate));
+        incompleteRequirements();
+
+        assertEquals(ClaimResult.BRANCH_LOCKED, questService.claim(player, "main", "root"),
+                "a branch gated on an unmet requirement must be locked");
+    }
+
+    @Test
+    void accepts_aBranchWithNoRequirements() {
+        assertEquals(ClaimResult.ACCEPTED, questService.claim(player, "main", "root"),
+                "a branch without a gate is open to everyone");
+    }
+
+    @Test
+    void locks_theBranchWhenTheGateCannotBeResolved() {
+        QuestTestFixture.TestRequirement gate = new QuestTestFixture.TestRequirement();
+        gate.setId("gate");
+        branch.setRequirements(Set.of(gate));
+        requirementService.registerHandler(QuestTestFixture.throwingHandler());
+
+        assertEquals(ClaimResult.BRANCH_LOCKED, questService.claim(player, "main", "root"),
+                "an unresolvable gate must lock the branch, not propagate out of the listener");
+    }
+
+    @Test
+    void rejects_aQuestThatBelongsToAnotherBranch() {
+        QuestDefinition other = new QuestDefinition();
+        other.setId("other-only");
+        other.setDisplayName("Other");
+        QuestBranchDefinition elsewhere = new QuestBranchDefinition();
+        elsewhere.setId("side");
+        elsewhere.setDisplayName("Side");
+        elsewhere.setQuests(List.of(other));
+
+        QuestConfig config = new QuestConfig();
+        config.setBranches(List.of(branch, elsewhere));
+        questService = new QuestService(requirementService, QuestTestFixture.config(config));
+
+        assertEquals(ClaimResult.NOT_IN_BRANCH, questService.claim(player, "main", "other-only"),
+                "a quest id from a different branch must not be claimable through this one");
+    }
+
+    @Test
+    void rejects_aQuestThePlayerAlreadyHolds() {
+        assertEquals(ClaimResult.ACCEPTED, questService.claim(player, "main", "root"), "first claim");
+        assertEquals(ClaimResult.ALREADY_ACCEPTED, questService.claim(player, "main", "root"),
+                "a second claim on the same quest must be rejected");
+    }
+
+    @Test
+    void rejects_aChildWhoseParentIsAcceptedButUnfinished() {
+        QuestTestFixture.TestRequirement requirement = new QuestTestFixture.TestRequirement();
+        requirement.setId("gather-honey");
+        root.setRequirements(Set.of(requirement));
+        incompleteRequirements();
+
+        assertEquals(ClaimResult.ACCEPTED, questService.claim(player, "main", "root"), "accept the parent");
+        assertEquals(ClaimResult.PARENT_INCOMPLETE, questService.claim(player, "main", "child"),
+                "an accepted but unfinished parent must not unlock its child");
+    }
+
+    @Test
+    void rejects_aChildWhoseParentIdDangles() {
+        assertEquals(ClaimResult.PARENT_INCOMPLETE, questService.claim(player, "main", "child"),
+                "a parent id that is in nobody's store must read as unsatisfied");
+    }
+
+    /**
+     * The parent has to be in the store before the child can be claimed: {@code areParentsCompleted}
+     * looks the parent up there, so a quest that was never taken is unsatisfied however complete its
+     * requirements look in the config.
+     */
+    @Test
+    void accepts_aChildWhoseParentIsComplete() {
+        QuestTestFixture.TestRequirement requirement = new QuestTestFixture.TestRequirement();
+        requirement.setId("gather-honey");
+        root.setRequirements(Set.of(requirement));
+        completeRequirements();
+
+        assertEquals(ClaimResult.ACCEPTED, questService.claim(player, "main", "root"),
+                "the parent must itself be claimable first");
+        assertEquals(ClaimResult.ACCEPTED, questService.claim(player, "main", "child"),
+                "a completed parent in the store must unlock its child");
+    }
+
+    /**
+     * The met and unmet halves are separate tests on purpose. RequirementService keeps its handlers
+     * in a HashSet and resolves the first match, so a test that registers a second handler for the
+     * same pair is really asking which of two equivalent handlers wins an unordered stream: calling
+     * completeRequirements and then incompleteRequirements would answer differently from run to run.
+     */
+    @Test
+    void isCompleted_isTrueWhenEveryRequirementIsMet() {
+        completeRequirements();
+
+        assertTrue(questService.isCompleted(player, questRequiring("gather-honey")),
+                "every requirement met means complete");
+    }
+
+    @Test
+    void isCompleted_isFalseWhenARequirementIsUnmet() {
+        incompleteRequirements();
+
+        assertFalse(questService.isCompleted(player, questRequiring("gather-honey")),
+                "an unmet requirement means incomplete");
+    }
+
+    @Test
+    void isCompleted_isVacuouslyTrueForAQuestWithNoRequirements() {
+        QuestData quest = new QuestData();
+        quest.setId("q");
+
+        assertTrue(questService.isCompleted(player, quest),
+                "a quest with no requirements satisfies every requirement vacuously");
+    }
+}
