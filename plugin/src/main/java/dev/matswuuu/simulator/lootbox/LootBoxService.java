@@ -2,6 +2,7 @@ package dev.matswuuu.simulator.lootbox;
 
 import dev.matswuuu.config.ConfigSupplier;
 import dev.matswuuu.simulator.game.GameObjectService;
+import dev.matswuuu.simulator.requirement.config.AwakeObjectRequirement;
 import dev.matswuuu.simulator.requirement.config.OpenLootBoxRequirement;
 import dev.matswuuu.simulator.lootbox.adapter.LootBoxCurrencyAdapter;
 import dev.matswuuu.simulator.lootbox.config.LootBoxConfig;
@@ -267,10 +268,14 @@ public class LootBoxService {
                 log.info("Player '{}' opened loot box '{}' (count={}, speed={}) and got rewards: {}",
                         simulatorPlayer.getId(), lootBox.getId(), count, speed, String.join(", ", ids));
 
-                requirementService.callListeners(new GuideRequirementContext(simulatorPlayer), OpenLootBoxRequirement.class, new RequirementListener.Context(Map.of(
-                        OpenLootBoxRequirement.LOOT_BOX_ID, lootBox.getId(),
-                        OpenLootBoxRequirement.COUNT, new BigNumber(count))));
-
+                requirementService.callListeners(
+                        simulatorPlayer,
+                        OpenLootBoxRequirement.class,
+                        new RequirementListener.Context(Map.of(
+                                OpenLootBoxRequirement.LOOT_BOX_ID, lootBox.getId(),
+                                OpenLootBoxRequirement.COUNT, new BigNumber(count)
+                        ))
+                );
                 return rolled;
             });
         });

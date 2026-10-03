@@ -124,7 +124,7 @@ public class SimulatorWorldService {
         simulatorPlayer.getPlayer().teleport(location);
         simulatorPlayer.setCurrentWorld(simulatorWorld);
         requirementService.callListeners(
-                new GuideRequirementContext(simulatorPlayer),
+                simulatorPlayer,
                 TeleportToWorldRequirement.class,
                 new RequirementListener.Context(Map.of(
                         TeleportToWorldRequirement.WORLD_NAME, simulatorWorld.getId())));

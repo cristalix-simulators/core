@@ -108,9 +108,8 @@ public class ShopService {
                 simulatorPlayer.getShopStore().addBought(productId, product.getQuantity().copy());
                 playerService.takeItems(simulatorPlayer, product.getResourcePrice());
 
-                GuideRequirementContext context = new GuideRequirementContext(simulatorPlayer);
                 requirementService.callListeners(
-                        context,
+                        simulatorPlayer,
                         BuyShopProductRequirement.class,
                         new RequirementListener.Context(Map.of(
                                 BuyShopProductRequirement.SHOP_NAME, shop.getId(),
