@@ -58,6 +58,16 @@ public class QuestMenuPayload {
         private List<String> parents;
         private GraphNodeSettings nodeSettings;
 
+        /**
+         * Whether the player has taken this quest, resolved server-side from their
+         * {@code PlayerQuestStore}.
+         *
+         * <p>Absent from a payload written before this field existed, and Gson decodes a missing key
+         * to {@code false} rather than failing, so an older server reads as "nothing accepted" and
+         * the menu simply shows every quest as available.
+         */
+        private boolean accepted;
+
         /** Derived, not part of the wire format: a quest is done once every requirement is. */
         public boolean isCompleted() {
             return requirements != null && requirements.stream()
