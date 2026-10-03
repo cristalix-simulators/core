@@ -63,8 +63,9 @@ public class QuestMenuPayload {
          * {@code PlayerQuestStore}.
          *
          * <p>Absent from a payload written before this field existed, and Gson decodes a missing key
-         * to {@code false} rather than failing, so a payload from a server predating this field
-         * decodes as "nothing accepted" and the client shows every quest as available.
+         * to {@code false} rather than failing, so an older server's payload reads as "nothing
+         * accepted": no node renders as {@code PARTIAL} and every quest falls back to the
+         * parent-availability rule.
          */
         private boolean accepted;
 
