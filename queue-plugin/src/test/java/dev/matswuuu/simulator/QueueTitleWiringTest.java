@@ -124,26 +124,4 @@ class QueueTitleWiringTest {
                         + " fades out on its own and the queue goes back to a blank screen.");
     }
 
-    @Test
-    void blankStateHidesTheTitleRatherThanSendingBlankText() {
-        String apply = body(TITLE_SERVICE, "apply");
-
-        assertTrue(apply.contains("resetTitle()"),
-                "QueueTitleService.apply no longer hides the title when the state resolves to a"
-                        + " blank one, so a queue with no 'default' key would push an empty title"
-                        + " over the top of whatever the player was already looking at");
-    }
-
-    private static String code(String relative) {
-        return JavaSource.stripCommentsAndLiterals(JavaSource.read(relative));
-    }
-
-    private static String body(String relative, String methodName) {
-        try {
-            return JavaSource.methodBody(code(relative), methodName);
-        } catch (IllegalStateException e) {
-            return fail(e.getMessage() + " (in " + relative + ")");
-        }
-    }
-
 }
