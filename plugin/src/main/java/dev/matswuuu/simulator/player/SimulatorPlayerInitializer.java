@@ -20,6 +20,7 @@ import dev.matswuuu.simulator.leaderboard.LeaderboardService;
 import dev.matswuuu.simulator.notification.NotificationService;
 import dev.matswuuu.simulator.number.BigNumber;
 import dev.matswuuu.simulator.queue.QueueTransferKeys;
+import dev.matswuuu.simulator.quest.QuestService;
 import dev.matswuuu.simulator.rebirth.RebirthService;
 import dev.matswuuu.simulator.resourcepack.ResourcePackService;
 import dev.matswuuu.simulator.restart.RestartConstants;
@@ -62,6 +63,7 @@ public abstract class SimulatorPlayerInitializer<T extends SimulatorPlayer> {
     protected final ConfigSupplier<GameResourceConfig> resourceConfig;
     protected final GuideService guideService;
     protected final BattlePassService battlePassService;
+    protected final QuestService questService;
     protected final BoosterService boosterService;
     protected final RebirthService rebirthService;
     protected final VipService vipService;
@@ -84,6 +86,7 @@ public abstract class SimulatorPlayerInitializer<T extends SimulatorPlayer> {
                                          ConfigSupplier<GameResourceConfig> resourceConfig,
                                          GuideService guideService,
                                          BattlePassService battlePassService,
+                                         QuestService questService,
                                          BoosterService boosterService,
                                          RebirthService rebirthService,
                                          VipService vipService,
@@ -105,6 +108,7 @@ public abstract class SimulatorPlayerInitializer<T extends SimulatorPlayer> {
         this.resourceConfig = resourceConfig;
         this.guideService = guideService;
         this.battlePassService = battlePassService;
+        this.questService = questService;
         this.boosterService = boosterService;
         this.rebirthService = rebirthService;
         this.vipService = vipService;
@@ -144,6 +148,10 @@ public abstract class SimulatorPlayerInitializer<T extends SimulatorPlayer> {
         }
 
         battlePassService.resetPlayerQuests(simulatorPlayer);
+        // Held quests carry their own copy of the config half, so it is re-read here rather than
+        // at accept time: a config reload can change a quest's requirements or rewards after the
+        // player took it, and nothing else would refresh that copy before it is read.
+        questService.normalizeQuests(simulatorPlayer);
         registerBoosterProviders(simulatorPlayer);
     }
 
