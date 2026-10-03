@@ -165,7 +165,11 @@ public class QuestMenu {
                 requirements,
                 rewards,
                 questDefinition.getParents(),
-                toNodeSettings(questDefinition.getNodeSettings())
+                toNodeSettings(questDefinition.getNodeSettings()),
+                // The store was already read above for the requirement context, so this costs one
+                // isPresent(). The client needs it: without it an accepted, unfinished quest still
+                // reads as AVAILABLE and offers a second click that the server refuses.
+                questData != null
         );
     }
 
