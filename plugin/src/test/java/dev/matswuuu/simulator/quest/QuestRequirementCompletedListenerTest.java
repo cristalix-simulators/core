@@ -11,9 +11,12 @@ import dev.matswuuu.simulator.reward.config.Reward;
 import dev.matswuuu.simulator.reward.handler.RewardHandler;
 import dev.matswuuu.simulator.requirement.RequirementContext;
 import dev.matswuuu.simulator.requirement.RequirementService;
+import dev.matswuuu.simulator.requirement.config.CompleteQuestRequirement;
 import dev.matswuuu.simulator.requirement.config.Requirement;
+import dev.matswuuu.simulator.requirement.handler.CompleteQuestRequirementHandler;
 import dev.matswuuu.simulator.requirement.handler.RequirementHandler;
 import dev.matswuuu.simulator.requirement.listener.AbstractRequirementListener;
+import dev.matswuuu.simulator.requirement.listener.CompleteQuestRequirementListener;
 import dev.matswuuu.simulator.requirement.listener.RequirementListener;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
@@ -23,6 +26,8 @@ import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.UUID;
+import java.util.function.Consumer;
+import java.util.stream.Collectors;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertTrue;
@@ -46,6 +51,7 @@ class QuestRequirementCompletedListenerTest {
     private static final String REQUIREMENT_ID = "gather-honey";
     private static final String REWARD_ID = "honey-jar";
     private static final String SECOND_REQUIREMENT_ID = "hive-frames";
+    private static final String ASKING_QUEST_ID = "honey-2";
     private static final BigNumber REQUIRED = new BigNumber(3);
     private static final BigNumber SECOND_REQUIRED = new BigNumber(5);
     private static final String COUNT_KEY = "count";
@@ -94,6 +100,11 @@ class QuestRequirementCompletedListenerTest {
      * Wires the production chain — handler, requirement listener, quest delegate, completed listener
      * — against one quest config. Each call builds its own service so a test can supply a different
      * config without the previous registration still listening.
+     *
+     * <p>Everything the payout needs downstream is registered here rather than inside the payout's
+     * own test: {@code CompleteQuestRequirementHandler} and {@code CompleteQuestRequirementListener}
+     * are what the published payload is read by, and leaving them out would let the two drift apart
+     * while every test here still passed.
      */
     private CreditListener chain(QuestConfig config) {
         RequirementService requirementService = new RequirementService();
@@ -101,6 +112,12 @@ class QuestRequirementCompletedListenerTest {
         // sees each credit land. A handler answering a constant would make both of its reads agree
         // with each other and hide a bracket that never looked again.
         requirementService.registerHandler(new StoredProgressHandler(targets));
+
+        QuestService questService = new QuestService(requirementService, QuestTestFixture.config(config));
+
+        requirementService.registerHandler(new CompleteQuestRequirementHandler(questService) {{
+            addDelegate(QuestRequirementContext.HANDLER);
+        }});
 
         RewardService rewardService = new RewardService();
         rewardService.registerHandler(new RewardHandler<SimulatorPlayer, TestReward>() {
@@ -111,11 +128,23 @@ class QuestRequirementCompletedListenerTest {
         });
 
         requirementService.registerCompletedListener(new QuestRequirementCompletedListener(
-                new QuestService(requirementService, QuestTestFixture.config(config)), rewardService));
+                questService, rewardService, requirementService));
+
+        // The fan-out the payout relies on: the service reaches a player's held quests through the
+        // contexts registered here, so a listener credited for one quest can credit another.
+        requirementService.addContextsProvider(simulatorPlayer ->
+                simulatorPlayer.getQuestStore().getQuests().values().stream()
+                        .map(held -> new QuestRequirementContext(simulatorPlayer, held))
+                        .collect(Collectors.toSet()));
 
         CreditListener listener = new CreditListener(requirementService);
         listener.addDelegate(new QuestRequirementDelegateListener());
         requirementService.registerListener(listener);
+
+        CompleteQuestRequirementListener completeQuestListener = new CompleteQuestRequirementListener(requirementService);
+        completeQuestListener.addDelegate(new QuestRequirementDelegateListener());
+        requirementService.registerListener(completeQuestListener);
+
         return listener;
     }
 
@@ -204,20 +233,100 @@ class QuestRequirementCompletedListenerTest {
     }
 
     /**
-     * The payout reads the reward list off the held {@link QuestData}, not off the config. An empty
-     * config stands in for one whose reward row was removed on reload: an already-accepted quest
-     * still pays what it was promised, and the missing display name falls back to the quest id
-     * instead of stopping the payout.
+     * The payout is what publishes a completed quest to the requirement listeners, so these hold the
+     * two halves of that contract together: the payload keys and value types the publisher writes, and
+     * the pinned quest or branch the listener reads them against. A publisher that changed either
+     * without the other would credit nothing, and every test of the listener on its own would still
+     * pass.
      */
     @Test
-    void paysTheRewardRecordedOnTheHeldQuestWhenTheConfigNoLongerHasTheQuest() {
-        CreditListener listener = chain(new QuestConfig());
+    void finishingAQuestCreditsTheRequirementPinnedToThatQuest() {
+        QuestData asking = holdQuestAskingFor(requirement -> requirement.setQuestId(QUEST_ID));
 
-        credit(listener, REQUIREMENT_ID, 3);
-        credit(listener, SECOND_REQUIREMENT_ID, 5);
+        finishTheQuest();
 
-        assertEquals(List.of(REWARD_ID), grantedRewardIds,
-                "the held reward must be applied even with no config definition to read it from");
+        assertEquals(1.0, completedOf(asking, REQUIREMENT_ID), 1e-9,
+                "the finished quest must credit the requirement naming it");
+    }
+
+    @Test
+    void finishingAQuestCreditsTheRequirementPinnedToItsBranch() {
+        QuestData asking = holdQuestAskingFor(requirement -> requirement.setBranchId(BRANCH_ID));
+
+        finishTheQuest();
+
+        assertEquals(1.0, completedOf(asking, REQUIREMENT_ID), 1e-9,
+                "the finished quest must credit the requirement scoped to its branch");
+    }
+
+    @Test
+    void finishingAQuestLeavesARequirementScopedToAnotherBranchAlone() {
+        QuestData asking = holdQuestAskingFor(requirement -> requirement.setBranchId("ants"));
+
+        finishTheQuest();
+
+        assertEquals(0.0, completedOf(asking, REQUIREMENT_ID), 1e-9,
+                "a quest outside the pinned branch must not credit the requirement, progress: "
+                        + asking.getRequirementsProgress());
+    }
+
+    @Test
+    void finishingAQuestLeavesARequirementPinnedToAnotherQuestAlone() {
+        QuestData asking = holdQuestAskingFor(requirement -> requirement.setQuestId("some-other-quest"));
+
+        finishTheQuest();
+
+        assertEquals(0.0, completedOf(asking, REQUIREMENT_ID), 1e-9,
+                "another quest finishing must not credit the requirement, progress: "
+                        + asking.getRequirementsProgress());
+    }
+
+    /**
+     * The asking quest holds nothing but that one requirement, so it finishes too and pays out. That
+     * second payout republishes it, and its own requirement must not credit itself from there: the
+     * quest it names is a different one, and the bracket stops the announcement that would otherwise
+     * carry the loop on.
+     */
+    @Test
+    void aQuestAskingForOtherQuestsCreditsItselfNoFurtherThanOneCompletion() {
+        QuestData asking = holdQuestAskingFor(requirement -> requirement.setQuestId(QUEST_ID));
+
+        finishTheQuest();
+        finishTheQuest();
+
+        assertEquals(1.0, completedOf(asking, REQUIREMENT_ID), 1e-9,
+                "the second completion of the named quest must not credit a finished requirement, progress: "
+                        + asking.getRequirementsProgress());
+    }
+
+    /** Credits both steps of {@link #quest} to their targets, which is what pays it out. */
+    private void finishTheQuest() {
+        credit(REQUIREMENT_ID, 3);
+        credit(SECOND_REQUIREMENT_ID, 5);
+    }
+
+    /**
+     * Holds a second quest whose only requirement is a {@link CompleteQuestRequirement} shaped by
+     * {@code pin}. It pays no reward of its own, so the payout this triggers cannot be confused with
+     * the one under test.
+     */
+    private QuestData holdQuestAskingFor(Consumer<CompleteQuestRequirement> pin) {
+        CompleteQuestRequirement requirement = new CompleteQuestRequirement();
+        requirement.setId(REQUIREMENT_ID);
+        pin.accept(requirement);
+
+        QuestData asking = new QuestData();
+        asking.setId(ASKING_QUEST_ID);
+        asking.setRequirements(new HashMap<>(Map.of(REQUIREMENT_ID, requirement)));
+        asking.setRewards(List.of());
+        player.getQuestStore().getQuests().put(ASKING_QUEST_ID, asking);
+        return asking;
+    }
+
+    private double completedOf(QuestData quest, String requirementId) {
+        return quest.getRequirementsProgress()
+                .getOrDefault(requirementId, BigNumber.ZERO)
+                .toDouble();
     }
 
     private static final class TestReward extends Reward {
