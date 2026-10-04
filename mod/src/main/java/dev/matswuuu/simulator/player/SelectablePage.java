@@ -324,7 +324,11 @@ public abstract class SelectablePage<T extends GameObject> extends InventoryPage
         boolean deleteButtonEnabled = scroll.getChildren(SelectableItemElement.class).stream()
                 .anyMatch(SelectableItemElement::isMarkedForDeletion);
         deleteButton.setEnabled(deleteButtonEnabled);
+
         menu.getRightPageIconLayout().setAlpha(deleteButtonEnabled ? 0 : 1);
+        for (PageIconElement icon : menu.getRightPageIconLayout().getChildren(PageIconElement.class)) {
+            icon.setTooltip(deleteButtonEnabled ? null : icon.getDisplayName());
+        }
     }
 
     /**
