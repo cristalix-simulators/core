@@ -110,6 +110,10 @@ public class BattlePassMenu {
     private RewardTier create(int level,
                               RewardType rewardType,
                               List<BattlePassReward> rewards) {
+        if (rewards.isEmpty()) {
+            return null;
+        }
+
         return RewardTier.builder()
                 .level(level)
                 .type(rewardType)
