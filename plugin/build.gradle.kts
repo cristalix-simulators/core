@@ -76,6 +76,14 @@ dependencies {
     testImplementation("org.junit.jupiter:junit-jupiter:5.10.2")
     testRuntimeOnly("org.junit.platform:junit-platform-launcher")
     testRuntimeOnly("it.unimi.dsi:fastutil:8.5.18")
+    // zstd-jni reaches the compile classpath only through diamondpaper's compileOnlyApi, which does not
+    // extend to the test RUNTIME one, and it is the sole carrier of com.github.luben.zstd. That matters
+    // for more than a direct use: UploadMapCommand names ZstdOutputStream in a value-passing position,
+    // so the verifier has to link the class to load it at all, and without this the archive writer test
+    // cannot run. The 62 MB server jar is NOT the way to get it — this is the same version diamondpaper
+    // 1.5.4 bundles, on its own, with no transitive graph. Pinning matters: a different zstd-jni would
+    // test a different stream implementation than the one that runs in production.
+    testRuntimeOnly("com.github.luben:zstd-jni:1.4.5-6")
     // Log4j2 is provided by the server at runtime, and compileOnlyApi does not reach the test runtime
     // classpath. Only the logging config test needs it, and only two artifacts: isTransitive keeps
     // the rest of the log4j graph (and the 62 MB server jar) off the test classpath.
