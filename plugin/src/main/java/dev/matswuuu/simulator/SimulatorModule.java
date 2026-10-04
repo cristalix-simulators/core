@@ -15,11 +15,11 @@ import dev.matswuuu.simulator.awakening.AwakeningService;
 import dev.matswuuu.simulator.awakening.listener.AwakeningItemsRequestListener;
 import dev.matswuuu.simulator.awakening.listener.AwakeningPurchaseListener;
 import dev.matswuuu.simulator.awakening.listener.PlayerFlexibleNpcInteractAwakeningEventListener;
-import dev.matswuuu.simulator.battlepass.BattlePassMenu;
-import dev.matswuuu.simulator.battlepass.BattlePassRequirementContext;
-import dev.matswuuu.simulator.battlepass.BattlePassRequirementDelegateListener;
-import dev.matswuuu.simulator.battlepass.BattlePassService;
+import dev.matswuuu.simulator.battlepass.*;
 import dev.matswuuu.simulator.battlepass.command.BattlePassCommand;
+import dev.matswuuu.simulator.battlepass.config.BattlePassConfig;
+import dev.matswuuu.simulator.battlepass.config.BattlePassQuest;
+import dev.matswuuu.simulator.battlepass.config.BattlePassQuestCategory;
 import dev.matswuuu.simulator.battlepass.listener.BattlePassGiftEventListener;
 import dev.matswuuu.simulator.battlepass.listener.BattlePassPurchaseEventListener;
 import dev.matswuuu.simulator.battlepass.listener.BattlePassRewardEventListener;
@@ -91,6 +91,7 @@ import dev.matswuuu.simulator.guide.command.GuideCommand;
 import dev.matswuuu.simulator.guide.progress.GuideHudProgressView;
 import dev.matswuuu.simulator.quest.QuestRequirementDelegateListener;
 import dev.matswuuu.simulator.rebirth.RebirthRequirementContext;
+import dev.matswuuu.simulator.requirement.RequirementContext;
 import dev.matswuuu.simulator.requirement.handler.AwakeObjectRequirementHandler;
 import dev.matswuuu.simulator.requirement.handler.BuyShopProductRequirementHandler;
 import dev.matswuuu.simulator.requirement.handler.world.GoToPointRequirementHandler;
@@ -234,7 +235,9 @@ import ru.cristalix.core.realm.RealmStatus;
 import ru.cristalix.core.tab.ITabService;
 import tools.jackson.databind.ObjectMapper;
 
+import java.util.ArrayList;
 import java.util.Collection;
+import java.util.List;
 import java.util.Set;
 import java.util.concurrent.TimeUnit;
 import java.util.stream.Collectors;
@@ -470,7 +473,18 @@ public abstract class SimulatorModule<T extends ConfigModule> extends AbstractMo
                         .collect(Collectors.toSet())
         );
         requirementService.addContextProvider(GuideRequirementContext::new);
-        requirementService.addContextProvider(BattlePassRequirementContext::new);
+        requirementService.addContextsProvider(simulatorPlayer -> {
+            BattlePassConfig config = configModule.getBattlePassConfig().get();
+
+            List<RequirementContext> contexts = new ArrayList<>();
+            for (BattlePassQuestCategory category : config.getQuestCategories()) {
+                for (BattlePassQuest quest : category.getQuests()) {
+                    contexts.add(new BattlePassRequirementContext(simulatorPlayer, category, quest));
+                }
+            }
+
+            return contexts;
+        });
         requirementService.addContextProvider(RebirthRequirementContext::new);
         requirementService.addContextProvider(WorldRequirementContext::new);
 
