@@ -1,5 +1,7 @@
 package dev.matswuuu.simulator.rebirth.config;
 
+import dev.matswuuu.config.wada.sound.SoundProperties;
+import gg.cristalix.wada.component.soundplayer.data.Sound;
 import it.unimi.dsi.fastutil.ints.Int2ObjectOpenHashMap;
 import jakarta.validation.Valid;
 import jakarta.validation.constraints.NotBlank;
@@ -16,6 +18,7 @@ public class RebirthConfig {
     private Set<@Valid RebirthLevelProperties> levels;
     @NotEmpty
     private Map<@NotBlank String, @Valid RebirthTalentNode> talentNodes;
+    private SoundProperties onRebornSound;
 
     private Map<Integer, RebirthLevelProperties> cacheLevels;
 
