@@ -41,8 +41,9 @@ public class BattlePassRewardEventListener implements Listener {
         List<Integer> tiersRequiringSelection = new ArrayList<>();
 
         List<BattlePassLevel> levels = battlePassConfig.get().getLevels();
-        for (int i = 1; i <= battlePassStore.getLevel(); i++) {
-            BattlePassLevel level = levels.get(i);
+        int lastLevel = Math.min(battlePassStore.getLevel(), levels.size());
+        for (int i = 1; i <= lastLevel; i++) {
+            BattlePassLevel level = levels.get(i - 1);
 
             var availableRewards = level.getAllRewards(premium).stream()
                     .filter(reward -> !battlePassStore.isClaimed(reward.getId()))
@@ -53,13 +54,19 @@ public class BattlePassRewardEventListener implements Listener {
 
             switch (level.getRewardType()) {
                 case PICKED -> { // I don't see any sense in this
+                    markClaimed(battlePassStore, availableRewards);
                     claimedRewards.addAll(giveRewards(simulatorPlayer, i, level, availableRewards));
                 }
                 case RANDOM -> {
+                    if (battlePassStore.isAnyClaimed(availableRewards)) {
+                        continue;
+                    }
                     Reward reward = RandomUtils.choice(availableRewards);
+                    markClaimed(battlePassStore, availableRewards);
                     claimedRewards.addAll(giveRewards(simulatorPlayer, i, level, Set.of(reward)));
                 }
                 case DIRECT -> {
+                    markClaimed(battlePassStore, availableRewards);
                     claimedRewards.addAll(giveRewards(simulatorPlayer, i, level, availableRewards));
                 }
                 case SELECT -> {
@@ -86,6 +93,10 @@ public class BattlePassRewardEventListener implements Listener {
                 event.setResult(PlayerBattlePassClaimAllRewardsEvent.ClaimResult.SUCCESS);
             }
         }
+    }
+
+    private static void markClaimed(PlayerBattlePassStore battlePassStore, Collection<Reward> rewards) {
+        rewards.forEach(reward -> battlePassStore.addClaimedReward(reward.getId()));
     }
 
     private Collection<PlayerBattlePassClaimAllRewardsEvent.ClaimedRewardInfo> giveRewards(SimulatorPlayer simulatorPlayer,
@@ -129,7 +140,13 @@ public class BattlePassRewardEventListener implements Listener {
         }
 
         BattlePassConfig config = battlePassConfig.get();
-        BattlePassLevel levelProperties = config.getLevels().get(level);
+        List<BattlePassLevel> levels = config.getLevels();
+        if (level < 1 || level > levels.size()) {
+            event.setResult(PlayerBattlePassRewardClaimEvent.ClaimResult.INSUFFICIENT_LEVEL);
+            return;
+        }
+
+        BattlePassLevel levelProperties = levels.get(level - 1);
         List<Reward> rewards = levelProperties.getRewards(premiumReward);
 
         switch (premiumReward ? levelProperties.getPremiumRewardType() : levelProperties.getRewardType()) {
@@ -140,22 +157,31 @@ public class BattlePassRewardEventListener implements Listener {
                 }
 
                 Reward reward = RandomUtils.choice(rewards);
+                markClaimed(battlePassStore, rewards);
                 rewardService.reward(Set.of(reward), simulatorPlayer);
             }
             case DIRECT, PICKED -> {
+                if (battlePassStore.isAnyClaimed(rewards)) {
+                    event.setResult(PlayerBattlePassRewardClaimEvent.ClaimResult.ALREADY_CLAIMED);
+                    return;
+                }
+
+                markClaimed(battlePassStore, rewards);
                 rewardService.reward(rewards, simulatorPlayer);
             }
             case SELECT -> {
-                Reward reward = levelProperties.getReward(premiumReward, rewardIndex);
-                if (reward == null) {
-                    event.setResult(PlayerBattlePassRewardClaimEvent.ClaimResult.INTERNAL_ERROR);
+                if (rewardIndex < 0 || rewardIndex >= rewards.size()) {
+                    event.setResult(PlayerBattlePassRewardClaimEvent.ClaimResult.INVALID_REWARD_INDEX);
                     return;
                 }
+
+                Reward reward = rewards.get(rewardIndex);
                 if (battlePassStore.isClaimed(reward.getId())) {
                     event.setResult(PlayerBattlePassRewardClaimEvent.ClaimResult.ALREADY_CLAIMED);
                     return;
                 }
 
+                markClaimed(battlePassStore, List.of(reward));
                 rewardService.reward(Set.of(reward), simulatorPlayer);
             }
             default -> {
