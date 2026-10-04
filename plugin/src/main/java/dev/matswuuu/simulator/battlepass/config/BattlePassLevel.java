@@ -3,6 +3,7 @@ package dev.matswuuu.simulator.battlepass.config;
 import dev.matswuuu.simulator.reward.config.Reward;
 import gg.cristalix.wada.component.menu.battlepass.data.reward.RewardTier;
 import gg.cristalix.wada.component.menu.battlepass.data.reward.RewardType;
+import jakarta.validation.Valid;
 import jakarta.validation.constraints.NotEmpty;
 import jakarta.validation.constraints.NotNull;
 import jakarta.validation.constraints.Positive;
@@ -20,11 +21,11 @@ public class BattlePassLevel {
 
     @NotNull
     private RewardType rewardType;
-    private List<BattlePassReward> rewards = Collections.emptyList();
+    private List<@Valid BattlePassReward> rewards = Collections.emptyList();
 
     @NotNull
     private RewardType premiumRewardType;
-    private List<BattlePassReward> premiumRewards = Collections.emptyList();
+    private List<@Valid BattlePassReward> premiumRewards = Collections.emptyList();
 
     private List<Reward> getRewards() {
         return rewards.stream()

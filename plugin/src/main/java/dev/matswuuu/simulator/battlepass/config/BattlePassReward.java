@@ -20,6 +20,7 @@ public class BattlePassReward {
     @NotNull
     @Valid
     private QualityProperties quality;
+    @Valid
     private TooltipProperties tooltip = new TooltipProperties();
 
     public gg.cristalix.wada.component.menu.battlepass.data.reward.Reward create() {
