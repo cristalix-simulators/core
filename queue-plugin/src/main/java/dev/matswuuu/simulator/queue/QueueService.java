@@ -68,7 +68,6 @@ public class QueueService {
 
         List<QueueData> players = pollPlayers(config.getLimit(availableRealms.size()));
         if (players.isEmpty()) {
-            log.info("No waiting players found");
             return;
         }
 

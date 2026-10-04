@@ -147,7 +147,7 @@ public class DonateService {
                     BalanceData copy = new BalanceData(balanceData.getBalanceId(), balanceData.getTotalCrystals());
                     Map<String, Integer> fakeBalance = simulatorPlayer.getFakeBalance();
                     copy.setCrystals(balanceData.getCrystals() + fakeBalance.getOrDefault("crystals", 0));
-                    copy.setCoins(balanceData.getCrystals() + fakeBalance.getOrDefault("coins", 0));
+                    copy.setCoins(balanceData.getCoins() + fakeBalance.getOrDefault("coins", 0));
                     copy.setVisualCoins(balanceData.getVisualCoins() + fakeBalance.getOrDefault("visualCoins", 0));
                     return copy;
                 });

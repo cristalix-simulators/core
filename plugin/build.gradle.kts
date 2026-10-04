@@ -21,6 +21,37 @@ sourceSets {
 
 configurations {
     create("jmh")
+    // ru.cristalix.core:bukkit-api is compileOnlyApi — the server jar supplies it at runtime — which
+    // puts it on the test COMPILE classpath but not on the test RUNTIME one. A test that names
+    // BalanceData or IInvoiceService therefore compiles and then cannot be loaded at all: JUnit
+    // discovery aborts for the whole suite with
+    // NoClassDefFoundError: ru/cristalix/core/coupons/ICouponsService.
+    //
+    // It cannot simply become a testImplementation either, for the reason the comment above records:
+    // it is a fat jar bundling a pre-2.12 com.fasterxml.jackson.annotation whose JsonFormat$Shape has
+    // no POJO, so anywhere ahead of jackson-annotations 2.21 that package resolves to it and breaks
+    // every jackson test with NoSuchFieldError. Resolving it into a configuration of its own and
+    // APPENDING that to the test task's classpath puts it last in the search order, which is what
+    // makes the annotation package resolve ahead of it.
+    //
+    // That ordering is the whole of what it buys, and the rest is worth stating plainly: the same jar
+    // also carries 812 databind and 228 core entries, so those still resolve out of the fat jar
+    // wherever nothing ahead of it claims them, and the four META-INF/services entries it ships are
+    // unioned across every classpath entry regardless of order. A test that reaches for
+    // com.fasterxml.jackson.databind gets Core API's bundled copy — nothing does today, which is what
+    // makes that survivable rather than merely lucky.
+    //
+    // isTransitive = false keeps the rest of its graph off too, and several ru.cristalix.core
+    // transitive artifacts are absent from the local cache, so it is also what keeps :plugin:test
+    // resolvable offline at all.
+    //
+    // This artifact cannot stand in for the server api, so the QuestTestFixture/DonateTestFixture
+    // exclusions above stay necessary: bukkit-api 1.17.0 has 0 org/bukkit entries, and getPlayer()
+    // still resolves against a return type nothing on the test classpath supplies.
+    create("cristalixCoreTest") {
+        isCanBeConsumed = false
+        isCanBeResolved = true
+    }
 }
 
 dependencies {
@@ -51,12 +82,17 @@ dependencies {
     testImplementation(rootProject.libs.log4j.api) { isTransitive = false }
     testImplementation(rootProject.libs.log4j.core) { isTransitive = false }
     // bukkit-api is a fat jar that bundles a pre-2.12 com.fasterxml.jackson.annotation (no
-    // JsonFormat$Shape.POJO). On the test runtime classpath it shadows jackson-annotations and
-    // breaks every jackson test with NoSuchFieldError. Do not re-add it — and do not go looking for
-    // a non-shaded replacement, because there is not one to find: bukkit-api 1.17.0 contains no
-    // org/bukkit entries at all (1153 com/fasterxml ones instead), so it cannot supply the server api
-    // in any variant. The only artifact that has org/bukkit is gg.cristalix:diamondpaper, which is
-    // the 62 MB server jar, and the exclude below is what keeps it off the test classpath.
+    // JsonFormat$Shape.POJO). Anywhere ahead of jackson-annotations on the test runtime classpath that
+    // package resolves to it and every jackson test breaks with NoSuchFieldError. Do not add it as a
+    // testImplementation — and do not go looking for a non-shaded replacement, because there is not
+    // one to find: bukkit-api 1.17.0 contains no org/bukkit entries at all (1153 com/fasterxml ones
+    // instead), so it cannot supply the server api in any variant. The only artifact that has
+    // org/bukkit is gg.cristalix:diamondpaper, which is the 62 MB server jar, and the excludes below
+    // are what keeps the Bukkit-typed members unreachable. Its ru.cristalix.core entries are needed
+    // at test RUNTIME regardless, and reach the classpath last via the cristalixCoreTest
+    // configuration above, which is what puts that annotation package behind the real one.
+
+    "cristalixCoreTest"(rootProject.libs.bukkit.api) { isTransitive = false }
 
     "jmhImplementation"(sourceSets.test.get().output)
     "jmhImplementation"("org.openjdk.jmh:jmh-core:1.37")
@@ -75,6 +111,24 @@ tasks {
         // calls getPlayer(), so execution itself needs no Bukkit. A top-level SimulatorPlayer
         // subclass would need the same exclusion.
         exclude("**/QuestTestFixture*")
+        // DonateTestFixture is scaffolding for the same reason and with the same consequence: its
+        // TestPlayer overrides getPlayer(), so reflecting over it resolves the org.bukkit return type
+        // only the server supplies. DonateService#getBalance reads getId() and getFakeBalance() and
+        // nothing else on the player, so excluding the fixture costs execution nothing.
+        exclude("**/DonateTestFixture*")
+        // Appended, not inherited: cristalixCoreTest carries the ru.cristalix.core API the donate
+        // suites compile against (BalanceData, IInvoiceService, ICouponsService), which compileOnlyApi
+        // leaves off the test runtime classpath. Appending puts the fat jar behind every real
+        // dependency, so its bundled jackson.annotation resolves after the real one — and only that;
+        // its databind and core entries still win wherever nothing ahead of it claims them first.
+        //
+        // Hence a configuration appended to the task rather than a plain testRuntimeOnly, which is
+        // not belt-and-braces: a classpath is a ConfigurableFileCollection and de-duplicates with
+        // FIRST INSERTION WINS, so any other route by which bukkit-api reached the test classpath
+        // would relocate it to that route's position — ahead of jackson-annotations, silently
+        // restoring the NoSuchFieldError while the build stays green. Do not add it as
+        // testRuntimeOnly, and check a new test dependency for it before assuming the append holds.
+        classpath += configurations["cristalixCoreTest"]
     }
     jar {
         dependsOn(configurations.runtimeClasspath)
