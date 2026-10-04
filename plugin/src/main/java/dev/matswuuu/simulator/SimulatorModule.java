@@ -204,6 +204,7 @@ import dev.matswuuu.simulator.world.TeleportWorldMenu;
 import dev.matswuuu.simulator.world.WorldRequirementContext;
 import dev.matswuuu.simulator.world.command.GetWorldObjectsCommand;
 import dev.matswuuu.simulator.world.command.OpenWorldTeleportMenuCommand;
+import dev.matswuuu.simulator.world.command.UploadMapCommand;
 import dev.matswuuu.simulator.world.command.WorldTeleportCommand;
 import dev.matswuuu.simulator.world.listener.PlayerFlexibleNpcInteractWorldEventListener;
 import dev.matswuuu.simulator.world.listener.RequestWorldDataPayloadListener;
@@ -424,6 +425,7 @@ public abstract class SimulatorModule<T extends ConfigModule> extends AbstractMo
         commanderService.registerCommand(new OpenWorldTeleportMenuCommand(teleportWorldMenu));
         commanderService.registerCommand(new WorldTeleportCommand(worldService));
         commanderService.registerCommand(new GetWorldObjectsCommand(worldService, objectMapper));
+        commanderService.registerCommand(new UploadMapCommand(IMapService.get(), worldService, executor));
         commanderService.registerCommand(new OpenGlossaryMenuCommand(glossaryMenu));
         commanderService.registerCommand(new StartEventCommand(eventService,
                 CoreApi.get().getSocketClient(), SimulatorPlugin.NAMESPACE));
