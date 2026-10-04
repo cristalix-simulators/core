@@ -45,9 +45,9 @@ configurations {
     // transitive artifacts are absent from the local cache, so it is also what keeps :plugin:test
     // resolvable offline at all.
     //
-    // This artifact cannot stand in for the server api, so the QuestTestFixture/DonateTestFixture
-    // exclusions above stay necessary: bukkit-api 1.17.0 has 0 org/bukkit entries, and getPlayer()
-    // still resolves against a return type nothing on the test classpath supplies.
+    // This artifact cannot stand in for the server api, so the QuestTestFixture/DonateTestFixture/
+    // PlayerLeaderboardTestFixture exclusions above stay necessary: bukkit-api 1.17.0 has 0 org/bukkit entries,
+    // and getPlayer() still resolves against a return type nothing on the test classpath supplies.
     create("cristalixCoreTest") {
         isCanBeConsumed = false
         isCanBeResolved = true
@@ -116,6 +116,15 @@ tasks {
         // only the server supplies. DonateService#getBalance reads getId() and getFakeBalance() and
         // nothing else on the player, so excluding the fixture costs execution nothing.
         exclude("**/DonateTestFixture*")
+        // PlayerLeaderboardTestFixture is scaffolding for the same reason and with the same
+        // consequence: it hand-implements IPlayerDataService, which declares
+        // requestData(org.bukkit.entity.Player), so reflecting over its method list resolves an
+        // org.bukkit type only the server supplies. A Proxy cannot stand in for it — building a
+        // proxy class resolves every parameter type up front and throws NoClassDefFoundError on the
+        // spot — so the stubs are plain classes and this exclusion is the only way to keep them off
+        // JUnit's candidate list. Nothing the leaderboard suites exercise reaches a Bukkit-typed
+        // method: the provider reads cached player documents by UUID.
+        exclude("**/PlayerLeaderboardTestFixture*")
         // Appended, not inherited: cristalixCoreTest carries the ru.cristalix.core API the donate
         // suites compile against (BalanceData, IInvoiceService, ICouponsService), which compileOnlyApi
         // leaves off the test runtime classpath. Appending puts the fat jar behind every real
