@@ -176,7 +176,7 @@ public class LootBoxMenu extends AbstractMenu {
         update();
     }
 
-    public void roll(List<LootBoxReward> rewards) {
+    public void roll(List<? extends LootBoxReward> rewards) {
         boolean single = selectedCount == 1;
         settingsElement.setEnabled(single);
         openButton.setEnabled(single);

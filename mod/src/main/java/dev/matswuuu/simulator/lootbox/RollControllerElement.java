@@ -86,7 +86,9 @@ public class RollControllerElement extends VerticalLayout {
 //        menu.updateItem();
     }
 
-    private void roll(boolean fast, boolean auto, List<LootBoxReward> items) {
+    private void roll(boolean fast,
+                      boolean auto,
+                      List<? extends LootBoxReward> items) {
         this.autoOpening = auto;
 
         List<CompletableFuture<?>> futures = new ArrayList<>();
@@ -112,7 +114,7 @@ public class RollControllerElement extends VerticalLayout {
         });
     }
 
-    public void roll(List<LootBoxReward> rewards,
+    public void roll(List<? extends LootBoxReward> rewards,
                      int selectedAmount,
                      SpeedRollOption.RollSpeed selectedSpeed) {
         setEnabledRolls(selectedAmount);

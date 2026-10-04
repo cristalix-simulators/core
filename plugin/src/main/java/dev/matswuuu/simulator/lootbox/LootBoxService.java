@@ -17,6 +17,8 @@ import dev.matswuuu.simulator.requirement.listener.RequirementListener;
 import dev.matswuuu.simulator.requirement.RequirementService;
 import dev.matswuuu.simulator.guide.GuideRequirementContext;
 import dev.matswuuu.simulator.util.NumberUtils;
+import dev.matswuuu.simulator.util.RandomUtils;
+import dev.matswuuu.simulator.util.SoundUtils;
 import dev.matswuuu.simulator.util.WeightedRandomPicker;
 import dev.matswuuu.simulator.world.SimulatorWorldService;
 import gg.cristalix.wada.Wada;
@@ -133,7 +135,11 @@ public class LootBoxService {
         lootBox.setCurrency(lootBoxDefinition.getCurrency());
         lootBox.setPrice(lootBoxDefinition.getPrice());
         lootBox.setRewards(lootBoxDefinition.getRewards().stream()
-                .map(definition -> new LootBoxReward(gameObjectService.create(definition.getGameObjectId()), definition.getProbability()))
+                .map(definition -> new ServerLootBoxReward(
+                        gameObjectService.create(definition.getGameObjectId()),
+                        definition.getProbability(),
+                        definition.getOnDropSound()
+                ))
                 .collect(Collectors.toSet()));
         lootBox.setTotalRewardsCount(lootBox.getRewards().size());
         lootBox.setSettings(lootBoxDefinition.getSettings());
@@ -214,10 +220,10 @@ public class LootBoxService {
                 });
     }
 
-    public CompletableFuture<List<LootBoxReward>> roll(SimulatorPlayer simulatorPlayer,
-                                                       LootBox lootBox,
-                                                       int count,
-                                                       SpeedRollOption.RollSpeed speed) {
+    public CompletableFuture<List<ServerLootBoxReward>> roll(SimulatorPlayer simulatorPlayer,
+                                                             LootBox lootBox,
+                                                             int count,
+                                                             SpeedRollOption.RollSpeed speed) {
         if (!getAvailableCounts(simulatorPlayer).contains(count)) {
             return CompletableFuture.failedFuture(
                     new IllegalStateException("Player used count %s which he does not have".formatted(count)));
@@ -228,7 +234,8 @@ public class LootBoxService {
         }
 
         var picker = new WeightedRandomPicker<>(lootBox.getRewards(), LootBoxReward::getProbability);
-        List<LootBoxReward> rolled = picker.pick(count);
+        @SuppressWarnings("unchecked")
+        List<ServerLootBoxReward> rolled = (List<ServerLootBoxReward>) picker.pick(count);
 
         // Check for inventory limits
         SimulatorPlayerInventory playerInventory = simulatorPlayer.getInventory();
@@ -276,6 +283,9 @@ public class LootBoxService {
                                 OpenLootBoxRequirement.COUNT, new BigNumber(count)
                         ))
                 );
+
+                SoundUtils.play(simulatorPlayer.getPlayer(), RandomUtils.choice(rolled).getOnDropSound());
+
                 return rolled;
             });
         });
@@ -284,7 +294,7 @@ public class LootBoxService {
     @SuppressWarnings("unchecked")
     public void giveRewards(SimulatorPlayer simulatorPlayer,
                             LootBox lootBox,
-                            List<LootBoxReward> rewards) {
+                            List<? extends LootBoxReward> rewards) {
         PlayerLootBoxStore lootBoxStore = simulatorPlayer.getLootBoxStore();
         Set<String> bannedRewards = lootBoxStore.getBannedRewards(lootBox.getId());
 

@@ -18,7 +18,7 @@ public class RollLootBoxPayload {
     private int count;
     private SpeedRollOption.RollSpeed speed;
 
-    private List<LootBoxReward> result;
+    private List<? extends LootBoxReward> result;
     private PlayerLootBoxData updatedData;
 
     public RollLootBoxPayload(String lootBoxId, int count, SpeedRollOption.RollSpeed speed) {
