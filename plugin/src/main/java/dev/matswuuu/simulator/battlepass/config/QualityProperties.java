@@ -11,13 +11,12 @@ public class QualityProperties {
 
     @NotBlank
     private String id;
-    @NotBlank
     private String title;
-    @NotNull
     private Color color;
 
     public Quality create() {
-        return new Quality(id, title, color);
+        Quality existing = Quality.getById(id);
+        return existing == null ? new Quality(id, title, color) : existing;
     }
 
 }
