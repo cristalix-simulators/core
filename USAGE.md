@@ -65,7 +65,7 @@ simulator-core/
 │       │   └── perk/             # PerkDefinition
 │       ├── stat/                 # StatService, config, persistence
 │       ├── visual/               # VisualObjectService, DisplayMixin
-│       ├── leaderboard/          # LeaderboardService, commands, listener
+│       ├── leaderboard/          # LeaderboardService, commands, data providers
 │       ├── donate/               # DonateService, commands, listeners
 │       ├── lootbox/              # LootBoxService, config, adapters, listeners
 │       ├── rebirth/              # RebirthService, menu, commands
