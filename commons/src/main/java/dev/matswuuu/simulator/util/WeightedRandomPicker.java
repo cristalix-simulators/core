@@ -47,7 +47,7 @@ public class WeightedRandomPicker<T> {
         return lastValue;
     }
 
-    public List<T> pick(int count) {
+    public List<? extends T> pick(int count) {
         List<T> result = new ArrayList<>(count);
         for (int i = 0; i < count; i++) {
             result.add(pick());
