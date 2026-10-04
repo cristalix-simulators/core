@@ -106,6 +106,10 @@ import dev.matswuuu.simulator.glossary.listener.PlayerFlexibleNpcInteractGlossar
 import dev.matswuuu.simulator.glossary.listener.RequestGlossaryItemsPayloadListener;
 import dev.matswuuu.simulator.leaderboard.LeaderboardService;
 import dev.matswuuu.simulator.leaderboard.command.LeaderboardCommand;
+import dev.matswuuu.simulator.leaderboard.provider.PlayerDisplayNameLeaderboardDataProvider;
+import dev.matswuuu.simulator.leaderboard.provider.PlayerLeaderboardDataProvider;
+import dev.matswuuu.simulator.leaderboard.provider.PlayerResourceLeaderboardDataProvider;
+import dev.matswuuu.simulator.leaderboard.provider.PlayerStatisticsLeaderboardDataProvider;
 import dev.matswuuu.simulator.lootbox.LootBoxDonateProcessor;
 import dev.matswuuu.simulator.lootbox.LootBoxMenu;
 import dev.matswuuu.simulator.lootbox.LootBoxService;
@@ -212,6 +216,8 @@ import dev.matswuuu.wada.menu.IAddonsMenuManager;
 import dev.matswuuu.wada.menu.donate.IDonateMenuModule;
 import gg.cristalix.wada.Wada;
 import gg.cristalix.wada.component.keybinding.data.KeyBinding;
+import jakarta.validation.Valid;
+import lombok.extern.slf4j.Slf4j;
 import org.bukkit.Bukkit;
 import org.bukkit.plugin.Plugin;
 import org.bukkit.plugin.PluginManager;
@@ -230,6 +236,8 @@ import ru.cristalix.core.network.ISocketClient;
 import ru.cristalix.core.permissions.IPermissionService;
 import ru.cristalix.core.realm.IRealmService;
 import ru.cristalix.core.spectate.ISpectateService;
+import ru.cristalix.core.statistic.IPlayerStatisticService;
+import ru.cristalix.core.statistic.MongoPlayerStatisticService;
 import ru.cristalix.core.transfer.ITransferService;
 import ru.cristalix.core.realm.RealmStatus;
 import ru.cristalix.core.tab.ITabService;
@@ -242,6 +250,7 @@ import java.util.Set;
 import java.util.concurrent.TimeUnit;
 import java.util.stream.Collectors;
 
+@Slf4j
 public abstract class SimulatorModule<T extends ConfigModule> extends AbstractModule<T> {
 
     protected MessageService messageService;
@@ -506,8 +515,36 @@ public abstract class SimulatorModule<T extends ConfigModule> extends AbstractMo
         this.whitelistService = new WhitelistService(configModule.getWhitelistConfig(), permissionService);
         this.donateService = new DonateService(invoiceService, couponsService, configModule.getDonateConfig());
         this.vipService = new VipService(tabService);
-        this.leaderboardService = new LeaderboardService(permissionService, playerDataService, configModule.getLeaderboardConfig());
-        executor.scheduleAtFixedRate(() -> leaderboardService.updateLeaderboards(false), 0, 1, TimeUnit.MINUTES);
+        // Registered here, not inside LeaderboardService, so that the service registration and the
+        // provider below share ONE instance: the beeswarm simulator's StatisticLeaderboardWriter
+        // reads IPlayerStatisticService from CoreApi and has a test pinning it, and a second
+        // MongoPlayerStatisticService would mean a second cache over the same documents.
+        IPlayerStatisticService statisticService = new MongoPlayerStatisticService(playerDataService);
+        coreApi.registerService(IPlayerStatisticService.class, statisticService);
+
+        this.leaderboardService = new LeaderboardService(configModule.getLeaderboardConfig());
+        leaderboardService.registerDataProvider(new PlayerStatisticsLeaderboardDataProvider(statisticService));
+        leaderboardService.registerDataProvider(new PlayerDisplayNameLeaderboardDataProvider(permissionService));
+        // The same IPlayerDataService the rest of the player data goes through, rather than a
+        // collection name: the provider reads the collection off it, so a leaderboard over a player
+        // document field cannot end up pointed at a different collection than the one players are
+        // saved to.
+        leaderboardService.registerDataProvider(new PlayerLeaderboardDataProvider(playerDataService));
+        // Same IPlayerDataService, and the same reason: the resource provider has to read the same
+        // documents the rest of the player data goes through, so a board ranking "money" cannot be
+        // pointed at a collection the money is not in.
+        leaderboardService.registerDataProvider(new PlayerResourceLeaderboardDataProvider(playerDataService));
+        // scheduleAtFixedRate suppresses every later execution once one throws, and it does not even
+        // report it, so a single bad config would kill every leaderboard with no log line at all. The
+        // try/catch keeps the task alive and complaining once a minute instead: a config that fails to
+        // validate is a mistake to fix, not a reason to stop refreshing the boards that do work.
+        executor.scheduleAtFixedRate(() -> {
+            try {
+                leaderboardService.updateLeaderboards(false);
+            } catch (RuntimeException e) {
+                log.error("Scheduled leaderboard update failed.", e);
+            }
+        }, 0, 1, TimeUnit.MINUTES);
 
         this.playerService = getPlayerService();
 
