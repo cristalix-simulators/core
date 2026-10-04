@@ -155,7 +155,10 @@ public class BattlePassMenu {
                 // Quests
                 .questCategories(
                         config.getQuestCategories().stream()
-                                .sorted(Comparator.comparing(BattlePassQuestCategory::getUpdateInterval).reversed())
+                                .sorted(Comparator.comparing(category -> category.getUpdateInterval().isNegative()
+                                        ? Long.MAX_VALUE
+                                        : category.getUpdateInterval().toMillis())
+                                )
                                 .map(category -> getQuestCategory(simulatorPlayer, category))
                                 .toList()
                 )
