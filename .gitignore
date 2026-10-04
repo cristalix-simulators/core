@@ -49,3 +49,7 @@ talent.zip
 # Log4j2 output. The plugin config writes logs/simulator.log relative to the working
 # directory, which is the server root in production and the module dir under :plugin:test.
 logs/
+
+# Staged map archives from /uploadmap. Scratch space: an upload deletes its archive on
+# success and leaves it only when it is over tmpfiles.org's cap and has to be moved by hand.
+map-uploads/
