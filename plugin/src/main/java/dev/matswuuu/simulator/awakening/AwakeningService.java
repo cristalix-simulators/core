@@ -15,6 +15,7 @@ import dev.matswuuu.simulator.requirement.listener.RequirementListener;
 import dev.matswuuu.simulator.requirement.RequirementService;
 import dev.matswuuu.simulator.guide.GuideRequirementContext;
 import dev.matswuuu.simulator.util.RarityUtils;
+import dev.matswuuu.simulator.util.SoundUtils;
 import dev.matswuuu.simulator.visual.VisualObject;
 import dev.matswuuu.simulator.visual.VisualObjectService;
 import dev.matswuuu.simulator.visual.beam.GuardianBeam;
@@ -116,7 +117,9 @@ public class AwakeningService {
         visualObjectService.removeViewers(simulatorPlayer, objects);
     }
 
-    private void sendResultNotification(SimulatorPlayer simulatorPlayer, boolean success, boolean protectedByCatalyst) {
+    private void sendResultNotification(SimulatorPlayer simulatorPlayer,
+                                        boolean success,
+                                        boolean protectedByCatalyst) {
         AwakeningConfig config = awakeningConfig.get();
 
         if (success) {
@@ -168,6 +171,7 @@ public class AwakeningService {
         }
 
         visualObjectService.addViewers(simulatorPlayer, Stream.concat(Stream.of(awakeningTarget), beams.stream()).toList());
+        SoundUtils.play(simulatorPlayer.getPlayer(), config.getOnStartSound());
 
         List<BukkitTask> tasks = new ArrayList<>();
         AwakeningSession session = new AwakeningSession(awakeningTarget, beams, lazerDisplay, tasks);
@@ -194,6 +198,9 @@ public class AwakeningService {
             sendResultNotification(simulatorPlayer, success, catalyst != null);
             visualObjectService.removeViewers(simulatorPlayer, awakeningTarget, lazerDisplay);
             activeSessions.remove(simulatorPlayer.getId(), session);
+
+            SoundUtils.play(simulatorPlayer.getPlayer(),
+                    success ? config.getOnSuccessSound() : config.getOnFailedSound());
         }, nextPhaseDuration));
 
         log.info("Player {} awakened object {}", simulatorPlayer.getId(), gameObject.getId());
