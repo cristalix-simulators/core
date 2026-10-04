@@ -25,8 +25,7 @@ public class BattlePassReward {
 
     public gg.cristalix.wada.component.menu.battlepass.data.reward.Reward create() {
         return gg.cristalix.wada.component.menu.battlepass.data.reward.Reward.builder()
-//                .quality(quality.create())
-                .quality(Quality.COMMON)
+.quality(quality.create())
                 .icon(icon.createIcon())
                 .tooltip(tooltip.create())
                 .build();
