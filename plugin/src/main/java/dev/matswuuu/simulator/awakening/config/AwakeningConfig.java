@@ -1,5 +1,6 @@
 package dev.matswuuu.simulator.awakening.config;
 
+import dev.matswuuu.config.wada.sound.SoundProperties;
 import dev.matswuuu.simulator.game.GameObjectConfig;
 import dev.matswuuu.simulator.game.GameObjectDefinition;
 import dev.matswuuu.simulator.visual.worlddisplay.WorldDisplayDefinition;
@@ -48,6 +49,11 @@ public class AwakeningConfig implements GameObjectConfig {
     private String successAnimation;
     @NotBlank
     private String failedAnimation;
+
+    private SoundProperties onStartSound;
+    private SoundProperties onSuccessSound;
+    private SoundProperties onFailedSound;
+
     @NotEmpty
     private Set<@Valid AwakeningMachine> machines;
     @Positive
