@@ -2,30 +2,32 @@ package dev.matswuuu.simulator.battlepass;
 
 import dev.matswuuu.config.ConfigSupplier;
 import dev.matswuuu.config.wada.battlepass.BattlePassProperties;
-import dev.matswuuu.simulator.battlepass.config.BattlePassConfig;
-import dev.matswuuu.simulator.battlepass.config.BattlePassLevel;
-import dev.matswuuu.simulator.battlepass.config.BattlePassQuest;
-import dev.matswuuu.simulator.battlepass.config.BattlePassQuestCategory;
+import dev.matswuuu.simulator.battlepass.config.*;
+import dev.matswuuu.simulator.battlepass.tooltip.TooltipProvider;
 import dev.matswuuu.simulator.donate.DonateService;
 import dev.matswuuu.simulator.number.BigNumber;
 import dev.matswuuu.simulator.player.SimulatorPlayer;
 import dev.matswuuu.simulator.requirement.RequirementDescription;
 import dev.matswuuu.simulator.requirement.RequirementService;
 import dev.matswuuu.simulator.requirement.config.Requirement;
+import dev.matswuuu.simulator.reward.config.Reward;
 import gg.cristalix.wada.Wada;
 import gg.cristalix.wada.common.economy.TimePeriod;
+import gg.cristalix.wada.common.menu.tooltip.Tooltip;
 import gg.cristalix.wada.component.menu.battlepass.common.BattlePass;
 import gg.cristalix.wada.component.menu.battlepass.common.BattlePassProgress;
 import gg.cristalix.wada.component.menu.battlepass.data.quest.Quest;
 import gg.cristalix.wada.component.menu.battlepass.data.quest.QuestCategory;
+import gg.cristalix.wada.component.menu.battlepass.data.reward.RewardTier;
+import gg.cristalix.wada.component.menu.battlepass.data.reward.RewardType;
 
 import java.time.Duration;
-import java.util.Comparator;
-import java.util.List;
+import java.util.*;
 import java.util.stream.IntStream;
 
 public class BattlePassMenu {
 
+    private final Set<TooltipProvider<?>> tooltipProviders = new HashSet<>();
     private final RequirementService requirementService;
     private final BattlePassService battlePassService;
     private final DonateService donateService;
@@ -39,6 +41,24 @@ public class BattlePassMenu {
         this.battlePassService = battlePassService;
         this.donateService = donateService;
         this.battlePassConfig = battlePassConfig;
+    }
+
+    public void registerTooltipProvider(TooltipProvider<?> tooltipProvider) {
+        tooltipProviders.add(tooltipProvider);
+    }
+
+    @SuppressWarnings("unchecked")
+    public <T extends Reward> Optional<TooltipProvider<T>> getTooltipProvider(Reward reward) {
+        return tooltipProviders.stream()
+                .filter(tooltipProvider -> tooltipProvider.supports(reward))
+                .findFirst()
+                .map(tooltipProvider -> (TooltipProvider<T>) tooltipProvider);
+    }
+
+    private Tooltip getTooltip(Reward reward) {
+        return getTooltipProvider(reward)
+                .map(tooltipProvider -> tooltipProvider.getTooltip(reward))
+                .orElse(null);
     }
 
     private BattlePassProgress getProgress(SimulatorPlayer simulatorPlayer) {
@@ -87,6 +107,19 @@ public class BattlePassMenu {
                 .build();
     }
 
+    private RewardTier create(int level,
+                              RewardType rewardType,
+                              List<BattlePassReward> rewards) {
+        return RewardTier.builder()
+                .level(level)
+                .type(rewardType)
+                .rewards(rewards.stream()
+                        .map(battlePassReward -> battlePassReward.create(getTooltip(battlePassReward.getReward())))
+                        .toList()
+                )
+                .build();
+    }
+
     public void open(SimulatorPlayer simulatorPlayer) {
         BattlePassConfig config = battlePassConfig.get();
         PlayerBattlePassStore battlePassStore = simulatorPlayer.getBattlePassStore();
@@ -105,12 +138,18 @@ public class BattlePassMenu {
                 // Reward
                 .defaultRewards(
                         IntStream.range(0, levels.size())
-                                .mapToObj(i -> levels.get(i).createDefault(i))
+                                .mapToObj(i -> {
+                                    BattlePassLevel level = levels.get(i);
+                                    return create(i, level.getRewardType(), level.getUIRewards());
+                                })
                                 .toList()
                 )
                 .premiumRewards(
                         IntStream.range(0, levels.size())
-                                .mapToObj(i -> levels.get(i).createPremium(i))
+                                .mapToObj(i -> {
+                                    BattlePassLevel level = levels.get(i);
+                                    return create(i, level.getPremiumRewardType(), level.getUIPremiumRewards());
+                                })
                                 .toList()
                 )
                 // Quests

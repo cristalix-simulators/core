@@ -25,6 +25,7 @@ import dev.matswuuu.simulator.battlepass.listener.BattlePassPurchaseEventListene
 import dev.matswuuu.simulator.battlepass.listener.BattlePassRewardEventListener;
 import dev.matswuuu.simulator.battlepass.listener.BattlePassSkipLevelEventListener;
 import dev.matswuuu.simulator.battlepass.listener.PlayerFlexibleNpcInteractBattlePassEventListener;
+import dev.matswuuu.simulator.battlepass.tooltip.GameObjectTooltipProvider;
 import dev.matswuuu.simulator.booster.BoosterDonateProcessor;
 import dev.matswuuu.simulator.booster.BoosterService;
 import dev.matswuuu.simulator.booster.command.BoosterCommand;
@@ -688,7 +689,10 @@ public abstract class SimulatorModule<T extends ConfigModule> extends AbstractMo
         this.questMenu = new QuestMenu(questService, requirementService, rewardService, messageService);
         messageService.registerListener(new ClaimQuestPayloadListener(questService, questMenu));
         Bukkit.getScheduler().runTaskTimer(plugin, battlePassService::resetAllQuests, 0, 1200);
+
         this.battlePassMenu = new BattlePassMenu(requirementService, battlePassService, donateService, configModule.getBattlePassConfig());
+        battlePassMenu.registerTooltipProvider(new GameObjectTooltipProvider(gameObjectService));
+
         this.hudService = new HudService(messageService);
         this.questHudProvider = new QuestHudProvider(questService, requirementService);
         this.hudService.registerDataProvider(

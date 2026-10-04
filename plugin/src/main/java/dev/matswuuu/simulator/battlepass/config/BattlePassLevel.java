@@ -1,6 +1,8 @@
 package dev.matswuuu.simulator.battlepass.config;
 
+import dev.matswuuu.simulator.battlepass.tooltip.TooltipProvider;
 import dev.matswuuu.simulator.reward.config.Reward;
+import gg.cristalix.wada.common.menu.tooltip.Tooltip;
 import gg.cristalix.wada.component.menu.battlepass.data.reward.RewardTier;
 import gg.cristalix.wada.component.menu.battlepass.data.reward.RewardType;
 import jakarta.validation.Valid;
@@ -12,6 +14,7 @@ import lombok.Data;
 import java.util.ArrayList;
 import java.util.Collections;
 import java.util.List;
+import java.util.function.Function;
 
 @Data
 public class BattlePassLevel {
@@ -33,10 +36,18 @@ public class BattlePassLevel {
                 .toList();
     }
 
+    public List<BattlePassReward> getUIRewards() {
+        return rewards;
+    }
+
     private List<Reward> getPremiumRewards() {
         return premiumRewards.stream()
                 .map(BattlePassReward::getReward)
                 .toList();
+    }
+
+    public List<BattlePassReward> getUIPremiumRewards() {
+        return premiumRewards;
     }
 
     public List<Reward> getRewards(boolean premium) {
@@ -69,24 +80,6 @@ public class BattlePassLevel {
 
     public boolean isPremium(Reward targetReward) {
         return getPremiumRewards().contains(targetReward);
-    }
-
-    private RewardTier create(int level,
-                              RewardType rewardType,
-                              List<BattlePassReward> rewards) {
-        return RewardTier.builder()
-                .level(level)
-                .type(rewardType)
-                .rewards(rewards.stream().map(BattlePassReward::create).toList())
-                .build();
-    }
-
-    public RewardTier createDefault(int level) {
-        return create(level, rewardType, rewards);
-    }
-
-    public RewardTier createPremium(int level) {
-        return create(level, premiumRewardType, premiumRewards);
     }
 
 }
