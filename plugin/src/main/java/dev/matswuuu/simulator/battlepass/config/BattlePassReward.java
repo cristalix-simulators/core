@@ -4,6 +4,7 @@ import dev.matswuuu.config.wada.battlepass.TooltipProperties;
 import dev.matswuuu.config.wada.icon.AbstractIconProperties;
 import dev.matswuuu.simulator.reward.config.Reward;
 import gg.cristalix.wada.common.economy.Quality;
+import gg.cristalix.wada.common.menu.tooltip.Tooltip;
 import jakarta.validation.Valid;
 import jakarta.validation.constraints.NotNull;
 import lombok.Data;
@@ -23,11 +24,11 @@ public class BattlePassReward {
     @Valid
     private TooltipProperties tooltip = new TooltipProperties();
 
-    public gg.cristalix.wada.component.menu.battlepass.data.reward.Reward create() {
+    public gg.cristalix.wada.component.menu.battlepass.data.reward.Reward create(Tooltip tooltip) {
         return gg.cristalix.wada.component.menu.battlepass.data.reward.Reward.builder()
-.quality(quality.create())
+                .quality(quality.create())
                 .icon(icon.createIcon())
-                .tooltip(tooltip.create())
+                .tooltip(tooltip == null ? this.tooltip.create() : tooltip)
                 .build();
     }
 
