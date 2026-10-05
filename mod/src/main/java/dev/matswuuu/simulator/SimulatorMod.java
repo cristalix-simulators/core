@@ -52,6 +52,7 @@ public abstract class SimulatorMod extends Mod {
     public static KeyBind OPEN_WORLD_TELEPORT;
     public static KeyBind OPEN_GUIDE;
     public static KeyBind OPEN_BATTLE_PASS;
+    public static KeyBind TELEPORT_TO_SPAWN;
 
     protected void registerBeans() {
         Display.REGISTRY.registerSubtype("bukkit-item", ClientItemDisplay.class);
@@ -130,6 +131,11 @@ public abstract class SimulatorMod extends Mod {
                 "Боевой пропуск",
                 Keyboard.KEY_B,
                 () -> Enginex.getChat().sendChatMessage("/bp")
+        );
+        TELEPORT_TO_SPAWN = KeyBind.of(
+                "Телепортация на спавн",
+                Keyboard.KEY_Y,
+                () -> Enginex.getChat().sendChatMessage("/world null true")
         );
     }
 
