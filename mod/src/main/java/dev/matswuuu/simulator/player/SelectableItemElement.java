@@ -158,6 +158,7 @@ public class SelectableItemElement<T extends GameObject> extends Button {
     public void setSelected(boolean selected) {
         this.selected = selected;
         setActiveInstant(!selected);
+        setOutlineGradientHeight(selected ? 0 : 0.6);
     }
 
     public void setLocked(boolean locked) {
