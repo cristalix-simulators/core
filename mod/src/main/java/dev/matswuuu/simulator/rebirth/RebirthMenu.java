@@ -2,6 +2,8 @@ package dev.matswuuu.simulator.rebirth;
 
 import dev.matswuuu.message.MessageService;
 import dev.matswuuu.simulator.element.menu.AbstractMenu;
+import dev.matswuuu.simulator.requirement.RequirementData;
+import dev.matswuuu.simulator.requirement.RequirementDescription;
 import dev.matswuuu.simulator.util.NumberUtils;
 import dev.matswuuu.simulator.util.TimeUtils;
 import gg.cristalix.enginex.element.Container;
@@ -131,16 +133,25 @@ public class RebirthMenu extends AbstractMenu {
                 ? NumberUtils.toRoman(rebirth + 1) : "MAX");
     }
 
-    public void setMainRequirement(String text, double progress, long timeLeft) {
+    public void setMainRequirement(RequirementData requirementData, long timeLeft) {
+        RequirementDescription description = requirementData.getDescription();
+        String text = String.format("%s %s/%s",
+                description.getDisplayName(),
+                requirementData.getCompleted().getFormatted(),
+                requirementData.getRequired().getFormatted()
+        );
         if (timeLeft > 0) {
             text += String.format("(~%s)", TimeUtils.formatDuration(TimeUnit.MILLISECONDS, timeLeft));
         }
         progressBar.setText(text);
-        progressBar.setProgressInstant(progress);
+        progressBar.setProgressInstant(requirementData.getProgress());
     }
 
-    public void addRequirement(String displayName, double progress) {
-        requirementsLayout.addChild(createRequirement(displayName, progress >= 1));
+    public void addRequirement(RequirementData requirementData) {
+        requirementsLayout.addChild(createRequirement(
+                requirementData.getDescription().getDisplayName(),
+                requirementData.getProgress() >= 1
+        ));
         requirementsGroup.setEnabled(true);
     }
 

@@ -34,7 +34,8 @@ public class WorldTeleportCommand extends BukkitCommand {
         SimulatorPlayer simulatorPlayer = player.getBungeePlayer();
         String worldId = execution.getArgumentValue(worldArgument);
 
-        if (Boolean.TRUE.equals(execution.getArgumentValue(currentArgument))) {
+        Boolean useCurrent = execution.getArgumentValue(currentArgument);
+        if (useCurrent != null && useCurrent) {
             SimulatorWorld world = simulatorPlayer.getCurrentWorld();
             if (worldService.isAvailable(simulatorPlayer, world)) {
                 worldService.teleport(simulatorPlayer, world);

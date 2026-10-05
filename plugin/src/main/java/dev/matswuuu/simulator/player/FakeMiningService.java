@@ -29,7 +29,20 @@ public class FakeMiningService {
 
             switch (digType) {
                 case START_DESTROY_BLOCK -> startMining(player, pos);
-                case ABORT_DESTROY_BLOCK, STOP_DESTROY_BLOCK -> stopMining(player);
+                case ABORT_DESTROY_BLOCK -> stopMining(player);
+                // Deliberately not a stop. STOP_DESTROY_BLOCK is the client reporting that its own
+                // prediction of the break ran out, and it gets there off the real block and the held
+                // tool, neither of which is what this service times against: breakTicks comes from
+                // the simulator's own hardness field. Reading the two as one signal dropped the
+                // session whenever the client won the race, so FakeBlockBreakEvent - and with it the
+                // drop, the loot and any requirement credit - never fired. Which blocks lost that
+                // race varied per block, because a respawned ore is re-rolled with a random
+                // definition and material, so it read as progress that was only sometimes counted.
+                // ABORT is the signal that means the player stopped: it arrives when the button is
+                // released or the crosshair leaves the block. A session still ends on its own at
+                // breakTicks, so ignoring STOP cannot leave one running forever.
+                case STOP_DESTROY_BLOCK -> {
+                }
             }
         }, 0);
     }

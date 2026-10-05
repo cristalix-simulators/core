@@ -266,7 +266,7 @@ public class BoosterService {
     private void thx(UUID thankedId, UUID buyerId) {
         SimulatorPlayer thanked = SimulatorPlayer.get(thankedId);
         if (thanked != null) {
-            getPlayerName(thankedId).thenAccept(playerName -> {
+            getPlayerName(buyerId).thenAccept(playerName -> {
                 NotificationService.send(thanked, new Notification()
                         .setMessage("§7Вы поблагодарили игрока §a%s§7 за бустеры!".formatted(playerName))
                         .setStoreInHistory(true));

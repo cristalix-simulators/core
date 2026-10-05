@@ -260,12 +260,15 @@ public class LootBoxService {
 
         return currencyAdapter.getBalance(simulatorPlayer).thenCompose(balance -> {
             if (balance.lessThan(price)) {
-                return CompletableFuture.failedFuture(new IllegalStateException("Low balance"));
+                return CompletableFuture.failedFuture(new MenuException("Недостаточно средств"));
             }
 
             return currencyAdapter.deduct(simulatorPlayer, lootBox, count).thenApply(unboxResult -> {
                 if (!unboxResult.isSuccess()) {
-                    throw new IllegalStateException("Failed to deduct currency");
+                    // The adapter's own wording, not a generic one: for a donate box the payment is
+                    // the invoice's, and the player confirmed this very price in the modal, so a
+                    // refusal here has to say which of them the server declined.
+                    throw new MenuException(unboxResult.getErrorMessage());
                 }
 
                 List<String> ids = rolled.stream().map(r -> r.getGameObject().getName()).toList();
@@ -279,7 +282,7 @@ public class LootBoxService {
                         simulatorPlayer,
                         OpenLootBoxRequirement.class,
                         new RequirementListener.Context(Map.of(
-                                OpenLootBoxRequirement.LOOT_BOX_ID, lootBox.getId(),
+                                OpenLootBoxRequirement.OPENED_LOOT_BOX_ID, lootBox.getId(),
                                 OpenLootBoxRequirement.COUNT, new BigNumber(count)
                         ))
                 );

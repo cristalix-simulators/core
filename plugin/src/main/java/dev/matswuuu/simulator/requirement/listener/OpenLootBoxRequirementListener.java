@@ -15,9 +15,9 @@ public class OpenLootBoxRequirementListener
 
     @Override
     protected boolean supports(Requirement requirement, Context context) {
-        String lootBoxId = context.getData(OpenLootBoxRequirement.LOOT_BOX_ID);
+        String openedLootBoxId = context.getData(OpenLootBoxRequirement.OPENED_LOOT_BOX_ID);
         return requirement instanceof OpenLootBoxRequirement openLootBoxRequirement
-                && openLootBoxRequirement.getLootBoxId().equals(lootBoxId);
+                && openLootBoxRequirement.matchesLootBox(openedLootBoxId);
     }
 
     @Override
