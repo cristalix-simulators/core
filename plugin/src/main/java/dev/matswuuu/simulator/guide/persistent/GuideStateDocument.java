@@ -16,6 +16,7 @@ public class GuideStateDocument {
     private Map<String, BigNumber> progress = new HashMap<>();
     private Set<String> completedStageIds = new HashSet<>();
     private boolean skipped;
+    private boolean completed;
 
     public static GuideStateDocument from(GuideState guideState) {
         GuideStateDocument document = new GuideStateDocument();
@@ -23,6 +24,7 @@ public class GuideStateDocument {
         document.setProgress(new HashMap<>(guideState.getProgress()));
         document.setCompletedStageIds(new HashSet<>(guideState.getCompletedStageIds()));
         document.setSkipped(guideState.isSkipped());
+        document.setCompleted(guideState.isCompleted());
         return document;
     }
 
@@ -36,6 +38,7 @@ public class GuideStateDocument {
                 ? new HashSet<>()
                 : new HashSet<>(document.getCompletedStageIds()));
         guideState.setSkipped(document.isSkipped());
+        guideState.setCompleted(document.isCompleted());
         return guideState;
     }
 
