@@ -7,9 +7,10 @@ import dev.matswuuu.simulator.player.SimulatorPlayer;
 import dev.matswuuu.simulator.rebirth.PlayerRebirthStore;
 import dev.matswuuu.simulator.rebirth.config.RebirthConfig;
 import dev.matswuuu.simulator.rebirth.config.RebirthTalentNode;
-import dev.matswuuu.simulator.reward.RewardDescription;
 import dev.matswuuu.simulator.reward.RewardService;
 import dev.matswuuu.simulator.reward.config.Reward;
+import dev.matswuuu.simulator.reward.config.StatReward;
+import dev.matswuuu.simulator.stat.Stat;
 import dev.matswuuu.simulator.util.Humanizer;
 import dev.matswuuu.wada.WadaAddons;
 import dev.matswuuu.wada.menu.donate.IDonateMenuModule;
@@ -22,6 +23,7 @@ import lombok.Getter;
 import lombok.extern.slf4j.Slf4j;
 import org.bukkit.entity.Player;
 
+import java.util.List;
 import java.util.Objects;
 import java.util.StringJoiner;
 
@@ -64,17 +66,46 @@ public class TalentService {
     private void normalizeNode(TalentNode uiNode) {
         RebirthTalentNode node = requireNode(uiNode.getNodeId());
 
-        StringJoiner joiner = new StringJoiner("\n");
-        for (Reward reward : node.getRewards()) {
-            RewardDescription description = rewardService.getDescription(null, null, reward);
-            joiner.add(description.getDisplayName());
-        }
-
         Tooltip tooltip = Tooltip.builder()
                 .title(uiNode.getTitle())
-                .description("\n", "Награда", joiner.toString())
+                .description("\n", "Награда", rewardSummary(rewardService, node.getRewards()))
                 .build();
         uiNode.setTooltip(tooltip);
+    }
+
+    /**
+     * The tooltip body for a node's rewards: one line per reward, in the order the config lists them,
+     * and nothing for a reward that cannot be described.
+     *
+     * <p>A stat reward goes through {@link Stat#getWithName()}, which is how {@code StatBoosterItem},
+     * {@code HasStats#getDisplayStats()} and the rest of the game render a stat, so a talent reads
+     * the same as everything else — name and value both, where this used to show the name alone and
+     * leave "speed" with no mention of the ten percent it grants.
+     *
+     * <p>A reward whose handler reports no display name is dropped rather than joined as a blank line,
+     * which is its own kind of wrong. Both this and {@link #rewardLine} take the service as an
+     * argument instead of reading the field so they stay reachable without a talent tree: the tree
+     * is a Wada object that only exists on a running server, and this is the part that has to be
+     * right about text.
+     */
+    static String rewardSummary(RewardService rewardService, List<Reward> rewards) {
+        StringJoiner joiner = new StringJoiner("\n");
+        for (Reward reward : rewards) {
+            String line = rewardLine(rewardService, reward);
+            if (!line.isEmpty()) {
+                joiner.add(line);
+            }
+        }
+        return joiner.toString();
+    }
+
+    private static String rewardLine(RewardService rewardService, Reward reward) {
+        if (reward instanceof StatReward statReward) {
+            return statReward.getStat().getWithName();
+        }
+
+        String displayName = rewardService.getDescription(null, null, reward).getDisplayName();
+        return displayName != null ? displayName : "";
     }
 
     private RebirthTalentNode requireNode(String nodeId) {
