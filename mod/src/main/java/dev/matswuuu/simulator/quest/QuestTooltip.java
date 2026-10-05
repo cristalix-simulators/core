@@ -40,6 +40,12 @@ public class QuestTooltip extends AbstractTooltip<VerticalLayout> {
 
     private final AbstractLayout<?> layout;
 
+    /**
+     * What {@link #lastContent} is compared against to decide whether {@link #setData} has new
+     * content; null until the first update has rendered something.
+     */
+    private String lastContent;
+
     private QuestTooltip() {
         super(new VerticalLayout());
 
@@ -74,6 +80,12 @@ public class QuestTooltip extends AbstractTooltip<VerticalLayout> {
     }
 
     private void setData(QuestMenuPayload.QuestData questData) {
+        String content = buildContentKey(questData);
+        if (content.equals(lastContent)) {
+            return;
+        }
+        lastContent = content;
+
         nameText.setValue(questData.getDisplayName());
 
         requirementsLayout.clearChildren();
@@ -106,6 +118,27 @@ public class QuestTooltip extends AbstractTooltip<VerticalLayout> {
                 AbstractMenu.getBlock("Требования", x, requirementsLayout),
                 AbstractMenu.getBlock("Награды", x, rewardsLayout)
         );
+    }
+
+    /**
+     * Everything {@link #setData} renders, as one string: the name, each requirement line as
+     * built, and each reward's {@link dev.matswuuu.simulator.visual.display.Display} by value.
+     *
+     * <p>Rebuilt from the payload rather than from the current children, so a payload that arrives
+     * equal to the last one is recognised even though it is a different instance. The displays
+     * carry the reward's own value-based {@code equals}, which is what the equality here relies on.
+     */
+    private static String buildContentKey(QuestMenuPayload.QuestData questData) {
+        StringBuilder builder = new StringBuilder()
+                .append(questData.getDisplayName());
+        for (RequirementData requirement : questData.getRequirements()) {
+            builder.append(requirement.getDescription().getDisplayName())
+                    .append(requirement.getProgressText());
+        }
+        for (QuestMenuPayload.Reward reward : questData.getRewards()) {
+            builder.append(reward.getDisplay());
+        }
+        return builder.toString();
     }
 
 }
