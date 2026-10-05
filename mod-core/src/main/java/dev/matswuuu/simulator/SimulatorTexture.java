@@ -10,12 +10,16 @@ import lombok.experimental.UtilityClass;
 
 import java.util.HashSet;
 import java.util.Set;
+import java.util.concurrent.CompletableFuture;
+import java.util.concurrent.ConcurrentHashMap;
 import java.util.function.Consumer;
 
 @UtilityClass
 public class SimulatorTexture {
 
     private final Set<ResourceLocation> TEXTURES = new HashSet<>();
+    private final Set<String> LOADING = ConcurrentHashMap.newKeySet();
+    private final Set<String> LOADED = ConcurrentHashMap.newKeySet();
 
     public final String BASE = "simulator:textures/";
     public final ResourceLocation WORLD_BIND = register(BASE + "hotbar/hotbar_swap.png");
@@ -122,23 +126,36 @@ public class SimulatorTexture {
             onLoaded.accept(null);
             return;
         }
+
         if (!texture.startsWith("http")) {
-            LoggerUtils.debug("Loading texture %s", texture);
+            LoggerUtils.debug("Texture '%s' is not remote, using it directly", texture);
             onLoaded.accept(ResourceLocation.of(texture));
             return;
         }
 
-        String path = "storage:" + texture;
+        if (LOADED.contains(texture)) {
+            LoggerUtils.debug("Skipping already loaded texture '%s'", texture);
+            return;
+        }
+
+        if (LOADING.contains(texture)) {
+            LoggerUtils.debug("Skipping already loading texture '%s'", texture);
+            return;
+        }
+        LOADING.add(texture);
+
         Enginex.getMinecraft().execute(() -> {
-            if (frames > 0 && fps > 0) {
-                Enginex.getTextureManager()
-                        .loadAnimatedDynamicTextureFromUrl(texture, path, frames, fps)
-                        .thenAccept(onLoaded);
-            } else {
-                Enginex.getTextureManager()
-                        .loadDynamicTextureFromUrl(texture, path)
-                        .thenAccept(onLoaded);
-            }
+            LoggerUtils.debug("Loading texture %s", texture);
+
+            String path = "storage:" + texture;
+            CompletableFuture<ResourceLocation> future = frames > 0 && fps > 0
+                    ? Enginex.getTextureManager().loadAnimatedDynamicTextureFromUrl(texture, path, frames, fps)
+                    : Enginex.getTextureManager().loadDynamicTextureFromUrl(texture, path);
+            future.thenAccept(location -> {
+                LOADING.remove(texture);
+                LOADED.add(texture);
+                onLoaded.accept(location);
+            });
         });
     }
 
