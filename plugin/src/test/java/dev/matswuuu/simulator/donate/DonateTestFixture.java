@@ -156,10 +156,25 @@ final class DonateTestFixture {
      * {@link ConfigSupplier} are both constructor parameters of {@link DonateService} and so have to
      * be supplied — a stub reaching this class is the price of not standing up a server.
      *
+     * <p>{@code getDiscount} is the one member that is not inert, because {@code DonateService} sums
+     * it into the price it bills. It answers a fixed percentage rather than reading the player, so a
+     * suite can price the same product at several discounts off one player; the no-arg constructor
+     * answers zero, which is what a suite that never touches pricing wants.
+     *
      * <p>{@code ICouponsService} extends {@code IService}, whose only two members ({@code enable}
      * and {@code disable}) are default, so only the five declared methods are left to answer.
      */
     static final class StubCouponsService implements ICouponsService {
+
+        private final int discountPercent;
+
+        StubCouponsService() {
+            this(0);
+        }
+
+        StubCouponsService(int discountPercent) {
+            this.discountPercent = discountPercent;
+        }
 
         @Override
         public CompletableFuture<List<Coupon>> getAvailableCoupons() {
@@ -184,6 +199,11 @@ final class DonateTestFixture {
         @Override
         public CompletableFuture<CouponActivationResult> activateCoupon(UUID playerId, String code) {
             return CompletableFuture.completedFuture(null);
+        }
+
+        @Override
+        public int getDiscount(UUID playerId) {
+            return discountPercent;
         }
     }
 }
