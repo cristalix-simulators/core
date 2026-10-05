@@ -1,5 +1,6 @@
 package dev.matswuuu.simulator.booster;
 
+import dev.matswuuu.simulator.SimulatorPlugin;
 import dev.matswuuu.simulator.booster.event.BoosterEndPayload;
 import dev.matswuuu.simulator.booster.event.BoosterExtendPayload;
 import dev.matswuuu.simulator.booster.event.BoosterStartPayload;
@@ -30,12 +31,9 @@ public class BoosterService {
     private final Map<String, Booster> runningBoosters = new HashMap<>();
     private final Map<String, gg.cristalix.wada.component.booster.data.Booster> wadaBoosters = new HashMap<>();
     private final ISocketClient socketClient;
-    private final String namespace;
 
-    public BoosterService(ISocketClient socketClient,
-                          String namespace) {
+    public BoosterService(ISocketClient socketClient) {
         this.socketClient = socketClient;
-        this.namespace = namespace;
     }
 
     public void registerBoosterHandler(BoosterHandler boosterHandler) {
@@ -57,23 +55,23 @@ public class BoosterService {
         socketClient.registerCapabilities(
                 Capability.builder()
                         .className(BoosterStartPayload.class.getName())
+                        .namespace(SimulatorPlugin.NAMESPACE)
                         .notification(true)
-                        .namespace(namespace)
                         .build(),
                 Capability.builder()
                         .className(BoosterEndPayload.class.getName())
+                        .namespace(SimulatorPlugin.NAMESPACE)
                         .notification(true)
-                        .namespace(namespace)
                         .build(),
                 Capability.builder()
                         .className(BoosterExtendPayload.class.getName())
+                        .namespace(SimulatorPlugin.NAMESPACE)
                         .notification(true)
-                        .namespace(namespace)
                         .build(),
                 Capability.builder()
                         .className(PlayerRewardForBoosterThxPayload.class.getName())
+                        .namespace(SimulatorPlugin.NAMESPACE)
                         .notification(true)
-                        .namespace(namespace)
                         .build()
         );
 
@@ -118,7 +116,7 @@ public class BoosterService {
     }
 
     public void startBooster(SimulatorPlayer simulatorPlayer, Booster booster) {
-        socketClient.<PlayerBuyBoosterPayload>writeAndAwaitResponse(namespace, new PlayerBuyBoosterPayload(booster))
+        socketClient.<PlayerBuyBoosterPayload>writeAndAwaitResponse(SimulatorPlugin.NAMESPACE, new PlayerBuyBoosterPayload(booster))
                 .thenAccept(response -> {
                     if ("scheduled".equals(response.getResponse())) {
                         NotificationService.send(simulatorPlayer, new Notification()
@@ -133,12 +131,12 @@ public class BoosterService {
     }
 
     public CompletableFuture<String> stopBooster(String queueId) {
-        return socketClient.<BoosterStopPayload>writeAndAwaitResponse(namespace, new BoosterStopPayload(queueId))
+        return socketClient.<BoosterStopPayload>writeAndAwaitResponse(SimulatorPlugin.NAMESPACE, new BoosterStopPayload(queueId))
                 .thenApply(BoosterStopPayload::getResponse);
     }
 
     public void playerThx(SimulatorPlayer simulatorPlayer) {
-        socketClient.write(namespace, new PlayerThxBoosterPayload(simulatorPlayer.getId()));
+        socketClient.write(SimulatorPlugin.NAMESPACE, new PlayerThxBoosterPayload(simulatorPlayer.getId()));
     }
 
     public void applyActiveBoosters(Player player) {
