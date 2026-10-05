@@ -15,6 +15,7 @@ public class GuideState {
     private Map<String, BigNumber> progress = new HashMap<>();
     private Set<String> completedStageIds = new HashSet<>();
     private boolean skipped;
+    private boolean completed;
 
     public BigNumber getProgress(String requirementId) {
         return progress.getOrDefault(requirementId, BigNumber.ZERO);

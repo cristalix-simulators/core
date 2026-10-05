@@ -106,6 +106,8 @@ public class GuideService {
 
         int nextIndex = currentIndex + 1;
         if (nextIndex >= stages.size()) {
+            guideState.setCompleted(true);
+            guideState.setCurrentStageId(null);
             progressView.hideProgress(simulatorPlayer);
             showHiddenObjects(simulatorPlayer);
             return;
@@ -145,12 +147,12 @@ public class GuideService {
     private void updateStageProgress(SimulatorPlayer simulatorPlayer) {
         if (!simulatorPlayer.isModsLoaded()) return;
 
+        GuideState guideState = simulatorPlayer.getGuideState();
         if (isGuideCompleted(simulatorPlayer)) {
             progressView.hideProgress(simulatorPlayer);
             return;
         }
 
-        GuideState guideState = simulatorPlayer.getGuideState();
         getStage(guideState.getCurrentStageId())
                 .ifPresent(stage -> progressView.updateStageProgress(simulatorPlayer, stage));
     }
@@ -158,18 +160,23 @@ public class GuideService {
     public void updateAllProgress() {
         for (Player player : Bukkit.getOnlinePlayers()) {
             SimulatorPlayer simulatorPlayer = player.getBungeePlayer();
-            if (simulatorPlayer.getGuideState().isSkipped()) {
+            GuideState guideState = simulatorPlayer.getGuideState();
+            if (guideState.isSkipped() || guideState.isCompleted()) {
                 continue;
             }
 
             updateStageProgress(simulatorPlayer);
-            if (simulatorPlayer.getGuideState().getCurrentStageId() != null) {
+            if (guideState.getCurrentStageId() != null) {
                 nextStage(simulatorPlayer);
             }
         }
     }
 
     private boolean isGuideCompleted(SimulatorPlayer simulatorPlayer) {
+        GuideState guideState = simulatorPlayer.getGuideState();
+        if (guideState == null || guideState.isCompleted()) {
+            return guideState != null;
+        }
         List<GuideStage> stages = guideConfig.get().getStages();
         if (stages.isEmpty()) {
             return false;

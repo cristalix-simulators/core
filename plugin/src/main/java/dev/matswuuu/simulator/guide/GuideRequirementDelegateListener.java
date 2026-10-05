@@ -22,6 +22,9 @@ public class GuideRequirementDelegateListener
     public Collection<Requirement> getRequirements(GuideRequirementContext context) {
         SimulatorPlayer simulatorPlayer = context.getSimulatorPlayer();
         GuideState guideState = simulatorPlayer.getGuideState();
+        if (guideState.isCompleted()) {
+            return Collections.emptyList();
+        }
         return guideService.getStage(guideState.getCurrentStageId())
                 .map(GuideStage::getRequirements)
                 .orElse(Collections.emptyList());
