@@ -710,7 +710,7 @@ public abstract class SimulatorModule<T extends ConfigModule> extends AbstractMo
         donateService.registerProcessor(new GameObjectSorterDonateProcessor());
         donateService.registerProcessor(new ResetRebirthTalentTreeDonateProcessor(talentService));
 
-        this.boosterService = new BoosterService(socketClient);
+        this.boosterService = new BoosterService(socketClient, tabService);
         boosterService.registerBoosterHandler(new GlobalStatBoosterHandler(statService, () -> boosterService.getRunningBoosters(), tabService, gameObjectService));
         boosterService.registerBoosterHandler(new LocalStatBoosterHandler(statService, () -> boosterService.getRunningBoosters()));
         boosterService.init();
