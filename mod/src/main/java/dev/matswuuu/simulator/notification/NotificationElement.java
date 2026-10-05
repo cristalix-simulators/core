@@ -1,10 +1,10 @@
 package dev.matswuuu.simulator.notification;
 
+import dev.matswuuu.simulator.element.menu.AbstractMenu;
 import dev.xdark.clientapi.ClientApi;
 import gg.cristalix.enginex.Enginex;
 import gg.cristalix.enginex.animation.easing.EasingFunc;
 import gg.cristalix.enginex.animation.simple.SimpleAnimation;
-import gg.cristalix.enginex.color.palette.Palette;
 import gg.cristalix.enginex.color.util.ColorUtil;
 import gg.cristalix.enginex.element.Image;
 import gg.cristalix.enginex.element.Rectangle;
@@ -61,8 +61,8 @@ public class NotificationElement extends AbstractCarvedRectangle<NotificationEle
         buildLayout(notification.getMessage());
 
         setCarveSize(CARVE_SIZE);
-        setColor(Palette.BLACK_62);
-        setOutlineColor(Palette.GRAY_28);
+        setColor(AbstractMenu.SURFACE_DIM);
+        setOutlineColor(AbstractMenu.OUTLINE_MUTED);
         setOriginAndAlign(Relative.TOP_RIGHT);
 
         adjustSize();
@@ -165,7 +165,7 @@ public class NotificationElement extends AbstractCarvedRectangle<NotificationEle
     private void addProgressLine(double duration) {
         Rectangle progress = new Rectangle()
                 .setOriginAndAlign(Relative.LEFT)
-                .setColor(Palette.BLUE)
+                .setColor(AbstractMenu.ACCENT)
                 .setSizeY(PROGRESS_HEIGHT)
                 .setSizeX(layout.getChild(0).getSize().getX());
 

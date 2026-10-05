@@ -7,9 +7,6 @@ import dev.matswuuu.simulator.element.menu.AbstractMenu;
 import dev.matswuuu.simulator.world.payload.OpenTeleportWorldMenuPayload.WorldData;
 import dev.xdark.clientapi.render.font.Font;
 import gg.cristalix.enginex.Enginex;
-import gg.cristalix.enginex.color.palette.ButtonColor;
-import gg.cristalix.enginex.color.palette.MinecraftColor;
-import gg.cristalix.enginex.color.palette.Palette;
 import gg.cristalix.enginex.element.Image;
 import gg.cristalix.enginex.element.Rectangle;
 import gg.cristalix.enginex.element.Text;
@@ -72,17 +69,17 @@ public class TeleportWorldMenu extends AbstractMenu {
                 .setCarveSize(4)
                 .setCarveCorners(true, true, false, false)
                 .setOutline(2)
-                .setOutlineColor(Palette.WHITE_28)
+                .setOutlineColor(AbstractMenu.OUTLINE_SUBTLE)
                 .setSize(new V3(508, 180));
 
         this.selectedTitleText = new Text()
                 .setFont(Font.MINECRAFT_FIVE);
         Rectangle line = new Rectangle()
-                .setColor(Palette.GRAY_28)
+                .setColor(AbstractMenu.SURFACE_DIVIDER)
                 .setSize(new V3(480, 2));
         this.selectedDescriptionText = new Text()
                 .setAutoSkip(480)
-                .setColor(MinecraftColor.MINECRAFT_7);
+                .setColor(AbstractMenu.TEXT_HINT);
         VerticalLayout content = new VerticalLayout()
                 .setInset(14)
                 .setSpacing(8)
@@ -102,7 +99,7 @@ public class TeleportWorldMenu extends AbstractMenu {
 
     private VerticalLayout rightBlock() {
         this.firstWorldElement = new WorldElement(this, new V3(694, 160), true);
-        firstWorldElement.getTitleText().setColor(Palette.BLUE_LIGHT);
+        firstWorldElement.getTitleText().setColor(AbstractMenu.ACCENT_HOVER);
 
         this.worldScroll = new VerticalScrollView<>(GridLayout.class)
                 .setSize(new V3(694 - 14, 408));
@@ -110,9 +107,9 @@ public class TeleportWorldMenu extends AbstractMenu {
                 .setColumns(2)
                 .setSpacing(14);
         worldScroll.getHandle()
-                .setColor(Palette.GREY_62);
+                .setColor(AbstractMenu.SCROLL_HANDLE);
         worldScroll.getBar()
-                .setColor(Palette.GREY_DARK_62);
+                .setColor(AbstractMenu.SCROLL_BAR);
 
         return new VerticalLayout()
                 .setInset(14)
@@ -130,11 +127,11 @@ public class TeleportWorldMenu extends AbstractMenu {
         if (selectedWorld.isAvailable()) {
             teleportButton.setActiveInstant(true);
             teleportButton.setText("Телепортироваться");
-            teleportButton.setButtonColorInstant(ButtonColor.BLUE);
+            teleportButton.setButtonColorInstant(AbstractMenu.PRIMARY_BUTTON);
         } else {
             teleportButton.setActiveInstant(false);
             teleportButton.setText("Недоступно");
-            teleportButton.setButtonColorInstant(ButtonColor.RED);
+            teleportButton.setButtonColorInstant(AbstractMenu.DANGER_BUTTON);
         }
 
         SimulatorTexture.setTexture(previewImage, selectedWorld.getPreviewTexture().getPath());

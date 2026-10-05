@@ -5,8 +5,6 @@ import dev.matswuuu.simulator.SimulatorTexture;
 import dev.matswuuu.simulator.element.menu.AbstractMenu;
 import dev.matswuuu.simulator.event.payload.EventMenuPayload;
 import dev.xdark.clientapi.render.font.Font;
-import gg.cristalix.enginex.color.palette.ButtonColor;
-import gg.cristalix.enginex.color.palette.Palette;
 import gg.cristalix.enginex.element.Image;
 import gg.cristalix.enginex.element.Text;
 import gg.cristalix.enginex.element.button.Button;
@@ -53,8 +51,8 @@ public class EventMenu extends AbstractMenu {
         this.eventScroll = new VerticalScrollView<>(VerticalLayout.class)
                 .setPos(new V3(14, 14))
                 .setSize(new V3(300 - 28 - 14, 0));
-        eventScroll.getBar().setColor(Palette.GREY_DARK_62);
-        eventScroll.getHandle().setColor(Palette.GREY_62);
+        eventScroll.getBar().setColor(AbstractMenu.SCROLL_BAR);
+        eventScroll.getHandle().setColor(AbstractMenu.SCROLL_HANDLE);
         eventScroll.getLayout().setSpacing(8);
 
         this.leftBlock = new CarvedRectangle()
@@ -74,7 +72,7 @@ public class EventMenu extends AbstractMenu {
         this.previewImage = new Image()
                 .setCarveSize(4)
                 .setOutline(2)
-                .setOutlineColor(Palette.getOutlineColor(AbstractMenu.BACKGROUND_COLOR))
+                .setOutlineColor(AbstractMenu.outlineColor(AbstractMenu.BACKGROUND_COLOR))
                 .setSize(new V3(622, 260))
                 .addChild(nameText, tagsLayout);
 
@@ -132,7 +130,7 @@ public class EventMenu extends AbstractMenu {
         Text text = new Text(tag);
         return new VerticalLayout()
                 .setInset(6)
-                .setColor(Palette.RED)
+                .setColor(AbstractMenu.DANGER)
                 .setCarveSize(2)
                 .addChild(text);
     }
@@ -198,17 +196,17 @@ public class EventMenu extends AbstractMenu {
 
         switch (info.getState()) {
             case NEXT:
-                button.setButtonColorInstant(ButtonColor.YELLOW);
+                button.setButtonColorInstant(AbstractMenu.WARNING_BUTTON);
                 button.setActiveInstant(false);
                 button.setText("Событие начнется через");
                 break;
             case PREPARING:
-                button.setButtonColorInstant(ButtonColor.GREEN);
+                button.setButtonColorInstant(AbstractMenu.SUCCESS_BUTTON);
                 button.setActiveInstant(true);
                 button.setText("Зайти на событие");
                 break;
             case STARTED:
-                button.setButtonColorInstant(ButtonColor.RED);
+                button.setButtonColorInstant(AbstractMenu.DANGER_BUTTON);
                 button.setActiveInstant(false);
                 button.setText("Событие уже идет");
                 break;

@@ -3,7 +3,6 @@ package dev.matswuuu.simulator.lootbox;
 import dev.matswuuu.simulator.element.menu.AbstractMenu;
 import dev.matswuuu.simulator.lootbox.option.MultipleOpenOption;
 import dev.matswuuu.simulator.lootbox.option.SpeedRollOption;
-import gg.cristalix.enginex.color.palette.ButtonColor;
 import gg.cristalix.enginex.element.Text;
 import gg.cristalix.enginex.element.button.Button;
 import gg.cristalix.enginex.element.layout.type.VerticalLayout;
@@ -58,7 +57,7 @@ public class RollControllerElement extends VerticalLayout {
 
         this.stopButton = new Button()
                 .setText("Остановить")
-                .setButtonColor(ButtonColor.RED)
+                .setButtonColor(AbstractMenu.DANGER_BUTTON)
                 .setSize(new V3(layout.getSizeX(), 38))
                 .setEnabled(false);
         stopButton.registerEvent(ButtonLeftActionEvent.class, event -> {

@@ -2,10 +2,10 @@ package dev.matswuuu.simulator.element.graph;
 
 import dev.matswuuu.simulator.SimulatorTexture;
 import dev.matswuuu.simulator.element.CompoundDisplay;
+import dev.matswuuu.simulator.element.menu.AbstractMenu;
 import dev.matswuuu.simulator.visual.display.Display;
 import dev.matswuuu.simulator.visual.display.texture.TextureDisplay;
 import gg.cristalix.enginex.color.Color;
-import gg.cristalix.enginex.color.palette.Palette;
 import gg.cristalix.enginex.element.Container;
 import gg.cristalix.enginex.element.Image;
 import gg.cristalix.enginex.element.carved.CarvedRectangle;
@@ -86,7 +86,7 @@ public class GraphNodeSkin {
 
     // The ported code derived this from the talent node kind. A kind is a talent concept,
     // so the plate colour became a plain value the consumer assigns.
-    private Color plateColor = Palette.GREY_MIDDLE.clone();
+    private Color plateColor = AbstractMenu.GRAPH_NODE_PLATE.clone();
 
     /** A frame is drawn right now, not a plate. */
     private boolean framed;
@@ -163,7 +163,7 @@ public class GraphNodeSkin {
 
     /** The colour of the plate, the node backing drawn while there is no frame texture. */
     public GraphNodeSkin setPlateColor(Color color) {
-        this.plateColor = color == null ? Palette.GREY_MIDDLE.clone() : color.clone();
+        this.plateColor = color == null ? AbstractMenu.GRAPH_NODE_PLATE.clone() : color.clone();
         refreshPlate();
         return this;
     }
@@ -179,7 +179,7 @@ public class GraphNodeSkin {
         // The chain is highlighted on every pulse tick, so the outline of a node that has no
         // affordable pulse of its own is re-stated as often as one that does.
         if (onPath) {
-            applyHighlight(Palette.WHITE, PATH_OUTLINE_ALPHA);
+            applyHighlight(AbstractMenu.GRAPH_NODE_FRAME, PATH_OUTLINE_ALPHA);
             pulsing = true;
             return;
         }
@@ -256,13 +256,13 @@ public class GraphNodeSkin {
     /** Closed states without a texture of their own are greyed, otherwise they cannot be told apart from the available ones. */
     private Color frameColor() {
         return frames().isDimmed(frameState())
-                ? Palette.GREY_DARK.clone()
-                : Palette.WHITE.clone();
+                ? AbstractMenu.GRAPH_LOCKED.clone()
+                : AbstractMenu.GRAPH_NODE_FRAME.clone();
     }
 
     private void applyHighlight(Color color, double alpha) {
         if (framed) {
-            frameImage.setColor(Palette.WHITE.clone()
+            frameImage.setColor(AbstractMenu.GRAPH_NODE_FRAME.clone()
                     .setAlpha(MathUtil.lerp(FRAME_PULSE_MIN_ALPHA, 1, alpha)));
         } else {
             plate.setOutlineColor(color.clone().setAlpha(alpha));
@@ -282,7 +282,7 @@ public class GraphNodeSkin {
         if (framed) return;
 
         Color target = hovered
-                ? Palette.getHoverColor(plateColor)
+                ? AbstractMenu.hoverColor(plateColor)
                 : plateColor;
 
         plate.smoothChangeColor(target.clone().setAlpha(alphaOf(nodeState())), 0.1);

@@ -1,5 +1,6 @@
 package dev.matswuuu.simulator.tutorial;
 
+import dev.matswuuu.simulator.element.menu.AbstractMenu;
 import dev.xdark.clientapi.opengl.GlStateManager;
 import dev.xdark.clientapi.render.ScaledResolution;
 import gg.cristalix.enginex.Enginex;
@@ -7,7 +8,6 @@ import gg.cristalix.enginex.animation.Animation;
 import gg.cristalix.enginex.animation.easing.EasingFunc;
 import gg.cristalix.enginex.animation.simple.SimpleAnimation;
 import gg.cristalix.enginex.color.Color;
-import gg.cristalix.enginex.color.palette.Palette;
 import gg.cristalix.enginex.element.AbstractElement;
 import gg.cristalix.enginex.element.Container;
 import gg.cristalix.enginex.element.Text;
@@ -50,7 +50,7 @@ public class TutorialHintElement extends Container {
         this.darkOverlay = new DarkOverlay(this);
         darkOverlay.setRenderLayer(999);
 
-        setColor(Palette.PINK);
+        setColor(AbstractMenu.TUTORIAL_HINT);
         addChild(target, maskContainer, darkOverlay);
         childUpdate(target);
         playAppearAnimation();

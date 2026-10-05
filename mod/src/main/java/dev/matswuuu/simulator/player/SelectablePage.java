@@ -1,4 +1,3 @@
-
 package dev.matswuuu.simulator.player;
 
 import dev.matswuuu.message.LoggerUtils;
@@ -8,6 +7,7 @@ import dev.matswuuu.simulator.element.confirmation.ConfirmEvent;
 import dev.matswuuu.simulator.element.confirmation.ConfirmationElement;
 import dev.matswuuu.simulator.element.confirmation.ConfirmationModal;
 import dev.matswuuu.simulator.element.donate.DonateModal;
+import dev.matswuuu.simulator.element.menu.AbstractMenu;
 import dev.matswuuu.simulator.game.CountableItem;
 import dev.matswuuu.simulator.game.GameObject;
 import dev.matswuuu.simulator.game.IdentifiableGameObject;
@@ -17,8 +17,6 @@ import dev.matswuuu.simulator.player.inventory.InventorySortSettings;
 import dev.matswuuu.simulator.player.inventory.RequestLoadItemsPayload;
 import dev.matswuuu.simulator.player.inventory.SelectableItemUpdatePayload;
 import gg.cristalix.enginex.Enginex;
-import gg.cristalix.enginex.color.palette.ButtonColor;
-import gg.cristalix.enginex.color.palette.Palette;
 import gg.cristalix.enginex.element.AbstractElement;
 import gg.cristalix.enginex.element.Container;
 import gg.cristalix.enginex.element.Text;
@@ -76,9 +74,9 @@ public abstract class SelectablePage<T extends GameObject> extends InventoryPage
         this.sortSettingsContainer = new Container();
         this.scroll = new LazyVerticalScrollView<>(GridLayout.class);
         scroll.getHandle()
-                .setColor(Palette.GREY_62);
+                .setColor(AbstractMenu.SCROLL_HANDLE);
         scroll.getBar()
-                .setColor(Palette.GREY_DARK_62);
+                .setColor(AbstractMenu.SCROLL_BAR);
         scroll.getLayout()
                 .setColumns(9)
                 .setSpacing(8);
@@ -140,7 +138,7 @@ public abstract class SelectablePage<T extends GameObject> extends InventoryPage
         menu.addModal(confirmationModal);
 
         Button deleteButton = new Button("\uE3F8")
-                .setButtonColor(ButtonColor.RED)
+                .setButtonColor(AbstractMenu.DANGER_BUTTON)
                 .setSize(new V3(64, 64))
                 .setPos(new V3(14 + 14, 14))
                 .setOrigin(Relative.BOTTOM_LEFT)

@@ -1,5 +1,6 @@
 package dev.matswuuu.simulator.element;
 
+import dev.matswuuu.simulator.element.menu.AbstractMenu;
 import dev.matswuuu.simulator.element.tooltip.Tooltip;
 import dev.matswuuu.simulator.game.CountableItem;
 import dev.matswuuu.simulator.game.GameObject;
@@ -9,7 +10,6 @@ import dev.matswuuu.simulator.rare.Rarity;
 import gg.cristalix.enginex.animation.Animation;
 import gg.cristalix.enginex.color.Color;
 import gg.cristalix.enginex.color.palette.ButtonColor;
-import gg.cristalix.enginex.color.palette.Palette;
 import gg.cristalix.enginex.element.Text;
 import gg.cristalix.enginex.element.button.Button;
 import gg.cristalix.enginex.event.HoverEvent;
@@ -30,8 +30,7 @@ import java.util.Comparator;
 @Data
 public class HasRarityElement extends Button {
 
-    public static final ButtonColor COLOR = ButtonColor.GRAY_62
-            .withNonActiveOutlineColor(Palette.BLUE);
+    public static final ButtonColor COLOR = AbstractMenu.ITEM_BUTTON;
 
     public static final Comparator<GameObject> RARITY_ASC_COMPARATOR =
             Comparator.comparingInt(HasRarityElement::getRarityOrdinal);
@@ -72,15 +71,15 @@ public class HasRarityElement extends Button {
         }
         switch (rarity) {
             case RARE:
-                return Palette.BLUE;
+                return AbstractMenu.RARITY_RARE;
             case EPIC:
-                return Palette.PURPLE_LIGHT;
+                return AbstractMenu.RARITY_EPIC;
             case LEGENDARY:
-                return Palette.YELLOW_LIGHT;
+                return AbstractMenu.RARITY_LEGENDARY;
             case MYTHIC:
-                return Palette.RED_LIGHT;
+                return AbstractMenu.RARITY_MYTHIC;
             case SECRET:
-                return new Color("#8cb8ff");
+                return AbstractMenu.RARITY_SECRET;
             default:
                 return null;
         }
@@ -94,22 +93,17 @@ public class HasRarityElement extends Button {
 
         switch (rarity) {
             case RARE:
-                return ButtonColor.BLUE;
+                return AbstractMenu.RARITY_RARE_BUTTON;
             case EPIC:
-                return ButtonColor.PURPLE;
+                return AbstractMenu.RARITY_EPIC_BUTTON;
             case LEGENDARY:
-                return ButtonColor.YELLOW;
+                return AbstractMenu.RARITY_LEGENDARY_BUTTON;
             case MYTHIC:
-                return ButtonColor.RED;
+                return AbstractMenu.RARITY_MYTHIC_BUTTON;
             case SECRET:
-                return new ButtonColor(
-                        new Color("#8cb8ff"),
-                        new Color("#8cb8ff"),
-                        new Color("#8cb8ff"),
-                        new Color("#8cb8ff")
-                );
+                return AbstractMenu.RARITY_SECRET_BUTTON;
             default:
-                return ButtonColor.GRAY;
+                return AbstractMenu.RARITY_NONE_BUTTON;
         }
     }
 

@@ -3,7 +3,7 @@ package dev.matswuuu.simulator.player;
 import dev.matswuuu.message.LoggerUtils;
 import dev.matswuuu.message.MessageService;
 import dev.matswuuu.simulator.SimulatorTexture;
-import gg.cristalix.enginex.color.palette.Palette;
+import dev.matswuuu.simulator.element.menu.AbstractMenu;
 import gg.cristalix.enginex.element.AbstractElement;
 import gg.cristalix.enginex.element.Container;
 import gg.cristalix.enginex.element.Text;
@@ -39,8 +39,8 @@ public abstract class SettingsPage<T extends SimulatorPlayerSettings> extends In
         this.scroll = new VerticalScrollView<>(VerticalLayout.class)
                 .setSize(getSize())
                 .setDisableBarOnInactive(true);
-        scroll.getBar().setColor(Palette.GREY_DARK_62);
-        scroll.getHandle().setColor(Palette.GREY_62);
+        scroll.getBar().setColor(AbstractMenu.SCROLL_BAR);
+        scroll.getHandle().setColor(AbstractMenu.SCROLL_HANDLE);
         scroll.getLayout().setSpacing(14);
         addChild(scroll);
     }

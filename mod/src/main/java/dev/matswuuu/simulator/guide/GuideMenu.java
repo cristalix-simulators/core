@@ -10,9 +10,6 @@ import dev.xdark.clientapi.render.font.Font;
 import gg.cristalix.enginex.Enginex;
 import gg.cristalix.enginex.animation.Animation;
 import gg.cristalix.enginex.animation.simple.SimpleAnimation;
-import gg.cristalix.enginex.color.palette.ButtonColor;
-import gg.cristalix.enginex.color.palette.MinecraftColor;
-import gg.cristalix.enginex.color.palette.Palette;
 import gg.cristalix.enginex.element.Container;
 import gg.cristalix.enginex.element.Rectangle;
 import gg.cristalix.enginex.element.Text;
@@ -20,9 +17,9 @@ import gg.cristalix.enginex.element.button.Button;
 import gg.cristalix.enginex.element.carved.CarvedRectangle;
 import gg.cristalix.enginex.element.carved.ProgressBar;
 import gg.cristalix.enginex.element.layout.type.HorizontalLayout;
+import gg.cristalix.enginex.element.layout.type.VerticalLayout;
 import gg.cristalix.enginex.element.scrollview.type.VerticalScrollView;
 import gg.cristalix.enginex.event.HoverEvent;
-import gg.cristalix.enginex.element.layout.type.VerticalLayout;
 import gg.cristalix.enginex.event.element.ButtonLeftActionEvent;
 import gg.cristalix.enginex.math.Relative;
 import gg.cristalix.enginex.math.V3;
@@ -55,13 +52,13 @@ public class GuideMenu extends AbstractMenu {
         this.stagesScroll = new VerticalScrollView<>(VerticalLayout.class)
                 .setSize(new V3(422 - 28 - 14, 606 - 28 - 14 - 38))
                 .setPos(new V3(14, 14));
-        stagesScroll.getBar().setColor(Palette.GREY_DARK_62);
-        stagesScroll.getHandle().setColor(Palette.GREY_62);
+        stagesScroll.getBar().setColor(AbstractMenu.SCROLL_BAR);
+        stagesScroll.getHandle().setColor(AbstractMenu.SCROLL_HANDLE);
         stagesScroll.getLayout().setSpacing(10);
 
         V3 buttonSize = new V3(422 - 28, 38);
         this.skipGuideButton = new Button("Пропустить обучение")
-                .setButtonColorInstant(ButtonColor.RED)
+                .setButtonColorInstant(AbstractMenu.DANGER_BUTTON)
                 .setSize(buttonSize)
                 .setPos(new V3(0, -14))
                 .setOriginAndAlign(Relative.BOTTOM);
@@ -126,7 +123,7 @@ public class GuideMenu extends AbstractMenu {
 
             Rectangle line = new Rectangle()
                     .setSize(new V3(422 - 28 - 14 - details.getInset().getX() * 2, 2))
-                    .setColor(Palette.GRAY_62);
+                    .setColor(AbstractMenu.TEXT_SECONDARY);
             details.addContent(line);
 
             for (RequirementData requirement : stage.getRequirements()) {
@@ -172,7 +169,7 @@ public class GuideMenu extends AbstractMenu {
                 .setFont(Font.MINECRAFT_FIVE)
                 .setOriginAndAlign(Relative.LEFT);
         Text requirementsText = new Text(String.format("%s/%s", completedRequirements, totalRequirements))
-                .setColor(MinecraftColor.MINECRAFT_7)
+                .setColor(AbstractMenu.TEXT_HINT)
                 .setOriginAndAlign(Relative.RIGHT);
         Container summaryContainer = new Container()
                 .setSize(new V3(422 - 28 - 14 - (16 + 8) - details.getInset().getX() * 2, 16))
@@ -191,13 +188,13 @@ public class GuideMenu extends AbstractMenu {
             boolean hover = event.isHover();
             SimpleAnimation.playColor(
                     requirementText,
-                    hover ? Palette.BLUE_LIGHT : Palette.WHITE,
+                    hover ? AbstractMenu.ACCENT_HOVER : AbstractMenu.TEXT_PRIMARY,
                     Animation.DEFAULT_ANIMATION_SPEED,
                     hover ? Animation.DEFAULT_OUT_ANIMATION : Animation.DEFAULT_IN_ANIMATION
             );
         });
         requirementText.registerEvent(DetailsContentSelectedEvent.class, event -> {
-            requirementText.setColor(event.isSelected() ? Palette.BLUE : (requirementText.isHover() ? Palette.BLUE_LIGHT : Palette.WHITE));
+            requirementText.setColor(event.isSelected() ? AbstractMenu.ACCENT : (requirementText.isHover() ? AbstractMenu.ACCENT_HOVER : AbstractMenu.TEXT_PRIMARY));
             selectRequirement(requirement);
         });
         details.addContent(requirementText);
@@ -214,7 +211,7 @@ public class GuideMenu extends AbstractMenu {
 //        description.getText().forEach((title, text) -> {
 //            Text titleTextElement = new Text(title)
 //                    .setFont(Font.MINECRAFT_FIVE)
-//                    .setColor(MinecraftColor.MINECRAFT_7)
+//                    .setColor(AbstractMenu.TEXT_HINT)
 //                    .setScale(1.24);
 //            Text textElement = new Text(text);
 //

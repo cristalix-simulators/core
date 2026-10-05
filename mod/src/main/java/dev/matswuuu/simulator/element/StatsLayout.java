@@ -6,7 +6,6 @@ import dev.matswuuu.simulator.random.IntRange;
 import dev.matswuuu.simulator.stat.Stat;
 import dev.matswuuu.simulator.stat.range.StatRange;
 import dev.matswuuu.simulator.stat.range.StatRangeSet;
-import gg.cristalix.enginex.color.palette.Palette;
 import gg.cristalix.enginex.element.AbstractElement;
 import gg.cristalix.enginex.element.Rectangle;
 import gg.cristalix.enginex.element.Text;
@@ -32,7 +31,7 @@ public class StatsLayout extends BlockElement<Mask> {
         this.layout = new GridLayout(LayoutPriority.VERTICAL);
 
         Mask mask = getContent()
-                .setOutlineColor(Palette.getOutlineColor(AbstractMenu.BACKGROUND_COLOR))
+                .setOutlineColor(AbstractMenu.outlineColor(AbstractMenu.BACKGROUND_COLOR))
                 .addChild(layout);
         layout.registerEvent(LayoutRescaleEvent.class, event -> mask.setSize(layout.getSize()));
     }
@@ -48,7 +47,7 @@ public class StatsLayout extends BlockElement<Mask> {
                 .setOriginAndAlign(Relative.RIGHT);
         return new Rectangle()
                 .setSize(new V3(titleElement.getMaxWidth(), 32))
-                .setColor(index % 2 == 0 ? Palette.GRAY_DARK_62 : Palette.GRAY_62)
+                .setColor(index % 2 == 0 ? AbstractMenu.ROW_BACKGROUND : AbstractMenu.ROW_BACKGROUND_ALTERNATE)
                 .addChild(keyText, valueText);
     }
 

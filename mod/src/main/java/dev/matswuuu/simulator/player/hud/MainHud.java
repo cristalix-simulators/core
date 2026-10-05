@@ -1,6 +1,7 @@
 package dev.matswuuu.simulator.player.hud;
 
 import dev.matswuuu.simulator.element.CompoundDisplay;
+import dev.matswuuu.simulator.element.menu.AbstractMenu;
 import dev.matswuuu.simulator.settings.KeyBind;
 import dev.matswuuu.simulator.visual.display.Display;
 import dev.xdark.clientapi.resource.ResourceLocation;
@@ -8,8 +9,6 @@ import gg.cristalix.enginex.Enginex;
 import gg.cristalix.enginex.animation.Animation;
 import gg.cristalix.enginex.animation.AnimationClip;
 import gg.cristalix.enginex.animation.simple.SimpleAnimation;
-import gg.cristalix.enginex.color.palette.ButtonColor;
-import gg.cristalix.enginex.color.palette.Palette;
 import gg.cristalix.enginex.element.Image;
 import gg.cristalix.enginex.element.Text;
 import gg.cristalix.enginex.element.button.Button;
@@ -28,12 +27,6 @@ import java.util.function.Function;
 
 public class MainHud extends VerticalLayout {
 
-    private static final ButtonColor BLACK_62 = new ButtonColor(
-            Palette.BLACK_62,
-            Palette.GRAY_DARK_86,
-            Palette.GRAY_MIDDLE_62,
-            Palette.GRAY_62
-    );
     private static final int SPACING = 4;
 
     private final CarvedRectangle infoCarved;
@@ -55,7 +48,7 @@ public class MainHud extends VerticalLayout {
                 .setOriginAndAlign(Relative.LEFT);
         this.infoCarved = new CarvedRectangle()
                 .setCarveSize(2)
-                .setColor(Palette.BLACK_62)
+                .setColor(AbstractMenu.SURFACE_DIM)
                 .setSize(new V3(364, 20 + infoDisplay.getSizeX()))
                 .addChild(infoDisplay, infoText)
                 .setAlpha(0);
@@ -141,7 +134,7 @@ public class MainHud extends VerticalLayout {
                 .setPos(new V3(-4, -4))
                 .setOriginAndAlign(Relative.BOTTOM_RIGHT);
         Button button = new Button()
-                .setButtonColor(BLACK_62)
+                .setButtonColor(AbstractMenu.HUD_BUTTON)
                 .setCarveSize(2)
                 .setSize(new V3(52, 52))
                 .addChild(image, bindText);

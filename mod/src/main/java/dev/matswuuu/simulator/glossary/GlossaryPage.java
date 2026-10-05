@@ -14,11 +14,10 @@ import dev.matswuuu.simulator.rare.Rarity;
 import dev.matswuuu.simulator.stat.range.StatRange;
 import dev.xdark.clientapi.render.font.Font;
 import gg.cristalix.enginex.color.Color;
-import gg.cristalix.enginex.color.palette.Palette;
 import gg.cristalix.enginex.element.*;
+import gg.cristalix.enginex.element.carved.CarvedRectangle;
 import gg.cristalix.enginex.element.layout.type.HorizontalLayout;
 import gg.cristalix.enginex.element.layout.type.VerticalLayout;
-import gg.cristalix.enginex.element.carved.CarvedRectangle;
 import gg.cristalix.enginex.element.scrollview.type.VerticalScrollView;
 import gg.cristalix.enginex.event.element.ButtonLeftActionEvent;
 import gg.cristalix.enginex.math.Relative;
@@ -239,7 +238,7 @@ public class GlossaryPage extends Container {
 
         return new Rectangle()
                 .setSize(new V3(766 - 28, 48))
-                .setColor(index % 2 == 0 ? Palette.GRAY_DARK_62 : Palette.GRAY_62)
+                .setColor(index % 2 == 0 ? AbstractMenu.ROW_BACKGROUND : AbstractMenu.ROW_BACKGROUND_ALTERNATE)
                 .addChild(display, nameText, valueText);
     }
 

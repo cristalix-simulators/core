@@ -1,9 +1,9 @@
 package dev.matswuuu.simulator.element;
 
+import dev.matswuuu.simulator.element.menu.AbstractMenu;
 import dev.matswuuu.simulator.element.tooltip.Tooltip;
 import dev.matswuuu.simulator.game.resource.GameResource;
 import gg.cristalix.enginex.color.Color;
-import gg.cristalix.enginex.color.palette.Palette;
 import gg.cristalix.enginex.element.AbstractElement;
 import gg.cristalix.enginex.element.Text;
 import gg.cristalix.enginex.element.layout.type.HorizontalLayout;
@@ -51,7 +51,7 @@ public class ResourceLayout extends HorizontalLayout {
                     .orElse(null);
             boolean enough = resource != null
                     && resource.getValue().greaterThanOrEqual(requiredResource.getValue());
-            addChild(getEntry(requiredResource, enough ? null : Palette.RED_LIGHT));
+            addChild(getEntry(requiredResource, enough ? null : AbstractMenu.DANGER_HOVER));
         }
     }
 

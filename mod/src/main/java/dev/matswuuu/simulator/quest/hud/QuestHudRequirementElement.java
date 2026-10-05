@@ -1,7 +1,7 @@
 package dev.matswuuu.simulator.quest.hud;
 
+import dev.matswuuu.simulator.element.menu.AbstractMenu;
 import dev.matswuuu.simulator.quest.payload.QuestHudPayload;
-import gg.cristalix.enginex.color.palette.Palette;
 import gg.cristalix.enginex.element.Text;
 import gg.cristalix.enginex.element.carved.ProgressBar;
 import gg.cristalix.enginex.element.layout.type.VerticalLayout;
@@ -25,7 +25,7 @@ public class QuestHudRequirementElement extends VerticalLayout {
                 .setCarveSize(2)
                 .setSize(new V3(WIDTH, 8))
                 .setOriginAndAlign(Relative.BOTTOM);
-        progressBar.getBar().setColor(Palette.GREEN);
+        progressBar.getBar().setColor(AbstractMenu.SUCCESS);
 
         setSpacing(10);
         addChild(nameText, progressBar, completionText);

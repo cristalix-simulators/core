@@ -1,11 +1,11 @@
 package dev.matswuuu.simulator.element.graph;
 
+import dev.matswuuu.simulator.element.menu.AbstractMenu;
 import dev.xdark.clientapi.opengl.GlStateManager;
 import dev.xdark.clientapi.render.BufferBuilder;
 import dev.xdark.clientapi.render.DefaultVertexFormats;
 import dev.xdark.clientapi.render.Tessellator;
 import gg.cristalix.enginex.Enginex;
-import gg.cristalix.enginex.color.palette.Palette;
 import gg.cristalix.enginex.math.V3;
 import org.lwjgl.opengl.GL11;
 
@@ -117,7 +117,7 @@ public class GraphGridRenderer {
     /** One draw per row: the wave gives every row its own {@code glPointSize}. */
     private void drawDots(Tessellator tessellator, BufferBuilder buffer, V3 viewSize,
                           V3 pos, double step, double alpha) {
-        Palette.GREY_MIDDLE.apply(DOT_ALPHA * alpha);
+        AbstractMenu.OVERLAY_BACKGROUND.apply(DOT_ALPHA * alpha);
         GlStateManager.translate(pos.getX() % step, pos.getY() % step, 0);
 
         double waveY = wave * viewSize.getY();

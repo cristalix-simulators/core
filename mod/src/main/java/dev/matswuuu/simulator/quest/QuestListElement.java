@@ -10,8 +10,6 @@ import dev.xdark.clientapi.render.font.Font;
 import gg.cristalix.enginex.animation.Animation;
 import gg.cristalix.enginex.animation.simple.SimpleAnimation;
 import gg.cristalix.enginex.color.Color;
-import gg.cristalix.enginex.color.palette.MinecraftColor;
-import gg.cristalix.enginex.color.palette.Palette;
 import gg.cristalix.enginex.element.Container;
 import gg.cristalix.enginex.element.Rectangle;
 import gg.cristalix.enginex.element.Text;
@@ -43,7 +41,7 @@ public class QuestListElement extends CarvedRectangle {
 
     private final VerticalScrollView<VerticalLayout> branchesScroll;
     private DetailsElement activeDetails;
-    private Color selectedColor = Palette.BLUE;
+    private Color selectedColor = AbstractMenu.ACCENT;
     private Container selectedRow;
     private DetailsElement selectedDetails;
     @Setter
@@ -61,8 +59,8 @@ public class QuestListElement extends CarvedRectangle {
         this.branchesScroll = new VerticalScrollView<>(VerticalLayout.class)
                 .setPos(new V3(PADDING, PADDING))
                 .setDisableBarOnInactive(true);
-        branchesScroll.getBar().setColor(Palette.GRAY_DARK_62);
-        branchesScroll.getHandle().setColor(Palette.GRAY_62);
+        branchesScroll.getBar().setColor(AbstractMenu.SCROLL_BAR);
+        branchesScroll.getHandle().setColor(AbstractMenu.SCROLL_HANDLE);
         branchesScroll.getLayout().setSpacing(SPACING);
         branchesScroll.registerEvent(PostRenderEvent.class, event -> syncScrollBarSlot());
         addChild(branchesScroll);
@@ -134,7 +132,7 @@ public class QuestListElement extends CarvedRectangle {
 
             Rectangle separator = new Rectangle()
                     .setSize(new V3(rowWidth(details), SEPARATOR_HEIGHT))
-                    .setColor(Palette.GRAY_62);
+                    .setColor(AbstractMenu.TEXT_SECONDARY);
             details.getContentLayout().addChild(separator);
 
             for (QuestData quest : branch.getQuests().values()) {
@@ -236,10 +234,10 @@ public class QuestListElement extends CarvedRectangle {
         // Only a locked branch is dimmed. An available one keeps the color the text comes with,
         // so a default this class never chose is not pinned here.
         if (!branch.isAvailable()) {
-            nameText.setColor(Palette.GRAY_62);
+            nameText.setColor(AbstractMenu.TEXT_SECONDARY);
         }
         Text questsText = new Text(String.format("%s/%s", completed, total))
-                .setColor(MinecraftColor.MINECRAFT_7)
+                .setColor(AbstractMenu.TEXT_HINT)
                 .setOriginAndAlign(Relative.RIGHT);
         return new Container()
                 .setSize(new V3(summaryWidth(details), SUMMARY_HEIGHT))
@@ -265,7 +263,7 @@ public class QuestListElement extends CarvedRectangle {
             boolean hover = event.isHover();
             SimpleAnimation.playColor(
                     label,
-                    hover ? Palette.BLUE_LIGHT : Palette.WHITE,
+                    hover ? AbstractMenu.ACCENT_HOVER : AbstractMenu.TEXT_PRIMARY,
                     Animation.DEFAULT_ANIMATION_SPEED,
                     hover ? Animation.DEFAULT_OUT_ANIMATION : Animation.DEFAULT_IN_ANIMATION
             );
@@ -283,7 +281,7 @@ public class QuestListElement extends CarvedRectangle {
                         onQuestDeselected.accept(quest);
                     }
                 }
-                label.setColor(row.isHover() ? Palette.BLUE_LIGHT : Palette.WHITE);
+                label.setColor(row.isHover() ? AbstractMenu.ACCENT_HOVER : AbstractMenu.TEXT_PRIMARY);
             }
         });
         return row;

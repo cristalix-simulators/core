@@ -7,7 +7,6 @@ import dev.matswuuu.simulator.game.GameObject;
 import dev.matswuuu.simulator.game.resource.GameResource;
 import dev.matswuuu.simulator.number.BigNumber;
 import dev.matswuuu.simulator.tutorial.TutorialHintElement;
-import gg.cristalix.enginex.color.palette.Palette;
 import gg.cristalix.enginex.element.Container;
 import gg.cristalix.enginex.element.layout.type.GridLayout;
 import gg.cristalix.enginex.element.layout.type.HorizontalLayout;
@@ -59,12 +58,12 @@ public class ShopMenu extends AbstractMenu {
 
         VerticalLayout rightLayout = new VerticalLayout()
                 .setInset(14)
-                .setColor(BACKGROUND_COLOR)
+                .setColor(AbstractMenu.BACKGROUND_COLOR)
                 .addChild(infoHint);
         this.leftBlock = new VerticalLayout()
                 .setInset(14)
                 .setSpacing(14)
-                .setColor(BACKGROUND_COLOR);
+                .setColor(AbstractMenu.BACKGROUND_COLOR);
 
         HorizontalLayout layout = new HorizontalLayout()
                 .setSpacing(14)
@@ -119,9 +118,9 @@ public class ShopMenu extends AbstractMenu {
         productScroll = new VerticalScrollView<>(GridLayout.class)
                 .setSize(new V3(LEFT_WIDTH - 14, 526 + (categorySwitcher.isEnabled() ? 0 : 38 + 14)));
         productScroll.getHandle()
-                .setColor(Palette.GREY_62);
+                .setColor(AbstractMenu.SCROLL_HANDLE);
         productScroll.getBar()
-                .setColor(Palette.GREY_DARK_62);
+                .setColor(AbstractMenu.SCROLL_BAR);
         productScroll.getLayout()
                 .setColumns(1)
                 .setRows(5)

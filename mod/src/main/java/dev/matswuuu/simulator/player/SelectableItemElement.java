@@ -2,13 +2,13 @@ package dev.matswuuu.simulator.player;
 
 import dev.matswuuu.simulator.element.CompoundDisplay;
 import dev.matswuuu.simulator.element.HasRarityElement;
+import dev.matswuuu.simulator.element.menu.AbstractMenu;
 import dev.matswuuu.simulator.element.tooltip.Tooltip;
 import dev.matswuuu.simulator.game.CountableItem;
 import dev.matswuuu.simulator.game.GameObject;
 import dev.matswuuu.simulator.number.BigNumber;
 import dev.matswuuu.simulator.rare.HasRarity;
 import gg.cristalix.enginex.animation.Animation;
-import gg.cristalix.enginex.color.palette.ButtonColor;
 import gg.cristalix.enginex.element.Text;
 import gg.cristalix.enginex.element.button.Button;
 import gg.cristalix.enginex.event.HoverEvent;
@@ -25,8 +25,6 @@ import org.lwjgl.input.Keyboard;
 import org.lwjgl.input.Mouse;
 
 public class SelectableItemElement<T extends GameObject> extends Button {
-
-    private static final ButtonColor DELETION_COLOR = ButtonColor.RED_62;
 
     private final CompoundDisplay display;
     private final SelectablePage<T> page;
@@ -172,7 +170,7 @@ public class SelectableItemElement<T extends GameObject> extends Button {
         this.markedForDeletion = markedForDeletion;
         Animation.stop(genericThis, "change_color");
         if (markedForDeletion) {
-            setButtonColorInstant(DELETION_COLOR);
+            setButtonColorInstant(AbstractMenu.REMOVE_BUTTON);
         } else {
             setButtonColorInstant(HasRarityElement.COLOR);
         }

@@ -4,11 +4,10 @@ import dev.matswuuu.message.MessageService;
 import dev.matswuuu.simulator.SimulatorTexture;
 import dev.matswuuu.simulator.element.CompoundDisplay;
 import dev.matswuuu.simulator.element.RarityHighlight;
+import dev.matswuuu.simulator.element.menu.AbstractMenu;
 import dev.matswuuu.simulator.element.tooltip.Tooltip;
 import dev.matswuuu.simulator.lootbox.payload.BanLootBoxRewardPayload;
 import gg.cristalix.enginex.color.Color;
-import gg.cristalix.enginex.color.palette.ButtonColor;
-import gg.cristalix.enginex.color.palette.Palette;
 import gg.cristalix.enginex.element.Image;
 import gg.cristalix.enginex.element.Text;
 import gg.cristalix.enginex.element.button.Button;
@@ -49,7 +48,7 @@ public class RewardPreviewElement extends Button {
         CarvedRectangle probabilityCarved = new CarvedRectangle()
                 .setCarveCorners(false, false, true, true)
                 .setCarveOutlines(false, false, false, false)
-                .setColor(Palette.BLACK_62)
+                .setColor(AbstractMenu.SURFACE_DIM)
                 .setSize(new V3(SIZE.getX() - 4, 30))
                 .setPosY(-2)
                 .setOriginAndAlign(Relative.BOTTOM)
@@ -66,7 +65,7 @@ public class RewardPreviewElement extends Button {
 
         setOutlineGradientHeight(0.15);
         setOutlineGradientColor(rarityColor);
-        setButtonColor(ButtonColor.GRAY_62);
+        setButtonColor(AbstractMenu.NEUTRAL_BUTTON);
         setSize(SIZE);
         setOriginAndAlign(Relative.CENTER);
         addChild(compoundDisplay, probabilityCarved, banImage, rarityHighlight);

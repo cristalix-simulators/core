@@ -1,7 +1,6 @@
 package dev.matswuuu.simulator.element;
 
 import dev.matswuuu.simulator.element.menu.AbstractMenu;
-import gg.cristalix.enginex.color.palette.Palette;
 import gg.cristalix.enginex.element.Text;
 import gg.cristalix.enginex.element.carved.CarvedRectangle;
 import gg.cristalix.enginex.event.input.MouseLeftClickEvent;
@@ -135,13 +134,13 @@ public class OrdinalCheckmarkElement extends CarvedRectangle {
     private void updateVisuals() {
         boolean selected = isSelected();
         checkmarkText.setValue(selected ? CHECKED : UNCHECKED);
-        checkmarkText.setColor(selected ? Palette.GREEN : Palette.WHITE);
+        checkmarkText.setColor(selected ? AbstractMenu.SUCCESS : AbstractMenu.TEXT_PRIMARY);
         if (selected) {
             orderText.setValue(String.valueOf(order));
-            orderText.setColor(Palette.GREEN);
+            orderText.setColor(AbstractMenu.SUCCESS);
         } else {
             orderText.setValue("");
-            orderText.setColor(Palette.WHITE);
+            orderText.setColor(AbstractMenu.TEXT_PRIMARY);
         }
     }
 }

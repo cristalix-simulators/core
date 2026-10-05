@@ -1,7 +1,7 @@
 package dev.matswuuu.simulator.element.block;
 
+import dev.matswuuu.simulator.element.menu.AbstractMenu;
 import dev.xdark.clientapi.render.font.Font;
-import gg.cristalix.enginex.color.palette.Palette;
 import gg.cristalix.enginex.element.Rectangle;
 import gg.cristalix.enginex.element.Text;
 import gg.cristalix.enginex.element.layout.type.HorizontalLayout;
@@ -24,7 +24,7 @@ public class TitleElement extends Mask {
         this.text = new Text()
                 .setFont(Font.MINECRAFT_FIVE);
         Rectangle line = new Rectangle()
-                .setColor(Palette.GRAY_28);
+                .setColor(AbstractMenu.SURFACE_DIVIDER);
         this.line1 = line.clone();
         this.line2 = line.clone();
 

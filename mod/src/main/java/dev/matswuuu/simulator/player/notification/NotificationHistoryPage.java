@@ -2,12 +2,12 @@ package dev.matswuuu.simulator.player.notification;
 
 import dev.matswuuu.simulator.SimulatorMod;
 import dev.matswuuu.simulator.SimulatorTexture;
+import dev.matswuuu.simulator.element.menu.AbstractMenu;
 import dev.matswuuu.simulator.notification.Notification;
 import dev.matswuuu.simulator.notification.NotificationService;
-import dev.matswuuu.simulator.player.PageIconElement;
 import dev.matswuuu.simulator.player.InventoryMenu;
 import dev.matswuuu.simulator.player.InventoryPage;
-import gg.cristalix.enginex.color.palette.Palette;
+import dev.matswuuu.simulator.player.PageIconElement;
 import gg.cristalix.enginex.element.Container;
 import gg.cristalix.enginex.element.Text;
 import gg.cristalix.enginex.element.button.Button;
@@ -52,9 +52,9 @@ public class NotificationHistoryPage extends InventoryPage {
         this.scroll = new LazyVerticalScrollView<>(VerticalLayout.class)
                 .setPos(new V3(0, 38 + 10));
         scroll.getHandle()
-                .setColor(Palette.GREY_62);
+                .setColor(AbstractMenu.SCROLL_HANDLE);
         scroll.getBar()
-                .setColor(Palette.GREY_DARK_62);
+                .setColor(AbstractMenu.SCROLL_BAR);
         scroll.getLayout()
                 .setSpacing(10);
         scroll.setHasMoreData(() -> {

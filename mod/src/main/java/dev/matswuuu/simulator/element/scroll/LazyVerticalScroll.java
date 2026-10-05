@@ -1,6 +1,6 @@
 package dev.matswuuu.simulator.element.scroll;
 
-import gg.cristalix.enginex.color.palette.Palette;
+import dev.matswuuu.simulator.element.menu.AbstractMenu;
 import gg.cristalix.enginex.element.AbstractElement;
 import gg.cristalix.enginex.element.Text;
 import gg.cristalix.enginex.element.layout.type.GridLayout;
@@ -43,10 +43,10 @@ public class LazyVerticalScroll extends LazyVerticalScrollView<GridLayout> {
 
     @Override
     protected void setupHandleBar() {
-        bar.setColor(Palette.GREY_DARK_62)
+        bar.setColor(AbstractMenu.SCROLL_BAR)
                 .setSize(new V3(4, getSize().getY()))
                 .setOriginAndAlign(Relative.TOP_RIGHT);
-        handle.setColor(Palette.GREY_62)
+        handle.setColor(AbstractMenu.SCROLL_HANDLE)
                 .setOriginAndAlign(Relative.TOP)
                 .setSize(bar.getSize());
         needHandlePos = handle.getSize().getY() / 2;

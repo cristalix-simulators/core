@@ -11,7 +11,6 @@ import dev.matswuuu.simulator.requirement.RequirementDescription;
 import dev.matswuuu.simulator.reward.RewardDescription;
 import gg.cristalix.enginex.animation.Animation;
 import gg.cristalix.enginex.animation.simple.SimpleAnimation;
-import gg.cristalix.enginex.color.palette.Palette;
 import gg.cristalix.enginex.element.Rectangle;
 import gg.cristalix.enginex.element.Text;
 import gg.cristalix.enginex.element.carved.CarvedRectangle;
@@ -52,7 +51,7 @@ public class QuestInfoModal extends AbstractModal {
         // the whole card: here both states are live actions, so the glyph stays clickable either
         // way. Enablement is reserved for whether a HUD card exists at all, which setData decides.
         this.pinText = new Text(UNPIN_GLYPH)
-                .setColor(Palette.WHITE)
+                .setColor(AbstractMenu.TEXT_PRIMARY)
                 .setPos(new V3(-14, 0))
                 .setOriginAndAlign(Relative.RIGHT);
         // One-arg setTooltip on purpose: the two-arg overload's boolean is isTooltipChatScreenOnly,
@@ -68,14 +67,14 @@ public class QuestInfoModal extends AbstractModal {
             boolean hover = event.isHover();
             SimpleAnimation.playColor(
                     pinText,
-                    hover ? Palette.GRAY_LIGHT : Palette.WHITE,
+                    hover ? AbstractMenu.TEXT_HOVER : AbstractMenu.TEXT_PRIMARY,
                     Animation.DEFAULT_ANIMATION_SPEED,
                     hover ? Animation.DEFAULT_OUT_ANIMATION : Animation.DEFAULT_IN_ANIMATION
             );
         });
 
         Mask requirementMask = new Mask()
-                .setOutlineColor(Palette.getOutlineColor(AbstractMenu.BACKGROUND_COLOR))
+                .setOutlineColor(AbstractMenu.outlineColor(AbstractMenu.BACKGROUND_COLOR))
                 .addChild(requirementLayout);
         requirementLayout.registerEvent(LayoutRescaleEvent.class,
                 event -> requirementMask.setSize(requirementLayout.getSize()));
@@ -154,7 +153,7 @@ public class QuestInfoModal extends AbstractModal {
                     .setOriginAndAlign(Relative.RIGHT);
             Rectangle entry = new Rectangle()
                     .setSize(new V3(WIDTH, 32))
-                    .setColor(index % 2 == 0 ? Palette.GRAY_DARK_62 : Palette.GRAY_62)
+                    .setColor(index % 2 == 0 ? AbstractMenu.ROW_BACKGROUND : AbstractMenu.ROW_BACKGROUND_ALTERNATE)
                     .addChild(keyText, valueText);
             requirementLayout.addChild(entry);
         }

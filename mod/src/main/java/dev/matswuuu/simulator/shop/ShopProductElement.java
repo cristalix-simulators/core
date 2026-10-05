@@ -13,8 +13,6 @@ import dev.matswuuu.simulator.number.BigNumber;
 import dev.matswuuu.simulator.rare.HasRarity;
 import dev.xdark.clientapi.render.font.Font;
 import gg.cristalix.enginex.color.Color;
-import gg.cristalix.enginex.color.palette.MinecraftColor;
-import gg.cristalix.enginex.color.palette.Palette;
 import gg.cristalix.enginex.element.Container;
 import gg.cristalix.enginex.element.Rectangle;
 import gg.cristalix.enginex.element.Text;
@@ -61,8 +59,8 @@ public class ShopProductElement extends Button {
         this.quantityCarved = new CarvedRectangle()
                 .setCarveCorners(false, false, false, true)
                 .setCarveOutlines(true, false, false, false)
-                .setColor(Palette.BLACK_28)
-                .setOutlineColor(Palette.GRAY_28)
+                .setColor(AbstractMenu.SURFACE_ICON_BACKDROP)
+                .setOutlineColor(AbstractMenu.OUTLINE_MUTED)
                 .setSize(new V3(0, 32))
                 .setPos(new V3(getOutline(), -getOutline()))
                 .setOriginAndAlign(Relative.BOTTOM_LEFT)
@@ -71,7 +69,7 @@ public class ShopProductElement extends Button {
                 .addChild(display, quantityCarved);
 
         this.separator = new Rectangle()
-                .setColor(Palette.GRAY_28)
+                .setColor(AbstractMenu.SURFACE_DIVIDER)
                 .setSizeX(2);
 
         Text nameText = new Text(gameObject.getDisplayName())
@@ -84,7 +82,7 @@ public class ShopProductElement extends Button {
         Text descriptionText = new Text(TextUtil.truncateMessage(description, 360, false))
                 .setLineHeight(18)
                 .setClientAutoSkip(200)
-                .setColor(MinecraftColor.MINECRAFT_7);
+                .setColor(AbstractMenu.TEXT_HINT);
         this.textLayout = new VerticalLayout()
                 .setSpacing(8)
                 .setPos(new V3(10, 10))
