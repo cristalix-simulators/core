@@ -39,6 +39,12 @@ public class Tooltip extends AbstractTooltip<VerticalLayout> {
     private final AbstractLayout<?> layout;
     private final Text descriptionText;
 
+    /**
+     * What {@link #lastContent} is compared against to decide whether {@link #setData} has new
+     * content; null until the first update has rendered something.
+     */
+    private String lastContent;
+
     private Tooltip() {
         super(new VerticalLayout());
 
@@ -89,6 +95,12 @@ public class Tooltip extends AbstractTooltip<VerticalLayout> {
     private void setData(String displayName,
                         List<String> lore,
                         String description) {
+        String content = buildContentKey(displayName, lore, description);
+        if (content.equals(lastContent)) {
+            return;
+        }
+        lastContent = content;
+
         nameText.setValue(displayName);
 
         characteristicsLayout.clearChildren();
@@ -109,6 +121,21 @@ public class Tooltip extends AbstractTooltip<VerticalLayout> {
         x = Math.max(x, MIN_SIZE.getX());
         nameCarved.setSize(new V3(x + 28, nameText.getScaledSizeY() + 28));
         descriptionText.setAutoSkip(x);
+    }
+
+    /**
+     * Everything {@link #setData} renders as one string: the name, the lore lines, and the
+     * description, joined so that a different split across them cannot produce the same key.
+     */
+    private static String buildContentKey(String displayName, List<String> lore, String description) {
+        StringBuilder builder = new StringBuilder(displayName);
+        if (lore != null) {
+            for (String characteristic : lore) {
+                builder.append(characteristic);
+            }
+        }
+        builder.append(description);
+        return builder.toString();
     }
 
 }
