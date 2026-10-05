@@ -492,7 +492,7 @@ aliens:
 ```
 
 > `name` references a stat registered in `simulator.stat`; its `displayName` and
-> optional `textureDisplay` are resolved from there server-side, so ranges no
+> optional `textDisplay` are resolved from there server-side, so ranges no
 > longer repeat them.
 
 

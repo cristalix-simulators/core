@@ -71,7 +71,7 @@ public class StatService {
             getStatDefinition(range.getName()).ifPresentOrElse(
                     statDefinition -> {
                         range.setDisplayName(statDefinition.getDisplayName());
-                        range.setTextureDisplay(statDefinition.getTextureDisplay());
+                        range.setTextDisplay(statDefinition.getTextDisplay());
                     },
                     () -> log.warn("No stat found for name: {}", range.getName())
             );
@@ -121,7 +121,7 @@ public class StatService {
         getStatDefinition(stat.getName()).ifPresentOrElse(
                 statDefinition -> {
                     stat.setDisplayName(statDefinition.getDisplayName());
-                    stat.setTextureDisplay(statDefinition.getTextureDisplay());
+                    stat.setTextDisplay(statDefinition.getTextDisplay());
                 },
                 () -> log.warn("No stat found for name: {}", stat.getName())
         );

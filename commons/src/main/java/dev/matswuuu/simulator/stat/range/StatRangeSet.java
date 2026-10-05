@@ -44,7 +44,7 @@ public class StatRangeSet {
             // subclass guards the type itself in supports().
             StatRange range = found.get();
             stat.setDisplayName(range.getDisplayName());
-            stat.setTextureDisplay(range.getTextureDisplay());
+            stat.setTextDisplay(range.getTextDisplay());
             range.normalize(stat);
         }
     }

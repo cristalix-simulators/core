@@ -229,7 +229,7 @@ public class GlossaryPage extends Container {
                 .setSize(new V3(32, 32))
                 .setPos(new V3(14, 0))
                 .setOriginAndAlign(Relative.LEFT)
-                .apply(statRange.getTextureDisplay());
+                .apply(statRange.getTextDisplay());
         Text nameText = new Text(statRange.getDisplayName())
                 .setPos(new V3(display.getPosX() + display.getSizeX() + 14, 0))
                 .setOriginAndAlign(Relative.LEFT);

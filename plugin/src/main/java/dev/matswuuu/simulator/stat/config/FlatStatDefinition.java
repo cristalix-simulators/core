@@ -10,7 +10,7 @@ public class FlatStatDefinition extends StatDefinition {
         FlatStat stat = new FlatStat();
         stat.setName(getName());
         stat.setDisplayName(getDisplayName());
-        stat.setTextureDisplay(getTextureDisplay());
+        stat.setTextDisplay(getTextDisplay());
         stat.setValue(getDefaultValue());
         return stat;
     }
