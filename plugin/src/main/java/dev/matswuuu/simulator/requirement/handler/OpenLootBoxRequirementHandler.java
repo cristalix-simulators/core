@@ -24,9 +24,12 @@ public class OpenLootBoxRequirementHandler
     @Override
     public RequirementDescription getDescription(RequirementContext context,
                                                  OpenLootBoxRequirement requirement) {
-        ServerLootBox lootBox = lootBoxService.getLootBox(requirement.getLootBoxId())
+        // The first entry is the box the requirement is written about; the rest are the same case in
+        // another currency and would only repeat this title.
+        String lootBoxId = requirement.getLootBoxIds().get(0);
+        ServerLootBox lootBox = lootBoxService.getLootBox(lootBoxId)
                 .orElseThrow(() -> new IllegalStateException(
-                        "No loot box found for id: %s".formatted(requirement.getLootBoxId())));
+                        "No loot box found for id: %s".formatted(lootBoxId)));
         String title = lootBox.getSettings().getTitle();
         return RequirementDescription.builder()
                 .displayName("Откройте кейс §a«%s»§r".formatted(title))

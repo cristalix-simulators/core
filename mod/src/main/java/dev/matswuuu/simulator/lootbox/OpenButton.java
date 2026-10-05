@@ -20,7 +20,9 @@ public class OpenButton extends Button {
             LootBox lootBox = menu.getLootBox();
             if (lootBox.isDonate()) {
                 DonateModal donateModal = menu.getDonateModal();
-                donateModal.load(lootBox.getDonateProductId(), menu.getSelectedCount());
+                // Confirmation only: `menu::unbox` is what charges the player, server-side, inside
+                // the roll. Buying from the modal as well would bill the same loot box twice.
+                donateModal.load(lootBox.getDonateProductId(), menu.getSelectedCount(), true);
                 donateModal.setOnSuccessPurchase(menu::unbox);
                 donateModal.open();
             } else {

@@ -31,6 +31,19 @@ public class DonateModal extends AbstractModal {
     private int count;
     private String requestChannel = "sim:donate-buy";
     private Supplier<Object> requestPaylodSupplier = () -> new BuyDonateProductPayload(productId, count);
+    /**
+     * Whether confirming only runs {@link #onSuccessPurchase} instead of buying the product here.
+     *
+     * <p>For an action that charges the player itself, buying from this modal as well would charge
+     * twice for one click: the loot box open is the case, its price is billed by the roll the
+     * confirmation triggers, and this modal exists to show that price and take the confirmation
+     * before it.
+     *
+     * <p>Set per {@link #load} rather than once, because one modal instance is reused for both roles:
+     * opening a loot box confirms without buying, while buying an option (x3/x5/fast/auto) through
+     * the very same modal does buy.
+     */
+    private boolean confirmOnly;
     private Runnable onSuccessPurchase;
 
     @Getter
@@ -91,15 +104,19 @@ public class DonateModal extends AbstractModal {
     }
 
     private void proceedPurchase() {
+        if (confirmOnly) {
+            succeed();
+            return;
+        }
+
         MessageService.get().sendAndAwait(
                 requestChannel,
                 requestPaylodSupplier.get(),
                 "sim:donate-buy-r",
                 BuyDonateProductPayload.class
         ).whenComplete((response, throwable) -> {
-            closeInstant();
-
             if (throwable != null) {
+                closeInstant();
                 ((AbstractMenu) getScreen()).raiseError("§cПроизошла непредвиденная ошибка");
                 LoggerUtils.error("Unexpected error while loading donate product", throwable);
                 return;
@@ -107,15 +124,22 @@ public class DonateModal extends AbstractModal {
 
             String errorMessage = response.getErrorMessage();
             if (errorMessage != null && !errorMessage.isEmpty()) {
+                closeInstant();
                 ((AbstractMenu) getScreen()).raiseError("§c" + errorMessage);
                 return;
             }
 
-            SoundPlayer.play(Sound.RANDOM_ORB);
-            if (onSuccessPurchase != null) {
-                onSuccessPurchase.run();
-            }
+            succeed();
         });
+    }
+
+    private void succeed() {
+        closeInstant();
+
+        SoundPlayer.play(Sound.RANDOM_ORB);
+        if (onSuccessPurchase != null) {
+            onSuccessPurchase.run();
+        }
     }
 
     public void setData(String displayName,
@@ -144,8 +168,18 @@ public class DonateModal extends AbstractModal {
     }
 
     public CompletableFuture<RequestDonateProductPayload> load(String productId, int count) {
+        return load(productId, count, false);
+    }
+
+    /**
+     * Shows the product as {@link #load(String, int)} does, but confirming runs
+     * {@link #onSuccessPurchase} without buying the product here. The caller has to charge for the
+     * action it triggers, and it has to do so on its own terms rather than by trusting this modal.
+     */
+    public CompletableFuture<RequestDonateProductPayload> load(String productId, int count, boolean confirmOnly) {
         this.productId = productId;
         this.count = count;
+        this.confirmOnly = confirmOnly;
 
         setLoading(true);
         confirmationElement.setEnabled(false);

@@ -21,8 +21,7 @@ public class RebirthMenuManager implements Bean {
                     RequirementData mainRequirement = payload.getMainRequirement();
                     if (mainRequirement != null) {
                         rebirthMenu.setMainRequirement(
-                                mainRequirement.getDescription().getDisplayName(),
-                                mainRequirement.getProgress(),
+                                mainRequirement,
                                 payload.getApproximateRebirthLeftMillis()
                         );
                     }
@@ -35,11 +34,7 @@ public class RebirthMenuManager implements Bean {
                             canReborn = false;
                         }
 
-                        RequirementDescription description = requirement.getDescription();
-                        rebirthMenu.addRequirement(
-                                description.getDisplayName(),
-                                requirement.getProgress()
-                        );
+                        rebirthMenu.addRequirement(requirement);
                     }
                     rebirthMenu.setCanReborn(canReborn);
 
