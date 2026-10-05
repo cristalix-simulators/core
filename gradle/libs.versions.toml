@@ -7,7 +7,7 @@ jakarta-validation = "3.1.1"
 # Must track the Log4j the server jar ships; plugin/build.gradle.kts uses it for the logging tests.
 log4j = "2.25.3"
 
-enginex = "5.17.7"
+enginex = "5.17.10"
 
 diamondpaper = "1.5.4"
 bukkit-api = "1.17.0"
