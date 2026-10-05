@@ -5,6 +5,7 @@ import dev.matswuuu.simulator.donate.config.DonateConfig;
 import dev.matswuuu.simulator.donate.config.DonateProductProperties;
 import dev.matswuuu.simulator.notification.NotificationService;
 import dev.matswuuu.simulator.player.SimulatorPlayer;
+import dev.matswuuu.simulator.util.NumberUtils;
 import lombok.extern.slf4j.Slf4j;
 import org.bukkit.entity.Player;
 import ru.cristalix.core.coupons.ICouponsService;
@@ -129,9 +130,19 @@ public class DonateService {
         return getPrice(simulatorPlayer, price);
     }
 
+    /**
+     * The amount a product costs this player, which is what the invoice bills and what every client
+     * screen quotes.
+     *
+     * <p>Delegated to {@link NumberUtils#getDiscountedPrice(int, double)} rather than computed here.
+     * The two are not interchangeable: this used to read {@code price - (int) (price * discount)},
+     * which truncates the <em>discount</em> instead of the result, so it rounded the discount down and
+     * the price up — a 199 crystal product at 10% off quoted 179 on screen and billed 180. The client
+     * cannot be made to quote that, and it should not have to: the client runs the very same helper
+     * this now runs, so the menu, the donation modal and the invoice all read one formula.
+     */
     public int getPrice(SimulatorPlayer simulatorPlayer, int price) {
-        double discount = getDiscount(simulatorPlayer);
-        return price - (int) (price * discount);
+        return NumberUtils.getDiscountedPrice(price, getDiscount(simulatorPlayer));
     }
 
     public boolean isLimitReached(SimulatorPlayer simulatorPlayer, String id) {
