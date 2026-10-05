@@ -20,6 +20,7 @@ import org.bukkit.Bukkit;
 import org.bukkit.entity.Player;
 import ru.cristalix.core.network.Capability;
 import ru.cristalix.core.network.ISocketClient;
+import ru.cristalix.core.tab.ITabService;
 
 import java.util.*;
 import java.util.concurrent.CompletableFuture;
@@ -31,9 +32,12 @@ public class BoosterService {
     private final Map<String, Booster> runningBoosters = new HashMap<>();
     private final Map<String, gg.cristalix.wada.component.booster.data.Booster> wadaBoosters = new HashMap<>();
     private final ISocketClient socketClient;
+    private final ITabService tabService;
 
-    public BoosterService(ISocketClient socketClient) {
+    public BoosterService(ISocketClient socketClient,
+                          ITabService tabService) {
         this.socketClient = socketClient;
+        this.tabService = tabService;
     }
 
     public void registerBoosterHandler(BoosterHandler boosterHandler) {
@@ -262,21 +266,26 @@ public class BoosterService {
     private void thx(UUID thankedId, UUID buyerId) {
         SimulatorPlayer thanked = SimulatorPlayer.get(thankedId);
         if (thanked != null) {
-            NotificationService.send(thanked, new Notification()
-                    .setMessage("§7Вы поблагодарили игрока §a%s§7 за бустеры!".formatted(playerName(buyerId)))
-                    .setStoreInHistory(true));
+            getPlayerName(thankedId).thenAccept(playerName -> {
+                NotificationService.send(thanked, new Notification()
+                        .setMessage("§7Вы поблагодарили игрока §a%s§7 за бустеры!".formatted(playerName))
+                        .setStoreInHistory(true));
+            });
         }
 
         SimulatorPlayer buyer = SimulatorPlayer.get(buyerId);
         if (buyer != null) {
-            NotificationService.send(buyer, new Notification()
-                    .setMessage("§7Вас поблагодарил игрок §a%s§7 за бустеры!".formatted(playerName(thankedId))));
+            getPlayerName(thankedId).thenAccept(playerName -> {
+                NotificationService.send(buyer, new Notification()
+                        .setMessage("§7Вас поблагодарил игрок §a%s§7 за бустеры!".formatted(playerName)));
+            });
         }
     }
 
-    private String playerName(UUID playerId) {
-        String name = Bukkit.getOfflinePlayer(playerId).getName();
-        return name == null ? playerId.toString() : name;
+    private CompletableFuture<String> getPlayerName(UUID playerId) {
+        return tabService.getTabView(playerId)
+                .getFormattedComponent(playerId)
+                .thenApply(component -> component.toLegacyText());
     }
 
 }
