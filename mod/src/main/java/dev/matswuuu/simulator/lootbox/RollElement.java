@@ -1,10 +1,10 @@
 package dev.matswuuu.simulator.lootbox;
 
+import dev.matswuuu.simulator.element.menu.AbstractMenu;
 import dev.matswuuu.simulator.util.RandomUtils;
 import gg.cristalix.enginex.animation.Animation;
 import gg.cristalix.enginex.animation.AnimationClip;
 import gg.cristalix.enginex.animation.easing.EasingFunc;
-import gg.cristalix.enginex.color.palette.Palette;
 import gg.cristalix.enginex.element.Image;
 import gg.cristalix.enginex.element.layout.type.HorizontalLayout;
 import gg.cristalix.enginex.element.scrollview.type.HorizontalScrollView;
@@ -99,7 +99,7 @@ public class RollElement extends HorizontalScrollView<HorizontalLayout> {
 
                     Image spinImage = winnerElement.getSpinImage();
                     spinImage.setEnabled(true).setScale(MathUtil.lerp(0, 1, progress));
-                    winnerElement.setColor(Palette.GREY.lerpHSB(Palette.GREEN, progress).setAlpha(0.42));
+                    winnerElement.setColor(AbstractMenu.TEXT_MUTED.lerpHSB(AbstractMenu.SUCCESS, progress).setAlpha(0.42));
                     setScrollProgress(startProgress - (backOffset * progress));
                 }))
                 .playAfter(new AnimationClip<>(layout, "moveStart", fast ? 1.3 : 2, EasingFunc.EASE_OUT_CUBIC, (e, progress) -> {}))

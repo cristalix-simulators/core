@@ -1,9 +1,9 @@
 package dev.matswuuu.simulator.player.hud;
 
+import dev.matswuuu.simulator.element.menu.AbstractMenu;
 import dev.matswuuu.simulator.element.tooltip.Tooltip;
 import dev.matswuuu.simulator.game.GameObject;
 import dev.matswuuu.simulator.number.BigNumber;
-import gg.cristalix.enginex.color.palette.Palette;
 import gg.cristalix.enginex.element.Text;
 import gg.cristalix.enginex.element.carved.CarvedRectangle;
 import gg.cristalix.enginex.math.Relative;
@@ -49,7 +49,7 @@ public class ValueElement<T> extends CarvedRectangle {
 
         setId(id);
         setCarveSize(2);
-        setColor(Palette.BLACK_62);
+        setColor(AbstractMenu.SURFACE_DIM);
         addChild(text);
 
         updateValue("0");

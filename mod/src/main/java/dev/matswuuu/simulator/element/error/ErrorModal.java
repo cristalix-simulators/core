@@ -1,7 +1,7 @@
 package dev.matswuuu.simulator.element.error;
 
+import dev.matswuuu.simulator.element.menu.AbstractMenu;
 import dev.matswuuu.simulator.element.menu.AbstractModal;
-import gg.cristalix.enginex.color.palette.Palette;
 import gg.cristalix.enginex.element.Text;
 import gg.cristalix.enginex.element.layout.type.VerticalLayout;
 
@@ -15,7 +15,7 @@ public class ErrorModal extends AbstractModal {
 
         VerticalLayout textLayout = new VerticalLayout()
                 .setInset(14)
-                .setColor(Palette.GRAY_DARK_62)
+                .setColor(AbstractMenu.BACKGROUND_COLOR)
                 .addChild(textElement);
         root.addChild(textLayout);
 

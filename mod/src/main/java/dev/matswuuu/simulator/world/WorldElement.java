@@ -1,12 +1,12 @@
 package dev.matswuuu.simulator.world;
 
 import dev.matswuuu.simulator.SimulatorTexture;
+import dev.matswuuu.simulator.element.menu.AbstractMenu;
 import dev.matswuuu.simulator.visual.display.texture.TextureDisplay;
 import dev.matswuuu.simulator.world.payload.OpenTeleportWorldMenuPayload.WorldData;
 import dev.xdark.clientapi.render.font.Font;
 import gg.cristalix.enginex.animation.Animation;
 import gg.cristalix.enginex.animation.simple.SimpleAnimation;
-import gg.cristalix.enginex.color.palette.Palette;
 import gg.cristalix.enginex.element.Image;
 import gg.cristalix.enginex.element.Text;
 import gg.cristalix.enginex.element.carved.CarvedRectangle;
@@ -41,7 +41,7 @@ public class WorldElement extends Image {
                 .setEnabled(enableDescription);
         CarvedRectangle descriptionCarved = new CarvedRectangle()
                 .setCarveCorners(false, false, true, true)
-                .setColor(Palette.BLACK_62)
+                .setColor(AbstractMenu.SURFACE_DIM)
                 .setSize(new V3(size.getX(), enableDescription ? 68 : 44))
                 .setOriginAndAlign(Relative.BOTTOM_LEFT)
                 .addChild(titleText, descriptionText);
@@ -50,7 +50,7 @@ public class WorldElement extends Image {
                 .setScale(2)
                 .setOriginAndAlign(Relative.CENTER);
         this.tintCarved = new CarvedRectangle()
-                .setColor(Palette.BLACK_62)
+                .setColor(AbstractMenu.SURFACE_DIM)
                 .setSize(size)
                 .addChild(teleportText)
                 .setAlpha(0);
@@ -58,7 +58,7 @@ public class WorldElement extends Image {
         setCarveSize(4);
         setSize(size);
         setOutline(2);
-        setOutlineColor(Palette.WHITE_28);
+        setOutlineColor(AbstractMenu.OUTLINE_SUBTLE);
         addChild(descriptionCarved, tintCarved);
         registerEvent(HoverEvent.class, event -> {
             if (selected) return;
@@ -88,7 +88,7 @@ public class WorldElement extends Image {
     public void setSelected(boolean selected) {
         this.selected = selected;
         Animation.stop(this, "change_color");
-        tintCarved.setOutlineColor(selected ? Palette.BLUE : Palette.WHITE_28);
+        tintCarved.setOutlineColor(selected ? AbstractMenu.ACCENT : AbstractMenu.OUTLINE_SUBTLE);
         tintCarved.setAlpha(selected ? 1 : 0);
         teleportText.setValue(selected ? "Выбрано" : "Выбрать");
     }

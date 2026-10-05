@@ -1,9 +1,9 @@
 package dev.matswuuu.simulator.guide;
 
 import dev.matswuuu.simulator.element.PlaceholderText;
+import dev.matswuuu.simulator.element.menu.AbstractMenu;
 import dev.xdark.clientapi.render.font.Font;
 import gg.cristalix.enginex.Enginex;
-import gg.cristalix.enginex.color.palette.Palette;
 import gg.cristalix.enginex.element.Container;
 import gg.cristalix.enginex.element.Rectangle;
 import gg.cristalix.enginex.element.Text;
@@ -34,10 +34,10 @@ public class GuideHud extends VerticalLayout {
                 .setFont(Font.MINECRAFT_FIVE)
                 .setClientAutoSkip(TEXT_AUTO_SKIP)
                 .setScale(1.16)
-                .setColor(Palette.BLUE_LIGHT)
+                .setColor(AbstractMenu.ACCENT_HOVER)
                 .setOriginAndAlign(Relative.LEFT);
         this.stagesText = new Text()
-                .setColor(Palette.GRAY)
+                .setColor(AbstractMenu.TEXT_MUTED)
                 .setOriginAndAlign(Relative.RIGHT);
         Container header = new Container()
                 .setSize(new V3(X - 28, 16))
@@ -47,7 +47,7 @@ public class GuideHud extends VerticalLayout {
                 .setClientAutoSkip(TEXT_AUTO_SKIP);
         this.footerText = new PlaceholderText()
                 .setClientAutoSkip(TEXT_AUTO_SKIP)
-                .setColor(Palette.GRAY);
+                .setColor(AbstractMenu.TEXT_MUTED);
 
         this.contentLayout = new VerticalLayout()
                 .setSpacing(8);
@@ -55,7 +55,7 @@ public class GuideHud extends VerticalLayout {
         setInset(14);
         setSpacing(14);
         setCarveSize(2);
-        setColor(Palette.BLACK_62);
+        setColor(AbstractMenu.SURFACE_DIM);
         setPos(new V3(16, 0));
         setOriginAndAlign(Relative.LEFT);
         addChild(header, descriptionText, contentLayout, footerText);
@@ -118,7 +118,7 @@ public class GuideHud extends VerticalLayout {
         for (int i = 0; i < bars; i++) {
             boolean barCompleted = filled > i;
             Rectangle bar = new Rectangle()
-                    .setColor(barCompleted ? Palette.GREEN_LIGHT : Palette.WHITE)
+                    .setColor(barCompleted ? AbstractMenu.SUCCESS_HOVER : AbstractMenu.TEXT_PRIMARY)
                     .setSize(new V3(barX, 2));
             barLayout.addChild(bar);
         }
@@ -142,7 +142,7 @@ public class GuideHud extends VerticalLayout {
                 .setLineHeight(18)
                 .setOriginAndAlign(Relative.LEFT);
         Text checkMarkText = new Text(checkMark)
-                .setColor(done ? Palette.GREEN : Palette.WHITE)
+                .setColor(done ? AbstractMenu.SUCCESS : AbstractMenu.TEXT_PRIMARY)
                 .setOriginAndAlign(Relative.RIGHT);
         Container content = new Container()
                 .setSize(new V3(X - 28, textElement.getSizeY()))

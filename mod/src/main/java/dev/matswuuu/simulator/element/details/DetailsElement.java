@@ -1,15 +1,15 @@
 package dev.matswuuu.simulator.element.details;
 
+import dev.matswuuu.simulator.element.menu.AbstractMenu;
 import gg.cristalix.enginex.Texture;
 import gg.cristalix.enginex.animation.Animation;
 import gg.cristalix.enginex.color.Color;
-import gg.cristalix.enginex.color.palette.Palette;
 import gg.cristalix.enginex.element.AbstractElement;
 import gg.cristalix.enginex.element.Image;
-import gg.cristalix.enginex.event.HoverEvent;
 import gg.cristalix.enginex.element.layout.type.HorizontalLayout;
 import gg.cristalix.enginex.element.layout.type.VerticalLayout;
 import gg.cristalix.enginex.element.mask.Mask;
+import gg.cristalix.enginex.event.HoverEvent;
 import gg.cristalix.enginex.event.input.MouseLeftClickEvent;
 import gg.cristalix.enginex.math.Relative;
 import gg.cristalix.enginex.math.V3;
@@ -256,8 +256,8 @@ public class DetailsElement extends VerticalLayout {
                 : (open || hasHoverInSubtree(this));
         Color currentOutline = getOutlineColor() != null
                 ? getOutlineColor()
-                : Palette.getOutlineColor(getColor());
-        Color targetOutline = highlighted ? Palette.BLUE : Palette.getOutlineColor(getColor());
+                : AbstractMenu.outlineColor(getColor());
+        Color targetOutline = highlighted ? AbstractMenu.OUTLINE_ACTIVE : AbstractMenu.outlineColor(getColor());
         if (currentOutline.getDecimal() == targetOutline.getDecimal()) {
             return;
         }

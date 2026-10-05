@@ -2,8 +2,8 @@ package dev.matswuuu.simulator.awakening;
 
 import dev.matswuuu.message.LoggerUtils;
 import dev.matswuuu.message.MessageService;
-import dev.matswuuu.simulator.element.ResourceLayout;
 import dev.matswuuu.simulator.element.HasRarityElement;
+import dev.matswuuu.simulator.element.ResourceLayout;
 import dev.matswuuu.simulator.element.donate.DonateModal;
 import dev.matswuuu.simulator.element.menu.AbstractMenu;
 import dev.matswuuu.simulator.element.scroll.LazyVerticalScroll;
@@ -13,7 +13,6 @@ import dev.matswuuu.simulator.game.resource.GameResource;
 import dev.matswuuu.simulator.rare.HasRarity;
 import dev.matswuuu.simulator.util.Humanizer;
 import dev.matswuuu.simulator.util.NumberUtils;
-import gg.cristalix.enginex.color.palette.ButtonColor;
 import gg.cristalix.enginex.element.AbstractElement;
 import gg.cristalix.enginex.element.Container;
 import gg.cristalix.enginex.element.Text;
@@ -117,7 +116,7 @@ public class AwakeningMenu extends AbstractMenu {
                 .addChild(catalystText, catalystToggle);
 
         this.buyButton = new Button("За %s ядер пробуждения")
-                .setButtonColorInstant(ButtonColor.GREEN);
+                .setButtonColorInstant(AbstractMenu.SUCCESS_BUTTON);
         buyButton.registerEvent(ButtonLeftActionEvent.class, event -> sendAwakingRequest());
 
         VerticalLayout layout = new VerticalLayout()
@@ -251,14 +250,14 @@ public class AwakeningMenu extends AbstractMenu {
         if (selectedObject == null) {
             buyButton.setText("Выберите нужный объект");
             buyButton.setActiveInstant(false);
-            buyButton.setButtonColorInstant(ButtonColor.RED);
+            buyButton.setButtonColorInstant(AbstractMenu.DANGER_BUTTON);
         } else if (playerRezonit >= rezonitPrice) {
             buyButton.setText("За " + humanized);
-            buyButton.setButtonColorInstant(ButtonColor.GREEN);
+            buyButton.setButtonColorInstant(AbstractMenu.SUCCESS_BUTTON);
             buyButton.setActiveInstant(true);
         } else {
             buyButton.setText("Недостаточно резонита: " + humanized);
-            buyButton.setButtonColorInstant(ButtonColor.RED);
+            buyButton.setButtonColorInstant(AbstractMenu.DANGER_BUTTON);
             buyButton.setActiveInstant(false);
         }
     }

@@ -6,8 +6,6 @@ import dev.matswuuu.simulator.notification.NotificationElement;
 import dev.matswuuu.simulator.util.TimeUtils;
 import gg.cristalix.enginex.animation.Animation;
 import gg.cristalix.enginex.animation.simple.SimpleAnimation;
-import gg.cristalix.enginex.color.palette.MinecraftColor;
-import gg.cristalix.enginex.color.palette.Palette;
 import gg.cristalix.enginex.element.Text;
 import gg.cristalix.enginex.event.HoverEvent;
 import gg.cristalix.enginex.event.input.MouseLeftClickEvent;
@@ -29,7 +27,7 @@ public class NotificationHistoryElement extends NotificationElement {
         closeText.registerEvent(HoverEvent.class, event ->
             SimpleAnimation.playColor(
                     closeText,
-                    event.isHover() ? Palette.GRAY_LIGHT : Palette.WHITE,
+                    event.isHover() ? AbstractMenu.TEXT_HOVER : AbstractMenu.TEXT_PRIMARY,
                     Animation.DEFAULT_ANIMATION_SPEED,
                     Animation.DEFAULT_OUT_ANIMATION
             )
@@ -37,14 +35,14 @@ public class NotificationHistoryElement extends NotificationElement {
         closeText.registerEvent(MouseLeftClickEvent.class, event ->
             SimpleAnimation.playColor(
                     closeText,
-                    Palette.GRAY_LIGHT_28,
+                    AbstractMenu.TEXT_HOVER_MUTED,
                     Animation.DEFAULT_ANIMATION_SPEED,
                     Animation.DEFAULT_OUT_ANIMATION
             ).onStop(e -> onRemove.accept(this))
         );
 
         Text dateText = new Text(TimeUtils.formatMoscowDate(notification.getCreatedAt()))
-                .setColor(MinecraftColor.MINECRAFT_7);
+                .setColor(AbstractMenu.TEXT_HINT);
 
         layout.setInset(14)
                 .addChild(dateText);

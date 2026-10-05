@@ -3,7 +3,6 @@ package dev.matswuuu.simulator.lootbox;
 import dev.matswuuu.message.LoggerUtils;
 import dev.matswuuu.simulator.element.menu.AbstractMenu;
 import dev.matswuuu.simulator.element.scroll.LazyVerticalScroll;
-import gg.cristalix.enginex.color.palette.Palette;
 import gg.cristalix.enginex.element.AbstractElement;
 import gg.cristalix.enginex.element.Text;
 import gg.cristalix.enginex.element.layout.type.VerticalLayout;
@@ -36,7 +35,7 @@ public class RewardPreviewLayout extends VerticalLayout {
                 .setGrid(columns, rows)
                 .setSpacing(rewardsCount > columns * rows ? 10 : 14);
         rewardScroll.setDisableBarOnInactive(true);
-        rewardScroll.setColor(Palette.GRAY_62);
+        rewardScroll.setColor(AbstractMenu.SURFACE_RAISED);
 
         rewardScroll.setHasMoreData(() -> rewardsCount > rewardScroll.getChildCount());
         rewardScroll.setLoadedCount(() -> rewardScroll.getChildCount() - 1);

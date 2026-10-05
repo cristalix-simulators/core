@@ -1,19 +1,19 @@
 package dev.matswuuu.simulator.element;
 
 import dev.matswuuu.simulator.SimulatorTexture;
+import dev.matswuuu.simulator.element.menu.AbstractMenu;
 import dev.matswuuu.simulator.game.GameObject;
 import dev.matswuuu.simulator.visual.display.Display;
 import dev.matswuuu.simulator.visual.display.item.ItemDisplay;
 import dev.matswuuu.simulator.visual.display.model.ModelDisplay;
-import dev.matswuuu.simulator.visual.display.texture.TextureDisplay;
 import dev.matswuuu.simulator.visual.display.text.TextDisplay;
+import dev.matswuuu.simulator.visual.display.texture.TextureDisplay;
 import dev.xdark.clientapi.item.ItemStack;
 import dev.xdark.clientapi.opengl.GlStateManager;
 import dev.xdark.clientapi.render.RenderItem;
 import dev.xdark.clientapi.render.model.ItemCameraTransforms;
 import dev.xdark.clientapi.resource.ResourceLocation;
 import gg.cristalix.enginex.Enginex;
-import gg.cristalix.enginex.color.palette.Palette;
 import gg.cristalix.enginex.element.AbstractElement;
 import gg.cristalix.enginex.element.Image;
 import gg.cristalix.enginex.element.Text;
@@ -23,7 +23,6 @@ import gg.cristalix.enginex.math.V3;
 import lombok.Data;
 import lombok.EqualsAndHashCode;
 import org.lwjgl.opengl.GL11;
-
 
 @EqualsAndHashCode(callSuper = true)
 @Data
@@ -67,7 +66,7 @@ public class WorldCompoundDisplay extends AbstractElement<WorldCompoundDisplay> 
                 public void render(double partialTicks, double mouseX, double mouseY) {
                     GlStateManager.pushMatrix();
                     GlStateManager.scale(getSize().getX() / 16.0d, getSize().getY() / 16.0d, 1);
-                    Palette.WHITE.apply();
+                    AbstractMenu.RENDER_TINT_RESET.apply();
 
                     boolean isDepth = GlStateManager.glGetBoolean(GL11.GL_DEPTH_TEST);
                     GlStateManager.enableDepth();

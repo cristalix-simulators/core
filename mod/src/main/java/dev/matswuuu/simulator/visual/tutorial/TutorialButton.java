@@ -1,11 +1,11 @@
 package dev.matswuuu.simulator.visual.tutorial;
 
+import dev.matswuuu.simulator.element.menu.AbstractMenu;
 import dev.matswuuu.simulator.util.MessageUtils;
 import dev.matswuuu.simulator.visual.VisualObject;
 import dev.xdark.clientapi.render.font.Font;
 import gg.cristalix.enginex.animation.easing.EasingFunc;
 import gg.cristalix.enginex.color.Color;
-import gg.cristalix.enginex.color.palette.Palette;
 import gg.cristalix.enginex.element.Container;
 import gg.cristalix.enginex.element.Text;
 import gg.cristalix.enginex.element.button.Button;
@@ -23,9 +23,6 @@ public class TutorialButton extends Button implements VisualObject {
     private static final double WIGGLE_DURATION = 1.8;
     private static final double FAST_WIGGLE_DURATION = 0.4;
     private static final double SPARKLE_DURATION = 1.8;
-
-    private static final Color BLUE_DARK = Palette.BLUE_DARK;
-    private static final Color YELLOW = Palette.YELLOW_LIGHT;
 
     private final UUID objectId;
     private final long startTime = System.nanoTime();
@@ -74,20 +71,20 @@ public class TutorialButton extends Button implements VisualObject {
         Text shadow = new Text("?")
                 .setFont(Font.MINECRAFT_TEN_V2)
                 .setScale(0.8)
-                .setColor(BLUE_DARK)
+                .setColor(AbstractMenu.TUTORIAL_BUTTON_ACCENT)
                 .setOriginAndAlign(Relative.CENTER)
                 .setPos(new V3(0.45, 0.65, -0.02))
                 .setLineHeight(16);
         Text highlight = new Text("?")
                 .setFont(Font.MINECRAFT_TEN_V2)
                 .setScale(0.8)
-                .setColor(Palette.WHITE.alpha(0.5))
+                .setColor(AbstractMenu.TEXT_PRIMARY.alpha(0.5))
                 .setOriginAndAlign(Relative.CENTER)
                 .setPos(new V3(-0.15, -0.25, -0.03));
         Text value = new Text("?")
                 .setFont(Font.MINECRAFT_TEN_V2)
                 .setScale(0.8)
-                .setColor(Palette.WHITE)
+                .setColor(AbstractMenu.TEXT_PRIMARY)
                 .setOriginAndAlign(Relative.CENTER)
                 .setPosZ(-0.04);
 
@@ -112,9 +109,9 @@ public class TutorialButton extends Button implements VisualObject {
                 .setAlpha(0);
         sparkle.setId(String.valueOf(delay));
         sparkle.addChild(
-                rect(0.27, 0, 0.31, 0.85, YELLOW, 0, 0),
-                rect(0, 0.27, 0.85, 0.31, YELLOW, 0, 0),
-                rect(0.22, 0.22, 0.41, 0.41, YELLOW, 0, 0)
+                rect(0.27, 0, 0.31, 0.85, AbstractMenu.TUTORIAL_BUTTON_COMPLETED, 0, 0),
+                rect(0, 0.27, 0.85, 0.31, AbstractMenu.TUTORIAL_BUTTON_COMPLETED, 0, 0),
+                rect(0.22, 0.22, 0.41, 0.41, AbstractMenu.TUTORIAL_BUTTON_COMPLETED, 0, 0)
         );
         return sparkle;
     }

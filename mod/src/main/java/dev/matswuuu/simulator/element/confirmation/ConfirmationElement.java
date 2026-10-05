@@ -2,7 +2,6 @@ package dev.matswuuu.simulator.element.confirmation;
 
 import dev.matswuuu.simulator.element.menu.AbstractMenu;
 import gg.cristalix.enginex.Enginex;
-import gg.cristalix.enginex.color.palette.ButtonColor;
 import gg.cristalix.enginex.element.Text;
 import gg.cristalix.enginex.element.button.Button;
 import gg.cristalix.enginex.element.layout.type.HorizontalLayout;
@@ -33,9 +32,9 @@ public class ConfirmationElement extends VerticalLayout {
         this.text = new Text();
 
         this.confirmButton = new Button()
-                .setButtonColor(ButtonColor.GREEN);
+                .setButtonColor(AbstractMenu.SUCCESS_BUTTON);
         this.cancelButton = new Button()
-                .setButtonColor(ButtonColor.RED);
+                .setButtonColor(AbstractMenu.DANGER_BUTTON);
         confirmButton.registerEvent(ButtonLeftActionEvent.class, event -> {
             confirmButton.setActive(false);
             fireEvent(new ConfirmEvent(this, true));

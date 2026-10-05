@@ -8,8 +8,6 @@ import dev.matswuuu.simulator.element.menu.AbstractModal;
 import dev.matswuuu.simulator.player.inventory.SortingStatsRequestPayload;
 import dev.matswuuu.simulator.player.inventory.SortingStatsResponsePayload;
 import dev.matswuuu.simulator.stat.range.StatRange;
-import gg.cristalix.enginex.color.palette.ButtonColor;
-import gg.cristalix.enginex.color.palette.Palette;
 import gg.cristalix.enginex.element.button.Button;
 import gg.cristalix.enginex.element.layout.type.GridLayout;
 import gg.cristalix.enginex.element.layout.type.HorizontalLayout;
@@ -159,15 +157,15 @@ public class SortingModal extends AbstractModal {
         statsList.getLayout()
                 .setColumns(2)
                 .setSpacing(8);
-        statsList.getBar().setColor(Palette.GREY_DARK_62);
-        statsList.getHandle().setColor(Palette.GREY_62);
+        statsList.getBar().setColor(AbstractMenu.SCROLL_BAR);
+        statsList.getHandle().setColor(AbstractMenu.SCROLL_HANDLE);
         VerticalLayout statsLayout = new VerticalLayout()
                 .setSpacing(10)
                 .addChild(directionDropdown, new Wrapper(statsList));
 
         V3 buttonSize = new V3((X - 10) / 2, 38);
         Button applyButton = new Button("Применить")
-                .setButtonColor(ButtonColor.GREEN)
+                .setButtonColor(AbstractMenu.SUCCESS_BUTTON)
                 .setSize(buttonSize);
         applyButton.registerEvent(ButtonLeftActionEvent.class, event -> {
             try {
@@ -180,7 +178,7 @@ public class SortingModal extends AbstractModal {
         });
 
         Button cancelButton = new Button("Отмена")
-                .setButtonColor(ButtonColor.RED)
+                .setButtonColor(AbstractMenu.DANGER_BUTTON)
                 .setSize(buttonSize);
         cancelButton.registerEvent(ButtonLeftActionEvent.class, event -> close());
 

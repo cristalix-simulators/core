@@ -1,5 +1,6 @@
 package dev.matswuuu.simulator.element.graph;
 
+import dev.matswuuu.simulator.element.menu.AbstractMenu;
 import gg.cristalix.enginex.color.Color;
 import gg.cristalix.enginex.color.palette.Palette;
 import lombok.Setter;
@@ -26,13 +27,13 @@ import lombok.experimental.Accessors;
 @Accessors(chain = true)
 public class GraphLinkColors {
 
-    private Color lockedFill = Palette.GREY_DARK;
+    private Color lockedFill = AbstractMenu.GRAPH_LOCKED;
     private Color lockedStroke;
-    private Color availableFill = Palette.GREY;
+    private Color availableFill = AbstractMenu.GRAPH_LINK_AVAILABLE;
     private Color availableStroke;
-    private Color unlockedFill = Palette.YELLOW;
+    private Color unlockedFill = AbstractMenu.GRAPH_LINK_UNLOCKED;
     private Color unlockedStroke;
-    private Color excludedFill = Palette.RED_DARK;
+    private Color excludedFill = AbstractMenu.GRAPH_LINK_EXCLUDED;
     private Color excludedStroke;
 
     public Color getFill(GraphLinkState state) {

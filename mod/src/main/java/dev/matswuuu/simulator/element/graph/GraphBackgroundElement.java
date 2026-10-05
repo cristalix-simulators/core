@@ -1,12 +1,12 @@
 package dev.matswuuu.simulator.element.graph;
 
+import dev.matswuuu.simulator.element.menu.AbstractMenu;
 import dev.xdark.clientapi.opengl.GlStateManager;
 import dev.xdark.clientapi.render.BufferBuilder;
 import dev.xdark.clientapi.render.DefaultVertexFormats;
 import dev.xdark.clientapi.render.Tessellator;
 import gg.cristalix.enginex.Enginex;
 import gg.cristalix.enginex.color.Color;
-import gg.cristalix.enginex.color.palette.Palette;
 import gg.cristalix.enginex.element.Container;
 import gg.cristalix.enginex.event.tick.PostRenderEvent;
 import gg.cristalix.enginex.math.V3;
@@ -162,7 +162,7 @@ public class GraphBackgroundElement extends Container {
         GlStateManager.blendFunc(GL11.GL_SRC_ALPHA, GL11.GL_ONE_MINUS_SRC_ALPHA);
         GlStateManager.disableTexture2D();
 
-        Color halo = Palette.GREY_MIDDLE;
+        Color halo = AbstractMenu.OVERLAY_BACKGROUND;
         int red = halo.getIntR();
         int green = halo.getIntG();
         int blue = halo.getIntB();

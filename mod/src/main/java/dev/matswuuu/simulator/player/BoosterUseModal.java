@@ -5,7 +5,6 @@ import dev.matswuuu.simulator.element.menu.AbstractModal;
 import dev.matswuuu.simulator.game.booster.BoosterItem;
 import dev.matswuuu.simulator.number.BigNumber;
 import dev.matswuuu.simulator.util.TimeUtils;
-import gg.cristalix.enginex.color.palette.ButtonColor;
 import gg.cristalix.enginex.element.Text;
 import gg.cristalix.enginex.element.button.Button;
 import gg.cristalix.enginex.element.layout.type.HorizontalLayout;
@@ -58,9 +57,9 @@ public class BoosterUseModal extends AbstractModal {
         });
 
         this.confirmButton = new Button("Применить")
-                .setButtonColor(ButtonColor.GREEN);
+                .setButtonColor(AbstractMenu.SUCCESS_BUTTON);
         this.cancelButton = new Button("Отмена")
-                .setButtonColor(ButtonColor.RED);
+                .setButtonColor(AbstractMenu.DANGER_BUTTON);
         confirmButton.registerEvent(ButtonLeftActionEvent.class, event -> {
             confirmButton.setActiveInstant(false);
             InventoryMenu menu = (InventoryMenu) getScreen();

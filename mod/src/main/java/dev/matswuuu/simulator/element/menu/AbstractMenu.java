@@ -8,6 +8,7 @@ import dev.matswuuu.simulator.tutorial.TutorialMenu;
 import gg.cristalix.enginex.animation.Animation;
 import gg.cristalix.enginex.color.Color;
 import gg.cristalix.enginex.color.palette.ButtonColor;
+import gg.cristalix.enginex.color.palette.MinecraftColor;
 import gg.cristalix.enginex.color.palette.Palette;
 import gg.cristalix.enginex.element.AbstractElement;
 import gg.cristalix.enginex.element.layout.type.VerticalLayout;
@@ -17,14 +18,113 @@ import java.util.*;
 
 public abstract class AbstractMenu extends AbstractCanvasMenu<VerticalLayout> implements TutorialMenu {
 
+    // Surfaces
     public static final Color BACKGROUND_COLOR = Palette.GRAY_DARK_62;
+    public static final Color ROW_BACKGROUND = Palette.GRAY_DARK_62;
+    public static final Color ROW_BACKGROUND_ALTERNATE = Palette.GRAY_62;
+    public static final Color SURFACE_MUTED = Palette.GRAY_MIDDLE_62;
+    public static final Color SURFACE_DIM = Palette.BLACK_62;
+    public static final Color SURFACE_DIM_HOVER = Palette.GRAY_DARK_86;
+    public static final Color SURFACE_ICON_BACKDROP = Palette.BLACK_28;
+    public static final Color SURFACE_RAISED = Palette.GRAY_62;
+    public static final Color SURFACE_DIVIDER = Palette.GRAY_28;
+    public static final Color OVERLAY_BACKGROUND = Palette.GREY_MIDDLE;
+    public static final Color OVERLAY_BORDER = Palette.GREY_DARK;
+
+    // Scroll bars
+    public static final Color SCROLL_BAR = Palette.GREY_DARK_62;
+    public static final Color SCROLL_HANDLE = Palette.GRAY_62;
+
+    // Text
+    public static final Color TEXT_PRIMARY = Palette.WHITE;
+    public static final Color TEXT_SECONDARY = Palette.GRAY_62;
+    public static final Color TEXT_MUTED = Palette.GRAY;
+    public static final Color TEXT_HOVER = Palette.GRAY_LIGHT;
+    public static final Color TEXT_HOVER_MUTED = Palette.GRAY_LIGHT_28;
+    public static final Color TEXT_HINT = MinecraftColor.MINECRAFT_7;
+
+    // Semantic accents, shared by text, outlines and fills
+    public static final Color ACCENT = Palette.BLUE;
+    public static final Color ACCENT_HOVER = Palette.BLUE_LIGHT;
+    public static final Color SUCCESS = Palette.GREEN;
+    public static final Color SUCCESS_HOVER = Palette.GREEN_LIGHT;
+    public static final Color SUCCESS_MUTED = Palette.GREEN_62;
+    public static final Color DANGER = Palette.RED;
+    public static final Color DANGER_HOVER = Palette.RED_LIGHT;
+    public static final Color DANGER_MUTED = Palette.RED_62;
+
+    // Outlines
+    public static final Color OUTLINE_SUBTLE = Palette.WHITE_28;
+    public static final Color OUTLINE_MUTED = Palette.GRAY_28;
+    public static final Color OUTLINE_ACTIVE = ACCENT;
+
+    // Buttons
     public static final ButtonColor SELECTABLE_BUTTON = ButtonColor.GRAY_62
             .withHoverColor(ButtonColor.GRAY_62.getDefaultColor())
             .withActiveColor(ButtonColor.GRAY_62.getDefaultColor())
             .withNonActiveColor(ButtonColor.GRAY_62.getDefaultColor())
-            .withActiveOutlineColor(Palette.BLUE)
-            .withHoverOutlineColor(Palette.BLUE_LIGHT)
-            .withNonActiveOutlineColor(Palette.BLUE);
+            .withActiveOutlineColor(OUTLINE_ACTIVE)
+            .withHoverOutlineColor(ACCENT_HOVER)
+            .withNonActiveOutlineColor(OUTLINE_ACTIVE);
+    public static final ButtonColor PRIMARY_BUTTON = ButtonColor.BLUE;
+    public static final ButtonColor SUCCESS_BUTTON = ButtonColor.GREEN;
+    public static final ButtonColor DANGER_BUTTON = ButtonColor.RED;
+    public static final ButtonColor WARNING_BUTTON = ButtonColor.YELLOW;
+    public static final ButtonColor FEATURE_BUTTON = ButtonColor.PURPLE;
+    public static final ButtonColor NEUTRAL_BUTTON = ButtonColor.GRAY_62;
+    public static final ButtonColor REMOVE_BUTTON = ButtonColor.RED_62;
+    public static final ButtonColor EXTERNAL_PAGE_ICON = ButtonColor.ORANGE_62;
+    public static final ButtonColor ITEM_BUTTON = NEUTRAL_BUTTON.withNonActiveOutlineColor(OUTLINE_ACTIVE);
+    public static final ButtonColor HUD_BUTTON = new ButtonColor(
+            SURFACE_DIM,
+            SURFACE_DIM_HOVER,
+            SURFACE_MUTED,
+            SCROLL_HANDLE
+    );
+
+    // Rarity
+    public static final Color RARITY_RARE = Palette.BLUE;
+    public static final Color RARITY_EPIC = Palette.PURPLE_LIGHT;
+    public static final Color RARITY_LEGENDARY = Palette.YELLOW_LIGHT;
+    public static final Color RARITY_MYTHIC = Palette.RED_LIGHT;
+    public static final Color RARITY_SECRET = new Color("#8cb8ff");
+    public static final ButtonColor RARITY_RARE_BUTTON = ButtonColor.BLUE;
+    public static final ButtonColor RARITY_EPIC_BUTTON = ButtonColor.PURPLE;
+    public static final ButtonColor RARITY_LEGENDARY_BUTTON = ButtonColor.YELLOW;
+    public static final ButtonColor RARITY_MYTHIC_BUTTON = ButtonColor.RED;
+    public static final ButtonColor RARITY_SECRET_BUTTON = new ButtonColor(
+            RARITY_SECRET,
+            RARITY_SECRET,
+            RARITY_SECRET,
+            RARITY_SECRET
+    );
+    public static final ButtonColor RARITY_NONE_BUTTON = ButtonColor.GRAY;
+
+    // Quest graph
+    public static final Color GRAPH_NODE_PLATE = Palette.GREY_MIDDLE;
+    public static final Color GRAPH_NODE_FRAME = Palette.WHITE;
+    public static final Color GRAPH_LOCKED = Palette.GREY_DARK;
+    public static final Color GRAPH_LINK_SELECTED = Palette.WHITE;
+    public static final Color GRAPH_LINK_STROKE = Palette.BLACK_62;
+    public static final Color GRAPH_LINK_AVAILABLE = Palette.GREY;
+    public static final Color GRAPH_LINK_UNLOCKED = Palette.YELLOW;
+    public static final Color GRAPH_LINK_EXCLUDED = Palette.RED_DARK;
+
+    // Tutorial
+    public static final Color TUTORIAL_HINT = Palette.PINK;
+    public static final Color TUTORIAL_BUTTON_ACCENT = Palette.BLUE_DARK;
+    public static final Color TUTORIAL_BUTTON_COMPLETED = Palette.YELLOW_LIGHT;
+
+    // World rendering
+    public static final Color RENDER_TINT_RESET = Palette.WHITE;
+
+    public static Color outlineColor(Color color) {
+        return Palette.getOutlineColor(color);
+    }
+
+    public static Color hoverColor(Color color) {
+        return Palette.getHoverColor(color);
+    }
 
     @Getter
     protected Header header;

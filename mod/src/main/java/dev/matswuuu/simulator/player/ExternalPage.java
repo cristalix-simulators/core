@@ -1,8 +1,8 @@
 package dev.matswuuu.simulator.player;
 
 import dev.matswuuu.simulator.SimulatorTexture;
+import dev.matswuuu.simulator.element.menu.AbstractMenu;
 import gg.cristalix.enginex.Enginex;
-import gg.cristalix.enginex.color.palette.ButtonColor;
 import gg.cristalix.enginex.math.V3;
 
 import java.util.function.Function;
@@ -14,7 +14,7 @@ public class ExternalPage extends InventoryPage {
                 () -> Enginex.getChat().sendChatMessage("/bp"));
 
         PageIconElement iconElement = new PageIconElement("Боевой пропуск", page);
-        iconElement.setButtonColor(ButtonColor.ORANGE_62);
+        iconElement.setButtonColor(AbstractMenu.EXTERNAL_PAGE_ICON);
         iconElement.getDisplay()
                 .setTexture(SimulatorTexture.INVENTORY_BATTLE_PASS)
                 .setSize(new V3(48, 48));

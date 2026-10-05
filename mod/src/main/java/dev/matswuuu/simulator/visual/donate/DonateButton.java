@@ -1,11 +1,10 @@
 package dev.matswuuu.simulator.visual.donate;
 
+import dev.matswuuu.simulator.element.menu.AbstractMenu;
 import dev.matswuuu.simulator.util.MessageUtils;
 import dev.matswuuu.simulator.util.NumberUtils;
 import dev.matswuuu.simulator.visual.VisualObject;
 import dev.xdark.clientapi.render.font.Font;
-import gg.cristalix.enginex.color.palette.ButtonColor;
-import gg.cristalix.enginex.color.palette.Palette;
 import gg.cristalix.enginex.element.AbstractElement;
 import gg.cristalix.enginex.element.Text;
 import gg.cristalix.enginex.element.button.Button;
@@ -23,7 +22,7 @@ public class DonateButton extends Button implements VisualObject {
     public DonateButton(UUID objectId) {
         this.objectId = objectId;
 
-        setButtonColor(ButtonColor.PURPLE);
+        setButtonColor(AbstractMenu.FEATURE_BUTTON);
         setCarveSize(1);
         setOutline(4);
         setOrigin(new V3(0.5, 0.5, 0.5));
@@ -50,7 +49,7 @@ public class DonateButton extends Button implements VisualObject {
         return new VerticalLayout()
                 .setInset(1.2)
                 .setScale(0.8)
-                .setColor(Palette.RED)
+                .setColor(AbstractMenu.DANGER)
                 .setCarveSize(1)
                 .setOutline(4)
                 .setPos(new V3(4, -1, -0.02))

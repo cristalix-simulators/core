@@ -1,8 +1,8 @@
 package dev.matswuuu.simulator.quest.hud;
 
+import dev.matswuuu.simulator.element.menu.AbstractMenu;
 import dev.matswuuu.simulator.quest.payload.QuestHudPayload;
 import dev.xdark.clientapi.render.font.Font;
-import gg.cristalix.enginex.color.palette.Palette;
 import gg.cristalix.enginex.element.Container;
 import gg.cristalix.enginex.element.Text;
 import gg.cristalix.enginex.element.layout.type.HorizontalLayout;
@@ -68,7 +68,7 @@ public class QuestHudElement extends VerticalLayout {
         setInset(14);
         setSpacing(14);
         setCarveSize(2);
-        setColor(Palette.BLACK_62);
+        setColor(AbstractMenu.SURFACE_DIM);
         addChild(textContainer, requirementLayout);
     }
 

@@ -7,8 +7,6 @@ import dev.matswuuu.simulator.requirement.RequirementData;
 import dev.matswuuu.simulator.requirement.RequirementDescription;
 import dev.matswuuu.simulator.world.payload.OpenTeleportWorldMenuPayload;
 import dev.matswuuu.simulator.world.payload.RequestWorldDataPayload;
-import gg.cristalix.enginex.color.palette.ButtonColor;
-import gg.cristalix.enginex.color.palette.Palette;
 import gg.cristalix.enginex.element.AbstractElement;
 import gg.cristalix.enginex.element.Text;
 import gg.cristalix.enginex.element.button.Button;
@@ -33,7 +31,7 @@ public class WorldInfoElement extends CarvedRectangle {
                 .setOriginAndAlign(Relative.CENTER)
                 .apply(worldEntity.getDisplay());
         return new Button()
-                .setButtonColorInstant(ButtonColor.GRAY_62)
+                .setButtonColorInstant(AbstractMenu.NEUTRAL_BUTTON)
                 .setSize(new V3(60, 60))
                 .setTooltip(worldEntity.getDisplayName())
                 .addChild(compoundDisplay);
@@ -47,9 +45,9 @@ public class WorldInfoElement extends CarvedRectangle {
         this.scroll = new VerticalScrollView<>(VerticalLayout.class)
                 .setPos(new V3(14, 14));
         scroll.getHandle()
-                .setColor(Palette.GREY_62);
+                .setColor(AbstractMenu.SCROLL_HANDLE);
         scroll.getBar()
-                .setColor(Palette.GREY_DARK_62);
+                .setColor(AbstractMenu.SCROLL_BAR);
 
         this.loadingText = new Text("\uF03A")
                 .setScale(3)

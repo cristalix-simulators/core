@@ -9,11 +9,21 @@ import org.bukkit.Bukkit;
 import org.bukkit.entity.Player;
 
 import java.io.IOException;
+import java.io.InputStream;
 import java.net.URI;
+import java.net.http.HttpClient;
+import java.net.http.HttpRequest;
+import java.net.http.HttpResponse;
+import java.time.Duration;
 import java.util.concurrent.ExecutorService;
 
 @Slf4j
 public class ResourcePackService {
+
+    private final HttpClient httpClient = HttpClient.newBuilder()
+            .connectTimeout(Duration.ofSeconds(10))
+            .followRedirects(HttpClient.Redirect.NORMAL)
+            .build();
 
     private final ExecutorService executor;
     private final ConfigSupplier<ResourcePackConfig> configSupplier;
@@ -32,16 +42,36 @@ public class ResourcePackService {
             if (StringUtils.isBlank(url)) return;
 
             log.info("Downloading resource pack from {}", url);
-            try (var stream = URI.create(url).toURL().openStream()) {
-                String hash = DigestUtils.sha1Hex(stream);
-                config.setHash(hash);
-                log.info("Downloaded resource pack from {}. Hash: {}", url, hash);
-            } catch (IOException e) {
+
+            try {
+                HttpRequest request = HttpRequest.newBuilder()
+                        .uri(URI.create(url))
+                        .timeout(Duration.ofSeconds(10))
+                        .GET()
+                        .build();
+
+                HttpResponse<InputStream> response = httpClient.send(
+                        request,
+                        HttpResponse.BodyHandlers.ofInputStream()
+                );
+
+                if (response.statusCode() / 100 != 2) {
+                    response.body().close();
+                    throw new IOException("HTTP " + response.statusCode());
+                }
+
+                try (InputStream stream = response.body()) {
+                    String hash = DigestUtils.sha1Hex(stream);
+                    config.setHash(hash);
+                    log.info("Downloaded resource pack from {}. Hash: {}", url, hash);
+                }
+
+                MinecraftServer.SERVER.postToMainThread(() ->
+                        Bukkit.getOnlinePlayers().forEach(this::setResourcePack));
+            } catch (IOException | InterruptedException e) {
+                Thread.currentThread().interrupt();
                 throw new RuntimeException("Failed to get resource pack hash", e);
             }
-
-            MinecraftServer.SERVER.postToMainThread(() ->
-                    Bukkit.getOnlinePlayers().forEach(this::setResourcePack));
         });
     }
 

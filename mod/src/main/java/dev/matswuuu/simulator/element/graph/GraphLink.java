@@ -1,5 +1,6 @@
 package dev.matswuuu.simulator.element.graph;
 
+import dev.matswuuu.simulator.element.menu.AbstractMenu;
 import gg.cristalix.enginex.color.Color;
 import gg.cristalix.enginex.color.palette.Palette;
 import lombok.Getter;
@@ -35,7 +36,7 @@ public class GraphLink {
     private final GraphNodeElement child;
     private final GraphNodeElement parent;
 
-    private Color color = Palette.GREY_DARK;
+    private Color color = AbstractMenu.GRAPH_LOCKED;
 
     /** {@code null} — fill only. */
     private Color strokeColor;
@@ -100,8 +101,8 @@ public class GraphLink {
         // because every link in the chain is walked by the viewer, and the crawl keeps its
         // direction rule: the dots only run where the player can act next.
         if (highlighted) {
-            this.color = Palette.WHITE.clone();
-            this.strokeColor = Palette.BLACK_62.clone();
+            this.color = AbstractMenu.GRAPH_LINK_SELECTED.clone();
+            this.strokeColor = AbstractMenu.GRAPH_LINK_STROKE.clone();
             this.dotStep = DOT_STEP_TAKEN;
             this.animated = parentState.isTaken() && !childState.isTaken();
             return;

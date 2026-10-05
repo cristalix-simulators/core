@@ -1,10 +1,9 @@
 package dev.matswuuu.simulator.element.tooltip;
 
+import dev.matswuuu.simulator.element.menu.AbstractMenu;
 import dev.matswuuu.simulator.game.GameObject;
 import dev.xdark.clientapi.render.font.Font;
 import gg.cristalix.enginex.Enginex;
-import gg.cristalix.enginex.color.palette.MinecraftColor;
-import gg.cristalix.enginex.color.palette.Palette;
 import gg.cristalix.enginex.element.AbstractElement;
 import gg.cristalix.enginex.element.Text;
 import gg.cristalix.enginex.element.carved.CarvedRectangle;
@@ -54,12 +53,12 @@ public class Tooltip extends AbstractTooltip<VerticalLayout> {
                 .setPos(new V3(14, 14));
         this.nameCarved = new CarvedRectangle()
                 .setCarveCorners(true, true, false, false)
-                .setColor(Palette.GREY_MIDDLE)
+                .setColor(AbstractMenu.OVERLAY_BACKGROUND)
                 .addChild(nameText);
         this.characteristicsLayout = new VerticalLayout()
                 .setSpacing(8);
         this.descriptionText = new Text()
-                .setColor(MinecraftColor.MINECRAFT_7);
+                .setColor(AbstractMenu.TEXT_HINT);
 
         this.layout = new VerticalLayout()
                 .setSpacing(14)
@@ -67,7 +66,7 @@ public class Tooltip extends AbstractTooltip<VerticalLayout> {
                 .addChild(characteristicsLayout, descriptionText);
 
         element.setShadowSize(36)
-                .setColor(Palette.GREY_DARK)
+                .setColor(AbstractMenu.OVERLAY_BORDER)
                 .setEnabled(false)
                 .addChild(nameCarved, layout);
     }

@@ -4,8 +4,6 @@ import dev.matswuuu.message.MessageService;
 import dev.matswuuu.simulator.element.menu.AbstractMenu;
 import dev.matswuuu.simulator.util.NumberUtils;
 import dev.matswuuu.simulator.util.TimeUtils;
-import gg.cristalix.enginex.color.palette.ButtonColor;
-import gg.cristalix.enginex.color.palette.Palette;
 import gg.cristalix.enginex.element.Container;
 import gg.cristalix.enginex.element.Rectangle;
 import gg.cristalix.enginex.element.Text;
@@ -66,7 +64,7 @@ public class RebirthMenu extends AbstractMenu {
         this.rewardsLayout = new VerticalLayout();
         Mask rewardsMask = new Mask()
                 .setCarveSize(2)
-                .setOutlineColor(Palette.getOutlineColor(AbstractMenu.BACKGROUND_COLOR))
+                .setOutlineColor(AbstractMenu.outlineColor(AbstractMenu.BACKGROUND_COLOR))
                 .addChild(rewardsLayout);
         rewardsLayout.registerEvent(LayoutRescaleEvent.class, event -> rewardsMask.setSize(rewardsLayout.getSize()));
         this.rewardsGroup = new VerticalLayout()
@@ -77,14 +75,14 @@ public class RebirthMenu extends AbstractMenu {
         this.cannotRebornText = new Text("\uE311 §cНе выполнены требования для перерождения");
         this.rebornButton = new Button()
                 .setText("Переродиться")
-                .setButtonColor(ButtonColor.GREEN)
+                .setButtonColor(AbstractMenu.SUCCESS_BUTTON)
                 .setSize(new V3(254, 38));
         rebornButton.registerEvent(ButtonLeftActionEvent.class, event -> {
             MessageService.get().sendJson("sim:reborn", null);
             close();
         });
         Button rewardTreeButton = new Button("\uE0E9 Дерево улучшений")
-                .setButtonColor(ButtonColor.PURPLE)
+                .setButtonColor(AbstractMenu.FEATURE_BUTTON)
                 .setSize(new V3(254, 38));
         rewardTreeButton.registerEvent(ButtonLeftActionEvent.class, event ->
                 MessageService.get().sendJson("sim:reborn-tree-r", null)
@@ -109,7 +107,7 @@ public class RebirthMenu extends AbstractMenu {
         return new VerticalLayout()
                 .setInset(6)
                 .setCarveSize(2)
-                .setColor(completed ? Palette.GREEN_62 : Palette.RED_62)
+                .setColor(completed ? AbstractMenu.SUCCESS_MUTED : AbstractMenu.DANGER_MUTED)
                 .addChild(textElement);
     }
 
@@ -121,7 +119,7 @@ public class RebirthMenu extends AbstractMenu {
                 .setPos(new V3(-8, 0))
                 .setOriginAndAlign(Relative.RIGHT);
         return new Rectangle()
-                .setColor(requirementsLayout.getChildCount() % 2 == 0 ? Palette.GRAY_MIDDLE_62 : Palette.GREY_DARK_62)
+                .setColor(requirementsLayout.getChildCount() % 2 == 0 ? AbstractMenu.SURFACE_MUTED : AbstractMenu.ROW_BACKGROUND)
                 .setSize(new V3(518, 28))
                 .addChild(leftText, rightText);
     }

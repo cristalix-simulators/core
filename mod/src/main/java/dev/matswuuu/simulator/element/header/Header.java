@@ -2,7 +2,6 @@ package dev.matswuuu.simulator.element.header;
 
 import dev.matswuuu.simulator.element.menu.AbstractMenu;
 import dev.matswuuu.simulator.element.menu.MenuManager;
-import gg.cristalix.enginex.color.palette.ButtonColor;
 import gg.cristalix.enginex.element.Container;
 import gg.cristalix.enginex.element.Text;
 import gg.cristalix.enginex.element.button.AbstractButton;
@@ -58,7 +57,7 @@ public class Header extends Container {
 
     private AbstractButton<?> backButton() {
         AbstractButton<?> button = new Button("\uE40C")
-                .setButtonColor(ButtonColor.BLUE)
+                .setButtonColor(AbstractMenu.PRIMARY_BUTTON)
                 .setSize(new V3(38, 38));
         button.getTextElement()
                 .setPos(new V3(2, 0));
@@ -68,7 +67,7 @@ public class Header extends Container {
 
     private AbstractButton<?> closeButton() {
         AbstractButton<?> button = new Button("\uE0EC")
-                .setButtonColor(ButtonColor.RED)
+                .setButtonColor(AbstractMenu.DANGER_BUTTON)
                 .setSize(new V3(38, 38));
         button.getTextElement()
                 .setPos(new V3(2, 0));
