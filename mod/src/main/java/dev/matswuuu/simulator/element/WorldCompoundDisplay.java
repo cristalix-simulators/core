@@ -54,6 +54,7 @@ public class WorldCompoundDisplay extends AbstractElement<WorldCompoundDisplay> 
             image = SimulatorTexture.image(texture)
                     .setSize(getSize());
         }
+        image.setTexture(texture);
         addChild(image);
         removeChild(model, itemRender, text);
         return this;
