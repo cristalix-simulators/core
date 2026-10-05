@@ -5,9 +5,8 @@ import dev.matswuuu.simulator.reward.config.StatReward;
 import dev.matswuuu.simulator.stat.EnrichingStatsProvider;
 import dev.matswuuu.simulator.stat.Stat;
 
+import java.util.ArrayList;
 import java.util.Collection;
-import java.util.LinkedHashSet;
-import java.util.Set;
 import java.util.function.Supplier;
 
 public class StatRewardEnrichingProvider implements EnrichingStatsProvider {
@@ -20,7 +19,7 @@ public class StatRewardEnrichingProvider implements EnrichingStatsProvider {
 
     @Override
     public Collection<Stat> getStats() {
-        Set<Stat> stats = new LinkedHashSet<>();
+        Collection<Stat> stats = new ArrayList<>();
         for (HasRewards source : hasRewards.get()) {
             for (Reward reward : source.getRewards()) {
                 if (reward instanceof StatReward) {
