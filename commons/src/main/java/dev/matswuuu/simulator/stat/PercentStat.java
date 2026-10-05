@@ -52,7 +52,7 @@ public class PercentStat extends Stat {
         PercentStat stat = new PercentStat();
         stat.setName(getName());
         stat.setDisplayName(getDisplayName());
-        stat.setTextureDisplay(getTextureDisplay());
+        stat.setTextDisplay(getTextDisplay());
         stat.setValue(getValue());
         return stat;
     }

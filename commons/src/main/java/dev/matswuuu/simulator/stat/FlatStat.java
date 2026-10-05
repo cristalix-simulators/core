@@ -52,7 +52,7 @@ public class FlatStat extends Stat {
         FlatStat stat = new FlatStat();
         stat.setName(getName());
         stat.setDisplayName(getDisplayName());
-        stat.setTextureDisplay(getTextureDisplay());
+        stat.setTextDisplay(getTextDisplay());
         stat.setValue(getValue());
         return stat;
     }

@@ -10,7 +10,7 @@ public class PercentStatDefinition extends StatDefinition {
         PercentStat stat = new PercentStat();
         stat.setName(getName());
         stat.setDisplayName(getDisplayName());
-        stat.setTextureDisplay(getTextureDisplay());
+        stat.setTextDisplay(getTextDisplay());
         stat.setValue(getDefaultValue());
         return stat;
     }

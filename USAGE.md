@@ -1126,7 +1126,7 @@ definitions:
 ```
 
 > `name` references a stat registered in `simulator.stat`. The stat's `displayName`
-> and optional `textureDisplay` are resolved from that config server-side, so ranges
+> and optional `textDisplay` are resolved from that config server-side, so ranges
 > no longer repeat them.
 
 

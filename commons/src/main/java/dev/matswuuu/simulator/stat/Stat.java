@@ -1,6 +1,7 @@
 package dev.matswuuu.simulator.stat;
 
 import dev.matswuuu.simulator.TypeRegistry;
+import dev.matswuuu.simulator.visual.display.text.TextDisplay;
 import dev.matswuuu.simulator.visual.display.texture.TextureDisplay;
 import lombok.Data;
 
@@ -14,7 +15,7 @@ public abstract class Stat implements Comparable<Stat> {
 
     private String name;
     private String displayName;
-    private TextureDisplay textureDisplay;
+    private TextDisplay textDisplay;
 
     public static String getColor(double value) {
         double rounded = Math.floor(value);
