@@ -217,7 +217,6 @@ import dev.matswuuu.wada.menu.IAddonsMenuManager;
 import dev.matswuuu.wada.menu.donate.IDonateMenuModule;
 import gg.cristalix.wada.Wada;
 import gg.cristalix.wada.component.keybinding.data.KeyBinding;
-import jakarta.validation.Valid;
 import lombok.extern.slf4j.Slf4j;
 import org.bukkit.Bukkit;
 import org.bukkit.plugin.Plugin;
@@ -711,7 +710,7 @@ public abstract class SimulatorModule<T extends ConfigModule> extends AbstractMo
         donateService.registerProcessor(new GameObjectSorterDonateProcessor());
         donateService.registerProcessor(new ResetRebirthTalentTreeDonateProcessor(talentService));
 
-        this.boosterService = new BoosterService(socketClient, SimulatorPlugin.NAMESPACE);
+        this.boosterService = new BoosterService(socketClient);
         boosterService.registerBoosterHandler(new GlobalStatBoosterHandler(statService, () -> boosterService.getRunningBoosters(), tabService, gameObjectService));
         boosterService.registerBoosterHandler(new LocalStatBoosterHandler(statService, () -> boosterService.getRunningBoosters()));
         boosterService.init();
