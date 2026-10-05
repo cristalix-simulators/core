@@ -29,7 +29,7 @@ public class RewardService {
                 .map(handler -> (RewardHandler<C, U>) handler)
                 .orElseThrow(() -> new IllegalStateException(
                         "No RewardHandler was found for %s and %s"
-                                .formatted(target.getClass(), reward.getClass())
+                                .formatted(String.valueOf(target), reward.getClass())
                 ));
     }
 
