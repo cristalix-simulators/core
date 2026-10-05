@@ -64,7 +64,7 @@ public class AwakeningPurchaseListener implements PayloadListener<AwakeningMenuP
 
         if (!success) {
             if (catalyst != null) {
-                if (catalyst.getQuantity().greaterThanOrEqual(1)) {
+                if (catalyst.getQuantity().lessThanOrEqual(1)) {
                     playerService.takeItem(simulatorPlayer, catalyst);
                 } else {
                     catalyst.setQuantity(catalyst.getQuantity().subtract(1));
