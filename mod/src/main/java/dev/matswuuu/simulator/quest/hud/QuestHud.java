@@ -14,7 +14,6 @@ import java.util.Set;
 
 public class QuestHud extends VerticalLayout {
 
-    private static final double SOCIALS_OFFSET = -80;
     private static final double X = -16;
     private static final double Y = 16;
 
@@ -31,7 +30,7 @@ public class QuestHud extends VerticalLayout {
         setSkipRenderWhenPlayerListOpen(true);
 
         registerEvent(SocialsUpdateStateEvent.class,
-                event -> setPosX(event.isMenuOpened() ? SOCIALS_OFFSET : X));
+                event -> setPosX(event.isMenuOpened() ? event.getOffset() : X));
     }
 
     public void apply(QuestHudPayload payload, Set<String> collapsed) {

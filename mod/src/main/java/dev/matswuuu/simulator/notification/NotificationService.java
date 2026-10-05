@@ -31,7 +31,6 @@ public class NotificationService implements Bean {
     private static final double CONTAINER_WIDTH = 24;
     private static final double CONTAINER_HEIGHT = 60;
     private static final double CONTAINER_Y = 16;
-    private static final double SOCIALS_OFFSET = -64;
     private static final double TOAST_TARGET_X = -16;
     private static final double TOAST_SPACING = 10;
     private static final double SHOW_DURATION = 0.5;
@@ -138,7 +137,7 @@ public class NotificationService implements Bean {
     }
 
     private void updateSocialsOffset(SocialsUpdateStateEvent event) {
-        socialOffset = event.isMenuOpened() ? SOCIALS_OFFSET : 0;
+        socialOffset = event.isMenuOpened() ? event.getOffset() : 0;
         notificationContainer.setPosX(socialOffset);
     }
 
