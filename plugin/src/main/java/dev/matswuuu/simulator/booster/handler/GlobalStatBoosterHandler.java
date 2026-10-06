@@ -51,31 +51,31 @@ public class GlobalStatBoosterHandler extends StatBoosterHandler {
     @Override
     public CompletableFuture<gg.cristalix.wada.component.booster.data.Booster> buildBooster(Booster booster) {
         UUID buyer = booster.getBuyer();
-        return getPlayerName(buyer).thenApply(playerName -> {
-            gg.cristalix.wada.component.booster.data.Booster wadaBooster =
-                    gg.cristalix.wada.component.booster.data.Booster.builder()
-                            .emoji(booster.getEmoji())
-                            .title("x" + booster.getValue())
-                            .description(booster.getDescription())
-                            .startTimestamp(booster.getStartTime())
-                            .endTimestamp(booster.getEndTime())
-                            .color(Palette.getByName(booster.getType().getColor()))
-                            .ownerName(playerName)
-                            .thankingEnabled(true)
-                            .build();
-            return wadaBooster;
-        });
+        return getPlayerName(buyer).thenApply(playerName ->
+                gg.cristalix.wada.component.booster.data.Booster.builder()
+                        .emoji(booster.getEmoji())
+                        .title("x" + booster.getValue())
+                        .description(booster.getDescription())
+                        .startTimestamp(booster.getStartTime())
+                        .endTimestamp(booster.getEndTime())
+                        .color(Palette.getByName(booster.getType().getColor()))
+                        .ownerName(playerName)
+                        .thankingEnabled(true)
+                        .build());
     }
 
     @Override
-    public void applyBooster(SimulatorPlayer simulatorPlayer, Booster booster) {
-        super.applyBooster(simulatorPlayer, booster);
+    public void announceBooster(Collection<Player> players, Booster booster) {
         getPlayerName(booster.getBuyer()).thenAccept(playerName -> {
-            NotificationService.send(simulatorPlayer, new Notification()
-                    .setMessage("§a%s §7x%s §7запущен игроком %s".formatted(
-                            booster.getLocalizedName(), booster.getValue(), playerName))
-                    .setStoreInHistory(true));
-            sendBoosterTitle(booster, playerName);
+            for (Player player : players) {
+                SimulatorPlayer simulatorPlayer = player.getBungeePlayer();
+                if (simulatorPlayer == null) continue;
+                NotificationService.send(simulatorPlayer, new Notification()
+                        .setMessage("§a%s §7x%s §7запущен игроком %s".formatted(
+                                booster.getLocalizedName(), booster.getValue(), playerName))
+                        .setStoreInHistory(true));
+            }
+            sendBoosterTitle(players, booster, playerName);
         });
     }
 
@@ -100,7 +100,7 @@ public class GlobalStatBoosterHandler extends StatBoosterHandler {
                 .thenApply(component -> component.toLegacyText());
     }
 
-    private void sendBoosterTitle(Booster booster, String playerName) {
+    private void sendBoosterTitle(Collection<Player> players, Booster booster, String playerName) {
         String title = "§a%s".formatted(booster.getLocalizedName());
         String subtitle = "§aПоблагодарите игрока %s§a - §6/thx".formatted(playerName);
         ItemStack itemStack = gameObjectService.<BoosterItem, BoosterItemDefinition>getDefinition(booster.getName())
@@ -112,7 +112,7 @@ public class GlobalStatBoosterHandler extends StatBoosterHandler {
                 .subTitle(subtitle)
                 .itemStack(itemStack)
                 .build();
-        Wada.get().getAlertManager().sendItemTitle(itemTitle, Bukkit.getOnlinePlayers());
+        Wada.get().getAlertManager().sendItemTitle(itemTitle, players);
     }
 
 }
