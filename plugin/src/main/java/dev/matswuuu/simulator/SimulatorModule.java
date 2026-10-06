@@ -516,34 +516,20 @@ public abstract class SimulatorModule<T extends ConfigModule> extends AbstractMo
         this.whitelistService = new WhitelistService(configModule.getWhitelistConfig(), permissionService);
         this.donateService = new DonateService(invoiceService, couponsService, configModule.getDonateConfig());
         this.vipService = new VipService(tabService);
-        // Registered here, not inside LeaderboardService, so that the service registration and the
-        // provider below share ONE instance: the beeswarm simulator's StatisticLeaderboardWriter
-        // reads IPlayerStatisticService from CoreApi and has a test pinning it, and a second
-        // MongoPlayerStatisticService would mean a second cache over the same documents.
+
         IPlayerStatisticService statisticService = new MongoPlayerStatisticService(playerDataService);
         coreApi.registerService(IPlayerStatisticService.class, statisticService);
 
         this.leaderboardService = new LeaderboardService(configModule.getLeaderboardConfig());
         leaderboardService.registerDataProvider(new PlayerStatisticsLeaderboardDataProvider(statisticService));
         leaderboardService.registerDataProvider(new PlayerDisplayNameLeaderboardDataProvider(permissionService));
-        // The same IPlayerDataService the rest of the player data goes through, rather than a
-        // collection name: the provider reads the collection off it, so a leaderboard over a player
-        // document field cannot end up pointed at a different collection than the one players are
-        // saved to.
         leaderboardService.registerDataProvider(new PlayerLeaderboardDataProvider(playerDataService));
-        // Same IPlayerDataService, and the same reason: the resource provider has to read the same
-        // documents the rest of the player data goes through, so a board ranking "money" cannot be
-        // pointed at a collection the money is not in.
         leaderboardService.registerDataProvider(new PlayerResourceLeaderboardDataProvider(playerDataService));
-        // scheduleAtFixedRate suppresses every later execution once one throws, and it does not even
-        // report it, so a single bad config would kill every leaderboard with no log line at all. The
-        // try/catch keeps the task alive and complaining once a minute instead: a config that fails to
-        // validate is a mistake to fix, not a reason to stop refreshing the boards that do work.
         executor.scheduleAtFixedRate(() -> {
             try {
                 leaderboardService.updateLeaderboards(false);
             } catch (RuntimeException e) {
-                log.error("Scheduled leaderboard update failed.", e);
+                log.error("Scheduled leaderboard update failed", e);
             }
         }, 0, 1, TimeUnit.MINUTES);
 
@@ -728,8 +714,6 @@ public abstract class SimulatorModule<T extends ConfigModule> extends AbstractMo
         this.awakeningMenu = new AwakeningMenu(awakeningService, playerService, messageService);
         this.eventMenu = new EventMenu(eventService, messageService);
         this.questService = new QuestService(requirementService, configModule.getQuestConfig());
-        // Registered here rather than beside the other requirement listeners above: it needs a
-        // QuestService, which does not exist until this line.
         requirementService.registerCompletedListener(
                 new QuestRequirementCompletedListener(questService, rewardService, requirementService));
         statService.registerEnrichingProvider(new StatRewardEnrichingProvider(() ->
