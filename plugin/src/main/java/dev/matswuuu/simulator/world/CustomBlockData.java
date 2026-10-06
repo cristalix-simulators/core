@@ -4,6 +4,8 @@ import dev.matswuuu.simulator.util.WorldUtils;
 import lombok.AllArgsConstructor;
 import lombok.Builder;
 import lombok.Data;
+import net.minecraft.server.v1_12_R1.Block;
+import net.minecraft.server.v1_12_R1.IBlockData;
 
 @Builder
 @AllArgsConstructor
@@ -54,6 +56,20 @@ public class CustomBlockData {
 
     public short getPacked() {
         return (short) ((x & 15) << 12 | (z & 15) << 8 | (y & 0xFF));
+    }
+
+    /**
+     * The server side state this fake block stands for. {@code fromLegacyData} rather than
+     * {@code Block.getByCombinedId} on purpose: the latter masks the metadata down to four bits,
+     * which loses every block state the 1.13 flattening added on top of the legacy nibble - the
+     * open/closed and upper/lower halves of a trapdoor and the hinge side of a door among them.
+     * Returns null for an id the server does not know, so callers can skip the block instead of
+     * writing a null state into a packet.
+     */
+    @SuppressWarnings("deprecation")
+    public IBlockData getBlockData() {
+        Block block = Block.getById(typeId);
+        return block != null ? block.fromLegacyData(data & 0xFF) : null;
     }
 
 }

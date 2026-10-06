@@ -27,6 +27,19 @@ public class WorldLoader {
     public WorldLoader(IMapService mapService) {
         this.mapService = mapService;
 
+        // A block change packet is the only way this server corrects the client's own block state,
+        // and it leans on them everywhere: PlayerConnection resends the clicked block after every
+        // right click and the block next to it on failure, resends the mined block when the dig is
+        // stopped or aborted, and PlayerInteractManager resends it whenever a break or an interact
+        // is denied. Cancelling the packet here therefore does not just hide a fake block - it
+        // denies the client the correction it needs, so a crack overlay started on the fake block
+        // never clears and an interactable block never settles. Those are the visual breaks and
+        // the trapdoors that behaved as though the events had not been cancelled at all.
+        //
+        // Letting the packet through unsuppressed is not the alternative either: the resends are
+        // built from the real world, so they would report the real block and undo the fake one.
+        // Rewriting the state in place is what makes both true at once - the correction is
+        // delivered and it carries the state the client was already showing.
         ProtocolInjector.getInstance().register(PacketPlayOutBlockChange.class, event -> {
             Player player = event.getPlayer();
             CustomWorldHolder worldHolder = player.getBungeePlayer();
@@ -36,13 +49,12 @@ public class WorldLoader {
                 return;
             }
 
-            var packet = event.getPacket();
+            PacketPlayOutBlockChange packet = event.getPacket();
             BlockPosition pos = BlockPosition.fromLong(packet.positionKey);
-            long chunkKey = WorldUtils.getChunkKeyByBlock(pos.getX(), pos.getZ());
             worldData.get()
-                    .getChunk(chunkKey)
-                    .map(chunk -> chunk.getBlock(WorldUtils.getBlockKey(pos)))
-                    .ifPresent(_ -> event.setCancelled(true));
+                    .getBlock(WorldUtils.getBlockKey(pos))
+                    .map(CustomBlockData::getBlockData)
+                    .ifPresent(blockData -> packet.block = blockData);
         }, 0);
     }
 

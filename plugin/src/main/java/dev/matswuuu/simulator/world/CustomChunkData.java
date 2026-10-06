@@ -74,12 +74,28 @@ public class CustomChunkData {
         return clone;
     }
 
-    @SuppressWarnings("deprecation")
     public static Chunk copyChunkWithOverrides(Chunk baseChunk, Collection<CustomBlockData> blocks) {
         Chunk overlay = new Chunk(baseChunk.getWorld(), baseChunk.locX, baseChunk.locZ);
         ChunkSection[] originalSections = baseChunk.getSections();
         ChunkSection[] overlaySections = overlay.getSections();
         System.arraycopy(originalSections, 0, overlaySections, 0, originalSections.length);
+
+        // A fresh Chunk starts every field but sections empty, and PacketPlayOutMapChunk reads two
+        // of those off the chunk it is handed: the biome index goes straight into the chunk payload,
+        // and the tile entity map becomes both the block entity NBT array and the follow up packets.
+        // A single fake block in a chunk would therefore have dropped every real chest, sign, hopper,
+        // door and trapdoor beside it, and left a chunk whose biomes are all 255 - which is how a
+        // custom block ended up breaking the interactive blocks next to it.
+        System.arraycopy(baseChunk.getBiomeIndex(), 0, overlay.getBiomeIndex(), 0, baseChunk.getBiomeIndex().length);
+        overlay.bukkitChunk = baseChunk.bukkitChunk;
+        overlay.getTileEntities().putAll(baseChunk.getTileEntities());
+
+        // TileEntityHashMap#put re-parents what it stores, so the copy above has just moved every
+        // real tile entity in the chunk onto this overlay - and getCurrentChunk reports null for a
+        // tile entity parented on a chunk that was never loaded, until the weak reference is
+        // collected. Hand them back to the chunk they actually live in. The overlay is only ever
+        // serialized and thrown away, so nothing reads its copy of the map.
+        baseChunk.getTileEntities().values().forEach(tileEntity -> tileEntity.setCurrentChunk(baseChunk));
 
         for (CustomBlockData block : blocks) {
             int sectionY = block.getY() >> 4;
@@ -93,8 +109,10 @@ public class CustomChunkData {
                 overlaySections[sectionY] = section;
             }
 
-            IBlockData data = Block.getById(block.getTypeId())
-                    .fromLegacyData(block.getData() & 0xFF);
+            IBlockData data = block.getBlockData();
+            if (data == null) {
+                continue;
+            }
             section.setType(block.getX() & 15, block.getY() & 15, block.getZ() & 15, data);
         }
 
