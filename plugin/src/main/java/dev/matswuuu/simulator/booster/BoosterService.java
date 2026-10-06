@@ -91,7 +91,8 @@ public class BoosterService {
         socketClient.addListener(PlayerRewardForBoosterThxPayload.class, (_, payload) -> {
             UUID thankedId = payload.getTarget();
             for (Booster booster : payload.getBoosters()) {
-                updateBooster(booster);
+                runningBoosters.put(booster.getQueueId(), booster);
+                refreshThankState(booster, Set.of(thankedId));
                 thx(thankedId, booster.getBuyer());
             }
         });
@@ -112,7 +113,38 @@ public class BoosterService {
         }
     }
 
-    private void broadcastBoosterDisable(Collection<Player> players, gg.cristalix.wada.component.booster.data.Booster booster) {
+    /**
+     * Mirrors the authoritative thank state of a simulator booster into its wada counterpart.
+     *
+     * <p>Wada decides per player whether the thank button may be pressed from
+     * {@code thankedPlayers}, so that set has to follow {@link Booster#getThxPlayers()}
+     * of the booster owned by the booster service.
+     */
+    private void mirrorThankState(gg.cristalix.wada.component.booster.data.Booster wadaBooster,
+                                  Booster booster) {
+        Set<UUID> thankedPlayers = wadaBooster.getThankedPlayers();
+        thankedPlayers.clear();
+        thankedPlayers.addAll(booster.getThxPlayers());
+    }
+
+    /**
+     * Resends the booster to the given players so they re-evaluate their thank button.
+     *
+     * <p>The wada client can only show the thank button, it hides it locally right after the click
+     * and never brings it back on its own. The only way to keep it in sync with the server guard is to
+     * resend the whole booster with a fresh per-player thanking flag: {@code false} drops it from the
+     * boosters the click would thank, {@code true} restores the button after a booster extension.
+     */
+    private void refreshThankState(Booster booster, Collection<UUID> playerIds) {
+        gg.cristalix.wada.component.booster.data.Booster wadaBooster = wadaBoosters.get(booster.getQueueId());
+        if (wadaBooster == null) return;
+
+        mirrorThankState(wadaBooster, booster);
+        broadcastBoosterEnable(resolveOnlinePlayers(playerIds), wadaBooster);
+    }
+
+    private void broadcastBoosterDisable(Collection<Player> players,
+                                         gg.cristalix.wada.component.booster.data.Booster booster) {
         new ModTransfer()
                 .writeByte(1)
                 .writeUUID(booster.getUuid())
@@ -168,9 +200,11 @@ public class BoosterService {
             }
 
             if (wadaBoosters.containsKey(queueId)) {
+                mirrorThankState(wadaBoosters.get(queueId), booster);
                 broadcastBoosterEnable(relevantPlayers, wadaBoosters.get(queueId));
             } else {
                 handler.buildBooster(booster).thenAccept(wadaBooster -> {
+                    mirrorThankState(wadaBooster, booster);
                     wadaBoosters.put(queueId, wadaBooster);
                     broadcastBoosterEnable(relevantPlayers, wadaBooster);
                 });
@@ -204,7 +238,7 @@ public class BoosterService {
     }
 
     public void extendBooster(Booster booster) {
-        Booster oldBooster = updateBooster(booster);
+        Booster oldBooster = runningBoosters.put(booster.getQueueId(), booster);
         if (oldBooster == null) return;
 
         String queueId = booster.getQueueId();
@@ -223,21 +257,8 @@ public class BoosterService {
                 if (simulatorPlayer == null) continue;
                 handler.extendBooster(simulatorPlayer, booster, milliseconds);
             }
-            if (wadaBooster != null) {
-                new ModTransfer()
-                        .writeByte(1)
-                        .writeUUID(wadaBooster.getUuid())
-                        .writeLong(booster.getEndTime())
-                        .send("w4:b12r:time:end", players);
-            }
+            refreshThankState(booster, handler.getPlayers(booster));
         }
-    }
-
-    public Booster updateBooster(Booster booster) {
-        new ModTransfer()
-                .writeByte(1)
-                .send("w4:b12r:thx:visual", resolveOnlinePlayers(booster.getThxPlayers()));
-        return runningBoosters.put(booster.getQueueId(), booster);
     }
 
     private List<Player> resolveHandlerPlayers(BoosterHandler handler, Booster booster) {
