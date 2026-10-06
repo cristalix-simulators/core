@@ -24,11 +24,12 @@ public class BattlePassReward {
     @Valid
     private TooltipProperties tooltip = new TooltipProperties();
 
-    public gg.cristalix.wada.component.menu.battlepass.data.reward.Reward create(Tooltip tooltip) {
+    public gg.cristalix.wada.component.menu.battlepass.data.reward.Reward create(Tooltip tooltip, boolean claimed) {
         return gg.cristalix.wada.component.menu.battlepass.data.reward.Reward.builder()
                 .quality(quality.create())
                 .icon(icon.createIcon())
                 .tooltip(tooltip == null ? this.tooltip.create() : tooltip)
+                .claimed(claimed)
                 .build();
     }
 

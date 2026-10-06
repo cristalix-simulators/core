@@ -109,16 +109,21 @@ public class BattlePassMenu {
 
     private RewardTier create(int level,
                               RewardType rewardType,
-                              List<BattlePassReward> rewards) {
-        if (rewards.isEmpty()) {
+                              List<BattlePassReward> uiRewards,
+                              boolean claimed) {
+        if (uiRewards.isEmpty()) {
             return null;
         }
 
         return RewardTier.builder()
                 .level(level)
                 .type(rewardType)
-                .rewards(rewards.stream()
-                        .map(battlePassReward -> battlePassReward.create(getTooltip(battlePassReward.getReward())))
+                .rewards(uiRewards.stream()
+                        .map(battlePassReward -> battlePassReward.create(
+                                getTooltip(battlePassReward.getReward()),
+                                claimed
+
+                        ))
                         .toList()
                 )
                 .build();
@@ -141,18 +146,28 @@ public class BattlePassMenu {
                 .discountPercent(donateService.getDiscount(simulatorPlayer) * 100)
                 // Reward
                 .defaultRewards(
-                        IntStream.range(0, levels.size())
+                        IntStream.range(1, levels.size() + 1)
                                 .mapToObj(i -> {
-                                    BattlePassLevel level = levels.get(i);
-                                    return create(i, level.getRewardType(), level.getUIRewards());
+                                    BattlePassLevel level = levels.get(i - 1);
+                                    return create(
+                                            i,
+                                            level.getRewardType(),
+                                            level.getUIRewards(),
+                                            battlePassStore.isAnyClaimed(level.getRewards(false))
+                                    );
                                 })
                                 .toList()
                 )
                 .premiumRewards(
-                        IntStream.range(0, levels.size())
+                        IntStream.range(1, levels.size() + 1)
                                 .mapToObj(i -> {
-                                    BattlePassLevel level = levels.get(i);
-                                    return create(i, level.getPremiumRewardType(), level.getUIPremiumRewards());
+                                    BattlePassLevel level = levels.get(i - 1);
+                                    return create(
+                                            i,
+                                            level.getPremiumRewardType(),
+                                            level.getUIPremiumRewards(),
+                                            battlePassStore.isAnyClaimed(level.getRewards(true))
+                                    );
                                 })
                                 .toList()
                 )
