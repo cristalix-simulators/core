@@ -57,7 +57,10 @@ public class CancellablePlayerListener implements Listener {
         event.setCancelled(disableBlockInteractions);
     }
 
-    @EventHandler(priority = EventPriority.MONITOR)
+    // HIGHEST, not MONITOR: cancelling is a modification, and Bukkit reserves MONITOR for handlers
+    // that only observe - a handler that cancels there cannot be respected by anything downstream and
+    // is skipped outright by the ignoreCancelled handlers a feature is likely to register.
+    @EventHandler(priority = EventPriority.HIGHEST)
     public void onPlayerInteract(PlayerInteractEvent event) {
         event.setCancelled(disableBlockInteractions);
     }
