@@ -8,8 +8,7 @@ import gg.cristalix.enginex.Enginex;
 import gg.cristalix.enginex.element.Image;
 import lombok.experimental.UtilityClass;
 
-import java.util.HashSet;
-import java.util.Set;
+import java.util.*;
 import java.util.concurrent.CompletableFuture;
 import java.util.concurrent.ConcurrentHashMap;
 import java.util.function.Consumer;
@@ -18,7 +17,7 @@ import java.util.function.Consumer;
 public class SimulatorTexture {
 
     private final Set<ResourceLocation> TEXTURES = new HashSet<>();
-    private final Set<String> LOADING = ConcurrentHashMap.newKeySet();
+    private final Map<String, List<Consumer<ResourceLocation>>> LOADING = new ConcurrentHashMap<>();
     private final Set<String> LOADED = ConcurrentHashMap.newKeySet();
 
     public final String BASE = "simulator:textures/";
@@ -133,28 +132,33 @@ public class SimulatorTexture {
             return;
         }
 
+        String path = "storage:" + texture;
         if (LOADED.contains(texture)) {
+            onLoaded.accept(ResourceLocation.of(path));
             LoggerUtils.debug("Skipping already loaded texture '%s'", texture);
             return;
         }
 
-        if (LOADING.contains(texture)) {
-            LoggerUtils.debug("Skipping already loading texture '%s'", texture);
+        if (LOADING.containsKey(texture)) {
+            LOADING.get(texture).add(onLoaded);
+            LoggerUtils.debug("Added load listener for '%s'", texture);
             return;
         }
-        LOADING.add(texture);
+
+        List<Consumer<ResourceLocation>> listeners = new ArrayList<>();
+        listeners.add(onLoaded);
+        LOADING.put(texture, listeners);
 
         Enginex.getMinecraft().execute(() -> {
             LoggerUtils.debug("Loading texture %s", texture);
 
-            String path = "storage:" + texture;
             CompletableFuture<ResourceLocation> future = frames > 0 && fps > 0
                     ? Enginex.getTextureManager().loadAnimatedDynamicTextureFromUrl(texture, path, frames, fps)
                     : Enginex.getTextureManager().loadDynamicTextureFromUrl(texture, path);
             future.thenAccept(location -> {
-                LOADING.remove(texture);
+                List<Consumer<ResourceLocation>> toCall = LOADING.remove(texture);
+                toCall.forEach(listener -> listener.accept(location));
                 LOADED.add(texture);
-                onLoaded.accept(location);
             });
         });
     }
