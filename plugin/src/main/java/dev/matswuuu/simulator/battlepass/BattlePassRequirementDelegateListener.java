@@ -10,35 +10,15 @@ import dev.matswuuu.simulator.requirement.listener.AbstractRequirementListener;
 
 import java.util.ArrayList;
 import java.util.Collection;
+import java.util.Set;
 
 public class BattlePassRequirementDelegateListener
         implements AbstractRequirementListener.Delegate<BattlePassRequirementContext> {
 
-    private final BattlePassService battlePassService;
-
-    public BattlePassRequirementDelegateListener(BattlePassService battlePassService) {
-        this.battlePassService = battlePassService;
-    }
-
     @Override
     public Collection<Requirement> getRequirements(BattlePassRequirementContext context) {
-        SimulatorPlayer simulatorPlayer = context.getSimulatorPlayer();
-        PlayerBattlePassStore battlePassStore = simulatorPlayer.getBattlePassStore();
-        Table<String, String, BigNumber> questProgress = battlePassStore.getQuestProgress();
-
-        Collection<Requirement> requirements = new ArrayList<>();
-        for (String categoryId : questProgress.rowKeySet()) {
-            for (String questId : questProgress.row(categoryId).keySet()) {
-                BattlePassQuest quest = battlePassService.getQuest(categoryId, questId);
-                if (quest == null) {
-                    continue;
-                }
-
-                requirements.add(quest.getRequirement());
-            }
-        }
-
-        return requirements;
+        BattlePassQuest quest = context.getQuest();
+        return Set.of(quest.getRequirement());
     }
 
     @Override

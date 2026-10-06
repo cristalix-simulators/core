@@ -592,7 +592,7 @@ public abstract class SimulatorModule<T extends ConfigModule> extends AbstractMo
 
         this.questRequirementDelegateListener = new QuestRequirementDelegateListener();
         this.battlePassService = new BattlePassService(requirementService, configModule.getBattlePassConfig(), socketClient, playerDataService);
-        this.battlePassRequirementDelegateListener = new BattlePassRequirementDelegateListener(battlePassService);
+        this.battlePassRequirementDelegateListener = new BattlePassRequirementDelegateListener();
         this.guideRequirementDelegateListener = new GuideRequirementDelegateListener(guideService);
         requirementService.registerListener(new GuideShopRequirementListener(requirementService) {{
             addDelegate(questRequirementDelegateListener);
@@ -730,6 +730,7 @@ public abstract class SimulatorModule<T extends ConfigModule> extends AbstractMo
 
         this.battlePassMenu = new BattlePassMenu(requirementService, battlePassService, donateService, configModule.getBattlePassConfig());
         battlePassMenu.registerTooltipProvider(new GameObjectTooltipProvider(gameObjectService));
+        requirementService.registerCompletedListener(new BattlePassRequirementCompletedListener(configModule.getBattlePassConfig()));
 
         this.hudService = new HudService(messageService);
         this.questHudProvider = new QuestHudProvider(questService, requirementService);
