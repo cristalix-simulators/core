@@ -63,7 +63,6 @@ public class GlobalStatBoosterHandler extends StatBoosterHandler {
                             .ownerName(playerName)
                             .thankingEnabled(true)
                             .build();
-            wadaBooster.getThankedPlayers().add(buyer);
             return wadaBooster;
         });
     }
