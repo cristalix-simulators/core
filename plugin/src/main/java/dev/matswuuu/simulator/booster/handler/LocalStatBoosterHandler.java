@@ -7,6 +7,7 @@ import dev.matswuuu.simulator.player.SimulatorPlayer;
 import dev.matswuuu.simulator.stat.StatService;
 import gg.cristalix.wada.color.palette.Palette;
 import gg.cristalix.wada.common.constant.WadaTranslate;
+import org.bukkit.entity.Player;
 
 import java.util.Collection;
 import java.util.List;
@@ -47,12 +48,15 @@ public class LocalStatBoosterHandler extends StatBoosterHandler {
     }
 
     @Override
-    public void applyBooster(SimulatorPlayer simulatorPlayer, Booster booster) {
-        super.applyBooster(simulatorPlayer, booster);
-        NotificationService.send(simulatorPlayer, new Notification()
-                .setMessage("§a%s §7x%s §7запущен".formatted(
-                        booster.getLocalizedName(), (int) booster.getValue()))
-                .setStoreInHistory(true));
+    public void announceBooster(Collection<Player> players, Booster booster) {
+        for (Player player : players) {
+            SimulatorPlayer simulatorPlayer = player.getBungeePlayer();
+            if (simulatorPlayer == null) continue;
+            NotificationService.send(simulatorPlayer, new Notification()
+                    .setMessage("§a%s §7x%s §7запущен".formatted(
+                            booster.getLocalizedName(), (int) booster.getValue()))
+                    .setStoreInHistory(true));
+        }
     }
 
     @Override

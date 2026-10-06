@@ -175,6 +175,9 @@ public class BoosterService {
         socketClient.write(SimulatorPlugin.NAMESPACE, new PlayerThxBoosterPayload(simulatorPlayer.getId()));
     }
 
+    /**
+     * Brings running boosters into effect for a player that just joined, without announcing them.
+     */
     public void applyActiveBoosters(Player player) {
         for (Booster booster : runningBoosters.values()) {
             applyBooster(booster, Set.of(player));
@@ -186,13 +189,7 @@ public class BoosterService {
         for (BoosterHandler handler : boosterHandlers) {
             if (!handler.match(booster)) continue;
 
-            Collection<UUID> handlerPlayerIds = handler.getPlayers(booster);
-            List<Player> relevantPlayers = players.stream()
-                    .filter(player -> {
-                        SimulatorPlayer simulatorPlayer = player.getBungeePlayer();
-                        return simulatorPlayer != null && handlerPlayerIds.contains(simulatorPlayer.getId());
-                    })
-                    .toList();
+            List<Player> relevantPlayers = resolveRelevantPlayers(handler, booster, players);
             if (relevantPlayers.isEmpty()) continue;
 
             for (Player player : relevantPlayers) {
@@ -212,9 +209,21 @@ public class BoosterService {
         }
     }
 
+    private void announceBooster(Booster booster, Collection<Player> players) {
+        for (BoosterHandler handler : boosterHandlers) {
+            if (!handler.match(booster)) continue;
+
+            List<Player> relevantPlayers = resolveRelevantPlayers(handler, booster, players);
+            if (relevantPlayers.isEmpty()) continue;
+            handler.announceBooster(relevantPlayers, booster);
+        }
+    }
+
     public void startBooster(Booster booster) {
+        Collection<Player> players = resolvePlayers(booster);
         runningBoosters.put(booster.getQueueId(), booster);
-        applyBooster(booster, resolvePlayers(booster));
+        applyBooster(booster, players);
+        announceBooster(booster, players);
     }
 
     public void removeBooster(Booster booster) {
@@ -259,6 +268,16 @@ public class BoosterService {
             }
             refreshThankState(booster, handler.getPlayers(booster));
         }
+    }
+
+    private List<Player> resolveRelevantPlayers(BoosterHandler handler, Booster booster, Collection<Player> players) {
+        Collection<UUID> handlerPlayerIds = handler.getPlayers(booster);
+        return players.stream()
+                .filter(player -> {
+                    SimulatorPlayer simulatorPlayer = player.getBungeePlayer();
+                    return simulatorPlayer != null && handlerPlayerIds.contains(simulatorPlayer.getId());
+                })
+                .toList();
     }
 
     private List<Player> resolveHandlerPlayers(BoosterHandler handler, Booster booster) {
