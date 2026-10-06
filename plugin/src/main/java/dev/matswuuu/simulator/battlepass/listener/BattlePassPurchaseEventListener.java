@@ -2,6 +2,7 @@ package dev.matswuuu.simulator.battlepass.listener;
 
 import dev.matswuuu.config.ConfigSupplier;
 import dev.matswuuu.config.wada.battlepass.BattlePassProperties;
+import dev.matswuuu.simulator.battlepass.BattlePassPremiumDonateProcessor;
 import dev.matswuuu.simulator.battlepass.PlayerBattlePassStore;
 import dev.matswuuu.simulator.battlepass.config.BattlePassConfig;
 import dev.matswuuu.simulator.donate.DonateService;
@@ -56,27 +57,22 @@ public class BattlePassPurchaseEventListener implements Listener {
         }
 
         String productId;
-        int additionalLevels;
         switch (event.getPurchaseType()) {
-            case REGULAR -> {
-                productId = "premium-battle-pass";
-                additionalLevels = 0;
-            }
-            case SPECIAL -> {
-                productId = "special-battle-pass";
-                additionalLevels = battlePassConfig.get().getBundleLevels();
-            }
+            case REGULAR -> productId = BattlePassPremiumDonateProcessor.PREMIUM_ID;
+            case SPECIAL -> productId = BattlePassPremiumDonateProcessor.SPECIAL_ID;
             default -> {
                 event.setResult(PlayerBattlePassPuchaseEvent.PurchaseResult.INTERNAL_ERROR);
                 return;
             }
         }
 
+        // The premium flag and the special pass's extra levels are granted by
+        // BattlePassPremiumDonateProcessor, not here. This handler only decides which product the
+        // purchase type names and reports the outcome; doing the grant itself would leave the pass
+        // sold two different ways depending on which screen the player bought it from.
         donateService.proceedPurchase(simulatorPlayer, productId, 1, null)
                 .thenApply(result -> {
                     if (result.isSuccess()) {
-                        battlePassStore.setPremium(true);
-                        battlePassStore.setLevel(battlePassStore.getLevel() + additionalLevels);
                         event.setResult(PlayerBattlePassPuchaseEvent.PurchaseResult.SUCCESS);
                     } else {
                         event.setResult(PlayerBattlePassPuchaseEvent.PurchaseResult.INSUFFICIENT_FUNDS);
