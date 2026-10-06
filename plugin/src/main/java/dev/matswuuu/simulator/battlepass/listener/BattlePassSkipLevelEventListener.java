@@ -1,6 +1,7 @@
 package dev.matswuuu.simulator.battlepass.listener;
 
 import dev.matswuuu.config.ConfigSupplier;
+import dev.matswuuu.simulator.battlepass.BattlePassSkipLevelDonateProcessor;
 import dev.matswuuu.simulator.battlepass.PlayerBattlePassStore;
 import dev.matswuuu.simulator.battlepass.config.BattlePassConfig;
 import dev.matswuuu.simulator.battlepass.config.BattlePassLevel;
@@ -62,7 +63,10 @@ public class BattlePassSkipLevelEventListener implements Listener {
             return;
         }
 
-        donateService.proceedPurchase(simulatorPlayer, "battle-pass-skip-level", levelsToSkip)
+        // The levels themselves are granted by BattlePassSkipLevelDonateProcessor, not here. This handler only
+        // decides whether the skip fits and reports the outcome; granting it itself would leave the skip
+        // applied two different ways depending on which screen the player started it from.
+        donateService.proceedPurchase(simulatorPlayer, BattlePassSkipLevelDonateProcessor.ID, levelsToSkip)
                 .thenAccept(result -> {
                     if (result.isSuccess()) {
                         event.setResult(PlayerBattlePassSkipLevelEvent.SkipResult.SUCCESS);

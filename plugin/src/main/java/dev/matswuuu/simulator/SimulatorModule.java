@@ -695,6 +695,8 @@ public abstract class SimulatorModule<T extends ConfigModule> extends AbstractMo
         donateService.registerProcessor(new VipDonateProcessor(configModule.getVipConfig(), vipService));
         donateService.registerProcessor(new GameObjectSorterDonateProcessor());
         donateService.registerProcessor(new ResetRebirthTalentTreeDonateProcessor(talentService));
+        donateService.registerProcessor(new BattlePassPremiumDonateProcessor(configModule.getBattlePassConfig()));
+        donateService.registerProcessor(new BattlePassSkipLevelDonateProcessor(configModule.getBattlePassConfig()));
 
         this.boosterService = new BoosterService(socketClient, tabService);
         boosterService.registerBoosterHandler(new GlobalStatBoosterHandler(statService, () -> boosterService.getRunningBoosters(), tabService, gameObjectService));
