@@ -21,6 +21,18 @@ import org.lwjgl.opengl.GL11;
 public class TutorialHintElement extends Container {
 
     private static final double OVERLAY_ALPHA = 0.5;
+    /**
+     * Render layer the hint draws on, above the layer-0 menu content it highlights and below
+     * every modal. Layers composite in ascending order ({@code LayeredFrameBuffer#endDrawFrame}),
+     * and enginex numbers modals {@code 100 + modalCount - index} in
+     * {@code AbstractGuiScreen#setupModals}, so the lowest layer a modal can ever get is 101 —
+     * a hint below that is dimmed by the modal background and covered by the modal instead of
+     * floating over it. It has to stay above 0 as well, or the dim would land in the menu's own
+     * layer and only darken what was drawn before it. The mask and the text sit inside
+     * {@link #maskContainer}, so the engine adds this layer a second time to their total; that
+     * is what keeps them over the dim without ever reaching the modals.
+     */
+    private static final long HINT_LAYER = 10;
 
     private final AbstractElement<?> target;
     private final Text textElement;
@@ -39,16 +51,16 @@ public class TutorialHintElement extends Container {
         this.target = target;
         this.textElement = new Text()
                 .setAutoSkip(290)
-                .setRenderLayer(999);
+                .setRenderLayer(HINT_LAYER);
         this.mask = new Mask()
                 .setOriginAndAlign(Relative.CENTER)
-                .setRenderLayer(999);
+                .setRenderLayer(HINT_LAYER);
         this.maskContainer = new Container()
                 .setOriginAndAlign(Relative.CENTER)
                 .addChild(mask, textElement)
-                .setRenderLayer(999);
+                .setRenderLayer(HINT_LAYER);
         this.darkOverlay = new DarkOverlay(this);
-        darkOverlay.setRenderLayer(999);
+        darkOverlay.setRenderLayer(HINT_LAYER);
 
         setColor(AbstractMenu.TUTORIAL_HINT);
         addChild(target, maskContainer, darkOverlay);
