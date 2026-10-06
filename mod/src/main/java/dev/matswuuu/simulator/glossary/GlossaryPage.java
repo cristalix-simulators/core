@@ -243,13 +243,17 @@ public class GlossaryPage extends Container {
     }
 
     private void select(GlossaryPreviewElement element) {
+        GlossaryMenuPayload.ObjectData objectData = element.getObjectData();
+        if (!objectData.isAvailable()) {
+            return;
+        }
+
         if (selectedElement != null) {
             selectedElement.setActiveInstant(true);
         }
         selectedElement = element;
         element.setActiveInstant(false);
 
-        GlossaryMenuPayload.ObjectData objectData = element.getObjectData();
         Rarity rarity = objectData.getRarity();
 
         nameText.setValue(objectData.getDisplayName());
