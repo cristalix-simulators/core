@@ -250,11 +250,31 @@ public final class BigNumber implements Comparable<BigNumber> {
         return mantissa * Math.pow(10, exponent);
     }
 
+    /**
+     * Narrows to {@code int}, rounding to the nearest whole unit rather than truncating.
+     *
+     * <p>Rounding is what makes this lossless for the whole numbers it is asked to narrow — prices,
+     * quantities, progress counters. {@link #normalize()} reaches the mantissa by dividing by ten in a
+     * loop, so the value it rebuilds through {@link #toDouble()} lands a fraction of an ulp off the exact
+     * integer it was constructed from: {@code new BigNumber(995).toDouble()} is
+     * {@code 994.99999999999989} and {@code new BigNumber(199).toDouble()} is
+     * {@code 198.99999999999997}. Truncating reads both as one unit less than the number they are, so a
+     * price configured as 995 was registered as 994 and every screen reading it back quoted 994 while the
+     * one holding the {@code BigNumber} formatted it as 995.
+     *
+     * <p>The slack is one-sided the way {@code Math.round} is: it rounds halves towards positive infinity,
+     * so a negative fraction rounds away from zero. No caller narrows a negative value, and the
+     * representation error is far below the half unit that would make the direction observable.
+     *
+     * <p>The bounds are checked before rounding, not after, so a value past {@code Integer} range still
+     * saturates rather than wrapping — rounding first could carry a value that is one ulp above the
+     * maximum over the boundary on its own.
+     */
     public int toInt() {
         double value = toDouble();
         if (value > Integer.MAX_VALUE) return Integer.MAX_VALUE;
         if (value < Integer.MIN_VALUE) return Integer.MIN_VALUE;
-        return (int) value;
+        return (int) Math.round(value);
     }
 
     public long toLong() {
