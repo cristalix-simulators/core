@@ -8,7 +8,7 @@ public interface GameObjectFactory<P, T extends GameObject> {
 
     T create(P definition);
 
-    default T create(P definition, SimulatorPlayer player) {
+    default T create(P definition, SimulatorPlayer simulatorPlayer) {
         return create(definition);
     }
 

@@ -88,6 +88,10 @@ public class ShopService {
         return Optional.ofNullable(shops.get(shopId));
     }
 
+    public Collection<Shop> getShops() {
+        return Collections.unmodifiableCollection(shops.values());
+    }
+
     @SuppressWarnings({"rawtypes", "unchecked"})
     public CompletableFuture<String> buy(SimulatorPlayer simulatorPlayer,
                                           Shop shop,
