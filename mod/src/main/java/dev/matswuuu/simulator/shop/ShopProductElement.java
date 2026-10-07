@@ -25,7 +25,9 @@ import gg.cristalix.enginex.math.V3;
 import gg.cristalix.enginex.util.TextUtil;
 import lombok.Getter;
 
+import java.util.ArrayList;
 import java.util.Collection;
+import java.util.List;
 
 @Getter
 public class ShopProductElement extends Button {
@@ -42,6 +44,9 @@ public class ShopProductElement extends Button {
     private final ResourceLayout priceLayout;
     private final Container rightContainer;
     private RarityHighlight rarityHighlight;
+
+    private final Text descriptionText;
+    private final String rawDescription;
 
     public ShopProductElement(ShopProduct product) {
         this.product = product;
@@ -79,7 +84,8 @@ public class ShopProductElement extends Button {
         String description = TextUtil.getLocalizedText(gameObject.getDescription());
         int nextLineIndex = description.indexOf('\n');
         description = description.substring(0, nextLineIndex == -1 ? description.length() : nextLineIndex);
-        Text descriptionText = new Text(TextUtil.truncateMessage(description, 360, false))
+        this.rawDescription = description;
+        this.descriptionText = new Text(description)
                 .setLineHeight(18)
                 .setClientAutoSkip(200)
                 .setColor(AbstractMenu.TEXT_HINT);
@@ -115,6 +121,15 @@ public class ShopProductElement extends Button {
     @Override
     public Button setSize(V3 size) {
         if (display != null) {
+            double availableHeight = size.getY() - 20 - 19 - 8 - 16 - 4;
+            int maxLines = Math.max(1, (int) ((availableHeight + 2) / 18));
+            List<String> lines = TextUtil.wrapMessageIntoLines(rawDescription, 200);
+            if (lines.size() > maxLines) {
+                List<String> cropped = new ArrayList<>(lines.subList(0, maxLines));
+                cropped.set(maxLines - 1, TextUtil.truncateMessage(cropped.get(maxLines - 1), 194, false));
+                lines = cropped;
+            }
+            descriptionText.setValue(String.join("\n", lines));
             double height = size.getY();
             display.setSize(new V3(height - 20 - quantityCarved.getSizeY(), height - 20 - quantityCarved.getSizeY()));
             quantityCarved.setSizeX(height - separator.getSizeX());

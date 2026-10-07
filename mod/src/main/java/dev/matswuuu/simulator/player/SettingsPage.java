@@ -120,6 +120,8 @@ public abstract class SettingsPage<T extends SimulatorPlayerSettings> extends In
         List<AbstractElement<?>> rows = new ArrayList<>();
         rows.add(row("Скрывать игроков",
                 toggle(settings.isHidePlayers(), this.settings::setHidePlayers)));
+        rows.add(row("Скрывать закрепленные задания при уведомлениях",
+                toggle(settings.isHidePinnedQuestsOnNotifications(), this.settings::setHidePinnedQuestsOnNotifications)));
         rows.add(row("Скрывать ауры",
                 dropList(settings.getAuras(), this.settings::setAuras, "Нет", "Только свою", "Только других", "Все")));
         rows.add(row("Скрывать питомцев",

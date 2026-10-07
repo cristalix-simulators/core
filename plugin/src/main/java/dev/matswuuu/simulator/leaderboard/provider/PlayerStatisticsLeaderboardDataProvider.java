@@ -2,6 +2,7 @@ package dev.matswuuu.simulator.leaderboard.provider;
 
 import dev.matswuuu.simulator.leaderboard.Leaderboard;
 import dev.matswuuu.simulator.leaderboard.LeaderboardColumnDefinition;
+import dev.matswuuu.simulator.number.BigNumber;
 import lombok.extern.slf4j.Slf4j;
 import ru.cristalix.core.database.document.IDocument;
 import ru.cristalix.core.statistic.IPlayerStatisticService;
@@ -182,24 +183,11 @@ public class PlayerStatisticsLeaderboardDataProvider implements LeaderboardDataP
         return Stream.of(new LeaderboardEntry(playerId, rank, formatCells(columns, document)));
     }
 
-    /**
-     * Renders one cell per served column, in {@code columns} order.
-     *
-     * <p>A criterion the period map does not hold reads back as {@code null}. The value is
-     * therefore checked before formatting rather than handed to {@link
-     * dev.matswuuu.simulator.leaderboard.LeaderboardFormat#format(Number)} directly, which would
-     * dereference it inside {@code NumberUtils} and throw. An empty cell is the truthful rendering
-     * of "this player has no value for that statistic" — a blank cell rather than a missing row.
-     *
-     * <p>Only {@code document.get(criterion, ...)} is used. The document is flat, so
-     * {@code getDocument(criterion)} and {@code keys()} would be reaching for nesting that does not
-     * exist.
-     */
     private List<String> formatCells(List<LeaderboardColumnDefinition> columns, IDocument document) {
         List<String> cells = new ArrayList<>(columns.size());
         for (LeaderboardColumnDefinition column : columns) {
             Number value = document.get(column.getCriterion(), Number.class);
-            cells.add(value == null ? "" : column.getFormat().format(value));
+            cells.add(value == null ? "" : column.getFormat().format(new BigNumber(value.doubleValue())));
         }
         return cells;
     }

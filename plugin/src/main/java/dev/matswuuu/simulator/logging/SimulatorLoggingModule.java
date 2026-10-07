@@ -118,6 +118,7 @@ public class SimulatorLoggingModule implements AppModule {
             // "already registered by the server" and silently lose all plugin logging on reload.
             // Safe only because the collision guard in graft() guarantees these names are ours.
             if (live instanceof AbstractConfiguration registry) {
+                live.getRootLogger().removeAppender(LOKI_APPENDER);
                 for (Appender appender : graftedAppenders) {
                     registry.removeAppender(appender.getName());
                 }
@@ -285,19 +286,15 @@ public class SimulatorLoggingModule implements AppModule {
         }
         // Resolved against the parsed configuration, not live: the <Properties> block belongs to the
         // plugin's own file. live is the server's configuration and knows nothing about it.
-        String pattern = parsed.getStrSubstitutor().replace(LOKI_LOG_PATTERN)
-                // Loki stores many lines, so a full stack trace is mostly frame noise.
-                .replace("%xEx", "%ex{short}");
+        String pattern = parsed.getStrSubstitutor().replace(LOKI_LOG_PATTERN);
         if (pattern.contains("${")) {
             log.warn("Loki shipping disabled. reason={} did not resolve to a pattern", LOKI_LOG_PATTERN);
             return;
         }
-        for (LoggerConfig logger : targets) {
-            attachLokiTo(logger, lokiConfig, pattern);
-        }
+        attachLokiTo(targets, lokiConfig, pattern);
     }
 
-    private void attachLokiTo(LoggerConfig logger, LokiConfig lokiConfig, String pattern) {
+    private void attachLokiTo(List<LoggerConfig> loggers, LokiConfig lokiConfig, String pattern) {
         if (live.getAppenders().containsKey(LOKI_APPENDER)) {
             log.warn("Loki appender skipped. name={} reason=already-registered-by-server", LOKI_APPENDER);
             return;
@@ -315,10 +312,16 @@ public class SimulatorLoggingModule implements AppModule {
             graftedAppenders.add(lokiAppender);
             lokiAppender.start();
             live.addAppender(lokiAppender);
+            for (LoggerConfig logger : loggers) {
+                logger.addAppender(lokiAppender, lokiConfig.minLevel(), null);
+            }
+            // Records logged outside the plugin's own loggers only reach Log4j's root logger, so
+            // without this ref they never arrive. additivity="false" on the plugin's loggers keeps
+            // their records out of the root, so the two attach points do not double-ship.
+            live.getRootLogger().addAppender(lokiAppender, lokiConfig.minLevel(), null);
             // append() is a queue offer, so unlike the file appender this needs no Async wrapper.
             // Only the level on the appender matters: raising the LoggerConfig would widen the
             // dedicated file too, which is not what an operator asking for a Loki knob wants.
-            logger.addAppender(lokiAppender, lokiConfig.minLevel(), null);
             log.info("Loki shipping enabled. config={} minLevel={}", lokiConfig, lokiConfig.minLevel());
         } catch (Exception | LinkageError e) {
             // Harmless on an appender that was never started, which is the likely case here.

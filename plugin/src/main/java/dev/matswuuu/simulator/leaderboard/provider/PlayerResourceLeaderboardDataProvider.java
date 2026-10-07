@@ -320,7 +320,7 @@ public class PlayerResourceLeaderboardDataProvider implements LeaderboardDataPro
         List<String> cells = new ArrayList<>(columns.size());
         for (LeaderboardColumnDefinition column : columns) {
             BigNumber value = resourceValueOf(document, column.getResource());
-            cells.add(value == null ? "" : column.getFormat().format(value.toDouble()));
+            cells.add(value == null ? "" : column.getFormat().format(value));
         }
         return cells;
     }

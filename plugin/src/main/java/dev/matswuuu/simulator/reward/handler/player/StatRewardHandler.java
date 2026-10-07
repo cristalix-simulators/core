@@ -5,13 +5,17 @@ import dev.matswuuu.simulator.player.SimulatorPlayer;
 import dev.matswuuu.simulator.reward.RewardDescription;
 import dev.matswuuu.simulator.reward.config.StatReward;
 import dev.matswuuu.simulator.reward.handler.RewardHandler;
+import dev.matswuuu.simulator.stat.Stat;
+
+import java.util.Set;
 
 public class StatRewardHandler implements RewardHandler<SimulatorPlayer, StatReward> {
 
     @Override
     public void reward(SimulatorPlayer target,
                        StatReward reward) {
-
+        target.registerStatProvider(() -> Set.of(reward.getStat()));
+        target.invalidateStatCache();
     }
 
     @Override

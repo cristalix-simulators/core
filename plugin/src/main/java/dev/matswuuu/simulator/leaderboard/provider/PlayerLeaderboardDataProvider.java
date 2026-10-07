@@ -321,7 +321,7 @@ public class PlayerLeaderboardDataProvider implements LeaderboardDataProvider {
         List<String> cells = new ArrayList<>(columns.size());
         for (LeaderboardColumnDefinition column : columns) {
             Number value = readNumber(document, column);
-            cells.add(value == null ? "" : column.getFormat().format(value));
+            cells.add(value == null ? "" : column.getFormat().format(new BigNumber(value.doubleValue())));
         }
         return cells;
     }
