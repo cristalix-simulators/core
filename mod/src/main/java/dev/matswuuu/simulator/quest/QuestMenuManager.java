@@ -9,6 +9,7 @@ import dev.matswuuu.simulator.Mod;
 import dev.matswuuu.simulator.SimulatorMod;
 import dev.matswuuu.simulator.element.HudService;
 import dev.matswuuu.simulator.notification.NotificationService;
+import dev.matswuuu.simulator.player.SimulatorPlayerSettings;
 import dev.matswuuu.simulator.quest.hud.QuestHud;
 import dev.matswuuu.simulator.quest.payload.QuestHudPayload;
 import dev.matswuuu.simulator.quest.payload.QuestMenuPayload;
@@ -40,6 +41,8 @@ public class QuestMenuManager implements Bean {
     private final QuestHud questHud = new QuestHud(this);
 
     private QuestHudPayload lastPayload;
+    private boolean notificationsSuppressed;
+    private boolean hidePinnedQuestsOnNotifications = true;
 
     @Override
     public void init() {
@@ -65,8 +68,19 @@ public class QuestMenuManager implements Bean {
         Mod.get().getBean(HudService.class)
                 .registerHudUpdater(QuestHudPayload.KEY, QuestHudPayload.class, this::apply);
 
+        MessageService.registerListener(
+                SimulatorPlayerSettings.class, "sim:ref-settings",
+                settings -> {
+                    this.hidePinnedQuestsOnNotifications = settings.isHidePinnedQuestsOnNotifications();
+                    applyQuestHudSuppression();
+                }
+        );
+
         Mod.get().getBean(NotificationService.class)
-                .addVisibilityListener(suppressed -> questHud.setAlpha(suppressed ? 0 : 1));
+                .addVisibilityListener(suppressed -> {
+                    this.notificationsSuppressed = suppressed;
+                    applyQuestHudSuppression();
+                });
 
         // init() runs on the mod's background load thread, and Overlay is main-thread owned: a lazy
         // singleton over a non-volatile field, whose constructor registers a render event.
@@ -127,6 +141,10 @@ public class QuestMenuManager implements Bean {
             collapsed.add(questId);
         }
         reapply();
+    }
+
+    private void applyQuestHudSuppression() {
+        questHud.setAlpha(notificationsSuppressed && hidePinnedQuestsOnNotifications ? 0 : 1);
     }
 
     /** Re-renders from the last snapshot so a toggle takes effect without waiting for the next push. */

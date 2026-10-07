@@ -62,14 +62,17 @@ public class AwakeningPurchaseListener implements PayloadListener<AwakeningMenuP
         playerService.takeItems(simulatorPlayer, items);
         boolean success = awakeningService.awake(simulatorPlayer, awakeningMachine, (Awakened) gameObject, catalyst);
 
-        if (!success) {
-            if (catalyst != null) {
-                if (catalyst.getQuantity().lessThanOrEqual(1)) {
-                    playerService.takeItem(simulatorPlayer, catalyst);
-                } else {
-                    catalyst.setQuantity(catalyst.getQuantity().subtract(1));
-                }
+        // The catalyst is consumed for every protected attempt, successful ones included.
+        if (catalyst != null) {
+            if (catalyst.getQuantity().lessThanOrEqual(1)) {
+                playerService.takeItem(simulatorPlayer, catalyst);
             } else {
+                catalyst.setQuantity(catalyst.getQuantity().subtract(1));
+            }
+        }
+
+        if (!success) {
+            if (catalyst == null) {
                 playerService.takeItem(simulatorPlayer, gameObject);
             }
         }

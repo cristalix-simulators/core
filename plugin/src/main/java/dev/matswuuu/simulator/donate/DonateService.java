@@ -35,7 +35,14 @@ public class DonateService {
 
     private static TransactionResult createTransactionResult() {
         try {
-            var transactionResultConstructor = TransactionResult.class.getDeclaredConstructor(int.class, int.class, int.class, int.class, int.class, int.class);
+            var transactionResultConstructor = TransactionResult.class.getDeclaredConstructor(
+                    int.class,
+                    int.class,
+                    int.class,
+                    int.class,
+                    int.class,
+                    int.class
+            );
             transactionResultConstructor.setAccessible(true);
             return transactionResultConstructor.newInstance(0, 0, 0, 0, 0, 0);
         } catch (NoSuchMethodException | InvocationTargetException | InstantiationException | IllegalAccessException e) {
@@ -45,7 +52,11 @@ public class DonateService {
 
     private static InvoiceResult createInvoiceResult(String errorMessage) {
         try {
-            var invoiceResultConstructor = InvoiceResult.class.getDeclaredConstructor(String.class, BalanceData.class, TransactionResult.class);
+            var invoiceResultConstructor = InvoiceResult.class.getDeclaredConstructor(
+                    String.class,
+                    BalanceData.class,
+                    TransactionResult.class
+            );
             invoiceResultConstructor.setAccessible(true);
             return invoiceResultConstructor.newInstance(errorMessage, new BalanceData(0, 0), createTransactionResult());
         } catch (NoSuchMethodException | InvocationTargetException | InstantiationException | IllegalAccessException e) {

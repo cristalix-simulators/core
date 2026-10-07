@@ -13,6 +13,7 @@ import lombok.Data;
 public class PlayerSettingsDocument<T extends SimulatorPlayerSettings> {
 
     private boolean hidePlayers = true;
+    private boolean hidePinnedQuestsOnNotifications = true;
     private SimulatorPlayerSettings.Hide auras = SimulatorPlayerSettings.Hide.NONE;
     private SimulatorPlayerSettings.Hide pets = SimulatorPlayerSettings.Hide.NONE;
     private double speedMultiplier = 1;
@@ -23,6 +24,7 @@ public class PlayerSettingsDocument<T extends SimulatorPlayerSettings> {
 
     public PlayerSettingsDocument<T> write(T settings) {
         setHidePlayers(settings.isHidePlayers());
+        setHidePinnedQuestsOnNotifications(settings.isHidePinnedQuestsOnNotifications());
         setAuras(settings.getAuras());
         setPets(settings.getPets());
         setSpeedMultiplier(settings.getSpeedMultiplier());
@@ -33,6 +35,7 @@ public class PlayerSettingsDocument<T extends SimulatorPlayerSettings> {
     public T read(SimulatorPlayer simulatorPlayer) {
         T settings = (T) simulatorPlayer.createSettings();
         settings.setHidePlayers(isHidePlayers());
+        settings.setHidePinnedQuestsOnNotifications(isHidePinnedQuestsOnNotifications());
         settings.setAuras(getAuras());
         settings.setPets(getPets());
         settings.setSpeedMultiplier(getSpeedMultiplier());

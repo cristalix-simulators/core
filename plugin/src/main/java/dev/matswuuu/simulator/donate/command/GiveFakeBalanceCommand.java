@@ -2,6 +2,8 @@ package dev.matswuuu.simulator.donate.command;
 
 import dev.matswuuu.simulator.player.SimulatorPlayer;
 import dev.matswuuu.simulator.util.CommandUtils;
+import net.md_5.bungee.api.chat.ComponentBuilder;
+import net.md_5.bungee.api.chat.TextComponent;
 import org.bukkit.Bukkit;
 import org.bukkit.entity.Player;
 import ru.cristalix.core.commander.BukkitCommand;
@@ -10,6 +12,7 @@ import ru.cristalix.core.commander.argument.IntegerArgument;
 import ru.cristalix.core.commander.argument.StringArgument;
 import ru.cristalix.core.commander.execution.BukkitCommandExecution;
 
+import java.util.Map;
 import java.util.UUID;
 
 public class GiveFakeBalanceCommand extends BukkitCommand {
@@ -43,7 +46,14 @@ public class GiveFakeBalanceCommand extends BukkitCommand {
         int amount = execution.getArgumentValue(amountArgument);
 
         SimulatorPlayer simulatorPlayer = targetPlayer.getBungeePlayer();
-        simulatorPlayer.getFakeBalance().put(currency, amount);
+        Map<String, Integer> fakeBalance = simulatorPlayer.getFakeBalance();
+        fakeBalance.put(currency, amount);
+
+        ComponentBuilder builder = new ComponentBuilder(new TextComponent("§7current fake balance map:"));
+        fakeBalance.forEach((key, value) ->
+                builder.append(new TextComponent("§7%s: §a%s".formatted(key, value)))
+        );
+        execution.getSender().sendMessage(builder.create());
     }
 
 }
