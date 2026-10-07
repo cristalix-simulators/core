@@ -11,10 +11,7 @@ import org.hibernate.validator.constraints.time.DurationMin;
 
 import java.time.Duration;
 import java.time.LocalTime;
-import java.util.Collections;
-import java.util.Comparator;
-import java.util.List;
-import java.util.Set;
+import java.util.*;
 
 @JsonTypeInfo(
         use = JsonTypeInfo.Id.NAME,
@@ -34,6 +31,10 @@ public abstract class EventProperties {
     @Positive
     private int maxPlayers;
 
+    private int participationPointsReward;
+    @NotEmpty
+    private NavigableMap<@Positive Integer, @Positive Integer> pointsReward;
+
     @NotBlank
     private String previewTexture;
     @NotEmpty
@@ -51,6 +52,12 @@ public abstract class EventProperties {
             long seconds = Duration.between(now, t).toSeconds();
             return seconds >= 0 ? seconds : seconds + 24 * 60 * 60;
         }));
+    }
+
+    public int getPointsReward(int place) {
+        return Optional.ofNullable(pointsReward.floorEntry(place))
+                .map(Map.Entry::getValue)
+                .orElse(0);
     }
 
 }

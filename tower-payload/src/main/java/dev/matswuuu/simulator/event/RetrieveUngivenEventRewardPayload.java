@@ -5,6 +5,7 @@ import lombok.EqualsAndHashCode;
 import lombok.ToString;
 import ru.cristalix.core.network.CorePackage;
 
+import java.util.List;
 import java.util.UUID;
 
 @ToString(callSuper = true)
@@ -13,6 +14,10 @@ import java.util.UUID;
 public class RetrieveUngivenEventRewardPayload extends CorePackage {
 
     private final UUID playerId;
-    private int points;
+    private List<EventPlacement> placements;
+
+    public record EventPlacement(String eventId, int place) {
+
+    }
 
 }

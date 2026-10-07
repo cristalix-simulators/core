@@ -23,10 +23,8 @@ import ru.cristalix.core.realm.RealmId;
 import ru.cristalix.core.transfer.ITransferService;
 
 import java.time.Duration;
-import java.util.Comparator;
-import java.util.List;
-import java.util.Map;
-import java.util.UUID;
+import java.util.*;
+import java.util.concurrent.atomic.AtomicInteger;
 import java.util.stream.Collectors;
 
 public class EventLifecycleService {
@@ -113,7 +111,7 @@ public class EventLifecycleService {
 
         EventLifecycleConfig config = lifecycleConfig.get();
         List<EventPlayer> eventPlayers = arena.getEventPlayers().stream()
-                .sorted(Comparator.comparingInt(EventPlayer::getPoints).reversed())
+                .sorted(Comparator.comparingInt(EventPlayer::getGamePoints).reversed())
                 .toList();
         for (int i = 0; i < eventPlayers.size(); i++) {
             EventPlayer eventPlayer = eventPlayers.get(i);
@@ -131,9 +129,14 @@ public class EventLifecycleService {
             Wada.get().getEndScreenManager().show(endScreen, eventPlayer.getPlayer());
         }
 
-        Map<UUID, Integer> pointMap = eventPlayers.stream()
-                .collect(Collectors.toMap(EventPlayer::getId, EventPlayer::getPoints));
-        socketClient.write(SimulatorPlugin.NAMESPACE, new SaveEventRewardPayload(pointMap));
+        Map<UUID, Integer> places = new HashMap<>();
+        AtomicInteger place = new AtomicInteger();
+        eventPlayers.stream()
+                .sorted(Comparator.comparingInt(EventPlayer::getGamePoints).reversed())
+                .forEachOrdered(player -> places.put(player.getId(), place.incrementAndGet()));
+
+        String eventId = arena.getData().getInfo().getType();
+        socketClient.write(SimulatorPlugin.NAMESPACE, new SaveEventRewardPayload(eventId, places));
         arena.getContext().after(config.getEndDuration().toMillis() / 50, _ -> transferPlayersBack());
     }
 

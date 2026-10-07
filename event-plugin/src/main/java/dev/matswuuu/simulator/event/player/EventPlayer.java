@@ -17,7 +17,7 @@ public abstract class EventPlayer implements CustomWorldHolder, VisualViewer {
     private final UUID id;
     private final SequencedMap<StatisticsKey, BigNumber> statistics = new LinkedHashMap<>();
     private EventPlayerMetadata metadata;
-    private int points;
+    private int gamePoints;
     private boolean alive = true;
 
     private boolean modsLoaded;

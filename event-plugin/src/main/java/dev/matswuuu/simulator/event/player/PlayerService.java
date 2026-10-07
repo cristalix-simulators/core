@@ -59,8 +59,8 @@ public class PlayerService {
         if (arena.getGameState() != GameState.STARTED) return;
 
         List<ScoreTopRow> rows = arena.getEventPlayers().stream()
-                .sorted(Comparator.comparingInt(EventPlayer::getPoints).reversed())
-                .map(eventPlayer -> ScoreTopRow.of(eventPlayer.getPlayer(), eventPlayer.getPoints(), "очков"))
+                .sorted(Comparator.comparingInt(EventPlayer::getGamePoints).reversed())
+                .map(eventPlayer -> ScoreTopRow.of(eventPlayer.getPlayer(), eventPlayer.getGamePoints(), "очков"))
                 .toList();
 
         ScoreTop scoreTop = ScoreTop.builder()

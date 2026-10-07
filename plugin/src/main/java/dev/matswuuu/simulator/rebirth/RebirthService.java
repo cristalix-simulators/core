@@ -20,6 +20,7 @@ import java.util.Optional;
 public class RebirthService {
 
     private final RequirementService requirementService;
+    @Getter
     private final RewardService rewardService;
     private final ConfigSupplier<RebirthConfig> rebirthConfig;
     @Setter
