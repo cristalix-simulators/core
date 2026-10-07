@@ -19,11 +19,8 @@ import java.util.Optional;
 @Slf4j
 public class RebirthService {
 
-    @Getter
     private final RequirementService requirementService;
-    @Getter
     private final RewardService rewardService;
-
     private final ConfigSupplier<RebirthConfig> rebirthConfig;
     @Setter
     private RebornHandler<?> rebornHandler;
