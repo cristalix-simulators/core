@@ -5,6 +5,7 @@ import dev.matswuuu.simulator.stat.Stat;
 import lombok.Data;
 
 import java.util.*;
+import java.util.concurrent.ThreadLocalRandom;
 import java.util.stream.Collectors;
 
 @Data
@@ -21,6 +22,23 @@ public class StatRangeSet {
         return list.subList(0, count).stream()
                 .map(StatRange::random)
                 .collect(Collectors.toSet());
+    }
+
+    public Set<Stat> random(double luck) {
+        int count = this.count.random();
+
+        List<StatRange<?>> list = new ArrayList<>(stats);
+        Collections.shuffle(list);
+        double u = ThreadLocalRandom.current().nextDouble();
+        double l = luckCurve(luck);
+        double qualityFraction = Math.pow(u, 1.0 / (1.0 + l));
+        return list.subList(0, count).stream()
+                .map(range -> range.random(qualityFraction))
+                .collect(Collectors.toSet());
+    }
+
+    private static double luckCurve(double luck) {
+        return 2.0 * (1.0 - Math.exp(-Math.max(0.0, luck) / 2.0));
     }
 
     /**
