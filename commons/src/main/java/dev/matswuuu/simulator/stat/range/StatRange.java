@@ -29,6 +29,8 @@ public abstract class StatRange<T extends Stat> {
 
     public abstract T random();
 
+    public abstract T random(double qualityFraction);
+
     public abstract void normalize(T stat);
 
     public abstract String getDisplayValue();
@@ -39,6 +41,11 @@ public abstract class StatRange<T extends Stat> {
 
     public String getWithName() {
         return displayName + " " + getDisplayValue();
+    }
+
+    protected double rollValue(double qualityFraction) {
+        DoubleRange value = getValue();
+        return value.getMin() + (value.getMax() - value.getMin()) * qualityFraction;
     }
 
 }

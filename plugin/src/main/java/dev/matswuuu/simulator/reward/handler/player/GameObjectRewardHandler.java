@@ -27,7 +27,7 @@ public class GameObjectRewardHandler implements RewardHandler<
     @Override
     public void reward(SimulatorPlayer target,
                        GameObjectReward reward) {
-        GameObject object = gameObjectService.create(reward.getName());
+        GameObject object = gameObjectService.create(reward.getName(), target);
         if (object instanceof CountableItem countableItem) {
             countableItem.setQuantity(reward.getQuantity());
         }

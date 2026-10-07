@@ -128,6 +128,10 @@ public abstract class SimulatorPlayer implements
         }
     }
 
+    public boolean isStatRegistered(String statName) {
+        return stats.containsKey(statName);
+    }
+
     @Override
     public BigNumber getStatValue(String statName) {
         BigNumber cached = statValueCache.get(statName);
@@ -152,6 +156,10 @@ public abstract class SimulatorPlayer implements
         BigNumber value = statNormalizer.getNormalizedValue(baseStat, new BigNumber(result));
         statValueCache.put(statName, value);
         return value;
+    }
+
+    public BigNumber getStatValue(String statName, BigNumber defaultValue) {
+        return isStatRegistered(statName) ? getStatValue(statName) : defaultValue;
     }
 
     @Override

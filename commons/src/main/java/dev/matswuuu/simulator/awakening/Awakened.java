@@ -7,16 +7,11 @@ import java.util.Collection;
 public interface Awakened {
 
     default void applyStatsBonus(Collection<Stat> stats) {
-        double basePercent = getBaseStatUpgradePercent();
         int awakeningTimes = getAwakeningTimes();
-        double multiplier = 1 + basePercent;
+        double multiplier = 1 + awakeningTimes;
 
         for (Stat stat : stats) {
-            double value = stat.getValue();
-            for (int i = 0; i < awakeningTimes; i++) {
-                value *= multiplier;
-            }
-            stat.setValue(value);
+            stat.setValue(stat.getValue() * multiplier);
         }
     }
 

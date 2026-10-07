@@ -1,6 +1,7 @@
 package dev.matswuuu.simulator.game;
 
 import dev.matswuuu.config.ConfigSupplier;
+import dev.matswuuu.simulator.player.SimulatorPlayer;
 import dev.matswuuu.simulator.util.GenericUtils;
 import org.jetbrains.annotations.NotNull;
 
@@ -85,9 +86,19 @@ public class GameObjectService {
         return this.<P, T>getFactory(properties).create(properties);
     }
 
+    public <T extends GameObject, P extends GameObjectDefinition<? extends T>> T create(String name,
+                                                                                         SimulatorPlayer player) {
+        P definition = requireDefinition(name);
+        return create(definition, player);
+    }
+
     public <T extends GameObject, P extends GameObjectDefinition<T>> T create(String name) {
         P definition = requireDefinition(name);
         return create(definition);
+    }
+
+    public <P, T extends GameObject> T create(P properties, SimulatorPlayer player) {
+        return this.<P, T>getFactory(properties).create(properties, player);
     }
 
     public <T extends GameObject, P extends GameObjectDefinition<T>> void normalize(P definition, T object) {

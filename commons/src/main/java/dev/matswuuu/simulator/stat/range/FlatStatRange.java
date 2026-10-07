@@ -22,6 +22,16 @@ public class FlatStatRange extends StatRange<FlatStat> {
     }
 
     @Override
+    public FlatStat random(double qualityFraction) {
+        FlatStat stat = new FlatStat();
+        stat.setName(getName());
+        stat.setDisplayName(getDisplayName());
+        stat.setTextDisplay(getTextDisplay());
+        stat.setValue(rollValue(qualityFraction));
+        return stat;
+    }
+
+    @Override
     public void normalize(FlatStat stat) {
         stat.setValue(value.normalize(stat.getValue()));
     }

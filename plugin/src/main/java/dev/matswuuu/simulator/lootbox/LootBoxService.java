@@ -304,7 +304,7 @@ public class LootBoxService {
         for (LootBoxReward reward : rewards) {
             String name = reward.getGameObject().getName();
             if (bannedRewards.contains(name)) continue;
-            playerService.addItem(simulatorPlayer, gameObjectService.create(name));
+            playerService.addItem(simulatorPlayer, gameObjectService.create(name, simulatorPlayer));
         }
     }
 

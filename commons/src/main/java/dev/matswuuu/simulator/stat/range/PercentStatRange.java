@@ -22,6 +22,16 @@ public class PercentStatRange extends StatRange<PercentStat> {
     }
 
     @Override
+    public PercentStat random(double qualityFraction) {
+        PercentStat stat = new PercentStat();
+        stat.setName(getName());
+        stat.setDisplayName(getDisplayName());
+        stat.setTextDisplay(getTextDisplay());
+        stat.setValue(rollValue(qualityFraction));
+        return stat;
+    }
+
+    @Override
     public void normalize(PercentStat stat) {
         stat.setValue(value.normalize(stat.getValue()));
     }

@@ -3,7 +3,9 @@ package dev.matswuuu.simulator.game.pet;
 import dev.matswuuu.simulator.awakening.AwakeningService;
 import dev.matswuuu.simulator.game.GameObjectFactory;
 import dev.matswuuu.simulator.game.pet.config.PetDefinition;
+import dev.matswuuu.simulator.number.BigNumber;
 import dev.matswuuu.simulator.pet.Pet;
+import dev.matswuuu.simulator.player.SimulatorPlayer;
 import dev.matswuuu.simulator.stat.StatService;
 
 import java.util.UUID;
@@ -26,10 +28,19 @@ public class PetFactory implements GameObjectFactory<PetDefinition, Pet> {
 
     @Override
     public Pet create(PetDefinition definition) {
+        return create(definition, null);
+    }
+
+    @Override
+    public Pet create(PetDefinition definition, SimulatorPlayer simulatorPlayer) {
+        double luck = simulatorPlayer == null
+                ? 0
+                : simulatorPlayer.getStatValue("luck", BigNumber.ZERO).toDouble();
+
         Pet pet = new Pet();
         pet.setId(UUID.randomUUID());
         pet.setName(definition.getName());
-        pet.setStats(definition.getStats().random());
+        pet.setStats(definition.getStats().random(luck));
         normalize(definition, pet);
         return pet;
     }
