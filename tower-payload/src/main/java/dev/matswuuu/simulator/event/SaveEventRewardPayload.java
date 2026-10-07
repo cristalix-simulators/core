@@ -13,6 +13,7 @@ import java.util.UUID;
 @Data
 public class SaveEventRewardPayload extends CorePackage {
 
-    private final Map<UUID, Integer> points;
+    private final String eventId;
+    private final Map<UUID, Integer> places;
 
 }

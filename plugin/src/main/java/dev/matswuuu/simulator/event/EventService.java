@@ -3,6 +3,7 @@ package dev.matswuuu.simulator.event;
 import com.google.gson.JsonObject;
 import dev.matswuuu.config.ConfigSupplier;
 import dev.matswuuu.simulator.SimulatorPlugin;
+import dev.matswuuu.simulator.event.RetrieveUngivenEventRewardPayload.EventPlacement;
 import dev.matswuuu.simulator.event.config.EventConfig;
 import dev.matswuuu.simulator.event.config.EventProperties;
 import dev.matswuuu.simulator.menu.exception.MenuException;
@@ -285,28 +286,56 @@ public class EventService {
                         if (ex instanceof TimeoutException) {
                             log.warn("Event service is unavailable, skipping ungiven rewards. playerId={}", playerId);
                         } else {
-                            log.error("Failed to retrieve ungiven event points. playerId={}", playerId, ex);
+                            log.error("Failed to retrieve ungiven event rewards. playerId={}", playerId, ex);
                         }
                         return;
                     }
 
-                    Player player = simulatorPlayer.getPlayer();
-                    int points = response.getPoints();
-                    if (!player.isOnline()) {
-                        log.warn("Player left during retrieving ungiven event points. playerId={}", playerId);
-                        // Save points again because they were removed
-                        var savePayload = new SaveEventRewardPayload(Map.of(playerId, points));
-                        socketClient.write(SimulatorPlugin.NAMESPACE, savePayload);
+                    List<EventPlacement> placements = response.getPlacements();
+                    if (placements == null || placements.isEmpty()) {
+                        log.info("Player has no pending event rewards. playerId={}", playerId);
                         return;
                     }
 
+                    Player player = simulatorPlayer.getPlayer();
+                    if (!player.isOnline()) {
+                        log.warn("Player left during retrieving ungiven event rewards. playerId={}", playerId);
+                        // Placements were already taken from the storage, so they have to be saved again
+                        savePlacements(playerId, placements);
+                        return;
+                    }
+
+                    double points = resolvePoints(placements);
                     if (points > 0) {
                         simulatorPlayer.addResource("event-points", points);
-                        log.info("Gave event points. playerId={}, points={}", playerId, points);
+                        log.info("Gave event points. playerId={}, points={}, placements={}", playerId, points, placements);
                     } else {
-                        log.info("Player has no pending event points. playerId={}", playerId);
+                        log.info("Event rewards resolved to no points. playerId={}, placements={}", playerId, placements);
                     }
                 }, MinecraftServer.SERVER::postToMainThread);
+    }
+
+    private double resolvePoints(List<EventPlacement> placements) {
+        double points = 0;
+        for (EventPlacement placement : placements) {
+            EventProperties properties = getEventProperties(placement.eventId()).orElse(null);
+            if (properties == null) {
+                log.warn("Unknown event in pending reward, skipping. eventId={}, place={}",
+                        placement.eventId(), placement.place());
+                continue;
+            }
+
+            points += properties.getParticipationPointsReward() + properties.getPointsReward(placement.place());
+        }
+        return points;
+    }
+
+    private void savePlacements(UUID playerId, List<EventPlacement> placements) {
+        placements.forEach(placement -> socketClient.write(
+                SimulatorPlugin.NAMESPACE,
+                new SaveEventRewardPayload(placement.eventId(), Map.of(playerId, placement.place()))
+        ));
+        log.info("Restored ungiven event rewards. playerId={}, placements={}", playerId, placements);
     }
 
 }
