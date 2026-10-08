@@ -1,18 +1,18 @@
-package dev.matswuuu.simulator.game.pet.inventory;
+package dev.matswuuu.simulator.game.aura.inventory;
 
 import dev.matswuuu.message.PayloadListener;
-import dev.matswuuu.simulator.game.pet.PetService;
+import dev.matswuuu.simulator.game.aura.AuraService;
 import dev.matswuuu.simulator.player.SimulatorPlayer;
 import dev.matswuuu.simulator.player.inventory.DeleteItemsUpdatePayload;
 import org.bukkit.entity.Player;
 import org.jetbrains.annotations.NotNull;
 
-public class PetDeleteItemsListener implements PayloadListener<DeleteItemsUpdatePayload> {
+public class AuraDeletePayloadItemsListener implements PayloadListener<DeleteItemsUpdatePayload> {
 
-    private final PetService petService;
+    private final AuraService auraService;
 
-    public PetDeleteItemsListener(PetService petService) {
-        this.petService = petService;
+    public AuraDeletePayloadItemsListener(AuraService auraService) {
+        this.auraService = auraService;
     }
 
     @Override
@@ -27,10 +27,10 @@ public class PetDeleteItemsListener implements PayloadListener<DeleteItemsUpdate
 
     @Override
     public void onMessage(@NotNull Player player, @NotNull DeleteItemsUpdatePayload payload) {
-        if (!"pet".equals(payload.getPageId())) return;
+        if (!"aura".equals(payload.getPageId())) return;
 
         SimulatorPlayer simulatorPlayer = player.getBungeePlayer();
-        petService.deletePets(simulatorPlayer, payload.getItemIds());
+        auraService.deleteAuras(simulatorPlayer, payload.getItemIds());
     }
 
 }
