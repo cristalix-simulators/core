@@ -25,6 +25,7 @@ public class AuraService {
 
         if (selected) {
             simulatorPlayer.setActiveAura(aura);
+            simulatorPlayer.invalidateStatCache();
 
             TextureDisplay display = aura.getTextureDisplay();
             var visualAura = gg.cristalix.wada.component.aura.data.Aura.builder()

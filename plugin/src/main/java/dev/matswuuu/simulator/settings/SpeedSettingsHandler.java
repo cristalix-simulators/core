@@ -2,6 +2,7 @@ package dev.matswuuu.simulator.settings;
 
 import dev.matswuuu.simulator.player.SimulatorPlayer;
 import dev.matswuuu.simulator.player.SimulatorPlayerSettings;
+import dev.matswuuu.simulator.stat.Stats;
 import lombok.extern.slf4j.Slf4j;
 import org.bukkit.attribute.Attribute;
 import org.bukkit.attribute.AttributeInstance;
@@ -20,7 +21,7 @@ public class SpeedSettingsHandler implements UpdateSettingsHandler {
     public void onUpdate(SimulatorPlayer simulatorPlayer, SimulatorPlayerSettings settings) {
         Player player = simulatorPlayer.getPlayer();
         double multiplier = settings.getSpeedMultiplier();
-        double speed = simulatorPlayer.getStatValue("speed").toDouble();
+        double speed = simulatorPlayer.getStatValue(Stats.SPEED).toDouble();
 
         AttributeModifier modifier = new AttributeModifier(
                 UUID.randomUUID(),

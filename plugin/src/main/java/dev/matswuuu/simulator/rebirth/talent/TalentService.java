@@ -25,6 +25,7 @@ import org.bukkit.entity.Player;
 
 import java.util.List;
 import java.util.Objects;
+import java.util.Optional;
 import java.util.StringJoiner;
 
 @Slf4j
@@ -108,12 +109,13 @@ public class TalentService {
         return displayName != null ? displayName : "";
     }
 
+    private Optional<RebirthTalentNode> getNode(String nodeId) {
+        return Optional.ofNullable(rebirthConfig.get().getTalentNodes().get(nodeId));
+    }
+
     private RebirthTalentNode requireNode(String nodeId) {
-        RebirthTalentNode rebirthTalentNode = rebirthConfig.get().getTalentNodes().get(nodeId);
-        if (rebirthTalentNode == null) {
-            throw new IllegalStateException("No rebirth talent node found for id: %s".formatted(nodeId));
-        }
-        return rebirthTalentNode;
+        return getNode(nodeId)
+                .orElseThrow(() -> new IllegalStateException("No rebirth talent node found for id: %s".formatted(nodeId)));
     }
 
     public void open(SimulatorPlayer simulatorPlayer) {
@@ -146,8 +148,16 @@ public class TalentService {
 
         RebirthTalentNode node = requireNode(nodeId);
         rewardService.reward(node, simulatorPlayer);
+        simulatorPlayer.invalidateStatCache();
         log.info("Upgraded talent node. playerId={}, nodeId={}, newRank={}, cost={}, rebirthPoints={}",
                 simulatorPlayer.getId(), nodeId, newRank, cost, rebirthStore.getRebirthPoints());
+    }
+
+    public void restoreRewards(SimulatorPlayer simulatorPlayer) {
+        PlayerRebirthStore rebirthStore = simulatorPlayer.getRebirthStore();
+        for (String nodeId : rebirthStore.getRanks().keySet()) {
+            getNode(nodeId).ifPresent(node -> rewardService.applyPersistent(node, simulatorPlayer));
+        }
     }
 
     public void resetTree(SimulatorPlayer simulatorPlayer) {

@@ -63,6 +63,7 @@ public class RebirthService {
         );
         ((RebornHandler) rebornHandler).onReborn(simulatorPlayer, rebirthLevel);
         rewardService.reward(rebirthLevel, simulatorPlayer);
+        simulatorPlayer.invalidateStatCache();
     }
 
     /**

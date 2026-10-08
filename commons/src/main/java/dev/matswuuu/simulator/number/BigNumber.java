@@ -234,6 +234,21 @@ public final class BigNumber implements Comparable<BigNumber> {
         return this;
     }
 
+    public BigNumber exp() {
+        if (mantissa == 0) {
+            return new BigNumber(1);
+        }
+
+        // e^x = 10^(x * log10(e))
+        double log10e = Math.log10(Math.E);
+        double log10Result = toDouble() * log10e;
+
+        long resultExponent = (long) Math.floor(log10Result);
+        double resultMantissa = Math.pow(10, log10Result - resultExponent);
+
+        return new BigNumber(resultMantissa, resultExponent);
+    }
+
     public BigNumber floor() {
         return new BigNumber(Math.floor(toDouble()));
     }
