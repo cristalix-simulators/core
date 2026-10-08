@@ -42,8 +42,8 @@ public class EventMenu extends AbstractMenu {
     private final Button button;
 
     private String eventId;
-    private long lastUpdateTime;
-    private long timeLeft;
+    private long snapshotTime;
+    private long selectedTimeLeft = -1;
 
     private Button selectedEventButton;
 
@@ -87,8 +87,8 @@ public class EventMenu extends AbstractMenu {
         this.button = new Button()
                 .setSize(new V3(622, 38));
         button.registerEvent(PreTickEvent.class, event -> {
-            if (timeLeft == -1) return;
-            button.setText("Событие начнется через " + getTime(timeLeft));
+            if (selectedTimeLeft == -1) return;
+            button.setText("Событие начнется через " + getTime(selectedTimeLeft));
         });
         button.registerEvent(ButtonLeftActionEvent.class, event -> {
             button.setActiveInstant(false);
@@ -117,9 +117,16 @@ public class EventMenu extends AbstractMenu {
         setHeader("Событие");
     }
 
+    /**
+     * Formats a countdown for a {@code timeLeft} read from the payload.
+     *
+     * <p>Every {@code timeLeft} of one payload is measured from the same instant, so the elapsed
+     * time is counted from {@link #snapshotTime}, the moment that payload was applied. It cannot be
+     * scoped to the selection: {@link #showEvent} runs on every click, and a selection scoped
+     * reference pushes every other row back to the value it had when the menu was opened.
+     */
     private String getTime(long left) {
-        long delta = System.currentTimeMillis() - lastUpdateTime;
-        long timeLeft = (left - delta) / 1000;
+        long timeLeft = Math.max(0, left - (System.currentTimeMillis() - snapshotTime)) / 1000;
         long hours = timeLeft / 3600;
         long minutes = (timeLeft % 3600) / 60;
         long seconds = timeLeft % 60;
@@ -136,6 +143,7 @@ public class EventMenu extends AbstractMenu {
     }
 
     public void setData(EventMenuPayload payload) {
+        this.snapshotTime = System.currentTimeMillis();
         List<EventMenuPayload.EventInfo> events = payload.getEvents().stream()
                 .sorted(Comparator.comparingLong(info -> info.getTimeLeft() == -1 ? Long.MIN_VALUE : info.getTimeLeft()))
                 .collect(Collectors.toList());
@@ -191,8 +199,7 @@ public class EventMenu extends AbstractMenu {
                 .forEach(tagsLayout::addChild);
 
         this.eventId = info.getEventId();
-        this.lastUpdateTime = System.currentTimeMillis();
-        this.timeLeft = info.getTimeLeft();
+        this.selectedTimeLeft = info.getTimeLeft();
 
         switch (info.getState()) {
             case NEXT:

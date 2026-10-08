@@ -2,6 +2,7 @@ package dev.matswuuu.simulator.game.aura;
 
 import dev.matswuuu.simulator.aura.Aura;
 import dev.matswuuu.simulator.player.SimulatorPlayer;
+import dev.matswuuu.simulator.player.SimulatorPlayerService;
 import dev.matswuuu.simulator.visual.display.texture.TextureDisplay;
 import gg.cristalix.wada.Wada;
 import gg.cristalix.wada.component.aura.IAuraManager;
@@ -9,8 +10,19 @@ import gg.cristalix.wada.component.aura.data.AuraTexture;
 import lombok.extern.slf4j.Slf4j;
 import org.bukkit.entity.Player;
 
+import java.util.Collection;
+import java.util.Set;
+import java.util.UUID;
+
 @Slf4j
 public class AuraService {
+
+    @SuppressWarnings("rawtypes")
+    private final SimulatorPlayerService playerService;
+
+    public AuraService(SimulatorPlayerService<?> playerService) {
+        this.playerService = playerService;
+    }
 
     public void setSelected(SimulatorPlayer simulatorPlayer,
                             Aura aura,
@@ -48,6 +60,16 @@ public class AuraService {
     public void setLocked(SimulatorPlayer simulatorPlayer, Aura aura, boolean locked) {
         log.info("setLocked: playerId={}, auraId={}, locked={}", simulatorPlayer.getId(), aura.getId(), locked);
         aura.setLocked(locked);
+    }
+
+    @SuppressWarnings("unchecked")
+    public void deleteAuras(SimulatorPlayer simulatorPlayer,
+                            Collection<UUID> auraIds) {
+        playerService.takeItemsByIds(simulatorPlayer, auraIds);
+        if (auraIds.contains(simulatorPlayer.getActiveAuraId())) {
+            simulatorPlayer.setActiveAura(null);
+            simulatorPlayer.invalidateStatCache();
+        }
     }
 
 }

@@ -64,6 +64,7 @@ import dev.matswuuu.simulator.game.GameObjectService;
 import dev.matswuuu.simulator.game.GameObjectSorterDonateProcessor;
 import dev.matswuuu.simulator.game.aura.AuraFactory;
 import dev.matswuuu.simulator.game.aura.AuraService;
+import dev.matswuuu.simulator.game.aura.inventory.AuraDeletePayloadItemsListener;
 import dev.matswuuu.simulator.game.booster.StatBoosterItem;
 import dev.matswuuu.simulator.game.booster.BoosterItemFactory;
 import dev.matswuuu.simulator.game.booster.UseBoosterItemHandler;
@@ -74,7 +75,7 @@ import dev.matswuuu.simulator.game.pet.PetDonateProcessor;
 import dev.matswuuu.simulator.game.pet.PetFactory;
 import dev.matswuuu.simulator.game.pet.PetService;
 import dev.matswuuu.simulator.game.pet.PetSettingsHandler;
-import dev.matswuuu.simulator.game.pet.inventory.PetDeleteItemsListener;
+import dev.matswuuu.simulator.game.pet.inventory.PetDeleteItemsPayloadListener;
 import dev.matswuuu.simulator.game.pet.inventory.PetSelectableItemUpdateListener;
 import dev.matswuuu.simulator.game.pet.inventory.RequestLoadItemsPetPayloadListener;
 import dev.matswuuu.simulator.game.pet.inventory.RequestSortingStatsPetPayloadListener;
@@ -387,8 +388,9 @@ public abstract class SimulatorModule<T extends ConfigModule> extends AbstractMo
         messageService.registerListener(new RequestLoadItemsPetPayloadListener(petService, inventoryMenu));
         messageService.registerListener(new RequestSortingStatsPetPayloadListener(gameObjectService, messageService));
         messageService.registerListener(new AuraSelectableItemUpdateListener(auraService));
+        messageService.registerListener(new AuraDeletePayloadItemsListener(auraService));
         messageService.registerListener(new PetSelectableItemUpdateListener(petService));
-        messageService.registerListener(new PetDeleteItemsListener(petService));
+        messageService.registerListener(new PetDeleteItemsPayloadListener(petService));
         messageService.registerListener(new RequestDonateProductPayloadListener(donateService, messageService));
         messageService.registerListener(new BuyDonateProductPayloadListener(donateService, messageService));
         messageService.registerListener(new GetDonatePurchaseStatePayloadListener(messageService));
@@ -555,7 +557,7 @@ public abstract class SimulatorModule<T extends ConfigModule> extends AbstractMo
         registerStatConfig(configModule.getPetConfig());
         gameObjectService.registerConfig(configModule.getPerkConfig());
 
-        this.auraService = new AuraService();
+        this.auraService = new AuraService(playerService);
         this.petService = new PetService(playerService, configModule.getPetConfig());
         this.perkService = new PerkService(gameObjectService);
 
