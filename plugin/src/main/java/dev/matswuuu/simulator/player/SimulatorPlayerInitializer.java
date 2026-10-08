@@ -22,6 +22,7 @@ import dev.matswuuu.simulator.number.BigNumber;
 import dev.matswuuu.simulator.queue.QueueTransferKeys;
 import dev.matswuuu.simulator.quest.QuestService;
 import dev.matswuuu.simulator.rebirth.RebirthService;
+import dev.matswuuu.simulator.rebirth.talent.TalentService;
 import dev.matswuuu.simulator.resourcepack.ResourcePackService;
 import dev.matswuuu.simulator.restart.RestartConstants;
 import dev.matswuuu.simulator.settings.PlayerSettingsService;
@@ -66,6 +67,7 @@ public abstract class SimulatorPlayerInitializer<T extends SimulatorPlayer> {
     protected final QuestService questService;
     protected final BoosterService boosterService;
     protected final RebirthService rebirthService;
+    protected final TalentService talentService;
     protected final VipService vipService;
     protected final ChatService chatService;
     protected final LeaderboardService leaderboardService;
@@ -88,7 +90,7 @@ public abstract class SimulatorPlayerInitializer<T extends SimulatorPlayer> {
                                          BattlePassService battlePassService,
                                          QuestService questService,
                                          BoosterService boosterService,
-                                         RebirthService rebirthService,
+                                         RebirthService rebirthService, TalentService talentService,
                                          VipService vipService,
                                          ChatService chatService,
                                          LeaderboardService leaderboardService) {
@@ -111,6 +113,7 @@ public abstract class SimulatorPlayerInitializer<T extends SimulatorPlayer> {
         this.questService = questService;
         this.boosterService = boosterService;
         this.rebirthService = rebirthService;
+        this.talentService = talentService;
         this.vipService = vipService;
         this.chatService = chatService;
         this.leaderboardService = leaderboardService;
@@ -174,6 +177,7 @@ public abstract class SimulatorPlayerInitializer<T extends SimulatorPlayer> {
                 .forEach(activePet -> petService.setSelected(simulatorPlayer, activePet, true));
 
         rebirthService.restoreRewards(simulatorPlayer);
+        talentService.restoreRewards(simulatorPlayer);
         boosterService.applyActiveBoosters(player);
         if (simulatorPlayer.isVip()) {
             vipService.initVip(simulatorPlayer);

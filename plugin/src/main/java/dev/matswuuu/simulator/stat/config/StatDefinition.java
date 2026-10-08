@@ -18,6 +18,7 @@ public abstract class StatDefinition {
     @NotNull
     private TextDisplay textDisplay;
     private double defaultValue;
+    private double softCap;
     private double minValue = Double.MIN_VALUE;
     private double maxValue = Double.MAX_VALUE;
 

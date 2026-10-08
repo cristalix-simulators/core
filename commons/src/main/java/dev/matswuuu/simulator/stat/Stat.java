@@ -1,6 +1,7 @@
 package dev.matswuuu.simulator.stat;
 
 import dev.matswuuu.simulator.TypeRegistry;
+import dev.matswuuu.simulator.number.BigNumber;
 import dev.matswuuu.simulator.visual.display.text.TextDisplay;
 import dev.matswuuu.simulator.visual.display.texture.TextureDisplay;
 import lombok.Data;
@@ -16,6 +17,26 @@ public abstract class Stat implements Comparable<Stat> {
     private String name;
     private String displayName;
     private TextDisplay textDisplay;
+
+    public static BigNumber softCap(BigNumber value, BigNumber cap) {
+        if (cap.equals(0)) {
+            return value.copy();
+        }
+
+        BigNumber ratio = value.copy().divide(cap);
+
+        // max(0, value)
+        if (ratio.lessThan(0)) {
+            return new BigNumber(0);
+        }
+
+        // cap * (1 - e^(-value / cap))
+        BigNumber exp = ratio.negate().exp();
+
+        return cap.copy().multiply(
+                new BigNumber(1).subtract(exp)
+        );
+    }
 
     public static String getColor(double value) {
         double rounded = Math.floor(value);

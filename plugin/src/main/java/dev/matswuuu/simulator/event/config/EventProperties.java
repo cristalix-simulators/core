@@ -2,10 +2,7 @@ package dev.matswuuu.simulator.event.config;
 
 import com.fasterxml.jackson.annotation.JsonTypeInfo;
 import dev.matswuuu.config.bukkit.itemstack.ItemStackProperties;
-import jakarta.validation.constraints.NotBlank;
-import jakarta.validation.constraints.NotEmpty;
-import jakarta.validation.constraints.NotNull;
-import jakarta.validation.constraints.Positive;
+import jakarta.validation.constraints.*;
 import lombok.Data;
 import org.hibernate.validator.constraints.time.DurationMin;
 
@@ -33,7 +30,7 @@ public abstract class EventProperties {
 
     private int participationPointsReward;
     @NotEmpty
-    private NavigableMap<@Positive Integer, @Positive Integer> pointsReward;
+    private NavigableMap<@Positive Integer, @PositiveOrZero Integer> pointsReward;
 
     @NotBlank
     private String previewTexture;

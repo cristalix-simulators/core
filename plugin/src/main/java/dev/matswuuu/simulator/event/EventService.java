@@ -43,10 +43,13 @@ public class EventService {
 
     private static final String TEXT_METADATA = "event-text";
     private static final String PORTAL_ZONE = "event-portal";
+    public static final int TEXT_SWITCH_INTERVAL_TICKS = 60;
 
     private final Map<String, EventPlayerMetadataProvider<?>> playerMetadataProviders = new HashMap<>();
     private final Map<UUID, WorldZone> portalZones = new HashMap<>();
     private final Set<UUID> portalPlayers = new HashSet<>();
+    private int ticksUntilTextSwitch;
+    private int textIndex;
 
     private final ISocketClient socketClient;
     private final ObjectMapper objectMapper;
@@ -140,36 +143,50 @@ public class EventService {
     }
 
     public void updateTexts() {
+        if (ticksUntilTextSwitch-- > 0) {
+            return;
+        }
+        ticksUntilTextSwitch = TEXT_SWITCH_INTERVAL_TICKS - 1;
         String text;
-        Collection<EventData> active = activeEvents.values();
-        if (!active.isEmpty()) {
-            text = active.stream()
-                    .sorted(Comparator.comparing(event -> event.getProperties().getId()))
-                    .map(eventData -> {
-                        EventProperties eventProperties = eventData.getProperties();
-                        int waiting = eventData.getOnline(ArenaStatus.WAITING_PLAYERS);
-                        int playing = eventData.getOnline(ArenaStatus.STARTED);
-                        return "§e%s\n§rОжидают §a%s\n§rОнлайн §a%s".formatted(
-                                eventProperties.getDisplayName(), waiting, playing);
-                    })
-                    .collect(Collectors.joining("\n"));
+        List<String> texts = buildTexts();
+        if (texts.isEmpty()) {
+            text = "";
         } else {
-            text = getNextEvent()
-                    .map(eventProperties -> {
-                        long timeLeft = Duration.between(LocalTime.now(), eventProperties.getNextTime()).toSeconds();
-                        long hours = timeLeft / 3600;
-                        long minutes = (timeLeft % 3600) / 60;
-                        long seconds = timeLeft % 60;
-                        return "§e%s\nДо начала: §a%02d:%02d:%02d".formatted(
-                                eventProperties.getDisplayName(), hours, minutes, seconds);
-                    })
-                    .orElse("");
+            text = texts.get(textIndex % texts.size());
+            textIndex = (textIndex + 1) % texts.size();
         }
 
         IWorldTextManager worldTextManager = Wada.get().getWorldTextManager();
         worldTextManager.getWorldTextsById().values().stream()
                 .filter(worldText -> worldText.getBoolean(TEXT_METADATA))
                 .forEach(worldText -> worldTextManager.setText(worldText, text));
+    }
+
+    private List<String> buildTexts() {
+        List<EventData> active = activeEvents.values().stream()
+                .sorted(Comparator.comparing(event -> event.getProperties().getId()))
+                .toList();
+        if (!active.isEmpty()) {
+            return active.stream().map(this::buildActiveText).toList();
+        }
+        return getNextEvent().map(this::buildNextEventText).stream().toList();
+    }
+
+    private String buildActiveText(EventData eventData) {
+        EventProperties eventProperties = eventData.getProperties();
+        int waiting = eventData.getOnline(ArenaStatus.WAITING_PLAYERS);
+        int playing = eventData.getOnline(ArenaStatus.STARTED);
+        return "§e%s\n§rОжидают §a%s\n§rОнлайн §a%s".formatted(
+                eventProperties.getDisplayName(), waiting, playing);
+    }
+
+    private String buildNextEventText(EventProperties eventProperties) {
+        long timeLeft = Duration.between(LocalTime.now(), eventProperties.getNextTime()).toSeconds();
+        long hours = timeLeft / 3600;
+        long minutes = (timeLeft % 3600) / 60;
+        long seconds = timeLeft % 60;
+        return "§e%s\nДо начала: §a%02d:%02d:%02d".formatted(
+                eventProperties.getDisplayName(), hours, minutes, seconds);
     }
 
     public void registerMetadataProvider(String arenaType,

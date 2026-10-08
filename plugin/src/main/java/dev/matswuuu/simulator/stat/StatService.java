@@ -51,8 +51,14 @@ public class StatService {
     private BigNumber getNormalizedValue(Stat stat, BigNumber result) {
         StatDefinition statDefinition = requireStatDefinition(stat.getName());
         result = result.copy();
+
+        if (statDefinition.getSoftCap() > 0) {
+            result = Stat.softCap(result, new BigNumber(statDefinition.getSoftCap()));
+        }
+
         result.setMin(new BigNumber(statDefinition.getMinValue()));
         result.setMax(new BigNumber(statDefinition.getMaxValue()));
+
         return result;
     }
 
@@ -72,6 +78,7 @@ public class StatService {
                     statDefinition -> {
                         range.setDisplayName(statDefinition.getDisplayName());
                         range.setTextDisplay(statDefinition.getTextDisplay());
+                        range.setSoftCap(statDefinition.getSoftCap());
                     },
                     () -> log.warn("No stat found for name: {}", range.getName())
             );

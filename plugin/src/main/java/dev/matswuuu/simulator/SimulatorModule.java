@@ -730,7 +730,7 @@ public abstract class SimulatorModule<T extends ConfigModule> extends AbstractMo
 
         this.battlePassMenu = new BattlePassMenu(requirementService, battlePassService, donateService, configModule.getBattlePassConfig());
         battlePassMenu.registerTooltipProvider(new GameObjectTooltipProvider(gameObjectService));
-        requirementService.registerCompletedListener(new BattlePassRequirementCompletedListener(configModule.getBattlePassConfig()));
+        requirementService.registerCompletedListener(new BattlePassRequirementCompletedListener(configModule.getBattlePassConfig(), configModule.getVipConfig()));
 
         this.hudService = new HudService(messageService);
         this.questHudProvider = new QuestHudProvider(questService, requirementService);

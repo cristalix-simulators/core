@@ -9,6 +9,7 @@ import dev.matswuuu.simulator.number.BigNumber;
 import dev.matswuuu.simulator.pet.Pet;
 import dev.matswuuu.simulator.player.SimulatorPlayer;
 import dev.matswuuu.simulator.stat.StatService;
+import dev.matswuuu.simulator.stat.Stats;
 
 import java.util.UUID;
 
@@ -37,7 +38,7 @@ public class AuraFactory implements GameObjectFactory<AuraDefinition, Aura> {
     public Aura create(AuraDefinition definition, SimulatorPlayer simulatorPlayer) {
         double luck = simulatorPlayer == null
                 ? 0
-                : simulatorPlayer.getStatValue("luck", BigNumber.ZERO).toDouble();
+                : simulatorPlayer.getStatValue(Stats.LUCK, BigNumber.ZERO).toDouble();
 
         Aura aura = new Aura();
         aura.setId(UUID.randomUUID());

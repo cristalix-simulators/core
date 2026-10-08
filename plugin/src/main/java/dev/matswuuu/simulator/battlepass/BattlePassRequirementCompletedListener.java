@@ -10,6 +10,7 @@ import dev.matswuuu.simulator.requirement.RequirementCompletedListener;
 import dev.matswuuu.simulator.requirement.RequirementService;
 import dev.matswuuu.simulator.requirement.config.Requirement;
 import dev.matswuuu.simulator.util.Humanizer;
+import dev.matswuuu.simulator.vip.config.VipConfig;
 
 import java.util.List;
 
@@ -37,17 +38,24 @@ public class BattlePassRequirementCompletedListener
         implements RequirementCompletedListener<BattlePassRequirementContext> {
 
     private final ConfigSupplier<BattlePassConfig> battlePassConfig;
+    private final ConfigSupplier<VipConfig> vipConfig;
 
-    public BattlePassRequirementCompletedListener(ConfigSupplier<BattlePassConfig> battlePassConfig) {
+    public BattlePassRequirementCompletedListener(ConfigSupplier<BattlePassConfig> battlePassConfig,
+                                                  ConfigSupplier<VipConfig> vipConfig) {
         this.battlePassConfig = battlePassConfig;
+        this.vipConfig = vipConfig;
     }
 
     @Override
     public void onRequirementCompleted(BattlePassRequirementContext context, Requirement requirement) {
         BattlePassQuest quest = context.getQuest();
-        int xpReward = quest.getXpReward();
         SimulatorPlayer simulatorPlayer = context.getSimulatorPlayer();
         PlayerBattlePassStore battlePassStore = simulatorPlayer.getBattlePassStore();
+
+        double xpMultiplier = simulatorPlayer.isVip()
+                ? 1 + vipConfig.get().getBattlePassXpBonusMultiplier()
+                : 1;
+        int xpReward = (int) (quest.getXpReward() * xpMultiplier);
 
         BattlePassConfig config = battlePassConfig.get();
         List<BattlePassLevel> levels = config.getLevels();

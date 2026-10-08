@@ -218,6 +218,8 @@ public class AwakeningService {
             );
         }
 
+        simulatorPlayer.invalidateStatCache();
+
         return success;
     }
 

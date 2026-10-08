@@ -22,6 +22,8 @@ public abstract class StatRange<T extends Stat> {
     protected String displayName;
     protected DoubleRange value;
     protected TextDisplay textDisplay;
+    private double softCap;
+    private double hardCap;
 
     public StatRange() {
 
