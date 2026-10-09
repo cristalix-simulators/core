@@ -30,15 +30,10 @@ public class StatRangeSet {
         List<StatRange<?>> list = new ArrayList<>(stats);
         Collections.shuffle(list);
         double u = ThreadLocalRandom.current().nextDouble();
-        double l = luckCurve(luck);
-        double qualityFraction = Math.pow(u, 1.0 / (1.0 + l));
+        double qualityFraction = Math.pow(u, 1.0 / (1.0 + luck));
         return list.subList(0, count).stream()
                 .map(range -> range.random(qualityFraction))
                 .collect(Collectors.toSet());
-    }
-
-    private static double luckCurve(double luck) {
-        return 2.0 * (1.0 - Math.exp(-Math.max(0.0, luck) / 2.0));
     }
 
     /**
