@@ -1,6 +1,8 @@
 package dev.matswuuu.simulator.visual.text;
 
+import dev.matswuuu.simulator.element.WorldCompoundDisplay;
 import dev.matswuuu.simulator.util.MessageUtils;
+import dev.matswuuu.simulator.util.VisualUtils;
 import dev.matswuuu.simulator.visual.VisualObject;
 import dev.xdark.clientapi.render.font.Font;
 import gg.cristalix.enginex.element.Text;
@@ -27,8 +29,14 @@ public class WorldText extends Text implements VisualObject {
 
     @Override
     public Text setSize(V3 size) {
-        setRenderSize(new V3(size.getX(), size.getY(), size.getX()));
+        setRenderSize(VisualUtils.worldSize(size, getRotation()));
         return super.setSize(size);
+    }
+
+    @Override
+    public Text setRotation(V3 rotation) {
+        setRenderSize(VisualUtils.worldSize(getSize(), rotation));
+        return super.setRotation(rotation);
     }
 
     public void applyData(WorldTextData visualData) {

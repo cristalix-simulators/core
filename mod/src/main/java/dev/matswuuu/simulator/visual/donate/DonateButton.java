@@ -3,6 +3,7 @@ package dev.matswuuu.simulator.visual.donate;
 import dev.matswuuu.simulator.element.menu.AbstractMenu;
 import dev.matswuuu.simulator.util.MessageUtils;
 import dev.matswuuu.simulator.util.NumberUtils;
+import dev.matswuuu.simulator.util.VisualUtils;
 import dev.matswuuu.simulator.visual.VisualObject;
 import dev.xdark.clientapi.render.font.Font;
 import gg.cristalix.enginex.element.AbstractElement;
@@ -60,8 +61,14 @@ public class DonateButton extends Button implements VisualObject {
     @Override
     public Button setSize(V3 size) {
         V3 scaledSize = size.multiply(16);
-        setRenderSize(new V3(scaledSize.getX(), scaledSize.getY(), scaledSize.getX()));
+        setRenderSize(VisualUtils.worldSize(scaledSize, getRotation()));
         return super.setSize(scaledSize);
+    }
+
+    @Override
+    public Button setRotation(V3 rotation) {
+        setRenderSize(VisualUtils.worldSize(getSize(), rotation));
+        return super.setRotation(rotation);
     }
 
     public void applyData(DonateButtonData visualData) {
