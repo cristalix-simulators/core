@@ -147,7 +147,7 @@ public class BattlePassService {
         return battlePassConfig.get().getLevels().get(level - 1);
     }
 
-    public BattlePassQuest getQuest(String categoryId, String questId) {
+    public BattlePassQuest getQuest(String questId) {
         return battlePassConfig.get().getQuest(questId);
     }
 

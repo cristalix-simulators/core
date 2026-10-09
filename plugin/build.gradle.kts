@@ -64,9 +64,11 @@ dependencies {
     api(rootProject.libs.config.bukkit)
     api(rootProject.libs.config.wada)
     api(rootProject.libs.config.wada.addons)
+    api(rootProject.libs.config.schema.generator)
     api(rootProject.libs.world)
     api(rootProject.libs.message.plugin)
     api(rootProject.libs.fakeentity.plugin)
+    api("com.github.ben-manes.caffeine:caffeine:3.2.1")
 
     compileOnlyApi(rootProject.libs.diamondpaper)
     compileOnlyApi(rootProject.libs.bukkit.api)
@@ -147,9 +149,11 @@ tasks {
         // testRuntimeOnly, and check a new test dependency for it before assuming the append holds.
         classpath += configurations["cristalixCoreTest"]
     }
+
     jar {
         dependsOn(configurations.runtimeClasspath)
     }
+
     register<JavaExec>("jmh") {
         classpath = sourceSets["jmh"].runtimeClasspath
         mainClass.set("org.openjdk.jmh.Main")
