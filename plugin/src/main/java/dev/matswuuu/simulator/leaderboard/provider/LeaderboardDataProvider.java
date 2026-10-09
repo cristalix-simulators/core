@@ -1,7 +1,7 @@
 package dev.matswuuu.simulator.leaderboard.provider;
 
 import dev.matswuuu.simulator.leaderboard.Leaderboard;
-import dev.matswuuu.simulator.leaderboard.LeaderboardColumnDefinition;
+import dev.matswuuu.simulator.leaderboard.config.LeaderboardColumnDefinition;
 
 import java.util.Collection;
 import java.util.List;

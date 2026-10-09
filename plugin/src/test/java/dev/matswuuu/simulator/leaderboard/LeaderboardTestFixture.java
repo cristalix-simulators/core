@@ -1,6 +1,8 @@
 package dev.matswuuu.simulator.leaderboard;
 
 import dev.matswuuu.config.ConfigSupplier;
+import dev.matswuuu.simulator.leaderboard.config.LeaderboardColumnDefinition;
+import dev.matswuuu.simulator.leaderboard.config.LeaderboardConfig;
 import dev.matswuuu.simulator.leaderboard.provider.LeaderboardDataProvider;
 import dev.matswuuu.simulator.leaderboard.provider.LeaderboardEntry;
 import dev.matswuuu.simulator.leaderboard.provider.PlayerDisplayNameLeaderboardDataProvider;

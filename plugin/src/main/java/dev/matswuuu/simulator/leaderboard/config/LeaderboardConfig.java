@@ -1,4 +1,4 @@
-package dev.matswuuu.simulator.leaderboard;
+package dev.matswuuu.simulator.leaderboard.config;
 
 import jakarta.validation.Valid;
 import jakarta.validation.constraints.NotEmpty;

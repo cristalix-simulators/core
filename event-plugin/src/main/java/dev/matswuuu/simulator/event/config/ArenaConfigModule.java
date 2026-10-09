@@ -6,7 +6,6 @@ import dev.matswuuu.simulator.config.BaseConfigModule;
 import dev.matswuuu.simulator.event.booster.config.BoosterConfig;
 import dev.matswuuu.simulator.event.lifecycle.EventLifecycleConfig;
 import dev.matswuuu.simulator.event.player.config.PlayerConfig;
-import dev.matswuuu.simulator.resourcepack.ResourcePackConfig;
 import dev.matswuuu.simulator.event.world.config.EventWorldConfig;
 import dev.matswuuu.wada.WadaAddons;
 import lombok.Getter;
@@ -26,14 +25,11 @@ public abstract class ArenaConfigModule extends BaseConfigModule {
     private ConfigSupplier<BoosterConfig> boosterConfig;
 
     public ArenaConfigModule() {
-        super(null);
     }
 
     public abstract String getPath();
 
     public void registerConfigs(ConfigurationService service) {
-        this.resourcePackConfig = service.registerConfig(ResourcePackConfig.class, "simulator.resourcePack");
-
         String path = "simulator.event.%s.".formatted(getPath());
         this.worldConfig = service.registerConfig(EventWorldConfig.class, path + "world");
         this.lifecycleConfig = service.registerConfig(EventLifecycleConfig.class, path + "lifecycle");

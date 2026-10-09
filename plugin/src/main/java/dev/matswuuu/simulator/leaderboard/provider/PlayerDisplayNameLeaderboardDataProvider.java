@@ -46,8 +46,7 @@ public class PlayerDisplayNameLeaderboardDataProvider implements LeaderboardData
     @Override
     public CompletableFuture<List<LeaderboardEntry>> loadEntries(Leaderboard leaderboard) {
         throw new IllegalStateException(
-                "Provider '%s' cannot discover leaderboard players; it is only valid on non-ranking columns. boardKey=%s"
-                        .formatted(KEY, leaderboard.getBoard().getKey()));
+                "Provider cannot discover leaderboard players; it is only valid on non-ranking columns");
     }
 
     /**

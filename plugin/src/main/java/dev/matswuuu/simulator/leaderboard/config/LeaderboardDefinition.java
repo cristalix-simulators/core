@@ -1,4 +1,4 @@
-package dev.matswuuu.simulator.leaderboard;
+package dev.matswuuu.simulator.leaderboard.config;
 
 import jakarta.validation.Valid;
 import jakarta.validation.constraints.Min;
@@ -42,8 +42,8 @@ public class LeaderboardDefinition {
     private int entriesLimit;
     @NotNull
     private Duration updateInterval;
-    @NotBlank
-    private String boardKey;
+    @NotEmpty
+    private Set<@NotBlank String> boardKeys;
     private boolean showSelfContent = true;
 
 }

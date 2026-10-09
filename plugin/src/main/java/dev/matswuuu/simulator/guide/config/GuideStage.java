@@ -9,6 +9,7 @@ import jakarta.validation.constraints.NotEmpty;
 import lombok.Data;
 
 import java.util.ArrayList;
+import java.util.Collections;
 import java.util.List;
 
 @Data
@@ -20,7 +21,7 @@ public class GuideStage implements HasRewards {
     private String displayName;
     @NotEmpty
     private List<@Valid Requirement> requirements;
-    private List<@Valid Reward> rewards = new ArrayList<>();
+    private List<@Valid Reward> rewards = Collections.emptyList();
 
     @Override
     public List<Reward> getRewards() {

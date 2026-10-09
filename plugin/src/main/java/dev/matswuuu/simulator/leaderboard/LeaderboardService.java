@@ -1,9 +1,14 @@
 package dev.matswuuu.simulator.leaderboard;
 
 import dev.matswuuu.config.ConfigSupplier;
+import dev.matswuuu.simulator.leaderboard.config.LeaderboardColumnDefinition;
+import dev.matswuuu.simulator.leaderboard.config.LeaderboardConfig;
+import dev.matswuuu.simulator.leaderboard.config.LeaderboardDefinition;
 import dev.matswuuu.simulator.leaderboard.provider.LeaderboardDataProvider;
 import dev.matswuuu.simulator.leaderboard.provider.LeaderboardEntry;
 import gg.cristalix.wada.Wada;
+import gg.cristalix.wada.common.world.AbstractWorldObject;
+import gg.cristalix.wada.component.board.IBoardManager;
 import gg.cristalix.wada.component.board.data.Board;
 import lombok.extern.slf4j.Slf4j;
 import net.minecraft.server.v1_12_R1.MinecraftServer;
@@ -106,12 +111,16 @@ public class LeaderboardService {
     }
 
     private Leaderboard buildLeaderboard(LeaderboardDefinition leaderboardDefinition) {
-        String boardKey = leaderboardDefinition.getBoardKey();
-        Board board = (Board) Wada.get().getWorldObjectManager().findObjectByKey(boardKey);
-        if (board == null) {
-            throw new IllegalStateException("Board not found for key %s".formatted(boardKey));
-        }
-        validateColumns(leaderboardDefinition, board);
+        Set<Board> boards = leaderboardDefinition.getBoardKeys().stream()
+                .map(boardKey -> {
+                    Board board = (Board) Wada.get().getWorldObjectManager().findObjectByKey(boardKey);
+                    if (board == null) {
+                        throw new IllegalStateException("Board not found for key %s".formatted(boardKey));
+                    }
+                    validateColumns(leaderboardDefinition, board);
+                    return board;
+                })
+                .collect(Collectors.toSet());
 
         return Leaderboard.builder()
                 .columns(leaderboardDefinition.getColumns())
@@ -119,7 +128,7 @@ public class LeaderboardService {
                 .updateInterval(leaderboardDefinition.getUpdateInterval())
                 .entriesLimit(leaderboardDefinition.getEntriesLimit())
                 .showSelfContent(leaderboardDefinition.isShowSelfContent())
-                .board(board)
+                .boards(boards)
                 .build();
     }
 
@@ -130,7 +139,7 @@ public class LeaderboardService {
      * blank board minutes later - into a named configuration error at load time.
      */
     private void validateColumns(LeaderboardDefinition leaderboardDefinition, Board board) {
-        String boardKey = leaderboardDefinition.getBoardKey();
+        String boardKey = board.getKey();
         List<LeaderboardColumnDefinition> columns = leaderboardDefinition.getColumns();
         // A `columns:` key written with nothing under it deserialises to null, overriding the field's
         // empty-list default, so the absence of columns reaches here as a null rather than an empty list.
@@ -248,6 +257,12 @@ public class LeaderboardService {
         }
     }
 
+    private String boardKeys(Leaderboard leaderboard) {
+        return leaderboard.getBoards().stream()
+                .map(AbstractWorldObject::getKey)
+                .collect(Collectors.joining(","));
+    }
+
     /**
      * Reports one provider's failure and answers no cells for it.
      *
@@ -256,8 +271,8 @@ public class LeaderboardService {
      */
     private Map<UUID, LeaderboardEntry> noCells(Leaderboard leaderboard, LeaderboardDataProvider provider,
                                                 Throwable failure) {
-        log.error("Leaderboard data provider failed. boardKey={}, providerKey={}",
-                leaderboard.getBoard().getKey(), provider.getKey(), failure);
+        log.error("Leaderboard data provider failed. boardKeys={}, providerKey={}",
+                boardKeys(leaderboard), provider.getKey(), failure);
         return Map.of();
     }
 
@@ -305,11 +320,15 @@ public class LeaderboardService {
                     return LeaderboardColumnAssembler.buildRow(leaderboard.getColumns(), cellIndexes,
                             entriesByProvider, playerId);
                 })
-                .thenAccept(row -> Wada.get().getBoardManager()
-                        .sendSelfContent(leaderboard.getBoard(), player, (int) rank, row))
+                .thenAccept(row -> {
+                    IBoardManager boardManager = Wada.get().getBoardManager();
+                    for (Board board : leaderboard.getBoards()) {
+                        boardManager.sendSelfContent(board, player, (int) rank, row);
+                    }
+                })
                 .exceptionally(e -> {
-                    log.error("Failed to update self leaderboard. boardKey={}, playerId={}",
-                            leaderboard.getBoard().getKey(), playerId, e);
+                    log.error("Failed to update self leaderboard. boardKeys={}, playerId={}",
+                            boardKeys(leaderboard), playerId, e);
                     return null;
                 });
     }
@@ -318,8 +337,8 @@ public class LeaderboardService {
         LeaderboardColumnDefinition rankColumn = leaderboard.getColumns().stream()
                 .filter(LeaderboardColumnDefinition::isRank)
                 .findFirst()
-                .orElseThrow(() -> new IllegalStateException("Leaderboard must declare exactly one ranking column. boardKey=%s"
-                        .formatted(leaderboard.getBoard().getKey())));
+                .orElseThrow(() -> new IllegalStateException("Leaderboard must declare exactly one ranking column. boardKeys=%s"
+                        .formatted(boardKeys(leaderboard))));
         LeaderboardDataProvider rankProvider = dataProviders.get(rankColumn.getProvider());
 
         rankProvider.loadEntries(leaderboard)
@@ -361,23 +380,25 @@ public class LeaderboardService {
                 })
                 .whenCompleteAsync((content, e) -> {
                     if (e != null) {
-                        log.error("Failed to update leaderboard. boardKey={}", leaderboard.getBoard().getKey(), e);
+                        log.error("Failed to update leaderboard. boardKeys={}", boardKeys(leaderboard), e);
                         return;
                     }
 
-                    Board board = leaderboard.getBoard();
-                    board.clearContent();
-                    content.forEach(board::addContent);
-                    Wada.get().getBoardManager().updateContent(board);
+                    for (Board board : leaderboard.getBoards()) {
+                        board.clearContent();
+                        content.forEach(board::addContent);
+                        Wada.get().getBoardManager().updateContent(board);
+                    }
 
-                    log.info("Updated leaderboard. boardKey={}", leaderboard.getBoard().getKey());
+                    log.info("Updated leaderboard. boardKeys={}", boardKeys(leaderboard));
                 }, MinecraftServer.SERVER::postToMainThread);
     }
 
     public Optional<Leaderboard> getLeaderboard(String id) {
         ensureLeaderboards();
         return leaderboards.stream()
-                .filter(leaderboard -> leaderboard.getBoard().getKey().equals(id))
+                .filter(leaderboard -> leaderboard.getBoards().stream()
+                        .anyMatch(board -> board.getKey().equals(id)))
                 .findFirst();
     }
 
@@ -397,7 +418,7 @@ public class LeaderboardService {
                 updateLeaderboard(leaderboard);
                 leaderboard.setNextUpdate(System.currentTimeMillis() + leaderboard.getUpdateInterval().toMillis());
             } catch (RuntimeException e) {
-                log.error("Failed to update leaderboard. boardKey={}", leaderboard.getBoard().getKey(), e);
+                log.error("Failed to update leaderboard. boardKeys={}", boardKeys(leaderboard), e);
             }
         }
     }
@@ -410,8 +431,8 @@ public class LeaderboardService {
             try {
                 updateSelfLeaderboard(player, leaderboard);
             } catch (RuntimeException e) {
-                log.error("Failed to update self leaderboard. boardKey={}, playerId={}",
-                        leaderboard.getBoard().getKey(), player.getUniqueId(), e);
+                log.error("Failed to update self leaderboard. boardKeys={}, playerId={}",
+                        boardKeys(leaderboard), player.getUniqueId(), e);
             }
         }
     }

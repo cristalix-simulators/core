@@ -6,8 +6,11 @@ import dev.matswuuu.simulator.event.arena.EventArena;
 import dev.matswuuu.simulator.event.arena.EventArenaService;
 import dev.matswuuu.simulator.config.BaseConfigModule;
 import dev.matswuuu.simulator.core.realm.RealmInitializer;
+import dev.matswuuu.simulator.event.player.GlobalPlayerInitializer;
+import dev.matswuuu.simulator.event.player.listener.GlobalPlayerJoinEventListener;
 import dev.matswuuu.simulator.permission.PermissionListener;
 import dev.matswuuu.simulator.permission.PermissionService;
+import dev.matswuuu.simulator.resourcepack.ResourcePackService;
 import org.bukkit.plugin.Plugin;
 import org.bukkit.plugin.PluginManager;
 import ru.cristalix.core.CoreApi;
@@ -24,6 +27,9 @@ public abstract class EventModule<T extends BaseConfigModule> extends AbstractMo
 
     protected PermissionService permissionService;
     protected EventArenaService eventService;
+    protected ResourcePackService resourcePackService;
+
+    protected GlobalPlayerInitializer playerInitializer;
 
     public EventModule(Plugin plugin,
                        ObjectMapper objectMapper,
@@ -31,11 +37,14 @@ public abstract class EventModule<T extends BaseConfigModule> extends AbstractMo
         super(plugin, objectMapper, configModule);
     }
 
+    public abstract GlobalPlayerInitializer getGlobalPlayerInitializer();
+
     @Override
     protected void registerEventListeners() {
         super.registerEventListeners();
         PluginManager pluginManager = plugin.getServer().getPluginManager();
         pluginManager.registerEvents(new PermissionListener(permissionService), plugin);
+        pluginManager.registerEvents(new GlobalPlayerJoinEventListener(playerInitializer), plugin);
     }
 
     @Override
@@ -56,11 +65,12 @@ public abstract class EventModule<T extends BaseConfigModule> extends AbstractMo
 
         this.permissionService = new PermissionService(configModule.getPermissionConfig());
         this.eventService = new EventArenaService(arenaController);
+        this.resourcePackService = new ResourcePackService(executor, configModule.getResourcePackConfig());
     }
 
     @Override
     public void postInit() {
-
+        this.playerInitializer = getGlobalPlayerInitializer();
     }
 
     @Override

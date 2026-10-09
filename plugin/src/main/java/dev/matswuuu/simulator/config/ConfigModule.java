@@ -13,7 +13,7 @@ import dev.matswuuu.simulator.donate.config.DonateConfig;
 import dev.matswuuu.simulator.event.config.EventConfig;
 import dev.matswuuu.simulator.game.resource.config.GameResourceConfig;
 import dev.matswuuu.simulator.guide.config.GuideConfig;
-import dev.matswuuu.simulator.leaderboard.LeaderboardConfig;
+import dev.matswuuu.simulator.leaderboard.config.LeaderboardConfig;
 import dev.matswuuu.simulator.lootbox.config.LootBoxConfig;
 import dev.matswuuu.simulator.mongo.MongoConfig;
 import dev.matswuuu.simulator.player.config.PlayerConfig;

@@ -1,5 +1,7 @@
 package dev.matswuuu.simulator.leaderboard;
 
+import dev.matswuuu.simulator.leaderboard.config.LeaderboardColumnDefinition;
+import dev.matswuuu.simulator.leaderboard.config.LeaderboardDefinition;
 import gg.cristalix.wada.component.board.data.Board;
 import lombok.Builder;
 import lombok.Data;
@@ -24,7 +26,7 @@ public class Leaderboard {
     private final Duration updateInterval;
     private final int entriesLimit;
     private final boolean showSelfContent;
-    private final Board board;
+    private final Set<Board> boards;
 
     @Builder.Default
     private Map<UUID, Long> playerRanks = Collections.emptyMap();
