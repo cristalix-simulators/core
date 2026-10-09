@@ -21,16 +21,13 @@ public abstract class EventPlayerInitializer<T extends EventPlayer> {
     private final String bindCategory;
 
     protected final EventWorldService worldService;
-    protected final ResourcePackService resourcePackService;
     protected final VisualObjectService visualObjectService;
 
     protected EventPlayerInitializer(String bindCategory,
                                      EventWorldService worldService,
-                                     ResourcePackService resourcePackService,
                                      VisualObjectService visualObjectService) {
         this.bindCategory = bindCategory;
         this.worldService = worldService;
-        this.resourcePackService = resourcePackService;
         this.visualObjectService = visualObjectService;
     }
 
@@ -50,7 +47,6 @@ public abstract class EventPlayerInitializer<T extends EventPlayer> {
 
         PlayerUtils.changeLockState(player, true);
         player.teleport(worldService.getNextSpawnLocation());
-        resourcePackService.setResourcePack(player);
 
         Wada.get().getKeyBindingManager().add(player, keyBindings);
     }

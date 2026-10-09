@@ -1,7 +1,7 @@
 package dev.matswuuu.simulator.leaderboard.provider;
 
 import dev.matswuuu.simulator.leaderboard.Leaderboard;
-import dev.matswuuu.simulator.leaderboard.LeaderboardColumnDefinition;
+import dev.matswuuu.simulator.leaderboard.config.LeaderboardColumnDefinition;
 import dev.matswuuu.simulator.number.BigNumber;
 import lombok.extern.slf4j.Slf4j;
 import ru.cristalix.core.database.document.IDocument;
@@ -111,16 +111,15 @@ public class PlayerStatisticsLeaderboardDataProvider implements LeaderboardDataP
     @Override
     public CompletableFuture<List<LeaderboardEntry>> loadEntries(Leaderboard leaderboard) {
         List<LeaderboardColumnDefinition> columns = getSupportedColumns(leaderboard);
-        LeaderboardColumnDefinition rankColumn = requireRankColumn(leaderboard, columns);
+        LeaderboardColumnDefinition rankColumn = requireRankColumn(columns);
         String criterion = rankColumn.getCriterion();
         StatisticPeriod period = rankColumn.getPeriod();
         int limit = leaderboard.getEntriesLimit();
-        String boardKey = leaderboard.getBoard().getKey();
 
         return statisticService.requestRating(criterion, limit, period)
                 .thenApply(rating -> rating.entrySet().stream()
                         .sorted(Comparator.comparingLong(Map.Entry::getKey))
-                        .flatMap(row -> toEntry(row.getKey(), row.getValue(), columns, boardKey))
+                        .flatMap(row -> toEntry(row.getKey(), row.getValue(), columns))
                         .toList());
     }
 
@@ -147,7 +146,7 @@ public class PlayerStatisticsLeaderboardDataProvider implements LeaderboardDataP
     public CompletableFuture<Map<UUID, LeaderboardEntry>> loadEntries(Leaderboard leaderboard,
                                                                      Collection<UUID> playerIds) {
         List<LeaderboardColumnDefinition> columns = getSupportedColumns(leaderboard);
-        StatisticPeriod period = requireRankColumn(leaderboard, columns).getPeriod();
+        StatisticPeriod period = requireRankColumn(columns).getPeriod();
 
         Map<UUID, LeaderboardEntry> entries = new LinkedHashMap<>();
         for (UUID playerId : playerIds) {
@@ -173,11 +172,9 @@ public class PlayerStatisticsLeaderboardDataProvider implements LeaderboardDataP
      */
     private Stream<LeaderboardEntry> toEntry(long rank,
                                             IDocument document,
-                                            List<LeaderboardColumnDefinition> columns,
-                                            String boardKey) {
+                                            List<LeaderboardColumnDefinition> columns) {
         UUID playerId = document.getUUID(PLAYER_ID_KEY);
         if (playerId == null) {
-            log.debug("Dropped leaderboard row with an unrecoverable player id. boardKey={}, rank={}", boardKey, rank);
             return Stream.empty();
         }
         return Stream.of(new LeaderboardEntry(playerId, rank, formatCells(columns, document)));
@@ -200,17 +197,16 @@ public class PlayerStatisticsLeaderboardDataProvider implements LeaderboardDataP
      * column's period and a wrong guess there silently renders the wrong numbers rather than
      * failing loudly.
      */
-    private LeaderboardColumnDefinition requireRankColumn(Leaderboard leaderboard,
-                                                          List<LeaderboardColumnDefinition> columns) {
+    private LeaderboardColumnDefinition requireRankColumn(List<LeaderboardColumnDefinition> columns) {
         List<LeaderboardColumnDefinition> rankColumns = columns.stream()
                 .filter(LeaderboardColumnDefinition::isRank)
                 .toList();
         if (rankColumns.size() != 1) {
             throw new IllegalStateException(
-                    "Leaderboard '%s' must declare exactly one ranking column served by provider '%s', found %d"
-                            .formatted(leaderboard.getBoard().getKey(), KEY, rankColumns.size()));
+                    "Leaderboard must declare exactly one ranking column served by provider '%s', found %d"
+                            .formatted(KEY, rankColumns.size()));
         }
-        return rankColumns.get(0);
+        return rankColumns.getFirst();
     }
 
 }

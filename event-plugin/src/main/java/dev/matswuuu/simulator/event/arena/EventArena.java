@@ -5,6 +5,7 @@ import dev.matswuuu.simulator.AppModule;
 import dev.matswuuu.simulator.event.EventArenaMetadata;
 import dev.matswuuu.simulator.event.EventPlugin;
 import dev.matswuuu.simulator.event.player.EventPlayer;
+import dev.matswuuu.simulator.resourcepack.ResourcePackService;
 import lombok.Getter;
 import lombok.Setter;
 import org.bukkit.Location;
@@ -25,6 +26,7 @@ public abstract class EventArena<M extends EventArenaMetadata> extends Arena {
     @Getter
     protected final EventPlugin plugin;
     protected final ObjectMapper objectMapper;
+
     @Getter
     protected final M eventMetadata;
     @Getter

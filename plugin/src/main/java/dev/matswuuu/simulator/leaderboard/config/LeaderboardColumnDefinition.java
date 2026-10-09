@@ -1,4 +1,4 @@
-package dev.matswuuu.simulator.leaderboard;
+package dev.matswuuu.simulator.leaderboard.config;
 
 import dev.matswuuu.simulator.leaderboard.LeaderboardFormat;
 import lombok.Data;

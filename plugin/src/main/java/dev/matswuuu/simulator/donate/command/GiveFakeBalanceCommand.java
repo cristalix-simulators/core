@@ -49,9 +49,10 @@ public class GiveFakeBalanceCommand extends BukkitCommand {
         Map<String, Integer> fakeBalance = simulatorPlayer.getFakeBalance();
         fakeBalance.put(currency, amount);
 
-        ComponentBuilder builder = new ComponentBuilder(new TextComponent("§7current fake balance map:"));
+        ComponentBuilder builder = new ComponentBuilder(new TextComponent("§7current fake balance:"));
         fakeBalance.forEach((key, value) ->
-                builder.append(new TextComponent("§7%s: §a%s".formatted(key, value)))
+                builder.append(new TextComponent("\n"))
+                        .append(new TextComponent("§7%s - §a%s".formatted(key, value)))
         );
         execution.getSender().sendMessage(builder.create());
     }

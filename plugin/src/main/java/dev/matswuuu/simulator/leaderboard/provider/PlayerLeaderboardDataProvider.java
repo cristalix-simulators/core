@@ -1,7 +1,7 @@
 package dev.matswuuu.simulator.leaderboard.provider;
 
 import dev.matswuuu.simulator.leaderboard.Leaderboard;
-import dev.matswuuu.simulator.leaderboard.LeaderboardColumnDefinition;
+import dev.matswuuu.simulator.leaderboard.config.LeaderboardColumnDefinition;
 import dev.matswuuu.simulator.number.BigNumber;
 import lombok.extern.slf4j.Slf4j;
 import ru.cristalix.core.data.IPlayerDataService;
@@ -171,9 +171,8 @@ public class PlayerLeaderboardDataProvider implements LeaderboardDataProvider {
     @Override
     public CompletableFuture<List<LeaderboardEntry>> loadEntries(Leaderboard leaderboard) {
         List<LeaderboardColumnDefinition> columns = getSupportedColumns(leaderboard);
-        LeaderboardColumnDefinition rankColumn = requireRankColumn(leaderboard, columns);
+        LeaderboardColumnDefinition rankColumn = requireRankColumn(columns);
         String path = rankColumn.getPath();
-        String boardKey = leaderboard.getBoard().getKey();
         INoSQLDatabase database = playerDataService.getDatabase();
         String collection = playerDataService.getCollectionName();
 
@@ -184,11 +183,11 @@ public class PlayerLeaderboardDataProvider implements LeaderboardDataProvider {
                     .sort(database.createDocument().put(path, -1))
                     .build();
             return database.find(collection, query, options)
-                    .thenApply(rows -> rankedByResponseOrder(columns, rows, boardKey, path));
+                    .thenApply(rows -> rankedByResponseOrder(columns, rows));
         }
         return database.find(collection, query)
                 .thenApply(rows -> PlayerDocumentValues.rankByBigNumber(
-                        bigNumberRows(columns, rows, boardKey, path), leaderboard.getEntriesLimit()));
+                        bigNumberRows(columns, rows, path), leaderboard.getEntriesLimit()));
     }
 
     /**
@@ -199,15 +198,11 @@ public class PlayerLeaderboardDataProvider implements LeaderboardDataProvider {
      * disagree with the answer it was given.
      */
     private List<LeaderboardEntry> rankedByResponseOrder(List<LeaderboardColumnDefinition> columns,
-                                                          Collection<IDocument> rows,
-                                                          String boardKey,
-                                                          String path) {
+                                                         Collection<IDocument> rows) {
         List<LeaderboardEntry> entries = new ArrayList<>(rows.size());
         for (IDocument row : rows) {
             UUID playerId = playerIdOf(row);
             if (playerId == null) {
-                log.debug("Dropped leaderboard row with an unrecoverable player id. boardKey={}, path={}",
-                        boardKey, path);
                 continue;
             }
             entries.add(new LeaderboardEntry(playerId, entries.size() + 1L, formatCells(columns, row)));
@@ -225,21 +220,16 @@ public class PlayerLeaderboardDataProvider implements LeaderboardDataProvider {
      * to hold.
      */
     private List<PlayerDocumentValues.RankedRow> bigNumberRows(List<LeaderboardColumnDefinition> columns,
-                                                                Collection<IDocument> response,
-                                                                String boardKey,
-                                                                String path) {
+                                                               Collection<IDocument> response,
+                                                               String path) {
         List<PlayerDocumentValues.RankedRow> rows = new ArrayList<>(response.size());
         for (IDocument row : response) {
             UUID playerId = playerIdOf(row);
             if (playerId == null) {
-                log.debug("Dropped leaderboard row with an unrecoverable player id. boardKey={}, path={}",
-                        boardKey, path);
                 continue;
             }
             BigNumber value = PlayerDocumentValues.bigNumberAt(row, path);
             if (value == null) {
-                log.debug("Dropped leaderboard row without a rankable BigNumber at the ranking path. "
-                        + "boardKey={}, path={}", boardKey, path);
                 continue;
             }
             rows.add(new PlayerDocumentValues.RankedRow(playerId, value, formatCells(columns, row)));
@@ -350,17 +340,16 @@ public class PlayerLeaderboardDataProvider implements LeaderboardDataProvider {
      * is a cheap second line, because a wrong guess there silently ranks by the wrong path rather
      * than failing loudly.
      */
-    private LeaderboardColumnDefinition requireRankColumn(Leaderboard leaderboard,
-                                                          List<LeaderboardColumnDefinition> columns) {
+    private LeaderboardColumnDefinition requireRankColumn(List<LeaderboardColumnDefinition> columns) {
         List<LeaderboardColumnDefinition> rankColumns = columns.stream()
                 .filter(LeaderboardColumnDefinition::isRank)
                 .toList();
         if (rankColumns.size() != 1) {
             throw new IllegalStateException(
-                    "Leaderboard '%s' must declare exactly one ranking column served by provider '%s', found %d"
-                            .formatted(leaderboard.getBoard().getKey(), KEY, rankColumns.size()));
+                    "Leaderboard must declare exactly one ranking column served by provider '%s', found %d"
+                            .formatted(KEY, rankColumns.size()));
         }
-        return rankColumns.get(0);
+        return rankColumns.getFirst();
     }
 
 }

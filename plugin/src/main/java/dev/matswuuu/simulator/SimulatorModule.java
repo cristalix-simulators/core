@@ -355,7 +355,7 @@ public abstract class SimulatorModule<T extends ConfigModule> extends AbstractMo
 
         pluginManager.registerEvents(new WorldListener(worldService), plugin);
         pluginManager.registerEvents(new PlayerInteractLootBoxEventListener(lootBoxService, lootBoxMenu), plugin);
-        pluginManager.registerEvents(new PlayerDonateEventListener(donateService), plugin);
+        pluginManager.registerEvents(new PlayerDonateEventListener(donateService, donateButtonManager), plugin);
 
         pluginManager.registerEvents(new PlayerFlexibleNpcInteractShopEventListener(shopMenu), plugin);
         pluginManager.registerEvents(new PlayerFlexibleNpcInteractRebirthEventListener(rebirthMenu), plugin);

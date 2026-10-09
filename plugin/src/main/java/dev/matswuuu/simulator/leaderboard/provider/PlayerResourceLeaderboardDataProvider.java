@@ -1,7 +1,7 @@
 package dev.matswuuu.simulator.leaderboard.provider;
 
 import dev.matswuuu.simulator.leaderboard.Leaderboard;
-import dev.matswuuu.simulator.leaderboard.LeaderboardColumnDefinition;
+import dev.matswuuu.simulator.leaderboard.config.LeaderboardColumnDefinition;
 import dev.matswuuu.simulator.number.BigNumber;
 import dev.matswuuu.simulator.player.SimulatorPlayerInventory;
 import lombok.extern.slf4j.Slf4j;
@@ -168,9 +168,8 @@ public class PlayerResourceLeaderboardDataProvider implements LeaderboardDataPro
     @Override
     public CompletableFuture<List<LeaderboardEntry>> loadEntries(Leaderboard leaderboard) {
         List<LeaderboardColumnDefinition> columns = getSupportedColumns(leaderboard);
-        LeaderboardColumnDefinition rankColumn = requireRankColumn(leaderboard, columns);
+        LeaderboardColumnDefinition rankColumn = requireRankColumn(columns);
         String rankResource = rankColumn.getResource();
-        String boardKey = leaderboard.getBoard().getKey();
         INoSQLDatabase database = playerDataService.getDatabase();
 
         IDocument query = database.createDocument().exists(SECTION_PATH, true);
@@ -181,14 +180,10 @@ public class PlayerResourceLeaderboardDataProvider implements LeaderboardDataPro
                     for (IDocument row : rows) {
                         UUID playerId = playerIdOf(row);
                         if (playerId == null) {
-                            log.debug("Dropped leaderboard row with an unrecoverable player id. boardKey={}, resource={}",
-                                    boardKey, rankResource);
                             continue;
                         }
                         BigNumber value = resourceValueOf(row, rankResource);
                         if (value == null) {
-                            log.debug("Dropped leaderboard row without the ranked resource. boardKey={}, resource={}",
-                                    boardKey, rankResource);
                             continue;
                         }
                         ranked.add(new PlayerDocumentValues.RankedRow(playerId, value, formatCells(columns, row)));
@@ -332,17 +327,16 @@ public class PlayerResourceLeaderboardDataProvider implements LeaderboardDataPro
      * cheap second line, because a wrong guess there silently ranks by the wrong resource rather than
      * failing loudly.
      */
-    private LeaderboardColumnDefinition requireRankColumn(Leaderboard leaderboard,
-                                                          List<LeaderboardColumnDefinition> columns) {
+    private LeaderboardColumnDefinition requireRankColumn(List<LeaderboardColumnDefinition> columns) {
         List<LeaderboardColumnDefinition> rankColumns = columns.stream()
                 .filter(LeaderboardColumnDefinition::isRank)
                 .toList();
         if (rankColumns.size() != 1) {
             throw new IllegalStateException(
-                    "Leaderboard '%s' must declare exactly one ranking column served by provider '%s', found %d"
-                            .formatted(leaderboard.getBoard().getKey(), KEY, rankColumns.size()));
+                    "Leaderboard must declare exactly one ranking column served by provider '%s', found %d"
+                            .formatted(KEY, rankColumns.size()));
         }
-return rankColumns.get(0);
+        return rankColumns.getFirst();
     }
 
 }

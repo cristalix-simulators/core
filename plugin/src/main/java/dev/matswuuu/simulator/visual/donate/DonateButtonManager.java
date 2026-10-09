@@ -61,4 +61,8 @@ public class DonateButtonManager {
         return Optional.ofNullable(buttons.get(buttonId));
     }
 
+    public void updateButtons(SimulatorPlayer simulatorPlayer) {
+        visualObjectService.updateViewers(simulatorPlayer, buttons.values());
+    }
+
 }

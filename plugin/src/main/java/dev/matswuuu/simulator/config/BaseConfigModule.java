@@ -21,14 +21,8 @@ import java.util.function.Predicate;
 
 public abstract class BaseConfigModule implements AppModule {
 
-    private final ObjectMapper objectMapper;
-    private final String username;
-    private final String token;
-    private final String gitUrl;
-    private final String branch;
-
     @Getter
-    private final ConfigurationService configService;
+    private ConfigurationService configService;
 
     @Getter
     protected ConfigSupplier<RealmConfig> realmConfig;
@@ -49,14 +43,19 @@ public abstract class BaseConfigModule implements AppModule {
                             String token,
                             String gitUrl,
                             String branch) {
-        this.objectMapper = objectMapper;
-        this.username = username;
-        this.token = token;
-        this.gitUrl = gitUrl;
-        this.branch = branch;
-
         ConfigFormatRegistry formatRegistry = ConfigFormatRegistry.defaultRegistry();
         this.configService = new ConfigurationService(objectMapper, formatRegistry);
+        configService.registerProvider(
+                GitConfigProvider.builder()
+                        .formatRegistry(formatRegistry)
+                        .username(username)
+                        .token(token)
+                        .gitUrl(gitUrl)
+                        .branch(branch)
+                        .filter(getConfigFilter())
+                        .build()
+        );
+        configService.setProfiles(SimulatorPlugin.PROFILE);
     }
 
     public BaseConfigModule(ObjectMapper objectMapper) {
@@ -67,6 +66,9 @@ public abstract class BaseConfigModule implements AppModule {
                 System.getenv("CONFIG_GIT_URL"),
                 System.getenv("CONFIG_GIT_BRANCH")
         );
+    }
+
+    public BaseConfigModule() {
     }
 
     public abstract Predicate<Path> getConfigFilter();
@@ -81,21 +83,8 @@ public abstract class BaseConfigModule implements AppModule {
         this.resourcePackConfig = service.registerConfig(ResourcePackConfig.class, "simulator.resourcePack");
     }
 
-    protected ConfigProvider createConfigProvider(ConfigFormatRegistry formatRegistry) {
-        return GitConfigProvider.builder()
-                .formatRegistry(formatRegistry)
-                .username(username)
-                .token(token)
-                .gitUrl(gitUrl)
-                .branch(branch)
-                .filter(getConfigFilter())
-                .build();
-    }
-
     @Override
     public void init() {
-        configService.registerProvider(createConfigProvider(configService.getFormatRegistry()));
-        configService.setProfiles(SimulatorPlugin.PROFILE);
         registerConfigs(configService);
         configService.reload();
     }

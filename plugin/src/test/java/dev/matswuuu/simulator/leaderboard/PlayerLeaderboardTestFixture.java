@@ -1,6 +1,7 @@
 package dev.matswuuu.simulator.leaderboard;
 
 import dev.matswuuu.simulator.game.resource.GameResource;
+import dev.matswuuu.simulator.leaderboard.config.LeaderboardColumnDefinition;
 import dev.matswuuu.simulator.leaderboard.provider.PlayerLeaderboardDataProvider;
 import dev.matswuuu.simulator.leaderboard.provider.PlayerResourceLeaderboardDataProvider;
 import org.bukkit.entity.Player;

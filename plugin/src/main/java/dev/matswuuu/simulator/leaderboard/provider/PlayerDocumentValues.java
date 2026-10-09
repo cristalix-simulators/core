@@ -1,6 +1,7 @@
 package dev.matswuuu.simulator.leaderboard.provider;
 
 import dev.matswuuu.simulator.leaderboard.Leaderboard;
+import dev.matswuuu.simulator.leaderboard.config.LeaderboardColumnDefinition;
 import dev.matswuuu.simulator.number.BigNumber;
 import ru.cristalix.core.database.document.IDocument;
 
@@ -15,7 +16,7 @@ import java.util.UUID;
  * {@link BigNumber} ordering rule both ranking providers share.
  *
  * <p>Exists because two providers need the same things and none of them can be written twice.
- * {@link PlayerLeaderboardDataProvider} reads a column's {@link dev.matswuuu.simulator.leaderboard.LeaderboardColumnDefinition#getPath()}
+ * {@link PlayerLeaderboardDataProvider} reads a column's {@link LeaderboardColumnDefinition#getPath()}
  * from the player document, and {@link PlayerResourceLeaderboardDataProvider} reads a resource's value
  * out of one element of that document's inventory array. Both arrive at the same leaf — a mantissa and
  * an exponent — and both have to survive a document whose leaf is missing, malformed or not a number,

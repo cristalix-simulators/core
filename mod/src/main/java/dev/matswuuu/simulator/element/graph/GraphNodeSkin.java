@@ -4,7 +4,6 @@ import dev.matswuuu.simulator.SimulatorTexture;
 import dev.matswuuu.simulator.element.CompoundDisplay;
 import dev.matswuuu.simulator.element.menu.AbstractMenu;
 import dev.matswuuu.simulator.visual.display.Display;
-import dev.matswuuu.simulator.visual.display.texture.TextureDisplay;
 import gg.cristalix.enginex.color.Color;
 import gg.cristalix.enginex.element.Container;
 import gg.cristalix.enginex.element.Image;
@@ -298,10 +297,13 @@ public class GraphNodeSkin {
         if (display != iconSource) {
             iconSource = display;
             if (iconElement == null) {
-                iconElement = newIcon(display);
+                iconElement = new CompoundDisplay()
+                        .setOriginAndAlign(Relative.CENTER)
+                        .setSize(iconBox())
+                        .apply(display);
                 iconContainer.addChild(iconElement);
             } else {
-                bindIcon(iconElement, display);
+                iconElement.apply(display);
             }
         }
 
@@ -317,32 +319,6 @@ public class GraphNodeSkin {
         iconContainer.removeChild(iconElement);
         iconElement = null;
         iconSource = null;
-    }
-
-    /**
-     * One element per node, whatever the icon kind is: a model or an item icon goes
-     * through {@link CompoundDisplay#apply(Display)}, which picks the renderer from the
-     * display it is given, a plain texture is bound as it is. A node with no icon at all,
-     * which is what an icon type the client cannot draw deserialises to, keeps an empty
-     * container and no element.
-     */
-    private CompoundDisplay newIcon(Display display) {
-        CompoundDisplay element = new CompoundDisplay();
-        bindIcon(element, display);
-        return element.setOriginAndAlign(Relative.CENTER)
-                .setSize(iconBox())
-                .setInteractive(false);
-    }
-
-    private void bindIcon(CompoundDisplay element, Display display) {
-        if (display instanceof TextureDisplay && ((TextureDisplay) display).isValid()) {
-            // Bound straight away: the String overload of setTexture goes through
-            // SimulatorTexture.loadRemote, which chats a line per node and defers the bind
-            // behind a download that a local texture does not need.
-            element.setTexture(SimulatorTexture.resolve(((TextureDisplay) display).getPath()));
-        } else {
-            element.apply(display);
-        }
     }
 
     private boolean isDim() {

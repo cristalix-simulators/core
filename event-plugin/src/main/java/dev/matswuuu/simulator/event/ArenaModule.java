@@ -19,6 +19,7 @@ import dev.matswuuu.simulator.visual.VisualObjectService;
 import dev.matswuuu.simulator.world.*;
 import dev.matswuuu.wada.WadaAddons;
 import gg.cristalix.wada.Wada;
+import lombok.Setter;
 import org.bukkit.block.Block;
 import org.bukkit.event.block.Action;
 import org.bukkit.event.entity.FoodLevelChangeEvent;
@@ -38,7 +39,6 @@ public abstract class ArenaModule<
     protected final A arena;
     protected ArenaMessageService messageService;
     protected EventWorldService worldService;
-    protected ResourcePackService resourcePackService;
     protected EventLifecycleService lifecycleService;
     protected PlayerService playerService;
     protected GameObjectService gameObjectService;
@@ -93,7 +93,6 @@ public abstract class ArenaModule<
 
         this.messageService = new ArenaMessageService(arena, plugin, objectMapper);
         this.worldService = new EventWorldService(arena, new WorldLoader(IMapService.get()), configModule.getWorldConfig());
-        this.resourcePackService = new ResourcePackService(executor, configModule.getResourcePackConfig());
         this.lifecycleService = new EventLifecycleService(socketClient, transferService, arena, configModule.getLifecycleConfig());
         arena.getContext().after(20 * 5, _ -> lifecycleService.prepare());
         this.playerService = new PlayerService(worldService, arena, configModule.getPlayerConfig());
