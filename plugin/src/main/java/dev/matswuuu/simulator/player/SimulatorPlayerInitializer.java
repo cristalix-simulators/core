@@ -150,6 +150,9 @@ public abstract class SimulatorPlayerInitializer<T extends SimulatorPlayer> {
             gameObjectService.normalize(gameObject);
         }
 
+        rebirthService.restoreRewards(simulatorPlayer);
+        talentService.restoreRewards(simulatorPlayer);
+
         battlePassService.resetPlayerQuests(simulatorPlayer);
         // Held quests carry their own copy of the config half, so it is re-read here rather than
         // at accept time: a config reload can change a quest's requirements or rewards after the
@@ -176,8 +179,6 @@ public abstract class SimulatorPlayerInitializer<T extends SimulatorPlayer> {
         simulatorPlayer.getActivePets()
                 .forEach(activePet -> petService.setSelected(simulatorPlayer, activePet, true));
 
-        rebirthService.restoreRewards(simulatorPlayer);
-        talentService.restoreRewards(simulatorPlayer);
         boosterService.applyActiveBoosters(player);
         if (simulatorPlayer.isVip()) {
             vipService.initVip(simulatorPlayer);

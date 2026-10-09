@@ -22,7 +22,7 @@ val publishedModules = listOf(
 
 allprojects {
     group = "dev.matswuuu.simulator"
-    version = "1.0.0-SNAPSHOT"
+    version = "1.0.1-SNAPSHOT"
 }
 
 subprojects {
@@ -61,6 +61,9 @@ subprojects {
             options.compilerArgs.add("-Xlint:-options")
         }
 
+        val artifact = project.path.substringAfterLast(":")
+
+        println(project.name + " " + artifact)
         publishing {
             publications {
                 create<MavenPublication>("project") {
