@@ -1,5 +1,7 @@
 package dev.matswuuu.simulator.visual.hint;
 
+import dev.matswuuu.simulator.element.menu.AbstractMenu;
+import dev.matswuuu.simulator.util.VisualUtils;
 import dev.xdark.clientapi.opengl.GlStateManager;
 import dev.xdark.clientapi.render.BufferBuilder;
 import dev.xdark.clientapi.render.DefaultVertexFormats;
@@ -7,66 +9,57 @@ import dev.xdark.clientapi.render.Tessellator;
 import gg.cristalix.enginex.Enginex;
 import gg.cristalix.enginex.color.Color;
 import gg.cristalix.enginex.element.AbstractElement;
-import gg.cristalix.enginex.event.tick.PreTransformEvent;
+import gg.cristalix.enginex.element.Text;
 import gg.cristalix.enginex.math.V3;
+import lombok.Getter;
+import lombok.Setter;
 import org.lwjgl.opengl.GL11;
 
 public class WorldHintElement extends AbstractElement<WorldHintElement> {
 
     private static final double PULSE_DURATION = 2.0;
-    private static final double ROTATION_SPEED = 0.5;
-    private static final double RING_RADIUS = 1.5;
-    private static final double RING_THICKNESS = 0.06;
-    private static final int RING_SEGMENTS = 32;
+    private static final float LINE_WIDTH = 2.0f;
 
     private final long startTime = System.nanoTime();
+    @Getter
+    private final Text text;
 
-    private Color ringColor = new Color(0.2, 0.8, 1.0, 0.8);
+    private Color cubeColor = AbstractMenu.TUTORIAL_HINT;
     private double pulseMin = 0.85;
     private double pulseMax = 1.15;
 
+    private AbstractElement<?> target;
+
     public WorldHintElement() {
-        setOrigin(new V3(0.5, 0.5, 0.5));
-        setFrustumCulling(false);
-        setRenderSize(new V3(4, 4, 4));
-        registerEvent(PreTransformEvent.class, event -> updateAnimation());
+        this.text = new Text()
+                .setOrigin(new V3(0.5, 0.5, 0.5))
+                .setAlign(new V3(0.5, 0.5, 0.5));
+
+        addChild(text);
+        VisualUtils.registerRotation(text);
     }
 
-    public WorldHintElement applyFrom(AbstractElement<?> source) {
-        setPos(source.getPos());
-        setSize(source.getSize());
-        setOrigin(source.getOrigin());
-        setAlign(source.getAlign());
-        setScale(source.getScale());
-        setRotation(source.getRotation());
-        setOffset(source.getOffset());
-        return this;
+    private void updateTransforms() {
+        if (target != null) {
+            setPos(target.getPos());
+            setSize(target.getSize().multiply(16));
+            setRenderSize(target.getRenderSize());
+            setAlign(target.getAlign());
+            setRotation(target.getRotation());
+            setOffset(target.getOffset());
+            text.setPos(new V3(0, size.getY() + 0.5, 0));
+        }
     }
 
-    public WorldHintElement setRingColor(Color ringColor) {
-        this.ringColor = ringColor;
-        return this;
-    }
-
-    public WorldHintElement setPulseRange(double min, double max) {
-        this.pulseMin = min;
-        this.pulseMax = max;
-        return this;
-    }
-
-    private void updateAnimation() {
-        double elapsed = (System.nanoTime() - startTime) / 1_000_000_000.0;
-        double pulse = (Math.sin(elapsed * Math.PI * 2 / PULSE_DURATION) + 1.0) / 2.0;
-        double scale = pulseMin + (pulseMax - pulseMin) * pulse;
-        setScale(scale);
-        setRotationY(elapsed * ROTATION_SPEED * 360 % 360);
+    public void setTarget(AbstractElement<?> target) {
+        this.target = target;
     }
 
     @Override
     public void render(double partialTicks, double mouseX, double mouseY) {
         double elapsed = (System.nanoTime() - startTime) / 1_000_000_000.0;
         double pulse = (Math.sin(elapsed * Math.PI * 2 / PULSE_DURATION) + 1.0) / 2.0;
-        double alpha = 0.3 + 0.5 * pulse;
+        double scale = pulseMin + (pulseMax - pulseMin) * pulse;
 
         GlStateManager.pushMatrix();
         GlStateManager.disableTexture2D();
@@ -77,10 +70,15 @@ public class WorldHintElement extends AbstractElement<WorldHintElement> {
         );
         GlStateManager.depthMask(false);
         GlStateManager.disableCull();
+        GlStateManager.glLineWidth(LINE_WIDTH);
 
-        ringColor.apply(alpha);
-        drawRing(elapsed);
+        GlStateManager.scale(scale, scale, scale);
 
+        double alpha = 0.4 + 0.4 * pulse;
+        cubeColor.apply(alpha);
+        drawCube();
+
+        GlStateManager.glLineWidth(1.0f);
         GlStateManager.enableCull();
         GlStateManager.depthMask(true);
         GlStateManager.disableBlend();
@@ -88,28 +86,40 @@ public class WorldHintElement extends AbstractElement<WorldHintElement> {
         GlStateManager.popMatrix();
     }
 
-    private void drawRing(double elapsed) {
+    private void drawCube() {
         Tessellator tessellator = Enginex.getTessellator();
         BufferBuilder buffer = tessellator.getBufferBuilder();
 
-        double rotOffset = elapsed * 30;
-        buffer.begin(GL11.GL_QUADS, DefaultVertexFormats.POSITION_COLOR);
+        double sx = getSize().getX();
+        double sy = getSize().getY();
+        double sz = getSize().getZ();
+        int r = cubeColor.getIntR();
+        int g = cubeColor.getIntG();
+        int b = cubeColor.getIntB();
+        int a = cubeColor.getIntAlpha();
 
-        for (int i = 0; i < RING_SEGMENTS; i++) {
-            double angle1 = Math.toRadians(rotOffset + (360.0 * i / RING_SEGMENTS));
-            double angle2 = Math.toRadians(rotOffset + (360.0 * (i + 1) / RING_SEGMENTS));
+        buffer.begin(GL11.GL_LINES, DefaultVertexFormats.POSITION_COLOR);
 
-            double cos1 = Math.cos(angle1);
-            double sin1 = Math.sin(angle1);
-            double cos2 = Math.cos(angle2);
-            double sin2 = Math.sin(angle2);
+        line(buffer, -sx, -sy, -sz, sx, -sy, -sz, r, g, b, a);
+        line(buffer, sx, -sy, -sz, sx, sy, -sz, r, g, b, a);
+        line(buffer, sx, sy, -sz, -sx, sy, -sz, r, g, b, a);
+        line(buffer, -sx, sy, -sz, -sx, -sy, -sz, r, g, b, a);
 
-            buffer.pos(cos1 * RING_RADIUS, 0, sin1 * RING_RADIUS).color(ringColor.getIntR(), ringColor.getIntG(), ringColor.getIntB(), ringColor.getIntAlpha()).endVertex();
-            buffer.pos(cos2 * RING_RADIUS, 0, sin2 * RING_RADIUS).color(ringColor.getIntR(), ringColor.getIntG(), ringColor.getIntB(), ringColor.getIntAlpha()).endVertex();
-            buffer.pos(cos2 * (RING_RADIUS + RING_THICKNESS), 0, sin2 * (RING_RADIUS + RING_THICKNESS)).color(ringColor.getIntR(), ringColor.getIntG(), ringColor.getIntB(), ringColor.getIntAlpha()).endVertex();
-            buffer.pos(cos1 * (RING_RADIUS + RING_THICKNESS), 0, sin1 * (RING_RADIUS + RING_THICKNESS)).color(ringColor.getIntR(), ringColor.getIntG(), ringColor.getIntB(), ringColor.getIntAlpha()).endVertex();
-        }
+        line(buffer, -sx, -sy, sz, sx, -sy, sz, r, g, b, a);
+        line(buffer, sx, -sy, sz, sx, sy, sz, r, g, b, a);
+        line(buffer, sx, sy, sz, -sx, sy, sz, r, g, b, a);
+        line(buffer, -sx, sy, sz, -sx, -sy, sz, r, g, b, a);
+
+        line(buffer, -sx, -sy, -sz, -sx, -sy, sz, r, g, b, a);
+        line(buffer, sx, -sy, -sz, sx, -sy, sz, r, g, b, a);
+        line(buffer, sx, sy, -sz, sx, sy, sz, r, g, b, a);
+        line(buffer, -sx, sy, -sz, -sx, sy, sz, r, g, b, a);
 
         tessellator.draw();
+    }
+
+    private static void line(BufferBuilder buffer, double x1, double y1, double z1, double x2, double y2, double z2, int r, int g, int b, int a) {
+        buffer.pos(x1, y1, z1).color(r, g, b, a).endVertex();
+        buffer.pos(x2, y2, z2).color(r, g, b, a).endVertex();
     }
 }

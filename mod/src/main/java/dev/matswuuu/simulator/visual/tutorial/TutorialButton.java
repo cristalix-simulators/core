@@ -2,6 +2,7 @@ package dev.matswuuu.simulator.visual.tutorial;
 
 import dev.matswuuu.simulator.element.menu.AbstractMenu;
 import dev.matswuuu.simulator.util.MessageUtils;
+import dev.matswuuu.simulator.util.VisualUtils;
 import dev.matswuuu.simulator.visual.VisualObject;
 import dev.xdark.clientapi.render.font.Font;
 import gg.cristalix.enginex.animation.easing.EasingFunc;
@@ -57,8 +58,14 @@ public class TutorialButton extends Button implements VisualObject {
 
     @Override
     public Button setSize(V3 size) {
-        setRenderSize(new V3(size.getX(), size.getY(), size.getX()));
+        setRenderSize(VisualUtils.worldSize(size, getRotation()));
         return super.setSize(size);
+    }
+
+    @Override
+    public Button setRotation(V3 rotation) {
+        setRenderSize(VisualUtils.worldSize(getSize(), rotation));
+        return super.setRotation(rotation);
     }
 
     public void applyData(TutorialButtonData visualData) {
