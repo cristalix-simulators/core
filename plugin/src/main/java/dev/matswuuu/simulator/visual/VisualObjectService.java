@@ -8,6 +8,7 @@ import dev.matswuuu.simulator.visual.payload.RemoveVisualObjectsPayload;
 import dev.matswuuu.simulator.visual.payload.UpdateVisualObjectsPayload;
 import org.bukkit.Bukkit;
 import org.bukkit.Chunk;
+import org.bukkit.Location;
 import org.bukkit.entity.Player;
 
 import java.util.*;
@@ -116,6 +117,51 @@ public class VisualObjectService {
 
     public void updateVisualObjects(VisualObject... visualObjects) {
         updateVisualObjects(Arrays.asList(visualObjects));
+    }
+
+    public void moveObject(WorldVisualObject object, Location location) {
+        WorldKey prevKey = new WorldKey(object.getWorldId(), object.getChunkKey());
+        Set<VisualViewer> prevViewers = object.getViewers().stream()
+                .map(Bukkit::getPlayer)
+                .filter(Objects::nonNull)
+                .map(Player::<VisualViewer>getBungeePlayer)
+                .filter(Objects::nonNull)
+                .collect(Collectors.toSet());
+
+        worldObjects.remove(prevKey, object);
+        object.setLocation(location.clone());
+
+        WorldKey currentKey = new WorldKey(object.getWorldId(), object.getChunkKey());
+
+        worldObjects.put(currentKey, object);
+
+        Set<VisualViewer> currentViewers = object.getChunkViewers().stream()
+                .filter(Objects::nonNull)
+                .collect(Collectors.toSet());
+
+        Set<UUID> currentViewerIds = currentViewers.stream()
+                .map(VisualViewer::getId)
+                .collect(Collectors.toSet());
+
+        Set<UUID> prevViewerIds = prevViewers.stream()
+                .map(VisualViewer::getId)
+                .collect(Collectors.toSet());
+
+        Set<VisualViewer> leaving = prevViewers.stream()
+                .filter(viewer -> !currentViewerIds.contains(viewer.getId()))
+                .collect(Collectors.toSet());
+
+        Set<VisualViewer> entering = currentViewers.stream()
+                .filter(viewer -> !prevViewerIds.contains(viewer.getId()))
+                .collect(Collectors.toSet());
+
+        Set<VisualViewer> staying = currentViewers.stream()
+                .filter(viewer -> prevViewerIds.contains(viewer.getId()))
+                .collect(Collectors.toSet());
+
+        removeViewers(leaving, object);
+        addViewers(entering, object);
+        updateViewers(staying, List.of(object));
     }
 
     @SuppressWarnings("unchecked")
