@@ -170,4 +170,4 @@ publish:
       artifacts: false
   script:
     - chmod +x ./gradlew
-    - ./gradlew publishModules $GRADLE_ARGS
+    - ./gradlew publishAllPublicationsToCristalixRepository $GRADLE_ARGS
