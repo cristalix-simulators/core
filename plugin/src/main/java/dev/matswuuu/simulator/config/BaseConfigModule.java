@@ -28,7 +28,7 @@ public abstract class BaseConfigModule implements AppModule {
     private final String branch;
 
     @Getter
-    private ConfigurationService configService;
+    private final ConfigurationService configService;
 
     @Getter
     protected ConfigSupplier<RealmConfig> realmConfig;
@@ -54,6 +54,9 @@ public abstract class BaseConfigModule implements AppModule {
         this.token = token;
         this.gitUrl = gitUrl;
         this.branch = branch;
+
+        ConfigFormatRegistry formatRegistry = ConfigFormatRegistry.defaultRegistry();
+        this.configService = new ConfigurationService(objectMapper, formatRegistry);
     }
 
     public BaseConfigModule(ObjectMapper objectMapper) {
@@ -91,9 +94,7 @@ public abstract class BaseConfigModule implements AppModule {
 
     @Override
     public void init() {
-        ConfigFormatRegistry formatRegistry = ConfigFormatRegistry.defaultRegistry();
-        this.configService = new ConfigurationService(objectMapper, formatRegistry);
-        configService.registerProvider(createConfigProvider(formatRegistry));
+        configService.registerProvider(createConfigProvider(configService.getFormatRegistry()));
         configService.setProfiles(SimulatorPlugin.PROFILE);
         registerConfigs(configService);
         configService.reload();

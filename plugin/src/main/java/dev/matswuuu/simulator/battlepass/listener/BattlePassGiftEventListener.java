@@ -1,5 +1,6 @@
 package dev.matswuuu.simulator.battlepass.listener;
 
+import dev.matswuuu.simulator.battlepass.BattlePassGiftPremiumDonateProcessor;
 import dev.matswuuu.simulator.battlepass.BattlePassService;
 import dev.matswuuu.simulator.donate.DonateService;
 import dev.matswuuu.simulator.player.SimulatorPlayer;
@@ -67,14 +68,9 @@ public class BattlePassGiftEventListener implements Listener {
                                     return CompletableFuture.completedFuture(null);
                                 }
 
-                                return donateService.proceedPurchase(simulatorPlayer, "gift-battle-pass", 1)
-                                        .thenCompose(result -> {
-                                            if (result.isSuccess()) {
-                                                return battlePassService.giftBattlePass(targetId);
-                                            } else {
-                                                return CompletableFuture.completedFuture(false);
-                                            }
-                                        });
+                                var data = new BattlePassGiftPremiumDonateProcessor.Data(targetId);
+                                return donateService.proceedPurchase(simulatorPlayer, "gift-battle-pass", 1, data)
+                                        .thenCompose(result -> CompletableFuture.completedFuture(result.isSuccess()));
                             });
                 })
                 .thenAccept(succeed -> {
