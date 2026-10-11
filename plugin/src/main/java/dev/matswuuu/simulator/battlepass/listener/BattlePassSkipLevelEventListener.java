@@ -7,12 +7,18 @@ import dev.matswuuu.simulator.battlepass.config.BattlePassConfig;
 import dev.matswuuu.simulator.battlepass.config.BattlePassLevel;
 import dev.matswuuu.simulator.donate.DonateService;
 import dev.matswuuu.simulator.player.SimulatorPlayer;
+import gg.cristalix.wada.Wada;
+import gg.cristalix.wada.common.menu.IAbstractMenu;
+import gg.cristalix.wada.component.menu.battlepass.common.BattlePass;
+import gg.cristalix.wada.component.menu.battlepass.common.BattlePassProgress;
 import gg.cristalix.wada.component.menu.battlepass.event.skip.PlayerBattlePassOpenSkipLevelEvent;
 import gg.cristalix.wada.component.menu.battlepass.event.skip.PlayerBattlePassSkipLevelEvent;
 import lombok.extern.slf4j.Slf4j;
+import org.bukkit.Bukkit;
 import org.bukkit.entity.Player;
 import org.bukkit.event.EventHandler;
 import org.bukkit.event.Listener;
+import org.bukkit.plugin.Plugin;
 
 import java.util.List;
 
@@ -21,11 +27,14 @@ public class BattlePassSkipLevelEventListener implements Listener {
 
     private final DonateService donateService;
     private final ConfigSupplier<BattlePassConfig> battlePassConfig;
+    private final Plugin plugin;
 
     public BattlePassSkipLevelEventListener(DonateService donateService,
-                                            ConfigSupplier<BattlePassConfig> battlePassConfig) {
+                                            ConfigSupplier<BattlePassConfig> battlePassConfig,
+                                            Plugin plugin) {
         this.donateService = donateService;
         this.battlePassConfig = battlePassConfig;
+        this.plugin = plugin;
     }
 
     @EventHandler
@@ -69,7 +78,10 @@ public class BattlePassSkipLevelEventListener implements Listener {
         donateService.proceedPurchase(simulatorPlayer, BattlePassSkipLevelDonateProcessor.ID, levelsToSkip)
                 .thenAccept(result -> {
                     if (result.isSuccess()) {
-                        event.setResult(PlayerBattlePassSkipLevelEvent.SkipResult.SUCCESS);
+                        Bukkit.getScheduler().runTask(plugin, () -> {
+                            event.setResult(PlayerBattlePassSkipLevelEvent.SkipResult.SUCCESS);
+                            pushProgress(simulatorPlayer);
+                        });
                     } else {
                         event.setResult(PlayerBattlePassSkipLevelEvent.SkipResult.INSUFFICIENT_FUNDS);
                     }
@@ -78,6 +90,36 @@ public class BattlePassSkipLevelEventListener implements Listener {
                     log.error("Failed to proceed levels skip", e);
                     return null;
                 });
+    }
+
+    /**
+     * Pushes the already-granted level to the currently open Wada {@link BattlePass} menu,
+     * so the client updates without {@code BattlePassMenu#open} being called again.
+     */
+    private void pushProgress(SimulatorPlayer simulatorPlayer) {
+        Player player = simulatorPlayer.getPlayer();
+        IAbstractMenu currentMenu = Wada.get().getMenuManager().getCurrentMenu(player);
+        if (!(currentMenu instanceof BattlePass battlePass)) {
+            return;
+        }
+
+        PlayerBattlePassStore battlePassStore = simulatorPlayer.getBattlePassStore();
+        int newLevel = battlePassStore.getLevel();
+        List<BattlePassLevel> levels = battlePassConfig.get().getLevels();
+        if (newLevel < 1 || newLevel > levels.size()) {
+            log.warn("Skipped battle pass push, level out of range. level={}, maxLevel={}", newLevel, levels.size());
+            return;
+        }
+
+        BattlePassProgress progress = battlePass.getProgress();
+        progress.setLevel(newLevel);
+        progress.setExperience(battlePassStore.getXp());
+        progress.setMaxExperience(levels.get(newLevel - 1).getRequiredXp());
+
+        progress.sendLevel();
+        progress.sendExpirience(progress.getExperience());
+        progress.sendMaxExperience();
+        log.info("Pushed battle pass level without reopen. level={}, xp={}", newLevel, progress.getExperience());
     }
 
 }

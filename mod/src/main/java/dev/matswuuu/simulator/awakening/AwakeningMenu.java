@@ -30,6 +30,7 @@ import gg.cristalix.enginex.event.element.ToggleUpdateEvent;
 import gg.cristalix.enginex.event.input.MouseLeftClickEvent;
 import gg.cristalix.enginex.math.Relative;
 import gg.cristalix.enginex.math.V3;
+import gg.cristalix.enginex.render.tooltip.custom.data.TooltipData;
 
 import java.util.*;
 import java.util.stream.Collectors;
@@ -101,7 +102,10 @@ public class AwakeningMenu extends AbstractMenu {
                 .addChild(categorySwitcher, filterList);
 
         Text catalystText = new Text("Использовать защитный катализатор")
-                .setTooltip("При неудачном пробуждении защитный катализатор потратится, защитив предмет от поломки")
+                .setTooltip(TooltipData.builder()
+                        .linesArray("При неудачном пробуждении защитный катализатор потратится, защитив предмет от поломки")
+                        .autoSkip(300)
+                        .build())
                 .setOriginAndAlign(Relative.LEFT);
         this.catalystToggle = new Toggle()
                 .setOriginAndAlign(Relative.RIGHT);

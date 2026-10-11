@@ -165,6 +165,7 @@ import dev.matswuuu.simulator.quest.listener.PlayerFlexibleNpcInteractQuestEvent
 import dev.matswuuu.simulator.quest.payload.QuestHudPayload;
 import dev.matswuuu.simulator.rebirth.RebirthMenu;
 import dev.matswuuu.simulator.rebirth.RebirthService;
+import dev.matswuuu.simulator.rebirth.command.RebirthCommand;
 import dev.matswuuu.simulator.rebirth.listener.PlayerFlexibleNpcInteractRebirthEventListener;
 import dev.matswuuu.simulator.rebirth.listener.PlayerRebornPayloadListener;
 import dev.matswuuu.simulator.resourcepack.ResourcePackService;
@@ -371,7 +372,7 @@ public abstract class SimulatorModule<T extends ConfigModule> extends AbstractMo
         pluginManager.registerEvents(new BattlePassPurchaseEventListener(donateService, configModule.getBattlePassConfig()), plugin);
         pluginManager.registerEvents(new BattlePassGiftEventListener(battlePassService, donateService, IAccountService.get()), plugin);
         pluginManager.registerEvents(new BattlePassRewardEventListener(rewardService, configModule.getBattlePassConfig()), plugin);
-        pluginManager.registerEvents(new BattlePassSkipLevelEventListener(donateService, configModule.getBattlePassConfig()), plugin);
+        pluginManager.registerEvents(new BattlePassSkipLevelEventListener(donateService, configModule.getBattlePassConfig(), plugin), plugin);
 
         IAddonsMenuManager menuManager = WadaAddons.get().getMenuManager();
         pluginManager.registerEvents(new PlayerFlexibleNpcInteractDonateEventListener(menuManager.getDonateMenu()), plugin);
@@ -435,6 +436,7 @@ public abstract class SimulatorModule<T extends ConfigModule> extends AbstractMo
         commanderService.registerCommand(new QuestCommand(questMenu));
         commanderService.registerCommand(new BattlePassCommand(battlePassMenu));
         commanderService.registerCommand(new BoosterCommand(boosterService));
+        commanderService.registerCommand(new RebirthCommand());
         commanderService.registerCommand(new BoosterThxCommand(boosterService));
         commanderService.registerCommand(new SwitchRealmVipCommand(IRealmService.get(), ITransferService.get()));
     }

@@ -38,7 +38,7 @@ public class PetPage extends SelectablePage<Pet> {
 
     @Override
     protected List<String> getFooterText() {
-        return Arrays.asList("\uE3FE Надеть/Снять", "\uE3FF Удалить",   "\uE3FF + CTRL Заблокировать");
+        return Arrays.asList("\uE3FE Надеть/Снять", "\uE3FF Удалить",   "\uE3FE + CTRL Заблокировать");
     }
 
 }
