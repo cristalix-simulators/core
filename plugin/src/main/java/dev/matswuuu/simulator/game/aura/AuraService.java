@@ -11,7 +11,6 @@ import lombok.extern.slf4j.Slf4j;
 import org.bukkit.entity.Player;
 
 import java.util.Collection;
-import java.util.Set;
 import java.util.UUID;
 
 @Slf4j
@@ -69,6 +68,8 @@ public class AuraService {
         if (auraIds.contains(simulatorPlayer.getActiveAuraId())) {
             simulatorPlayer.setActiveAura(null);
             simulatorPlayer.invalidateStatCache();
+            Player player = simulatorPlayer.getPlayer();
+            Wada.get().getAuraManager().removeEntityAura(player.getEntityId());
         }
     }
 

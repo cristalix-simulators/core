@@ -107,6 +107,7 @@ public class BoosterUseModal extends AbstractModal {
 
         slider.setStepsCount(maxCount - 1);
         slider.setEnabled(maxCount > 1);
+        slider.setValue((double) count / maxCount);
         setCount(1);
 
         setHeader("Использование бустера");
