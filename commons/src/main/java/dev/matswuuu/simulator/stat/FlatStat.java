@@ -1,5 +1,6 @@
 package dev.matswuuu.simulator.stat;
 
+import dev.matswuuu.simulator.number.BigNumber;
 import dev.matswuuu.simulator.util.NumberUtils;
 import lombok.Data;
 import lombok.EqualsAndHashCode;
@@ -16,7 +17,7 @@ public class FlatStat extends Stat {
     private double value;
 
     public static String getDisplayValue(double value) {
-        return Stat.getPrefix(value) + NumberUtils.prettyFormat(Math.floor(value));
+        return Stat.getPrefix(value) + new BigNumber(Math.floor(value)).getFormatted();
     }
 
     @Override

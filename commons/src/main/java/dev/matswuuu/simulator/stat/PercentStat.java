@@ -1,5 +1,6 @@
 package dev.matswuuu.simulator.stat;
 
+import dev.matswuuu.simulator.number.BigNumber;
 import dev.matswuuu.simulator.util.NumberUtils;
 import lombok.Data;
 import lombok.EqualsAndHashCode;
@@ -16,7 +17,7 @@ public class PercentStat extends Stat {
     private double value; // Процент /100
 
     public static String getDisplayValue(double value) {
-        return Stat.getPrefix(value * 100) + (NumberUtils.prettyFormat(Math.floor(value * 100))) + "%";
+        return Stat.getPrefix(value * 100) + (new BigNumber(Math.floor(value * 100)).getFormatted()) + "%";
     }
 
     @Override
