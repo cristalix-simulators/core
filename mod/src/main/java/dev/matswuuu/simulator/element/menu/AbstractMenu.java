@@ -74,7 +74,8 @@ public abstract class AbstractMenu extends AbstractCanvasMenu<VerticalLayout> im
     public static final ButtonColor NEUTRAL_BUTTON = ButtonColor.GRAY_62;
     public static final ButtonColor REMOVE_BUTTON = ButtonColor.RED_62;
     public static final ButtonColor EXTERNAL_PAGE_ICON = ButtonColor.ORANGE_62;
-    public static final ButtonColor ITEM_BUTTON = NEUTRAL_BUTTON.withNonActiveOutlineColor(OUTLINE_ACTIVE);
+    public static final ButtonColor ITEM_BUTTON = NEUTRAL_BUTTON
+            .withNonActiveOutlineColor(OUTLINE_ACTIVE);
     public static final ButtonColor HUD_BUTTON = new ButtonColor(
             SURFACE_DIM,
             SURFACE_DIM_HOVER,

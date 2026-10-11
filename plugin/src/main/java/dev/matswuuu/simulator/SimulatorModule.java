@@ -171,10 +171,11 @@ import dev.matswuuu.simulator.rebirth.listener.PlayerRebornPayloadListener;
 import dev.matswuuu.simulator.resourcepack.ResourcePackService;
 import dev.matswuuu.simulator.reward.StatRewardEnrichingProvider;
 import dev.matswuuu.simulator.settings.AuraSettingsHandler;
-import dev.matswuuu.simulator.settings.HidePlayerSettingsHandler;
 import dev.matswuuu.simulator.settings.PlayerSettingsService;
+import dev.matswuuu.simulator.settings.PlayerVisibilityService;
 import dev.matswuuu.simulator.settings.SpeedSettingsHandler;
 import dev.matswuuu.simulator.settings.listener.PlayerSettingsRequestListener;
+import dev.matswuuu.simulator.settings.listener.PlayerVisibilityListener;
 import dev.matswuuu.simulator.shop.ShopMenu;
 import dev.matswuuu.simulator.shop.ShopService;
 import dev.matswuuu.simulator.shop.listener.PlayerFlexibleNpcInteractShopEventListener;
@@ -244,6 +245,7 @@ import ru.cristalix.core.statistic.MongoPlayerStatisticService;
 import ru.cristalix.core.transfer.ITransferService;
 import ru.cristalix.core.realm.RealmStatus;
 import ru.cristalix.core.tab.ITabService;
+import ru.cristalix.core.transfer.TransferService;
 import tools.jackson.databind.ObjectMapper;
 
 import java.util.ArrayList;
@@ -296,6 +298,7 @@ public abstract class SimulatorModule<T extends ConfigModule> extends AbstractMo
     protected GlossaryService glossaryService;
     protected GameNotificationService notificationService;
     protected PlayerSettingsService settingsService;
+    protected PlayerVisibilityService visibilityService;
     protected PlayerStatisticsService playerStatisticsService;
     protected VipService vipService;
     protected DonateButtonManager donateButtonManager;
@@ -347,6 +350,7 @@ public abstract class SimulatorModule<T extends ConfigModule> extends AbstractMo
         pluginManager.registerEvents(new PlayerDataLoadEventListener(
                 playerFactory, playerInitializer, objectMapper), plugin);
         pluginManager.registerEvents(new PlayerJoinEventListener(playerInitializer), plugin);
+        pluginManager.registerEvents(new PlayerVisibilityListener(visibilityService), plugin);
         pluginManager.registerEvents(new ModLoadedEventListener(playerInitializer), plugin);
         pluginManager.registerEvents(new CancellablePlayerListener(worldService), plugin);
         pluginManager.registerEvents(new PermissionListener(permissionService), plugin);
@@ -473,6 +477,8 @@ public abstract class SimulatorModule<T extends ConfigModule> extends AbstractMo
         coreApi.registerService(IInvoiceService.class, invoiceService);
         ICouponsService couponsService = new CouponsService(socketClient);
         coreApi.registerService(ICouponsService.class, couponsService);
+        ITransferService transferService = new TransferService(socketClient);
+        coreApi.registerService(ITransferService.class, transferService);
 
         IPermissionService permissionService = coreApi.getService(IPermissionService.class);
         ITabService tabService = coreApi.getService(ITabService.class);
@@ -682,9 +688,10 @@ public abstract class SimulatorModule<T extends ConfigModule> extends AbstractMo
                 ChatService.CHECK_INTERVAL_TICKS, ChatService.CHECK_INTERVAL_TICKS);
 
         this.settingsService = new PlayerSettingsService(messageService);
+        this.visibilityService = new PlayerVisibilityService(plugin, coreApi.getService(ISpectateService.class));
         settingsService.registerUpdateHandler(new PetSettingsHandler(messageService));
         settingsService.registerUpdateHandler(new AuraSettingsHandler());
-        settingsService.registerUpdateHandler(new HidePlayerSettingsHandler(plugin, coreApi.getService(ISpectateService.class)));
+        settingsService.registerUpdateHandler(visibilityService);
         settingsService.registerUpdateHandler(new SpeedSettingsHandler());
 
         this.playerStatisticsService = new PlayerStatisticsService();

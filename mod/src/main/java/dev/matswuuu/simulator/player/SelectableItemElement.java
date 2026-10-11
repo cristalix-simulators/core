@@ -9,6 +9,7 @@ import dev.matswuuu.simulator.game.GameObject;
 import dev.matswuuu.simulator.number.BigNumber;
 import dev.matswuuu.simulator.rare.HasRarity;
 import gg.cristalix.enginex.animation.Animation;
+import gg.cristalix.enginex.color.palette.Palette;
 import gg.cristalix.enginex.element.Text;
 import gg.cristalix.enginex.element.button.Button;
 import gg.cristalix.enginex.event.HoverEvent;
@@ -56,7 +57,11 @@ public class SelectableItemElement<T extends GameObject> extends Button {
                 .setEnabled(false);
 
         setOutlineGradientHeight(0.6);
-        setButtonColor(HasRarityElement.COLOR);
+        setButtonColor(
+                HasRarityElement.COLOR
+                        .withNonActiveColor(Palette.GREEN_62)
+                        .withNonActiveOutlineColor(Palette.getOutlineColor(Palette.GREEN_62))
+        );
         setSize(new V3(68, 68));
         addChild(display, lockText, quantityText);
 

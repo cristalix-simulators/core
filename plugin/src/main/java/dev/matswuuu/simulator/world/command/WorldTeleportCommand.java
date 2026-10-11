@@ -13,19 +13,18 @@ import ru.cristalix.core.commander.type.CommandExecutorType;
 
 public class WorldTeleportCommand extends BukkitCommand {
 
-    private final StringArgument worldArgument = new StringArgument("world");
-    private final BooleanArgument currentArgument = BooleanArgument.builder()
-            .name("current")
+    private final StringArgument worldArgument = StringArgument.builder()
+            .name("world")
             .required(false)
             .build();
     private final SimulatorWorldService worldService;
 
     public WorldTeleportCommand(SimulatorWorldService worldService) {
         super("world");
-        setAliases(CommandUtils.getAllAliases("world"));
+        setAliases(CommandUtils.getAllAliases("world", "spawn"));
         this.worldService = worldService;
         setAllowedExecutors(CommandExecutorType.PLAYER);
-        setArguments(worldArgument, currentArgument);
+        setArguments(worldArgument);
     }
 
     @Override
@@ -34,20 +33,17 @@ public class WorldTeleportCommand extends BukkitCommand {
         SimulatorPlayer simulatorPlayer = player.getBungeePlayer();
         String worldId = execution.getArgumentValue(worldArgument);
 
-        Boolean useCurrent = execution.getArgumentValue(currentArgument);
-        if (useCurrent != null && useCurrent) {
-            SimulatorWorld world = simulatorPlayer.getCurrentWorld();
-            if (worldService.isAvailable(simulatorPlayer, world)) {
-                worldService.teleport(simulatorPlayer, world);
-            }
-            return;
-        }
-
-        worldService.getWorld(worldId).ifPresent(world -> {
-            if (worldService.isAvailable(simulatorPlayer, world)) {
-                worldService.teleport(simulatorPlayer, world);
-            }
-        });
+        worldService.getWorld(worldId)
+                .ifPresentOrElse(world -> {
+                    if (worldService.isAvailable(simulatorPlayer, world)) {
+                        worldService.teleport(simulatorPlayer, world);
+                    }
+                }, () -> {
+                    SimulatorWorld world = simulatorPlayer.getCurrentWorld();
+                    if (worldService.isAvailable(simulatorPlayer, world)) {
+                        worldService.teleport(simulatorPlayer, world);
+                    }
+                });
     }
 
 }
