@@ -1,0 +1,18 @@
+package dev.matswuuu.simulator.stat.config;
+
+import dev.matswuuu.simulator.stat.PercentStat;
+import dev.matswuuu.simulator.stat.Stat;
+
+public class PercentStatDefinition extends StatDefinition {
+
+    @Override
+    public Stat createStat() {
+        PercentStat stat = new PercentStat();
+        stat.setName(getName());
+        stat.setDisplayName(getDisplayName());
+        stat.setTextDisplay(getTextDisplay());
+        stat.setValue(getDefaultValue());
+        return stat;
+    }
+
+}

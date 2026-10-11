@@ -1,0 +1,25 @@
+# Whitelist: the queue image only needs the plugin docker assets,
+# the prebuilt fat jar, and the server config directory.
+
+*
+
+!docker
+
+!queue-plugin
+queue-plugin/**
+
+!queue-plugin/build
+queue-plugin/build/**
+
+!queue-plugin/build/libs
+queue-plugin/build/libs/**
+!queue-plugin/build/libs/*.jar
+
+# Last matching pattern wins, so this must stay below the *.jar whitelist above. Docker does not
+# error when `COPY ${MODULE}/build/libs/*.jar ./plugins/app-plugin.jar` matches more than one
+# file - it silently copies the last match in sort order. The thin jar would only lose that race
+# by luck ('-' sorts before '.'), so pin the shaded jar as the only match.
+queue-plugin/build/libs/*-thin.jar
+
+!queue-plugin/server-config
+!queue-plugin/server-config/**

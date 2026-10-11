@@ -1,0 +1,178 @@
+package dev.matswuuu.simulator.rebirth;
+
+import dev.matswuuu.message.MessageService;
+import dev.matswuuu.simulator.element.menu.AbstractMenu;
+import dev.matswuuu.simulator.requirement.RequirementData;
+import dev.matswuuu.simulator.requirement.RequirementDescription;
+import dev.matswuuu.simulator.util.NumberUtils;
+import dev.matswuuu.simulator.util.TimeUtils;
+import gg.cristalix.enginex.element.Container;
+import gg.cristalix.enginex.element.Rectangle;
+import gg.cristalix.enginex.element.Text;
+import gg.cristalix.enginex.element.button.Button;
+import gg.cristalix.enginex.element.carved.ProgressBar;
+import gg.cristalix.enginex.element.layout.LayoutPriority;
+import gg.cristalix.enginex.element.layout.type.Flex;
+import gg.cristalix.enginex.element.layout.type.HorizontalLayout;
+import gg.cristalix.enginex.element.layout.type.VerticalLayout;
+import gg.cristalix.enginex.element.mask.Mask;
+import gg.cristalix.enginex.event.element.ButtonLeftActionEvent;
+import gg.cristalix.enginex.event.element.LayoutRescaleEvent;
+import gg.cristalix.enginex.math.Relative;
+import gg.cristalix.enginex.math.V3;
+
+import java.util.concurrent.TimeUnit;
+
+public class RebirthMenu extends AbstractMenu {
+
+    private final Text previousRebirthText;
+    private final Text nextRebirthText;
+    private final ProgressBar progressBar;
+
+    private final Flex requirementsLayout;
+    private final VerticalLayout requirementsGroup;
+
+    private final VerticalLayout rewardsLayout;
+    private final VerticalLayout rewardsGroup;
+
+    private final Text cannotRebornText;
+    private final Button rebornButton;
+
+    public RebirthMenu() {
+        this.previousRebirthText = new Text()
+                .setPos(new V3(4, 0))
+                .setOriginAndAlign(Relative.LEFT);
+        this.nextRebirthText = new Text()
+                .setPos(new V3(-4, 0))
+                .setOriginAndAlign(Relative.RIGHT);
+        Container rebirthTextContainer = new Container()
+                .setSize(new V3(518, 16))
+                .addChild(previousRebirthText, nextRebirthText);
+
+        this.progressBar = new ProgressBar()
+                .setSize(new V3(518, 30));
+
+        VerticalLayout progressLayout = new VerticalLayout()
+                .setSpacing(8)
+                .addChild(rebirthTextContainer, progressBar);
+
+        this.requirementsLayout = new Flex(LayoutPriority.HORIZONTAL, 518)
+                .setSpacing(10);
+        this.requirementsGroup = new VerticalLayout()
+                .setSpacing(8)
+                .setOriginAndAlign(Relative.CENTER)
+                .addChild(getTitleElement("требования", 518), requirementsLayout);
+
+        this.rewardsLayout = new VerticalLayout();
+        Mask rewardsMask = new Mask()
+                .setCarveSize(2)
+                .setOutlineColor(AbstractMenu.outlineColor(AbstractMenu.BACKGROUND_COLOR))
+                .addChild(rewardsLayout);
+        rewardsLayout.registerEvent(LayoutRescaleEvent.class, event -> rewardsMask.setSize(rewardsLayout.getSize()));
+        this.rewardsGroup = new VerticalLayout()
+                .setSpacing(8)
+                .setOriginAndAlign(Relative.CENTER)
+                .addChild(getTitleElement("награды", 518), rewardsMask);
+
+        this.cannotRebornText = new Text("\uE311 §cНе выполнены требования для перерождения");
+        this.rebornButton = new Button()
+                .setText("Переродиться")
+                .setButtonColor(AbstractMenu.SUCCESS_BUTTON)
+                .setSize(new V3(254, 38));
+        rebornButton.registerEvent(ButtonLeftActionEvent.class, event -> {
+            MessageService.get().sendJson("sim:reborn", null);
+            close();
+        });
+        Button rewardTreeButton = new Button("\uE0E9 Дерево улучшений")
+                .setButtonColor(AbstractMenu.FEATURE_BUTTON)
+                .setSize(new V3(254, 38));
+        rewardTreeButton.registerEvent(ButtonLeftActionEvent.class, event ->
+                MessageService.get().sendJson("sim:reborn-tree-r", null)
+        );
+        HorizontalLayout buttonLayout = new HorizontalLayout()
+                .setSpacing(10)
+                .addChild(rebornButton, rewardTreeButton);
+
+        VerticalLayout layout = new VerticalLayout()
+                .setInset(14)
+                .setSpacing(14)
+                .setColor(AbstractMenu.BACKGROUND_COLOR)
+                .addChild(progressLayout, requirementsGroup, rewardsGroup, cannotRebornText, buttonLayout);
+
+        getRootElement().addChild(layout);
+        setHeader("Перерождение");
+    }
+
+    private VerticalLayout createRequirement(String displayName, boolean completed) {
+        String emoji = completed ? "\uE0EB" : "\uE0EC";
+        Text textElement = new Text(emoji + " " + displayName);
+        return new VerticalLayout()
+                .setInset(6)
+                .setCarveSize(2)
+                .setColor(completed ? AbstractMenu.SUCCESS_MUTED : AbstractMenu.DANGER_MUTED)
+                .addChild(textElement);
+    }
+
+    private Rectangle createReward(String text, String value) {
+        Text leftText = new Text(text)
+                .setPos(new V3(8, 0))
+                .setOriginAndAlign(Relative.LEFT);
+        Text rightText = new Text(value)
+                .setPos(new V3(-8, 0))
+                .setOriginAndAlign(Relative.RIGHT);
+        return new Rectangle()
+                .setColor(requirementsLayout.getChildCount() % 2 == 0 ? AbstractMenu.SURFACE_MUTED : AbstractMenu.ROW_BACKGROUND)
+                .setSize(new V3(518, 28))
+                .addChild(leftText, rightText);
+    }
+
+    public void setCurrentRebirth(int rebirth) {
+        previousRebirthText.setValue(NumberUtils.isRoman(rebirth)
+                ? NumberUtils.toRoman(rebirth) : "");
+        nextRebirthText.setValue(NumberUtils.isRoman(rebirth + 1)
+                ? NumberUtils.toRoman(rebirth + 1) : "MAX");
+    }
+
+    public void setMainRequirement(RequirementData requirementData, long timeLeft) {
+        RequirementDescription description = requirementData.getDescription();
+        String text = String.format("%s %s/%s",
+                description.getDisplayName(),
+                requirementData.getCompleted().getFormatted(),
+                requirementData.getRequired().getFormatted()
+        );
+        if (timeLeft > 0) {
+            text += String.format("(~%s)", TimeUtils.formatDuration(TimeUnit.MILLISECONDS, timeLeft));
+        }
+        progressBar.setText(text);
+        progressBar.setProgressInstant(requirementData.getProgress());
+    }
+
+    public void addRequirement(RequirementData requirementData) {
+        requirementsLayout.addChild(createRequirement(
+                requirementData.getDescription().getDisplayName(),
+                requirementData.getProgress() >= 1
+        ));
+        requirementsGroup.setEnabled(true);
+    }
+
+    public void clearRequirements() {
+        requirementsLayout.clearChildren();
+        requirementsGroup.setEnabled(false);
+    }
+
+    public void addReward(String displayName, String displayValue) {
+        rewardsLayout.addChild(createReward(displayName, displayValue));
+        rewardsGroup.setEnabled(true);
+    }
+
+    public void clearRewards() {
+        rewardsLayout.clearChildren();
+        rewardsGroup.setEnabled(false);
+    }
+
+    public void setCanReborn(boolean canReborn) {
+        rebornButton.setActiveInstant(canReborn);
+        cannotRebornText.setEnabled(!canReborn);
+    }
+
+}

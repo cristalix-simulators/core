@@ -1,0 +1,18 @@
+package dev.matswuuu.simulator.battlepass.config;
+
+import dev.matswuuu.simulator.requirement.config.Requirement;
+import jakarta.validation.Valid;
+import jakarta.validation.constraints.NotNull;
+import jakarta.validation.constraints.Positive;
+import lombok.Data;
+
+@Data
+public class BattlePassQuest {
+
+    @Positive
+    private int xpReward;
+    @Valid
+    @NotNull
+    private Requirement requirement;
+
+}

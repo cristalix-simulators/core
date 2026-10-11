@@ -1,0 +1,142 @@
+package dev.matswuuu.simulator;
+
+import dev.matswuuu.simulator.awakening.AwakeningManager;
+import dev.matswuuu.simulator.awakening.AwakeningProtectionCatalyst;
+import dev.matswuuu.simulator.awakening.AwakeningTargetData;
+import dev.matswuuu.simulator.element.HudService;
+import dev.matswuuu.simulator.event.EventMenuManager;
+import dev.matswuuu.simulator.game.GameObject;
+import dev.matswuuu.simulator.game.IdentifiableGameObject;
+import dev.matswuuu.simulator.game.booster.StatBoosterItem;
+import dev.matswuuu.simulator.game.perk.Perk;
+import dev.matswuuu.simulator.game.perk.VipPerk;
+import dev.matswuuu.simulator.game.resource.GameResource;
+import dev.matswuuu.simulator.glossary.GlossaryMenuManager;
+import dev.matswuuu.simulator.guide.GuideMenuManager;
+import dev.matswuuu.simulator.lootbox.LootBoxMenuManager;
+import dev.matswuuu.simulator.lootbox.option.LootBoxOption;
+import dev.matswuuu.simulator.notification.NotificationService;
+import dev.matswuuu.simulator.player.InventoryMenuManager;
+import dev.matswuuu.simulator.quest.QuestMenuManager;
+import dev.matswuuu.simulator.quest.payload.QuestHudPayload;
+import dev.matswuuu.simulator.rebirth.RebirthMenuManager;
+import dev.matswuuu.simulator.settings.KeyBind;
+import dev.matswuuu.simulator.shop.ShopMenuManager;
+import dev.matswuuu.simulator.stat.Stat;
+import dev.matswuuu.simulator.stat.range.StatRange;
+import dev.matswuuu.simulator.tutorial.TutorialService;
+import dev.matswuuu.simulator.util.MessageUtils;
+import dev.matswuuu.simulator.visual.VisualObjectService;
+import dev.matswuuu.simulator.visual.beam.BeamManager;
+import dev.matswuuu.simulator.visual.beam.GuardianBeamData;
+import dev.matswuuu.simulator.visual.display.Display;
+import dev.matswuuu.simulator.visual.display.item.ClientItemDisplay;
+import dev.matswuuu.simulator.visual.display.item.ItemDisplay;
+import dev.matswuuu.simulator.visual.display.texture.TextureDisplay;
+import dev.matswuuu.simulator.visual.donate.DonateButtonData;
+import dev.matswuuu.simulator.visual.donate.DonateButtonManager;
+import dev.matswuuu.simulator.visual.text.WorldTextData;
+import dev.matswuuu.simulator.visual.text.WorldTextManager;
+import dev.matswuuu.simulator.visual.tutorial.TutorialButtonData;
+import dev.matswuuu.simulator.visual.tutorial.TutorialButtonManager;
+import dev.matswuuu.simulator.visual.worlddisplay.WorldDisplayData;
+import dev.matswuuu.simulator.visual.worlddisplay.WorldDisplayManager;
+import dev.matswuuu.simulator.world.WorldTeleportMenuManager;
+import dev.matswuuu.simulator.world.WorldEntity;
+import gg.cristalix.enginex.Enginex;
+import org.lwjgl.input.Keyboard;
+
+public abstract class SimulatorMod extends Mod {
+
+    public static KeyBind OPEN_INVENTORY;
+    public static KeyBind OPEN_WORLD_TELEPORT;
+    public static KeyBind OPEN_GUIDE;
+    public static KeyBind OPEN_BATTLE_PASS;
+    public static KeyBind TELEPORT_TO_SPAWN;
+
+    protected void registerBeans() {
+        Display.REGISTRY.registerSubtype("bukkit-item", ClientItemDisplay.class);
+        ItemDisplay.REGISTRY.registerSubtype("bukkit-item", ClientItemDisplay.class);
+        Display.REGISTRY.registerSubtype("aura-texture", TextureDisplay.class);
+
+        GameObject.REGISTRY.registerSubtype(GameResource.TYPE, GameResource.class);
+        GameObject.REGISTRY.registerSubtype(Perk.TYPE, Perk.class);
+        GameObject.REGISTRY.registerSubtype(VipPerk.TYPE, VipPerk.class);
+        GameObject.REGISTRY.registerSubtype(StatBoosterItem.TYPE, StatBoosterItem.class);
+        GameObject.REGISTRY.registerSubtype(AwakeningProtectionCatalyst.TYPE, AwakeningProtectionCatalyst.class);
+
+        MessageUtils.registerDeserializer(Stat.REGISTRY);
+        MessageUtils.registerDeserializer(StatRange.REGISTRY);
+        MessageUtils.registerDeserializer(Display.REGISTRY);
+        MessageUtils.registerDeserializer(ItemDisplay.REGISTRY);
+        MessageUtils.registerDeserializer(GameObject.REGISTRY);
+        MessageUtils.registerDeserializer(IdentifiableGameObject.class, GameObject.REGISTRY);
+        MessageUtils.registerDeserializer(Perk.class, GameObject.REGISTRY);
+        MessageUtils.registerDeserializer(LootBoxOption.REGISTRY);
+        MessageUtils.registerDeserializer(WorldEntity.REGISTRY);
+        MessageUtils.registerDeserializer(WorldEntity.REGISTRY);
+
+        registerBean(new TutorialService());
+        VisualObjectService visualObjectService = registerBean(new VisualObjectService());
+        DonateButtonManager donateButtonManager = registerBean(new DonateButtonManager());
+        WorldTextManager worldTextManager = registerBean(new WorldTextManager());
+        TutorialButtonManager tutorialButtonManager = registerBean(new TutorialButtonManager());
+        BeamManager beamManager = registerBean(new BeamManager());
+        AwakeningManager awakeningTargetManager = registerBean(new AwakeningManager());
+        WorldDisplayManager worldDisplayManager = registerBean(new WorldDisplayManager());
+
+        registerBean(new HudService());
+        registerBean(new NotificationService());
+        registerBean(new InventoryMenuManager());
+        registerBean(new LootBoxMenuManager());
+        registerBean(new RebirthMenuManager());
+        registerBean(new WorldTeleportMenuManager());
+        registerBean(new EventMenuManager());
+        registerBean(new QuestMenuManager());
+        registerBean(new ShopMenuManager());
+        registerBean(new GlossaryMenuManager());
+        registerBean(new GuideMenuManager());
+
+        visualObjectService.registerVisualType(DonateButtonData.TYPE, DonateButtonData.class);
+        visualObjectService.registerVisualType(WorldTextData.TYPE, WorldTextData.class);
+        visualObjectService.registerVisualType(TutorialButtonData.TYPE, TutorialButtonData.class);
+        visualObjectService.registerVisualType(GuardianBeamData.TYPE, GuardianBeamData.class);
+        visualObjectService.registerVisualType(AwakeningTargetData.TYPE, AwakeningTargetData.class);
+        visualObjectService.registerVisualType(WorldDisplayData.TYPE, WorldDisplayData.class);
+        visualObjectService.registerManager(donateButtonManager);
+        visualObjectService.registerManager(worldTextManager);
+        visualObjectService.registerManager(tutorialButtonManager);
+        visualObjectService.registerManager(beamManager);
+        visualObjectService.registerManager(awakeningTargetManager);
+        visualObjectService.registerManager(worldDisplayManager);
+    }
+
+    protected void registerBinds() {
+        OPEN_INVENTORY = KeyBind.of(
+                "Инвентарь",
+                Keyboard.KEY_E,
+                () -> getBean(InventoryMenuManager.class).open(Enginex.getPlayer().getUniqueID())
+        );
+        OPEN_WORLD_TELEPORT = KeyBind.of(
+                "Меню локаций",
+                Keyboard.KEY_Q,
+                () -> Enginex.getChat().sendChatMessage("/worlds")
+        );
+        OPEN_GUIDE = KeyBind.of(
+                "Гайд",
+                Keyboard.KEY_G,
+                () -> Enginex.getChat().sendChatMessage("/guide menu")
+        );
+        OPEN_BATTLE_PASS = KeyBind.of(
+                "Боевой пропуск",
+                Keyboard.KEY_B,
+                () -> Enginex.getChat().sendChatMessage("/bp")
+        );
+        TELEPORT_TO_SPAWN = KeyBind.of(
+                "Телепортация на спавн",
+                Keyboard.KEY_Y,
+                () -> Enginex.getChat().sendChatMessage("/world null true")
+        );
+    }
+
+}

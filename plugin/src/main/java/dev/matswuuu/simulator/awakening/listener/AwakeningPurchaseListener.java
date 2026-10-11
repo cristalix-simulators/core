@@ -1,0 +1,81 @@
+package dev.matswuuu.simulator.awakening.listener;
+
+import dev.matswuuu.message.PayloadListener;
+import dev.matswuuu.simulator.awakening.Awakened;
+import dev.matswuuu.simulator.awakening.AwakeningMenuPayload;
+import dev.matswuuu.simulator.awakening.AwakeningProtectionCatalyst;
+import dev.matswuuu.simulator.awakening.AwakeningService;
+import dev.matswuuu.simulator.awakening.config.AwakeningMachine;
+import dev.matswuuu.simulator.number.BigNumber;
+import dev.matswuuu.simulator.player.SimulatorPlayer;
+import dev.matswuuu.simulator.player.SimulatorPlayerInventory;
+import dev.matswuuu.simulator.player.SimulatorPlayerService;
+import org.bukkit.entity.Player;
+import org.jetbrains.annotations.NotNull;
+
+import java.util.Map;
+
+@SuppressWarnings({"rawtypes", "unchecked"})
+public class AwakeningPurchaseListener implements PayloadListener<AwakeningMenuPayload> {
+
+    private final AwakeningService awakeningService;
+    private final SimulatorPlayerService playerService;
+
+    public AwakeningPurchaseListener(AwakeningService awakeningService,
+                                     SimulatorPlayerService<?> playerService) {
+        this.awakeningService = awakeningService;
+        this.playerService = playerService;
+    }
+
+    @Override
+    public @NotNull String getChannel() {
+        return AwakeningMenuPayload.PURCHASE_REQUEST;
+    }
+
+    @Override
+    public void onMessage(@NotNull Player player, AwakeningMenuPayload payload) {
+        SimulatorPlayer simulatorPlayer = player.getBungeePlayer();
+        SimulatorPlayerInventory inventory = simulatorPlayer.getInventory();
+        var gameObject = inventory.getItem(payload.getItemId())
+                .orElseThrow(() -> new IllegalStateException("IdentifiableGameObject with ID %s not found".formatted(payload.getItemId())));
+        String machineId = payload.getMachineId();
+        AwakeningMachine awakeningMachine = awakeningService.getMachine(machineId)
+                .orElseThrow(() -> new IllegalStateException("No AwakeningMachine found for: %s".formatted(machineId)));
+
+        int rezonit = awakeningMachine.getRezonitPrice();
+        Map<String, Integer> items = Map.of("rezonit", rezonit);
+        if (!playerService.hasEnoughItems(simulatorPlayer, items)) {
+            return;
+        }
+
+        AwakeningProtectionCatalyst catalyst = null;
+        if (payload.isUseProtectionCatalyst()) {
+            catalyst = awakeningService.getProtectionCatalystName()
+                    .flatMap(inventory::<AwakeningProtectionCatalyst>getItem)
+                    .filter(item -> item.getQuantity().greaterThan(BigNumber.ZERO))
+                    .orElse(null);
+            if (catalyst == null) {
+                return;
+            }
+        }
+
+        playerService.takeItems(simulatorPlayer, items);
+        boolean success = awakeningService.awake(simulatorPlayer, awakeningMachine, (Awakened) gameObject, catalyst);
+
+        // The catalyst is consumed for every protected attempt, successful ones included.
+        if (catalyst != null) {
+            if (catalyst.getQuantity().lessThanOrEqual(1)) {
+                playerService.takeItem(simulatorPlayer, catalyst);
+            } else {
+                catalyst.setQuantity(catalyst.getQuantity().subtract(1));
+            }
+        }
+
+        if (!success) {
+            if (catalyst == null) {
+                playerService.takeItem(simulatorPlayer, gameObject);
+            }
+        }
+    }
+
+}

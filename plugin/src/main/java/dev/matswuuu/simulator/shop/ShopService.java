@@ -1,0 +1,134 @@
+package dev.matswuuu.simulator.shop;
+
+import dev.matswuuu.config.ConfigSupplier;
+import dev.matswuuu.simulator.game.GameObject;
+import dev.matswuuu.simulator.game.GameObjectService;
+import dev.matswuuu.simulator.game.resource.GameResource;
+import dev.matswuuu.simulator.requirement.config.BuyShopProductRequirement;
+import dev.matswuuu.simulator.notification.NotificationService;
+import dev.matswuuu.simulator.number.BigNumber;
+import dev.matswuuu.simulator.player.SimulatorPlayer;
+import dev.matswuuu.simulator.player.SimulatorPlayerService;
+import dev.matswuuu.simulator.requirement.listener.RequirementListener;
+import dev.matswuuu.simulator.requirement.RequirementService;
+import dev.matswuuu.simulator.guide.GuideRequirementContext;
+import dev.matswuuu.simulator.shop.config.ShopCategoryDefinition;
+import dev.matswuuu.simulator.shop.config.ShopConfig;
+import dev.matswuuu.simulator.shop.config.ShopDefinition;
+import dev.matswuuu.simulator.shop.config.ShopProductDefinition;
+import dev.matswuuu.simulator.shop.handler.ShopHandler;
+
+import java.util.*;
+import java.util.concurrent.CompletableFuture;
+import java.util.stream.Collectors;
+
+public class ShopService {
+
+    private final Set<ShopHandler<?>> shopHandlers = new HashSet<>();
+    private final Map<String, Shop> shops = new HashMap<>();
+    private final GameObjectService gameObjectService;
+    private final SimulatorPlayerService<?> playerService;
+    private final RequirementService requirementService;
+
+    public ShopService(GameObjectService gameObjectService,
+                       SimulatorPlayerService<?> playerService,
+                       ConfigSupplier<ShopConfig> shopConfig,
+                       RequirementService requirementService) {
+        this.gameObjectService = gameObjectService;
+        this.playerService = playerService;
+        this.requirementService = requirementService;
+        shopConfig.onReload(_ -> shops.clear(), this::init);
+    }
+
+    public void init(ShopConfig shopConfig) {
+        for (ShopDefinition shopDefinition : shopConfig.getShops()) {
+            Shop shop = new Shop();
+            shop.setId(shopDefinition.getId());
+            shop.setDisplayName(shopDefinition.getDisplayName());
+            shop.setPaymentResources(shopDefinition.getPaymentResources());
+            List<ShopCategory> categories = new ArrayList<>();
+            shop.setCategories(categories);
+
+            shops.put(shop.getId(), shop);
+
+            for (ShopCategoryDefinition categoryDefinition : shopDefinition.getCategories()) {
+                ShopCategory shopCategory = new ShopCategory();
+                categories.add(shopCategory);
+
+                shopCategory.setDisplayName(categoryDefinition.getDisplayName());
+                List<ShopProduct> products = new ArrayList<>();
+                shopCategory.setProducts(products);
+
+                for (ShopProductDefinition productDefinition : categoryDefinition.getProducts()) {
+                    ShopProduct shopProduct = new ShopProduct();
+                    products.add(shopProduct);
+
+                    GameObject gameObject = gameObjectService.create(productDefinition.getName());
+                    shopProduct.setGameObject(gameObject);
+                    shopProduct.setQuantity(productDefinition.getQuantity());
+                    shopProduct.setLimit(productDefinition.getLimit());
+                    Set<GameResource> resourcePrice = productDefinition.getPrice().entrySet().stream()
+                            .map(e -> {
+                                GameResource resource = gameObjectService.create(e.getKey());
+                                resource.setValue(new BigNumber(e.getValue()));
+                                return resource;
+                            })
+                            .collect(Collectors.toSet());
+                    shopProduct.setResourcePrice(resourcePrice);
+                }
+            }
+        }
+    }
+
+    public void registerShopHandler(ShopHandler<?> shopHandler) {
+        shopHandlers.add(shopHandler);
+    }
+
+    public Optional<Shop> getShop(String shopId) {
+        return Optional.ofNullable(shops.get(shopId));
+    }
+
+    public Collection<Shop> getShops() {
+        return Collections.unmodifiableCollection(shops.values());
+    }
+
+    @SuppressWarnings({"rawtypes", "unchecked"})
+    public CompletableFuture<String> buy(SimulatorPlayer simulatorPlayer,
+                                          Shop shop,
+                                          ShopProduct product) {
+        GameObject gameObject = product.getGameObject();
+        String productId = PlayerShopStore.key(shop.getId(), gameObject.getName());
+        BigNumber bought = simulatorPlayer.getShopStore().getBought(productId);
+        if (product.isLimitExceeded(bought)) {
+            return CompletableFuture.completedFuture("§cДостигнут лимит покупки");
+        }
+        if (!playerService.hasEnoughItems(simulatorPlayer, product.getResourcePrice())) {
+            return CompletableFuture.completedFuture("§cНедостаточно ресурсов");
+        }
+
+        for (ShopHandler handler : shopHandlers) {
+            boolean succeed = handler.proceedPurchase(simulatorPlayer, product);
+            if (succeed) {
+                simulatorPlayer.getShopStore().addBought(productId, product.getQuantity().copy());
+                playerService.takeItems(simulatorPlayer, product.getResourcePrice());
+
+                requirementService.callListeners(
+                        simulatorPlayer,
+                        BuyShopProductRequirement.class,
+                        new RequirementListener.Context(Map.of(
+                                BuyShopProductRequirement.SHOP_NAME, shop.getId(),
+                                BuyShopProductRequirement.PRODUCT_ID, gameObject.getName(),
+                                BuyShopProductRequirement.QUANTITY, product.getQuantity().copy())
+                        )
+                );
+
+                NotificationService.success(simulatorPlayer,
+                        "§aПокупка «%s» прошла успешна!".formatted(gameObject.getDisplayName()));
+                return CompletableFuture.completedFuture("");
+            }
+        }
+
+        throw new IllegalStateException("No shop handler proceed purchase");
+    }
+
+}

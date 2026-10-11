@@ -1,0 +1,89 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!--
+  Spring Boot's log4j2.xml, reduced to what a Minecraft server can actually run.
+
+  Adopted from Spring Boot 3.5.x org/springframework/boot/logging/log4j2/log4j2.xml.
+  The <Properties> block and the ${sys:...} indirection are kept as-is and do work here: on Log4j
+  2.25.3 an unresolved ${sys:X} falls back to the <Properties> entry of the same name, and an operator
+  can still override any of them with -D in jvm.options.
+
+  Removed, and why:
+
+    * %clr, %esb, %xwEx and StructuredLogLayout are Spring Boot's own Log4j2 plugins, registered in
+      spring-boot.jar's Log4j2Plugins.dat. There is no Spring on this server, so they are not
+      registered. They do not fail loudly - they render as literal text
+      ("...%S.S.S.ModuleServicelr %.%.%.%...") - and the diagnostic is invisible because this file
+      runs at status="WARN". Replaced with the log4j-core converters that produce the same output:
+        %clr{x}{faint}  -> %style{x}{DIM}     (faint is not an AnsiStyle; DIM is)
+        %clr{%5p}       -> %highlight{%5p}    (colour-by-level)
+        %clr{:}{faint}  -> %style{:}{DIM}
+        %xwEx           -> %xEx               (log4j-core's ExtendedThrowablePatternConverter)
+      %esb, APPLICATION_NAME, APPLICATION_GROUP and LOG_CORRELATION_PATTERN are Spring-only and
+      resolve to nothing here, so the bracketed app and group segments and the correlation id
+      contribute nothing, leaving just the thread. The rendered line is otherwise Spring's.
+
+    * charset="${sys:CONSOLE_LOG_CHARSET}" - Spring always sets that property, so it is never
+      empty there. Here it is unset by default and Log4j answers an unresolvable charset with an
+      IllegalCharsetNameException stack trace at boot. Pinned to UTF-8.
+
+    * Eight <Logger> entries for Tomcat, Jetty, SSHD, Hibernate Validator and Spring Boot actuator.
+      None of those packages exist on this server.
+
+    * <Root> - the root logger is shared with the whole server. SimulatorLoggingModule never grafts
+      it, and it is left in the file only to document that the file appender owns nothing global.
+
+  No console appender is declared here. The server replaces System.out with a Log4j2 IoBuilder
+  stream bound to the root logger, so a Console appender writing there renders every plugin line
+  twice; SimulatorConsoleAppender writes to file descriptor 1 instead and SimulatorLoggingModule
+  attaches it. CONSOLE_LOG_PATTERN stays here because that is where the <Properties> block lives.
+
+  This file is never auto-loaded. It is named log4j2-simulator.xml on purpose - Log4j2 only
+  auto-discovers log4j2.xml and log4j2-test.xml, so the file can never hijack the server's own
+  configuration - and SimulatorLoggingModule reads it explicitly, then grafts it onto the live
+  global LoggerContext. See SimulatorLoggingModule for the rules enforced while grafting.
+-->
+<Configuration status="WARN" shutdownHook="disable" name="SimulatorLogging">
+    <Properties>
+        <Property name="LOG_EXCEPTION_CONVERSION_WORD">%xEx</Property>
+        <Property name="LOG_LEVEL_PATTERN">%5p</Property>
+        <Property name="LOG_DATEFORMAT_PATTERN">yyyy-MM-dd'T'HH:mm:ss.SSSXXX</Property>
+        <Property name="CONSOLE_LOG_PATTERN">%style{%d{${sys:LOG_DATEFORMAT_PATTERN}}}{DIM} %highlight{${sys:LOG_LEVEL_PATTERN}} %style{%pid}{magenta} %style{[%15.15t]}{DIM} %style{%.40c{1.}}{cyan} %style{:}{DIM} %m%n${sys:LOG_EXCEPTION_CONVERSION_WORD}</Property>
+        <Property name="FILE_LOG_PATTERN">%d{${sys:LOG_DATEFORMAT_PATTERN}} ${sys:LOG_LEVEL_PATTERN} %pid --- [%t] %-40.40c{1.} : %m%n${sys:LOG_EXCEPTION_CONVERSION_WORD}</Property>
+    </Properties>
+    <Appenders>
+        <!-- Only the file appender is declared, because a Console appender cannot work on this
+             server. DedicatedServer replaces System.out with a Log4j2 IoBuilder stream that re-logs
+             every stdout line on the root logger, so the rendered line comes back as a new record and
+             is rendered a second time behind the server's own timestamp and level. follow="true"
+             cannot help: the redirect predates plugin loading and follow only controls stream
+             closing. SimulatorConsoleAppender writes to file descriptor 1 instead and
+             SimulatorLoggingModule attaches it to the logger below, so additivity stays false and
+             the plugin still has exactly one console writer.
+
+             additivity="false" means dev.matswuuu records stay out of logs/latest.log, the server's
+             history for its own records. They were reaching it, in the double-rendered form, only as
+             a side effect of the redirect above; now that the console no longer re-enters the root
+             logger they no longer do. logs/simulator.log is the plugin's history. -->
+        <!-- Async: a file write otherwise runs on the calling thread, including the main server
+             thread. SimulatorLoggingModule follows the wrapper when grafting, so the wrapped
+             appender is started too. -->
+        <Async name="SimulatorAsync">
+            <AppenderRef ref="SimulatorFile"/>
+        </Async>
+        <RollingRandomAccessFile name="SimulatorFile" fileName="logs/simulator.log"
+                                 filePattern="logs/simulator-%d{yyyy-MM-dd}-%i.log.gz">
+            <PatternLayout pattern="${sys:FILE_LOG_PATTERN}" charset="UTF-8"/>
+            <Policies>
+                <TimeBasedTriggeringPolicy/>
+                <OnStartupTriggeringPolicy/>
+                <SizeBasedTriggeringPolicy size="32 MB"/>
+            </Policies>
+            <DefaultRolloverStrategy max="14"/>
+        </RollingRandomAccessFile>
+    </Appenders>
+    <Loggers>
+        <Logger name="dev.matswuuu" level="info" additivity="false">
+            <AppenderRef ref="SimulatorAsync"/>
+        </Logger>
+    </Loggers>
+</Configuration>
