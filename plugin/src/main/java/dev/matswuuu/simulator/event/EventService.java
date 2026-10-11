@@ -11,7 +11,6 @@ import dev.matswuuu.simulator.player.SimulatorPlayer;
 import dev.matswuuu.simulator.requirement.RequirementService;
 import dev.matswuuu.simulator.requirement.config.JoinEventRequirement;
 import dev.matswuuu.simulator.requirement.listener.RequirementListener;
-import dev.matswuuu.simulator.guide.GuideRequirementContext;
 import dev.matswuuu.simulator.world.SimulatorWorld;
 import dev.matswuuu.simulator.world.SimulatorWorldService;
 import dev.matswuuu.world.BaseWorld;
@@ -43,7 +42,7 @@ public class EventService {
 
     private static final String TEXT_METADATA = "event-text";
     private static final String PORTAL_ZONE = "event-portal";
-    public static final int TEXT_SWITCH_INTERVAL_TICKS = 60;
+    public static final int TEXT_SWITCH_INTERVAL = 3;
 
     private final Map<String, EventPlayerMetadataProvider<?>> playerMetadataProviders = new HashMap<>();
     private final Map<UUID, WorldZone> portalZones = new HashMap<>();
@@ -146,7 +145,7 @@ public class EventService {
         if (ticksUntilTextSwitch-- > 0) {
             return;
         }
-        ticksUntilTextSwitch = TEXT_SWITCH_INTERVAL_TICKS - 1;
+        ticksUntilTextSwitch = TEXT_SWITCH_INTERVAL - 1;
         String text;
         List<String> texts = buildTexts();
         if (texts.isEmpty()) {

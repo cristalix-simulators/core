@@ -13,6 +13,8 @@ import dev.matswuuu.simulator.game.resource.GameResource;
 import dev.matswuuu.simulator.rare.HasRarity;
 import dev.matswuuu.simulator.util.Humanizer;
 import dev.matswuuu.simulator.util.NumberUtils;
+import gg.cristalix.enginex.Enginex;
+import gg.cristalix.enginex.animation.Animation;
 import gg.cristalix.enginex.element.AbstractElement;
 import gg.cristalix.enginex.element.Container;
 import gg.cristalix.enginex.element.Text;
@@ -104,8 +106,11 @@ public class AwakeningMenu extends AbstractMenu {
         this.catalystToggle = new Toggle()
                 .setOriginAndAlign(Relative.RIGHT);
         catalystToggle.registerEvent(ToggleUpdateEvent.class, event -> {
-            if (catalystToggle.getBooleanStatus() && catalyst == null) {
-                catalystToggle.setStatusInstant(false);
+            if (event.getStatus() == Toggle.Status.ON && catalyst == null) {
+                Animation.stop(catalystToggle);
+                catalystToggle.setInteractive(true);
+                catalystToggle.setStatusInstant(false, false);
+
                 donateModal.load("awakening-protection-catalyst");
                 donateModal.setOnSuccessPurchase(() -> catalystToggle.setStatusInstant(true));
                 donateModal.open();

@@ -9,7 +9,6 @@ import dev.matswuuu.simulator.battlepass.config.BattlePassQuest;
 import dev.matswuuu.simulator.battlepass.config.BattlePassQuestCategory;
 import dev.matswuuu.simulator.number.BigNumber;
 import dev.matswuuu.simulator.player.SimulatorPlayer;
-import dev.matswuuu.simulator.requirement.RequirementService;
 import dev.matswuuu.simulator.requirement.config.Requirement;
 import lombok.extern.slf4j.Slf4j;
 import net.minecraft.server.v1_12_R1.MinecraftServer;
@@ -31,16 +30,13 @@ public class BattlePassService {
 
     private static final long UPDATE_CHECK_WINDOW_MILLIS = Duration.ofMinutes(1).toMillis();
 
-    private final RequirementService requirementService;
     private final ConfigSupplier<BattlePassConfig> battlePassConfig;
     private final ISocketClient socketClient;
     private final IPlayerDataService playerDataService;
 
-    public BattlePassService(RequirementService requirementService,
-                             ConfigSupplier<BattlePassConfig> battlePassConfig,
+    public BattlePassService(ConfigSupplier<BattlePassConfig> battlePassConfig,
                              ISocketClient socketClient,
                              IPlayerDataService playerDataService) {
-        this.requirementService = requirementService;
         this.battlePassConfig = battlePassConfig;
         this.socketClient = socketClient;
         this.playerDataService = playerDataService;

@@ -6,6 +6,7 @@ import dev.matswuuu.simulator.event.arena.EventArena;
 import dev.matswuuu.simulator.event.arena.EventArenaService;
 import dev.matswuuu.simulator.config.BaseConfigModule;
 import dev.matswuuu.simulator.core.realm.RealmInitializer;
+import dev.matswuuu.simulator.event.notification.EventNotificationService;
 import dev.matswuuu.simulator.event.player.GlobalPlayerInitializer;
 import dev.matswuuu.simulator.event.player.listener.GlobalPlayerJoinEventListener;
 import dev.matswuuu.simulator.permission.PermissionListener;
@@ -66,6 +67,7 @@ public abstract class EventModule<T extends BaseConfigModule> extends AbstractMo
         this.permissionService = new PermissionService(configModule.getPermissionConfig());
         this.eventService = new EventArenaService(arenaController);
         this.resourcePackService = new ResourcePackService(executor, configModule.getResourcePackConfig());
+        new EventNotificationService();
     }
 
     @Override

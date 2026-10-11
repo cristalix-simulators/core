@@ -128,7 +128,7 @@ public class RebirthMenu extends AbstractMenu {
 
     public void setCurrentRebirth(int rebirth) {
         previousRebirthText.setValue(NumberUtils.isRoman(rebirth)
-                ? NumberUtils.toRoman(rebirth) : "MAX");
+                ? NumberUtils.toRoman(rebirth) : "");
         nextRebirthText.setValue(NumberUtils.isRoman(rebirth + 1)
                 ? NumberUtils.toRoman(rebirth + 1) : "MAX");
     }

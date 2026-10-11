@@ -104,6 +104,9 @@ public class WorldLoader {
         nmsWorld.chunkInterceptor = (chunk, flags, entityPlayer) -> {
             Player player = entityPlayer.getBukkitEntity();
             CustomWorldHolder customWorldHolder = player.getBungeePlayer();
+            if (customWorldHolder == null) {
+                return new PacketPlayOutMapChunk(chunk, flags);
+            }
 
             UUID worldId = chunk.getWorld().getWorld().getUID();
             Optional<CustomWorldData> worldData = customWorldHolder.getWorldData(worldId);

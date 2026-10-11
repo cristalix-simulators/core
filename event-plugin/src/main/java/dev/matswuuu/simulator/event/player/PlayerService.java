@@ -5,6 +5,7 @@ import dev.matswuuu.simulator.event.arena.EventArena;
 import dev.matswuuu.simulator.event.arena.GameState;
 import dev.matswuuu.simulator.event.player.config.PlayerConfig;
 import dev.matswuuu.simulator.event.world.EventWorldService;
+import dev.matswuuu.simulator.util.Humanizer;
 import gg.cristalix.wada.Wada;
 import gg.cristalix.wada.component.hud.data.AlivePlayers;
 import gg.cristalix.wada.component.hud.data.alive.AlivePlayerEntry;
@@ -60,7 +61,11 @@ public class PlayerService {
 
         List<ScoreTopRow> rows = arena.getEventPlayers().stream()
                 .sorted(Comparator.comparingInt(EventPlayer::getGamePoints).reversed())
-                .map(eventPlayer -> ScoreTopRow.of(eventPlayer.getPlayer(), eventPlayer.getGamePoints(), "очков"))
+                .map(eventPlayer -> ScoreTopRow.of(
+                        eventPlayer.getPlayer(),
+                        eventPlayer.getGamePoints(),
+                        Humanizer.plural(eventPlayer.getGamePoints(), "очко", "очка", "очков")
+                ))
                 .toList();
 
         ScoreTop scoreTop = ScoreTop.builder()

@@ -1,6 +1,7 @@
 package dev.matswuuu.simulator.donate;
 
 import dev.matswuuu.config.ConfigSupplier;
+import dev.matswuuu.simulator.SimulatorPlugin;
 import dev.matswuuu.simulator.donate.config.DonateConfig;
 import dev.matswuuu.simulator.donate.config.DonateProductProperties;
 import dev.matswuuu.simulator.notification.NotificationService;
@@ -203,6 +204,11 @@ public class DonateService {
             log.warn("Donate purchase denied. playerId={}, purchaseData={}, errorMessage={}",
                     simulatorPlayer.getId(), purchaseData, errorMessage);
             return CompletableFuture.completedFuture(createInvoiceResult(errorMessage));
+        }
+
+        if (!SimulatorPlugin.PROFILE.equals("prod")) {
+            processPurchase(simulatorPlayer, purchaseData);
+            return CompletableFuture.completedFuture(BYPASS_RESULT);
         }
 
         Player player = simulatorPlayer.getPlayer();
