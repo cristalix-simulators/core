@@ -90,6 +90,7 @@ import dev.matswuuu.simulator.guide.LocationRequirementStageHandler;
 import dev.matswuuu.simulator.guide.TalkWithNpcStageHandler;
 import dev.matswuuu.simulator.guide.command.GuideCommand;
 import dev.matswuuu.simulator.guide.progress.GuideHudProgressView;
+import dev.matswuuu.simulator.notification.GameNotificationService;
 import dev.matswuuu.simulator.quest.QuestRequirementDelegateListener;
 import dev.matswuuu.simulator.rebirth.RebirthRequirementContext;
 import dev.matswuuu.simulator.requirement.RequirementContext;
@@ -292,7 +293,7 @@ public abstract class SimulatorModule<T extends ConfigModule> extends AbstractMo
     protected MenuService menuService;
     protected ShopService shopService;
     protected GlossaryService glossaryService;
-    protected NotificationService notificationService;
+    protected GameNotificationService notificationService;
     protected PlayerSettingsService settingsService;
     protected PlayerStatisticsService playerStatisticsService;
     protected VipService vipService;
@@ -593,7 +594,7 @@ public abstract class SimulatorModule<T extends ConfigModule> extends AbstractMo
                 configModule.getGuideConfig().get().getStages()));
 
         this.questRequirementDelegateListener = new QuestRequirementDelegateListener();
-        this.battlePassService = new BattlePassService(requirementService, configModule.getBattlePassConfig(), socketClient, playerDataService);
+        this.battlePassService = new BattlePassService(configModule.getBattlePassConfig(), socketClient, playerDataService);
         this.battlePassRequirementDelegateListener = new BattlePassRequirementDelegateListener();
         this.guideRequirementDelegateListener = new GuideRequirementDelegateListener(guideService);
         requirementService.registerListener(new GuideShopRequirementListener(requirementService) {{
@@ -662,7 +663,7 @@ public abstract class SimulatorModule<T extends ConfigModule> extends AbstractMo
                 requirementService
         );
         this.glossaryService = new GlossaryService();
-        this.notificationService = new NotificationService(messageService);
+        this.notificationService = new GameNotificationService(messageService);
 
         this.eventService = new EventService(socketClient, objectMapper, worldService, configModule.getEventConfig(), requirementService);
         Bukkit.getScheduler().runTaskTimer(plugin, () -> {

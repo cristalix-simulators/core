@@ -17,6 +17,7 @@ import dev.matswuuu.simulator.game.resource.config.GameResourceConfig;
 import dev.matswuuu.simulator.game.resource.config.GameResourceDefinition;
 import dev.matswuuu.simulator.guide.GuideService;
 import dev.matswuuu.simulator.leaderboard.LeaderboardService;
+import dev.matswuuu.simulator.notification.GameNotificationService;
 import dev.matswuuu.simulator.notification.NotificationService;
 import dev.matswuuu.simulator.number.BigNumber;
 import dev.matswuuu.simulator.queue.QueueTransferKeys;
@@ -59,7 +60,7 @@ public abstract class SimulatorPlayerInitializer<T extends SimulatorPlayer> {
     protected final PerkService perkService;
     protected final EventService eventService;
     protected final PlayerSettingsService settingsService;
-    protected final NotificationService notificationService;
+    protected final GameNotificationService notificationService;
     protected final VisualObjectService visualObjectService;
     protected final ConfigSupplier<GameResourceConfig> resourceConfig;
     protected final GuideService guideService;
@@ -83,7 +84,7 @@ public abstract class SimulatorPlayerInitializer<T extends SimulatorPlayer> {
                                          PerkService perkService,
                                          EventService eventService,
                                          PlayerSettingsService settingsService,
-                                         NotificationService notificationService,
+                                         GameNotificationService notificationService,
                                          VisualObjectService visualObjectService,
                                          ConfigSupplier<GameResourceConfig> resourceConfig,
                                          GuideService guideService,

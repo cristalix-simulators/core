@@ -47,7 +47,8 @@ public class BattlePassRequirementCompletedListener
     }
 
     @Override
-    public void onRequirementCompleted(BattlePassRequirementContext context, Requirement requirement) {
+    public void onRequirementCompleted(BattlePassRequirementContext context,
+                                       Requirement requirement) {
         BattlePassQuest quest = context.getQuest();
         SimulatorPlayer simulatorPlayer = context.getSimulatorPlayer();
         PlayerBattlePassStore battlePassStore = simulatorPlayer.getBattlePassStore();
@@ -70,11 +71,12 @@ public class BattlePassRequirementCompletedListener
             battlePassStore.setXp(level < levels.size() ? balance : 0);
         }
 
+
         NotificationService.success(
                 simulatorPlayer,
-                "§7Вы получили §a%s§7 %s опыта Боевого пропуска за выполнение задания",
+                "§7Вы получили §a%s§7 %s Боевого пропуска за выполнение задания",
                 xpReward,
-                Humanizer.plural(xpReward, "очко", "очка", "очков")
+                Humanizer.plural(xpReward, "опыт", "опыта", "опыта")
         );
     }
 

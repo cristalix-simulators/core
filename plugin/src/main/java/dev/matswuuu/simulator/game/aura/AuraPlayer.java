@@ -9,8 +9,6 @@ import java.util.UUID;
 
 public interface AuraPlayer {
 
-    Player getPlayer();
-
     List<Aura> getAuras();
 
     default Optional<Aura> getAura(UUID id) {

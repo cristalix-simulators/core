@@ -9,8 +9,6 @@ import java.util.UUID;
 
 public interface PetPlayer {
 
-    Player getPlayer();
-
     List<Pet> getPets();
 
     default Optional<Pet> getPet(UUID id) {

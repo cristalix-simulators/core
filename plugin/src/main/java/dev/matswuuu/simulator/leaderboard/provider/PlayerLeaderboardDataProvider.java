@@ -66,13 +66,6 @@ public class PlayerLeaderboardDataProvider implements LeaderboardDataProvider {
      */
     private static final String PLAYER_ID_KEY = "id";
 
-    /**
-     * Root of the {@code statistics} map, rejected in {@link #validate}.
-     */
-    private static final String STATISTICS_PATH = "statistics";
-
-    private static final String PATH_SEPARATOR = ".";
-
     private final IPlayerDataService playerDataService;
 
     public PlayerLeaderboardDataProvider(IPlayerDataService playerDataService) {
@@ -108,12 +101,6 @@ public class PlayerLeaderboardDataProvider implements LeaderboardDataProvider {
         if (path == null || path.isBlank()) {
             throw new IllegalArgumentException(
                     "Player document leaderboard column must declare a path. path=%s".formatted(path));
-        }
-        if (path.equals(STATISTICS_PATH) || path.startsWith(STATISTICS_PATH + PATH_SEPARATOR)) {
-            throw new IllegalArgumentException(
-                    ("Player document leaderboard column must not read '%s', which is kept per sub-server and period "
-                            + "and therefore belongs to the provider that owns it; use provider '%s' instead. path=%s")
-                            .formatted(STATISTICS_PATH, PlayerStatisticsLeaderboardDataProvider.KEY, path));
         }
     }
 

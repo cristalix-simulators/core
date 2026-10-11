@@ -2,6 +2,7 @@ package dev.matswuuu.simulator.event.player;
 
 import dev.matswuuu.simulator.event.EventPlayerMetadata;
 import dev.matswuuu.simulator.number.BigNumber;
+import dev.matswuuu.simulator.player.GamePlayer;
 import dev.matswuuu.simulator.visual.VisualViewer;
 import dev.matswuuu.simulator.world.CustomWorldData;
 import dev.matswuuu.simulator.world.CustomWorldHolder;
@@ -12,7 +13,7 @@ import org.bukkit.entity.Player;
 import java.util.*;
 
 @Data
-public abstract class EventPlayer implements CustomWorldHolder, VisualViewer {
+public abstract class EventPlayer implements GamePlayer {
 
     private final UUID id;
     private final SequencedMap<StatisticsKey, BigNumber> statistics = new LinkedHashMap<>();
@@ -26,12 +27,13 @@ public abstract class EventPlayer implements CustomWorldHolder, VisualViewer {
         this.id = id;
     }
 
-    protected void registerStatistics(StatisticsKey key) {
-        statistics.put(key, BigNumber.ZERO);
+    @Override
+    public UUID getId() {
+        return id;
     }
 
-    public Player getPlayer() {
-        return Bukkit.getPlayer(id);
+    protected void registerStatistics(StatisticsKey key) {
+        statistics.put(key, BigNumber.ZERO);
     }
 
     @Override

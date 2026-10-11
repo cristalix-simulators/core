@@ -33,8 +33,7 @@ import java.util.stream.Collectors;
 
 @Data
 public abstract class SimulatorPlayer implements
-        CustomWorldHolder,
-        VisualViewer,
+        GamePlayer,
         StatHolder,
         RebornPlayer,
         ResourcePlayer,
@@ -95,8 +94,9 @@ public abstract class SimulatorPlayer implements
 
     public abstract SimulatorPlayerDocument<? extends SimulatorPlayer> toDocument();
 
-    public Player getPlayer() {
-        return Bukkit.getPlayer(id);
+    @Override
+    public UUID getId() {
+        return id;
     }
 
     @SuppressWarnings("unchecked")
