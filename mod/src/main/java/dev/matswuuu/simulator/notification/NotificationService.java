@@ -141,7 +141,7 @@ public class NotificationService implements Bean {
         notificationContainer.setPosX(socialOffset);
     }
 
-    private void showNotification(Notification notification) {
+    public void showNotification(Notification notification) {
         if (notification.getMessage().isEmpty()) {
             return;
         }

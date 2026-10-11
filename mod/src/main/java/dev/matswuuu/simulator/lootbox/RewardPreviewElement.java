@@ -20,7 +20,7 @@ import java.text.DecimalFormat;
 
 public class RewardPreviewElement extends Button {
 
-    private static final DecimalFormat FORMAT = new DecimalFormat("#.######");
+    private static final DecimalFormat FORMAT = new DecimalFormat("#.####");
     public static final V3 SIZE = new V3(108, 138);
 
     private final LootBoxMenu menu;

@@ -17,6 +17,7 @@ import dev.matswuuu.simulator.glossary.GlossaryMenuManager;
 import dev.matswuuu.simulator.guide.GuideMenuManager;
 import dev.matswuuu.simulator.lootbox.LootBoxMenuManager;
 import dev.matswuuu.simulator.lootbox.option.LootBoxOption;
+import dev.matswuuu.simulator.notification.Notification;
 import dev.matswuuu.simulator.notification.NotificationService;
 import dev.matswuuu.simulator.player.InventoryMenuManager;
 import dev.matswuuu.simulator.player.SimulatorPlayerSettings;
@@ -159,7 +160,10 @@ public abstract class SimulatorMod extends Mod {
                     settings.setHidePlayers(hidePlayers);
                     MessageService.get().sendJson("sim:upd-settings", settings);
 
-                    Enginex.sendChatMessage(hidePlayers ? "§7Скрытие игроков: §aвключено" : "§7Скрытие игроков: §cвыключено");
+                    SimulatorMod.get().getBean(NotificationService.class)
+                            .showNotification(new Notification()
+                                    .setMessage(hidePlayers ? "§7Скрытие игроков: §aвключено" : "§7Скрытие игроков: §cвыключено")
+                            );
                 })
         );
     }

@@ -80,6 +80,7 @@ public class SimulatorWorldService {
     }
 
     public Optional<SimulatorWorld> getWorld(String id) {
+        if (id == null) return Optional.empty();
         return Optional.ofNullable(worlds.get(id));
     }
 
