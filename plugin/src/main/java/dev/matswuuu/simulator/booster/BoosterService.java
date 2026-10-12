@@ -94,9 +94,11 @@ public class BoosterService {
         socketClient.addListener(PlayerRewardForBoosterThxPayload.class, (_, payload) -> {
             UUID thankedId = payload.getTarget();
             for (Booster booster : payload.getBoosters()) {
+                if (booster.isFinished()) continue;
+                if (!runningBoosters.containsKey(booster.getQueueId())) continue;
                 runningBoosters.put(booster.getQueueId(), booster);
                 refreshThankState(booster, Set.of(thankedId));
-                thx(thankedId, booster.getBuyer());
+                thx(booster, thankedId);
             }
         });
 
@@ -307,7 +309,10 @@ public class BoosterService {
                 .toList();
     }
 
-    private void thx(UUID thankedId, UUID buyerId) {
+    @SuppressWarnings("unchecked")
+    private void thx(Booster booster, UUID thankedId) {
+        UUID buyerId = booster.getBuyer();
+
         SimulatorPlayer thanked = SimulatorPlayer.get(thankedId);
         if (thanked != null) {
             getPlayerName(buyerId).thenAccept(playerName -> {
@@ -323,6 +328,10 @@ public class BoosterService {
                 NotificationService.send(buyer, new Notification()
                         .setMessage("§7Вас поблагодарил игрок §a%s§7 за бустеры!".formatted(playerName)));
             });
+        }
+
+        if (buyer != null || thanked != null) {
+            ((BoosterThxHandler<SimulatorPlayer>) boosterThxHandler).thx(booster, buyer, thanked);
         }
     }
 

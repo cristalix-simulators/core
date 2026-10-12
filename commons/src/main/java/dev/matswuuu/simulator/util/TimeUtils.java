@@ -25,7 +25,7 @@ public final class TimeUtils {
     public static String formatMoscowDate(long epochMillis) {
         return Instant.ofEpochMilli(epochMillis)
                 .atZone(DATE_ZONE)
-                .format(DATE_FORMATTER) + " МСК";
+                .format(DATE_FORMATTER);
     }
 
     public static String formatDuration(Duration duration) {

@@ -22,22 +22,24 @@ public final class InventorySortingService {
                                                       InventorySortSettings settings,
                                                       String pageId) {
         List<T> sorted = new ArrayList<>(items);
+        Comparator<T> classComparator = buildClassComparator();
         Comparator<T> modalComparator = buildModalComparator(settings);
         Comparator<T> defaultComparator = buildDefaultComparator(pageId);
 
-        Comparator<T> combined;
-        if (modalComparator != null && defaultComparator != null) {
-            combined = modalComparator.thenComparing(defaultComparator);
-        } else if (modalComparator != null) {
-            combined = modalComparator;
-        } else {
-            combined = defaultComparator;
+        Comparator<T> combined = classComparator;
+        if (modalComparator != null) {
+            combined = combined.thenComparing(modalComparator);
+        }
+        if (defaultComparator != null) {
+            combined = combined.thenComparing(defaultComparator);
         }
 
-        if (combined != null) {
-            sorted.sort(combined);
-        }
+        sorted.sort(combined);
         return sorted;
+    }
+
+    private static <T extends GameObject> Comparator<T> buildClassComparator() {
+        return Comparator.comparing((T item) -> item.getClass().getName());
     }
 
     public static <T extends GameObject> Comparator<T> buildModalComparator(InventorySortSettings settings) {
@@ -92,8 +94,7 @@ public final class InventorySortingService {
                     );
         }
         if ("other".equals(pageId)) {
-            return Comparator.comparing((T item) -> item.getClass().getName())
-                    .thenComparingInt(InventorySortingService::getRarityOrdinal);
+            return Comparator.comparingInt(InventorySortingService::getRarityOrdinal);
         }
         return null;
     }

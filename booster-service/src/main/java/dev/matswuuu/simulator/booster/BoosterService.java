@@ -214,6 +214,7 @@ public class BoosterService {
     public String playerThx(UUID playerId) {
         var boosters = runningBoosters.values().stream()
                 .filter(booster -> booster.getType() == Booster.Type.GLOBAL)
+                .filter(booster -> !booster.isFinished())
                 .filter(booster -> booster.getThxPlayers().add(playerId))
                 .collect(Collectors.toSet());
 

@@ -6,6 +6,7 @@ import dev.matswuuu.simulator.chat.ChatConstant;
 import dev.matswuuu.simulator.chat.ChatService;
 import dev.matswuuu.simulator.chat.PlayerSendChatMessagePayload;
 import dev.matswuuu.simulator.player.SimulatorPlayer;
+import dev.matswuuu.simulator.util.TimeUtils;
 import gg.cristalix.wada.component.multichat.event.PlayerMultiChatEvent;
 import lombok.extern.slf4j.Slf4j;
 import net.md_5.bungee.api.chat.BaseComponent;
@@ -64,7 +65,8 @@ public class PlayerChatListener implements Listener {
             }
 
             var notificationPayload = new SendBotNotificationPayload(
-                    "`%s` `%s` `%s`".formatted(
+                    "`%s` `%s` `%s` `%s`".formatted(
+                            TimeUtils.formatMoscowDate(System.currentTimeMillis()),
                             SimulatorPlugin.PROFILE,
                             currentRealmId.getRealmName(),
                             BaseComponent.toLegacyText(v)
