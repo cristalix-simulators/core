@@ -58,7 +58,7 @@ public class SelectableItemElement<T extends GameObject> extends Button {
                 .setEnabled(false);
 
         setOutlineGradientHeight(0.6);
-        setButtonColor(AbstractMenu.SELECTABLE_BUTTON);
+        setButtonColor(AbstractMenu.ITEM_BUTTON);
         setSize(new V3(68, 68));
         addChild(display, lockText, quantityText);
 
@@ -173,7 +173,7 @@ public class SelectableItemElement<T extends GameObject> extends Button {
         if (markedForDeletion) {
             setButtonColorInstant(AbstractMenu.REMOVE_BUTTON);
         } else {
-            setButtonColorInstant(AbstractMenu.SELECTABLE_BUTTON);
+            setButtonColorInstant(AbstractMenu.ITEM_BUTTON);
         }
     }
 

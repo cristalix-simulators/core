@@ -1,7 +1,10 @@
 package dev.matswuuu.simulator.settings;
 
+import dev.matswuuu.simulator.number.BigNumber;
 import dev.matswuuu.simulator.player.SimulatorPlayer;
 import dev.matswuuu.simulator.player.SimulatorPlayerSettings;
+import dev.matswuuu.simulator.stat.Stat;
+import dev.matswuuu.simulator.stat.StatRecalculatedListener;
 import dev.matswuuu.simulator.stat.Stats;
 import lombok.extern.slf4j.Slf4j;
 import org.bukkit.attribute.Attribute;
@@ -12,7 +15,8 @@ import org.bukkit.entity.Player;
 import java.util.UUID;
 
 @Slf4j
-public class SpeedSettingsHandler implements UpdateSettingsHandler {
+public class SpeedSettingsHandler
+        implements UpdateSettingsHandler, StatRecalculatedListener<SimulatorPlayer> {
 
     private static final String MODIFIER_NAME = "Custom Speed";
     private static final float MIN_WALK_SPEED = 0.2f;
@@ -37,6 +41,12 @@ public class SpeedSettingsHandler implements UpdateSettingsHandler {
                 .ifPresent(attribute::removeModifier);
         attribute.setBaseValue(MIN_WALK_SPEED);
         attribute.addModifier(modifier);
+    }
+
+    @Override
+    public void onRecalculated(SimulatorPlayer statHolder, Stat stat, BigNumber newValue) {
+        if (!Stats.SPEED.equals(stat.getName())) return;
+        onUpdate(statHolder, statHolder.getSettings());
     }
 
 }

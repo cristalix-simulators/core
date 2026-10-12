@@ -17,10 +17,7 @@ import dev.matswuuu.simulator.rebirth.PlayerRebirthStore;
 import dev.matswuuu.simulator.rebirth.RebornPlayer;
 import dev.matswuuu.simulator.shop.PlayerShopStore;
 import dev.matswuuu.simulator.reward.RewardTarget;
-import dev.matswuuu.simulator.stat.Stat;
-import dev.matswuuu.simulator.stat.StatHolder;
-import dev.matswuuu.simulator.stat.StatNormalizer;
-import dev.matswuuu.simulator.stat.StatProvider;
+import dev.matswuuu.simulator.stat.*;
 import dev.matswuuu.simulator.visual.VisualViewer;
 import dev.matswuuu.simulator.world.*;
 import it.unimi.dsi.fastutil.objects.Object2ObjectOpenHashMap;
@@ -60,10 +57,13 @@ public abstract class SimulatorPlayer implements
     private boolean modsLoaded;
     private SimulatorWorld currentWorld;
     private Map<String, Integer> fakeBalance = new HashMap<>();
+
     private Map<String, Stat> stats = new HashMap<>();
     private Set<StatProvider> statProviders = new HashSet<>();
+    private Set<StatRecalculatedListener<?>> statRecalculatedListeners = new HashSet<>();
     private Map<String, BigNumber> statValueCache = new Object2ObjectOpenHashMap<>();
     private StatNormalizer statNormalizer = (stat, _) -> new BigNumber(stat.getValue());
+
     private Map<UUID, CustomWorldData> worldDataMap = new HashMap<>();
     private boolean decorativeBlocksHidden;
     private Set<Perk> perks = new HashSet<>();
@@ -119,13 +119,18 @@ public abstract class SimulatorPlayer implements
         statProviders.add(statProvider);
     }
 
+    public void registerStatRecalculatedListener(StatRecalculatedListener<?> statRecalculatedListener) {
+        statRecalculatedListeners.add(statRecalculatedListener);
+    }
+
     public void invalidateStatCache() {
-        statValueCache.clear();
+        invalidateStatCache(Set.copyOf(statValueCache.keySet()));
     }
 
     public void invalidateStatCache(Collection<String> statNames) {
         for (String name : statNames) {
             statValueCache.remove(name);
+            getStatValue(name);
         }
     }
 
@@ -133,6 +138,7 @@ public abstract class SimulatorPlayer implements
         return stats.containsKey(statName);
     }
 
+    @SuppressWarnings("unchecked")
     @Override
     public BigNumber getStatValue(String statName) {
         BigNumber cached = statValueCache.get(statName);
@@ -156,6 +162,10 @@ public abstract class SimulatorPlayer implements
 
         BigNumber value = statNormalizer.getNormalizedValue(baseStat, new BigNumber(result));
         statValueCache.put(statName, value);
+
+        statRecalculatedListeners.forEach(listener ->
+                ((StatRecalculatedListener<SimulatorPlayer>) listener).onRecalculated(this, baseStat, value));
+
         return value;
     }
 
