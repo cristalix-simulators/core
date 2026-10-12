@@ -28,10 +28,6 @@ import org.lwjgl.input.Mouse;
 
 public class SelectableItemElement<T extends GameObject> extends Button {
 
-    private final static ButtonColor BUTTON_COLOR = HasRarityElement.COLOR
-            .withNonActiveColor(Palette.GREEN_62)
-            .withNonActiveOutlineColor(Palette.getOutlineColor(Palette.GREEN_62));
-
     private final CompoundDisplay display;
     private final SelectablePage<T> page;
     private final Text lockText;
@@ -62,7 +58,7 @@ public class SelectableItemElement<T extends GameObject> extends Button {
                 .setEnabled(false);
 
         setOutlineGradientHeight(0.6);
-        setButtonColor(BUTTON_COLOR);
+        setButtonColor(AbstractMenu.SELECTABLE_BUTTON);
         setSize(new V3(68, 68));
         addChild(display, lockText, quantityText);
 
@@ -177,7 +173,7 @@ public class SelectableItemElement<T extends GameObject> extends Button {
         if (markedForDeletion) {
             setButtonColorInstant(AbstractMenu.REMOVE_BUTTON);
         } else {
-            setButtonColorInstant(BUTTON_COLOR);
+            setButtonColorInstant(AbstractMenu.SELECTABLE_BUTTON);
         }
     }
 

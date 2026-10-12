@@ -14,7 +14,9 @@ record AwakeningSession(
         List<BukkitTask> tasks,
         long endTime
 ) {
+
     boolean isActive() {
         return System.currentTimeMillis() < endTime;
     }
+
 }
