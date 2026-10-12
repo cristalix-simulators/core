@@ -217,6 +217,7 @@ import dev.matswuuu.simulator.world.command.UploadMapCommand;
 import dev.matswuuu.simulator.world.command.WorldTeleportCommand;
 import dev.matswuuu.simulator.world.listener.PlayerFlexibleNpcInteractWorldEventListener;
 import dev.matswuuu.simulator.world.listener.RequestWorldDataPayloadListener;
+import dev.matswuuu.simulator.world.listener.ZoneTransitionPayloadListener;
 import dev.matswuuu.simulator.world.listener.WorldListener;
 import dev.matswuuu.simulator.world.provider.LootBoxEntityProvider;
 import dev.matswuuu.simulator.world.provider.NpcEntityProvider;
@@ -367,7 +368,7 @@ public abstract class SimulatorModule<T extends ConfigModule> extends AbstractMo
         pluginManager.registerEvents(new RebirthTalentListener(talentService), plugin);
         pluginManager.registerEvents(new PlayerChatListener(IRealmService.get(), coreApi.getSocketClient(), chatService), plugin);
 
-        pluginManager.registerEvents(new WorldListener(worldService), plugin);
+        pluginManager.registerEvents(new WorldListener(worldService, messageService), plugin);
         pluginManager.registerEvents(new PlayerInteractLootBoxEventListener(lootBoxService, lootBoxMenu), plugin);
         pluginManager.registerEvents(new PlayerDonateEventListener(donateService, donateButtonManager), plugin);
 
@@ -421,6 +422,7 @@ public abstract class SimulatorModule<T extends ConfigModule> extends AbstractMo
         messageService.registerListener(new ClickDonateButtonPayloadListener(donateButtonManager));
         messageService.registerListener(new ClickTutorialButtonPayloadListener(tutorialButtonManager));
         messageService.registerListener(new UseBoosterItemHandler(playerService, boosterService, messageService));
+        messageService.registerListener(new ZoneTransitionPayloadListener(worldService, zoneIntersectionService));
     }
 
     @Override
@@ -532,7 +534,6 @@ public abstract class SimulatorModule<T extends ConfigModule> extends AbstractMo
         worldService.setDecorativeBlockService(decorativeBlockService);
         customBlockService.setDecorativeBlockService(decorativeBlockService);
         this.zoneIntersectionService = new ZoneIntersectionService();
-        Bukkit.getScheduler().runTaskTimer(plugin, zoneIntersectionService::updateStates, 0, 4);
         this.fakeMiningService = new FakeMiningService();
         Bukkit.getScheduler().runTaskTimer(plugin, fakeMiningService::tick, 0, FakeMiningService.TICKS_INTERVAL);
 
@@ -699,10 +700,7 @@ public abstract class SimulatorModule<T extends ConfigModule> extends AbstractMo
         this.notificationService = new GameNotificationService(messageService);
 
         this.eventService = new EventService(socketClient, objectMapper, worldService, configModule.getEventConfig(), requirementService);
-        Bukkit.getScheduler().runTaskTimer(plugin, () -> {
-            eventService.checkPortalIntersection(eventMenu);
-            eventService.updateTexts();
-        }, 0, 20);
+        Bukkit.getScheduler().runTaskTimer(plugin, eventService::updateTexts, 0, 20);
 
         this.restartService = new RestartService(socketClient,
                 IRealmService.get(), ITransferService.get(), worldService, plugin);
@@ -754,6 +752,7 @@ public abstract class SimulatorModule<T extends ConfigModule> extends AbstractMo
         this.rebirthMenu = new RebirthMenu(rebirthService, requirementService, messageService);
         this.awakeningMenu = new AwakeningMenu(awakeningService, playerService, messageService);
         this.eventMenu = new EventMenu(eventService, messageService);
+        eventService.registerPortalZone(zoneIntersectionService, eventMenu);
         this.questService = new QuestService(requirementService, configModule.getQuestConfig());
         requirementService.registerCompletedListener(
                 new QuestRequirementCompletedListener(questService, rewardService, requirementService));

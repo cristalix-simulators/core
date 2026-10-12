@@ -11,17 +11,16 @@ import dev.matswuuu.simulator.player.SimulatorPlayer;
 import dev.matswuuu.simulator.requirement.RequirementService;
 import dev.matswuuu.simulator.requirement.config.JoinEventRequirement;
 import dev.matswuuu.simulator.requirement.listener.RequirementListener;
+import dev.matswuuu.simulator.event.listener.EventPortalZoneListener;
 import dev.matswuuu.simulator.world.SimulatorWorld;
 import dev.matswuuu.simulator.world.SimulatorWorldService;
-import dev.matswuuu.world.BaseWorld;
-import dev.matswuuu.world.zone.WorldZone;
+import dev.matswuuu.simulator.world.zone.ZoneIntersectionService;
 import gg.cristalix.wada.Wada;
 import gg.cristalix.wada.component.alert.data.ItemTitle;
 import gg.cristalix.wada.component.worldtext.IWorldTextManager;
 import lombok.extern.slf4j.Slf4j;
 import net.minecraft.server.v1_12_R1.MinecraftServer;
 import org.bukkit.Bukkit;
-import org.bukkit.Location;
 import org.bukkit.entity.Player;
 import ru.cristalix.core.GlobalSerializers;
 import ru.cristalix.core.multiarena.ArenaStatus;
@@ -45,8 +44,6 @@ public class EventService {
     public static final int TEXT_SWITCH_INTERVAL = 3;
 
     private final Map<String, EventPlayerMetadataProvider<?>> playerMetadataProviders = new HashMap<>();
-    private final Map<UUID, WorldZone> portalZones = new HashMap<>();
-    private final Set<UUID> portalPlayers = new HashSet<>();
     private int ticksUntilTextSwitch;
     private int textIndex;
 
@@ -113,32 +110,20 @@ public class EventService {
             log.info("Event registration closed. eventId={}", eventId);
         });
 
-        for (SimulatorWorld world : worldService.getWorlds()) {
-            BaseWorld map = world.getMap();
-            map.getZone(PORTAL_ZONE)
-                    .ifPresent(zone -> portalZones.put(map.getWorld().getUID(), zone));
-        }
     }
 
-    public void checkPortalIntersection(EventMenu eventMenu) {
-        Set<UUID> portalPlayers = new HashSet<>();
-        for (Player player : Bukkit.getOnlinePlayers()) {
-            SimulatorPlayer simulatorPlayer = player.getBungeePlayer();
-            Location location = player.getLocation();
-            UUID worldId = location.getWorld().getUID();
-            WorldZone worldZone = portalZones.get(worldId);
-
-            if (worldZone != null && worldZone.contains(location)) {
-                UUID playerId = simulatorPlayer.getId();
-                portalPlayers.add(playerId);
-                if (!this.portalPlayers.contains(playerId)) {
-                    this.portalPlayers.add(playerId);
-                    eventMenu.open(simulatorPlayer);
-                }
-            }
+    /**
+     * Registers one portal listener per portal zone.
+     *
+     * <p>Each listener carries its own zone and its name, so the client-driven flow routes a
+     * report to the listeners named like the zone and each guard checks exactly its own zone. The
+     * portal opens its menu through this shared flow instead of bespoke polling.
+     */
+    public void registerPortalZone(ZoneIntersectionService zoneIntersectionService, EventMenu eventMenu) {
+        for (SimulatorWorld world : worldService.getWorlds()) {
+            world.getMap().getZone(PORTAL_ZONE).ifPresent(zone ->
+                    zoneIntersectionService.addListener(new EventPortalZoneListener(zone, eventMenu)));
         }
-
-        this.portalPlayers.retainAll(portalPlayers);
     }
 
     public void updateTexts() {

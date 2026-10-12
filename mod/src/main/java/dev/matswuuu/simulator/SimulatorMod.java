@@ -46,6 +46,7 @@ import dev.matswuuu.simulator.visual.tutorial.TutorialButtonManager;
 import dev.matswuuu.simulator.visual.worlddisplay.WorldDisplayData;
 import dev.matswuuu.simulator.visual.worlddisplay.WorldDisplayManager;
 import dev.matswuuu.simulator.world.WorldTeleportMenuManager;
+import dev.matswuuu.simulator.world.ZoneTracker;
 import dev.matswuuu.simulator.world.WorldEntity;
 import gg.cristalix.enginex.Enginex;
 import org.lwjgl.input.Keyboard;
@@ -96,6 +97,7 @@ public abstract class SimulatorMod extends Mod {
         registerBean(new LootBoxMenuManager());
         registerBean(new RebirthMenuManager());
         registerBean(new WorldTeleportMenuManager());
+        registerBean(new ZoneTracker());
         registerBean(new EventMenuManager());
         registerBean(new QuestMenuManager());
         registerBean(new ShopMenuManager());

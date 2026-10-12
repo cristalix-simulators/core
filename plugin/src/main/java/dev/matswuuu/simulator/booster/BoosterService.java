@@ -15,6 +15,7 @@ import dev.matswuuu.simulator.player.SimulatorPlayer;
 import gg.cristalix.wada.Wada;
 import gg.cristalix.wada.component.booster.data.BoosterSettings;
 import gg.cristalix.wada.transfer.ModTransfer;
+import lombok.Setter;
 import lombok.extern.slf4j.Slf4j;
 import org.bukkit.Bukkit;
 import org.bukkit.entity.Player;
@@ -33,6 +34,8 @@ public class BoosterService {
     private final Map<String, gg.cristalix.wada.component.booster.data.Booster> wadaBoosters = new HashMap<>();
     private final ISocketClient socketClient;
     private final ITabService tabService;
+    @Setter
+    private BoosterThxHandler<?> boosterThxHandler;
 
     public BoosterService(ISocketClient socketClient,
                           ITabService tabService) {

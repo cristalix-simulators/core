@@ -332,6 +332,7 @@ public abstract class SelectablePage<T extends GameObject> extends InventoryPage
 
         menu.getRightPageIconLayout().setAlpha(deleteButtonEnabled ? 0 : 1);
         for (PageIconElement icon : menu.getRightPageIconLayout().getChildren(PageIconElement.class)) {
+            icon.setActiveInstant(!deleteButtonEnabled);
             icon.setTooltip(deleteButtonEnabled ? null : icon.getDisplayName());
         }
     }
