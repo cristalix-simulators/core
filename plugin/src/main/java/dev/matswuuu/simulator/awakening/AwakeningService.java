@@ -141,15 +141,23 @@ public class AwakeningService {
         }
     }
 
+    public boolean rejectIfSessionActive(SimulatorPlayer simulatorPlayer) {
+        AwakeningSession session = activeSessions.getIfPresent(simulatorPlayer.getId());
+        if (session != null && session.isActive()) {
+            menuService.showError(simulatorPlayer, "§cДождитесь завершения текущего пробуждения");
+            return true;
+        }
+        return false;
+    }
+
     public boolean awake(SimulatorPlayer simulatorPlayer,
                          AwakeningMachine machine,
                          Awakened awakened,
                          AwakeningProtectionCatalyst catalyst) {
-        AwakeningSession previous = activeSessions.getIfPresent(simulatorPlayer.getId());
-        if (previous != null && previous.isActive()) {
-            menuService.showError(simulatorPlayer, "§cДождитесь завершения текущего пробуждения");
+        if (rejectIfSessionActive(simulatorPlayer)) {
             return false;
         }
+        AwakeningSession previous = activeSessions.getIfPresent(simulatorPlayer.getId());
 
         // Cancel a previous unfinished awakening so success/fail animations
         // from two attempts never play stacked at the same target point.

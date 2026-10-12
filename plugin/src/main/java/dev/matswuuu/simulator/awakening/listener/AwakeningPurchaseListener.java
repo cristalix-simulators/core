@@ -59,6 +59,10 @@ public class AwakeningPurchaseListener implements PayloadListener<AwakeningMenuP
             }
         }
 
+        if (awakeningService.rejectIfSessionActive(simulatorPlayer)) {
+            return;
+        }
+
         playerService.takeItems(simulatorPlayer, items);
         boolean success = awakeningService.awake(simulatorPlayer, awakeningMachine, (Awakened) gameObject, catalyst);
 
