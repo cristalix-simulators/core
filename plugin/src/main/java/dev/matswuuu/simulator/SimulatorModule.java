@@ -675,13 +675,6 @@ public abstract class SimulatorModule<T extends ConfigModule> extends AbstractMo
         rewardService.registerHandler(new StatRewardHandler(statService));
         rewardService.registerHandler(new GameObjectRewardHandler(gameObjectService, playerService));
 
-        enrichRewards(configModule.getRebirthConfig(), config -> config.getLevels().values());
-        enrichRewards(configModule.getRebirthConfig(), config -> config.getTalentNodes().values());
-        enrichRewards(configModule.getGuideConfig(), GuideConfig::getStages);
-        enrichRewards(configModule.getQuestConfig(), config -> config.getBranches().stream()
-                .flatMap(branch -> branch.getQuests().stream())
-                .toList());
-
         this.talentService = new TalentService(
                 configModule.getWadaConfigModule().getTalentManagerCustomizer(),
                 rewardService,
@@ -851,6 +844,13 @@ public abstract class SimulatorModule<T extends ConfigModule> extends AbstractMo
                         .onPlayerPressed((player, _) -> WadaAddons.get().getMenuManager().getDonateMenu().open(player))
                         .build()
         );
+
+        enrichRewards(configModule.getRebirthConfig(), config -> config.getLevels().values());
+        enrichRewards(configModule.getRebirthConfig(), config -> config.getTalentNodes().values());
+        enrichRewards(configModule.getGuideConfig(), GuideConfig::getStages);
+        enrichRewards(configModule.getQuestConfig(), config -> config.getBranches().stream()
+                .flatMap(branch -> branch.getQuests().stream())
+                .toList());
 
         IInvoiceService invoiceService = CoreApi.get().getService(IInvoiceService.class);
 

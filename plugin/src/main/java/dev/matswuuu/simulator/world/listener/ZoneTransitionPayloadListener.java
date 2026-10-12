@@ -40,39 +40,43 @@ public class ZoneTransitionPayloadListener implements PayloadListener<ZoneTransi
     @Override
     public void onMessage(@NotNull Player player, @NonNull ZoneTransitionPayload payload) {
         SimulatorPlayer simulatorPlayer = player.getBungeePlayer();
-        SimulatorWorld simulatorWorld = worldService.getWorld(payload.getWorldId()).orElse(null);
+        String worldId = payload.getWorldId();
+        String zoneName = payload.getZoneName();
+        SimulatorWorld simulatorWorld = worldService.getWorld(worldId).orElse(null);
+
         if (simulatorWorld == null) {
             log.warn("Rejected zone transition for unknown world. playerId={}, worldId={}, zoneName={}",
-                    player.getUniqueId(), payload.getWorldId(), payload.getZoneName());
+                    player.getUniqueId(), worldId, zoneName);
             return;
         }
 
         SimulatorWorld currentWorld = simulatorPlayer.getCurrentWorld();
         if (currentWorld == null || !simulatorWorld.getId().equals(currentWorld.getId())) {
             log.warn("Rejected zone transition for wrong world. playerId={}, worldId={}, currentWorldId={}, zoneName={}",
-                    player.getUniqueId(), payload.getWorldId(),
-                    currentWorld == null ? null : currentWorld.getId(), payload.getZoneName());
+                    player.getUniqueId(), worldId,
+                    currentWorld == null ? null : currentWorld.getId(), zoneName);
             return;
         }
 
-        WorldZone zone = simulatorWorld.getMap().getZone(payload.getZoneName()).orElse(null);
-        if (zone == null) {
+        var listener = zoneIntersectionService.getListener(zoneName).orElse(null);
+        if (listener == null) {
             log.warn("Rejected zone transition for unknown zone. playerId={}, worldId={}, zoneName={}",
-                    player.getUniqueId(), payload.getWorldId(), payload.getZoneName());
+                    player.getUniqueId(), worldId, zoneName);
             return;
         }
 
+        WorldZone zone = listener.getZone();
         boolean inside = zone.contains(player.getLocation());
         if (inside != payload.isEntered()) {
             log.warn("Rejected zone transition failing the guard. playerId={}, worldId={}, zoneName={}, entered={}, inside={}",
-                    player.getUniqueId(), payload.getWorldId(), payload.getZoneName(),
+                    player.getUniqueId(), worldId, zoneName,
                     payload.isEntered(), inside);
             return;
         }
 
-        zoneIntersectionService.handleTransition(simulatorPlayer, payload.getZoneName(), payload.isEntered());
+        zoneIntersectionService.handleTransition(simulatorPlayer, zoneName, payload.isEntered());
         log.info("Accepted zone transition. playerId={}, worldId={}, zoneName={}, entered={}",
-                player.getUniqueId(), payload.getWorldId(), payload.getZoneName(), payload.isEntered());
+                player.getUniqueId(), worldId, zoneName, payload.isEntered());
     }
 
 }

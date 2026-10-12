@@ -25,7 +25,9 @@ public class EventPortalZoneListener extends ZoneIntersectionListener<SimulatorP
 
     @Override
     public String getZoneName() {
-        return zone.getName() + zone.getWorld().getUID();
+        return zone.getName()
+                + zone.getWorld().getUID()
+                + zone.getCenter().getBlock().getBlockKey();
     }
 
     @Override

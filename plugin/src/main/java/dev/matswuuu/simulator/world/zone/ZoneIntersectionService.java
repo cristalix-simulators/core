@@ -11,10 +11,7 @@ import org.bukkit.event.Listener;
 import org.bukkit.event.player.PlayerChangedWorldEvent;
 import org.bukkit.event.player.PlayerQuitEvent;
 
-import java.util.HashSet;
-import java.util.List;
-import java.util.Set;
-import java.util.UUID;
+import java.util.*;
 
 @Slf4j
 public class ZoneIntersectionService implements Listener {
@@ -24,6 +21,12 @@ public class ZoneIntersectionService implements Listener {
 
     public ZoneIntersectionService() {
 
+    }
+
+    public Optional<ZoneIntersectionListener<?>> getListener(String zoneName) {
+        return listeners.stream()
+                .filter(listener -> listener.getZoneName().equals(zoneName))
+                .findFirst();
     }
 
     /**
