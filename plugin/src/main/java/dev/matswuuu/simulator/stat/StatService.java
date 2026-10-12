@@ -15,6 +15,7 @@ import java.util.*;
 public class StatService {
 
     private final Set<EnrichingStatsProvider> enrichingProviders = new HashSet<>();
+    private final Set<StatRecalculatedListener<SimulatorPlayer>> statRecalculatedListeners = new HashSet<>();
     private final ConfigSupplier<StatConfig> statConfig;
 
     public StatService(ConfigSupplier<StatConfig> statConfig) {
@@ -46,6 +47,7 @@ public class StatService {
 
         simulatorPlayer.setStatNormalizer(this::getNormalizedValue);
         simulatorPlayer.registerStatProvider(() -> statConfig.get().getDefaultStats());
+        statRecalculatedListeners.forEach(simulatorPlayer::registerStatRecalculatedListener);
     }
 
     private BigNumber getNormalizedValue(Stat stat, BigNumber result) {
@@ -90,6 +92,16 @@ public class StatService {
         hasStats.getRawStats().forEach(this::enrich);
     }
 
+    public void enrich(Stat stat) {
+        getStatDefinition(stat.getName()).ifPresentOrElse(
+                statDefinition -> {
+                    stat.setDisplayName(statDefinition.getDisplayName());
+                    stat.setTextDisplay(statDefinition.getTextDisplay());
+                },
+                () -> log.warn("No stat found for name: {}", stat.getName())
+        );
+    }
+
     /**
      * Brings a loaded game object's stored stats back onto its definition: clamped to the range the
      * definition rolls them from, then enriched from {@code stat.yml}.
@@ -124,14 +136,8 @@ public class StatService {
         enrich(hasStats);
     }
 
-    public void enrich(Stat stat) {
-        getStatDefinition(stat.getName()).ifPresentOrElse(
-                statDefinition -> {
-                    stat.setDisplayName(statDefinition.getDisplayName());
-                    stat.setTextDisplay(statDefinition.getTextDisplay());
-                },
-                () -> log.warn("No stat found for name: {}", stat.getName())
-        );
+    public void registerStatRecalculatedListener(StatRecalculatedListener<SimulatorPlayer> listener) {
+        statRecalculatedListeners.add(listener);
     }
 
 }

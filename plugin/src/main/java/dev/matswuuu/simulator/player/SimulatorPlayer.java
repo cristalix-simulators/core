@@ -60,7 +60,7 @@ public abstract class SimulatorPlayer implements
 
     private Map<String, Stat> stats = new HashMap<>();
     private Set<StatProvider> statProviders = new HashSet<>();
-    private Set<StatRecalculatedListener<?>> statRecalculatedListeners = new HashSet<>();
+    private Set<StatRecalculatedListener<SimulatorPlayer>> statRecalculatedListeners = new HashSet<>();
     private Map<String, BigNumber> statValueCache = new Object2ObjectOpenHashMap<>();
     private StatNormalizer statNormalizer = (stat, _) -> new BigNumber(stat.getValue());
 
@@ -119,8 +119,8 @@ public abstract class SimulatorPlayer implements
         statProviders.add(statProvider);
     }
 
-    public void registerStatRecalculatedListener(StatRecalculatedListener<?> statRecalculatedListener) {
-        statRecalculatedListeners.add(statRecalculatedListener);
+    public void registerStatRecalculatedListener(StatRecalculatedListener<SimulatorPlayer> listener) {
+        statRecalculatedListeners.add(listener);
     }
 
     public void invalidateStatCache() {
@@ -138,7 +138,6 @@ public abstract class SimulatorPlayer implements
         return stats.containsKey(statName);
     }
 
-    @SuppressWarnings("unchecked")
     @Override
     public BigNumber getStatValue(String statName) {
         BigNumber cached = statValueCache.get(statName);
@@ -163,8 +162,7 @@ public abstract class SimulatorPlayer implements
         BigNumber value = statNormalizer.getNormalizedValue(baseStat, new BigNumber(result));
         statValueCache.put(statName, value);
 
-        statRecalculatedListeners.forEach(listener ->
-                ((StatRecalculatedListener<SimulatorPlayer>) listener).onRecalculated(this, baseStat, value));
+        statRecalculatedListeners.forEach(listener -> listener.onRecalculated(this, baseStat, value));
 
         return value;
     }

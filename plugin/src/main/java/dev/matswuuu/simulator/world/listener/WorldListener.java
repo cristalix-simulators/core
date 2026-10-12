@@ -9,12 +9,14 @@ import dev.matswuuu.simulator.world.SimulatorWorldService;
 import dev.matswuuu.simulator.world.payload.WorldZonesPayload;
 import dev.matswuuu.simulator.world.payload.ZoneData;
 import dev.matswuuu.simulator.world.zone.ZoneDataMapper;
+import dev.matswuuu.simulator.world.zone.ZoneIntersectionService;
 import lombok.extern.slf4j.Slf4j;
 import org.bukkit.World;
 import org.bukkit.entity.Player;
 import org.bukkit.event.EventHandler;
 import org.bukkit.event.Listener;
 import org.bukkit.event.player.PlayerChangedWorldEvent;
+import org.bukkit.event.player.PlayerJoinEvent;
 import org.bukkit.event.player.PlayerMoveEvent;
 
 import java.util.List;
@@ -23,11 +25,26 @@ import java.util.List;
 public class WorldListener implements Listener {
 
     private final SimulatorWorldService worldService;
+    private final ZoneIntersectionService zoneIntersectionService;
     private final MessageService messageService;
 
-    public WorldListener(SimulatorWorldService worldService, MessageService messageService) {
+    public WorldListener(SimulatorWorldService worldService,
+                         ZoneIntersectionService zoneIntersectionService,
+                         MessageService messageService) {
         this.worldService = worldService;
+        this.zoneIntersectionService = zoneIntersectionService;
         this.messageService = messageService;
+    }
+
+    @EventHandler
+    public void onPlayerJoin(PlayerJoinEvent event) {
+        Player player = event.getPlayer();
+        SimulatorPlayer simulatorPlayer = player.getBungeePlayer();
+        SimulatorWorld simulatorWorld = simulatorPlayer.getCurrentWorld();
+        if (simulatorWorld == null) {
+            simulatorWorld = worldService.getWorld(player.getWorld()).orElse(null);
+            simulatorPlayer.setCurrentWorld(simulatorWorld);
+        }
     }
 
     @EventHandler
@@ -46,12 +63,7 @@ public class WorldListener implements Listener {
     public void onModLoaded(ModLoadedEvent event) {
         Player player = event.getPlayer();
         SimulatorPlayer simulatorPlayer = player.getBungeePlayer();
-        SimulatorWorld simulatorWorld = simulatorPlayer.getCurrentWorld();
-        if (simulatorWorld == null) {
-            simulatorWorld = worldService.getWorld(player.getWorld()).orElse(null);
-            simulatorPlayer.setCurrentWorld(simulatorWorld);
-        }
-        sendZones(player, simulatorWorld);
+        sendZones(player, simulatorPlayer.getCurrentWorld());
     }
 
     @EventHandler
@@ -69,7 +81,10 @@ public class WorldListener implements Listener {
         if (simulatorWorld == null) {
             return;
         }
-        List<ZoneData> zones = simulatorWorld.getMap().getZones().values().stream()
+
+        World world = simulatorWorld.getMap().getWorld();
+        List<ZoneData> zones = zoneIntersectionService.getZones().stream()
+                .filter(zone -> zone.getWorld() == world)
                 .map(ZoneDataMapper::from)
                 .toList();
         var payload = new WorldZonesPayload(simulatorWorld.getId(), zones);

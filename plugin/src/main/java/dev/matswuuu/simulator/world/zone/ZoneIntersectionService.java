@@ -1,6 +1,8 @@
 package dev.matswuuu.simulator.world.zone;
 
 import dev.matswuuu.simulator.player.SimulatorPlayer;
+import dev.matswuuu.simulator.world.payload.ZoneData;
+import dev.matswuuu.world.zone.WorldZone;
 import lombok.extern.slf4j.Slf4j;
 import org.bukkit.entity.Player;
 import org.bukkit.event.EventHandler;
@@ -9,6 +11,7 @@ import org.bukkit.event.player.PlayerChangedWorldEvent;
 import org.bukkit.event.player.PlayerQuitEvent;
 
 import java.util.HashSet;
+import java.util.List;
 import java.util.Set;
 import java.util.UUID;
 
@@ -16,6 +19,12 @@ import java.util.UUID;
 public class ZoneIntersectionService implements Listener {
 
     private final Set<ZoneIntersectionListener<?>> listeners = new HashSet<>();
+
+    public List<WorldZone> getZones() {
+        return listeners.stream()
+                .map(ZoneIntersectionListener::getZone)
+                .toList();
+    }
 
     /**
      * Applies a client-reported zone transition after the caller verified it.
@@ -67,7 +76,7 @@ public class ZoneIntersectionService implements Listener {
 
     @EventHandler
     public void onPlayerQuit(PlayerQuitEvent event) {
-        forget(event.getPlayer(), event.getPlayer().getUniqueId());
+        forget(event.getPlayer());
     }
 
     /**
@@ -79,14 +88,17 @@ public class ZoneIntersectionService implements Listener {
      */
     @EventHandler
     public void onPlayerChangedWorld(PlayerChangedWorldEvent event) {
-        forget(event.getPlayer(), event.getPlayer().getUniqueId());
+        forget(event.getPlayer());
     }
 
     @SuppressWarnings({"rawtypes", "unchecked"})
-    private void forget(Player player, UUID playerId) {
+    private void forget(Player player) {
+        UUID playerId = player.getUniqueId();
         SimulatorPlayer simulatorPlayer = player.getBungeePlayer();
+        if (simulatorPlayer == null) return;
+
         for (ZoneIntersectionListener listener : listeners) {
-            if (listener.getPlayersInZone().remove(playerId) && simulatorPlayer != null) {
+            if (listener.getPlayersInZone().remove(playerId)) {
                 listener.onExit(simulatorPlayer);
             }
         }

@@ -368,7 +368,7 @@ public abstract class SimulatorModule<T extends ConfigModule> extends AbstractMo
         pluginManager.registerEvents(new RebirthTalentListener(talentService), plugin);
         pluginManager.registerEvents(new PlayerChatListener(IRealmService.get(), coreApi.getSocketClient(), chatService), plugin);
 
-        pluginManager.registerEvents(new WorldListener(worldService, messageService), plugin);
+        pluginManager.registerEvents(new WorldListener(worldService, zoneIntersectionService, messageService), plugin);
         pluginManager.registerEvents(new PlayerInteractLootBoxEventListener(lootBoxService, lootBoxMenu), plugin);
         pluginManager.registerEvents(new PlayerDonateEventListener(donateService, donateButtonManager), plugin);
 
@@ -715,7 +715,9 @@ public abstract class SimulatorModule<T extends ConfigModule> extends AbstractMo
         settingsService.registerUpdateHandler(new PetSettingsHandler(messageService));
         settingsService.registerUpdateHandler(new AuraSettingsHandler());
         settingsService.registerUpdateHandler(visibilityService);
-        settingsService.registerUpdateHandler(new SpeedSettingsHandler());
+        SpeedSettingsHandler speedSettingsHandler = new SpeedSettingsHandler();
+        settingsService.registerUpdateHandler(speedSettingsHandler);
+        statService.registerStatRecalculatedListener(speedSettingsHandler);
         settingsService.registerUpdateHandler(decorativeBlockService);
 
         this.playerStatisticsService = new PlayerStatisticsService();

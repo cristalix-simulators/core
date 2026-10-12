@@ -16,23 +16,16 @@ import org.bukkit.entity.Player;
 @Slf4j
 public class EventPortalZoneListener extends ZoneIntersectionListener<SimulatorPlayer> {
 
-    private final WorldZone zone;
     private final EventMenu eventMenu;
 
     public EventPortalZoneListener(WorldZone zone, EventMenu eventMenu) {
-        this.zone = zone;
+        super(zone);
         this.eventMenu = eventMenu;
     }
 
     @Override
     public String getZoneName() {
         return zone.getName() + zone.getWorld().getUID();
-    }
-
-    @Override
-    public boolean isIntersecting(SimulatorPlayer simulatorPlayer) {
-        Player player = simulatorPlayer.getPlayer();
-        return player != null && zone.contains(player.getLocation());
     }
 
     @Override
