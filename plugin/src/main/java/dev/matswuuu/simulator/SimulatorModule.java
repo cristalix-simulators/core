@@ -84,6 +84,7 @@ import dev.matswuuu.simulator.game.resource.GameResourceFactory;
 import dev.matswuuu.simulator.game.resource.command.AddResourceCommand;
 import dev.matswuuu.simulator.game.resource.config.GameResourceDefinition;
 import dev.matswuuu.simulator.guide.GuideMenu;
+import dev.matswuuu.simulator.guide.config.GuideConfig;
 import dev.matswuuu.simulator.guide.GuideRequirementContext;
 import dev.matswuuu.simulator.guide.GuideService;
 import dev.matswuuu.simulator.guide.LocationRequirementStageHandler;
@@ -123,7 +124,6 @@ import dev.matswuuu.simulator.lootbox.listener.RollLootBoxPayloadListener;
 import dev.matswuuu.simulator.menu.MenuService;
 import dev.matswuuu.simulator.menu.RemoteMenu;
 import dev.matswuuu.simulator.menu.command.RemoteMenuCommand;
-import dev.matswuuu.simulator.notification.NotificationService;
 import dev.matswuuu.simulator.permission.PermissionListener;
 import dev.matswuuu.simulator.permission.PermissionService;
 import dev.matswuuu.simulator.pet.Pet;
@@ -159,16 +159,19 @@ import dev.matswuuu.simulator.quest.QuestMenu;
 import dev.matswuuu.simulator.quest.QuestRequirementContext;
 import dev.matswuuu.simulator.quest.QuestRequirementCompletedListener;
 import dev.matswuuu.simulator.quest.QuestService;
+import dev.matswuuu.simulator.quest.config.QuestConfig;
 import dev.matswuuu.simulator.quest.command.QuestCommand;
 import dev.matswuuu.simulator.quest.listener.ClaimQuestPayloadListener;
 import dev.matswuuu.simulator.quest.listener.PlayerFlexibleNpcInteractQuestEventListener;
 import dev.matswuuu.simulator.quest.payload.QuestHudPayload;
 import dev.matswuuu.simulator.rebirth.RebirthMenu;
 import dev.matswuuu.simulator.rebirth.RebirthService;
+import dev.matswuuu.simulator.rebirth.config.RebirthConfig;
 import dev.matswuuu.simulator.rebirth.command.RebirthCommand;
 import dev.matswuuu.simulator.rebirth.listener.PlayerFlexibleNpcInteractRebirthEventListener;
 import dev.matswuuu.simulator.rebirth.listener.PlayerRebornPayloadListener;
 import dev.matswuuu.simulator.resourcepack.ResourcePackService;
+import dev.matswuuu.simulator.reward.HasRewards;
 import dev.matswuuu.simulator.reward.StatRewardEnrichingProvider;
 import dev.matswuuu.simulator.settings.AuraSettingsHandler;
 import dev.matswuuu.simulator.settings.PlayerSettingsService;
@@ -255,6 +258,7 @@ import java.util.Collection;
 import java.util.List;
 import java.util.Set;
 import java.util.concurrent.TimeUnit;
+import java.util.function.Function;
 import java.util.stream.Collectors;
 
 @Slf4j
@@ -462,6 +466,12 @@ public abstract class SimulatorModule<T extends ConfigModule> extends AbstractMo
         });
     }
 
+    protected <C> void enrichRewards(ConfigSupplier<C> config,
+                                     Function<C, Collection<? extends HasRewards>> function) {
+        rewardService.enrich(function.apply(config.get()));
+        config.onReload(c -> rewardService.enrich(function.apply(c)));
+    }
+
     @Override
     public void preInit() {
         GameObject.REGISTRY.registerSubtype(GameResource.TYPE, GameResource.class);
@@ -661,8 +671,15 @@ public abstract class SimulatorModule<T extends ConfigModule> extends AbstractMo
         guideService.registerStageHandler(new TalkWithNpcStageHandler());
         Bukkit.getScheduler().runTaskTimer(plugin, guideService::updateAllProgress, 0, 20);
 
-        rewardService.registerHandler(new StatRewardHandler());
+        rewardService.registerHandler(new StatRewardHandler(statService));
         rewardService.registerHandler(new GameObjectRewardHandler(gameObjectService, playerService));
+
+        enrichRewards(configModule.getRebirthConfig(), config -> config.getLevels().values());
+        enrichRewards(configModule.getRebirthConfig(), config -> config.getTalentNodes().values());
+        enrichRewards(configModule.getGuideConfig(), GuideConfig::getStages);
+        enrichRewards(configModule.getQuestConfig(), config -> config.getBranches().stream()
+                .flatMap(branch -> branch.getQuests().stream())
+                .toList());
 
         this.talentService = new TalentService(
                 configModule.getWadaConfigModule().getTalentManagerCustomizer(),

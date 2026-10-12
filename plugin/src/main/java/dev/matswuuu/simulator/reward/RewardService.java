@@ -7,6 +7,7 @@ import org.jetbrains.annotations.Nullable;
 
 import java.util.Collection;
 import java.util.HashSet;
+import java.util.Optional;
 import java.util.Set;
 
 public class RewardService {
@@ -33,6 +34,17 @@ public class RewardService {
                 ));
     }
 
+    @SuppressWarnings("rawtypes")
+    private RewardHandler findHandler(Reward reward) {
+        return handlers.stream()
+                .filter(handler -> handler.supports(reward))
+                .findFirst()
+                .map(handler -> (RewardHandler) handler)
+                .orElseThrow(() -> new IllegalStateException(
+                        "No RewardHandler was found for %s".formatted(reward.getClass())
+                ));
+    }
+
     public void reward(Collection<Reward> rewards, RewardTarget target) {
         for (Reward reward : rewards) {
             findHandler(target, reward).reward(target, reward);
@@ -41,6 +53,19 @@ public class RewardService {
 
     public void reward(HasRewards hasRewards, RewardTarget target) {
         reward(hasRewards.getRewards(), target);
+    }
+
+    @SuppressWarnings("unchecked")
+    public void enrich(HasRewards hasRewards) {
+        for (Reward reward : hasRewards.getRewards()) {
+            findHandler(reward).enrich(reward);
+        }
+    }
+
+    public void enrich(Collection<? extends HasRewards> hasRewards) {
+        for (HasRewards hasReward : hasRewards) {
+            enrich(hasReward);
+        }
     }
 
     /**
