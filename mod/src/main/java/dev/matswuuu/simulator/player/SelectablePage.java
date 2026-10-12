@@ -30,6 +30,7 @@ import gg.cristalix.enginex.math.V3;
 import lombok.Setter;
 
 import java.util.*;
+import java.util.function.Function;
 import java.util.stream.Collectors;
 
 public abstract class SelectablePage<T extends GameObject> extends InventoryPage {
@@ -56,6 +57,8 @@ public abstract class SelectablePage<T extends GameObject> extends InventoryPage
     private boolean deletionEnabled = true;
     @Setter
     private boolean lockEnabled = true;
+    @Setter
+    private Function<T, Boolean> deletableFilter = item -> true;
 
     private int maxSelected = -1;
     private int totalCount = -1;
@@ -189,6 +192,10 @@ public abstract class SelectablePage<T extends GameObject> extends InventoryPage
 
     public boolean isDeletionEnabled() {
         return isPlayerInteractionEnabled() && deletionEnabled;
+    }
+
+    public boolean isDeletable(T item) {
+        return deletableFilter.apply(item);
     }
 
     public void setDeletionEnabled(boolean deletionEnabled) {

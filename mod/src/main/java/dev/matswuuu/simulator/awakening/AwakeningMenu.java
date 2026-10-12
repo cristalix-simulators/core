@@ -112,11 +112,15 @@ public class AwakeningMenu extends AbstractMenu {
         catalystToggle.registerEvent(ToggleUpdateEvent.class, event -> {
             if (event.getStatus() == Toggle.Status.ON && catalyst == null) {
                 Animation.stop(catalystToggle);
+                catalystToggle.setOutlineColor(null);
                 catalystToggle.setInteractive(true);
                 catalystToggle.setStatusInstant(false, false);
 
                 donateModal.load("awakening-protection-catalyst");
-                donateModal.setOnSuccessPurchase(() -> catalystToggle.setStatusInstant(true));
+                donateModal.setOnSuccessPurchase(() -> {
+                    this.catalyst = new AwakeningProtectionCatalyst();
+                    catalystToggle.setStatusInstant(true);
+                });
                 donateModal.open();
             }
         });
@@ -286,6 +290,8 @@ public class AwakeningMenu extends AbstractMenu {
             donateModal.open();
             return;
         }
+
+        buyButton.setActiveInstant(false);
 
         AwakeningMenuPayload payload = new AwakeningMenuPayload();
         payload.setMachineId(machineId);

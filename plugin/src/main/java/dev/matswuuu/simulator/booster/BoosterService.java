@@ -103,7 +103,8 @@ public class BoosterService {
         Wada.get().getBoosterManager().setSettings(settings);
     }
 
-    private void broadcastBoosterEnable(Collection<Player> players, gg.cristalix.wada.component.booster.data.Booster booster) {
+    private void broadcastBoosterEnable(Collection<Player> players,
+                                        gg.cristalix.wada.component.booster.data.Booster booster) {
         for (Player player : players) {
             new ModTransfer()
                     .writeByte(3)

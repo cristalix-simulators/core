@@ -9,6 +9,7 @@ import dev.matswuuu.simulator.game.GameObject;
 import dev.matswuuu.simulator.number.BigNumber;
 import dev.matswuuu.simulator.rare.HasRarity;
 import gg.cristalix.enginex.animation.Animation;
+import gg.cristalix.enginex.color.palette.ButtonColor;
 import gg.cristalix.enginex.color.palette.Palette;
 import gg.cristalix.enginex.element.Text;
 import gg.cristalix.enginex.element.button.Button;
@@ -26,6 +27,10 @@ import org.lwjgl.input.Keyboard;
 import org.lwjgl.input.Mouse;
 
 public class SelectableItemElement<T extends GameObject> extends Button {
+
+    private final static ButtonColor BUTTON_COLOR = HasRarityElement.COLOR
+            .withNonActiveColor(Palette.GREEN_62)
+            .withNonActiveOutlineColor(Palette.getOutlineColor(Palette.GREEN_62));
 
     private final CompoundDisplay display;
     private final SelectablePage<T> page;
@@ -57,11 +62,7 @@ public class SelectableItemElement<T extends GameObject> extends Button {
                 .setEnabled(false);
 
         setOutlineGradientHeight(0.6);
-        setButtonColor(
-                HasRarityElement.COLOR
-                        .withNonActiveColor(Palette.GREEN_62)
-                        .withNonActiveOutlineColor(Palette.getOutlineColor(Palette.GREEN_62))
-        );
+        setButtonColor(BUTTON_COLOR);
         setSize(new V3(68, 68));
         addChild(display, lockText, quantityText);
 
@@ -77,7 +78,7 @@ public class SelectableItemElement<T extends GameObject> extends Button {
             updateColor();
 
             if (Keyboard.isKeyDown(Keyboard.KEY_LSHIFT) && Mouse.isButtonDown(1) && event.isHover()) {
-                if (page.isDeletionEnabled()) {
+                if (page.isDeletionEnabled() && page.isDeletable(item)) {
                     setMarkedForDeletion(!isMarkedForDeletion());
                     page.updateDeleteButton();
                 }
@@ -105,7 +106,7 @@ public class SelectableItemElement<T extends GameObject> extends Button {
                     }
                     break;
                 case 1:
-                    if (page.isDeletionEnabled()) {
+                    if (page.isDeletionEnabled() && page.isDeletable(item)) {
                         setMarkedForDeletion(!isMarkedForDeletion());
                         page.updateDeleteButton();
                         return;
@@ -161,7 +162,6 @@ public class SelectableItemElement<T extends GameObject> extends Button {
     public void setSelected(boolean selected) {
         this.selected = selected;
         setActiveInstant(!selected);
-        setOutlineGradientHeight(selected ? 0 : 0.6);
     }
 
     public void setLocked(boolean locked) {
@@ -177,7 +177,7 @@ public class SelectableItemElement<T extends GameObject> extends Button {
         if (markedForDeletion) {
             setButtonColorInstant(AbstractMenu.REMOVE_BUTTON);
         } else {
-            setButtonColorInstant(HasRarityElement.COLOR);
+            setButtonColorInstant(BUTTON_COLOR);
         }
     }
 

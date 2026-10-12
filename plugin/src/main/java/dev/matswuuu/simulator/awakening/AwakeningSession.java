@@ -11,6 +11,10 @@ record AwakeningSession(
         AwakeningTarget target,
         Set<GuardianBeam> beams,
         WorldDisplay lazer,
-        List<BukkitTask> tasks
+        List<BukkitTask> tasks,
+        long endTime
 ) {
+    boolean isActive() {
+        return System.currentTimeMillis() < endTime;
+    }
 }

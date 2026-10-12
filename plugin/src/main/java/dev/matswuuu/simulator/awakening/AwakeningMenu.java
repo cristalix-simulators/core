@@ -2,6 +2,7 @@ package dev.matswuuu.simulator.awakening;
 
 import dev.matswuuu.message.MessageService;
 import dev.matswuuu.simulator.awakening.config.AwakeningMachine;
+import dev.matswuuu.simulator.menu.MenuService;
 import dev.matswuuu.simulator.player.SimulatorPlayer;
 import dev.matswuuu.simulator.player.SimulatorPlayerService;
 import lombok.extern.slf4j.Slf4j;
@@ -30,12 +31,7 @@ public class AwakeningMenu {
         AwakeningMachine machine = awakeningService.getMachine(machineId)
                 .orElseThrow(() -> new IllegalStateException("AwakeningMachine not found for: %s".formatted(machineId)));
         playerService.getResources(simulatorPlayer, Set.of("rezonit"))
-                .whenComplete((resources, throwable) -> {
-                    if (throwable != null) {
-                        log.error("Failed to get player resources", throwable);
-                        return;
-                    }
-
+                .thenAccept(resources -> {
                     Map<String, String> categories = new HashMap<>();
                     for (String type : machine.getObjectTypes()) {
                         categories.put(type, type);
@@ -54,6 +50,10 @@ public class AwakeningMenu {
                     payload.setRezonitPrice(machine.getRezonitPrice());
                     payload.setCatalyst(catalyst.orElse(null));
                     messageService.send(simulatorPlayer.getPlayer(), AwakeningMenuPayload.OPEN_MENU, payload);
+                })
+                .exceptionally(e -> {
+                    log.error("Failed to get player resources", e);
+                    return null;
                 });
     }
 

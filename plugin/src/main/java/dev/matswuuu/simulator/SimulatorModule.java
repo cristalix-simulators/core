@@ -549,7 +549,7 @@ public abstract class SimulatorModule<T extends ConfigModule> extends AbstractMo
         this.statService = new StatService(configModule.getStatConfig());
         this.gameObjectService = new GameObjectService();
 
-        this.awakeningService = new AwakeningService(visualObjectService, plugin, configModule.getAwakeningConfig(), requirementService);
+        this.awakeningService = new AwakeningService(visualObjectService, requirementService, menuService, plugin, configModule.getAwakeningConfig());
 
         gameObjectService.registerFactory(new GameResourceFactory());
         gameObjectService.registerFactory(new BoosterItemFactory(statService));
