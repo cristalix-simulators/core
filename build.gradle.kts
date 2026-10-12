@@ -23,6 +23,12 @@ val publishedModules = listOf(
 allprojects {
     group = "dev.matswuuu.simulator"
     version = "1.0.1-SNAPSHOT"
+
+    configurations.configureEach {
+        resolutionStrategy {
+            cacheChangingModulesFor(0, "seconds")
+        }
+    }
 }
 
 subprojects {

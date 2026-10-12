@@ -5,6 +5,7 @@ import dev.matswuuu.simulator.world.config.AbstractWorldDefinition;
 import dev.matswuuu.simulator.world.config.MapProperties;
 import dev.matswuuu.world.BaseWorld;
 import net.minecraft.server.v1_12_R1.BlockPosition;
+import net.minecraft.server.v1_12_R1.IBlockData;
 import net.minecraft.server.v1_12_R1.MinecraftServer;
 import net.minecraft.server.v1_12_R1.PacketPlayOutBlockChange;
 import net.minecraft.server.v1_12_R1.PacketPlayOutMapChunk;
@@ -23,6 +24,7 @@ import java.util.stream.IntStream;
 public class WorldLoader {
 
     private final IMapService mapService;
+    private DecorativeBlockService decorativeBlockService;
 
     public WorldLoader(IMapService mapService) {
         this.mapService = mapService;
@@ -43,19 +45,34 @@ public class WorldLoader {
         ProtocolInjector.getInstance().register(PacketPlayOutBlockChange.class, event -> {
             Player player = event.getPlayer();
             CustomWorldHolder worldHolder = player.getBungeePlayer();
-            UUID worldId = player.getWorld().getUID();
-            Optional<CustomWorldData> worldData = worldHolder.getWorldData(worldId);
-            if (worldData.isEmpty()) {
-                return;
+            PacketPlayOutBlockChange packet = event.getPacket();
+
+            boolean overridden = false;
+            if (worldHolder != null) {
+                UUID worldId = player.getWorld().getUID();
+                Optional<CustomWorldData> worldData = worldHolder.getWorldData(worldId);
+                if (worldData.isPresent()) {
+                    BlockPosition pos = BlockPosition.fromLong(packet.positionKey);
+                    Optional<IBlockData> override = worldData.get()
+                            .getBlock(WorldUtils.getBlockKey(pos))
+                            .map(CustomBlockData::getBlockData);
+                    if (override.isPresent()) {
+                        packet.block = override.get();
+                        overridden = true;
+                    }
+                }
             }
 
-            PacketPlayOutBlockChange packet = event.getPacket();
-            BlockPosition pos = BlockPosition.fromLong(packet.positionKey);
-            worldData.get()
-                    .getBlock(WorldUtils.getBlockKey(pos))
-                    .map(CustomBlockData::getBlockData)
-                    .ifPresent(blockData -> packet.block = blockData);
+            // An explicit fake block always wins. Everything else a hiding player sees
+            // as air must stay air, or every interact would pop one decorative block back.
+            if (!overridden && decorativeBlockService != null && worldHolder != null) {
+                packet.block = decorativeBlockService.maybeHide(worldHolder, packet.block);
+            }
         }, 0);
+    }
+
+    public void setDecorativeBlockService(DecorativeBlockService decorativeBlockService) {
+        this.decorativeBlockService = decorativeBlockService;
     }
 
     public void unloadDefaultWorlds() {
@@ -110,15 +127,19 @@ public class WorldLoader {
 
             UUID worldId = chunk.getWorld().getWorld().getUID();
             Optional<CustomWorldData> worldData = customWorldHolder.getWorldData(worldId);
-            if (worldData.isEmpty()) {
-                return new PacketPlayOutMapChunk(chunk, flags);
+            net.minecraft.server.v1_12_R1.Chunk toSend = chunk;
+            if (worldData.isPresent()) {
+                long chunkKey = WorldUtils.getChunkKey(chunk.locX, chunk.locZ);
+                Optional<CustomChunkData> chunkData = worldData.get().getChunk(chunkKey);
+                if (chunkData.isPresent()) {
+                    toSend = chunkData.get().copyChunkWithOverrides(chunk);
+                }
             }
 
-            long chunkKey = WorldUtils.getChunkKey(chunk.locX, chunk.locZ);
-            return worldData.get()
-                    .getChunk(chunkKey)
-                    .map(data -> new PacketPlayOutMapChunk(data.copyChunkWithOverrides(chunk), flags))
-                    .orElseGet(() -> new PacketPlayOutMapChunk(chunk, flags));
+            if (decorativeBlockService != null) {
+                toSend = decorativeBlockService.filterChunk(customWorldHolder, toSend);
+            }
+            return new PacketPlayOutMapChunk(toSend, flags);
         };
     }
 

@@ -46,6 +46,10 @@ public class SimulatorWorldService {
         worldLoader.unloadDefaultWorlds();
     }
 
+    public void setDecorativeBlockService(DecorativeBlockService decorativeBlockService) {
+        worldLoader.setDecorativeBlockService(decorativeBlockService);
+    }
+
     private void loadWorlds(WorldConfig worldConfig) {
         worldLoader.loadWorlds(worldConfig.getWorlds(), (index, map, worldDefinition) -> {
             String id = worldDefinition.getId();

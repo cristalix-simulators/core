@@ -65,6 +65,7 @@ public abstract class SimulatorPlayer implements
     private Map<String, BigNumber> statValueCache = new Object2ObjectOpenHashMap<>();
     private StatNormalizer statNormalizer = (stat, _) -> new BigNumber(stat.getValue());
     private Map<UUID, CustomWorldData> worldDataMap = new HashMap<>();
+    private boolean decorativeBlocksHidden;
     private Set<Perk> perks = new HashSet<>();
 
     protected SimulatorPlayer(UUID id) {

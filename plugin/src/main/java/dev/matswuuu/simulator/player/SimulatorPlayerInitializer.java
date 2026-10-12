@@ -36,6 +36,7 @@ import gg.cristalix.wada.Wada;
 import gg.cristalix.wada.component.keybinding.data.KeyBinding;
 import lombok.Getter;
 import lombok.extern.slf4j.Slf4j;
+import net.minecraft.server.v1_12_R1.EntityPlayer;
 import org.bukkit.GameMode;
 import org.bukkit.Location;
 import org.bukkit.attribute.Attribute;
@@ -169,6 +170,9 @@ public abstract class SimulatorPlayerInitializer<T extends SimulatorPlayer> {
         player.setHealth(player.getAttribute(Attribute.GENERIC_MAX_HEALTH).getValue());
         player.setFoodLevel(20);
         player.setGameMode(GameMode.ADVENTURE);
+
+        EntityPlayer entityPlayer = PlayerUtils.getPlayer(player);
+        entityPlayer.checkMove = false;
 
         if (!teleportFromQueue(simulatorPlayer)) {
             worldService.teleport(simulatorPlayer, worldService.getStartingWorld());

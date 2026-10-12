@@ -204,6 +204,8 @@ import dev.matswuuu.simulator.visual.worlddisplay.WorldDisplayManager;
 import dev.matswuuu.simulator.whitelist.WhitelistService;
 import dev.matswuuu.simulator.whitelist.listener.WhitelistListener;
 import dev.matswuuu.simulator.world.SimulatorWorldService;
+import dev.matswuuu.simulator.world.CustomBlockService;
+import dev.matswuuu.simulator.world.DecorativeBlockService;
 import dev.matswuuu.simulator.world.TeleportWorldMenu;
 import dev.matswuuu.simulator.world.WorldRequirementContext;
 import dev.matswuuu.simulator.world.command.GetWorldObjectsCommand;
@@ -271,6 +273,8 @@ public abstract class SimulatorModule<T extends ConfigModule> extends AbstractMo
     protected WhitelistService whitelistService;
     protected DonateService donateService;
     protected SimulatorWorldService worldService;
+    protected CustomBlockService customBlockService;
+    protected DecorativeBlockService decorativeBlockService;
     protected ZoneIntersectionService zoneIntersectionService;
     protected FakeMiningService fakeMiningService;
     protected ResourcePackService resourcePackService;
@@ -513,6 +517,10 @@ public abstract class SimulatorModule<T extends ConfigModule> extends AbstractMo
 
         this.worldService = new SimulatorWorldService(plugin, mapService, configModule.getWorldConfig(), requirementService);
         worldService.registerEntityProvider(new NpcEntityProvider());
+        this.customBlockService = new CustomBlockService();
+        this.decorativeBlockService = new DecorativeBlockService(configModule.getDecorativeBlockConfig());
+        worldService.setDecorativeBlockService(decorativeBlockService);
+        customBlockService.setDecorativeBlockService(decorativeBlockService);
         this.zoneIntersectionService = new ZoneIntersectionService();
         Bukkit.getScheduler().runTaskTimer(plugin, zoneIntersectionService::updateStates, 0, 4);
         this.fakeMiningService = new FakeMiningService();
@@ -693,6 +701,7 @@ public abstract class SimulatorModule<T extends ConfigModule> extends AbstractMo
         settingsService.registerUpdateHandler(new AuraSettingsHandler());
         settingsService.registerUpdateHandler(visibilityService);
         settingsService.registerUpdateHandler(new SpeedSettingsHandler());
+        settingsService.registerUpdateHandler(decorativeBlockService);
 
         this.playerStatisticsService = new PlayerStatisticsService();
         Bukkit.getScheduler().runTaskTimer(plugin, () -> playerStatisticsService.updatePlaytime(1000), 0, 20);

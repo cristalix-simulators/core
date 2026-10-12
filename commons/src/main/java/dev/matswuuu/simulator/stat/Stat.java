@@ -76,7 +76,7 @@ public abstract class Stat implements Comparable<Stat> {
     }
 
     public String getWithName() {
-        return displayName + " " + getColor() + getDisplayValue();
+        return displayName + " " + getColor() + getDisplayValue() + "§r";
     }
 
 }

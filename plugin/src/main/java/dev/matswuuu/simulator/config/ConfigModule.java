@@ -29,6 +29,7 @@ import dev.matswuuu.simulator.visual.text.VisualTextConfig;
 import dev.matswuuu.simulator.visual.tutorial.TutorialButtonConfig;
 import dev.matswuuu.simulator.visual.worlddisplay.WorldDisplayConfig;
 import dev.matswuuu.simulator.world.config.WorldConfig;
+import dev.matswuuu.simulator.world.config.DecorativeBlockConfig;
 import lombok.Getter;
 import tools.jackson.databind.ObjectMapper;
 
@@ -44,6 +45,7 @@ public abstract class ConfigModule extends BaseConfigModule {
     private ConfigSupplier<VipConfig> vipConfig;
     private ConfigSupplier<LeaderboardConfig> leaderboardConfig;
     private ConfigSupplier<WorldConfig> worldConfig;
+    private ConfigSupplier<DecorativeBlockConfig> decorativeBlockConfig;
     private ConfigSupplier<InventoryConfig> inventoryConfig;
     private ConfigSupplier<LootBoxConfig> lootBoxConfig;
     private ConfigSupplier<StatConfig> statConfig;
@@ -95,6 +97,7 @@ public abstract class ConfigModule extends BaseConfigModule {
         this.vipConfig = service.registerConfig(VipConfig.class, "simulator.donate.vip");
         this.leaderboardConfig = service.registerConfig(LeaderboardConfig.class, "simulator.leaderboard");
         this.worldConfig = service.registerConfig(WorldConfig.class, "simulator.world");
+        this.decorativeBlockConfig = service.registerConfig(DecorativeBlockConfig.class, "simulator.decorativeBlocks");
         this.inventoryConfig = service.registerConfig(InventoryConfig.class, "simulator.inventory");
         this.lootBoxConfig = service.registerConfig(LootBoxConfig.class, "simulator.lootBox");
         this.statConfig = service.registerConfig(StatConfig.class, "simulator.stat");
