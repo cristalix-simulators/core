@@ -83,9 +83,9 @@ public class WorldListener implements Listener {
         }
 
         World world = simulatorWorld.getMap().getWorld();
-        List<ZoneData> zones = zoneIntersectionService.getZones().stream()
-                .filter(zone -> zone.getWorld() == world)
-                .map(ZoneDataMapper::from)
+        List<ZoneData> zones = zoneIntersectionService.getListeners().stream()
+                .filter(listener -> listener.getZone().getWorld() == world)
+                .map(listener -> ZoneDataMapper.from(listener.getZoneName(), listener.getZone()))
                 .toList();
         var payload = new WorldZonesPayload(simulatorWorld.getId(), zones);
         messageService.send(player, WorldZonesPayload.CHANNEL, payload);

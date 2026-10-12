@@ -3,6 +3,7 @@ package dev.matswuuu.simulator.world.zone;
 import dev.matswuuu.simulator.player.SimulatorPlayer;
 import dev.matswuuu.simulator.world.payload.ZoneData;
 import dev.matswuuu.world.zone.WorldZone;
+import lombok.Getter;
 import lombok.extern.slf4j.Slf4j;
 import org.bukkit.entity.Player;
 import org.bukkit.event.EventHandler;
@@ -18,12 +19,11 @@ import java.util.UUID;
 @Slf4j
 public class ZoneIntersectionService implements Listener {
 
+    @Getter
     private final Set<ZoneIntersectionListener<?>> listeners = new HashSet<>();
 
-    public List<WorldZone> getZones() {
-        return listeners.stream()
-                .map(ZoneIntersectionListener::getZone)
-                .toList();
+    public ZoneIntersectionService() {
+
     }
 
     /**

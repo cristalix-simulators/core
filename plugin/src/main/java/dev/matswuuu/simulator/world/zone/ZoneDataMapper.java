@@ -19,9 +19,9 @@ public final class ZoneDataMapper {
     private ZoneDataMapper() {
     }
 
-    public static ZoneData from(WorldZone zone) {
+    public static ZoneData from(String name, WorldZone zone) {
         ZoneData data = new ZoneData();
-        data.setName(zone.getName());
+        data.setName(name);
         data.setTag(zone.getTag());
 
         switch (zone) {
