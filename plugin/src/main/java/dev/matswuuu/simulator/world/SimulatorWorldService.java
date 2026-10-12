@@ -63,6 +63,7 @@ public class SimulatorWorldService {
                     .constantTime(worldDefinition.getConstantTime())
                     .requirements(worldDefinition.getRequirements())
                     .index(index)
+                    .teleportY(worldDefinition.getTeleportY())
                     .build();
             worlds.put(id, simulatorWorld);
         });
