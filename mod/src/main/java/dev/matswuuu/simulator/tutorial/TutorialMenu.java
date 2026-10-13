@@ -35,12 +35,7 @@ public interface TutorialMenu extends TutorialHandler {
         AbstractGuiScreen screen = (AbstractGuiScreen) this;
         screen.addModal(TutorialService.get().tutorialModal(screen));
 
-        Button button;
-        if (tutorialId.isEmpty()) {
-            button = TutorialService.get().infoButton(tutorialSequence);
-        } else {
-            button = TutorialService.get().infoButton(tutorialId, tutorialSequence);
-        }
+        Button button = TutorialService.get().infoButton(tutorialId, tutorialSequence);
         screen.addChild(button);
 
         if (screen instanceof GuiScreenResize) {

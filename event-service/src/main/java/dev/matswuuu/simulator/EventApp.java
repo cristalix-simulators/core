@@ -24,14 +24,14 @@ import ru.cristalix.core.transfer.TransferService;
 import java.util.concurrent.ScheduledExecutorService;
 import java.util.concurrent.TimeUnit;
 
-public class App extends BaseServiceApp {
+public class EventApp extends BaseServiceApp {
 
     private ConfigSupplier<MongoConfig> mongoConfig;
     private ConfigSupplier<EventConfig> eventConfig;
     private EventSchedulerService schedulerService;
 
     @Override
-    protected void initServices(ServiceContext context) {
+    public void initServices(ServiceContext context) {
         ScheduledExecutorService executor = context.getExecutor();
         CoreApi coreApi = context.getCoreApi();
         ISocketClient socketClient = context.getSocketClient();
@@ -64,7 +64,7 @@ public class App extends BaseServiceApp {
     }
 
     @Override
-    protected void destroyServices() {
+    public void destroyServices() {
         schedulerService.destroy();
     }
 }

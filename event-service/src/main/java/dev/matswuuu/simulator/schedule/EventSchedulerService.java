@@ -1,7 +1,8 @@
 package dev.matswuuu.simulator.schedule;
 
+import dev.matswuuu.simulator.base.BaseServiceApp;
+
 import dev.matswuuu.config.ConfigSupplier;
-import dev.matswuuu.simulator.App;
 import dev.matswuuu.simulator.bot.SendBotNotificationPayload;
 import dev.matswuuu.simulator.event.EventEndPayload;
 import dev.matswuuu.simulator.event.EventStartPayload;
@@ -39,7 +40,7 @@ public class EventSchedulerService {
         socketClient.registerCapabilities(
                 Capability.builder()
                         .className(ManualStartPayload.class.getName())
-                        .namespace(App.NAMESPACE)
+                        .namespace(BaseServiceApp.NAMESPACE)
                         .notification(false)
                         .build()
         );
@@ -113,8 +114,8 @@ public class EventSchedulerService {
 
     private void writeStart(String eventId) {
         EventStartPayload payload = new EventStartPayload(eventId);
-        socketClient.write(App.NAMESPACE, payload);
-        socketClient.write(App.NAMESPACE, new SendBotNotificationPayload(
+        socketClient.write(BaseServiceApp.NAMESPACE, payload);
+        socketClient.write(BaseServiceApp.NAMESPACE, new SendBotNotificationPayload(
                 "event-start",
                 Map.of("%event_name%", resolveDisplayName(eventId))
         ));
@@ -132,7 +133,7 @@ public class EventSchedulerService {
 
     private void writeEnd(String eventId) {
         EventEndPayload payload = new EventEndPayload(eventId);
-        socketClient.write(App.NAMESPACE, payload);
+        socketClient.write(BaseServiceApp.NAMESPACE, payload);
         log.info("Sent event end payload. eventId={}", eventId);
     }
 

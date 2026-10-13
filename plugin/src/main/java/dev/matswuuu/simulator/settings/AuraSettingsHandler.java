@@ -23,7 +23,6 @@ public class AuraSettingsHandler implements UpdateSettingsHandler {
         Player player = simulatorPlayer.getPlayer();
         auraManager.refreshOwnAura(player);
         auraManager.refreshOthersAuras(player);
-        log.info("Refreshed player auras. playerId={}, hide={}", simulatorPlayer.getId(), settings.getAuras());
     }
 
     static boolean isVisible(Player viewer, Aura aura) {

@@ -1,9 +1,10 @@
 package dev.matswuuu.simulator.reward;
 
+import dev.matswuuu.simulator.base.BaseServiceApp;
+
 import com.mongodb.client.model.*;
 import com.mongodb.reactivestreams.client.MongoCollection;
 import com.mongodb.reactivestreams.client.MongoDatabase;
-import dev.matswuuu.simulator.App;
 import dev.matswuuu.simulator.event.RetrieveUngivenEventRewardPayload;
 import dev.matswuuu.simulator.event.RetrieveUngivenEventRewardPayload.EventPlacement;
 import dev.matswuuu.simulator.event.SaveEventRewardPayload;
@@ -26,7 +27,7 @@ public class EventRewardService {
     public EventRewardService(ISocketClient socketClient,
                               MongoDatabase database) {
         this.socketClient = socketClient;
-        this.rewardCollection = database.getCollection("event_reward_" + App.PROFILE, UngivenRewardData.class);
+        this.rewardCollection = database.getCollection("event_reward_" + BaseServiceApp.PROFILE, UngivenRewardData.class);
         init();
     }
 
@@ -34,14 +35,14 @@ public class EventRewardService {
         socketClient.registerCapabilities(
                 Capability.builder()
                         .className(SaveEventRewardPayload.class.getName())
-                        .namespace(App.NAMESPACE)
+                        .namespace(BaseServiceApp.NAMESPACE)
                         .notification(true)
                         .build()
         );
         socketClient.registerCapabilities(
                 Capability.builder()
                         .className(RetrieveUngivenEventRewardPayload.class.getName())
-                        .namespace(App.NAMESPACE)
+                        .namespace(BaseServiceApp.NAMESPACE)
                         .notification(false)
                         .build()
         );

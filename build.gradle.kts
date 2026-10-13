@@ -67,9 +67,6 @@ subprojects {
             options.compilerArgs.add("-Xlint:-options")
         }
 
-        val artifact = project.path.substringAfterLast(":")
-
-        println(project.name + " " + artifact)
         publishing {
             publications {
                 create<MavenPublication>("project") {

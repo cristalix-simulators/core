@@ -1,7 +1,8 @@
 package dev.matswuuu.simulator.queue;
 
+import dev.matswuuu.simulator.base.BaseServiceApp;
+
 import com.google.gson.JsonObject;
-import dev.matswuuu.simulator.App;
 import dev.matswuuu.simulator.event.EventData;
 import dev.matswuuu.simulator.event.EventSettings;
 import dev.matswuuu.simulator.event.EventState;
@@ -48,7 +49,7 @@ public class QueueService {
         socketClient.registerCapabilities(
                 Capability.builder()
                         .className(PlayersJoinEventPayload.class.getName())
-                        .namespace(App.NAMESPACE)
+                        .namespace(BaseServiceApp.NAMESPACE)
                         .notification(true)
                         .build()
         );
@@ -107,7 +108,7 @@ public class QueueService {
         settings.add("playersMetadata", playersMetadata);
 
         ArenaInfo arenaInfo = ArenaInfo.builder()
-                .name(EventSettings.getArenaName(App.PROFILE))
+                .name(EventSettings.getArenaName(BaseServiceApp.PROFILE))
                 .type(eventSettings.getType())
                 .minPlayers(eventSettings.getMinPlayers())
                 .maxPlayers(eventSettings.getMaxPlayers())
@@ -141,7 +142,7 @@ public class QueueService {
 
     private CompletableFuture<Boolean> tryMovePlayers(EventSettings settings,
                                                       Map<UUID, JsonObject> players) {
-        return arenaService.getArenas(EventSettings.getArenaName(App.PROFILE))
+        return arenaService.getArenas(EventSettings.getArenaName(BaseServiceApp.PROFILE))
                 .thenApply(arenas -> {
                     clearEvents(arenas);
 

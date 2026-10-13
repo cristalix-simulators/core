@@ -16,7 +16,7 @@ import ru.cristalix.core.network.Capability;
 import ru.cristalix.core.network.ISocketClient;
 
 @Slf4j
-public class App extends BaseServiceApp {
+public class BotApp extends BaseServiceApp {
 
     private ConfigSupplier<DiscordNotificationConfig> discordConfig;
     private ConfigSupplier<MessageConfig> scheduledMessageConfig;
@@ -24,7 +24,7 @@ public class App extends BaseServiceApp {
     private JDA jda;
 
     @Override
-    protected void initServices(ServiceContext context) {
+    public void initServices(ServiceContext context) {
         ISocketClient socketClient = context.getSocketClient();
 
         initConfigs(configService -> {
@@ -48,7 +48,7 @@ public class App extends BaseServiceApp {
         socketClient.registerCapabilities(
                 Capability.builder()
                         .className(SendBotNotificationPayload.class.getName())
-                        .namespace(App.NAMESPACE)
+                        .namespace(BaseServiceApp.NAMESPACE)
                         .notification(true)
                         .build()
         );
@@ -75,7 +75,7 @@ public class App extends BaseServiceApp {
     }
 
     @Override
-    protected void destroyServices() {
+    public void destroyServices() {
         if (scheduledMessageService != null) {
             scheduledMessageService.destroy();
         }
