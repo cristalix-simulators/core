@@ -1,5 +1,7 @@
 package dev.matswuuu.simulator.donate;
 
+import com.google.common.cache.Cache;
+import com.google.common.cache.CacheBuilder;
 import dev.matswuuu.config.ConfigSupplier;
 import dev.matswuuu.simulator.SimulatorPlugin;
 import dev.matswuuu.simulator.donate.config.DonateConfig;
@@ -8,6 +10,7 @@ import dev.matswuuu.simulator.notification.NotificationService;
 import dev.matswuuu.simulator.player.SimulatorPlayer;
 import dev.matswuuu.simulator.util.NumberUtils;
 import lombok.extern.slf4j.Slf4j;
+import net.minecraft.server.v1_12_R1.MinecraftServer;
 import org.bukkit.entity.Player;
 import ru.cristalix.core.coupons.ICouponsService;
 import ru.cristalix.core.invoice.*;
@@ -15,6 +18,7 @@ import ru.cristalix.core.invoice.*;
 import java.lang.reflect.InvocationTargetException;
 import java.util.*;
 import java.util.concurrent.CompletableFuture;
+import java.util.concurrent.TimeUnit;
 import java.util.stream.Stream;
 
 @Slf4j
@@ -25,6 +29,9 @@ public class DonateService {
 
     private final Set<DonateProcessor<?, ?>> donateProcessors = new HashSet<>();
     private final Set<DonateProductProperties> runtimeProducts = new HashSet<>();
+    private final Cache<String, PurchaseData<?>> purchaseInProgress = CacheBuilder.newBuilder()
+            .expireAfterWrite(5, TimeUnit.MINUTES)
+            .build();
 
     private final IInvoiceService invoiceService;
     private final ICouponsService couponsService;
@@ -71,6 +78,11 @@ public class DonateService {
         this.invoiceService = invoiceService;
         this.couponsService = couponsService;
         this.donateConfig = donateConfig;
+    }
+
+    private static String getProgressId(SimulatorPlayer simulatorPlayer,
+                                        PurchaseData<?> purchaseData) {
+        return simulatorPlayer.getId() + "-" + purchaseData.id();
     }
 
     public void registerProcessor(DonateProcessor<?, ?> processor) {
@@ -194,6 +206,10 @@ public class DonateService {
     @SuppressWarnings({"rawtypes", "unchecked"})
     public CompletableFuture<InvoiceResult> proceedPurchase(SimulatorPlayer simulatorPlayer,
                                                             PurchaseData<?> purchaseData) {
+        if (isLimitReached(simulatorPlayer, purchaseData.id())) {
+            return CompletableFuture.completedFuture(createInvoiceResult("Достигнут лимит"));
+        }
+
         DonateProcessor processor = getDonateProcessor(simulatorPlayer, purchaseData);
         PurchaseStatus purchaseStatus = processor.canPurchase(simulatorPlayer, purchaseData);
         if (!purchaseStatus.allow()) {
@@ -217,39 +233,50 @@ public class DonateService {
             return CompletableFuture.completedFuture(BYPASS_RESULT);
         }
 
+        String progressId = getProgressId(simulatorPlayer, purchaseData);
+        purchaseInProgress.put(progressId, purchaseData);
+
         UUID playerId = simulatorPlayer.getId();
         return invoiceService.bill(playerId, purchaseData.invoice())
-                .whenComplete((result, e) -> {
+                .whenCompleteAsync((result, e) -> {
                     if (e != null) {
-                        log.error("Failed to proceed donate purchase. PlayerId={}, purchaseData={}", playerId, purchaseData, e);
+                        purchaseInProgress.invalidate(progressId);
                         NotificationService.fail(simulatorPlayer, "§cНе удалось совершить покупку: произошла непредвиденная ошибка");
+                        log.error("Failed to proceed donate purchase. PlayerId={}, purchaseData={}", playerId, purchaseData, e);
                         return;
                     }
 
                     if (result.isSuccess()) {
                         processPurchase(simulatorPlayer, purchaseData);
                     } else {
+                        purchaseInProgress.invalidate(progressId);
                         String errorMessage = result.getErrorMessage();
                         NotificationService.fail(simulatorPlayer, "§cНе удалось совершить покупку: %s", errorMessage);
                         log.warn("Donate purchase declined. playerId={}, purchaseData={}, result={}", playerId, purchaseData, result);
                     }
-                });
+                }, MinecraftServer.SERVER::postToMainThread);
     }
 
     @SuppressWarnings({"rawtypes", "unchecked"})
     public void processPurchase(SimulatorPlayer simulatorPlayer, PurchaseData purchaseData) {
         log.info("Processing purchase. playerId={}, purchaseData={}", simulatorPlayer.getId(), purchaseData);
 
+        String progressId = getProgressId(simulatorPlayer, purchaseData);
+
         DonateProcessor processor;
         try {
             processor = getDonateProcessor(simulatorPlayer, purchaseData);
         } catch (Exception e) {
+            purchaseInProgress.invalidate(progressId);
             NotificationService.fail(simulatorPlayer, "§cНе удалось выдать товар, обратитесь в тех. поддержку");
             throw e;
         }
 
         simulatorPlayer.getPurchasedDonate().merge(purchaseData.id(), purchaseData.count(), Integer::sum);
         processor.process(simulatorPlayer, purchaseData);
+
+        purchaseInProgress.invalidate(progressId);
+
         NotificationService.success(simulatorPlayer, "§aПокупка прошла успешна!");
         log.info("Succeed purchase. playerId={}, purchaseData={}", simulatorPlayer.getId(), purchaseData);
     }

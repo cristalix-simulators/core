@@ -52,7 +52,7 @@ public class EventService {
     private final SimulatorWorldService worldService;
     private final ConfigSupplier<EventConfig> eventConfig;
     private final RequirementService requirementService;
-    private final Map<String, EventData> activeEvents = new ConcurrentHashMap<>();
+    private final Map<String, EventData> activeEvents = new HashMap<>();
 
     public EventService(ISocketClient socketClient,
                         ObjectMapper objectMapper,
@@ -90,26 +90,29 @@ public class EventService {
                         .build()
         );
 
-        socketClient.addListener(EventStartPayload.class, (_, payload) -> {
-            String eventId = payload.getEventId();
-            getEventProperties(eventId).ifPresentOrElse(
-                props -> {
-                    activeEvents.put(eventId, new EventData(props));
-                    announceEventStart(props);
-                    log.info("Event registration opened. eventId={}", eventId);
-                },
-                () -> log.warn("Received start for unknown event. eventId={}", eventId)
-            );
-        });
-        socketClient.addListener(EventEndPayload.class, (_, payload) -> {
-            String eventId = payload.getEventId();
-            if (activeEvents.remove(eventId) == null) {
-                log.warn("Received end for inactive event. eventId={}", eventId);
-                return;
-            }
-            log.info("Event registration closed. eventId={}", eventId);
-        });
-
+        socketClient.addListener(EventStartPayload.class, (_, payload) ->
+            MinecraftServer.SERVER.postToMainThread(() -> {
+                String eventId = payload.getEventId();
+                getEventProperties(eventId).ifPresentOrElse(
+                        props -> {
+                            activeEvents.put(eventId, new EventData(props));
+                            announceEventStart(props);
+                            log.info("Event registration opened. eventId={}", eventId);
+                        },
+                        () -> log.warn("Received start for unknown event. eventId={}", eventId)
+                );
+            })
+        );
+        socketClient.addListener(EventEndPayload.class, (_, payload) ->
+            MinecraftServer.SERVER.postToMainThread(() -> {
+                String eventId = payload.getEventId();
+                if (activeEvents.remove(eventId) == null) {
+                    log.warn("Received end for inactive event. eventId={}", eventId);
+                    return;
+                }
+                log.info("Event registration closed. eventId={}", eventId);
+            })
+        );
     }
 
     /**

@@ -9,13 +9,20 @@ import lombok.extern.slf4j.Slf4j;
 import org.bukkit.entity.Player;
 
 @Slf4j
-public class AuraSettingsHandler implements UpdateSettingsHandler {
+public class AuraSettingsHandler implements UpdateSettingsHandler<SimulatorPlayer, SimulatorPlayerSettings> {
 
     private final IAuraManager auraManager;
 
     public AuraSettingsHandler() {
         this.auraManager = Wada.get().getAuraManager();
         auraManager.setVisibilityFilter(AuraSettingsHandler::isVisible);
+    }
+
+    @Override
+    public boolean shouldUpdate(SimulatorPlayer simulatorPlayer,
+                                SimulatorPlayerSettings oldSettings,
+                                SimulatorPlayerSettings currentSettings) {
+        return oldSettings.getAuras() != currentSettings.getAuras();
     }
 
     @Override

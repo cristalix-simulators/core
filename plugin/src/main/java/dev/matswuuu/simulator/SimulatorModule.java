@@ -159,14 +159,12 @@ import dev.matswuuu.simulator.quest.QuestMenu;
 import dev.matswuuu.simulator.quest.QuestRequirementContext;
 import dev.matswuuu.simulator.quest.QuestRequirementCompletedListener;
 import dev.matswuuu.simulator.quest.QuestService;
-import dev.matswuuu.simulator.quest.config.QuestConfig;
 import dev.matswuuu.simulator.quest.command.QuestCommand;
 import dev.matswuuu.simulator.quest.listener.ClaimQuestPayloadListener;
 import dev.matswuuu.simulator.quest.listener.PlayerFlexibleNpcInteractQuestEventListener;
 import dev.matswuuu.simulator.quest.payload.QuestHudPayload;
 import dev.matswuuu.simulator.rebirth.RebirthMenu;
 import dev.matswuuu.simulator.rebirth.RebirthService;
-import dev.matswuuu.simulator.rebirth.config.RebirthConfig;
 import dev.matswuuu.simulator.rebirth.command.RebirthCommand;
 import dev.matswuuu.simulator.rebirth.listener.PlayerFlexibleNpcInteractRebirthEventListener;
 import dev.matswuuu.simulator.rebirth.listener.PlayerRebornPayloadListener;
@@ -705,7 +703,7 @@ public abstract class SimulatorModule<T extends ConfigModule> extends AbstractMo
 
         this.settingsService = new PlayerSettingsService(messageService);
         this.visibilityService = new PlayerVisibilityService(plugin, coreApi.getService(ISpectateService.class));
-        settingsService.registerUpdateHandler(new PetSettingsHandler(messageService));
+        settingsService.registerUpdateHandler(new PetSettingsHandler());
         settingsService.registerUpdateHandler(new AuraSettingsHandler());
         settingsService.registerUpdateHandler(visibilityService);
         SpeedSettingsHandler speedSettingsHandler = new SpeedSettingsHandler();

@@ -17,6 +17,7 @@ import gg.cristalix.wada.component.booster.data.BoosterSettings;
 import gg.cristalix.wada.transfer.ModTransfer;
 import lombok.Setter;
 import lombok.extern.slf4j.Slf4j;
+import net.minecraft.server.v1_12_R1.MinecraftServer;
 import org.bukkit.Bukkit;
 import org.bukkit.entity.Player;
 import ru.cristalix.core.network.Capability;
@@ -83,23 +84,34 @@ public class BoosterService {
         );
 
         socketClient.addListener(BoosterStartPayload.class, (_, payload) ->
-                startBooster(payload.getBooster()));
+                MinecraftServer.SERVER.postToMainThread(() ->
+                        startBooster(payload.getBooster())
+                )
+        );
 
         socketClient.addListener(BoosterEndPayload.class, (_, payload) ->
-                removeBooster(payload.getBooster()));
+                MinecraftServer.SERVER.postToMainThread(() ->
+                    removeBooster(payload.getBooster())
+                )
+        );
 
         socketClient.addListener(BoosterExtendPayload.class, (_, payload) ->
-                extendBooster(payload.getBooster()));
+                MinecraftServer.SERVER.postToMainThread(() ->
+                    extendBooster(payload.getBooster())
+                )
+        );
 
         socketClient.addListener(PlayerRewardForBoosterThxPayload.class, (_, payload) -> {
-            UUID thankedId = payload.getTarget();
-            for (Booster booster : payload.getBoosters()) {
-                if (booster.isFinished()) continue;
-                if (!runningBoosters.containsKey(booster.getQueueId())) continue;
-                runningBoosters.put(booster.getQueueId(), booster);
-                refreshThankState(booster, Set.of(thankedId));
-                thx(booster, thankedId);
-            }
+            MinecraftServer.SERVER.postToMainThread(() -> {
+                UUID thankedId = payload.getTarget();
+                for (Booster booster : payload.getBoosters()) {
+                    if (booster.isFinished()) continue;
+                    if (!runningBoosters.containsKey(booster.getQueueId())) continue;
+                    runningBoosters.put(booster.getQueueId(), booster);
+                    refreshThankState(booster, Set.of(thankedId));
+                    thx(booster, thankedId);
+                }
+            });
         });
 
         BoosterSettings settings = BoosterSettings.builder()

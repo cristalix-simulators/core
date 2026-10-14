@@ -8,16 +8,14 @@ import dev.matswuuu.simulator.player.SimulatorPlayer;
 import dev.matswuuu.simulator.reward.RewardService;
 import dev.matswuuu.simulator.reward.config.Reward;
 import dev.matswuuu.simulator.util.RandomUtils;
+import gg.cristalix.wada.component.menu.battlepass.data.reward.RewardType;
 import gg.cristalix.wada.component.menu.battlepass.event.reward.PlayerBattlePassClaimAllRewardsEvent;
 import gg.cristalix.wada.component.menu.battlepass.event.reward.PlayerBattlePassRewardClaimEvent;
 import org.bukkit.entity.Player;
 import org.bukkit.event.EventHandler;
 import org.bukkit.event.Listener;
 
-import java.util.ArrayList;
-import java.util.Collection;
-import java.util.List;
-import java.util.Set;
+import java.util.*;
 
 public class BattlePassRewardEventListener implements Listener {
 
@@ -43,34 +41,40 @@ public class BattlePassRewardEventListener implements Listener {
         List<BattlePassLevel> levels = battlePassConfig.get().getLevels();
         int lastLevel = Math.min(battlePassStore.getLevel(), levels.size());
         for (int i = 1; i <= lastLevel; i++) {
-            BattlePassLevel level = levels.get(i - 1);
+            BattlePassLevel levelProperties = levels.get(i - 1);
 
-            var availableRewards = level.getAllRewards(premium).stream()
+            var availableRewards = levelProperties.getAllRewards(premium).stream()
                     .filter(reward -> !battlePassStore.isClaimed(reward.getId()))
                     .toList();
             if (availableRewards.isEmpty()) {
                 continue;
             }
 
-            switch (level.getRewardType()) {
-                case PICKED -> { // I don't see any sense in this
-                    markClaimed(battlePassStore, availableRewards);
-                    claimedRewards.addAll(giveRewards(simulatorPlayer, i, level, availableRewards));
-                }
-                case RANDOM -> {
-                    if (battlePassStore.isAnyClaimed(availableRewards)) {
-                        continue;
+            Set<RewardType> rewardTypes = premium
+                    ? EnumSet.of(levelProperties.getRewardType(), levelProperties.getPremiumRewardType())
+                    : EnumSet.of(levelProperties.getRewardType());
+
+            for (RewardType rewardType : rewardTypes) {
+                switch (rewardType) {
+                    case PICKED -> { // I don't see any sense in this
+                        markClaimed(battlePassStore, availableRewards);
+                        claimedRewards.addAll(giveRewards(simulatorPlayer, i, levelProperties, availableRewards));
                     }
-                    Reward reward = RandomUtils.choice(availableRewards);
-                    markClaimed(battlePassStore, availableRewards);
-                    claimedRewards.addAll(giveRewards(simulatorPlayer, i, level, Set.of(reward)));
-                }
-                case DIRECT -> {
-                    markClaimed(battlePassStore, availableRewards);
-                    claimedRewards.addAll(giveRewards(simulatorPlayer, i, level, availableRewards));
-                }
-                case SELECT -> {
-                    tiersRequiringSelection.add(i);
+                    case RANDOM -> {
+                        if (battlePassStore.isAnyClaimed(availableRewards)) {
+                            continue;
+                        }
+                        Reward reward = RandomUtils.choice(availableRewards);
+                        markClaimed(battlePassStore, availableRewards);
+                        claimedRewards.addAll(giveRewards(simulatorPlayer, i, levelProperties, Set.of(reward)));
+                    }
+                    case DIRECT -> {
+                        markClaimed(battlePassStore, availableRewards);
+                        claimedRewards.addAll(giveRewards(simulatorPlayer, i, levelProperties, availableRewards));
+                    }
+                    case SELECT -> {
+                        tiersRequiringSelection.add(i);
+                    }
                 }
             }
         }

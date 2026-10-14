@@ -11,7 +11,7 @@ import org.bukkit.plugin.Plugin;
 import ru.cristalix.core.spectate.ISpectateService;
 
 @Slf4j
-public class PlayerVisibilityService implements UpdateSettingsHandler {
+public class PlayerVisibilityService implements UpdateSettingsHandler<SimulatorPlayer, SimulatorPlayerSettings> {
 
     private final Plugin plugin;
     private final ISpectateService spectateService;
@@ -39,6 +39,13 @@ public class PlayerVisibilityService implements UpdateSettingsHandler {
 
     public void applySettings(SimulatorPlayer simulatorPlayer) {
         applySettings(simulatorPlayer, simulatorPlayer.getSettings());
+    }
+
+    @Override
+    public boolean shouldUpdate(SimulatorPlayer simulatorPlayer,
+                                SimulatorPlayerSettings oldSettings,
+                                SimulatorPlayerSettings currentSettings) {
+        return oldSettings.isHidePlayers() != currentSettings.isHidePlayers();
     }
 
     @Override

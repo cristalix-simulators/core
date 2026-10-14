@@ -2,6 +2,7 @@ package dev.matswuuu.simulator.player;
 
 import dev.matswuuu.config.ConfigSupplier;
 import dev.matswuuu.simulator.donate.DonateService;
+import dev.matswuuu.simulator.game.CountableItem;
 import dev.matswuuu.simulator.game.GameObject;
 import dev.matswuuu.simulator.game.resource.GameResource;
 import dev.matswuuu.simulator.notification.NotificationService;
@@ -56,6 +57,17 @@ public abstract class SimulatorPlayerService<T extends SimulatorPlayer> {
     public void takeItem(T simulatorPlayer, GameObject item) {
         SimulatorPlayerInventory inventory = simulatorPlayer.getInventory();
         inventory.removeItem(item);
+    }
+
+    public <I extends GameObject & CountableItem> void takeItem(T simulatorPlayer,
+                                                                I item,
+                                                                BigNumber quantity) {
+        BigNumber newQuantity = item.getQuantity().copy().subtract(quantity);
+        if (newQuantity.greaterThanOrEqual(1)) {
+            item.setQuantity(newQuantity);
+        } else {
+            takeItem(simulatorPlayer, item);
+        }
     }
 
     public void takeItemsByIds(T simulatorPlayer, Collection<UUID> ids) {

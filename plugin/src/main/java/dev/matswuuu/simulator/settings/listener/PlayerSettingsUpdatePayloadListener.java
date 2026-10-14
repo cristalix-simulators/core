@@ -10,13 +10,13 @@ import org.jetbrains.annotations.NotNull;
 import org.jspecify.annotations.NonNull;
 
 @Slf4j
-public class PlayerSettingsUpdateListener<T extends SimulatorPlayerSettings> implements PayloadListener<T> {
+public class PlayerSettingsUpdatePayloadListener<T extends SimulatorPlayerSettings> implements PayloadListener<T> {
 
     private final PlayerSettingsService settingsService;
     private final Class<T> settingsType;
 
-    public PlayerSettingsUpdateListener(PlayerSettingsService settingsService,
-                                        Class<T> settingsType) {
+    public PlayerSettingsUpdatePayloadListener(PlayerSettingsService settingsService,
+                                               Class<T> settingsType) {
         this.settingsService = settingsService;
         this.settingsType = settingsType;
     }

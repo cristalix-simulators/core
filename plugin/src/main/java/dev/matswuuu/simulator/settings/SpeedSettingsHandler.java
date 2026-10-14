@@ -15,16 +15,24 @@ import org.bukkit.entity.Player;
 import java.util.UUID;
 
 @Slf4j
-public class SpeedSettingsHandler
-        implements UpdateSettingsHandler, StatRecalculatedListener<SimulatorPlayer> {
+public class SpeedSettingsHandler implements
+        UpdateSettingsHandler<SimulatorPlayer, SimulatorPlayerSettings>,
+        StatRecalculatedListener<SimulatorPlayer> {
 
     private static final String MODIFIER_NAME = "Custom Speed";
     private static final float MIN_WALK_SPEED = 0.2f;
 
     @Override
+    public boolean shouldUpdate(SimulatorPlayer simulatorPlayer,
+                                SimulatorPlayerSettings oldSettings,
+                                SimulatorPlayerSettings currentSettings) {
+        return oldSettings.getSpeedMultiplier() != currentSettings.getSpeedMultiplier();
+    }
+
+    @Override
     public void onUpdate(SimulatorPlayer simulatorPlayer, SimulatorPlayerSettings settings) {
         Player player = simulatorPlayer.getPlayer();
-        double multiplier = settings.getSpeedMultiplier();
+        double multiplier = Math.clamp(settings.getSpeedMultiplier(), 0, 1);
         double speed = simulatorPlayer.getStatValue(Stats.SPEED).toDouble();
 
         AttributeModifier modifier = new AttributeModifier(

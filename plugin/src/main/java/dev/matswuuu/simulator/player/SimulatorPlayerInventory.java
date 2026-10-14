@@ -46,8 +46,12 @@ public abstract class SimulatorPlayerInventory {
 
     public long countItem(String section, String itemType) {
         return getItems(section).stream()
-                .filter(v -> getType(v).equals(itemType))
-                .count();
+                .filter(item -> getType(item).equals(itemType))
+                .mapToLong(item -> item instanceof CountableItem countableItem
+                        ? countableItem.getQuantity().toLong() :
+                        1
+                )
+                .sum();
     }
 
     public long countItem(String section, GameObject item) {

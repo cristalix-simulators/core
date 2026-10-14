@@ -40,7 +40,7 @@ import java.util.concurrent.TimeUnit;
  * thread-safe, same as every other {@link UpdateSettingsHandler}.
  */
 @Slf4j
-public class DecorativeBlockService implements UpdateSettingsHandler {
+public class DecorativeBlockService implements UpdateSettingsHandler<SimulatorPlayer, SimulatorPlayerSettings> {
 
     private static final int AIR_TYPE_ID = 0;
     private static final IBlockData AIR_DATA = Blocks.AIR.getBlockData();
@@ -111,6 +111,13 @@ public class DecorativeBlockService implements UpdateSettingsHandler {
                     realBlock.getX(), realBlock.getY(), realBlock.getZ(), AIR_TYPE_ID, (byte) 0);
         }
         return realBlock;
+    }
+
+    @Override
+    public boolean shouldUpdate(SimulatorPlayer simulatorPlayer,
+                                SimulatorPlayerSettings oldSettings,
+                                SimulatorPlayerSettings currentSettings) {
+        return oldSettings.isHideDecorativeBlocks() != currentSettings.isHideDecorativeBlocks();
     }
 
     @Override
