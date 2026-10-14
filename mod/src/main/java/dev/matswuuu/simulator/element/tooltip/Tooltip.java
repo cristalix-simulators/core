@@ -2,6 +2,7 @@ package dev.matswuuu.simulator.element.tooltip;
 
 import dev.matswuuu.simulator.element.menu.AbstractMenu;
 import dev.matswuuu.simulator.game.GameObject;
+import dev.matswuuu.simulator.game.GameObjectDefinition;
 import dev.xdark.clientapi.render.font.Font;
 import gg.cristalix.enginex.Enginex;
 import gg.cristalix.enginex.element.AbstractElement;
@@ -80,6 +81,10 @@ public class Tooltip extends AbstractTooltip<VerticalLayout> {
 
     public static void update(GameObject gameObject) {
         update(gameObject.getDisplayName(), gameObject.getExtraDescription(), gameObject.getDescription());
+    }
+
+    public static void update(GameObjectDefinition<?> definition) {
+        update(definition.getDisplayName(), definition.getExtraDescription(), definition.getDescription());
     }
 
     public static void add(AbstractElement<?> element, Runnable onRender) {

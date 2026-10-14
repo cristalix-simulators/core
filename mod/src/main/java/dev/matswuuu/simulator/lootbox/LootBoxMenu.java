@@ -10,6 +10,7 @@ import dev.matswuuu.simulator.lootbox.option.MultipleOpenOption;
 import dev.matswuuu.simulator.lootbox.option.SpeedRollOption;
 import dev.matswuuu.simulator.lootbox.payload.RollLootBoxPayload;
 import dev.matswuuu.simulator.rare.HasRarity;
+import dev.matswuuu.simulator.rare.HasRarityDefinition;
 import dev.matswuuu.simulator.tutorial.TutorialHintElement;
 import gg.cristalix.enginex.color.Color;
 import gg.cristalix.enginex.element.Text;
@@ -234,8 +235,8 @@ public class LootBoxMenu extends AbstractMenu {
     }
 
     public Function<LootBoxReward, Color> getRarityColorProvider() {
-        return reward -> reward.getGameObject() instanceof HasRarity
-                ? HasRarityElement.fromRarity(((HasRarity) reward.getGameObject()).getRarity())
+        return reward -> reward.getDefinition() instanceof HasRarity
+                ? HasRarityElement.fromRarity(((HasRarityDefinition) reward.getDefinition()).getRarity())
                 : null;
     }
 

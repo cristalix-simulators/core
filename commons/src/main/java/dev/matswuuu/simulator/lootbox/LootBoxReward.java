@@ -1,12 +1,12 @@
 package dev.matswuuu.simulator.lootbox;
 
-import dev.matswuuu.simulator.game.GameObject;
+import dev.matswuuu.simulator.game.GameObjectDefinition;
 import lombok.Data;
 
 @Data
 public class LootBoxReward {
 
-    private final GameObject gameObject;
+    private final GameObjectDefinition<?> definition;
     private final double probability;
 
 }

@@ -17,6 +17,7 @@ import gg.cristalix.enginex.math.Relative;
 import gg.cristalix.enginex.math.V3;
 
 import java.text.DecimalFormat;
+import java.util.Collections;
 
 public class RewardPreviewElement extends Button {
 
@@ -32,7 +33,7 @@ public class RewardPreviewElement extends Button {
         this.menu = menu;
 
         CompoundDisplay compoundDisplay = new CompoundDisplay()
-                .apply(reward.getGameObject())
+                .apply(reward.getDefinition().getDisplay())
                 .setSize(new V3(64, 64))
                 .setPosY(28)
                 .setOriginAndAlign(Relative.TOP);
@@ -76,14 +77,14 @@ public class RewardPreviewElement extends Button {
             LootBox lootBox = menu.getLootBox();
             if (lootBox.getSettings().isEnableBan()) {
                 BanLootBoxRewardPayload payload = new BanLootBoxRewardPayload(
-                        lootBox.getId(), reward.getGameObject().getName(), banned);
+                        lootBox.getId(), reward.getDefinition().getName(), banned);
                 MessageService.get().sendJson("sim:lb-ban-rew", payload);
             }
         });
-        Tooltip.add(this, () -> Tooltip.update(reward.getGameObject()));
+        Tooltip.add(this, () -> Tooltip.update(reward.getDefinition()));
 
         PlayerLootBoxData playerData = menu.getPlayerData();
-        setBanned(playerData.getBannedRewards().contains(reward.getGameObject().getName()));
+        setBanned(playerData.getBannedRewards().contains(reward.getDefinition().getName()));
     }
 
     public void setBanned(boolean banned) {

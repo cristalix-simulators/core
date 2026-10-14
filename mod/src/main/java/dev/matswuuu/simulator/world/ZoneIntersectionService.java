@@ -8,6 +8,7 @@ import dev.matswuuu.simulator.world.payload.ZoneTransitionPayload;
 import dev.xdark.clientapi.entity.EntityPlayerSP;
 import dev.xdark.clientapi.event.lifecycle.GameTickPre;
 import gg.cristalix.enginex.Enginex;
+import lombok.Getter;
 
 import java.util.Collections;
 import java.util.HashSet;
@@ -21,10 +22,12 @@ import java.util.Set;
  * player position against them every tick and reports enter/exit deltas back. Reports are claims,
  * not facts: the server re-checks the player's actual location before acting on them.
  */
-public class ZoneTracker implements Bean {
+public class ZoneIntersectionService implements Bean {
 
     private String worldId;
+    @Getter
     private List<ZoneData> zones = Collections.emptyList();
+    @Getter
     private final Set<String> insideZones = new HashSet<>();
 
     @Override

@@ -1,6 +1,6 @@
 package dev.matswuuu.simulator.glossary;
 
-import dev.matswuuu.simulator.game.GameObject;
+import dev.matswuuu.simulator.game.GameObjectDefinition;
 import dev.matswuuu.simulator.lootbox.LootBoxReward;
 import dev.matswuuu.simulator.lootbox.LootBoxService;
 import dev.matswuuu.simulator.lootbox.ServerLootBox;
@@ -24,11 +24,11 @@ public class LootBoxDetailsProvider implements GlossaryDetailsProvider {
                     .orElseThrow(() -> new IllegalStateException("World not found for loot box: %s".formatted(lootBox.getId())));
 
             for (LootBoxReward reward : lootBox.getRewards()) {
-                GameObject gameObject = reward.getGameObject();
+                String name = reward.getDefinition().getName();
                 GlossaryObjectDetails objectDetails = GlossaryObjectDetails.builder()
                         .worldId(worldId)
                         .build();
-                details.putIfAbsent(gameObject.getName(), objectDetails);
+                details.putIfAbsent(name, objectDetails);
             }
         }
     }

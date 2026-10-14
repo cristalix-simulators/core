@@ -136,7 +136,7 @@ public class LootBoxService {
         lootBox.setPrice(lootBoxDefinition.getPrice());
         lootBox.setRewards(lootBoxDefinition.getRewards().stream()
                 .map(definition -> new ServerLootBoxReward(
-                        gameObjectService.create(definition.getGameObjectId()),
+                        gameObjectService.getDefinition(definition.getGameObjectId()).orElseThrow(),
                         definition.getProbability(),
                         definition.getOnDropSound()
                 ))
@@ -241,7 +241,7 @@ public class LootBoxService {
         SimulatorPlayerInventory playerInventory = simulatorPlayer.getInventory();
         Map<String, Integer> counts = rolled.stream()
                 .collect(Collectors.groupingBy(
-                        reward -> playerInventory.getType(reward.getGameObject()),
+                        reward -> reward.getDefinition().getName(),
                         Collectors.collectingAndThen(Collectors.counting(), Long::intValue)
                 ));
         for (var e : counts.entrySet()) {
@@ -271,7 +271,7 @@ public class LootBoxService {
                     throw new MenuException(unboxResult.getErrorMessage());
                 }
 
-                List<String> ids = rolled.stream().map(r -> r.getGameObject().getName()).toList();
+                List<String> ids = rolled.stream().map(r -> r.getDefinition().getName()).toList();
                 PlayerLootBoxStore lootBoxStore = simulatorPlayer.getLootBoxStore();
                 lootBoxStore.getDroppedRewards().putAll(lootBox.getId(), ids);
 
@@ -302,7 +302,7 @@ public class LootBoxService {
         Set<String> bannedRewards = lootBoxStore.getBannedRewards(lootBox.getId());
 
         for (LootBoxReward reward : rewards) {
-            String name = reward.getGameObject().getName();
+            String name = reward.getDefinition().getName();
             if (bannedRewards.contains(name)) continue;
             playerService.addItem(simulatorPlayer, gameObjectService.create(name, simulatorPlayer));
         }
