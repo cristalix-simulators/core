@@ -20,19 +20,6 @@ import tools.jackson.databind.json.JsonMapper;
 import tools.jackson.databind.jsontype.NamedType;
 import tools.jackson.databind.module.SimpleModule;
 
-/**
- * The part of the server's mapper that decides what a game object looks like on the wire.
- *
- * <p>{@link ObjectMapperModule} cannot be exercised from a test: it registers serializers and
- * deserializers for Bukkit types, and Bukkit is deliberately kept off the test runtime classpath. The
- * game-object half has no such dependency, so it lives here instead and both production and the tests
- * go through this one method. That matters beyond convenience - the behaviour that keeps the awakening
- * bonus from being applied twice lives entirely in {@link StoredStatsMixin}, and a test that assembled
- * its own mapper would keep passing if nobody ever registered that mixin.
- *
- * @see StoredStatsMixin
- * @see dev.matswuuu.simulator.game.GameObjectWireFormatTest
- */
 public final class GameObjectMapper {
 
     private GameObjectMapper() {
@@ -42,8 +29,6 @@ public final class GameObjectMapper {
         builder.addModule(new SimpleModule().setSerializerModifier(new BackingFieldSerializerModifier()));
 
         builder.addMixIn(GameObject.class, GameObjectMixin.class);
-        builder.addMixIn(Aura.class, StoredStatsMixin.class);
-        builder.addMixIn(Pet.class, StoredStatsMixin.class);
 
         // Stat, StatRange and StatDefinition are all abstract with no self-annotating @JsonTypeInfo and
         // no NamedType covering them, so these three mixins are the only thing that can resolve a

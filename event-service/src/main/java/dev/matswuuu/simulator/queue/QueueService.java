@@ -18,6 +18,7 @@ import ru.cristalix.core.transfer.ITransferService;
 
 import java.util.*;
 import java.util.concurrent.CompletableFuture;
+import java.util.concurrent.ConcurrentHashMap;
 import java.util.stream.Collectors;
 
 @Slf4j
@@ -27,8 +28,8 @@ public class QueueService {
     private static final String EVENT_ID = "eventId";
     private static final String BACK_REALM = "backRealmId";
 
-    private final Map<UUID, EventData> events = new HashMap<>();
-    private final Map<String, EventData> queues = new HashMap<>();
+    private final Map<UUID, EventData> events = new ConcurrentHashMap<>();
+    private final Map<String, EventData> queues = new ConcurrentHashMap<>();
     private final ISocketClient socketClient;
     private final IRealmService realmService;
     private final IMultiArenaService arenaService;

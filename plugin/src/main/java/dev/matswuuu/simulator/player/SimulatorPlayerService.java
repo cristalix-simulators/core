@@ -33,6 +33,7 @@ public abstract class SimulatorPlayerService<T extends SimulatorPlayer> {
         PlayerConfig config = playerConfig.get();
         inventory.setLimits(new HashMap<>(config.getInventoryBaseLimits()));
         inventory.setDefaultItemLimit(config.getDefaultItemLimit());
+        inventory.setUnlimitedItems(new HashSet<>(config.getUnlimitedItems()));
 
         if (simulatorPlayer.hasPerk(CargoModuleDonateProcessor.ID)) {
             Map<String, Integer> limits = inventory.getLimits();

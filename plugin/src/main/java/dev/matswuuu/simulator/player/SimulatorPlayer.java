@@ -18,7 +18,6 @@ import dev.matswuuu.simulator.rebirth.RebornPlayer;
 import dev.matswuuu.simulator.shop.PlayerShopStore;
 import dev.matswuuu.simulator.reward.RewardTarget;
 import dev.matswuuu.simulator.stat.*;
-import dev.matswuuu.simulator.visual.VisualViewer;
 import dev.matswuuu.simulator.world.*;
 import it.unimi.dsi.fastutil.objects.Object2ObjectOpenHashMap;
 import lombok.Data;
@@ -75,7 +74,7 @@ public abstract class SimulatorPlayer implements
 
         registerStatProvider(() -> {
             Aura aura = getActiveAura().orElse(null);
-            return aura == null ? Collections.emptySet() : aura.getStats();
+            return aura == null ? Collections.emptySet() : aura.getRawStats();
         });
         registerStatProvider(() ->
             getActivePets().stream()
@@ -226,17 +225,8 @@ public abstract class SimulatorPlayer implements
 
     @Override
     public GameResource addResource(GameResource resource) {
-        String name = resource.getName();
-        Optional<GameResource> existingResource = getResource(name);
-        if (existingResource.isPresent()) {
-            BigNumber existingValue = existingResource.get().getValue();
-            existingValue.add(resource.getValue());
-            existingValue.setMin(BigNumber.ZERO);
-            return existingResource.get();
-        } else {
-            inventory.addItem(resource);
-            return resource;
-        }
+        inventory.addItem(resource);
+        return requireResource(resource.getName());
     }
 
     public boolean hasPerk(String perkName) {

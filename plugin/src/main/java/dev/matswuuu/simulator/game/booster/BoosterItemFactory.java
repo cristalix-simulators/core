@@ -22,7 +22,7 @@ public class BoosterItemFactory implements GameObjectFactory<StatBoosterItemDefi
     public StatBoosterItem create(StatBoosterItemDefinition definition) {
         StatBoosterItem item = new StatBoosterItem();
         item.setName(definition.getName());
-        item.setQuantity(new BigNumber(0));
+        item.setQuantity(new BigNumber(1));
         normalize(definition, item);
         return item;
     }

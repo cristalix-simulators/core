@@ -21,9 +21,7 @@ public interface HasStats {
      * here only need to fill in a stat, not to add or drop one. An implementation whose
      * {@link #getStats()} already hands back the live set needs no override.
      */
-    default Collection<Stat> getRawStats() {
-        return getStats();
-    }
+    Collection<Stat> getRawStats();
 
     default List<String> getDisplayStats() {
         return getStats().stream()

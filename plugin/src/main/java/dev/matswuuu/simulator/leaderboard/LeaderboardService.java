@@ -71,29 +71,6 @@ public class LeaderboardService {
         dataProviders.put(key, provider);
     }
 
-    /**
-     * Builds the configured leaderboards on first use.
-     *
-     * <p>Deliberately not done in the constructor: {@link #registerDataProvider} needs an already
-     * constructed service, so a build here would validate every column against an empty registry and
-     * reject a perfectly correct configuration. Nothing can call in before the module has finished
-     * wiring the providers, so first use is always late enough.
-     *
-     * <p>Synchronized because the first use is racy by nature: the scheduler thread reaches
-     * {@link #updateLeaderboards(boolean)} at startup while the main thread may already be answering a
-     * player join through {@link #updateSelfLeaderboards(Player)}. Before this became lazy the build
-     * ran once inside the constructor, so two threads could not both enter it.
-     */
-    private synchronized void ensureLeaderboards() {
-        if (leaderboardsBuilt) return;
-        addLeaderboards(leaderboardConfig.get());
-    }
-
-    /**
-     * Synchronized on the same monitor as {@link #ensureLeaderboards()} because this is the other way
-     * in: {@code ConfigSupplier.onReload} calls it from {@code /config} on the main thread, while the
-     * scheduler thread may be halfway through iterating {@link #leaderboards}.
-     */
     private synchronized void addLeaderboards(LeaderboardConfig leaderboardConfig) {
         List<Leaderboard> built = new ArrayList<>();
         for (LeaderboardDefinition leaderboardDefinition : leaderboardConfig.getLeaderboards()) {
@@ -395,7 +372,6 @@ public class LeaderboardService {
     }
 
     public Optional<Leaderboard> getLeaderboard(String id) {
-        ensureLeaderboards();
         return leaderboards.stream()
                 .filter(leaderboard -> leaderboard.getBoards().stream()
                         .anyMatch(board -> board.getKey().equals(id)))
@@ -403,7 +379,6 @@ public class LeaderboardService {
     }
 
     public void updateLeaderboards(boolean force) {
-        ensureLeaderboards();
         // A snapshot, not the live list: a /config reload clears it on the main thread while this loop
         // runs on the scheduler thread, and the ConcurrentModificationException that would raise at the
         // loop head escapes this method - before the per-leaderboard try - and kills the periodic task by
@@ -424,7 +399,6 @@ public class LeaderboardService {
     }
 
     public void updateSelfLeaderboards(Player player) {
-        ensureLeaderboards();
         // Snapshot for the same reason as in updateLeaderboards: this runs on the main thread on a
         // player join while a reload can clear the list underneath it.
         for (Leaderboard leaderboard : List.copyOf(leaderboards)) {

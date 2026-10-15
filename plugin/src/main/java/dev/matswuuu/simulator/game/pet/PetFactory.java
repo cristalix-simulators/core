@@ -41,7 +41,7 @@ public class PetFactory implements GameObjectFactory<PetDefinition, Pet> {
         Pet pet = new Pet();
         pet.setId(UUID.randomUUID());
         pet.setName(definition.getName());
-        pet.setStats(definition.getStats().random(luck));
+        pet.setRawStats(definition.getStats().random(luck));
         normalize(definition, pet);
         return pet;
     }

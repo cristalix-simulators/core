@@ -28,7 +28,7 @@ public class Aura implements IdentifiableGameObject, HasRarity, HasStats, Awaken
     private String description;
     private Rarity rarity;
     private TextureDisplay textureDisplay;
-    private Set<Stat> stats = new LinkedHashSet<>();
+    private Set<Stat> rawStats = new LinkedHashSet<>();
     private boolean selected;
     private boolean locked;
     private int awakeningTimes;
@@ -79,7 +79,7 @@ public class Aura implements IdentifiableGameObject, HasRarity, HasStats, Awaken
 
     @Override
     public Collection<Stat> getStats() {
-        Collection<Stat> stats = this.stats.stream()
+        Collection<Stat> stats = rawStats.stream()
                 .map(Stat::copy)
                 .collect(Collectors.toSet());
         applyStatsBonus(stats);
@@ -88,7 +88,7 @@ public class Aura implements IdentifiableGameObject, HasRarity, HasStats, Awaken
 
     @Override
     public Collection<Stat> getRawStats() {
-        return Collections.unmodifiableCollection(this.stats);
+        return rawStats;
     }
 
     @Override
