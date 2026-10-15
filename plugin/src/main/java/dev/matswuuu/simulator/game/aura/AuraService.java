@@ -1,7 +1,10 @@
 package dev.matswuuu.simulator.game.aura;
 
 import dev.matswuuu.simulator.aura.Aura;
+import dev.matswuuu.simulator.game.IdentifiableGameObject;
+import dev.matswuuu.simulator.pet.Pet;
 import dev.matswuuu.simulator.player.SimulatorPlayer;
+import dev.matswuuu.simulator.player.SimulatorPlayerInventory;
 import dev.matswuuu.simulator.player.SimulatorPlayerService;
 import dev.matswuuu.simulator.visual.display.texture.TextureDisplay;
 import gg.cristalix.wada.Wada;
@@ -11,7 +14,9 @@ import lombok.extern.slf4j.Slf4j;
 import org.bukkit.entity.Player;
 
 import java.util.Collection;
+import java.util.Optional;
 import java.util.UUID;
+import java.util.stream.Collectors;
 
 @Slf4j
 public class AuraService {
@@ -64,6 +69,15 @@ public class AuraService {
     @SuppressWarnings("unchecked")
     public void deleteAuras(SimulatorPlayer simulatorPlayer,
                             Collection<UUID> auraIds) {
+        SimulatorPlayerInventory inventory = simulatorPlayer.getInventory();
+        auraIds = auraIds.stream()
+                .map(inventory::<Aura>getItem)
+                .filter(Optional::isPresent)
+                .map(Optional::get)
+                .filter(aura -> !aura.isLocked())
+                .map(IdentifiableGameObject::getId)
+                .collect(Collectors.toSet());
+
         playerService.takeItemsByIds(simulatorPlayer, auraIds);
         if (auraIds.contains(simulatorPlayer.getActiveAuraId())) {
             simulatorPlayer.setActiveAura(null);

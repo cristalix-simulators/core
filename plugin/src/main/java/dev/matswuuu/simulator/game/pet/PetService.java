@@ -1,9 +1,11 @@
 package dev.matswuuu.simulator.game.pet;
 
 import dev.matswuuu.config.ConfigSupplier;
+import dev.matswuuu.simulator.game.IdentifiableGameObject;
 import dev.matswuuu.simulator.game.pet.config.PetConfig;
 import dev.matswuuu.simulator.pet.Pet;
 import dev.matswuuu.simulator.player.SimulatorPlayer;
+import dev.matswuuu.simulator.player.SimulatorPlayerInventory;
 import dev.matswuuu.simulator.player.SimulatorPlayerService;
 import dev.matswuuu.simulator.util.DataWatcherUtils;
 import dev.matswuuu.simulator.util.ModelDisplayUtils;
@@ -14,6 +16,7 @@ import net.minecraft.server.v1_12_R1.NBTTagCompound;
 import net.minecraft.server.v1_12_R1.NBTTagList;
 
 import java.util.*;
+import java.util.stream.Collectors;
 
 @Slf4j
 public class PetService {
@@ -66,6 +69,15 @@ public class PetService {
 
     @SuppressWarnings("unchecked")
     public void deletePets(SimulatorPlayer simulatorPlayer, Collection<UUID> petIds) {
+        SimulatorPlayerInventory inventory = simulatorPlayer.getInventory();
+        petIds = petIds.stream()
+                .map(inventory::<Pet>getItem)
+                .filter(Optional::isPresent)
+                .map(Optional::get)
+                .filter(pet -> !pet.isLocked())
+                .map(IdentifiableGameObject::getId)
+                .collect(Collectors.toSet());
+
         playerService.takeItemsByIds(simulatorPlayer, petIds);
         Set<UUID> activePetIds = simulatorPlayer.getActivePetIds();
         if (activePetIds.removeAll(petIds)) {

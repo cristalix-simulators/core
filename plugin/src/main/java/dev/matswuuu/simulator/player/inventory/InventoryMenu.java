@@ -76,7 +76,7 @@ public class InventoryMenu {
                 .filter(item -> !hidden.contains(item.getName()))
                 .toList();
 
-        List<GameObject> sorted = InventorySortingService.sort(items, sortSettings, section);
+        List<GameObject> sorted = InventorySortingService.sort(items, sortSettings, section, simulatorPlayer);
         // In case when page have only 1 item class
         String objectType = resolveType(items);
 
@@ -84,7 +84,7 @@ public class InventoryMenu {
         payload.setPlayerId(simulatorPlayer.getId());
         payload.setPageId(section);
         payload.setOffset(offset);
-        payload.setSortSettings(sortSettings);
+        payload.setSortSettings(InventorySortingService.hasSorter(simulatorPlayer) ? sortSettings : null);
         payload.setMaxSelected(maxSelected);
         payload.setLimit(objectType == null ? -1 : inventory.getLimit(objectType));
         payload.setCount(sorted.size());
