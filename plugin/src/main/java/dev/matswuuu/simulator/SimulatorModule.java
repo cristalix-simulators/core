@@ -695,7 +695,7 @@ public abstract class SimulatorModule<T extends ConfigModule> extends AbstractMo
 
         this.restartService = new RestartService(socketClient,
                 IRealmService.get(), ITransferService.get(), worldService, plugin);
-        executor.scheduleAtFixedRate(restartService::tick, 1, 1, TimeUnit.SECONDS);
+        Bukkit.getScheduler().runTaskTimer(plugin, restartService::tick, 0, 20);
 
         this.chatService = new ChatService(socketClient, plugin, IChatService.get(), configModule.getChatConfig());
         Bukkit.getScheduler().runTaskTimer(plugin, chatService::checkMessages,

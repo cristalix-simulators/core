@@ -49,7 +49,13 @@ public class EventSchedulerService {
             socketClient.forward(realmId, payload);
         });
 
-        scheduler.scheduleAtFixedRate(this::checkEventStart, 0, 1, TimeUnit.MINUTES);
+        scheduler.scheduleAtFixedRate(() -> {
+            try {
+                checkEventStart();
+            } catch (Exception e) {
+                log.error("Failed to check events start", e);
+            }
+        }, 0, 1, TimeUnit.MINUTES);
     }
 
     public void destroy() {

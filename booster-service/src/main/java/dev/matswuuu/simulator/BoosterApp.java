@@ -30,7 +30,13 @@ public class BoosterApp extends BaseServiceApp {
         IRealmService realmService = new RealmService(eventBus, socketClient);
         coreApi.registerService(IRealmService.class, realmService);
         realmService.getCurrentRealmInfo().setRealmKind(RealmKind.SERVICE);
-        executor.scheduleAtFixedRate(realmService::fillRealmMap, 0, 5, TimeUnit.MINUTES);
+        executor.scheduleAtFixedRate(() -> {
+            try {
+                realmService.fillRealmMap();
+            } catch (Exception e) {
+                log.error("Failed to fill realm map", e);
+            }
+        }, 0, 5, TimeUnit.MINUTES);
 
         this.boosterService = new BoosterService(
                 IPermissionService.get(),

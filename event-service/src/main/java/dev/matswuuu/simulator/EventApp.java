@@ -10,6 +10,7 @@ import dev.matswuuu.simulator.queue.QueueService;
 import dev.matswuuu.simulator.reward.EventRewardService;
 import dev.matswuuu.simulator.schedule.EventConfig;
 import dev.matswuuu.simulator.schedule.EventSchedulerService;
+import lombok.extern.slf4j.Slf4j;
 import ru.cristalix.core.CoreApi;
 import ru.cristalix.core.EventBus;
 import ru.cristalix.core.multiarena.IMultiArenaService;
@@ -24,6 +25,7 @@ import ru.cristalix.core.transfer.TransferService;
 import java.util.concurrent.ScheduledExecutorService;
 import java.util.concurrent.TimeUnit;
 
+@Slf4j
 public class EventApp extends BaseServiceApp {
 
     private ConfigSupplier<MongoConfig> mongoConfig;
@@ -45,7 +47,13 @@ public class EventApp extends BaseServiceApp {
         IRealmService realmService = new RealmService(eventBus, socketClient);
         coreApi.registerService(IRealmService.class, realmService);
         realmService.getCurrentRealmInfo().setRealmKind(RealmKind.SERVICE);
-        executor.scheduleAtFixedRate(realmService::fillRealmMap, 0, 5, TimeUnit.MINUTES);
+        executor.scheduleAtFixedRate(() -> {
+            try {
+                realmService.fillRealmMap();
+            } catch (Exception e) {
+                log.error("Failed to fill realm map", e);
+            }
+        }, 0, 5, TimeUnit.MINUTES);
 
         ITransferService transferService = new TransferService(socketClient);
         coreApi.registerService(ITransferService.class, transferService);

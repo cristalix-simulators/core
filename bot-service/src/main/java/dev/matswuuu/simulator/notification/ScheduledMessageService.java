@@ -36,7 +36,13 @@ public class ScheduledMessageService {
     }
 
     public void init() {
-        this.tick = scheduler.scheduleAtFixedRate(this::checkAndSend, 0, 30, TimeUnit.SECONDS);
+        this.tick = scheduler.scheduleAtFixedRate(() -> {
+            try {
+                checkAndSend();
+            } catch (Exception e) {
+                log.error("Failed to send message", e);
+            }
+        }, 0, 30, TimeUnit.SECONDS);
     }
 
     public void destroy() {

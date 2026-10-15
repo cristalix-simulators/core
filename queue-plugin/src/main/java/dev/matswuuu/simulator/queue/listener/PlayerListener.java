@@ -93,6 +93,8 @@ public class PlayerListener implements Listener {
         UUID playerId = player.getUniqueId();
         permissionService.getPermissionContext(playerId)
                 .thenAccept(context -> {
+                    if (!player.isOnline()) return;
+
                     int priority = context.getBestGroup().getPriority();
                     Map<String, String> transferProperties = PlayerUtils.getProfileProperties(player);
                     queueService.addToQueue(new QueueData(playerId, priority, transferProperties));

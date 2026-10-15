@@ -84,7 +84,13 @@ public class BoosterService {
     }
 
     public void init() {
-        this.tick = scheduler.scheduleAtFixedRate(this::run, 0, 2, TimeUnit.SECONDS);
+        this.tick = scheduler.scheduleAtFixedRate(() -> {
+            try {
+                run();
+            } catch (Exception e) {
+                log.error("Failed to update booster states", e);
+            }
+        }, 0, 2, TimeUnit.SECONDS);
 
         socketClient.registerCapabilities(
                 Capability.builder()
