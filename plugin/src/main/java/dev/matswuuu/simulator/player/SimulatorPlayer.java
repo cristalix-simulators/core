@@ -116,6 +116,7 @@ public abstract class SimulatorPlayer implements
     @Override
     public void registerStatProvider(StatProvider statProvider) {
         statProviders.add(statProvider);
+        invalidateStatCache();
     }
 
     public void registerStatRecalculatedListener(StatRecalculatedListener<SimulatorPlayer> listener) {

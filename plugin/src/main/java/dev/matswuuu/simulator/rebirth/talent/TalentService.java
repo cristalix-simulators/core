@@ -24,9 +24,12 @@ import lombok.extern.slf4j.Slf4j;
 import org.bukkit.entity.Player;
 
 import java.util.List;
+import java.util.Map;
 import java.util.Objects;
 import java.util.Optional;
 import java.util.StringJoiner;
+import java.util.UUID;
+import java.util.concurrent.ConcurrentHashMap;
 
 @Slf4j
 public class TalentService {
@@ -147,23 +150,26 @@ public class TalentService {
         rebirthStore.addUpgrade(nodeId, newRank);
 
         RebirthTalentNode node = requireNode(nodeId);
-        rewardService.reward(node, simulatorPlayer);
+        rewardService.reward(
+                node.getRewards().stream().filter(Reward::isOneTime).toList(),
+                simulatorPlayer
+        );
         simulatorPlayer.invalidateStatCache();
         log.info("Upgraded talent node. playerId={}, nodeId={}, newRank={}, cost={}, rebirthPoints={}",
                 simulatorPlayer.getId(), nodeId, newRank, cost, rebirthStore.getRebirthPoints());
     }
 
-    public void restoreRewards(SimulatorPlayer simulatorPlayer) {
-        PlayerRebirthStore rebirthStore = simulatorPlayer.getRebirthStore();
-        for (String nodeId : rebirthStore.getRanks().keySet()) {
-            getNode(nodeId).ifPresent(node -> rewardService.applyPersistent(node, simulatorPlayer));
-        }
+    public void registerStatProvider(SimulatorPlayer simulatorPlayer) {
+        RebirthTalentStatProvider provider =
+                new RebirthTalentStatProvider(simulatorPlayer.getRebirthStore(), rebirthConfig);
+        simulatorPlayer.registerStatProvider(provider);
     }
 
     public void resetTree(SimulatorPlayer simulatorPlayer) {
         PlayerRebirthStore rebirthStore = simulatorPlayer.getRebirthStore();
         int toReturn = rebirthStore.resetRanks(this::costForRank);
 
+        simulatorPlayer.invalidateStatCache();
         NotificationService.success(
                 simulatorPlayer,
                 "§7Дерево улучшений было сброшено, возращено §a%s§7 %s",

@@ -2,25 +2,22 @@ package dev.matswuuu.simulator.util;
 
 import lombok.experimental.UtilityClass;
 
-import java.util.HashMap;
-import java.util.Map;
+import java.util.concurrent.ConcurrentHashMap;
+import java.util.concurrent.ConcurrentMap;
 import java.util.concurrent.TimeUnit;
 
 @UtilityClass
 public class CooldownUtils {
 
-    private final Map<String, Long> cooldownMap = new HashMap<>();
+    private final ConcurrentMap<String, Entry> cooldownMap = new ConcurrentHashMap<>();
+    private final long ttlMillis = TimeUnit.MINUTES.toMillis(5);
+    private final long cleanupIntervalMillis = TimeUnit.MINUTES.toMillis(1);
 
-    private void clear(String id) {
-        long time = cooldownMap.getOrDefault(id, 0L);
-        long now = System.currentTimeMillis();
-        if (now > time || now - time > TimeUnit.MINUTES.toMillis(5)) {
-            cooldownMap.remove(id);
-        }
-    }
+    private volatile long lastCleanupMillis = System.currentTimeMillis();
 
     public void setOnCooldown(String id, long cooldown, TimeUnit timeUnit) {
-        cooldownMap.put(id, System.currentTimeMillis() + timeUnit.toMillis(cooldown));
+        cooldownMap.put(id, new Entry(System.currentTimeMillis() + timeUnit.toMillis(cooldown), System.currentTimeMillis()));
+        maybeCleanUp();
     }
 
     public void setOnCooldown(String id, long cooldown) {
@@ -28,8 +25,16 @@ public class CooldownUtils {
     }
 
     public boolean isOnCooldown(String id) {
-        clear(id);
-        return cooldownMap.getOrDefault(id, 0L) > System.currentTimeMillis();
+        Entry entry = cooldownMap.get(id);
+        if (entry == null) {
+            return false;
+        }
+        long now = System.currentTimeMillis();
+        if (now - entry.writeTimeMillis >= ttlMillis || now >= entry.expiryMillis) {
+            cooldownMap.remove(id, entry);
+            return false;
+        }
+        return true;
     }
 
     public void execute(String id, Runnable runnable, long cooldown, TimeUnit timeUnit) {
@@ -41,6 +46,35 @@ public class CooldownUtils {
 
     public void execute(String id, Runnable runnable, long cooldown) {
         execute(id, runnable, cooldown, TimeUnit.MILLISECONDS);
+    }
+
+    private void maybeCleanUp() {
+        long now = System.currentTimeMillis();
+        if (now - lastCleanupMillis >= cleanupIntervalMillis) {
+            cleanUp(now);
+        }
+    }
+
+    private void cleanUp(long now) {
+        for (String key : cooldownMap.keySet()) {
+            Entry entry = cooldownMap.get(key);
+            if (entry != null && (now - entry.writeTimeMillis >= ttlMillis || now >= entry.expiryMillis)) {
+                cooldownMap.remove(key, entry);
+            }
+        }
+        lastCleanupMillis = now;
+    }
+
+    private static final class Entry {
+
+        private final long expiryMillis;
+        private final long writeTimeMillis;
+
+        private Entry(long expiryMillis, long writeTimeMillis) {
+            this.expiryMillis = expiryMillis;
+            this.writeTimeMillis = writeTimeMillis;
+        }
+
     }
 
 }

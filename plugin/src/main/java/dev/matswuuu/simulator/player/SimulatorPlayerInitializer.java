@@ -153,7 +153,7 @@ public abstract class SimulatorPlayerInitializer<T extends SimulatorPlayer> {
         }
 
         rebirthService.restoreRewards(simulatorPlayer);
-        talentService.restoreRewards(simulatorPlayer);
+        talentService.registerStatProvider(simulatorPlayer);
 
         battlePassService.resetPlayerQuests(simulatorPlayer);
         questService.normalizeQuests(simulatorPlayer);
