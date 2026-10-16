@@ -95,19 +95,22 @@ public class WorldInfoElement extends CarvedRectangle {
             scroll.setEnabled(true);
             scroll.clearChildren();
 
-            VerticalLayout requirementLayout = new VerticalLayout()
-                    .setSpacing(10);
-            for (RequirementData requirement : response.getRequirements()) {
-                RequirementDescription description = requirement.getDescription();
+            if (!response.getRequirements().isEmpty()) {
+                VerticalLayout requirementLayout = new VerticalLayout()
+                        .setSpacing(10);
+                for (RequirementData requirement : response.getRequirements()) {
+                    RequirementDescription description = requirement.getDescription();
 
-                Text text = new Text(String.format("%s %s - %s",
-                        requirement.getEmoji(),
-                        description.getDisplayName(),
-                        requirement.getProgressText()
-                ));
-                requirementLayout.addChild(text);
+                    Text text = new Text(String.format("%s %s - %s",
+                            requirement.getEmoji(),
+                            description.getDisplayName(),
+                            requirement.getProgressText()
+                    ));
+                    requirementLayout.addChild(text);
+                }
+
+                scroll.addChild(AbstractMenu.getBlock("требования", 508 - 28, requirementLayout));
             }
-            scroll.addChild(AbstractMenu.getBlock("требования", 508 - 28, requirementLayout));
 
             if (worldData.isAvailable()) {
                 response.getEntities().forEach((group, worldEntities) -> {
