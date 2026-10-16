@@ -95,7 +95,18 @@ public class WorldInfoElement extends CarvedRectangle {
             scroll.setEnabled(true);
             scroll.clearChildren();
 
-            if (!response.getRequirements().isEmpty()) {
+            if (worldData.isAvailable()) {
+                response.getEntities().forEach((group, worldEntities) -> {
+                    GridLayout layout = new GridLayout(LayoutPriority.HORIZONTAL)
+                            .setColumns(7)
+                            .setSpacing(8);
+                    worldEntities.stream()
+                            .sorted(Comparator.comparing(WorldEntity::getDisplayName))
+                            .forEach(worldEntity -> layout.addChild(createElement(worldEntity)));
+
+                    scroll.addChild(AbstractMenu.getBlock(group, 468, layout));
+                });
+            } else {
                 VerticalLayout requirementLayout = new VerticalLayout()
                         .setSpacing(10);
                 for (RequirementData requirement : response.getRequirements()) {
@@ -110,19 +121,6 @@ public class WorldInfoElement extends CarvedRectangle {
                 }
 
                 scroll.addChild(AbstractMenu.getBlock("требования", 508 - 28, requirementLayout));
-            }
-
-            if (worldData.isAvailable()) {
-                response.getEntities().forEach((group, worldEntities) -> {
-                    GridLayout layout = new GridLayout(LayoutPriority.HORIZONTAL)
-                            .setColumns(7)
-                            .setSpacing(8);
-                    worldEntities.stream()
-                            .sorted(Comparator.comparing(WorldEntity::getDisplayName))
-                            .forEach(worldEntity -> layout.addChild(createElement(worldEntity)));
-
-                    scroll.addChild(AbstractMenu.getBlock(group, 468, layout));
-                });
             }
         });
     }
