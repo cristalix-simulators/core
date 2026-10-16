@@ -86,11 +86,6 @@ public class FakeMiningService {
         });
     }
 
-    public boolean isLookingAtBlock(Player player, Location target) {
-        var lookingAt = player.getTargetBlock(null, 6);
-        return lookingAt.getLocation().equals(target);
-    }
-
     private void startMining(Player player, BlockPosition pos) {
         Location playerLocation = player.getLocation();
         World world = playerLocation.getWorld();
@@ -98,10 +93,6 @@ public class FakeMiningService {
 
         if (playerLocation.distanceSquared(blockLocation) > MAX_DISTANCE * MAX_DISTANCE) {
             throw new IllegalStateException("Block is out of mining range");
-        }
-
-        if (!isLookingAtBlock(player, blockLocation)) {
-            throw new IllegalStateException("Player is not looking at block");
         }
 
         SimulatorPlayer simulatorPlayer = player.getBungeePlayer();

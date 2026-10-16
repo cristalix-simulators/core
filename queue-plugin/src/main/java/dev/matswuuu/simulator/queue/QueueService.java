@@ -163,12 +163,17 @@ public class QueueService {
         return bounds.contains(id);
     }
 
-    private static List<List<QueueData>> partition(List<QueueData> players, int size) {
-        List<List<QueueData>> partitions = new ArrayList<>();
-        for (int i = 0; i < players.size(); i += size) {
-            partitions.add(players.subList(i, Math.min(i + size, players.size())));
+    private static List<List<QueueData>> partition(List<QueueData> players, int realmCount) {
+        List<List<QueueData>> result = new ArrayList<>(realmCount);
+        int chunkSize = (players.size() + realmCount - 1) / realmCount;
+
+        for (int i = 0; i < players.size(); i += chunkSize) {
+            result.add(new ArrayList<>(
+                    players.subList(i, Math.min(i + chunkSize, players.size()))
+            ));
         }
-        return partitions;
+
+        return result;
     }
 
 }

@@ -18,6 +18,17 @@ public interface BoosterHandler {
 
     Collection<UUID> getPlayers(Booster booster);
 
+    /**
+     * Fast membership check for a single player, without materializing the whole player set.
+     *
+     * <p>The default implementation delegates to {@link #getPlayers(Booster)}, handlers with
+     * a cheaper predicate (global buyout, single buyer) should override it. Used on the player
+     * join path so a join stays O(active boosters) instead of O(active boosters x online).
+     */
+    default boolean isRelevant(UUID playerId, Booster booster) {
+        return getPlayers(booster).contains(playerId);
+    }
+
     CompletableFuture<gg.cristalix.wada.component.booster.data.Booster> buildBooster(Booster booster);
 
     /**
