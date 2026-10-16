@@ -1,8 +1,7 @@
-package dev.matswuuu.simulator.game.pet.config;
+package dev.matswuuu.simulator.pet;
 
 import dev.matswuuu.simulator.game.GameObject;
 import dev.matswuuu.simulator.game.GameObjectDefinition;
-import dev.matswuuu.simulator.pet.Pet;
 import dev.matswuuu.simulator.rare.HasRarityDefinition;
 import dev.matswuuu.simulator.rare.Rarity;
 import dev.matswuuu.simulator.stat.HasStatsDefinition;

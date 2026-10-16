@@ -1,4 +1,4 @@
-package dev.matswuuu.simulator.game.aura.config;
+package dev.matswuuu.simulator.aura;
 
 import dev.matswuuu.simulator.visual.display.texture.TextureDisplay;
 import lombok.Data;

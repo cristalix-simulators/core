@@ -1,22 +1,18 @@
-package dev.matswuuu.simulator.game.aura.config;
+package dev.matswuuu.simulator.aura;
 
-import dev.matswuuu.simulator.aura.Aura;
 import dev.matswuuu.simulator.game.GameObject;
 import dev.matswuuu.simulator.game.GameObjectDefinition;
-import dev.matswuuu.simulator.rare.HasRarity;
 import dev.matswuuu.simulator.rare.HasRarityDefinition;
 import dev.matswuuu.simulator.rare.Rarity;
 import dev.matswuuu.simulator.stat.HasStatsDefinition;
 import dev.matswuuu.simulator.stat.range.StatRangeSet;
 import dev.matswuuu.simulator.visual.display.Display;
-import gg.cristalix.wada.component.aura.data.AuraTexture;
 import jakarta.validation.constraints.NotBlank;
 import jakarta.validation.constraints.NotNull;
 import lombok.Data;
 
 import java.util.ArrayList;
 import java.util.List;
-import java.util.Optional;
 
 @Data
 public class AuraDefinition implements GameObjectDefinition<Aura>, HasRarityDefinition, HasStatsDefinition {
@@ -60,18 +56,6 @@ public class AuraDefinition implements GameObjectDefinition<Aura>, HasRarityDefi
     @Override
     public Display getDisplay() {
         return textureDisplay;
-    }
-
-    public void setTextureDisplay(AuraTextureDisplay textureDisplay) {
-        AuraTexture auraTexture = Optional.ofNullable(AuraTexture.getByName(textureDisplay.getName()))
-                .orElseGet(() -> new AuraTexture(textureDisplay.getPath(), textureDisplay.getHash()));
-        if (auraTexture.getUrl() == null || auraTexture.getHash() == null) {
-            throw new IllegalStateException("Invalid aura texture for: %s".formatted(name));
-        }
-
-        this.textureDisplay = textureDisplay.copy();
-        this.textureDisplay.setPath(auraTexture.getUrl());
-        this.textureDisplay.setHash(auraTexture.getHash());
     }
 
     @Override
