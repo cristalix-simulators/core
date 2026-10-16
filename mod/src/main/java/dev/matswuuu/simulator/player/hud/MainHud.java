@@ -244,4 +244,8 @@ public class MainHud extends VerticalLayout {
         }
     }
 
+    public void removeInfo() {
+        infoCarved.setAlpha(0);
+    }
+
 }

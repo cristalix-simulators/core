@@ -1,6 +1,7 @@
 package dev.matswuuu.simulator.game.pet.config;
 
 import dev.matswuuu.simulator.game.GameObjectConfig;
+import dev.matswuuu.simulator.pet.PetDefinition;
 import dev.matswuuu.simulator.game.GameObjectDefinition;
 import jakarta.validation.Valid;
 import jakarta.validation.constraints.Min;

@@ -3,7 +3,7 @@ package dev.matswuuu.simulator.visual.display;
 import com.fasterxml.jackson.annotation.JsonSubTypes;
 import com.fasterxml.jackson.annotation.JsonTypeInfo;
 import com.fasterxml.jackson.annotation.OptBoolean;
-import dev.matswuuu.simulator.game.aura.config.AuraTextureDisplay;
+import dev.matswuuu.simulator.aura.AuraTextureDisplay;
 import dev.matswuuu.simulator.visual.display.item.BukkitItemDisplay;
 import dev.matswuuu.simulator.visual.display.model.EntityModelDisplay;
 import dev.matswuuu.simulator.visual.display.model.ModelDisplay;

@@ -8,6 +8,7 @@ import dev.matswuuu.simulator.awakening.AwakeningTargetData;
 import dev.matswuuu.simulator.element.HudService;
 import dev.matswuuu.simulator.event.EventMenuManager;
 import dev.matswuuu.simulator.game.GameObject;
+import dev.matswuuu.simulator.game.GameObjectDefinition;
 import dev.matswuuu.simulator.game.IdentifiableGameObject;
 import dev.matswuuu.simulator.game.booster.StatBoosterItem;
 import dev.matswuuu.simulator.game.perk.Perk;
@@ -77,6 +78,7 @@ public abstract class SimulatorMod extends Mod {
         MessageUtils.registerDeserializer(GameObject.REGISTRY);
         MessageUtils.registerDeserializer(IdentifiableGameObject.class, GameObject.REGISTRY);
         MessageUtils.registerDeserializer(Perk.class, GameObject.REGISTRY);
+        MessageUtils.registerDeserializer(GameObjectDefinition.REGISTRY);
         MessageUtils.registerDeserializer(LootBoxOption.REGISTRY);
         MessageUtils.registerDeserializer(WorldEntity.REGISTRY);
         MessageUtils.registerDeserializer(WorldEntity.REGISTRY);

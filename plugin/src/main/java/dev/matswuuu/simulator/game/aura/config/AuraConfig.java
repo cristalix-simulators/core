@@ -1,5 +1,6 @@
 package dev.matswuuu.simulator.game.aura.config;
 
+import dev.matswuuu.simulator.aura.AuraDefinition;
 import dev.matswuuu.simulator.game.GameObjectConfig;
 import dev.matswuuu.simulator.game.GameObjectDefinition;
 import jakarta.validation.Valid;

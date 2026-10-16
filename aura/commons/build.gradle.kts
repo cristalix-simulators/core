@@ -8,4 +8,5 @@ java {
 
 dependencies {
     implementation(project(":commons"))
+    compileOnly(rootProject.libs.jakarta.validation.api)
 }

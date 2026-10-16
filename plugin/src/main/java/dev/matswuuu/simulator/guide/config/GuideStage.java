@@ -8,9 +8,7 @@ import jakarta.validation.constraints.NotBlank;
 import jakarta.validation.constraints.NotEmpty;
 import lombok.Data;
 
-import java.util.ArrayList;
-import java.util.Collections;
-import java.util.List;
+import java.util.*;
 
 @Data
 public class GuideStage implements HasRewards {
@@ -19,8 +17,9 @@ public class GuideStage implements HasRewards {
     private String id;
     @NotBlank
     private String displayName;
+    private Set<@NotBlank String> relativeTutorials = Collections.emptySet();
     @NotEmpty
-    private List<@Valid Requirement> requirements;
+    private List<@Valid GuideRequirement> requirements;
     private List<@Valid Reward> rewards = Collections.emptyList();
 
     @Override

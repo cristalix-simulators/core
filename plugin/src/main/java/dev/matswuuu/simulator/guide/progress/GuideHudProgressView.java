@@ -32,7 +32,7 @@ public class GuideHudProgressView implements ProgressView {
     public void updateStageProgress(SimulatorPlayer simulatorPlayer, GuideStage stage) {
         GuideRequirementContext context = new GuideRequirementContext(simulatorPlayer, stage);
         List<GuideHudPayload.Content> contents = stage.getRequirements().stream()
-                .map(requirement -> toContent(context, requirement))
+                .map(requirement -> toContent(context, requirement.getRequirement()))
                 .toList();
 
         GuideHudPayload payload = new GuideHudPayload(

@@ -19,4 +19,8 @@ public class RequirementData {
         }
     }
 
+    public String getEmoji() {
+        return progress >= 1 ? "§a\uE3F2§r" : "§c\uE3FB§r";
+    }
+
 }

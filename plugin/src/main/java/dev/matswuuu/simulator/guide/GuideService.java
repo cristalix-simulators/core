@@ -84,7 +84,7 @@ public class GuideService {
                 GuideStage stage = currentStage.get();
                 GuideRequirementContext context = new GuideRequirementContext(simulatorPlayer, stage);
                 boolean completed = stage.getRequirements().stream()
-                        .allMatch(requirement -> requirementRegistry.isRequirementCompleted(context, requirement));
+                        .allMatch(requirement -> requirementRegistry.isRequirementCompleted(context, requirement.getRequirement()));
                 if (!completed) {
                     return;
                 }
@@ -184,7 +184,7 @@ public class GuideService {
         return stages.stream().allMatch(stage -> {
             GuideRequirementContext context = new GuideRequirementContext(simulatorPlayer, stage);
             return stage.getRequirements().stream().allMatch(requirement ->
-                    requirementRegistry.isRequirementCompleted(context, requirement));
+                    requirementRegistry.isRequirementCompleted(context, requirement.getRequirement()));
         });
     }
 

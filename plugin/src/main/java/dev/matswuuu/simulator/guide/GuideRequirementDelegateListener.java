@@ -1,5 +1,6 @@
 package dev.matswuuu.simulator.guide;
 
+import dev.matswuuu.simulator.guide.config.GuideRequirement;
 import dev.matswuuu.simulator.guide.config.GuideStage;
 import dev.matswuuu.simulator.number.BigNumber;
 import dev.matswuuu.simulator.player.SimulatorPlayer;
@@ -26,7 +27,10 @@ public class GuideRequirementDelegateListener
             return Collections.emptyList();
         }
         return guideService.getStage(guideState.getCurrentStageId())
-                .map(GuideStage::getRequirements)
+                .map(stage -> stage.getRequirements().stream()
+                        .map(GuideRequirement::getRequirement)
+                        .toList()
+                )
                 .orElse(Collections.emptyList());
     }
 

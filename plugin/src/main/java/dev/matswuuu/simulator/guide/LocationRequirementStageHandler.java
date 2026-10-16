@@ -1,5 +1,6 @@
 package dev.matswuuu.simulator.guide;
 
+import dev.matswuuu.simulator.guide.config.GuideRequirement;
 import dev.matswuuu.simulator.guide.config.GuideStage;
 import dev.matswuuu.simulator.requirement.config.LocationRequirement;
 import dev.matswuuu.simulator.player.SimulatorPlayer;
@@ -31,7 +32,9 @@ public class LocationRequirementStageHandler implements GuideStageHandler<Simula
 
         Player player = simulatorPlayer.getPlayer();
         StageVisuals visuals = new StageVisuals();
-        List<Requirement> requirements = stage.getRequirements();
+        List<Requirement> requirements = stage.getRequirements().stream()
+                .map(GuideRequirement::getRequirement)
+                .toList();
         for (Requirement requirement : requirements) {
             if (!(requirement instanceof LocationRequirement locationRequirement)) {
                 continue;

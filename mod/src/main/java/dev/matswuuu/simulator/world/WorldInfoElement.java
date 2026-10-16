@@ -43,6 +43,7 @@ public class WorldInfoElement extends CarvedRectangle {
 
     public WorldInfoElement() {
         this.scroll = new VerticalScrollView<>(VerticalLayout.class)
+                .setDisableBarOnInactive(true)
                 .setPos(new V3(14, 14));
         scroll.getHandle()
                 .setColor(AbstractMenu.SCROLL_HANDLE);
@@ -94,6 +95,20 @@ public class WorldInfoElement extends CarvedRectangle {
             scroll.setEnabled(true);
             scroll.clearChildren();
 
+            VerticalLayout requirementLayout = new VerticalLayout()
+                    .setSpacing(10);
+            for (RequirementData requirement : response.getRequirements()) {
+                RequirementDescription description = requirement.getDescription();
+
+                Text text = new Text(String.format("%s %s - %s",
+                        requirement.getEmoji(),
+                        description.getDisplayName(),
+                        requirement.getProgressText()
+                ));
+                requirementLayout.addChild(text);
+            }
+            scroll.addChild(AbstractMenu.getBlock("требования", 508 - 28, requirementLayout));
+
             if (worldData.isAvailable()) {
                 response.getEntities().forEach((group, worldEntities) -> {
                     GridLayout layout = new GridLayout(LayoutPriority.HORIZONTAL)
@@ -105,17 +120,6 @@ public class WorldInfoElement extends CarvedRectangle {
 
                     scroll.addChild(AbstractMenu.getBlock(group, 468, layout));
                 });
-            } else {
-                for (RequirementData requirement : response.getRequirements()) {
-                    RequirementDescription description = requirement.getDescription();
-
-                    Text displayNameText = new Text("\uE389" + description.getDisplayName());
-                    Text infoText = new Text(requirement.getProgressText());
-                    VerticalLayout layout = new VerticalLayout()
-                            .setSpacing(8)
-                            .addChild(displayNameText, infoText);
-                    scroll.addChild(layout);
-                }
             }
         });
     }

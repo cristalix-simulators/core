@@ -1,14 +1,17 @@
 package dev.matswuuu.simulator.game.aura;
 
 import dev.matswuuu.simulator.aura.Aura;
+import dev.matswuuu.simulator.aura.AuraDefinition;
+import dev.matswuuu.simulator.aura.AuraTextureDisplay;
 import dev.matswuuu.simulator.awakening.AwakeningService;
 import dev.matswuuu.simulator.game.GameObjectFactory;
-import dev.matswuuu.simulator.game.aura.config.AuraDefinition;
 import dev.matswuuu.simulator.number.BigNumber;
 import dev.matswuuu.simulator.player.SimulatorPlayer;
 import dev.matswuuu.simulator.stat.StatService;
 import dev.matswuuu.simulator.stat.Stats;
+import gg.cristalix.wada.component.aura.data.AuraTexture;
 
+import java.util.Optional;
 import java.util.UUID;
 
 public class AuraFactory implements GameObjectFactory<AuraDefinition, Aura> {
@@ -51,11 +54,25 @@ public class AuraFactory implements GameObjectFactory<AuraDefinition, Aura> {
         if (definition.supports(aura)) {
             aura.setDisplayName(definition.getDisplayName());
             aura.setDescription(definition.getDescription());
-            aura.setTextureDisplay(definition.getTextureDisplay());
+            aura.setTextureDisplay(resolveTexture(definition));
             aura.setRarity(definition.getRarity());
             statService.normalize(aura, definition.getStats());
             aura.setBaseStatUpgradePercent(awakeningService.getBaseStatUpgradePercent());
         }
+    }
+
+    private AuraTextureDisplay resolveTexture(AuraDefinition definition) {
+        AuraTextureDisplay configDisplay = definition.getTextureDisplay();
+        AuraTexture auraTexture = Optional.ofNullable(AuraTexture.getByName(configDisplay.getName()))
+                .orElseGet(() -> new AuraTexture(configDisplay.getPath(), configDisplay.getHash()));
+        if (auraTexture.getUrl() == null || auraTexture.getHash() == null) {
+            throw new IllegalStateException(String.format("Invalid aura texture for: %s", definition.getName()));
+        }
+
+        AuraTextureDisplay resolved = configDisplay.copy();
+        resolved.setPath(auraTexture.getUrl());
+        resolved.setHash(auraTexture.getHash());
+        return resolved;
     }
 
 }
