@@ -19,6 +19,7 @@ public class SimulatorWorld extends GameWorld implements HasRequirements {
     private final String description;
     private final TextureDisplay previewTexture;
     private final int index;
+    private final int teleportY;
     private final Set<Requirement> requirements;
     @Setter
     private List<? extends WorldEntity> entityMetadata;

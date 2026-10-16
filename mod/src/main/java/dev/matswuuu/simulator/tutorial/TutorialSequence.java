@@ -1,5 +1,7 @@
 package dev.matswuuu.simulator.tutorial;
 
+import gg.cristalix.enginex.Enginex;
+
 import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.List;
@@ -50,11 +52,12 @@ public class TutorialSequence {
     public void next(int index) {
         // Prevent from instant click
         long current = System.currentTimeMillis();
-        if (nextClick > current) return;
+        if (nextClick > current && index != -1) return;
         nextClick = current + 100;
 
         currentIndex = index;
         update();
+
         if (currentIndex + 1 >= hints.size()) {
             TutorialService.get().addRead(id);
             return;

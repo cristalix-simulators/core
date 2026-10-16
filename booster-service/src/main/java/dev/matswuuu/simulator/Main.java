@@ -5,7 +5,7 @@ import dev.matswuuu.simulator.base.BaseMain;
 public class Main {
 
     static void main() {
-        BaseMain.run(new App());
+        BaseMain.run(new BoosterApp());
     }
 
 }

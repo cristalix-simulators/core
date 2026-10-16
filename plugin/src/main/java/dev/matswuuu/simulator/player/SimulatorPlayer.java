@@ -17,11 +17,7 @@ import dev.matswuuu.simulator.rebirth.PlayerRebirthStore;
 import dev.matswuuu.simulator.rebirth.RebornPlayer;
 import dev.matswuuu.simulator.shop.PlayerShopStore;
 import dev.matswuuu.simulator.reward.RewardTarget;
-import dev.matswuuu.simulator.stat.Stat;
-import dev.matswuuu.simulator.stat.StatHolder;
-import dev.matswuuu.simulator.stat.StatNormalizer;
-import dev.matswuuu.simulator.stat.StatProvider;
-import dev.matswuuu.simulator.visual.VisualViewer;
+import dev.matswuuu.simulator.stat.*;
 import dev.matswuuu.simulator.world.*;
 import it.unimi.dsi.fastutil.objects.Object2ObjectOpenHashMap;
 import lombok.Data;
@@ -60,11 +56,15 @@ public abstract class SimulatorPlayer implements
     private boolean modsLoaded;
     private SimulatorWorld currentWorld;
     private Map<String, Integer> fakeBalance = new HashMap<>();
+
     private Map<String, Stat> stats = new HashMap<>();
     private Set<StatProvider> statProviders = new HashSet<>();
+    private Set<StatRecalculatedListener<SimulatorPlayer>> statRecalculatedListeners = new HashSet<>();
     private Map<String, BigNumber> statValueCache = new Object2ObjectOpenHashMap<>();
     private StatNormalizer statNormalizer = (stat, _) -> new BigNumber(stat.getValue());
+
     private Map<UUID, CustomWorldData> worldDataMap = new HashMap<>();
+    private boolean decorativeBlocksHidden;
     private Set<Perk> perks = new HashSet<>();
 
     protected SimulatorPlayer(UUID id) {
@@ -74,7 +74,7 @@ public abstract class SimulatorPlayer implements
 
         registerStatProvider(() -> {
             Aura aura = getActiveAura().orElse(null);
-            return aura == null ? Collections.emptySet() : aura.getStats();
+            return aura == null ? Collections.emptySet() : aura.getRawStats();
         });
         registerStatProvider(() ->
             getActivePets().stream()
@@ -116,15 +116,21 @@ public abstract class SimulatorPlayer implements
     @Override
     public void registerStatProvider(StatProvider statProvider) {
         statProviders.add(statProvider);
+        invalidateStatCache();
+    }
+
+    public void registerStatRecalculatedListener(StatRecalculatedListener<SimulatorPlayer> listener) {
+        statRecalculatedListeners.add(listener);
     }
 
     public void invalidateStatCache() {
-        statValueCache.clear();
+        invalidateStatCache(Set.copyOf(statValueCache.keySet()));
     }
 
     public void invalidateStatCache(Collection<String> statNames) {
         for (String name : statNames) {
             statValueCache.remove(name);
+            getStatValue(name);
         }
     }
 
@@ -155,6 +161,9 @@ public abstract class SimulatorPlayer implements
 
         BigNumber value = statNormalizer.getNormalizedValue(baseStat, new BigNumber(result));
         statValueCache.put(statName, value);
+
+        statRecalculatedListeners.forEach(listener -> listener.onRecalculated(this, baseStat, value));
+
         return value;
     }
 
@@ -217,17 +226,8 @@ public abstract class SimulatorPlayer implements
 
     @Override
     public GameResource addResource(GameResource resource) {
-        String name = resource.getName();
-        Optional<GameResource> existingResource = getResource(name);
-        if (existingResource.isPresent()) {
-            BigNumber existingValue = existingResource.get().getValue();
-            existingValue.add(resource.getValue());
-            existingValue.setMin(BigNumber.ZERO);
-            return existingResource.get();
-        } else {
-            inventory.addItem(resource);
-            return resource;
-        }
+        inventory.addItem(resource);
+        return requireResource(resource.getName());
     }
 
     public boolean hasPerk(String perkName) {

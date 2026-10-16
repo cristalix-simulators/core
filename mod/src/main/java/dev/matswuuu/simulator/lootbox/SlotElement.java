@@ -32,7 +32,7 @@ public class SlotElement extends CarvedRectangle {
         });
 
         CompoundDisplay compoundDisplay = new CompoundDisplay()
-                .apply(reward.getGameObject())
+                .apply(reward.getDefinition().getDisplay())
                 .setSize(new V3(64, 64))
                 .setOriginAndAlign(Relative.CENTER);
 
@@ -49,7 +49,7 @@ public class SlotElement extends CarvedRectangle {
         setColor(AbstractMenu.BACKGROUND_COLOR);
         setSize(SIZE);
         addChild(spinImage, compoundDisplay, rarityHighlight);
-        Tooltip.add(this, () -> Tooltip.update(reward.getGameObject()));
+        Tooltip.add(this, () -> Tooltip.update(reward.getDefinition()));
     }
 
 }

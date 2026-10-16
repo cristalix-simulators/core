@@ -1,62 +1,29 @@
 package dev.matswuuu.simulator.world.zone;
 
 import dev.matswuuu.simulator.player.SimulatorPlayer;
+import dev.matswuuu.world.zone.WorldZone;
 import lombok.Getter;
-import org.bukkit.Bukkit;
-import org.bukkit.entity.Player;
 
 import java.util.*;
-import java.util.stream.Collectors;
 
 @Getter
 public abstract class ZoneIntersectionListener<T extends SimulatorPlayer> {
 
     private final Set<UUID> playersInZone = new HashSet<>();
+    protected final WorldZone zone;
 
-    public ZoneIntersectionListener() {
-
+    public ZoneIntersectionListener(WorldZone zone) {
+        this.zone = zone;
     }
 
-    public abstract boolean isIntersecting(T simulatorPlayer);
+    public abstract String getZoneName();
 
     public abstract void onEnter(T simulatorPlayer);
 
     public abstract void onExit(T simulatorPlayer);
 
-    protected Collection<T> getPlayers() {
-        return Bukkit.getOnlinePlayers().stream()
-                .map(Player::<T>getBungeePlayer)
-                .collect(Collectors.toSet());
-    }
-
-    public void updateState() {
-        Collection<T> players = getPlayers();
-        Set<UUID> currentPlayers = new HashSet<>();
-
-        for (T player : players) {
-            if (player == null || !isIntersecting(player)) {
-                continue;
-            }
-
-            UUID playerId = player.getId();
-            currentPlayers.add(playerId);
-
-            if (!playersInZone.contains(playerId)) {
-                onEnter(player);
-            }
-        }
-
-        for (UUID playerId : playersInZone) {
-            if (!currentPlayers.contains(playerId)) {
-                T simulatorPlayer = SimulatorPlayer.get(playerId);
-                if (simulatorPlayer != null) {
-                    onExit(simulatorPlayer);
-                }
-            }
-        }
-
-        playersInZone.clear();
-        playersInZone.addAll(currentPlayers);
+    public boolean isIntersecting(T simulatorPlayer) {
+        return zone.contains(simulatorPlayer.getPlayer());
     }
 
 }

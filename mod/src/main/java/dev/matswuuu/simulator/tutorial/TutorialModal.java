@@ -10,13 +10,7 @@ public class TutorialModal extends GuiModal implements TutorialHandler {
     public void init() {
         String tutorialId = getTutorialId();
         TutorialSequence tutorialSequence = getTutorialSequence();
-
-        Button button;
-        if (tutorialId.isEmpty()) {
-            button = TutorialService.get().infoButton(tutorialSequence);
-        } else {
-            button = TutorialService.get().infoButton(tutorialId, tutorialSequence);
-        }
+        Button button = TutorialService.get().infoButton(tutorialId, tutorialSequence);
         addChild(button);
     }
 

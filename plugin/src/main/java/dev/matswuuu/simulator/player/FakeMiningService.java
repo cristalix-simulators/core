@@ -4,20 +4,22 @@ import dev.matswuuu.simulator.event.block.FakeBlockBreakEvent;
 import dev.matswuuu.simulator.util.PlayerUtils;
 import dev.matswuuu.simulator.util.WorldUtils;
 import dev.matswuuu.simulator.world.CustomBlockData;
-import net.minecraft.server.v1_12_R1.BlockPosition;
-import net.minecraft.server.v1_12_R1.PacketPlayInBlockDig;
-import net.minecraft.server.v1_12_R1.PacketPlayOutBlockBreakAnimation;
+import net.minecraft.server.v1_12_R1.*;
 import org.bukkit.Bukkit;
+import org.bukkit.Location;
+import org.bukkit.World;
 import org.bukkit.entity.Player;
 import ru.cristalix.core.tinyprotocol.ProtocolInjector;
 
 import java.util.HashMap;
 import java.util.Map;
+import java.util.Set;
 import java.util.UUID;
 
 public class FakeMiningService {
 
     public static final int TICKS_INTERVAL = 2;
+    public static int MAX_DISTANCE = 6;
     private final Map<UUID, MiningSession> mining = new HashMap<>();
 
     public FakeMiningService() {
@@ -28,8 +30,12 @@ public class FakeMiningService {
             PacketPlayInBlockDig.EnumPlayerDigType digType = packet.c();
 
             switch (digType) {
-                case START_DESTROY_BLOCK -> startMining(player, pos);
-                case ABORT_DESTROY_BLOCK -> stopMining(player);
+                case START_DESTROY_BLOCK -> MinecraftServer.SERVER.postToMainThread(() ->
+                        startMining(player, pos)
+                );
+                case ABORT_DESTROY_BLOCK -> MinecraftServer.SERVER.postToMainThread(() ->
+                        stopMining(player)
+                );
                 // Deliberately not a stop. STOP_DESTROY_BLOCK is the client reporting that its own
                 // prediction of the break ran out, and it gets there off the real block and the held
                 // tool, neither of which is what this service times against: breakTicks comes from
@@ -81,8 +87,17 @@ public class FakeMiningService {
     }
 
     private void startMining(Player player, BlockPosition pos) {
+        Location playerLocation = player.getLocation();
+        World world = playerLocation.getWorld();
+        Location blockLocation = new Location(world, pos.getX(), pos.getY(), pos.getZ());
+
+        if (playerLocation.distanceSquared(blockLocation) > MAX_DISTANCE * MAX_DISTANCE) {
+            throw new IllegalStateException("Block is out of mining range");
+        }
+
         SimulatorPlayer simulatorPlayer = player.getBungeePlayer();
-        UUID worldId = player.getWorld().getUID();
+        UUID worldId = world.getUID();
+
         simulatorPlayer.getWorldData(worldId)
                 .flatMap(worldData -> worldData.getBlock(WorldUtils.getBlockKey(pos)))
                 .ifPresent(blockData -> {

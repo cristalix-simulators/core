@@ -65,12 +65,10 @@ build:
   extends: .gradle-job
   script:
     - chmod +x ./gradlew
-    - ./gradlew :event-service:assemble :booster-service:assemble :bot-service:assemble :queue-plugin:assemble $GRADLE_ARGS -x test -x check
+    - ./gradlew :simulator-service:assemble :queue-plugin:assemble $GRADLE_ARGS -x test -x check
   artifacts:
     paths:
-      - event-service/build/libs/*.jar
-      - booster-service/build/libs/*.jar
-      - bot-service/build/libs/*.jar
+      - simulator-service/build/libs/*.jar
       - queue-plugin/build/libs/*.jar
     expire_in: 1 hour
 
@@ -101,12 +99,12 @@ docker:
     - >
       docker buildx build
       --provenance=false --sbom=false
-      --cache-from type=registry,ref=$CI_REGISTRY_IMAGE/event-service:cache
-      --cache-to type=registry,ref=$CI_REGISTRY_IMAGE/event-service:cache,mode=max
+      --cache-from type=registry,ref=$CI_REGISTRY_IMAGE/simulator-service:cache
+      --cache-to type=registry,ref=$CI_REGISTRY_IMAGE/simulator-service:cache,mode=max
       -t "$DOCKER_IMAGE"
-      -t "$CI_REGISTRY_IMAGE/event-service:latest"
+      -t "$CI_REGISTRY_IMAGE/simulator-service:latest"
       --push
-      ./event-service
+      ./simulator-service
 
 docker-queue:
   stage: docker
@@ -128,40 +126,6 @@ docker-queue:
       -t "$CI_REGISTRY_IMAGE/queue:latest"
       --push
       .
-
-docker-booster:
-  stage: docker
-  extends: .docker-job
-  needs:
-    - job: build
-      artifacts: true
-  script:
-    - >
-      docker buildx build
-      --provenance=false --sbom=false
-      --cache-from type=registry,ref=$CI_REGISTRY_IMAGE/booster-service:cache
-      --cache-to type=registry,ref=$CI_REGISTRY_IMAGE/booster-service:cache,mode=max
-      -t "$BOOSTER_IMAGE"
-      -t "$CI_REGISTRY_IMAGE/booster-service:latest"
-      --push
-      ./booster-service
-
-docker-bot:
-  stage: docker
-  extends: .docker-job
-  needs:
-    - job: build
-      artifacts: true
-  script:
-    - >
-      docker buildx build
-      --provenance=false --sbom=false
-      --cache-from type=registry,ref=$CI_REGISTRY_IMAGE/bot-service:cache
-      --cache-to type=registry,ref=$CI_REGISTRY_IMAGE/bot-service:cache,mode=max
-      -t "$BOT_IMAGE"
-      -t "$CI_REGISTRY_IMAGE/bot-service:latest"
-      --push
-      ./bot-service
 
 publish:
   stage: publish

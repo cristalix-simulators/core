@@ -2,6 +2,7 @@ package dev.matswuuu.simulator.player;
 
 import dev.matswuuu.config.ConfigSupplier;
 import dev.matswuuu.simulator.donate.DonateService;
+import dev.matswuuu.simulator.game.CountableItem;
 import dev.matswuuu.simulator.game.GameObject;
 import dev.matswuuu.simulator.game.resource.GameResource;
 import dev.matswuuu.simulator.notification.NotificationService;
@@ -32,6 +33,7 @@ public abstract class SimulatorPlayerService<T extends SimulatorPlayer> {
         PlayerConfig config = playerConfig.get();
         inventory.setLimits(new HashMap<>(config.getInventoryBaseLimits()));
         inventory.setDefaultItemLimit(config.getDefaultItemLimit());
+        inventory.setUnlimitedItems(new HashSet<>(config.getUnlimitedItems()));
 
         if (simulatorPlayer.hasPerk(CargoModuleDonateProcessor.ID)) {
             Map<String, Integer> limits = inventory.getLimits();
@@ -56,6 +58,17 @@ public abstract class SimulatorPlayerService<T extends SimulatorPlayer> {
     public void takeItem(T simulatorPlayer, GameObject item) {
         SimulatorPlayerInventory inventory = simulatorPlayer.getInventory();
         inventory.removeItem(item);
+    }
+
+    public <I extends GameObject & CountableItem> void takeItem(T simulatorPlayer,
+                                                                I item,
+                                                                BigNumber quantity) {
+        BigNumber newQuantity = item.getQuantity().copy().subtract(quantity);
+        if (newQuantity.greaterThanOrEqual(1)) {
+            item.setQuantity(newQuantity);
+        } else {
+            takeItem(simulatorPlayer, item);
+        }
     }
 
     public void takeItemsByIds(T simulatorPlayer, Collection<UUID> ids) {

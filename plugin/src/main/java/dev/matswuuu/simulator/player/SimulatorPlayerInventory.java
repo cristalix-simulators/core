@@ -6,6 +6,7 @@ import dev.matswuuu.simulator.aura.Aura;
 import dev.matswuuu.simulator.game.CountableItem;
 import dev.matswuuu.simulator.game.GameObject;
 import dev.matswuuu.simulator.game.IdentifiableGameObject;
+import dev.matswuuu.simulator.game.resource.GameResource;
 import dev.matswuuu.simulator.pet.Pet;
 import lombok.Data;
 
@@ -17,6 +18,7 @@ public abstract class SimulatorPlayerInventory {
     public static final String OTHER = "other";
 
     private Map<String, Integer> limits = new HashMap<>();
+    private Set<String> unlimitedItems = new HashSet<>();
     private int defaultItemLimit;
     private Multimap<String, GameObject> items = ArrayListMultimap.create();
 
@@ -44,10 +46,26 @@ public abstract class SimulatorPlayerInventory {
         return getLimit(getType(item));
     }
 
+    public boolean isLimitReached(String section, GameObject item) {
+        String itemType = getType(item);
+        return !unlimitedItems.contains(item.getName())
+                && countItem(section, itemType) >= getLimit(itemType);
+    }
+
     public long countItem(String section, String itemType) {
         return getItems(section).stream()
-                .filter(v -> getType(v).equals(itemType))
-                .count();
+                .filter(item -> getType(item).equals(itemType))
+                .mapToLong(item -> {
+                    if (unlimitedItems.contains(item.getName())) {
+                        return 0;
+                    }
+                    if (item instanceof CountableItem countableItem) {
+                        return countableItem.getQuantity().toLong();
+                    }
+
+                    return 1;
+                })
+                .sum();
     }
 
     public long countItem(String section, GameObject item) {
@@ -63,9 +81,9 @@ public abstract class SimulatorPlayerInventory {
     }
 
     AddResult addItem(String section, GameObject item) {
-        int limit = getLimit(item);
-        long count = countItem(section, item);
-        if (count < limit) {
+        if (isLimitReached(section, item)) {
+            return AddResult.LIMIT_REACHED;
+        } else {
             if (item instanceof CountableItem countableItem) {
                 items.get(section).stream()
                         .filter(existing -> existing.getStackKey().equals(item.getStackKey()))
@@ -80,8 +98,6 @@ public abstract class SimulatorPlayerInventory {
                 items.put(section, item);
             }
             return AddResult.SUCCESS;
-        } else {
-            return AddResult.LIMIT_REACHED;
         }
     }
 

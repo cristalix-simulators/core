@@ -7,6 +7,7 @@ public class SimulatorPlayerSettings {
 
     private boolean hidePlayers = true;
     private boolean hidePinnedQuestsOnNotifications = true;
+    private boolean hideDecorativeBlocks;
     private Hide auras = Hide.NONE;
     private Hide pets = Hide.NONE;
     private double speedMultiplier = 1;

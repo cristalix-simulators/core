@@ -21,7 +21,7 @@ public class IntRange {
     }
 
     public int random() {
-        return min == max ? min : ThreadLocalRandom.current().nextInt(min, max);
+        return min == max ? min : ThreadLocalRandom.current().nextInt(min, max + 1);
     }
 
     public int normalize(int value) {

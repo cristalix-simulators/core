@@ -79,7 +79,7 @@ public final class BigNumber implements Comparable<BigNumber> {
                 return new BigNumber(Double.parseDouble(numericPart) * Math.pow(10, i * 3));
             }
         }
-        throw new IllegalArgumentException("Unknown suffix: " + suffix);
+        throw new NumberFormatException("Unknown suffix: " + suffix);
     }
 
     public static String formatWithDots(BigNumber num) {

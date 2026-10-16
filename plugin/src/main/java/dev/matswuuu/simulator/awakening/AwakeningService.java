@@ -5,6 +5,7 @@ import dev.matswuuu.simulator.awakening.config.AwakeningConfig;
 import dev.matswuuu.simulator.awakening.config.AwakeningMachine;
 import dev.matswuuu.simulator.awakening.config.AwakeningProtectionCatalystDefinition;
 import dev.matswuuu.simulator.game.IdentifiableGameObject;
+import dev.matswuuu.simulator.menu.MenuService;
 import dev.matswuuu.simulator.requirement.config.AwakeObjectRequirement;
 import dev.matswuuu.simulator.notification.NotificationService;
 import dev.matswuuu.simulator.number.BigNumber;
@@ -28,6 +29,8 @@ import dev.matswuuu.world.BaseWorld;
 import dev.matswuuu.world.WorldPoint;
 import gg.cristalix.wada.color.Color;
 import gg.cristalix.wada.color.palette.Palette;
+import com.google.common.cache.Cache;
+import com.google.common.cache.CacheBuilder;
 import lombok.extern.slf4j.Slf4j;
 import org.bukkit.Bukkit;
 import org.bukkit.plugin.Plugin;
@@ -36,26 +39,32 @@ import org.bukkit.scheduler.BukkitTask;
 import java.time.Duration;
 import java.util.*;
 import java.util.concurrent.ThreadLocalRandom;
+import java.util.concurrent.TimeUnit;
 import java.util.stream.Collectors;
 import java.util.stream.Stream;
 
 @Slf4j
 public class AwakeningService {
 
-    private final Map<UUID, AwakeningSession> activeSessions = new HashMap<>();
+    private final Cache<UUID, AwakeningSession> activeSessions = CacheBuilder.newBuilder()
+            .expireAfterWrite(5, TimeUnit.MINUTES)
+            .build();
     private final VisualObjectService visualObjectService;
+    private final RequirementService requirementService;
+    private final MenuService menuService;
     private final Plugin plugin;
     private final ConfigSupplier<AwakeningConfig> awakeningConfig;
-    private final RequirementService requirementService;
 
     public AwakeningService(VisualObjectService visualObjectService,
+                            RequirementService requirementService,
+                            MenuService menuService,
                             Plugin plugin,
-                            ConfigSupplier<AwakeningConfig> awakeningConfig,
-                            RequirementService requirementService) {
+                            ConfigSupplier<AwakeningConfig> awakeningConfig) {
         this.visualObjectService = visualObjectService;
+        this.requirementService = requirementService;
+        this.menuService = menuService;
         this.plugin = plugin;
         this.awakeningConfig = awakeningConfig;
-        this.requirementService = requirementService;
     }
 
     public Optional<AwakeningMachine> getMachine(String machineId) {
@@ -132,10 +141,31 @@ public class AwakeningService {
         }
     }
 
+    public boolean rejectIfSessionActive(SimulatorPlayer simulatorPlayer) {
+        AwakeningSession session = activeSessions.getIfPresent(simulatorPlayer.getId());
+        if (session != null && session.isActive()) {
+            menuService.showError(simulatorPlayer, "§cДождитесь завершения текущего пробуждения");
+            return true;
+        }
+        return false;
+    }
+
     public boolean awake(SimulatorPlayer simulatorPlayer,
                          AwakeningMachine machine,
                          Awakened awakened,
                          AwakeningProtectionCatalyst catalyst) {
+        if (rejectIfSessionActive(simulatorPlayer)) {
+            return false;
+        }
+        AwakeningSession previous = activeSessions.getIfPresent(simulatorPlayer.getId());
+
+        // Cancel a previous unfinished awakening so success/fail animations
+        // from two attempts never play stacked at the same target point.
+        if (previous != null) {
+            cancelSession(simulatorPlayer, previous);
+            activeSessions.invalidate(simulatorPlayer.getId());
+        }
+
         IdentifiableGameObject gameObject = (IdentifiableGameObject) awakened;
         AwakeningConfig config = awakeningConfig.get();
         SimulatorWorld simulatorWorld = simulatorPlayer.getCurrentWorld();
@@ -163,18 +193,19 @@ public class AwakeningService {
         lazerDisplay.setScale(lazerDefinition.getScale());
         lazerDisplay.setSize(lazerDefinition.getSize());
 
-        // Cancel a previous unfinished awakening so success/fail animations
-        // from two attempts never play stacked at the same target point.
-        AwakeningSession previous = activeSessions.remove(simulatorPlayer.getId());
-        if (previous != null) {
-            cancelSession(simulatorPlayer, previous);
-        }
-
         visualObjectService.addViewers(simulatorPlayer, Stream.concat(Stream.of(awakeningTarget), beams.stream()).toList());
         SoundUtils.play(simulatorPlayer.getPlayer(), config.getOnStartSound());
 
+        Duration resultDuration = success ? config.getSuccessPhaseDuration() : config.getFailedPhaseDuration();
+        Duration totalDuration = config.getFirstPhaseDuration();
+        if (display instanceof ModelDisplay) {
+            totalDuration = totalDuration.plus(config.getSecondPhaseDuration());
+        }
+        totalDuration = totalDuration.plus(resultDuration);
+        long endTime = System.currentTimeMillis() + totalDuration.toMillis();
+
         List<BukkitTask> tasks = new ArrayList<>();
-        AwakeningSession session = new AwakeningSession(awakeningTarget, beams, lazerDisplay, tasks);
+        AwakeningSession session = new AwakeningSession(awakeningTarget, beams, lazerDisplay, tasks, endTime);
         activeSessions.put(simulatorPlayer.getId(), session);
 
         Duration nextPhaseDuration = config.getFirstPhaseDuration();
@@ -192,12 +223,11 @@ public class AwakeningService {
             }, nextPhaseDuration));
         }
 
-        Duration resultDuration = success ? config.getSuccessPhaseDuration() : config.getFailedPhaseDuration();
         nextPhaseDuration = nextPhaseDuration.plus(resultDuration);
         tasks.add(run(() -> {
             sendResultNotification(simulatorPlayer, success, catalyst != null);
             visualObjectService.removeViewers(simulatorPlayer, awakeningTarget, lazerDisplay);
-            activeSessions.remove(simulatorPlayer.getId(), session);
+            activeSessions.asMap().remove(simulatorPlayer.getId(), session);
 
             SoundUtils.play(simulatorPlayer.getPlayer(),
                     success ? config.getOnSuccessSound() : config.getOnFailedSound());

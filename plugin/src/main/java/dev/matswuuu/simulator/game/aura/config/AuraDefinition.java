@@ -3,6 +3,7 @@ package dev.matswuuu.simulator.game.aura.config;
 import dev.matswuuu.simulator.aura.Aura;
 import dev.matswuuu.simulator.game.GameObject;
 import dev.matswuuu.simulator.game.GameObjectDefinition;
+import dev.matswuuu.simulator.rare.HasRarity;
 import dev.matswuuu.simulator.rare.HasRarityDefinition;
 import dev.matswuuu.simulator.rare.Rarity;
 import dev.matswuuu.simulator.stat.HasStatsDefinition;
@@ -13,6 +14,8 @@ import jakarta.validation.constraints.NotBlank;
 import jakarta.validation.constraints.NotNull;
 import lombok.Data;
 
+import java.util.ArrayList;
+import java.util.List;
 import java.util.Optional;
 
 @Data
@@ -44,6 +47,14 @@ public class AuraDefinition implements GameObjectDefinition<Aura>, HasRarityDefi
     @Override
     public String getDescription() {
         return description;
+    }
+
+    @Override
+    public List<String> getExtraDescription() {
+        List<String> extraDescription = new ArrayList<>();
+        extraDescription.addAll(HasRarityDefinition.super.getExtraDescription());
+        extraDescription.addAll(getDisplayStats());
+        return extraDescription;
     }
 
     @Override

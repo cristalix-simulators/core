@@ -41,7 +41,7 @@ public class NotificationHistoryElement extends NotificationElement {
             ).onStop(e -> onRemove.accept(this))
         );
 
-        Text dateText = new Text(TimeUtils.formatMoscowDate(notification.getCreatedAt()))
+        Text dateText = new Text(TimeUtils.formatMoscowDate(notification.getCreatedAt()) + " МСК")
                 .setColor(AbstractMenu.TEXT_HINT);
 
         layout.setInset(14)

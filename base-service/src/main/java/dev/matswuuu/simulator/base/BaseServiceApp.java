@@ -79,8 +79,8 @@ public abstract class BaseServiceApp {
         return mongoClient.getDatabase(mongoConfig.get().getDatabase());
     }
 
-    protected abstract void initServices(ServiceContext context);
+    public abstract void initServices(ServiceContext context);
 
-    protected void destroyServices() {
+    public void destroyServices() {
     }
 }

@@ -49,6 +49,11 @@ public class GlobalStatBoosterHandler extends StatBoosterHandler {
     }
 
     @Override
+    public boolean isRelevant(UUID playerId, Booster booster) {
+        return true;
+    }
+
+    @Override
     public CompletableFuture<gg.cristalix.wada.component.booster.data.Booster> buildBooster(Booster booster) {
         UUID buyer = booster.getBuyer();
         return getPlayerName(buyer).thenApply(playerName ->

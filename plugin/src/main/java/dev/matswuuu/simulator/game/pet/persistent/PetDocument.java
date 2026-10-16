@@ -41,7 +41,7 @@ public class PetDocument extends IdentifiableGameObjectDocument<Pet> {
     protected void bind(Pet object) {
         object.setId(getId());
         object.setName(getName());
-        object.setStats(getStats().stream()
+        object.setRawStats(getStats().stream()
                 .map(StatDocument::to)
                 .collect(Collectors.toSet()));
         object.setSelected(isSelected());

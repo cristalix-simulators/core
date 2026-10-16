@@ -14,6 +14,7 @@ public class PlayerSettingsDocument<T extends SimulatorPlayerSettings> {
 
     private boolean hidePlayers = true;
     private boolean hidePinnedQuestsOnNotifications = true;
+    private boolean hideDecorativeBlocks;
     private SimulatorPlayerSettings.Hide auras = SimulatorPlayerSettings.Hide.NONE;
     private SimulatorPlayerSettings.Hide pets = SimulatorPlayerSettings.Hide.NONE;
     private double speedMultiplier = 1;
@@ -25,6 +26,7 @@ public class PlayerSettingsDocument<T extends SimulatorPlayerSettings> {
     public PlayerSettingsDocument<T> write(T settings) {
         setHidePlayers(settings.isHidePlayers());
         setHidePinnedQuestsOnNotifications(settings.isHidePinnedQuestsOnNotifications());
+        setHideDecorativeBlocks(settings.isHideDecorativeBlocks());
         setAuras(settings.getAuras());
         setPets(settings.getPets());
         setSpeedMultiplier(settings.getSpeedMultiplier());
@@ -36,6 +38,7 @@ public class PlayerSettingsDocument<T extends SimulatorPlayerSettings> {
         T settings = (T) simulatorPlayer.createSettings();
         settings.setHidePlayers(isHidePlayers());
         settings.setHidePinnedQuestsOnNotifications(isHidePinnedQuestsOnNotifications());
+        settings.setHideDecorativeBlocks(isHideDecorativeBlocks());
         settings.setAuras(getAuras());
         settings.setPets(getPets());
         settings.setSpeedMultiplier(getSpeedMultiplier());

@@ -5,6 +5,7 @@ import dev.matswuuu.simulator.queue.QueueService;
 import dev.matswuuu.simulator.queue.QueueTitleService;
 import dev.matswuuu.simulator.util.PlayerUtils;
 import lombok.extern.slf4j.Slf4j;
+import net.minecraft.server.v1_12_R1.PacketPlayOutPlayerInfo;
 import org.bukkit.Bukkit;
 import org.bukkit.GameMode;
 import org.bukkit.World;
@@ -65,9 +66,19 @@ public class PlayerListener implements Listener {
 
     private void hideFromOthers(Player player) {
         for (Player other : Bukkit.getOnlinePlayers()) {
-            player.hidePlayer(plugin, other);
-            other.hidePlayer(plugin, player);
+            if (other.equals(player)) {
+                continue;
+            }
+            hidePreservingTab(player, other);
+            hidePreservingTab(other, player);
         }
+    }
+
+    private void hidePreservingTab(Player viewer, Player target) {
+        viewer.hidePlayer(plugin, target);
+        PlayerUtils.send(viewer, new PacketPlayOutPlayerInfo(
+                PacketPlayOutPlayerInfo.EnumPlayerInfoAction.ADD_PLAYER,
+                PlayerUtils.getPlayer(target)));
     }
 
     private void teleportToSpawn(Player player) {
@@ -82,6 +93,8 @@ public class PlayerListener implements Listener {
         UUID playerId = player.getUniqueId();
         permissionService.getPermissionContext(playerId)
                 .thenAccept(context -> {
+                    if (!player.isOnline()) return;
+
                     int priority = context.getBestGroup().getPriority();
                     Map<String, String> transferProperties = PlayerUtils.getProfileProperties(player);
                     queueService.addToQueue(new QueueData(playerId, priority, transferProperties));

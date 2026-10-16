@@ -61,16 +61,11 @@ public class MongoModule implements AppModule {
     public void init() {
         this.c7xDatabase = new MongoDatabase();
         try {
-            c7xDatabase
-                    .connect(mongoConfig.getConnectionString())
+            c7xDatabase.connect(mongoConfig.getConnectionString())
                     .orTimeout(10, TimeUnit.SECONDS)
                     .join();
         } catch (CompletionException e) {
-            if (e.getCause() instanceof TimeoutException) {
-                log.error("MongoDB connection timed out", e);
-            } else {
-                log.error("MongoDB connection failed", e);
-            }
+            throw new RuntimeException(e);
         }
 
         String playerCollection = mongoConfig.getPlayerCollection();

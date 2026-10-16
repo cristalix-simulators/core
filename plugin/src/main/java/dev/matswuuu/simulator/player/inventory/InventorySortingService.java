@@ -2,42 +2,62 @@ package dev.matswuuu.simulator.player.inventory;
 
 import dev.matswuuu.simulator.aura.Aura;
 import dev.matswuuu.simulator.game.GameObject;
+import dev.matswuuu.simulator.game.GameObjectSorterDonateProcessor;
 import dev.matswuuu.simulator.pet.Pet;
+import dev.matswuuu.simulator.player.SimulatorPlayer;
 import dev.matswuuu.simulator.rare.HasRarity;
 import dev.matswuuu.simulator.rare.Rarity;
 import dev.matswuuu.simulator.stat.HasStats;
 import dev.matswuuu.simulator.stat.Stat;
+import lombok.extern.slf4j.Slf4j;
 
 import java.util.ArrayList;
 import java.util.Collection;
 import java.util.Comparator;
 import java.util.List;
 
+@Slf4j
 public final class InventorySortingService {
 
     private InventorySortingService() {
     }
 
+    public static boolean hasSorter(SimulatorPlayer simulatorPlayer) {
+        return simulatorPlayer != null
+                && simulatorPlayer.getPurchasedDonate().containsKey(GameObjectSorterDonateProcessor.DONATE_ID);
+    }
+
     public static <T extends GameObject> List<T> sort(List<T> items,
                                                       InventorySortSettings settings,
-                                                      String pageId) {
+                                                      String pageId,
+                                                      SimulatorPlayer simulatorPlayer) {
+        InventorySortSettings effectiveSettings = settings;
+        if (!hasSorter(simulatorPlayer)) {
+            if (settings != null) {
+                log.info("Ignored custom sort settings without sorter donate. playerId={}, pageId={}",
+                        simulatorPlayer == null ? null : simulatorPlayer.getId(), pageId);
+            }
+            effectiveSettings = null;
+        }
         List<T> sorted = new ArrayList<>(items);
-        Comparator<T> modalComparator = buildModalComparator(settings);
+        Comparator<T> classComparator = buildClassComparator();
+        Comparator<T> modalComparator = buildModalComparator(effectiveSettings);
         Comparator<T> defaultComparator = buildDefaultComparator(pageId);
 
-        Comparator<T> combined;
-        if (modalComparator != null && defaultComparator != null) {
-            combined = modalComparator.thenComparing(defaultComparator);
-        } else if (modalComparator != null) {
-            combined = modalComparator;
-        } else {
-            combined = defaultComparator;
+        Comparator<T> combined = classComparator;
+        if (modalComparator != null) {
+            combined = combined.thenComparing(modalComparator);
+        }
+        if (defaultComparator != null) {
+            combined = combined.thenComparing(defaultComparator);
         }
 
-        if (combined != null) {
-            sorted.sort(combined);
-        }
+        sorted.sort(combined);
         return sorted;
+    }
+
+    private static <T extends GameObject> Comparator<T> buildClassComparator() {
+        return Comparator.comparing((T item) -> item.getClass().getName());
     }
 
     public static <T extends GameObject> Comparator<T> buildModalComparator(InventorySortSettings settings) {
@@ -92,8 +112,7 @@ public final class InventorySortingService {
                     );
         }
         if ("other".equals(pageId)) {
-            return Comparator.comparing((T item) -> item.getClass().getName())
-                    .thenComparingInt(InventorySortingService::getRarityOrdinal);
+            return Comparator.comparingInt(InventorySortingService::getRarityOrdinal);
         }
         return null;
     }

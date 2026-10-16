@@ -16,6 +16,7 @@ import dev.matswuuu.simulator.queue.listener.PlayerListener;
 import dev.matswuuu.simulator.restart.RestartService;
 import dev.matswuuu.simulator.whitelist.WhitelistService;
 import dev.matswuuu.simulator.whitelist.listener.WhitelistListener;
+import org.bukkit.Bukkit;
 import org.bukkit.plugin.Plugin;
 import org.bukkit.plugin.PluginManager;
 import ru.cristalix.core.CoreApi;
@@ -62,15 +63,13 @@ public class QueueModule extends AbstractModule<QueueConfigModule> {
 
         IRealmService realmService = IRealmService.get();
         this.queueService = new QueueService(realmService, transferService, configModule.getQueueConfig());
-        executor.scheduleAtFixedRate(queueService::tick,
-                TICK_PERIOD_SECONDS, TICK_PERIOD_SECONDS, TimeUnit.SECONDS);
+        Bukkit.getScheduler().runTaskTimer(plugin, queueService::tick, 0, TICK_PERIOD_SECONDS * 20);
 
         this.titleService = new QueueTitleService(configModule.getQueueConfig());
 
         this.restartService = new RestartService(CoreApi.get().getSocketClient(), realmService);
         restartService.init();
-        executor.scheduleAtFixedRate(restartService::tick,
-                RESTART_TICK_PERIOD_SECONDS, RESTART_TICK_PERIOD_SECONDS, TimeUnit.SECONDS);
+        Bukkit.getScheduler().runTaskTimer(plugin, restartService::tick, 0, RESTART_TICK_PERIOD_SECONDS * 20);
     }
 
     @Override

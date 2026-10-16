@@ -7,7 +7,6 @@ import java.util.function.ToDoubleFunction;
 public class WeightedRandomPicker<T> {
 
     private final Map<T, Double> probabilities;
-    private final Random random = ThreadLocalRandom.current();
     private final double totalProbability;
 
     public WeightedRandomPicker(Map<T, Double> probabilities) {
@@ -25,7 +24,7 @@ public class WeightedRandomPicker<T> {
     }
 
     public T pick() {
-        double randomProbability = random.nextDouble() * totalProbability;
+        double randomProbability = ThreadLocalRandom.current().nextDouble() * totalProbability;
         double currentProbability = 0D;
         T lastValue = null;
 

@@ -6,6 +6,7 @@ import dev.matswuuu.simulator.world.SimulatorWorld;
 import dev.matswuuu.simulator.world.SimulatorWorldService;
 import lombok.Getter;
 import lombok.extern.slf4j.Slf4j;
+import net.minecraft.server.v1_12_R1.MinecraftServer;
 import org.bukkit.Bukkit;
 import org.bukkit.Location;
 import org.bukkit.entity.Player;
@@ -29,7 +30,6 @@ public class RestartService {
 
     private static final long SHUTDOWN_GRACE_TICKS = 60L * 20L;
 
-    private final ISocketClient socketClient;
     private final IRealmService realmService;
     private final ITransferService transferService;
     private final SimulatorWorldService worldService;
@@ -44,7 +44,6 @@ public class RestartService {
                           ITransferService transferService,
                           SimulatorWorldService worldService,
                           Plugin plugin) {
-        this.socketClient = socketClient;
         this.realmService = realmService;
         this.transferService = transferService;
         this.worldService = worldService;
@@ -57,7 +56,11 @@ public class RestartService {
                         .notification(true)
                         .build()
         );
-        socketClient.addListener(RestartStatePayload.class, this::handleState);
+        socketClient.addListener(RestartStatePayload.class, (realmId, response) ->
+                MinecraftServer.SERVER.postToMainThread(() ->
+                        handleState(realmId, response)
+                )
+        );
     }
 
     public boolean isScheduled() {

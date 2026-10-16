@@ -107,6 +107,7 @@ public class EventLifecycleService {
     }
 
     public void end() {
+        if (arena.getGameState() == GameState.ENDED) return;
         arena.setGameState(GameState.ENDED);
 
         EventLifecycleConfig config = lifecycleConfig.get();

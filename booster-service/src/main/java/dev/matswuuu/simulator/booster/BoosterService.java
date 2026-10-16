@@ -1,6 +1,8 @@
 package dev.matswuuu.simulator.booster;
 
-import dev.matswuuu.simulator.App;
+import dev.matswuuu.simulator.base.BaseServiceApp;
+
+
 import dev.matswuuu.simulator.booster.event.BoosterEndPayload;
 import dev.matswuuu.simulator.booster.event.BoosterExtendPayload;
 import dev.matswuuu.simulator.booster.event.BoosterStartPayload;
@@ -82,39 +84,45 @@ public class BoosterService {
     }
 
     public void init() {
-        this.tick = scheduler.scheduleAtFixedRate(this::run, 0, 2, TimeUnit.SECONDS);
+        this.tick = scheduler.scheduleAtFixedRate(() -> {
+            try {
+                run();
+            } catch (Exception e) {
+                log.error("Failed to update booster states", e);
+            }
+        }, 0, 2, TimeUnit.SECONDS);
 
         socketClient.registerCapabilities(
                 Capability.builder()
                         .className(PlayerBuyBoosterPayload.class.getName())
                         .notification(false)
-                        .namespace(App.NAMESPACE)
+                        .namespace(BaseServiceApp.NAMESPACE)
                         .build(),
                 Capability.builder()
                         .className(PlayerThxBoosterPayload.class.getName())
                         .notification(false)
-                        .namespace(App.NAMESPACE)
+                        .namespace(BaseServiceApp.NAMESPACE)
                         .build(),
                 Capability.builder()
                         .className(BoosterStopPayload.class.getName())
                         .notification(false)
-                        .namespace(App.NAMESPACE)
+                        .namespace(BaseServiceApp.NAMESPACE)
                         .build()
         );
 
         socketClient.addListener(PlayerBuyBoosterPayload.class, (_, payload) -> {
             payload.setResponse(scheduleBooster(payload.getBooster()));
-            socketClient.write(App.NAMESPACE, payload);
+            socketClient.write(BaseServiceApp.NAMESPACE, payload);
         });
 
         socketClient.addListener(PlayerThxBoosterPayload.class, (_, payload) -> {
             payload.setResponse(playerThx(payload.getPlayerId()));
-            socketClient.write(App.NAMESPACE, payload);
+            socketClient.write(BaseServiceApp.NAMESPACE, payload);
         });
 
         socketClient.addListener(BoosterStopPayload.class, (_, payload) -> {
             payload.setResponse(stopBooster(payload.getQueueId()));
-            socketClient.write(App.NAMESPACE, payload);
+            socketClient.write(BaseServiceApp.NAMESPACE, payload);
         });
     }
 
@@ -168,7 +176,7 @@ public class BoosterService {
         booster.start();
         String queueId = booster.getQueueId();
         runningBoosters.put(queueId, booster);
-        socketClient.write(App.NAMESPACE, new BoosterStartPayload(booster));
+        socketClient.write(BaseServiceApp.NAMESPACE, new BoosterStartPayload(booster));
 
         log.info("Start booster {}", booster);
 
@@ -185,7 +193,7 @@ public class BoosterService {
                                 "%player_name%", playerName
                         )
                 );
-                socketClient.write(App.NAMESPACE, payload);
+                socketClient.write(BaseServiceApp.NAMESPACE, payload);
             });
         }
 
@@ -195,7 +203,7 @@ public class BoosterService {
     public String stopBooster(String queueId) {
         Booster booster = runningBoosters.remove(queueId);
         if (booster == null) return "not-found";
-        socketClient.write(App.NAMESPACE, new BoosterEndPayload(booster));
+        socketClient.write(BaseServiceApp.NAMESPACE, new BoosterEndPayload(booster));
 
         log.info("Booster {} was stopped", booster);
         return "stopped";
@@ -205,7 +213,7 @@ public class BoosterService {
         Booster booster = runningBoosters.get(queueId);
         if (booster == null) return "not-found";
         booster.extend(extendTime);
-        socketClient.write(App.NAMESPACE, new BoosterExtendPayload(booster));
+        socketClient.write(BaseServiceApp.NAMESPACE, new BoosterExtendPayload(booster));
 
         log.info("Booster {} was extended. Extend time: {}ms", booster, extendTime);
         return "extended";
@@ -214,11 +222,12 @@ public class BoosterService {
     public String playerThx(UUID playerId) {
         var boosters = runningBoosters.values().stream()
                 .filter(booster -> booster.getType() == Booster.Type.GLOBAL)
+                .filter(booster -> !booster.isFinished())
                 .filter(booster -> booster.getThxPlayers().add(playerId))
                 .collect(Collectors.toSet());
 
         log.info("{} thanked for boosters {}", playerId, boosters);
-        socketClient.write(App.NAMESPACE, new PlayerRewardForBoosterThxPayload(playerId, boosters));
+        socketClient.write(BaseServiceApp.NAMESPACE, new PlayerRewardForBoosterThxPayload(playerId, boosters));
         return boosters.isEmpty() ? "no-thx" : "thx";
     }
 

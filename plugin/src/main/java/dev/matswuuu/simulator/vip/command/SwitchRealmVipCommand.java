@@ -10,6 +10,7 @@ import ru.cristalix.core.commander.execution.BukkitCommandExecution;
 import ru.cristalix.core.commander.type.CommandExecutorType;
 import ru.cristalix.core.realm.IRealmService;
 import ru.cristalix.core.realm.RealmId;
+import ru.cristalix.core.realm.RealmInfo;
 import ru.cristalix.core.transfer.ITransferService;
 
 public class SwitchRealmVipCommand extends BukkitCommand {
@@ -35,13 +36,21 @@ public class SwitchRealmVipCommand extends BukkitCommand {
         Player player = execution.getSender().getPlayer();
         SimulatorPlayer simulatorPlayer = player.getBungeePlayer();
         if (!simulatorPlayer.isVip()) {
-            NotificationService.fail(simulatorPlayer, "У вас нет VIP-подписки!");
+            NotificationService.fail(simulatorPlayer, "§cУ вас нет VIP-подписки!");
             return;
         }
 
         RealmId realmId = realmService.getCurrentRealmInfo().getRealmId();
         int targetId = execution.getArgumentValue(idArgument);
-        transferService.transfer(simulatorPlayer.getId(), RealmId.of(realmId.getTypeName(), targetId));
+        RealmId targetRealm = RealmId.of(realmId.getTypeName(), targetId);
+
+        RealmInfo realmInfo = realmService.getRealmById(targetRealm);
+        if (realmInfo == null) {
+            NotificationService.fail(simulatorPlayer, "§cРеалм с ID %s не найден!".formatted(targetId));
+            return;
+        }
+
+        transferService.transfer(simulatorPlayer.getId(), targetRealm);
     }
 
 }

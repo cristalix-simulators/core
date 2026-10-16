@@ -46,6 +46,10 @@ public class SimulatorWorldService {
         worldLoader.unloadDefaultWorlds();
     }
 
+    public void setDecorativeBlockService(DecorativeBlockService decorativeBlockService) {
+        worldLoader.setDecorativeBlockService(decorativeBlockService);
+    }
+
     private void loadWorlds(WorldConfig worldConfig) {
         worldLoader.loadWorlds(worldConfig.getWorlds(), (index, map, worldDefinition) -> {
             String id = worldDefinition.getId();
@@ -59,6 +63,7 @@ public class SimulatorWorldService {
                     .constantTime(worldDefinition.getConstantTime())
                     .requirements(worldDefinition.getRequirements())
                     .index(index)
+                    .teleportY(worldDefinition.getTeleportY())
                     .build();
             worlds.put(id, simulatorWorld);
         });
@@ -80,6 +85,7 @@ public class SimulatorWorldService {
     }
 
     public Optional<SimulatorWorld> getWorld(String id) {
+        if (id == null) return Optional.empty();
         return Optional.ofNullable(worlds.get(id));
     }
 

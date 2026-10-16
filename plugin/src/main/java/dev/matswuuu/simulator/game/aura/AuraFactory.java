@@ -4,9 +4,7 @@ import dev.matswuuu.simulator.aura.Aura;
 import dev.matswuuu.simulator.awakening.AwakeningService;
 import dev.matswuuu.simulator.game.GameObjectFactory;
 import dev.matswuuu.simulator.game.aura.config.AuraDefinition;
-import dev.matswuuu.simulator.game.pet.config.PetDefinition;
 import dev.matswuuu.simulator.number.BigNumber;
-import dev.matswuuu.simulator.pet.Pet;
 import dev.matswuuu.simulator.player.SimulatorPlayer;
 import dev.matswuuu.simulator.stat.StatService;
 import dev.matswuuu.simulator.stat.Stats;
@@ -43,7 +41,7 @@ public class AuraFactory implements GameObjectFactory<AuraDefinition, Aura> {
         Aura aura = new Aura();
         aura.setId(UUID.randomUUID());
         aura.setName(definition.getName());
-        aura.setStats(definition.getStats().random(luck));
+        aura.setRawStats(definition.getStats().random(luck));
         normalize(definition, aura);
         return aura;
     }

@@ -1,5 +1,7 @@
 package dev.matswuuu.simulator;
 
+import dev.matswuuu.message.LoggerUtils;
+import dev.matswuuu.message.MessageService;
 import dev.matswuuu.simulator.awakening.AwakeningManager;
 import dev.matswuuu.simulator.awakening.AwakeningProtectionCatalyst;
 import dev.matswuuu.simulator.awakening.AwakeningTargetData;
@@ -15,10 +17,11 @@ import dev.matswuuu.simulator.glossary.GlossaryMenuManager;
 import dev.matswuuu.simulator.guide.GuideMenuManager;
 import dev.matswuuu.simulator.lootbox.LootBoxMenuManager;
 import dev.matswuuu.simulator.lootbox.option.LootBoxOption;
+import dev.matswuuu.simulator.notification.Notification;
 import dev.matswuuu.simulator.notification.NotificationService;
 import dev.matswuuu.simulator.player.InventoryMenuManager;
+import dev.matswuuu.simulator.player.SimulatorPlayerSettings;
 import dev.matswuuu.simulator.quest.QuestMenuManager;
-import dev.matswuuu.simulator.quest.payload.QuestHudPayload;
 import dev.matswuuu.simulator.rebirth.RebirthMenuManager;
 import dev.matswuuu.simulator.settings.KeyBind;
 import dev.matswuuu.simulator.shop.ShopMenuManager;
@@ -42,6 +45,7 @@ import dev.matswuuu.simulator.visual.tutorial.TutorialButtonManager;
 import dev.matswuuu.simulator.visual.worlddisplay.WorldDisplayData;
 import dev.matswuuu.simulator.visual.worlddisplay.WorldDisplayManager;
 import dev.matswuuu.simulator.world.WorldTeleportMenuManager;
+import dev.matswuuu.simulator.world.ZoneIntersectionService;
 import dev.matswuuu.simulator.world.WorldEntity;
 import gg.cristalix.enginex.Enginex;
 import org.lwjgl.input.Keyboard;
@@ -53,6 +57,7 @@ public abstract class SimulatorMod extends Mod {
     public static KeyBind OPEN_GUIDE;
     public static KeyBind OPEN_BATTLE_PASS;
     public static KeyBind TELEPORT_TO_SPAWN;
+    public static KeyBind HIDE_PLAYERS;
 
     protected void registerBeans() {
         Display.REGISTRY.registerSubtype("bukkit-item", ClientItemDisplay.class);
@@ -91,6 +96,7 @@ public abstract class SimulatorMod extends Mod {
         registerBean(new LootBoxMenuManager());
         registerBean(new RebirthMenuManager());
         registerBean(new WorldTeleportMenuManager());
+        registerBean(new ZoneIntersectionService());
         registerBean(new EventMenuManager());
         registerBean(new QuestMenuManager());
         registerBean(new ShopMenuManager());
@@ -135,7 +141,31 @@ public abstract class SimulatorMod extends Mod {
         TELEPORT_TO_SPAWN = KeyBind.of(
                 "Телепортация на спавн",
                 Keyboard.KEY_Y,
-                () -> Enginex.getChat().sendChatMessage("/world null true")
+                () -> Enginex.getChat().sendChatMessage("/world")
+        );
+        HIDE_PLAYERS = KeyBind.of(
+                "Скрывать игроков",
+                Keyboard.KEY_H,
+                () -> MessageService.get().sendAndAwait(
+                        "sim:pla-set-req",
+                        null,
+                        "sim:pla-set-res",
+                        SimulatorPlayerSettings.class
+                ).whenComplete((settings, throwable) -> {
+                    if (throwable != null) {
+                        LoggerUtils.error("Unexpected error while loading player settings", throwable);
+                        return;
+                    }
+
+                    boolean hidePlayers = !settings.isHidePlayers();
+                    settings.setHidePlayers(hidePlayers);
+                    MessageService.get().sendJson("sim:upd-settings", settings);
+
+                    SimulatorMod.get().getBean(NotificationService.class)
+                            .showNotification(new Notification()
+                                    .setMessage(hidePlayers ? "§7Скрытие игроков: §aвключено" : "§7Скрытие игроков: §cвыключено")
+                            );
+                })
         );
     }
 

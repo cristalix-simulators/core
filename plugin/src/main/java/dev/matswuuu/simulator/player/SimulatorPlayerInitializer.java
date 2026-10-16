@@ -36,6 +36,7 @@ import gg.cristalix.wada.Wada;
 import gg.cristalix.wada.component.keybinding.data.KeyBinding;
 import lombok.Getter;
 import lombok.extern.slf4j.Slf4j;
+import net.minecraft.server.v1_12_R1.EntityPlayer;
 import org.bukkit.GameMode;
 import org.bukkit.Location;
 import org.bukkit.attribute.Attribute;
@@ -152,14 +153,9 @@ public abstract class SimulatorPlayerInitializer<T extends SimulatorPlayer> {
         }
 
         rebirthService.restoreRewards(simulatorPlayer);
-        talentService.restoreRewards(simulatorPlayer);
+        talentService.registerStatProvider(simulatorPlayer);
 
         battlePassService.resetPlayerQuests(simulatorPlayer);
-        // Held quests carry their own copy of the config half, so it is re-read here rather than
-        // at accept time: a config reload can change a quest's requirements or rewards after the
-        // player took it, and nothing else would refresh that copy before it is read.
-        // This is the only place it happens, so a player who is online across a reload keeps the copy
-        // they loaded with until they next log in.
         questService.normalizeQuests(simulatorPlayer);
         registerBoosterProviders(simulatorPlayer);
     }
@@ -169,6 +165,9 @@ public abstract class SimulatorPlayerInitializer<T extends SimulatorPlayer> {
         player.setHealth(player.getAttribute(Attribute.GENERIC_MAX_HEALTH).getValue());
         player.setFoodLevel(20);
         player.setGameMode(GameMode.ADVENTURE);
+
+        EntityPlayer entityPlayer = PlayerUtils.getPlayer(player);
+        entityPlayer.checkMove = false;
 
         if (!teleportFromQueue(simulatorPlayer)) {
             worldService.teleport(simulatorPlayer, worldService.getStartingWorld());

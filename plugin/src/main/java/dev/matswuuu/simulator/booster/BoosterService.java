@@ -15,7 +15,9 @@ import dev.matswuuu.simulator.player.SimulatorPlayer;
 import gg.cristalix.wada.Wada;
 import gg.cristalix.wada.component.booster.data.BoosterSettings;
 import gg.cristalix.wada.transfer.ModTransfer;
+import lombok.Setter;
 import lombok.extern.slf4j.Slf4j;
+import net.minecraft.server.v1_12_R1.MinecraftServer;
 import org.bukkit.Bukkit;
 import org.bukkit.entity.Player;
 import ru.cristalix.core.network.Capability;
@@ -31,8 +33,11 @@ public class BoosterService {
     private final Set<BoosterHandler> boosterHandlers = new HashSet<>();
     private final Map<String, Booster> runningBoosters = new HashMap<>();
     private final Map<String, gg.cristalix.wada.component.booster.data.Booster> wadaBoosters = new HashMap<>();
+    private final Map<String, CompletableFuture<gg.cristalix.wada.component.booster.data.Booster>> pendingWadaBuilds = new HashMap<>();
     private final ISocketClient socketClient;
     private final ITabService tabService;
+    @Setter
+    private BoosterThxHandler<?> boosterThxHandler;
 
     public BoosterService(ISocketClient socketClient,
                           ITabService tabService) {
@@ -80,21 +85,34 @@ public class BoosterService {
         );
 
         socketClient.addListener(BoosterStartPayload.class, (_, payload) ->
-                startBooster(payload.getBooster()));
+                MinecraftServer.SERVER.postToMainThread(() ->
+                        startBooster(payload.getBooster())
+                )
+        );
 
         socketClient.addListener(BoosterEndPayload.class, (_, payload) ->
-                removeBooster(payload.getBooster()));
+                MinecraftServer.SERVER.postToMainThread(() ->
+                    removeBooster(payload.getBooster())
+                )
+        );
 
         socketClient.addListener(BoosterExtendPayload.class, (_, payload) ->
-                extendBooster(payload.getBooster()));
+                MinecraftServer.SERVER.postToMainThread(() ->
+                    extendBooster(payload.getBooster())
+                )
+        );
 
         socketClient.addListener(PlayerRewardForBoosterThxPayload.class, (_, payload) -> {
-            UUID thankedId = payload.getTarget();
-            for (Booster booster : payload.getBoosters()) {
-                runningBoosters.put(booster.getQueueId(), booster);
-                refreshThankState(booster, Set.of(thankedId));
-                thx(thankedId, booster.getBuyer());
-            }
+            MinecraftServer.SERVER.postToMainThread(() -> {
+                UUID thankedId = payload.getTarget();
+                for (Booster booster : payload.getBoosters()) {
+                    if (booster.isFinished()) continue;
+                    if (!runningBoosters.containsKey(booster.getQueueId())) continue;
+                    runningBoosters.put(booster.getQueueId(), booster);
+                    refreshThankState(booster, Set.of(thankedId));
+                    thx(booster, thankedId);
+                }
+            });
         });
 
         BoosterSettings settings = BoosterSettings.builder()
@@ -103,7 +121,8 @@ public class BoosterService {
         Wada.get().getBoosterManager().setSettings(settings);
     }
 
-    private void broadcastBoosterEnable(Collection<Player> players, gg.cristalix.wada.component.booster.data.Booster booster) {
+    private void broadcastBoosterEnable(Collection<Player> players,
+                                        gg.cristalix.wada.component.booster.data.Booster booster) {
         for (Player player : players) {
             new ModTransfer()
                     .writeByte(3)
@@ -177,11 +196,79 @@ public class BoosterService {
 
     /**
      * Brings running boosters into effect for a player that just joined, without announcing them.
+     *
+     * <p>Join path stays O(active boosters): membership is checked per handler via
+     * {@link BoosterHandler#isRelevant(UUID, Booster)} and the wada packet goes only to the
+     * joining player. It never materializes {@link BoosterHandler#getPlayers(Booster)} sets of
+     * all online players.
      */
     public void applyActiveBoosters(Player player) {
+        SimulatorPlayer simulatorPlayer = player.getBungeePlayer();
+        if (simulatorPlayer == null) return;
+        UUID playerId = simulatorPlayer.getId();
+
         for (Booster booster : runningBoosters.values()) {
-            applyBooster(booster, Set.of(player));
+            applyBoosterToJoiningPlayer(booster, player, simulatorPlayer, playerId);
         }
+    }
+
+    private void applyBoosterToJoiningPlayer(Booster booster, Player player,
+                                             SimulatorPlayer simulatorPlayer, UUID playerId) {
+        String queueId = booster.getQueueId();
+        for (BoosterHandler handler : boosterHandlers) {
+            if (!handler.match(booster)) continue;
+            if (!handler.isRelevant(playerId, booster)) continue;
+
+            handler.applyBooster(simulatorPlayer, booster);
+            sendWadaBoosterToPlayer(handler, booster, queueId, player);
+        }
+    }
+
+    /**
+     * Sends the cached wada booster to a single player, building it once on first use.
+     *
+     * <p>Concurrent joins share one in-flight {@link BoosterHandler#buildBooster(Booster)} future
+     * per queue id instead of triggering a build each. The thank state is not re-mirrored here:
+     * every mutation path (start, extend, thx reward) already mirrors it into the cached wada
+     * booster, a join does not change it.
+     */
+    private void sendWadaBoosterToPlayer(BoosterHandler handler, Booster booster,
+                                         String queueId, Player player) {
+        gg.cristalix.wada.component.booster.data.Booster cached = wadaBoosters.get(queueId);
+        if (cached != null) {
+            broadcastBoosterEnable(List.of(player), cached);
+            return;
+        }
+
+        CompletableFuture<gg.cristalix.wada.component.booster.data.Booster> pending = pendingWadaBuilds.get(queueId);
+        if (pending == null) {
+            pending = handler.buildBooster(booster);
+            pendingWadaBuilds.put(queueId, pending);
+            pending.whenComplete((wadaBooster, e) ->
+                    MinecraftServer.SERVER.postToMainThread(() -> {
+                        pendingWadaBuilds.remove(queueId);
+                        if (e != null) {
+                            log.error("Failed to build wada booster. queueId={}", queueId, e);
+                        }
+                    }));
+        }
+
+        UUID bukkitId = player.getUniqueId();
+        pending.thenAccept(wadaBooster ->
+                MinecraftServer.SERVER.postToMainThread(() -> {
+                    Booster current = runningBoosters.get(queueId);
+                    if (current == null) return;
+                    gg.cristalix.wada.component.booster.data.Booster target = wadaBoosters.get(queueId);
+                    if (target == null) {
+                        mirrorThankState(wadaBooster, current);
+                        wadaBooster.setTimestamp(current.getStartTime(), current.getEndTime());
+                        wadaBoosters.put(queueId, wadaBooster);
+                        target = wadaBooster;
+                    }
+                    Player online = Bukkit.getPlayer(bukkitId);
+                    if (online == null) return;
+                    broadcastBoosterEnable(List.of(online), target);
+                }));
     }
 
     public void applyBooster(Booster booster, Collection<Player> players) {
@@ -303,7 +390,10 @@ public class BoosterService {
                 .toList();
     }
 
-    private void thx(UUID thankedId, UUID buyerId) {
+    @SuppressWarnings("unchecked")
+    private void thx(Booster booster, UUID thankedId) {
+        UUID buyerId = booster.getBuyer();
+
         SimulatorPlayer thanked = SimulatorPlayer.get(thankedId);
         if (thanked != null) {
             getPlayerName(buyerId).thenAccept(playerName -> {
@@ -319,6 +409,10 @@ public class BoosterService {
                 NotificationService.send(buyer, new Notification()
                         .setMessage("§7Вас поблагодарил игрок §a%s§7 за бустеры!".formatted(playerName)));
             });
+        }
+
+        if (buyer != null || thanked != null) {
+            ((BoosterThxHandler<SimulatorPlayer>) boosterThxHandler).thx(booster, buyer, thanked);
         }
     }
 

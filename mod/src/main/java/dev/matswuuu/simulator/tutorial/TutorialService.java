@@ -79,22 +79,13 @@ public class TutorialService implements Bean {
                 .setOriginAndAlign(Relative.TOP_RIGHT)
                 .setTooltip("Нажмите, чтобы узнать подробности");
         button.registerEvent(ButtonLeftActionEvent.class, event -> {
-            open(topicId, true);
+            if (topicId != null) {
+                open(topicId, true);
+            }
             if (tutorialSequence != null) {
                 tutorialSequence.next(-1);
             }
         });
-        return button;
-    }
-
-    public Button infoButton(TutorialSequence tutorialSequence) {
-        TutorialButton button = new TutorialButton("?");
-        button.setId("tutorial-button")
-                .setSize(new V3(38, 38))
-                .setPos(new V3(-14, 14))
-                .setOriginAndAlign(Relative.TOP_RIGHT)
-                .setTooltip("Нажмите, чтобы узнать подробности");
-        button.registerEvent(ButtonLeftActionEvent.class, event -> tutorialSequence.next(-1));
         return button;
     }
 

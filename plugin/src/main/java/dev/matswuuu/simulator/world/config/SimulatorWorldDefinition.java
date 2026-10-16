@@ -29,6 +29,7 @@ public class SimulatorWorldDefinition extends AbstractWorldDefinition {
     private TextureDisplay previewTexture;
     private Set<@Valid Requirement> requirements = Collections.emptySet();
     private Set<@Valid WorldEntityMetadataDefinition> entityMetadata = Collections.emptySet();
+    private int teleportY;
 
     @SuppressWarnings("unchecked")
     public <T extends WorldEntityMetadataDefinition> Optional<T> getEntityMetadata(String id) {

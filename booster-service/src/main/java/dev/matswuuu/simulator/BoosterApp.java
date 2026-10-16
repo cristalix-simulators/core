@@ -16,12 +16,12 @@ import java.util.concurrent.ScheduledExecutorService;
 import java.util.concurrent.TimeUnit;
 
 @Slf4j
-public class App extends BaseServiceApp {
+public class BoosterApp extends BaseServiceApp {
 
     private BoosterService boosterService;
 
     @Override
-    protected void initServices(ServiceContext context) {
+    public void initServices(ServiceContext context) {
         ScheduledExecutorService executor = context.getExecutor();
         CoreApi coreApi = context.getCoreApi();
         ISocketClient socketClient = context.getSocketClient();
@@ -30,7 +30,13 @@ public class App extends BaseServiceApp {
         IRealmService realmService = new RealmService(eventBus, socketClient);
         coreApi.registerService(IRealmService.class, realmService);
         realmService.getCurrentRealmInfo().setRealmKind(RealmKind.SERVICE);
-        executor.scheduleAtFixedRate(realmService::fillRealmMap, 0, 5, TimeUnit.MINUTES);
+        executor.scheduleAtFixedRate(() -> {
+            try {
+                realmService.fillRealmMap();
+            } catch (Exception e) {
+                log.error("Failed to fill realm map", e);
+            }
+        }, 0, 5, TimeUnit.MINUTES);
 
         this.boosterService = new BoosterService(
                 IPermissionService.get(),
@@ -41,7 +47,7 @@ public class App extends BaseServiceApp {
     }
 
     @Override
-    protected void destroyServices() {
+    public void destroyServices() {
         boosterService.destroy();
     }
 

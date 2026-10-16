@@ -61,9 +61,17 @@ public class CustomWorldData {
     }
 
     public void removeBlock(CustomBlockData blockData) {
-        long blockKey = blockData.getKey();
+        removeBlock(blockData.getKey());
+    }
+
+    public void removeBlock(long blockKey) {
         long chunkKey = WorldUtils.getChunkKeyByBlockKey(blockKey);
-        getChunk(chunkKey).ifPresent(chunk -> chunk.removeBlock(blockKey));
+        getChunk(chunkKey).ifPresent(chunk -> {
+            chunk.removeBlock(blockKey);
+            if (chunk.getBlocks().isEmpty()) {
+                removeChunk(chunkKey);
+            }
+        });
     }
 
 }

@@ -17,6 +17,7 @@ include(
     "event-service",
     "booster-service",
     "bot-service",
+    "simulator-service",
 
     "aura:commons",
     "aura:mod",
