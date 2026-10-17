@@ -24,7 +24,7 @@ public class PlayerShopStore {
     }
 
     public void addBought(String productId, BigNumber quantity) {
-        boughtProducts.computeIfAbsent(productId, _ -> new BigNumber(0)).add(quantity);
+        boughtProducts.merge(productId, quantity, BigNumber::add);
     }
 
     public void addBought(String shopId, String productName, BigNumber quantity) {

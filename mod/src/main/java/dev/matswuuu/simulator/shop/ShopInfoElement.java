@@ -41,7 +41,7 @@ public abstract class ShopInfoElement extends Container {
             BuyShopProductPayload payload = new BuyShopProductPayload(
                     shop.getId(),
                     selectedProduct.getGameObject().getName(),
-                    amountInput.getAmount().copy()
+                    amountInput.getAmount()
             );
             MessageService.get().sendJson(BuyShopProductPayload.CHANNEL, payload);
         });
@@ -106,7 +106,7 @@ public abstract class ShopInfoElement extends Container {
                     .orElse(null);
             if (resource == null) return BigNumber.ZERO;
 
-            BigNumber affordable = resource.getValue().copy()
+            BigNumber affordable = resource.getValue()
                     .divide(priceResource.getValue())
                     .floor();
             if (max == null || affordable.lessThan(max)) {
@@ -118,7 +118,7 @@ public abstract class ShopInfoElement extends Container {
         if (limit != null && limit.greaterThan(0)) {
             BigNumber quantity = product.getQuantity();
             BigNumber bought = boughtQuantity == null ? BigNumber.ZERO : boughtQuantity;
-            BigNumber remaining = limit.copy().subtract(bought);
+            BigNumber remaining = limit.subtract(bought);
             BigNumber byLimit = quantity != null && quantity.greaterThan(0)
                     ? remaining.divide(quantity).floor()
                     : remaining;

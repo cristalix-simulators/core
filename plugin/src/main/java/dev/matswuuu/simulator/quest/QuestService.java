@@ -121,7 +121,7 @@ public class QuestService {
      *
      * <p>The target is read and checked before any progress is resolved rather than after, because
      * resolving it is what breaks. {@code RequirementHandler#getProgress} is
-     * {@code completed.copy().divide(required).toDouble()}, which throws {@code ArithmeticException} on a zero
+     * {@code completed.divide(required).toDouble()}, which throws {@code ArithmeticException} on a zero
      * divisor and dereferences a null outright. Validation rejects an absent target at load — the field is
      * {@code @NotNull} — but there is no {@code @Positive}, so a target of zero passes and is the
      * case that actually reaches the divide.

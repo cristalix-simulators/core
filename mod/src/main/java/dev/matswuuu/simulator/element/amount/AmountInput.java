@@ -59,14 +59,14 @@ public class AmountInput extends AbstractElement<AmountInput> {
                     amount = BigNumber.parseSuffixed(text);
                     if (amount.lessThan(min)) {
                         playFailAnimation();
-                        amount = min.copy();
+                        amount = min;
                     } else if (amount.greaterThan(max)) {
                         playFailAnimation();
-                        amount = max.copy();
+                        amount = max;
                     }
                 } catch (NumberFormatException e) {
                     playFailAnimation();
-                    amount = min.copy();
+                    amount = min;
                 }
                 return super.setText(formatAmount(amount));
             }
@@ -98,7 +98,7 @@ public class AmountInput extends AbstractElement<AmountInput> {
                 .setAlign(Relative.LEFT)
                 .addChild(decreaseText);
         decreaseButton.registerEvent(ButtonLeftActionEvent.class, event -> {
-            input.setText(formatAmount(amount.copy().subtract(selectStep())));
+            input.setText(formatAmount(amount.subtract(selectStep())));
         });
 
         Text increaseText = new Text("\uE40C")
@@ -113,7 +113,7 @@ public class AmountInput extends AbstractElement<AmountInput> {
                 .setAlign(Relative.RIGHT)
                 .addChild(increaseText);
         increaseButton.registerEvent(ButtonLeftActionEvent.class, event -> {
-            input.setText(formatAmount(amount.copy().add(selectStep())));
+            input.setText(formatAmount(amount.add(selectStep())));
         });
 
         this.maxAmountButton = new Button("MAX")

@@ -33,7 +33,7 @@ public class LootBox {
 
     public BigNumber getPrice(int count, double discount) {
         BigNumber price = this.price.get(count);
-        return price.copy().multiply(1 - discount);
+        return price.multiply(1 - discount);
     }
 
 }

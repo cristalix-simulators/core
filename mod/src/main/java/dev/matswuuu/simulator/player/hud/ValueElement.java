@@ -21,7 +21,7 @@ public class ValueElement<T> extends CarvedRectangle {
         if (oldNumber == null) {
             oldNumber = BigNumber.ZERO;
         }
-        BigNumber diff = newNumber.copy().subtract(oldNumber);
+        BigNumber diff = newNumber.subtract(oldNumber);
         if (diff.equals(BigNumber.ZERO)) {
             return null;
         } else {

@@ -13,7 +13,7 @@ import static org.junit.jupiter.api.Assertions.assertEquals;
  * {@link DonateCurrencyAdapter} registers it as the donate product price that every later screen and the
  * invoice read back. That narrowing was a truncating cast, and it lost the unit.
  *
- * <p>It is lost because {@code normalize()} reaches the mantissa by dividing by ten in a loop, so the
+ * <p>It is lost because normalization reaches the mantissa by dividing by ten in a loop, so the
  * value {@code toDouble()} rebuilds is a fraction of an ulp under the integer the constructor was handed:
  * {@code new BigNumber(995).toDouble()} is {@code 994.99999999999989}. {@code (int)} on that is 994.
  * {@code BigNumber#format} reads the same {@code toDouble()} through a {@code DecimalFormat}, which rounds,
@@ -53,7 +53,7 @@ class BigNumberToIntTest {
 
     /**
      * Every integer up to a million, rather than the three configured ones. The defect is not a property
-     * of 995 specifically but of whether {@code normalize()}'s repeated division happens to land the
+     * of 995 specifically but of whether normalization's repeated division happens to land the
      * mantissa a hair under the exact integer, which is roughly a third of all values and not
      * predictable from the price alone — so a chosen set of prices cannot cover it, only bound it.
      */
@@ -112,7 +112,7 @@ class BigNumberToIntTest {
     }
 
     /**
-     * {@code normalize()} is also reached by the arithmetic methods, so a value built by repeated addition
+     * Normalization is also reached by the arithmetic methods, so a value built by repeated addition
      * has the same obligation as one read straight off a constructor — it is the accumulation path that
      * player balances and progress counters actually travel. Asserted through a sum rather than against a
      * literal so the case is the one production takes.
@@ -122,7 +122,7 @@ class BigNumberToIntTest {
         BigNumber accumulated = new BigNumber(0);
 
         for (int i = 0; i < 995; i++) {
-            accumulated.add(1);
+            accumulated = accumulated.add(1);
         }
 
         assertEquals(995, accumulated.toInt(),

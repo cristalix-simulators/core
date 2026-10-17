@@ -90,7 +90,7 @@ public abstract class SimulatorPlayerInventory {
                         .findFirst()
                         .map(existing -> (CountableItem) existing)
                         .ifPresentOrElse(
-                                existing -> existing.setQuantity(existing.getQuantity().copy().add(countableItem.getQuantity())),
+                                existing -> existing.setQuantity(existing.getQuantity().add(countableItem.getQuantity())),
                                 () -> items.put(section, item)
                         );
 

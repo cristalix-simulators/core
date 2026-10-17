@@ -29,9 +29,6 @@ import static org.junit.jupiter.api.Assertions.*;
  * Narrowing {@code equals(BigNumber)} away is safe and desirable, because it now resolves to
  * {@code equals(Object)}'s override via the implicit cast - but only because that override exists,
  * which is what these tests assert.
- *
- * <p>Test hygiene: {@link BigNumber#ZERO} is a shared mutable static instance. No test here mutates
- * it; comparisons against it are read-only.
  */
 class BigNumberEqualsTest {
 
@@ -53,7 +50,7 @@ class BigNumberEqualsTest {
 
     /**
      * The mantissa/exponent pair is the whole value, so two numbers built by different routes to the
-     * same magnitude must compare equal. {@code normalize} is what makes {@code 1500} and
+     * same magnitude must compare equal. Normalization is what makes {@code 1500} and
      * {@code 15 * 10^2} share a representation, so this is the assertion that actually covers the
      * representation rather than the constructor.
      */
@@ -114,28 +111,26 @@ class BigNumberEqualsTest {
     }
 
     /**
-     * Pins the mechanism {@code HudService} relies on once a provider hands it a snapshot instead of
-     * live game state: the copy must not follow later mutations of the original.
-     * {@code ResourcePlayer#addResource} mutates the very {@code BigNumber} a
-     * {@code requireResource(..).getValue()} provider returns, so a cached reference into player
-     * state silently reads as "unchanged" for the rest of the session.
+     * Pins the mechanism {@code HudService} relies on when a provider hands it
+     * {@code requireResource(..).getValue()}: arithmetic returns a new value and leaves the receiver
+     * alone, so a cached reference into player state never changes underneath the comparison.
      */
     @Test
-    void copyDoesNotFollowMutationsOfTheOriginal() {
+    void arithmeticDoesNotChangeTheReceiver() {
         BigNumber original = new BigNumber(100);
-        BigNumber snapshot = original.copy();
 
-        original.add(50);
+        BigNumber sum = original.add(50);
 
-        assertEquals(100d, snapshot.toDouble());
-        assertNotEquals(snapshot, original);
+        assertEquals(100d, original.toDouble());
+        assertEquals(150d, sum.toDouble());
+        assertNotEquals(sum, original);
     }
 
     /**
-     * {@code ZERO} is a shared mutable static, and {@code addResource}/{@code subtractResource} guard
-     * against going negative by mutating the resource's own value with {@code setMin(ZERO)}. Equality
-     * has to read as zero the same way regardless of the exponent {@code normalize} happened to
-     * leave behind, or a resource that clamps to zero would look changed every poll.
+     * {@code addResource}/{@code subtractResource} guard against going negative with
+     * {@code atLeast(ZERO)}. Equality has to read as zero the same way regardless of the exponent
+     * normalization happened to leave behind, or a resource that clamps to zero would look changed
+     * every poll.
      */
     @Test
     void zeroIsEqualToZeroOfAnyRepresentation() {
@@ -147,7 +142,7 @@ class BigNumberEqualsTest {
     }
 
     /**
-     * {@code normalize} used to leave a {@code -0.0} mantissa alone, because its guard
+     * The constructor used to leave a {@code -0.0} mantissa alone, because its guard
      * ({@code mantissa == 0}) is true for negative zero too. One real value then had two
      * representations that {@code compareTo} called equal - it compares {@code Math.abs} - while
      * {@code Object#equals} and {@code Object#hashCode} called them different. A value type whose

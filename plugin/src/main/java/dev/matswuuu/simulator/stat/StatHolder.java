@@ -15,9 +15,9 @@ public interface StatHolder {
     default BigNumber calculate(BigNumber value, String... statNames) {
         BigNumber multiplier = new BigNumber(1);
         for (String statName : statNames) {
-            multiplier.multiply(getStatValue(statName));
+            multiplier = multiplier.multiply(getStatValue(statName));
         }
-        return value.copy().multiply(multiplier);
+        return value.multiply(multiplier);
     }
 
 }

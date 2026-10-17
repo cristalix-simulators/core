@@ -22,7 +22,7 @@ public class GuideState {
     }
 
     public void addProgress(String requirementId, BigNumber value) {
-        progress.merge(requirementId, value, (a, b) -> a.copy().add(b));
+        progress.merge(requirementId, value, BigNumber::add);
     }
 
     public boolean isStageCompleted(String stageId) {

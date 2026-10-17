@@ -32,7 +32,7 @@ public class GameObjectRewardHandler implements RewardHandler<
                        GameObjectReward reward) {
         GameObject object = gameObjectService.create(reward.getName(), target);
         if (object instanceof CountableItem countableItem) {
-            countableItem.setQuantity(reward.getQuantity().copy());
+            countableItem.setQuantity(reward.getQuantity());
         }
         playerService.addItem(target, object);
     }

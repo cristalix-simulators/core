@@ -16,6 +16,7 @@ import java.util.List;
 import java.util.Map;
 import java.util.Set;
 import java.util.UUID;
+import java.util.concurrent.atomic.AtomicReference;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertNotEquals;
@@ -28,7 +29,7 @@ class QuestHudProviderTest {
      * move progress without registering a second handler. Fresh per test: JUnit's default lifecycle
      * builds a new test instance per method.
      */
-    private final BigNumber completed = new BigNumber(0);
+    private final AtomicReference<BigNumber> completed = new AtomicReference<>(BigNumber.ZERO);
 
     private RequirementService requirementService;
     private QuestTestFixture.TestPlayer player;
@@ -40,10 +41,9 @@ class QuestHudProviderTest {
         // Registered once, up front, rather than per progress() call: RequirementService#registerHandler
         // adds to a HashSet instead of replacing, so a second call would leave two handlers matching the
         // same context and requirement pair and findFirst would pick between them by identity-hash order.
-        // The fixture handler re-reads its captured BigNumber on every call, so moving that one value is
-        // what changes progress, and RequirementHandler#getProgress copies before dividing, so nothing
-        // else observes the mutation. BigNumber publishes only ZERO, hence the written-out target.
-        requirementService.registerHandler(QuestTestFixture.handler(new BigNumber(1), completed));
+        // The fixture handler re-reads the reference on every call, so moving that one value is what
+        // changes progress. BigNumber publishes only ZERO, hence the written-out target.
+        requirementService.registerHandler(QuestTestFixture.handler(new BigNumber(1), completed::get));
         player = new QuestTestFixture.TestPlayer(UUID.randomUUID());
         provider = new QuestHudProvider(questService(), requirementService);
     }

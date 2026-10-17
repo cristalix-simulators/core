@@ -63,7 +63,7 @@ public abstract class SimulatorPlayerService<T extends SimulatorPlayer> {
     public <I extends GameObject & CountableItem> void takeItem(T simulatorPlayer,
                                                                 I item,
                                                                 BigNumber quantity) {
-        BigNumber newQuantity = item.getQuantity().copy().subtract(quantity);
+        BigNumber newQuantity = item.getQuantity().subtract(quantity);
         if (newQuantity.greaterThanOrEqual(1)) {
             item.setQuantity(newQuantity);
         } else {

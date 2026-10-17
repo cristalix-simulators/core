@@ -21,6 +21,7 @@ import org.jetbrains.annotations.Nullable;
 
 import java.util.UUID;
 import java.util.function.Consumer;
+import java.util.function.Supplier;
 
 /**
  * Scaffolding shared by the quest service suites.
@@ -69,6 +70,12 @@ final class QuestTestFixture {
      */
     static RequirementHandler<PlayerRequirementContext, TestRequirement> handler(BigNumber required,
                                                                                BigNumber completed) {
+        return handler(required, () -> completed);
+    }
+
+    /** A handler that re-reads its completed side on every call, so a test can move progress in place. */
+    static RequirementHandler<PlayerRequirementContext, TestRequirement> handler(BigNumber required,
+                                                                               Supplier<BigNumber> completed) {
         return new RequirementHandler<PlayerRequirementContext, TestRequirement>() {
             @Override
             public BigNumber getRequired(TestRequirement requirement) {
@@ -77,7 +84,7 @@ final class QuestTestFixture {
 
             @Override
             public BigNumber getCompleted(PlayerRequirementContext context, TestRequirement requirement) {
-                return completed;
+                return completed.get();
             }
         };
     }

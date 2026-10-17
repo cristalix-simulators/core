@@ -56,12 +56,12 @@ public class BuyShopProductRequirementHandler
 
         SimulatorPlayer player = context.getSimulatorPlayer();
         BigNumber bought = player.getShopStore().getBought(requirement.getShopName(), requirement.getProductId());
-        BigNumber remaining = limit.copy().subtract(bought);
+        BigNumber remaining = limit.subtract(bought);
         if (!remaining.greaterThan(BigNumber.ZERO)) {
-            return required.copy();
+            return required;
         }
 
-        BigNumber reachable = required.copy().subtract(remaining);
+        BigNumber reachable = required.subtract(remaining);
         return completed.greaterThan(reachable) ? completed : reachable;
     }
 

@@ -58,7 +58,7 @@ class QuestMenuTest {
     /**
      * A {@code value: 0} target. {@code BigNumberRequirement#value} is {@code @NotNull} with no
      * {@code @Positive}, so validation accepts it and {@code RequirementHandler#getProgress} reaches
-     * {@code completed.copy().divide(required)} with a zero divisor, which {@code BigNumber#divide} rejects.
+     * {@code completed.divide(required)} with a zero divisor, which {@code BigNumber#divide} rejects.
      */
     @Test
     void open_keepsAQuestWhoseRequirementTargetIsZero() {

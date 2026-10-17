@@ -20,10 +20,10 @@ public abstract class Stat implements Comparable<Stat> {
 
     public static BigNumber softCap(BigNumber value, BigNumber cap) {
         if (cap.equals(0)) {
-            return value.copy();
+            return value;
         }
 
-        BigNumber ratio = value.copy().divide(cap);
+        BigNumber ratio = value.divide(cap);
 
         // max(0, value)
         if (ratio.lessThan(0)) {
@@ -33,7 +33,7 @@ public abstract class Stat implements Comparable<Stat> {
         // cap * (1 - e^(-value / cap))
         BigNumber exp = ratio.negate().exp();
 
-        return cap.copy().multiply(
+        return cap.multiply(
                 new BigNumber(1).subtract(exp)
         );
     }

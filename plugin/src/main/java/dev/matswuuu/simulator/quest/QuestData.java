@@ -31,7 +31,7 @@ public class QuestData implements HasRequirements, HasRewards {
     }
 
     public void addProgress(String id, BigNumber progress) {
-        requirementsProgress.merge(id, progress, (a, b) -> a.copy().add(b));
+        requirementsProgress.merge(id, progress, BigNumber::add);
     }
 
 }

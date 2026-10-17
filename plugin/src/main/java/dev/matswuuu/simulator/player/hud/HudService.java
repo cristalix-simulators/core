@@ -28,13 +28,11 @@ public class HudService {
      * Registers the source of one HUD value for one player.
      *
      * <p>The returned value is kept by reference as the previous-value cache that
-     * {@code sim:update-hud} is diffed against, so <b>a provider must not hand back live game state</b>.
-     * {@code GameResource#getValue()} is the trap: it returns the resource's own mutable
-     * {@code BigNumber}, which {@code ResourcePlayer#addResource} mutates in place. Caching that
-     * reference means the cached value changes underneath the comparison - {@code equals} sees the same
-     * object against itself, reports no change, and the HUD freezes at whatever it first displayed.
-     * Return {@code requireResource(..).getValue().copy()}, or any value that is not aliased into
-     * player state.
+     * {@code sim:update-hud} is diffed against, so <b>a provider must not hand back a mutable object
+     * aliased into live game state</b>: the cached value would change underneath the comparison,
+     * {@code equals} would see the same object against itself, report no change, and the HUD would
+     * freeze at whatever it first displayed. {@code BigNumber} is immutable, so
+     * {@code requireResource(..).getValue()} is safe to return as is.
      *
      * <p>Returning {@code null}, or throwing, means "no value this tick" - see
      * {@link #collect(Map, SimulatorPlayer)}. Prefer a formatted {@code String} where the client only

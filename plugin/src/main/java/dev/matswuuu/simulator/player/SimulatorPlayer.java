@@ -235,7 +235,7 @@ public abstract class SimulatorPlayer implements
     }
 
     public void incrementStatistic(String key, BigNumber amount) {
-        statistics.computeIfAbsent(key, _ -> new BigNumber(0)).add(amount);
+        statistics.merge(key, amount, BigNumber::add);
     }
 
     public BigNumber getStatistic(String key) {

@@ -159,7 +159,7 @@ public class BattlePassService {
             questProgress.row(category.getId()).clear();
             for (BattlePassQuest quest : category.getQuests()) {
                 Requirement requirement = quest.getRequirement();
-                questProgress.put(category.getId(), requirement.getId(), BigNumber.ZERO.copy());
+                questProgress.put(category.getId(), requirement.getId(), BigNumber.ZERO);
             }
         }
     }
