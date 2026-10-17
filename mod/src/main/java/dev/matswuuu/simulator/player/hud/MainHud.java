@@ -232,10 +232,13 @@ public class MainHud extends VerticalLayout {
             Animation.stop(infoCarved);
         }
 
+        // Duration must stay positive: a duration-0 clip computes 0/0 progress (NaN alpha)
+        // when the immediate tick lands in the same millisecond, which permanently breaks the bar.
+        // When already shown (alpha == 1) the fade-in is a no-op: lerp(1, 1, x) == 1.
         AnimationClip<CarvedRectangle> clip = SimpleAnimation.playAlpha(
                 infoCarved,
                 1,
-                shown ? 0 : Animation.DEFAULT_ANIMATION_SPEED,
+                Animation.DEFAULT_ANIMATION_SPEED,
                 Animation.DEFAULT_OUT_ANIMATION
         );
         if (!lifetime.isZero()) {
@@ -253,7 +256,15 @@ public class MainHud extends VerticalLayout {
 
     public void removeInfo(String id) {
         if (!Objects.equals(currentInfoId, id)) return;
-        infoCarved.setAlpha(0);
+        currentInfoId = null;
+        // Stop any running fade-in (an orphaned clip would complete and resurrect the bar),
+        // then fade out smoothly instead of a hard alpha cut, which looked like blinking.
+        SimpleAnimation.playAlpha(
+                infoCarved,
+                0,
+                Animation.DEFAULT_ANIMATION_SPEED,
+                Animation.DEFAULT_IN_ANIMATION
+        );
     }
 
 }

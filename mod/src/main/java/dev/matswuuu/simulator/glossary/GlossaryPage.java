@@ -34,8 +34,7 @@ public class GlossaryPage extends Container {
     private CompoundDisplay display;
     private RarityHighlight rarityHighlight;
     private StatsLayout statsLayout;
-    private VerticalScrollView<VerticalLayout> rightScroll;
-    private VerticalLayout extraInfoLayout;
+    protected VerticalScrollView<VerticalLayout> rightScroll;
 
     private final String pageId;
     private int totalCount;
@@ -77,16 +76,6 @@ public class GlossaryPage extends Container {
 
     protected List<ObjectData> extractObjects(GlossaryMenuPayload response) {
         return response.getObjects();
-    }
-
-    protected VerticalLayout getExtraInfoLayout() {
-        if (extraInfoLayout == null) {
-            this.extraInfoLayout = new VerticalLayout()
-                    .setSpacing(8)
-                    .setInset(14);
-            rightScroll.getLayout().addChild(1, extraInfoLayout);
-        }
-        return extraInfoLayout;
     }
 
     protected void onSelect(ObjectData objectData) {
@@ -153,13 +142,12 @@ public class GlossaryPage extends Container {
                 .setInset(14)
                 .setColor(AbstractMenu.BACKGROUND_COLOR);
 
-        VerticalScrollView<VerticalLayout> scroll = new VerticalScrollView<>(VerticalLayout.class)
+        this.rightScroll = new VerticalScrollView<>(VerticalLayout.class)
                 .setSize(new V3(766, 552))
                 .addChild(rarityHighlight, statsLayout);
-        scroll.getBar().setEnabled(false);
-        this.rightScroll = scroll;
+        rightScroll.getBar().setEnabled(false);
 
-        return scroll;
+        return rightScroll;
     }
 
     private boolean hasMoreData() {
@@ -266,7 +254,7 @@ public class GlossaryPage extends Container {
                 .setOriginAndAlign(Relative.LEFT)
                 .apply(statRange.getTextDisplay());
         Text nameText = new Text(statRange.getDisplayName())
-                .setPos(new V3(display.getPosX() + display.getSizeX() + 14, 0))
+                .setPos(new V3(display.getPosX() + display.getSizeX() + 10, 0))
                 .setOriginAndAlign(Relative.LEFT);
         Text valueText = new Text(statRange.getDisplayValue())
                 .setPos(new V3(-14, 0))

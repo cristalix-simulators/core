@@ -4,6 +4,7 @@ import dev.matswuuu.message.LoggerUtils;
 import dev.matswuuu.message.MessageService;
 import dev.matswuuu.simulator.SimulatorTexture;
 import dev.matswuuu.simulator.element.menu.AbstractMenu;
+import dev.matswuuu.simulator.util.NumberUtils;
 import gg.cristalix.enginex.element.AbstractElement;
 import gg.cristalix.enginex.element.Container;
 import gg.cristalix.enginex.element.Text;
@@ -65,6 +66,13 @@ public abstract class SettingsPage<T extends SimulatorPlayerSettings> extends In
                 .addChild(textElement, controlElement);
     }
 
+    protected AbstractElement<?> group(String name, AbstractElement<?>... elements) {
+        VerticalLayout layout = new VerticalLayout()
+                .setSpacing(10)
+                .addChild(elements);
+        return AbstractMenu.getBlock(name, getSizeX(), layout);
+    }
+
     protected void sendSettingsUpdate() {
         MessageService.get().sendJson("sim:upd-settings", settings);
     }
@@ -109,8 +117,7 @@ public abstract class SettingsPage<T extends SimulatorPlayerSettings> extends In
         consumer.accept(value);
 
         slider.registerEvent(SliderUpdateEvent.class, event -> {
-            double newValue = event.getProgress() / steps;
-            consumer.accept(newValue);
+            consumer.accept(event.getValue());
             sendSettingsUpdate();
         });
         return slider;
@@ -122,8 +129,6 @@ public abstract class SettingsPage<T extends SimulatorPlayerSettings> extends In
                 toggle(settings.isHidePlayers(), this.settings::setHidePlayers)));
         rows.add(row("Скрывать закрепленные задания при уведомлениях",
                 toggle(settings.isHidePinnedQuestsOnNotifications(), this.settings::setHidePinnedQuestsOnNotifications)));
-        rows.add(row("Скрывать декоративные блоки",
-                toggle(settings.isHideDecorativeBlocks(), this.settings::setHideDecorativeBlocks)));
         rows.add(row("Скрывать ауры",
                 dropList(settings.getAuras(), this.settings::setAuras, "Нет", "Только свою", "Только других", "Все")));
         rows.add(row("Скрывать питомцев",
@@ -132,10 +137,19 @@ public abstract class SettingsPage<T extends SimulatorPlayerSettings> extends In
         Text speedText = new Text()
                 .setOriginAndAlign(Relative.RIGHT);
         Slider speedSlier = slider(10, settings.getSpeedMultiplier(), (multiplier) -> {
-            speedText.setValue(((int) (multiplier * 100)) + "%");
+            speedText.setValue(NumberUtils.formatPercent(multiplier) + "%");
             this.settings.setSpeedMultiplier(multiplier);
         }).setSize(new V3(180, 26)).setOriginAndAlign(Relative.LEFT);
         rows.add(row("Множитель скорости", new Container().setSize(new V3(238, 26)).addChild(speedSlier, speedText)));
+
+        rows.add(group("дополнительная графика",
+                row("Скрывать декоративные блоки",
+                        toggle(settings.isHideDecorativeBlocks(), this.settings::setHideDecorativeBlocks)),
+                row("Скрывать декоративных NPC",
+                        toggle(settings.isHideDecorativeNpc(), this.settings::setHideDecorativeNpc)),
+                row("Отключать модели NPC",
+                        toggle(settings.isDisableNpcModel(), this.settings::setDisableNpcModel))
+        ));
 
         return rows;
     }

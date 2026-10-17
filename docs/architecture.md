@@ -147,6 +147,17 @@ This pattern is used by aura creation and should be reused for future collectibl
 
 ### Player Model and Persistence
 
+`PlayerSettingsDocument` persists `SimulatorPlayerSettings`, including the visual
+toggles `hideDecorativeBlocks`, `hideDecorativeNpc` and `disableNpcModel`, the
+`Hide` modes for auras and pets, and the speed multiplier. The server reads the
+document back into a fresh settings object on player load (`read`) and writes
+runtime state back on save (`write`). `SimulatorPlayerSettings` is the shared
+commons contract; the client edits it through the inventory `SettingsPage` and
+pushes updates over `sim:upd-settings`, and the server broadcasts the installed
+state back over `sim:ref-settings` so both sides stay in sync. Each setting that
+needs an authoritative side effect is registered as an `UpdateSettingsHandler` in
+`PlayerSettingsService` (decorative blocks, auras, pets, players, speed).
+
 `SimulatorPlayer` is the server-side in-memory player model. It is attached to the Bukkit player through `player.setBungeePlayer(simulatorPlayer)` during `PlayerDataLoadEventListener`.
 
 `SimulatorPlayerDocument<T>` is the persistence shape. It converts persisted document data into the runtime player model and writes runtime state back into document fields. Feature-specific persistent subdocuments, such as `AuraDocument`, should live in the relevant feature plugin module when they are server persistence details.

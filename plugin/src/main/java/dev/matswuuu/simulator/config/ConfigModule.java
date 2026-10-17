@@ -16,6 +16,8 @@ import dev.matswuuu.simulator.guide.config.GuideConfig;
 import dev.matswuuu.simulator.leaderboard.config.LeaderboardConfig;
 import dev.matswuuu.simulator.lootbox.config.LootBoxConfig;
 import dev.matswuuu.simulator.mongo.MongoConfig;
+import dev.matswuuu.simulator.player.SimulatorPlayer;
+import dev.matswuuu.simulator.player.SimulatorPlayerSettings;
 import dev.matswuuu.simulator.player.config.PlayerConfig;
 import dev.matswuuu.simulator.vip.config.VipConfig;
 import dev.matswuuu.simulator.player.inventory.InventoryConfig;
@@ -119,6 +121,17 @@ public abstract class ConfigModule extends BaseConfigModule {
         this.battlePassConfig = service.registerConfig(BattlePassConfig.class, "simulator.battlePass");
         this.questConfig = service.registerConfig(QuestConfig.class, "simulator.quest");
         this.chatConfig = service.registerConfig(ChatConfig.class, "simulator.chat");
+
+        wadaConfigModule.getNpcCustomizer().setGlobalViewProvider((player, view) -> {
+            SimulatorPlayer simulatorPlayer = player.getBungeePlayer();
+            SimulatorPlayerSettings settings = simulatorPlayer.getSettings();
+//            if (settings.isHideDecorativeNpc()) { TODO: add check
+//                view.invisible(true);
+//            }
+            if (settings.isDisableNpcModel()) {
+                view.modelResourcePath(null);
+            }
+        });
     }
 
 }

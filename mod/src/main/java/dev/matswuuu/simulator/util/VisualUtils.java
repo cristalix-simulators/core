@@ -11,11 +11,6 @@ import lombok.experimental.UtilityClass;
 @UtilityClass
 public class VisualUtils {
 
-    private boolean isQuarterTurn(double yaw) {
-        double normalized = ((yaw % 180.0) + 180.0) % 180.0;
-        return Math.abs(normalized - 90.0) < 1e-3;
-    }
-
     public void registerRotation(AbstractElement<?> element,
                                  boolean ignoreParentRotation) {
         element.registerEvent(PreTransformEvent.class, event -> {
@@ -26,15 +21,14 @@ public class VisualUtils {
             );
 
             if (ignoreParentRotation) {
+                // The engine composes a child's rotation after its ancestors'
+                // (world = parentRotation * localRotation), so to keep the element
+                // facing the camera we must cancel the accumulated parent rotation
+                // instead of adding to it.
                 AbstractElement<?> parent = element.getLastParent();
                 while (parent != null && !parent.isWorldContext()) {
-                    V3 parentRotation = parent.getRotation();
-                    if (isQuarterTurn(parentRotation.getY())) {
-                        rotation.multiply(-1, 1, 1);
-                    }
-
-                    rotation.add(new V3(parentRotation.getX(), parentRotation.getY()));
-                    parent = parent.getUpperParent();
+                    rotation.subtract(parent.getRotation());
+                    parent = parent.getLastParent();
                 }
             }
 
