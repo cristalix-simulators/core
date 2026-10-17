@@ -57,6 +57,7 @@ public abstract class BaseServiceApp {
                         .token(System.getenv("CONFIG_GIT_TOKEN"))
                         .gitUrl(System.getenv("CONFIG_GIT_URL"))
                         .branch(System.getenv("CONFIG_GIT_BRANCH"))
+                        .filter(path -> !path.toFile().getName().startsWith("."))
                         .build()
         );
 

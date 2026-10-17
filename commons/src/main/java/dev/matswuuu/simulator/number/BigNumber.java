@@ -252,6 +252,25 @@ public final class BigNumber implements Comparable<BigNumber> {
         return new BigNumber(Math.floor(toDouble()));
     }
 
+    /**
+     * Rounds to the nearest whole unit, halves upwards.
+     *
+     * <p>The sibling of {@link #floor()} for quantities that have to land on a whole count - ore loot
+     * scaled by a stat multiplier can come out fractional, and an inventory cannot carry half an ore.
+     * Rounding is half-up in the {@code Math.round} direction {@link #toInt()} documents, so a positive
+     * half rounds away from zero and a negative half towards it.
+     *
+     * <p>Written as {@code floor(x + 0.5)} rather than {@code Math.round} so the result keeps its
+     * magnitude: {@code Math.round} narrows through a {@code long} and would saturate a value past that
+     * range to {@code Long.MAX_VALUE}, while such a value is already whole at double precision and is
+     * returned untouched. The {@code + 0.5} also absorbs the fraction-of-an-ulp shortfall the constructor's
+     * repeated division leaves under an exact integer, the same noise {@link #toInt()} rounds away.
+     */
+    public BigNumber round() {
+        if (mantissa == 0) return this;
+        return new BigNumber(Math.floor(toDouble() + 0.5));
+    }
+
     public BigNumber negate() {
         return new BigNumber(-mantissa, exponent);
     }

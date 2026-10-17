@@ -9,10 +9,12 @@ import java.util.ArrayList;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
+import java.util.function.Function;
 
 public class GlossaryMenu extends AbstractMenu {
 
     private final Map<String, GlossaryPage> pages = new LinkedHashMap<>();
+    private final Map<String, Function<String, GlossaryPage>> pageFactories = new LinkedHashMap<>();
     private final List<String> categoryIds = new ArrayList<>();
 
     private Switcher categorySwitcher;
@@ -30,12 +32,19 @@ public class GlossaryMenu extends AbstractMenu {
                 event -> switchPage(categoryIds.get(event.getIndex())));
     }
 
+    public void registerPage(String categoryId, Function<String, GlossaryPage> factory) {
+        pageFactories.put(categoryId, factory);
+    }
+
     public void setCategories(Map<String, String> categories) {
-        categoryIds.clear();
-        pages.clear();
+        removePages();
+        activePage = null;
 
         for (Map.Entry<String, String> entry : categories.entrySet()) {
-            GlossaryPage page = new GlossaryPage(entry.getKey());
+            Function<String, GlossaryPage> factory = pageFactories.get(entry.getKey());
+            GlossaryPage page = factory == null
+                    ? new GlossaryPage(entry.getKey())
+                    : factory.apply(entry.getKey());
             page.setEnabled(false);
             pages.put(entry.getKey(), page);
             categoryIds.add(entry.getKey());
@@ -50,6 +59,14 @@ public class GlossaryMenu extends AbstractMenu {
         categorySwitcher.getSwitcherElements().forEach(element -> element.setSizeX(sizeX));
         categorySwitcher.setSelectedInstant(0, true);
         setHeader("Глоссарий");
+    }
+
+    private void removePages() {
+        for (GlossaryPage page : pages.values()) {
+            getRootElement().removeChild(page);
+        }
+        pages.clear();
+        categoryIds.clear();
     }
 
     private void switchPage(String categoryId) {

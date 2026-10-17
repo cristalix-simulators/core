@@ -34,6 +34,8 @@ public class GlossaryPage extends Container {
     private CompoundDisplay display;
     private RarityHighlight rarityHighlight;
     private StatsLayout statsLayout;
+    private VerticalScrollView<VerticalLayout> rightScroll;
+    private VerticalLayout extraInfoLayout;
 
     private final String pageId;
     private int totalCount;
@@ -55,6 +57,39 @@ public class GlossaryPage extends Container {
 
         setSize(new V3(1244, 522));
         addChild(layout);
+    }
+
+    protected GlossaryMenuPayload createRequest() {
+        return new GlossaryMenuPayload();
+    }
+
+    protected Class<? extends GlossaryMenuPayload> responseType() {
+        return GlossaryMenuPayload.class;
+    }
+
+    protected String requestChannel() {
+        return GlossaryMenuPayload.REQUEST_GLOSSARY_MENU;
+    }
+
+    protected String responseChannel() {
+        return GlossaryMenuPayload.RESPONSE_GLOSSARY_MENU;
+    }
+
+    protected List<ObjectData> extractObjects(GlossaryMenuPayload response) {
+        return response.getObjects();
+    }
+
+    protected VerticalLayout getExtraInfoLayout() {
+        if (extraInfoLayout == null) {
+            this.extraInfoLayout = new VerticalLayout()
+                    .setSpacing(8)
+                    .setInset(14);
+            rightScroll.getLayout().addChild(1, extraInfoLayout);
+        }
+        return extraInfoLayout;
+    }
+
+    protected void onSelect(ObjectData objectData) {
     }
 
     public void loadInitial() {
@@ -122,6 +157,7 @@ public class GlossaryPage extends Container {
                 .setSize(new V3(766, 552))
                 .addChild(rarityHighlight, statsLayout);
         scroll.getBar().setEnabled(false);
+        this.rightScroll = scroll;
 
         return scroll;
     }
@@ -133,15 +169,15 @@ public class GlossaryPage extends Container {
     private void load(int offset) {
         previewScroll.prepareLoading();
         int generation = requestGeneration;
-        GlossaryMenuPayload request = new GlossaryMenuPayload();
+        GlossaryMenuPayload request = createRequest();
         request.setCategory(pageId);
         request.setOffset(offset);
 
         MessageService.get().sendAndAwait(
-                GlossaryMenuPayload.REQUEST_GLOSSARY_MENU,
+                requestChannel(),
                 request,
-                GlossaryMenuPayload.RESPONSE_GLOSSARY_MENU,
-                GlossaryMenuPayload.class
+                responseChannel(),
+                responseType()
         ).whenComplete((response, throwable) -> {
             if (generation != requestGeneration) {
                 return;
@@ -160,7 +196,7 @@ public class GlossaryPage extends Container {
             }
 
             totalCount = newTotal;
-            List<ObjectData> batch = response.getObjects();
+            List<ObjectData> batch = extractObjects(response);
             if (batch != null) {
                 objects.addAll(batch);
             }
@@ -267,6 +303,7 @@ public class GlossaryPage extends Container {
         }
 
         statsLayout.setStats(objectData.getStats());
+        onSelect(objectData);
     }
 
 }

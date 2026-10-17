@@ -51,36 +51,46 @@ public class GlossaryMenu {
 
     public void loadItems(SimulatorPlayer simulatorPlayer, GlossaryMenuPayload payload) {
         String category = payload.getCategory();
-        int offset = payload.getOffset();
 
+        GlossaryMenuPayload response = new GlossaryMenuPayload();
+        response.setTotal(countItems(category));
+        response.setObjects(buildItems(simulatorPlayer, category, payload.getOffset()));
+        messageService.send(simulatorPlayer.getPlayer(), GlossaryMenuPayload.RESPONSE_GLOSSARY_MENU, response);
+    }
+
+    public List<ObjectData> buildItems(SimulatorPlayer simulatorPlayer, String category, int offset) {
         var definitions = getCategoryDefinitions(category).stream()
                 .sorted(Comparator.comparingInt(this::worldIndex).thenComparingInt(this::rarityOrdinal))
                 .toList();
 
         List<ObjectData> batch = new ArrayList<>();
         for (GameObjectDefinition<?> definition : LazyLoadingUtils.getBatch(definitions, PAGE_SIZE, offset)) {
-            String name = definition.getName();
-            GlossaryObjectDetails details = glossaryService.getDetails(name)
-                    .orElseThrow(() -> new IllegalStateException("None of GlossaryDetailsProvider gave details for: %s".formatted(name)));
-            Optional<SimulatorWorld> simulatorWorld = worldService.getWorld(details.getWorldId());
-
-            ObjectData data = new ObjectData();
-            data.setName(name);
-            data.setDisplayName(definition.getDisplayName());
-            data.setDisplay(definition.getDisplay());
-            data.setRarity(definition instanceof HasRarityDefinition
-                    ? ((HasRarityDefinition) definition).getRarity() : null);
-            data.setStats(definition instanceof HasStatsDefinition
-                    ? ((HasStatsDefinition) definition).getStats() : null);
-            data.setLocation(simulatorWorld.map(SimulatorWorld::getDisplayName).orElse(""));
-            data.setAvailable(isAvailable(simulatorPlayer, definition));
-            batch.add(data);
+            batch.add(buildObjectData(simulatorPlayer, definition));
         }
+        return batch;
+    }
 
-        GlossaryMenuPayload response = new GlossaryMenuPayload();
-        response.setTotal(definitions.size());
-        response.setObjects(batch);
-        messageService.send(simulatorPlayer.getPlayer(), GlossaryMenuPayload.RESPONSE_GLOSSARY_MENU, response);
+    public int countItems(String category) {
+        return getCategoryDefinitions(category).size();
+    }
+
+    private ObjectData buildObjectData(SimulatorPlayer simulatorPlayer, GameObjectDefinition<?> definition) {
+        String name = definition.getName();
+        GlossaryObjectDetails details = glossaryService.getDetails(name)
+                .orElseThrow(() -> new IllegalStateException("None of GlossaryDetailsProvider gave details for: %s".formatted(name)));
+        Optional<SimulatorWorld> simulatorWorld = worldService.getWorld(details.getWorldId());
+
+        ObjectData data = new ObjectData();
+        data.setName(name);
+        data.setDisplayName(definition.getDisplayName());
+        data.setDisplay(definition.getDisplay());
+        data.setRarity(definition instanceof HasRarityDefinition
+                ? ((HasRarityDefinition) definition).getRarity() : null);
+        data.setStats(definition instanceof HasStatsDefinition
+                ? ((HasStatsDefinition) definition).getStats() : null);
+        data.setLocation(simulatorWorld.map(SimulatorWorld::getDisplayName).orElse(""));
+        data.setAvailable(isAvailable(simulatorPlayer, definition));
+        return data;
     }
 
     private Collection<? extends GameObjectDefinition<?>> getCategoryDefinitions(String category) {

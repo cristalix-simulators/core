@@ -52,7 +52,7 @@ public abstract class BaseConfigModule implements AppModule {
                         .token(token)
                         .gitUrl(gitUrl)
                         .branch(branch)
-                        .filter(getConfigFilter())
+                        .filter(path -> !path.toFile().getName().startsWith(".") && getConfigFilter().test(path))
                         .build()
         );
         configService.setProfiles(SimulatorPlugin.PROFILE);
