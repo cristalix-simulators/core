@@ -12,6 +12,7 @@ import java.time.Duration;
 @Data
 public class ShowHudInfoPayload {
 
+    private String id;
     private Display display;
     private String text;
     private Duration lifetime;

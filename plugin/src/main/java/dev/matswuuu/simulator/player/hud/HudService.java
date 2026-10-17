@@ -135,11 +135,13 @@ public class HudService {
     }
 
     public void setHudInfo(SimulatorPlayer simulatorPlayer,
+                           String id,
                            Display display,
                            String text,
                            Duration lifetime,
                            Object... args) {
         var payload = new ShowHudInfoPayload();
+        payload.setId(id);
         payload.setDisplay(display);
         payload.setLifetime(lifetime);
         payload.setText(NotificationService.format(text, args));
@@ -147,14 +149,15 @@ public class HudService {
     }
 
     public void setHudInfo(SimulatorPlayer simulatorPlayer,
+                           String id,
                            Display display,
                            String text,
                            Object... args) {
-        setHudInfo(simulatorPlayer, display, text, Duration.ZERO, args);
+        setHudInfo(simulatorPlayer, id, display, text, Duration.ZERO, args);
     }
 
     public void removeHudInfo(SimulatorPlayer simulatorPlayer) {
-        setHudInfo(simulatorPlayer, null, "", Duration.ofSeconds(-1));
+        setHudInfo(simulatorPlayer, null, null, "", Duration.ofSeconds(-1));
     }
 
     private record Cache(Map<String, Object> data) {

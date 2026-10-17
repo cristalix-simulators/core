@@ -34,7 +34,8 @@ public class RemoteMenu {
 
     public void open(SimulatorPlayer simulatorPlayer) {
         if (!simulatorPlayer.isVip()) {
-            WadaAddons.get().getMenuManager().getDonateMenu().open(simulatorPlayer.getPlayer());
+            WadaAddons.get().getMenuManager().getDonateMenu()
+                    .openItem("subscription-7d", simulatorPlayer.getPlayer());
             return;
         }
 
@@ -84,6 +85,7 @@ public class RemoteMenu {
             Predicate<SimulatorPlayer> availability,
             Consumer<SimulatorPlayer> opener
     ) {
+
         public RemoteMenuEntry {
             Objects.requireNonNull(id, "id");
             Objects.requireNonNull(opener, "opener");
@@ -109,5 +111,7 @@ public class RemoteMenu {
                                Consumer<SimulatorPlayer> opener) {
             this(id, headerText, subText, tooltip, "", icon, null, opener);
         }
+
     }
+
 }

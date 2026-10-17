@@ -42,7 +42,12 @@ public class HudService implements Bean {
         );
         MessageService.registerListener(
                 ShowHudInfoPayload.class, "sim:show-hud",
-                payload -> mainHud.setInfo(payload.getDisplay(), payload.getText(), payload.getLifetime())
+                payload -> mainHud.setInfo(
+                        payload.getId(),
+                        payload.getDisplay(),
+                        payload.getText(),
+                        payload.getLifetime()
+                )
         );
 
         enableHud(mainHud);

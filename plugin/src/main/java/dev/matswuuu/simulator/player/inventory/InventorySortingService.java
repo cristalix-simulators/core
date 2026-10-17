@@ -33,10 +33,6 @@ public final class InventorySortingService {
                                                       SimulatorPlayer simulatorPlayer) {
         InventorySortSettings effectiveSettings = settings;
         if (!hasSorter(simulatorPlayer)) {
-            if (settings != null) {
-                log.info("Ignored custom sort settings without sorter donate. playerId={}, pageId={}",
-                        simulatorPlayer == null ? null : simulatorPlayer.getId(), pageId);
-            }
             effectiveSettings = null;
         }
         List<T> sorted = new ArrayList<>(items);

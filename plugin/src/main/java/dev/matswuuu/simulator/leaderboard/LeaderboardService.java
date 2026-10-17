@@ -332,8 +332,7 @@ public class LeaderboardService {
                     // Keeping the better rank instead makes one malformed row cost that row its place rather
                     // than the whole board its refresh, and it matches "best rank wins".
                     leaderboard.setPlayerRanks(entries.stream()
-                            .collect(Collectors.toMap(LeaderboardEntry::playerId, LeaderboardEntry::rank,
-                                    Math::min)));
+                            .collect(Collectors.toMap(LeaderboardEntry::playerId, LeaderboardEntry::rank, Math::min)));
 
                     // Ranks are set before anything is rendered: self content reports the player's own
                     // place, so it has to observe this refresh's ranks and not the previous ones.

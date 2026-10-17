@@ -235,7 +235,7 @@ public class LootBoxMenu extends AbstractMenu {
     }
 
     public Function<LootBoxReward, Color> getRarityColorProvider() {
-        return reward -> reward.getDefinition() instanceof HasRarity
+        return reward -> reward.getDefinition() instanceof HasRarityDefinition
                 ? HasRarityElement.fromRarity(((HasRarityDefinition) reward.getDefinition()).getRarity())
                 : null;
     }

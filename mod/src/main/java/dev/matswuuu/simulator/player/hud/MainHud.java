@@ -37,6 +37,8 @@ public class MainHud extends VerticalLayout {
     private Button bind1;
     private Button bind2;
 
+    private String currentInfoId;
+
     public MainHud() {
         this.infoDisplay = new CompoundDisplay()
                 .setSize(new V3(64, 64))
@@ -190,7 +192,12 @@ public class MainHud extends VerticalLayout {
         });
     }
 
-    public void setInfo(Display display, String text, Duration lifetime) {
+    public void setInfo(String id,
+                        Display display,
+                        String text,
+                        Duration lifetime) {
+        this.currentInfoId = id;
+
         if (lifetime.isNegative()) {
             SimpleAnimation.playAlpha(
                     infoCarved,
@@ -244,7 +251,8 @@ public class MainHud extends VerticalLayout {
         }
     }
 
-    public void removeInfo() {
+    public void removeInfo(String id) {
+        if (!Objects.equals(currentInfoId, id)) return;
         infoCarved.setAlpha(0);
     }
 
