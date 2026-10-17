@@ -1,5 +1,6 @@
 package dev.matswuuu.simulator.guide;
 
+import dev.matswuuu.simulator.guide.config.GuideRequirement;
 import dev.matswuuu.simulator.guide.config.GuideStage;
 import dev.matswuuu.simulator.requirement.config.world.TalkWithNpcRequirement;
 import dev.matswuuu.simulator.requirement.handler.world.TalkWithNpcRequirementHandler;
@@ -31,6 +32,7 @@ public class TalkWithNpcStageHandler implements GuideStageHandler<SimulatorPlaye
 
     private List<TalkWithNpcRequirement> getRequirements(GuideStage stage) {
         return stage.getRequirements().stream()
+                .map(GuideRequirement::getRequirement)
                 .filter(TalkWithNpcRequirement.class::isInstance)
                 .map(TalkWithNpcRequirement.class::cast)
                 .toList();

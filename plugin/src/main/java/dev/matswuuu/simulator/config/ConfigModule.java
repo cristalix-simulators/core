@@ -121,17 +121,17 @@ public abstract class ConfigModule extends BaseConfigModule {
         this.battlePassConfig = service.registerConfig(BattlePassConfig.class, "simulator.battlePass");
         this.questConfig = service.registerConfig(QuestConfig.class, "simulator.quest");
         this.chatConfig = service.registerConfig(ChatConfig.class, "simulator.chat");
-
-        wadaConfigModule.getNpcCustomizer().setGlobalViewProvider((player, view) -> {
-            SimulatorPlayer simulatorPlayer = player.getBungeePlayer();
-            SimulatorPlayerSettings settings = simulatorPlayer.getSettings();
-//            if (settings.isHideDecorativeNpc()) { TODO: add check
-//                view.invisible(true);
+//
+//        wadaConfigModule.getNpcCustomizer().setGlobalViewProvider((player, view) -> {
+//            SimulatorPlayer simulatorPlayer = player.getBungeePlayer();
+//            SimulatorPlayerSettings settings = simulatorPlayer.getSettings();
+////            if (settings.isHideDecorativeNpc()) { TODO: add check
+////                view.invisible(true);
+////            }
+//            if (settings.isDisableNpcModel()) {
+//                view.modelResourcePath(null);
 //            }
-            if (settings.isDisableNpcModel()) {
-                view.modelResourcePath(null);
-            }
-        });
+//        });
     }
 
 }
