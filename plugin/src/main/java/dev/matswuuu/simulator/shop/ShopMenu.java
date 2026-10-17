@@ -59,7 +59,7 @@ public class ShopMenu {
         ShopProduct product = shop.getProduct(payload.getProductName())
                 .orElseThrow(() -> new IllegalStateException("Product not found"));
 
-        shopService.buy(simulatorPlayer, shop, product)
+        shopService.buy(simulatorPlayer, shop, product, payload.getAmount())
                 .whenComplete((errorMessage, throwable) -> {
                     if (throwable != null) {
                         log.error("Failed to proceed shop purchase. payload={}", payload, throwable);

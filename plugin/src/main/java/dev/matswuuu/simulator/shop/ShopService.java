@@ -92,25 +92,39 @@ public class ShopService {
         return Collections.unmodifiableCollection(shops.values());
     }
 
-    @SuppressWarnings({"rawtypes", "unchecked"})
     public CompletableFuture<String> buy(SimulatorPlayer simulatorPlayer,
                                           Shop shop,
                                           ShopProduct product) {
+        return buy(simulatorPlayer, shop, product, new BigNumber(1));
+    }
+
+    @SuppressWarnings({"rawtypes", "unchecked"})
+    public CompletableFuture<String> buy(SimulatorPlayer simulatorPlayer,
+                                          Shop shop,
+                                          ShopProduct product,
+                                          BigNumber amount) {
+        if (amount == null || amount.lessThan(1)) {
+            return CompletableFuture.completedFuture("§cУказано неверное количество");
+        }
+
         GameObject gameObject = product.getGameObject();
         String productId = PlayerShopStore.key(shop.getId(), gameObject.getName());
         BigNumber bought = simulatorPlayer.getShopStore().getBought(productId);
-        if (product.isLimitExceeded(bought)) {
+        BigNumber totalQuantity = product.getQuantity().copy().multiply(amount);
+        if (product.isLimitExceeded(bought, totalQuantity)) {
             return CompletableFuture.completedFuture("§cДостигнут лимит покупки");
         }
-        if (!playerService.hasEnoughItems(simulatorPlayer, product.getResourcePrice())) {
+
+        Collection<GameResource> totalPrice = scaleResourcePrice(product.getResourcePrice(), amount);
+        if (!playerService.hasEnoughItems(simulatorPlayer, totalPrice)) {
             return CompletableFuture.completedFuture("§cНедостаточно ресурсов");
         }
 
         for (ShopHandler handler : shopHandlers) {
-            boolean succeed = handler.proceedPurchase(simulatorPlayer, product);
+            boolean succeed = handler.proceedPurchase(simulatorPlayer, product, amount);
             if (succeed) {
-                simulatorPlayer.getShopStore().addBought(productId, product.getQuantity().copy());
-                playerService.takeItems(simulatorPlayer, product.getResourcePrice());
+                simulatorPlayer.getShopStore().addBought(productId, totalQuantity);
+                playerService.takeItems(simulatorPlayer, totalPrice);
 
                 requirementService.callListeners(
                         simulatorPlayer,
@@ -118,7 +132,7 @@ public class ShopService {
                         new RequirementListener.Context(Map.of(
                                 BuyShopProductRequirement.SHOP_NAME, shop.getId(),
                                 BuyShopProductRequirement.PRODUCT_ID, gameObject.getName(),
-                                BuyShopProductRequirement.QUANTITY, product.getQuantity().copy())
+                                BuyShopProductRequirement.QUANTITY, totalQuantity.copy())
                         )
                 );
 
@@ -129,6 +143,17 @@ public class ShopService {
         }
 
         throw new IllegalStateException("No shop handler proceed purchase");
+    }
+
+    private Collection<GameResource> scaleResourcePrice(Set<GameResource> resourcePrice, BigNumber amount) {
+        return resourcePrice.stream()
+                .map(price -> {
+                    GameResource scaled = new GameResource();
+                    scaled.setName(price.getName());
+                    scaled.setValue(price.getValue().copy().multiply(amount));
+                    return scaled;
+                })
+                .collect(Collectors.toSet());
     }
 
 }

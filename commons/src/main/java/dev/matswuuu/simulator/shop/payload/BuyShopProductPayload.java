@@ -1,5 +1,6 @@
 package dev.matswuuu.simulator.shop.payload;
 
+import dev.matswuuu.simulator.number.BigNumber;
 import lombok.AllArgsConstructor;
 import lombok.Data;
 import lombok.NoArgsConstructor;
@@ -13,5 +14,6 @@ public class BuyShopProductPayload {
 
     private String shopId;
     private String productName;
+    private BigNumber amount;
 
 }

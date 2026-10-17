@@ -52,6 +52,22 @@ public class RemoteMenu {
         Wada.get().getMenuManager().open(selection, simulatorPlayer.getPlayer());
     }
 
+    public void openSubmenu(SimulatorPlayer simulatorPlayer,
+                            String title,
+                            Collection<RemoteMenuEntry> submenuEntries) {
+        List<SelectionButton> buttons = submenuEntries.stream()
+                .filter(entry -> entry.availability().test(simulatorPlayer))
+                .map(this::toButton)
+                .toList();
+
+        Selection selection = Selection.builder()
+                .title(title)
+                .buttons(buttons)
+                .build();
+
+        Wada.get().getMenuManager().open(selection, simulatorPlayer.getPlayer());
+    }
+
     private SelectionButton toButton(RemoteMenuEntry entry) {
         SelectionButton.Builder builder = SelectionButton.builder()
                 .headerText(entry.headerText())
@@ -101,6 +117,14 @@ public class RemoteMenu {
                                String subText,
                                Consumer<SimulatorPlayer> opener) {
             this(id, headerText, subText, "", "", null, null, opener);
+        }
+
+        public RemoteMenuEntry(String id,
+                               String headerText,
+                               String subText,
+                               Predicate<SimulatorPlayer> availability,
+                               Consumer<SimulatorPlayer> opener) {
+            this(id, headerText, subText, "", "", null, availability, opener);
         }
 
         public RemoteMenuEntry(String id,

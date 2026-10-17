@@ -12,6 +12,7 @@ import dev.matswuuu.simulator.awakening.AwakeningProtectionCatalyst;
 import dev.matswuuu.simulator.awakening.AwakeningProtectionCatalystDonateProcessor;
 import dev.matswuuu.simulator.awakening.AwakeningProtectionCatalystFactory;
 import dev.matswuuu.simulator.awakening.AwakeningService;
+import dev.matswuuu.simulator.awakening.config.AwakeningMachine;
 import dev.matswuuu.simulator.awakening.listener.AwakeningItemsRequestListener;
 import dev.matswuuu.simulator.awakening.listener.AwakeningPurchaseListener;
 import dev.matswuuu.simulator.awakening.listener.PlayerFlexibleNpcInteractAwakeningEventListener;
@@ -113,9 +114,11 @@ import dev.matswuuu.simulator.leaderboard.provider.PlayerDisplayNameLeaderboardD
 import dev.matswuuu.simulator.leaderboard.provider.PlayerLeaderboardDataProvider;
 import dev.matswuuu.simulator.leaderboard.provider.PlayerResourceLeaderboardDataProvider;
 import dev.matswuuu.simulator.leaderboard.provider.PlayerStatisticsLeaderboardDataProvider;
+import dev.matswuuu.simulator.lootbox.LootBox;
 import dev.matswuuu.simulator.lootbox.LootBoxDonateProcessor;
 import dev.matswuuu.simulator.lootbox.LootBoxMenu;
 import dev.matswuuu.simulator.lootbox.LootBoxService;
+import dev.matswuuu.simulator.lootbox.ServerLootBox;
 import dev.matswuuu.simulator.lootbox.adapter.DonateCurrencyAdapter;
 import dev.matswuuu.simulator.lootbox.adapter.GameResourceCurrencyAdapter;
 import dev.matswuuu.simulator.lootbox.listener.BanLootBoxRewardPayloadListener;
@@ -177,6 +180,7 @@ import dev.matswuuu.simulator.settings.PlayerVisibilityService;
 import dev.matswuuu.simulator.settings.SpeedSettingsHandler;
 import dev.matswuuu.simulator.settings.listener.PlayerSettingsRequestListener;
 import dev.matswuuu.simulator.settings.listener.PlayerVisibilityListener;
+import dev.matswuuu.simulator.shop.Shop;
 import dev.matswuuu.simulator.shop.ShopMenu;
 import dev.matswuuu.simulator.shop.ShopService;
 import dev.matswuuu.simulator.shop.listener.PlayerFlexibleNpcInteractShopEventListener;
@@ -254,7 +258,9 @@ import tools.jackson.databind.ObjectMapper;
 
 import java.util.ArrayList;
 import java.util.Collection;
+import java.util.LinkedHashMap;
 import java.util.List;
+import java.util.Map;
 import java.util.Set;
 import java.util.concurrent.TimeUnit;
 import java.util.function.Function;
@@ -858,7 +864,96 @@ public abstract class SimulatorModule<T extends ConfigModule> extends AbstractMo
         donateMenu.setDonateCustomizer(donateCustomizer);
 
         shopService.init(configModule.getShopConfig().get());
+        registerRemoteMenuEntries();
         worldService.assignEntitiesMetadata();
+    }
+
+    private void registerRemoteMenuEntries() {
+        remoteMenu.register(new RemoteMenu.RemoteMenuEntry(
+                "rebirth",
+                "Реинкарнация",
+                "Проверка следующего ребитха",
+                rebirthMenu::open));
+
+        remoteMenu.register(new RemoteMenu.RemoteMenuEntry(
+                "event-registration",
+                "Регистрация на ивент",
+                "Список доступных ивентов",
+                _ -> !eventService.getEventIds().isEmpty() || !eventService.getActiveEvents().isEmpty(),
+                eventMenu::open));
+
+        remoteMenu.register(new RemoteMenu.RemoteMenuEntry(
+                "loot-boxes",
+                "Кейсы",
+                "Открытие кейсов",
+                simulatorPlayer -> {
+                    Map<String, List<ServerLootBox>> lootBoxesByCurrency = lootBoxService.getLootBoxes().stream()
+                            .collect(Collectors.groupingBy(LootBox::getCurrency, LinkedHashMap::new, Collectors.toList()));
+                    if (lootBoxesByCurrency.isEmpty()) {
+                        return;
+                    }
+
+                    List<RemoteMenu.RemoteMenuEntry> lootBoxTypeEntries = new ArrayList<>();
+                    for (Map.Entry<String, List<ServerLootBox>> lootBoxType : lootBoxesByCurrency.entrySet()) {
+                        String currency = lootBoxType.getKey();
+                        List<ServerLootBox> lootBoxes = lootBoxType.getValue();
+                        lootBoxTypeEntries.add(new RemoteMenu.RemoteMenuEntry(
+                                "loot-box-type-%s".formatted(currency),
+                                currency,
+                                "Открыть кейсы за %s".formatted(currency),
+                                target -> remoteMenu.openSubmenu(target, "Кейсы", lootBoxes.stream()
+                                        .map(lootBox -> new RemoteMenu.RemoteMenuEntry(
+                                                "loot-box-%s".formatted(lootBox.getId()),
+                                                lootBox.getId(),
+                                                "Открыть кейс",
+                                                inner -> lootBoxMenu.open(inner, lootBox)))
+                                        .toList())));
+                    }
+
+                    remoteMenu.openSubmenu(simulatorPlayer, "Типы кейсов", lootBoxTypeEntries);
+                }));
+
+        remoteMenu.register(new RemoteMenu.RemoteMenuEntry(
+                "shop",
+                "Магазин",
+                "Покупка товаров",
+                _ -> !shopService.getShops().isEmpty(),
+                simulatorPlayer -> {
+                    Collection<Shop> shops = shopService.getShops();
+                    if (shops.size() == 1) {
+                        shopMenu.open(simulatorPlayer, shops.iterator().next());
+                        return;
+                    }
+
+                    remoteMenu.openSubmenu(simulatorPlayer, "Магазины", shops.stream()
+                            .map(shop -> new RemoteMenu.RemoteMenuEntry(
+                                    "shop-%s".formatted(shop.getId()),
+                                    shop.getDisplayName(),
+                                    "Открыть магазин",
+                                    inner -> shopMenu.open(inner, shop)))
+                            .toList());
+                }));
+
+        remoteMenu.register(new RemoteMenu.RemoteMenuEntry(
+                "awakening",
+                "Пробуждение",
+                "Улучшение предметов",
+                _ -> !configModule.getAwakeningConfig().get().getMachines().isEmpty(),
+                simulatorPlayer -> {
+                    Set<AwakeningMachine> machines = configModule.getAwakeningConfig().get().getMachines();
+                    if (machines.size() == 1) {
+                        awakeningMenu.open(simulatorPlayer, machines.iterator().next().getId());
+                        return;
+                    }
+
+                    remoteMenu.openSubmenu(simulatorPlayer, "Пробуждение", machines.stream()
+                            .map(machine -> new RemoteMenu.RemoteMenuEntry(
+                                    "awakening-%s".formatted(machine.getId()),
+                                    machine.getId(),
+                                    "Открыть станок пробуждения",
+                                    inner -> awakeningMenu.open(inner, machine.getId())))
+                            .toList());
+                }));
     }
 
     @Override

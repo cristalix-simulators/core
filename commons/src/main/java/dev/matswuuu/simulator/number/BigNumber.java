@@ -3,6 +3,8 @@ package dev.matswuuu.simulator.number;
 import lombok.Getter;
 import lombok.NonNull;
 
+import java.math.BigDecimal;
+import java.math.RoundingMode;
 import java.text.DecimalFormat;
 import java.util.Objects;
 
@@ -16,6 +18,17 @@ public final class BigNumber implements Comparable<BigNumber> {
             "Qn", "SxD", "SpD", "OcD", "NoD"
     };
     private static final DecimalFormat DF = new DecimalFormat("0.##");
+
+    /**
+     * Decimal places kept when dot-grouping a value below a thousand.
+     *
+     * <p>{@code normalize()} reaches the mantissa by dividing by ten in a loop, so the value
+     * {@code toDouble()} rebuilds is a fraction of an ulp off the number it was built from - at most a few
+     * times 1e-13 for the magnitudes this branch sees. Ten decimals sits well above that noise, so the
+     * error rounds away and a whole number reads as a whole number, while still leaving room for the
+     * genuine fractions a value can carry.
+     */
+    private static final int DOT_DECIMAL_SCALE = 10;
 
     public static final BigNumber ZERO = new BigNumber(0);
     private double mantissa;
@@ -92,12 +105,14 @@ public final class BigNumber implements Comparable<BigNumber> {
         long exponent = num.exponent;
 
         if (exponent < 3) {
-            String value = String.valueOf(Math.abs(num.toDouble()));
-            String[] parts = value.split("\\.");
-            String integer = parts[0];
-            String decimal = parts.length > 1 ? "." + parts[1] : "";
-            integer = addDots(integer);
-            return (negative ? "-" : "") + integer + decimal;
+            BigDecimal value = BigDecimal.valueOf(Math.abs(num.toDouble()))
+                    .setScale(DOT_DECIMAL_SCALE, RoundingMode.HALF_UP)
+                    .stripTrailingZeros();
+            String plain = value.toPlainString();
+            int dot = plain.indexOf('.');
+            String integer = dot == -1 ? plain : plain.substring(0, dot);
+            String decimal = dot == -1 ? "" : plain.substring(dot);
+            return (negative ? "-" : "") + addDots(integer) + decimal;
         }
 
         String raw = String.format("%.0f", absMantissa * Math.pow(10, exponent));

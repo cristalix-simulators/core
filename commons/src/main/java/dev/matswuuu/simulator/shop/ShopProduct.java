@@ -40,8 +40,12 @@ public class ShopProduct {
     }
 
     public boolean isLimitExceeded(BigNumber boughtQuantity) {
+        return isLimitExceeded(boughtQuantity, quantity);
+    }
+
+    public boolean isLimitExceeded(BigNumber boughtQuantity, BigNumber purchaseQuantity) {
         BigNumber bought = boughtQuantity == null ? BigNumber.ZERO : boughtQuantity;
-        BigNumber afterBuy = bought.copy().add(quantity == null ? BigNumber.ZERO : quantity);
+        BigNumber afterBuy = bought.copy().add(purchaseQuantity == null ? BigNumber.ZERO : purchaseQuantity);
         return limit.greaterThan(0) && afterBuy.greaterThan(limit);
     }
 
