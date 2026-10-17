@@ -41,7 +41,7 @@ public abstract class ShopInfoElement extends Container {
             BuyShopProductPayload payload = new BuyShopProductPayload(
                     shop.getId(),
                     selectedProduct.getGameObject().getName(),
-                    amountInput.getAmount()
+                    amountInput.getAmount().atLeast(new BigNumber(1))
             );
             MessageService.get().sendJson(BuyShopProductPayload.CHANNEL, payload);
         });

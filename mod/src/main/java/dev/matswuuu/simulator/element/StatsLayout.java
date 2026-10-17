@@ -60,9 +60,12 @@ public class StatsLayout extends BlockElement<Mask> {
     }
 
     public StatsLayout setStats(Collection<Stat> stats) {
+        setEnabled(!stats.isEmpty());
+
         if (autoUpdateTitle) {
             titleElement.setTitle("Статы");
         }
+
         layout.clearChildren();
         stats.stream()
                 .sorted(Comparator.comparing(Stat::getName))
@@ -72,6 +75,8 @@ public class StatsLayout extends BlockElement<Mask> {
     }
 
     public StatsLayout setStats(StatRangeSet stats) {
+        setEnabled(!stats.getStats().isEmpty());
+
         if (autoUpdateTitle) {
             IntRange statsCount = stats.getCount();
             titleElement.setTitle(String.format("Статы (от %s до %s)", statsCount.getMin(), statsCount.getMax()));

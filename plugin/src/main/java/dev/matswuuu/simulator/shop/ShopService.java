@@ -4,6 +4,8 @@ import dev.matswuuu.config.ConfigSupplier;
 import dev.matswuuu.simulator.game.GameObject;
 import dev.matswuuu.simulator.game.GameObjectService;
 import dev.matswuuu.simulator.game.resource.GameResource;
+import dev.matswuuu.simulator.donate.PurchaseStatus;
+import dev.matswuuu.simulator.menu.MenuService;
 import dev.matswuuu.simulator.requirement.config.BuyShopProductRequirement;
 import dev.matswuuu.simulator.notification.NotificationService;
 import dev.matswuuu.simulator.number.BigNumber;
@@ -93,16 +95,16 @@ public class ShopService {
     }
 
     public CompletableFuture<String> buy(SimulatorPlayer simulatorPlayer,
-                                          Shop shop,
-                                          ShopProduct product) {
+                                         Shop shop,
+                                         ShopProduct product) {
         return buy(simulatorPlayer, shop, product, new BigNumber(1));
     }
 
     @SuppressWarnings({"rawtypes", "unchecked"})
     public CompletableFuture<String> buy(SimulatorPlayer simulatorPlayer,
-                                          Shop shop,
-                                          ShopProduct product,
-                                          BigNumber amount) {
+                                         Shop shop,
+                                         ShopProduct product,
+                                         BigNumber amount) {
         if (amount == null || amount.lessThan(1)) {
             return CompletableFuture.completedFuture("§cУказано неверное количество");
         }
@@ -115,34 +117,46 @@ public class ShopService {
             return CompletableFuture.completedFuture("§cДостигнут лимит покупки");
         }
 
+        ShopHandler shopHandler = getShopHandler(simulatorPlayer, product);
+        PurchaseStatus purchaseStatus = shopHandler.canPurchase(simulatorPlayer, product, amount);
+        if (!purchaseStatus.allow()) {
+            return CompletableFuture.completedFuture(purchaseStatus.errorMessage());
+        }
+
         Collection<GameResource> totalPrice = scaleResourcePrice(product.getResourcePrice(), amount);
         if (!playerService.hasEnoughItems(simulatorPlayer, totalPrice)) {
             return CompletableFuture.completedFuture("§cНедостаточно ресурсов");
         }
 
-        for (ShopHandler handler : shopHandlers) {
-            boolean succeed = handler.proceedPurchase(simulatorPlayer, product, amount);
-            if (succeed) {
-                simulatorPlayer.getShopStore().addBought(productId, totalQuantity);
-                playerService.takeItems(simulatorPlayer, totalPrice);
-
-                requirementService.callListeners(
-                        simulatorPlayer,
-                        BuyShopProductRequirement.class,
-                        new RequirementListener.Context(Map.of(
-                                BuyShopProductRequirement.SHOP_NAME, shop.getId(),
-                                BuyShopProductRequirement.PRODUCT_ID, gameObject.getName(),
-                                BuyShopProductRequirement.QUANTITY, totalQuantity)
-                        )
-                );
-
-                NotificationService.success(simulatorPlayer,
-                        "§aПокупка «%s» прошла успешна!".formatted(gameObject.getDisplayName()));
-                return CompletableFuture.completedFuture("");
-            }
+        if (!shopHandler.proceedPurchase(simulatorPlayer, product, amount)) {
+            return CompletableFuture.completedFuture("§cНе удалось выполнить покупку");
         }
 
-        throw new IllegalStateException("No shop handler proceed purchase");
+        simulatorPlayer.getShopStore().addBought(productId, totalQuantity);
+        playerService.takeItems(simulatorPlayer, totalPrice);
+
+        requirementService.callListeners(
+                simulatorPlayer,
+                BuyShopProductRequirement.class,
+                new RequirementListener.Context(Map.of(
+                        BuyShopProductRequirement.SHOP_NAME, shop.getId(),
+                        BuyShopProductRequirement.PRODUCT_ID, gameObject.getName(),
+                        BuyShopProductRequirement.QUANTITY, totalQuantity)
+                )
+        );
+
+        NotificationService.success(simulatorPlayer,
+                "§aПокупка «%s» прошла успешна!".formatted(gameObject.getDisplayName()));
+        return CompletableFuture.completedFuture("");
+    }
+
+    @SuppressWarnings({"rawtypes", "unchecked"})
+    public ShopHandler getShopHandler(SimulatorPlayer simulatorPlayer, ShopProduct product) {
+        return shopHandlers.stream()
+                .filter(handler -> ((ShopHandler) handler).supports(simulatorPlayer, product))
+                .findFirst()
+                .orElseThrow(() -> new IllegalStateException(
+                        "No shop handler found for %s".formatted(product.getGameObject().getName())));
     }
 
     private Collection<GameResource> scaleResourcePrice(Set<GameResource> resourcePrice, BigNumber amount) {

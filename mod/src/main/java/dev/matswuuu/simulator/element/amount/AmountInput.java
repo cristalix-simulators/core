@@ -119,6 +119,9 @@ public class AmountInput extends AbstractElement<AmountInput> {
         this.maxAmountButton = new Button("MAX")
                 .setButtonColorInstant(AbstractMenu.PRIMARY_BUTTON)
                 .setTooltip("Максимально доступное количество");
+        maxAmountButton.registerEvent(ButtonLeftActionEvent.class, event -> {
+            input.setText(formatAmount(max));
+        });
         this.resetButton = new Button()
                 .setButtonColorInstant(AbstractMenu.DANGER_BUTTON)
                 .setSize(new V3(38, 38))
@@ -126,6 +129,9 @@ public class AmountInput extends AbstractElement<AmountInput> {
         resetButton.getTextElement()
                 .setValue("\uE3F8")
                 .setPos(new V3(2, 0));
+        resetButton.registerEvent(ButtonLeftActionEvent.class, event -> {
+            input.setText(formatAmount(min));
+        });
 
         HorizontalLayout inputLayout = new HorizontalLayout()
                 .addChild(decreaseButton, input, increaseButton);
