@@ -58,6 +58,10 @@ public class GlossaryPage extends Container {
         addChild(layout);
     }
 
+    protected boolean isRarityHighlightEnabled() {
+        return true;
+    }
+
     protected GlossaryMenuPayload createRequest() {
         return new GlossaryMenuPayload();
     }
@@ -131,6 +135,8 @@ public class GlossaryPage extends Container {
                 .setColor(AbstractMenu.BACKGROUND_COLOR)
                 .setSize(new V3(766, 250))
                 .addChild(nameLayout, display);
+
+        rarityHighlight.getImage().setEnabled(isRarityHighlightEnabled());
 
         this.statsLayout = new StatsLayout(){
             @Override
