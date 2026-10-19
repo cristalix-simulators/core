@@ -144,12 +144,11 @@ public abstract class SettingsPage<T extends SimulatorPlayerSettings> extends In
 
         rows.add(group("дополнительная графика",
                 row("Скрывать декоративные блоки",
-                        toggle(settings.isHideDecorativeBlocks(), this.settings::setHideDecorativeBlocks))
-//                ,
-//                row("Скрывать декоративных NPC",
-//                        toggle(settings.isHideDecorativeNpc(), this.settings::setHideDecorativeNpc)),
-//                row("Отключать модели NPC",
-//                        toggle(settings.isDisableNpcModel(), this.settings::setDisableNpcModel))
+                        toggle(settings.isHideDecorativeBlocks(), this.settings::setHideDecorativeBlocks)),
+                row("Скрывать декоративных NPC",
+                        toggle(settings.isHideDecorativeNpc(), this.settings::setHideDecorativeNpc)),
+                row("Отключать модели NPC",
+                        toggle(settings.isDisableNpcModel(), this.settings::setDisableNpcModel))
         ));
 
         return rows;

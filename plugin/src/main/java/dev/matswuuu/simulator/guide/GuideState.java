@@ -25,6 +25,10 @@ public class GuideState {
         progress.merge(requirementId, value, BigNumber::add);
     }
 
+    public void resetProgress(String requirementId) {
+        progress.remove(requirementId);
+    }
+
     public boolean isStageCompleted(String stageId) {
         return completedStageIds.contains(stageId);
     }

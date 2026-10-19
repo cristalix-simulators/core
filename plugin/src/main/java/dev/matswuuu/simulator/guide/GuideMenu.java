@@ -45,6 +45,8 @@ public class GuideMenu {
 
         List<Stage> stages = new ArrayList<>();
         for (GuideStage guideStage : guideConfig.get().getStages()) {
+            if (guideStage.isHidden()) continue;
+
             Stage stage = new Stage();
             stage.setDisplayName(guideStage.getDisplayName());
 

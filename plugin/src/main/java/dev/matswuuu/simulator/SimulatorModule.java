@@ -174,10 +174,7 @@ import dev.matswuuu.simulator.rebirth.listener.PlayerRebornPayloadListener;
 import dev.matswuuu.simulator.resourcepack.ResourcePackService;
 import dev.matswuuu.simulator.reward.HasRewards;
 import dev.matswuuu.simulator.reward.StatRewardEnrichingProvider;
-import dev.matswuuu.simulator.settings.AuraSettingsHandler;
-import dev.matswuuu.simulator.settings.PlayerSettingsService;
-import dev.matswuuu.simulator.settings.PlayerVisibilityService;
-import dev.matswuuu.simulator.settings.SpeedSettingsHandler;
+import dev.matswuuu.simulator.settings.*;
 import dev.matswuuu.simulator.settings.listener.PlayerSettingsRequestListener;
 import dev.matswuuu.simulator.settings.listener.PlayerVisibilityListener;
 import dev.matswuuu.simulator.shop.Shop;
@@ -716,6 +713,8 @@ public abstract class SimulatorModule<T extends ConfigModule> extends AbstractMo
         settingsService.registerUpdateHandler(speedSettingsHandler);
         statService.registerStatRecalculatedListener(speedSettingsHandler);
         settingsService.registerUpdateHandler(decorativeBlockService);
+        settingsService.registerUpdateHandler(new HideDecorativeNpcUpdateSettingsHandler());
+        settingsService.registerUpdateHandler(new DisalbeNpcModelUpdateSettingsHandler());
 
         this.playerStatisticsService = new PlayerStatisticsService();
         Bukkit.getScheduler().runTaskTimer(plugin, () -> playerStatisticsService.updatePlaytime(1000), 0, 20);
@@ -820,6 +819,17 @@ public abstract class SimulatorModule<T extends ConfigModule> extends AbstractMo
             addDelegate(GuideRequirementContext.HANDLER);
             addDelegate(BattlePassRequirementContext.HANDLER);
         }});
+
+        configModule.getWadaConfigModule().getNpcCustomizer().setGlobalViewProvider((player, view, npc) -> {
+            SimulatorPlayer simulatorPlayer = player.getBungeePlayer();
+            SimulatorPlayerSettings settings = simulatorPlayer.getSettings();
+            if ((settings.isHideDecorativeNpc() || settings.isDisableNpcModel()) && npc.getBoolean("decorative")) {
+                view.invisible(true);
+            }
+            if (settings.isDisableNpcModel()) {
+                view.modelResourcePath(null);
+            }
+        });
 
         this.donateCustomizer = new SimulatorDonateCustomizer();
     }

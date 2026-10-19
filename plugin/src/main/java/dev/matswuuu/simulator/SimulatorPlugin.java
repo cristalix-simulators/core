@@ -3,6 +3,7 @@ package dev.matswuuu.simulator;
 import com.destroystokyo.paper.PaperConfig;
 import dev.matswuuu.fakeentity.FakeEntityAPI;
 import dev.matswuuu.simulator.logging.SimulatorLoggingModule;
+import dev.matswuuu.simulator.util.PropertyUtils;
 import net.cristalix.paper.DefaultChunkData;
 import net.cristalix.paper.biome.EmptyChunkBiome;
 import net.cristalix.paper.light.FixedChunkLight;
@@ -16,10 +17,8 @@ import java.util.*;
 
 public abstract class SimulatorPlugin extends JavaPlugin {
 
-    public static final String PROFILE = Objects.requireNonNull(
-            System.getenv("PROFILE"), "PROFILE env is missing");
-    public static final String NAMESPACE = Objects.requireNonNull(
-            System.getenv("SIMULATOR_NAMESPACE"), "SIMULATOR_NAMESPACE env is missing");
+    public static final String PROFILE = PropertyUtils.getPropertyOrEnv("PROFILE");
+    public static final String NAMESPACE = PropertyUtils.getPropertyOrEnv("SIMULATOR_NAMESPACE");
     private final Set<AppModule> modules = new LinkedHashSet<>();
     private FakeEntityAPI fakeEntityApi;
 

@@ -15,6 +15,7 @@ import gg.cristalix.enginex.element.carved.CarvedRectangle;
 import gg.cristalix.enginex.element.input.Input;
 import gg.cristalix.enginex.element.input.data.TextAlignment;
 import gg.cristalix.enginex.element.layout.type.HorizontalLayout;
+import gg.cristalix.enginex.event.FocusedEvent;
 import gg.cristalix.enginex.event.HoverEvent;
 import gg.cristalix.enginex.event.element.ButtonLeftActionEvent;
 import gg.cristalix.enginex.event.input.MouseLeftReleaseEvent;
@@ -55,6 +56,25 @@ public class AmountInput extends AbstractElement<AmountInput> {
 
             @Override
             public Input setText(String text) {
+                if (isFocused()) {
+                    try {
+                        amount = BigNumber.parseSuffixed(text);
+                    } catch (NumberFormatException ignored) {
+                    }
+                    return super.setText(text);
+                }
+                return applyBounds(text);
+            }
+
+            @Override
+            protected void onFocusChanged(FocusedEvent event) {
+                super.onFocusChanged(event);
+                if (!event.isFocused()) {
+                    applyBounds(getText());
+                }
+            }
+
+            private Input applyBounds(String text) {
                 try {
                     amount = BigNumber.parseSuffixed(text);
                     if (amount.lessThan(min)) {
