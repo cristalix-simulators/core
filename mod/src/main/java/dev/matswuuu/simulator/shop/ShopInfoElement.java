@@ -4,6 +4,7 @@ import dev.matswuuu.message.MessageService;
 import dev.matswuuu.simulator.element.amount.AmountInput;
 import dev.matswuuu.simulator.element.menu.AbstractMenu;
 import dev.matswuuu.simulator.game.resource.GameResource;
+import dev.matswuuu.simulator.i18n.SimulatorI18n;
 import dev.matswuuu.simulator.number.BigNumber;
 import dev.matswuuu.simulator.shop.payload.BuyShopProductPayload;
 import gg.cristalix.enginex.element.Container;
@@ -50,7 +51,7 @@ public abstract class ShopInfoElement extends Container {
                 .setSpacing(14)
                 .setOriginAndAlign(Relative.BOTTOM)
                 .addChild(
-                        AbstractMenu.getBlock("количество", SIZE.getX(), amountInput),
+                        AbstractMenu.getBlock(SimulatorI18n.of(SimulatorI18n.SHOP_QUANTITY), SIZE.getX(), amountInput),
                         buyButton
                 );
 

@@ -6,6 +6,7 @@ import dev.matswuuu.simulator.element.menu.AbstractMenu;
 import dev.matswuuu.simulator.element.menu.AbstractModal;
 import dev.matswuuu.simulator.game.booster.BoosterItem;
 import dev.matswuuu.simulator.game.payload.UseItemPayload;
+import dev.matswuuu.simulator.i18n.SimulatorI18n;
 import dev.matswuuu.simulator.number.BigNumber;
 import dev.matswuuu.simulator.util.TimeUtils;
 import gg.cristalix.enginex.element.Text;
@@ -59,9 +60,9 @@ public class BoosterUseModal extends AbstractModal {
             setCount(selected + 1);
         });
 
-        this.confirmButton = new Button("Применить")
+        this.confirmButton = new Button(SimulatorI18n.of(SimulatorI18n.COMMON_APPLY))
                 .setButtonColor(AbstractMenu.SUCCESS_BUTTON);
-        this.cancelButton = new Button("Отмена")
+        this.cancelButton = new Button(SimulatorI18n.of(SimulatorI18n.COMMON_CANCEL))
                 .setButtonColor(AbstractMenu.DANGER_BUTTON);
         confirmButton.registerEvent(ButtonLeftActionEvent.class, event -> {
             confirmButton.setActive(false);
@@ -73,7 +74,7 @@ public class BoosterUseModal extends AbstractModal {
             ).whenComplete((response, throwable) -> {
                 if (throwable != null) {
                     LoggerUtils.error("Unexpected error while using item", throwable);
-                    getMenu().raiseError("§cПроизошла непредвиденная ошибка");
+                    getMenu().raiseError(SimulatorI18n.of(SimulatorI18n.COMMON_UNEXPECTED_ERROR));
                     confirmButton.setActiveInstant(true);
                     return;
                 }
@@ -118,13 +119,13 @@ public class BoosterUseModal extends AbstractModal {
         slider.setEnabled(maxCount > 1);
         setCount(1);
 
-        setHeader("Использование бустера");
+        setHeader(SimulatorI18n.of(SimulatorI18n.BOOSTER_USE_TITLE));
     }
 
     public void setCount(int value) {
         this.count = value;
-        countText.setValue(String.format("Количество §a%s/%s", count, maxCount));
-        durationText.setValue(String.format("Длительность §a%s",
+        countText.setValue(SimulatorI18n.of(SimulatorI18n.BOOSTER_USE_COUNT, count, maxCount));
+        durationText.setValue(SimulatorI18n.of(SimulatorI18n.BOOSTER_USE_DURATION,
                 TimeUtils.formatDuration(booster.getDuration().multipliedBy(count))));
     }
 

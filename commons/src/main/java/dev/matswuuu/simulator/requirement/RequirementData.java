@@ -1,5 +1,6 @@
 package dev.matswuuu.simulator.requirement;
 
+import dev.matswuuu.simulator.i18n.SimulatorI18n;
 import dev.matswuuu.simulator.number.BigNumber;
 import lombok.Data;
 
@@ -13,9 +14,12 @@ public class RequirementData {
 
     public String getProgressText() {
         if (progress >= 1) {
-            return String.format("§a%s§r", required.getFormatted());
+            return SimulatorI18n.of(SimulatorI18n.PROGRESS_COMPLETE, required.getFormatted());
         } else {
-            return String.format("§c%s§r из §c%s§r", completed.getFormatted(), required.getFormatted());
+            return SimulatorI18n.of(
+                    SimulatorI18n.PROGRESS_INCOMPLETE,
+                    completed.getFormatted(),
+                    required.getFormatted());
         }
     }
 

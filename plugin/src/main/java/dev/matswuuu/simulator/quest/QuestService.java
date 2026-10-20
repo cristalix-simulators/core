@@ -1,5 +1,6 @@
 package dev.matswuuu.simulator.quest;
 
+import dev.matswuuu.simulator.i18n.SimulatorI18n;
 import dev.matswuuu.config.ConfigSupplier;
 import dev.matswuuu.simulator.notification.NotificationService;
 import dev.matswuuu.simulator.number.BigNumber;
@@ -99,7 +100,7 @@ public class QuestService {
         applyDefinition(questData, questDefinition);
         store.getQuests().put(questId, questData);
 
-        NotificationService.send(simulatorPlayer, "§7Получено новое задание: §a«%s»§r", questDefinition.getDisplayName());
+        NotificationService.send(simulatorPlayer, SimulatorI18n.QUEST_ACCEPTED, questDefinition.getDisplayName());
 
         return ClaimResult.ACCEPTED;
     }

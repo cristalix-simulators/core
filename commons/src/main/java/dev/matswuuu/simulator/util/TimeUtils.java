@@ -1,5 +1,6 @@
 package dev.matswuuu.simulator.util;
 
+import dev.matswuuu.simulator.i18n.SimulatorI18n;
 import lombok.experimental.UtilityClass;
 
 import java.math.BigDecimal;
@@ -58,16 +59,15 @@ public final class TimeUtils {
         long minutes = totalSeconds / SECONDS_IN_MINUTE;
         long seconds = totalSeconds % SECONDS_IN_MINUTE;
 
-        StringBuilder sb = new StringBuilder();
-
-        appendUnit(sb, years, "г");
-        appendUnit(sb, months, "мес");
-        appendUnit(sb, days, "д");
-        appendUnit(sb, hours, "ч");
-        appendUnit(sb, minutes, "мин");
+        Object[] units = new Object[6];
+        units[0] = unitPayload(years, SimulatorI18n.TIME_YEARS);
+        units[1] = unitPayload(months, SimulatorI18n.TIME_MONTHS);
+        units[2] = unitPayload(days, SimulatorI18n.TIME_DAYS);
+        units[3] = unitPayload(hours, SimulatorI18n.TIME_HOURS);
+        units[4] = unitPayload(minutes, SimulatorI18n.TIME_MINUTES);
 
         if (decimalPlaces == 0) {
-            appendUnit(sb, seconds, "сек");
+            units[5] = unitPayload(seconds, SimulatorI18n.TIME_SECONDS);
         } else {
             long wholeSeconds = unit.toSeconds(value);
             long remainder = value - unit.convert(wholeSeconds, TimeUnit.SECONDS);
@@ -77,17 +77,17 @@ public final class TimeUtils {
                     .add(BigDecimal.valueOf(remainderNanos, 9))
                     .setScale(decimalPlaces, RoundingMode.HALF_UP);
 
-            if (preciseSeconds.signum() > 0) {
-                sb.append(preciseSeconds.toPlainString()).append("сек ");
-            }
+            units[5] = preciseSeconds.signum() > 0
+                    ? SimulatorI18n.of(SimulatorI18n.TIME_SECONDS, preciseSeconds.toPlainString())
+                    : SimulatorI18n.of(SimulatorI18n.TIME_NONE);
         }
 
-        return sb.toString().trim();
+        return SimulatorI18n.of(SimulatorI18n.TIME_DURATION, units);
     }
 
-    private static void appendUnit(StringBuilder sb, long value, String suffix) {
-        if (value > 0) {
-            sb.append(value).append(suffix).append(" ");
-        }
+    private static String unitPayload(long value, String key) {
+        return value > 0
+                ? SimulatorI18n.of(key, value)
+                : SimulatorI18n.of(SimulatorI18n.TIME_NONE);
     }
 }

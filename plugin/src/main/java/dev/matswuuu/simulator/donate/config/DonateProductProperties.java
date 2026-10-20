@@ -1,5 +1,6 @@
 package dev.matswuuu.simulator.donate.config;
 
+import dev.matswuuu.simulator.i18n.SimulatorI18n;
 import dev.matswuuu.simulator.visual.display.Display;
 import jakarta.validation.constraints.*;
 import lombok.Data;
@@ -44,7 +45,13 @@ public class DonateProductProperties {
 
     public String getHumanDescription(int count) {
         validateCount(count);
-        return isSingle() ? humanDescription : humanDescription + " x" + count;
+        if (isSingle()) {
+            return humanDescription;
+        }
+        if (humanDescription.startsWith("i18n.")) {
+            return SimulatorI18n.of(humanDescription + "_count", count);
+        }
+        return humanDescription + " x" + count;
     }
 
 }

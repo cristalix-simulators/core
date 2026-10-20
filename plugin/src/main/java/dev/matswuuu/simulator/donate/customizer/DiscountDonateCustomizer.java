@@ -1,6 +1,7 @@
 package dev.matswuuu.simulator.donate.customizer;
 
 import dev.matswuuu.simulator.donate.DonateService;
+import dev.matswuuu.simulator.i18n.SimulatorI18n;
 import dev.matswuuu.simulator.player.SimulatorPlayer;
 import dev.matswuuu.wada.menu.donate.DonateObjectCustomizer;
 import dev.matswuuu.wada.menu.donate.data.DonateObject;
@@ -26,8 +27,8 @@ public class DiscountDonateCustomizer implements DonateObjectCustomizer {
 
         TagData discountTag = new TagData()
                 .setEmoji((int) (discount * 100) + "%")
-                .setText("Скидка")
-                .setTooltip("Скидка");
+                .setText(SimulatorI18n.of(SimulatorI18n.DONATE_DISCOUNT_LABEL))
+                .setTooltip(SimulatorI18n.of(SimulatorI18n.DONATE_DISCOUNT_LABEL));
 
         if (donateObject instanceof DonateItemData donateItemData) {
             donateItemData.setDiscount(discount);

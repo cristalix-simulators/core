@@ -5,6 +5,7 @@ import com.google.common.cache.CacheBuilder;
 import dev.matswuuu.message.MessageService;
 import dev.matswuuu.simulator.guide.config.GuideStage;
 import dev.matswuuu.simulator.guide.payload.GuideHudPayload;
+import dev.matswuuu.simulator.i18n.SimulatorI18n;
 import dev.matswuuu.simulator.player.SimulatorPlayer;
 import dev.matswuuu.simulator.requirement.RequirementDescription;
 import dev.matswuuu.simulator.requirement.RequirementService;
@@ -39,7 +40,7 @@ public class GuideHudProgressView implements ProgressView {
                 true,
                 stage.getDisplayName(),
                 "",
-                "Все шаги [%bind:Гайд%]",
+                SimulatorI18n.of(SimulatorI18n.GUIDE_HUD_FOOTER),
                 contents
         );
         sendIfChanged(simulatorPlayer, payload);

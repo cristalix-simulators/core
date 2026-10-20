@@ -1,6 +1,7 @@
 package dev.matswuuu.simulator.element.amount;
 
 import dev.matswuuu.simulator.element.menu.AbstractMenu;
+import dev.matswuuu.simulator.i18n.SimulatorI18n;
 import dev.matswuuu.simulator.number.BigNumber;
 import gg.cristalix.enginex.animation.Animation;
 import gg.cristalix.enginex.animation.AnimationClip;
@@ -138,14 +139,14 @@ public class AmountInput extends AbstractElement<AmountInput> {
 
         this.maxAmountButton = new Button("MAX")
                 .setButtonColorInstant(AbstractMenu.PRIMARY_BUTTON)
-                .setTooltip("Максимально доступное количество");
+                .setTooltip(SimulatorI18n.of(SimulatorI18n.AMOUNT_MAX_TOOLTIP));
         maxAmountButton.registerEvent(ButtonLeftActionEvent.class, event -> {
             input.setText(formatAmount(max));
         });
         this.resetButton = new Button()
                 .setButtonColorInstant(AbstractMenu.DANGER_BUTTON)
                 .setSize(new V3(38, 38))
-                .setTooltip("Очистить");
+                .setTooltip(SimulatorI18n.of(SimulatorI18n.AMOUNT_CLEAR_TOOLTIP));
         resetButton.getTextElement()
                 .setValue("\uE3F8")
                 .setPos(new V3(2, 0));

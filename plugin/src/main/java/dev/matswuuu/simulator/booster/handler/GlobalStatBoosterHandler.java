@@ -4,6 +4,7 @@ import dev.matswuuu.simulator.booster.Booster;
 import dev.matswuuu.simulator.game.GameObjectService;
 import dev.matswuuu.simulator.game.booster.BoosterItem;
 import dev.matswuuu.simulator.game.booster.config.BoosterItemDefinition;
+import dev.matswuuu.simulator.i18n.SimulatorI18n;
 import dev.matswuuu.simulator.notification.Notification;
 import dev.matswuuu.simulator.notification.NotificationService;
 import dev.matswuuu.simulator.player.SimulatorPlayer;
@@ -76,7 +77,8 @@ public class GlobalStatBoosterHandler extends StatBoosterHandler {
                 SimulatorPlayer simulatorPlayer = player.getBungeePlayer();
                 if (simulatorPlayer == null) continue;
                 NotificationService.send(simulatorPlayer, new Notification()
-                        .setMessage("§a%s §7x%s §7запущен игроком %s".formatted(
+                        .setMessage(SimulatorI18n.of(
+                                SimulatorI18n.BOOSTER_GLOBAL_STARTED,
                                 booster.getLocalizedName(), booster.getValue(), playerName))
                         .setStoreInHistory(true));
             }
@@ -88,14 +90,14 @@ public class GlobalStatBoosterHandler extends StatBoosterHandler {
     public void removeBooster(SimulatorPlayer simulatorPlayer, Booster booster) {
         super.removeBooster(simulatorPlayer, booster);
         NotificationService.send(simulatorPlayer, new Notification()
-                .setMessage("§c%s§7 закончился".formatted(booster.getLocalizedName()))
+                .setMessage(SimulatorI18n.of(SimulatorI18n.BOOSTER_ENDED, booster.getLocalizedName()))
                 .setStoreInHistory(true));
     }
 
     @Override
     public void extendBooster(SimulatorPlayer simulatorPlayer, Booster booster, long milliseconds) {
         NotificationService.send(simulatorPlayer, new Notification()
-                .setMessage("§a%s§7 был продлен".formatted(booster.getLocalizedName()))
+                .setMessage(SimulatorI18n.of(SimulatorI18n.BOOSTER_EXTENDED, booster.getLocalizedName()))
                 .setStoreInHistory(true));
     }
 
@@ -107,7 +109,7 @@ public class GlobalStatBoosterHandler extends StatBoosterHandler {
 
     private void sendBoosterTitle(Collection<Player> players, Booster booster, String playerName) {
         String title = "§a%s".formatted(booster.getLocalizedName());
-        String subtitle = "§aПоблагодарите игрока %s§a - §6/thx".formatted(playerName);
+        String subtitle = SimulatorI18n.of(SimulatorI18n.BOOSTER_THANK_SUBTITLE, playerName);
         ItemStack itemStack = gameObjectService.<BoosterItem, BoosterItemDefinition>getDefinition(booster.getName())
                 .map(definition -> definition.getItemDisplay().<ItemStack>getItem())
                 .orElse(null);

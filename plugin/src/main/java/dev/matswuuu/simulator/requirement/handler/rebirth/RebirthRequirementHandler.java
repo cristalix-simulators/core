@@ -1,5 +1,6 @@
 package dev.matswuuu.simulator.requirement.handler.rebirth;
 
+import dev.matswuuu.simulator.i18n.SimulatorI18n;
 import dev.matswuuu.simulator.number.BigNumber;
 import dev.matswuuu.simulator.player.SimulatorPlayer;
 import dev.matswuuu.simulator.rebirth.PlayerRebirthStore;
@@ -25,7 +26,7 @@ public class RebirthRequirementHandler
         SimulatorPlayer target = context.getSimulatorPlayer();
         PlayerRebirthStore rebirthStore = target.getRebirthStore();
         return RequirementDescription.builder()
-                .displayName("Перерождение")
+                .displayName(SimulatorI18n.of(SimulatorI18n.REBIRTH_REQUIREMENT_REBIRTH))
                 .build();
     }
 

@@ -5,6 +5,7 @@ import dev.matswuuu.simulator.donate.DonateService;
 import dev.matswuuu.simulator.game.CountableItem;
 import dev.matswuuu.simulator.game.GameObject;
 import dev.matswuuu.simulator.game.resource.GameResource;
+import dev.matswuuu.simulator.i18n.SimulatorI18n;
 import dev.matswuuu.simulator.notification.NotificationService;
 import dev.matswuuu.simulator.number.BigNumber;
 import dev.matswuuu.simulator.player.config.PlayerConfig;
@@ -48,7 +49,7 @@ public abstract class SimulatorPlayerService<T extends SimulatorPlayer> {
     public boolean addItem(T simulatorPlayer, GameObject item) {
         SimulatorPlayerInventory inventory = simulatorPlayer.getInventory();
         if (inventory.addItem(item) == SimulatorPlayerInventory.AddResult.LIMIT_REACHED) {
-            NotificationService.send(simulatorPlayer, "§cНе осталось свободного места в инвентаре");
+            NotificationService.send(simulatorPlayer, SimulatorI18n.COMMON_INVENTORY_FULL);
             return false;
         }
 

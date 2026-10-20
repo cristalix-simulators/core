@@ -2,6 +2,7 @@ package dev.matswuuu.simulator.element.error;
 
 import dev.matswuuu.simulator.element.menu.AbstractMenu;
 import dev.matswuuu.simulator.element.menu.AbstractModal;
+import dev.matswuuu.simulator.i18n.SimulatorI18n;
 import gg.cristalix.enginex.element.Text;
 import gg.cristalix.enginex.element.layout.type.VerticalLayout;
 
@@ -24,7 +25,7 @@ public class ErrorModal extends AbstractModal {
 
     public ErrorModal setErrorText(String text) {
         textElement.setValue(text);
-        setHeader("Ошибка");
+        setHeader(SimulatorI18n.of(SimulatorI18n.ERROR_TITLE));
         return this;
     }
 

@@ -2,6 +2,7 @@ package dev.matswuuu.simulator.lootbox;
 
 import dev.matswuuu.simulator.element.donate.DonateModal;
 import dev.matswuuu.simulator.element.menu.AbstractMenu;
+import dev.matswuuu.simulator.i18n.SimulatorI18n;
 import dev.matswuuu.simulator.number.BigNumber;
 import dev.matswuuu.simulator.util.NumberUtils;
 import gg.cristalix.enginex.element.button.Button;
@@ -46,20 +47,20 @@ public class OpenButton extends Button {
         if (!menu.hasSufficientBalance() && !lootBox.isDonate()) {
             setButtonColorInstant(AbstractMenu.DANGER_BUTTON);
             setActiveInstant(false);
-            setText(String.format("Недостаточно средств %s", formattedPrice));
+            setText(SimulatorI18n.of(SimulatorI18n.LOOTBOX_INSUFFICIENT_FUNDS, formattedPrice));
             return;
         }
 
         if (menu.isUnboxing()) {
             setButtonColor(AbstractMenu.PRIMARY_BUTTON);
-            setText(String.format("Открыть за %s", formattedPrice));
+            setText(SimulatorI18n.of(SimulatorI18n.LOOTBOX_OPEN_FOR, formattedPrice));
             setActiveInstant(false);
             return;
         }
 
         setActiveInstant(true);
         setButtonColor(AbstractMenu.PRIMARY_BUTTON);
-        setText(String.format("Открыть за %s", formattedPrice));
+        setText(SimulatorI18n.of(SimulatorI18n.LOOTBOX_OPEN_FOR, formattedPrice));
     }
 
 }

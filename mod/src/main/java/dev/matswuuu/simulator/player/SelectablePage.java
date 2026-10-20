@@ -11,6 +11,7 @@ import dev.matswuuu.simulator.element.menu.AbstractMenu;
 import dev.matswuuu.simulator.game.CountableItem;
 import dev.matswuuu.simulator.game.GameObject;
 import dev.matswuuu.simulator.game.IdentifiableGameObject;
+import dev.matswuuu.simulator.i18n.SimulatorI18n;
 import dev.matswuuu.simulator.number.BigNumber;
 import dev.matswuuu.simulator.player.inventory.DeleteItemsUpdatePayload;
 import dev.matswuuu.simulator.player.inventory.InventorySortSettings;
@@ -72,7 +73,7 @@ public abstract class SelectablePage<T extends GameObject> extends InventoryPage
         this.limitText = new Text()
                 .setPos(new V3(-14, 0))
                 .setOriginAndAlign(Relative.RIGHT)
-                .setTooltip("Всего / Лимит");
+                .setTooltip(SimulatorI18n.of(SimulatorI18n.INVENTORY_LIMIT_TOOLTIP));
 
         this.sortSettingsContainer = new Container();
         this.scroll = new LazyVerticalScrollView<>(GridLayout.class);
@@ -120,7 +121,7 @@ public abstract class SelectablePage<T extends GameObject> extends InventoryPage
 
     private Button deleteButton() {
         ConfirmationElement confirmationElement = new ConfirmationElement();
-        confirmationElement.setMessage("Вы уверены, что действительно хотите удалить?");
+        confirmationElement.setMessage(SimulatorI18n.of(SimulatorI18n.INVENTORY_DELETE_CONFIRM));
         confirmationElement.registerEvent(ConfirmEvent.class, event -> {
             if (!event.isConfirmed()) return;
 
@@ -155,7 +156,7 @@ public abstract class SelectablePage<T extends GameObject> extends InventoryPage
     }
 
     private Button sortButton() {
-        Button sortButton = new Button("Сортировка")
+        Button sortButton = new Button(SimulatorI18n.of(SimulatorI18n.SORTING_TITLE))
                 .setOriginAndAlign(Relative.RIGHT);
         sortButton.registerEvent(ButtonLeftActionEvent.class, event -> {
             DonateModal.requestState("game-object-sorter")
@@ -262,7 +263,7 @@ public abstract class SelectablePage<T extends GameObject> extends InventoryPage
             renderBatch(batch);
 
             if (response.getLimit() > 0) {
-                limitText.setValue(totalCount + " из " + response.getLimit());
+                limitText.setValue(SimulatorI18n.of(SimulatorI18n.INVENTORY_LIMIT_VALUE, totalCount, response.getLimit()));
             } else {
                 limitText.setValue("");
             }
@@ -271,7 +272,7 @@ public abstract class SelectablePage<T extends GameObject> extends InventoryPage
         }).exceptionally(ex -> {
             scroll.clearChildren();
             renderBatch(items);
-            menu.raiseError("§cПроизошла непредвиденная ошибка");
+            menu.raiseError(SimulatorI18n.of(SimulatorI18n.COMMON_UNEXPECTED_ERROR));
             LoggerUtils.error("Unexpected error while loading items", ex);
             return null;
         });
@@ -317,7 +318,7 @@ public abstract class SelectablePage<T extends GameObject> extends InventoryPage
                     .filter(SelectableItemElement::isSelected)
                     .count();
             if (selectedElementsCount >= maxSelected) {
-                menu.raiseError(String.format("Выбрано максимальное количество: §a%s§r!", maxSelected));
+                menu.raiseError(SimulatorI18n.of(SimulatorI18n.INVENTORY_MAX_SELECTED_ERROR, maxSelected));
                 return;
             }
         }

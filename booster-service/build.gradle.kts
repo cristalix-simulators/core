@@ -21,6 +21,7 @@ java {
 
 dependencies {
     implementation(project(":base-service"))
+    implementation(project(":commons"))
 }
 
 tasks {

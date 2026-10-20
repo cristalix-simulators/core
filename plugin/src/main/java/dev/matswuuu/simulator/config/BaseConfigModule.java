@@ -16,10 +16,15 @@ import dev.matswuuu.simulator.whitelist.config.WhitelistConfig;
 import lombok.Getter;
 import tools.jackson.databind.ObjectMapper;
 
+import java.nio.file.FileSystems;
 import java.nio.file.Path;
+import java.nio.file.PathMatcher;
 import java.util.function.Predicate;
 
 public abstract class BaseConfigModule implements AppModule {
+
+    private static final PathMatcher I18N_MATCHER =
+            FileSystems.getDefault().getPathMatcher("glob:**/i18n/**");
 
     @Getter
     private ConfigurationService configService;
@@ -52,7 +57,11 @@ public abstract class BaseConfigModule implements AppModule {
                         .token(token)
                         .gitUrl(gitUrl)
                         .branch(branch)
-                        .filter(path -> !path.toFile().getName().startsWith(".") && getConfigFilter().test(path))
+                        .filter(path ->
+                                !path.toFile().getName().startsWith(".")
+                                        && !I18N_MATCHER.matches(path)
+                                        && getConfigFilter().test(path)
+                        )
                         .build()
         );
         configService.setProfiles(SimulatorPlugin.PROFILE);

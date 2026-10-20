@@ -1,26 +1,33 @@
 package dev.matswuuu.simulator.rare;
 
+import dev.matswuuu.simulator.i18n.SimulatorI18n;
 import lombok.Getter;
 
 @Getter
 public enum Rarity {
-    COMMON("§7", "Обычная"),
-    RARE("¨2a65bd", "Редкая"),
-    EPIC("¨7e4aec", "Эпическая"),
-    LEGENDARY("¨ffc942", "Легендарная"),
-    MYTHIC("¨e73d4b", "Мифическая"),
-    SECRET("¨8cb8ff", "Секретная");
+    COMMON("§7", SimulatorI18n.RARITY_COMMON, SimulatorI18n.RARITY_COMMON_COLORED),
+    RARE("¨2a65bd", SimulatorI18n.RARITY_RARE, SimulatorI18n.RARITY_RARE_COLORED),
+    EPIC("¨7e4aec", SimulatorI18n.RARITY_EPIC, SimulatorI18n.RARITY_EPIC_COLORED),
+    LEGENDARY("¨ffc942", SimulatorI18n.RARITY_LEGENDARY, SimulatorI18n.RARITY_LEGENDARY_COLORED),
+    MYTHIC("¨e73d4b", SimulatorI18n.RARITY_MYTHIC, SimulatorI18n.RARITY_MYTHIC_COLORED),
+    SECRET("¨8cb8ff", SimulatorI18n.RARITY_SECRET, SimulatorI18n.RARITY_SECRET_COLORED);
 
     private final String textColor;
-    private final String displayName;
+    private final String displayKey;
+    private final String coloredDisplayKey;
 
-    Rarity(String textColor, String displayName) {
+    Rarity(String textColor, String displayKey, String coloredDisplayKey) {
         this.textColor = textColor;
-        this.displayName = displayName;
+        this.displayKey = displayKey;
+        this.coloredDisplayKey = coloredDisplayKey;
+    }
+
+    public String getDisplayName() {
+        return SimulatorI18n.of(displayKey);
     }
 
     public String getColoredDisplayName() {
-        return getTextColor() + getDisplayName();
+        return SimulatorI18n.of(coloredDisplayKey);
     }
 
 }

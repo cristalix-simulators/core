@@ -1,6 +1,7 @@
 package dev.matswuuu.simulator.requirement.handler;
 
 import dev.matswuuu.simulator.game.GameObject;
+import dev.matswuuu.simulator.i18n.SimulatorI18n;
 import dev.matswuuu.simulator.player.SimulatorPlayer;
 import dev.matswuuu.simulator.requirement.RequirementDescription;
 import dev.matswuuu.simulator.requirement.config.BuyShopProductRequirement;
@@ -69,7 +70,7 @@ public class BuyShopProductRequirementHandler
     public RequirementDescription getDescription(RequirementContext context, BuyShopProductRequirement requirement) {
         GameObject gameObject = findProduct(requirement).getGameObject();
         return RequirementDescription.builder()
-                .displayName("Купите %s«%s»§r".formatted(gameObject.getDisplayNameColor(), gameObject.getDisplayName()))
+                .displayName(SimulatorI18n.of(SimulatorI18n.REQUIREMENT_BUY_SHOP_PRODUCT, gameObject.getDisplayNameColor(), gameObject.getDisplayName()))
                 .build();
     }
 

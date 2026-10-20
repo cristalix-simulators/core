@@ -3,6 +3,7 @@ package dev.matswuuu.simulator.world;
 import dev.matswuuu.message.MessageService;
 import dev.matswuuu.simulator.element.CompoundDisplay;
 import dev.matswuuu.simulator.element.menu.AbstractMenu;
+import dev.matswuuu.simulator.i18n.SimulatorI18n;
 import dev.matswuuu.simulator.requirement.RequirementData;
 import dev.matswuuu.simulator.requirement.RequirementDescription;
 import dev.matswuuu.simulator.world.payload.OpenTeleportWorldMenuPayload;
@@ -112,7 +113,8 @@ public class WorldInfoElement extends CarvedRectangle {
                 for (RequirementData requirement : response.getRequirements()) {
                     RequirementDescription description = requirement.getDescription();
 
-                    Text text = new Text(String.format("%s %s - %s",
+                    Text text = new Text(SimulatorI18n.of(
+                            SimulatorI18n.WORLD_REQUIREMENT_PROGRESS,
                             requirement.getEmoji(),
                             description.getDisplayName(),
                             requirement.getProgressText()
@@ -120,7 +122,7 @@ public class WorldInfoElement extends CarvedRectangle {
                     requirementLayout.addChild(text);
                 }
 
-                scroll.addChild(AbstractMenu.getBlock("требования", 508 - 28, requirementLayout));
+                scroll.addChild(AbstractMenu.getBlock(SimulatorI18n.of(SimulatorI18n.WORLD_REQUIREMENTS), 508 - 28, requirementLayout));
             }
         });
     }

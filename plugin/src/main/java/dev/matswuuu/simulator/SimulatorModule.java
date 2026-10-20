@@ -88,6 +88,7 @@ import dev.matswuuu.simulator.guide.GuideMenu;
 import dev.matswuuu.simulator.guide.config.GuideConfig;
 import dev.matswuuu.simulator.guide.GuideRequirementContext;
 import dev.matswuuu.simulator.guide.GuideService;
+import dev.matswuuu.simulator.i18n.SimulatorI18n;
 import dev.matswuuu.simulator.guide.LocationRequirementStageHandler;
 import dev.matswuuu.simulator.guide.TalkWithNpcStageHandler;
 import dev.matswuuu.simulator.guide.command.GuideCommand;
@@ -842,19 +843,19 @@ public abstract class SimulatorModule<T extends ConfigModule> extends AbstractMo
                 KeyBinding.builder()
                         .category(playerInitializer.getBindCategory())
                         .defaultKey(0x16) // U
-                        .description("Механики")
+                        .description(SimulatorI18n.of(SimulatorI18n.MENU_KEYBIND_MECHANICS))
                         .onPlayerPressed((player, _) -> WadaAddons.get().getMenuManager().getTutorialMenu().openArchive(player))
                         .build(),
                 KeyBinding.builder()
                         .category(playerInitializer.getBindCategory())
                         .defaultKey(0x24) // J
-                        .description("Глоссарий")
+                        .description(SimulatorI18n.of(SimulatorI18n.MENU_KEYBIND_GLOSSARY))
                         .onPlayerPressed((player, _) -> glossaryMenu.open(player.getBungeePlayer()))
                         .build(),
                 KeyBinding.builder()
                         .category(playerInitializer.getBindCategory())
                         .defaultKey(0x17) // I
-                        .description("Донат-магазин")
+                        .description(SimulatorI18n.of(SimulatorI18n.MENU_KEYBIND_DONATE))
                         .onPlayerPressed((player, _) -> WadaAddons.get().getMenuManager().getDonateMenu().open(player))
                         .build()
         );
@@ -881,21 +882,21 @@ public abstract class SimulatorModule<T extends ConfigModule> extends AbstractMo
     private void registerRemoteMenuEntries() {
         remoteMenu.register(new RemoteMenu.RemoteMenuEntry(
                 "rebirth",
-                "Реинкарнация",
-                "Проверка следующего ребитха",
+                SimulatorI18n.of(SimulatorI18n.MENU_REMOTE_REBIRTH_TITLE),
+                SimulatorI18n.of(SimulatorI18n.MENU_REMOTE_REBIRTH_SUBTITLE),
                 rebirthMenu::open));
 
         remoteMenu.register(new RemoteMenu.RemoteMenuEntry(
                 "event-registration",
-                "Регистрация на ивент",
-                "Список доступных ивентов",
+                SimulatorI18n.of(SimulatorI18n.MENU_REMOTE_EVENT_TITLE),
+                SimulatorI18n.of(SimulatorI18n.MENU_REMOTE_EVENT_SUBTITLE),
                 _ -> !eventService.getEventIds().isEmpty() || !eventService.getActiveEvents().isEmpty(),
                 eventMenu::open));
 
         remoteMenu.register(new RemoteMenu.RemoteMenuEntry(
                 "loot-boxes",
-                "Кейсы",
-                "Открытие кейсов",
+                SimulatorI18n.of(SimulatorI18n.MENU_REMOTE_LOOT_BOXES_TITLE),
+                SimulatorI18n.of(SimulatorI18n.MENU_REMOTE_LOOT_BOXES_SUBTITLE),
                 simulatorPlayer -> {
                     Map<String, List<ServerLootBox>> lootBoxesByCurrency = lootBoxService.getLootBoxes().stream()
                             .collect(Collectors.groupingBy(LootBox::getCurrency, LinkedHashMap::new, Collectors.toList()));
@@ -910,23 +911,23 @@ public abstract class SimulatorModule<T extends ConfigModule> extends AbstractMo
                         lootBoxTypeEntries.add(new RemoteMenu.RemoteMenuEntry(
                                 "loot-box-type-%s".formatted(currency),
                                 currency,
-                                "Открыть кейсы за %s".formatted(currency),
-                                target -> remoteMenu.openSubmenu(target, "Кейсы", lootBoxes.stream()
+                                SimulatorI18n.of(SimulatorI18n.MENU_REMOTE_LOOT_BOXES_OPEN_FOR, currency),
+                                target -> remoteMenu.openSubmenu(target, SimulatorI18n.of(SimulatorI18n.MENU_REMOTE_LOOT_BOXES_TITLE), lootBoxes.stream()
                                         .map(lootBox -> new RemoteMenu.RemoteMenuEntry(
                                                 "loot-box-%s".formatted(lootBox.getId()),
                                                 lootBox.getId(),
-                                                "Открыть кейс",
+                                                SimulatorI18n.of(SimulatorI18n.MENU_REMOTE_LOOT_BOX_OPEN),
                                                 inner -> lootBoxMenu.open(inner, lootBox)))
                                         .toList())));
                     }
 
-                    remoteMenu.openSubmenu(simulatorPlayer, "Типы кейсов", lootBoxTypeEntries);
+                    remoteMenu.openSubmenu(simulatorPlayer, SimulatorI18n.of(SimulatorI18n.MENU_REMOTE_LOOT_BOXES_TYPES_TITLE), lootBoxTypeEntries);
                 }));
 
         remoteMenu.register(new RemoteMenu.RemoteMenuEntry(
                 "shop",
-                "Магазин",
-                "Покупка товаров",
+                SimulatorI18n.of(SimulatorI18n.MENU_REMOTE_SHOP_TITLE),
+                SimulatorI18n.of(SimulatorI18n.MENU_REMOTE_SHOP_SUBTITLE),
                 _ -> !shopService.getShops().isEmpty(),
                 simulatorPlayer -> {
                     Collection<Shop> shops = shopService.getShops();
@@ -935,19 +936,19 @@ public abstract class SimulatorModule<T extends ConfigModule> extends AbstractMo
                         return;
                     }
 
-                    remoteMenu.openSubmenu(simulatorPlayer, "Магазины", shops.stream()
+                    remoteMenu.openSubmenu(simulatorPlayer, SimulatorI18n.of(SimulatorI18n.MENU_REMOTE_SHOP_LIST_TITLE), shops.stream()
                             .map(shop -> new RemoteMenu.RemoteMenuEntry(
                                     "shop-%s".formatted(shop.getId()),
                                     shop.getDisplayName(),
-                                    "Открыть магазин",
+                                    SimulatorI18n.of(SimulatorI18n.MENU_REMOTE_SHOP_OPEN),
                                     inner -> shopMenu.open(inner, shop)))
                             .toList());
                 }));
 
         remoteMenu.register(new RemoteMenu.RemoteMenuEntry(
                 "awakening",
-                "Пробуждение",
-                "Улучшение предметов",
+                SimulatorI18n.of(SimulatorI18n.MENU_REMOTE_AWAKENING_TITLE),
+                SimulatorI18n.of(SimulatorI18n.MENU_REMOTE_AWAKENING_SUBTITLE),
                 _ -> !configModule.getAwakeningConfig().get().getMachines().isEmpty(),
                 simulatorPlayer -> {
                     Set<AwakeningMachine> machines = configModule.getAwakeningConfig().get().getMachines();
@@ -956,11 +957,11 @@ public abstract class SimulatorModule<T extends ConfigModule> extends AbstractMo
                         return;
                     }
 
-                    remoteMenu.openSubmenu(simulatorPlayer, "Пробуждение", machines.stream()
+                    remoteMenu.openSubmenu(simulatorPlayer, SimulatorI18n.of(SimulatorI18n.MENU_REMOTE_AWAKENING_TITLE), machines.stream()
                             .map(machine -> new RemoteMenu.RemoteMenuEntry(
                                     "awakening-%s".formatted(machine.getId()),
                                     machine.getId(),
-                                    "Открыть станок пробуждения",
+                                    SimulatorI18n.of(SimulatorI18n.MENU_REMOTE_AWAKENING_OPEN),
                                     inner -> awakeningMenu.open(inner, machine.getId())))
                             .toList());
                 }));

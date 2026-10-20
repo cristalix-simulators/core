@@ -2,6 +2,7 @@ package dev.matswuuu.simulator.world;
 
 import dev.matswuuu.simulator.SimulatorTexture;
 import dev.matswuuu.simulator.element.menu.AbstractMenu;
+import dev.matswuuu.simulator.i18n.SimulatorI18n;
 import dev.matswuuu.simulator.visual.display.texture.TextureDisplay;
 import dev.matswuuu.simulator.world.payload.OpenTeleportWorldMenuPayload.WorldData;
 import dev.xdark.clientapi.render.font.Font;
@@ -90,7 +91,9 @@ public class WorldElement extends Image {
         Animation.stop(this, "change_color");
         tintCarved.setOutlineColor(selected ? AbstractMenu.ACCENT : AbstractMenu.OUTLINE_SUBTLE);
         tintCarved.setAlpha(selected ? 1 : 0);
-        teleportText.setValue(selected ? "Выбрано" : "Выбрать");
+        teleportText.setValue(selected
+                ? SimulatorI18n.of(SimulatorI18n.WORLD_SELECTED)
+                : SimulatorI18n.of(SimulatorI18n.WORLD_SELECT));
     }
 
 }

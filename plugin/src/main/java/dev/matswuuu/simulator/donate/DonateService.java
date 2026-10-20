@@ -6,6 +6,7 @@ import dev.matswuuu.config.ConfigSupplier;
 import dev.matswuuu.simulator.SimulatorPlugin;
 import dev.matswuuu.simulator.donate.config.DonateConfig;
 import dev.matswuuu.simulator.donate.config.DonateProductProperties;
+import dev.matswuuu.simulator.i18n.SimulatorI18n;
 import dev.matswuuu.simulator.notification.NotificationService;
 import dev.matswuuu.simulator.player.SimulatorPlayer;
 import dev.matswuuu.simulator.util.NumberUtils;
@@ -207,7 +208,7 @@ public class DonateService {
     public CompletableFuture<InvoiceResult> proceedPurchase(SimulatorPlayer simulatorPlayer,
                                                             PurchaseData<?> purchaseData) {
         if (isLimitReached(simulatorPlayer, purchaseData.id())) {
-            return CompletableFuture.completedFuture(createInvoiceResult("Достигнут лимит"));
+            return CompletableFuture.completedFuture(createInvoiceResult(SimulatorI18n.of(SimulatorI18n.DONATE_LIMIT_REACHED)));
         }
 
         DonateProcessor processor = getDonateProcessor(simulatorPlayer, purchaseData);
@@ -215,8 +216,8 @@ public class DonateService {
         if (!purchaseStatus.allow()) {
             String errorMessage = purchaseStatus.errorMessage() != null
                     ? purchaseStatus.errorMessage()
-                    : "Товар недоступен";
-            NotificationService.fail(simulatorPlayer, "§cНе удалось совершить покупку: %s", errorMessage);
+                    : SimulatorI18n.of(SimulatorI18n.DONATE_UNAVAILABLE);
+            NotificationService.fail(simulatorPlayer, SimulatorI18n.DONATE_PURCHASE_FAILED, errorMessage);
             log.warn("Donate purchase denied. playerId={}, purchaseData={}, errorMessage={}",
                     simulatorPlayer.getId(), purchaseData, errorMessage);
             return CompletableFuture.completedFuture(createInvoiceResult(errorMessage));
@@ -241,7 +242,7 @@ public class DonateService {
                 .whenCompleteAsync((result, e) -> {
                     if (e != null) {
                         purchaseInProgress.invalidate(progressId);
-                        NotificationService.fail(simulatorPlayer, "§cНе удалось совершить покупку: произошла непредвиденная ошибка");
+                        NotificationService.fail(simulatorPlayer, SimulatorI18n.DONATE_PURCHASE_UNEXPECTED_ERROR);
                         log.error("Failed to proceed donate purchase. PlayerId={}, purchaseData={}", playerId, purchaseData, e);
                         return;
                     }
@@ -251,7 +252,7 @@ public class DonateService {
                     } else {
                         purchaseInProgress.invalidate(progressId);
                         String errorMessage = result.getErrorMessage();
-                        NotificationService.fail(simulatorPlayer, "§cНе удалось совершить покупку: %s", errorMessage);
+                        NotificationService.fail(simulatorPlayer, SimulatorI18n.DONATE_PURCHASE_FAILED, errorMessage);
                         log.warn("Donate purchase declined. playerId={}, purchaseData={}, result={}", playerId, purchaseData, result);
                     }
                 }, MinecraftServer.SERVER::postToMainThread);
@@ -268,7 +269,7 @@ public class DonateService {
             processor = getDonateProcessor(simulatorPlayer, purchaseData);
         } catch (Exception e) {
             purchaseInProgress.invalidate(progressId);
-            NotificationService.fail(simulatorPlayer, "§cНе удалось выдать товар, обратитесь в тех. поддержку");
+            NotificationService.fail(simulatorPlayer, SimulatorI18n.DONATE_GRANT_FAILED);
             throw e;
         }
 
@@ -277,7 +278,7 @@ public class DonateService {
 
         purchaseInProgress.invalidate(progressId);
 
-        NotificationService.success(simulatorPlayer, "§aПокупка прошла успешна!");
+        NotificationService.success(simulatorPlayer, SimulatorI18n.DONATE_PURCHASE_SUCCESS);
         log.info("Succeed purchase. playerId={}, purchaseData={}", simulatorPlayer.getId(), purchaseData);
     }
 

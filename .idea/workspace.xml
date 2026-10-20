@@ -5,28 +5,112 @@
   </component>
   <component name="ChangeListManager">
     <list default="true" id="f0f91ab7-0e0e-4385-aa6f-10466cc5d64a" name="Changes" comment=".">
-      <change afterPath="$PROJECT_DIR$/.idea/workspace.xml" afterDir="false" />
-      <change afterPath="$PROJECT_DIR$/docs/i18n.md" afterDir="false" />
-      <change afterPath="$PROJECT_DIR$/plugin/src/main/java/dev/matswuuu/simulator/guide/config/GuideTransition.java" afterDir="false" />
-      <change afterPath="$PROJECT_DIR$/plugin/src/main/java/dev/matswuuu/simulator/settings/DisalbeNpcModelUpdateSettingsHandler.java" afterDir="false" />
-      <change afterPath="$PROJECT_DIR$/plugin/src/main/java/dev/matswuuu/simulator/settings/HideDecorativeNpcUpdateSettingsHandler.java" afterDir="false" />
-      <change afterPath="$PROJECT_DIR$/plugin/src/main/java/dev/matswuuu/simulator/util/PropertyUtils.java" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/.idea/.gitignore" beforeDir="false" />
-      <change beforePath="$PROJECT_DIR$/.idea/gradle.xml" beforeDir="false" afterPath="$PROJECT_DIR$/.idea/gradle.xml" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/.idea/inspectionProfiles/Project_Default.xml" beforeDir="false" />
-      <change beforePath="$PROJECT_DIR$/.idea/misc.xml" beforeDir="false" afterPath="$PROJECT_DIR$/.idea/misc.xml" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/.idea/vcs.xml" beforeDir="false" afterPath="$PROJECT_DIR$/.idea/vcs.xml" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/gradle/libs.versions.toml" beforeDir="false" afterPath="$PROJECT_DIR$/gradle/libs.versions.toml" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/.idea/workspace.xml" beforeDir="false" afterPath="$PROJECT_DIR$/.idea/workspace.xml" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/base-service/build.gradle.kts" beforeDir="false" afterPath="$PROJECT_DIR$/base-service/build.gradle.kts" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/base-service/src/main/java/dev/matswuuu/simulator/base/BaseServiceApp.java" beforeDir="false" afterPath="$PROJECT_DIR$/base-service/src/main/java/dev/matswuuu/simulator/base/BaseServiceApp.java" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/booster-service/build.gradle.kts" beforeDir="false" afterPath="$PROJECT_DIR$/booster-service/build.gradle.kts" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/booster-service/src/main/java/dev/matswuuu/simulator/BoosterApp.java" beforeDir="false" afterPath="$PROJECT_DIR$/booster-service/src/main/java/dev/matswuuu/simulator/BoosterApp.java" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/commons/src/main/java/dev/matswuuu/simulator/game/booster/BoosterItem.java" beforeDir="false" afterPath="$PROJECT_DIR$/commons/src/main/java/dev/matswuuu/simulator/game/booster/BoosterItem.java" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/commons/src/main/java/dev/matswuuu/simulator/game/perk/VipPerk.java" beforeDir="false" afterPath="$PROJECT_DIR$/commons/src/main/java/dev/matswuuu/simulator/game/perk/VipPerk.java" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/commons/src/main/java/dev/matswuuu/simulator/lootbox/option/SpeedRollOption.java" beforeDir="false" afterPath="$PROJECT_DIR$/commons/src/main/java/dev/matswuuu/simulator/lootbox/option/SpeedRollOption.java" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/commons/src/main/java/dev/matswuuu/simulator/rare/HasRarity.java" beforeDir="false" afterPath="$PROJECT_DIR$/commons/src/main/java/dev/matswuuu/simulator/rare/HasRarity.java" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/commons/src/main/java/dev/matswuuu/simulator/rare/HasRarityDefinition.java" beforeDir="false" afterPath="$PROJECT_DIR$/commons/src/main/java/dev/matswuuu/simulator/rare/HasRarityDefinition.java" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/commons/src/main/java/dev/matswuuu/simulator/rare/Rarity.java" beforeDir="false" afterPath="$PROJECT_DIR$/commons/src/main/java/dev/matswuuu/simulator/rare/Rarity.java" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/commons/src/main/java/dev/matswuuu/simulator/requirement/RequirementData.java" beforeDir="false" afterPath="$PROJECT_DIR$/commons/src/main/java/dev/matswuuu/simulator/requirement/RequirementData.java" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/commons/src/main/java/dev/matswuuu/simulator/stat/range/FlatStatRange.java" beforeDir="false" afterPath="$PROJECT_DIR$/commons/src/main/java/dev/matswuuu/simulator/stat/range/FlatStatRange.java" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/commons/src/main/java/dev/matswuuu/simulator/stat/range/PercentStatRange.java" beforeDir="false" afterPath="$PROJECT_DIR$/commons/src/main/java/dev/matswuuu/simulator/stat/range/PercentStatRange.java" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/commons/src/main/java/dev/matswuuu/simulator/util/TimeUtils.java" beforeDir="false" afterPath="$PROJECT_DIR$/commons/src/main/java/dev/matswuuu/simulator/util/TimeUtils.java" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/event-plugin/src/main/java/dev/matswuuu/simulator/event/lifecycle/EventLifecycleService.java" beforeDir="false" afterPath="$PROJECT_DIR$/event-plugin/src/main/java/dev/matswuuu/simulator/event/lifecycle/EventLifecycleService.java" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/event-plugin/src/main/java/dev/matswuuu/simulator/event/player/PlayerService.java" beforeDir="false" afterPath="$PROJECT_DIR$/event-plugin/src/main/java/dev/matswuuu/simulator/event/player/PlayerService.java" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/event-service/src/main/java/dev/matswuuu/simulator/EventApp.java" beforeDir="false" afterPath="$PROJECT_DIR$/event-service/src/main/java/dev/matswuuu/simulator/EventApp.java" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/gradle/wrapper/gradle-wrapper.properties" beforeDir="false" afterPath="$PROJECT_DIR$/gradle/wrapper/gradle-wrapper.properties" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/mod-core/build.gradle.kts" beforeDir="false" afterPath="$PROJECT_DIR$/mod-core/build.gradle.kts" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/mod-core/src/main/java/dev/matswuuu/simulator/Mod.java" beforeDir="false" afterPath="$PROJECT_DIR$/mod-core/src/main/java/dev/matswuuu/simulator/Mod.java" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/mod/src/main/java/dev/matswuuu/simulator/SimulatorMod.java" beforeDir="false" afterPath="$PROJECT_DIR$/mod/src/main/java/dev/matswuuu/simulator/SimulatorMod.java" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/mod/src/main/java/dev/matswuuu/simulator/awakening/AwakeningMenu.java" beforeDir="false" afterPath="$PROJECT_DIR$/mod/src/main/java/dev/matswuuu/simulator/awakening/AwakeningMenu.java" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/mod/src/main/java/dev/matswuuu/simulator/booster/BoosterUseModal.java" beforeDir="false" afterPath="$PROJECT_DIR$/mod/src/main/java/dev/matswuuu/simulator/booster/BoosterUseModal.java" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/mod/src/main/java/dev/matswuuu/simulator/element/SortingModal.java" beforeDir="false" afterPath="$PROJECT_DIR$/mod/src/main/java/dev/matswuuu/simulator/element/SortingModal.java" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/mod/src/main/java/dev/matswuuu/simulator/element/StatsLayout.java" beforeDir="false" afterPath="$PROJECT_DIR$/mod/src/main/java/dev/matswuuu/simulator/element/StatsLayout.java" afterDir="false" />
       <change beforePath="$PROJECT_DIR$/mod/src/main/java/dev/matswuuu/simulator/element/amount/AmountInput.java" beforeDir="false" afterPath="$PROJECT_DIR$/mod/src/main/java/dev/matswuuu/simulator/element/amount/AmountInput.java" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/mod/src/main/java/dev/matswuuu/simulator/element/donate/DonateModal.java" beforeDir="false" afterPath="$PROJECT_DIR$/mod/src/main/java/dev/matswuuu/simulator/element/donate/DonateModal.java" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/mod/src/main/java/dev/matswuuu/simulator/element/error/ErrorModal.java" beforeDir="false" afterPath="$PROJECT_DIR$/mod/src/main/java/dev/matswuuu/simulator/element/error/ErrorModal.java" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/mod/src/main/java/dev/matswuuu/simulator/event/EventMenu.java" beforeDir="false" afterPath="$PROJECT_DIR$/mod/src/main/java/dev/matswuuu/simulator/event/EventMenu.java" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/mod/src/main/java/dev/matswuuu/simulator/glossary/GlossaryMenu.java" beforeDir="false" afterPath="$PROJECT_DIR$/mod/src/main/java/dev/matswuuu/simulator/glossary/GlossaryMenu.java" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/mod/src/main/java/dev/matswuuu/simulator/glossary/GlossaryPreviewElement.java" beforeDir="false" afterPath="$PROJECT_DIR$/mod/src/main/java/dev/matswuuu/simulator/glossary/GlossaryPreviewElement.java" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/mod/src/main/java/dev/matswuuu/simulator/guide/GuideMenu.java" beforeDir="false" afterPath="$PROJECT_DIR$/mod/src/main/java/dev/matswuuu/simulator/guide/GuideMenu.java" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/mod/src/main/java/dev/matswuuu/simulator/lootbox/LootBoxMenu.java" beforeDir="false" afterPath="$PROJECT_DIR$/mod/src/main/java/dev/matswuuu/simulator/lootbox/LootBoxMenu.java" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/mod/src/main/java/dev/matswuuu/simulator/lootbox/OpenButton.java" beforeDir="false" afterPath="$PROJECT_DIR$/mod/src/main/java/dev/matswuuu/simulator/lootbox/OpenButton.java" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/mod/src/main/java/dev/matswuuu/simulator/lootbox/RewardPreviewLayout.java" beforeDir="false" afterPath="$PROJECT_DIR$/mod/src/main/java/dev/matswuuu/simulator/lootbox/RewardPreviewLayout.java" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/mod/src/main/java/dev/matswuuu/simulator/lootbox/RollControllerElement.java" beforeDir="false" afterPath="$PROJECT_DIR$/mod/src/main/java/dev/matswuuu/simulator/lootbox/RollControllerElement.java" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/mod/src/main/java/dev/matswuuu/simulator/lootbox/SettingsElement.java" beforeDir="false" afterPath="$PROJECT_DIR$/mod/src/main/java/dev/matswuuu/simulator/lootbox/SettingsElement.java" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/mod/src/main/java/dev/matswuuu/simulator/player/BoosterUseModal.java" beforeDir="false" afterPath="$PROJECT_DIR$/mod/src/main/java/dev/matswuuu/simulator/player/BoosterUseModal.java" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/mod/src/main/java/dev/matswuuu/simulator/player/ExternalPage.java" beforeDir="false" afterPath="$PROJECT_DIR$/mod/src/main/java/dev/matswuuu/simulator/player/ExternalPage.java" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/mod/src/main/java/dev/matswuuu/simulator/player/InventoryMenu.java" beforeDir="false" afterPath="$PROJECT_DIR$/mod/src/main/java/dev/matswuuu/simulator/player/InventoryMenu.java" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/mod/src/main/java/dev/matswuuu/simulator/player/OtherItemsPage.java" beforeDir="false" afterPath="$PROJECT_DIR$/mod/src/main/java/dev/matswuuu/simulator/player/OtherItemsPage.java" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/mod/src/main/java/dev/matswuuu/simulator/player/SelectablePage.java" beforeDir="false" afterPath="$PROJECT_DIR$/mod/src/main/java/dev/matswuuu/simulator/player/SelectablePage.java" afterDir="false" />
       <change beforePath="$PROJECT_DIR$/mod/src/main/java/dev/matswuuu/simulator/player/SettingsPage.java" beforeDir="false" afterPath="$PROJECT_DIR$/mod/src/main/java/dev/matswuuu/simulator/player/SettingsPage.java" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/mod/src/main/java/dev/matswuuu/simulator/player/notification/NotificationHistoryElement.java" beforeDir="false" afterPath="$PROJECT_DIR$/mod/src/main/java/dev/matswuuu/simulator/player/notification/NotificationHistoryElement.java" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/mod/src/main/java/dev/matswuuu/simulator/player/notification/NotificationHistoryPage.java" beforeDir="false" afterPath="$PROJECT_DIR$/mod/src/main/java/dev/matswuuu/simulator/player/notification/NotificationHistoryPage.java" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/mod/src/main/java/dev/matswuuu/simulator/quest/QuestHelpElement.java" beforeDir="false" afterPath="$PROJECT_DIR$/mod/src/main/java/dev/matswuuu/simulator/quest/QuestHelpElement.java" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/mod/src/main/java/dev/matswuuu/simulator/quest/QuestInfoModal.java" beforeDir="false" afterPath="$PROJECT_DIR$/mod/src/main/java/dev/matswuuu/simulator/quest/QuestInfoModal.java" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/mod/src/main/java/dev/matswuuu/simulator/quest/QuestTooltip.java" beforeDir="false" afterPath="$PROJECT_DIR$/mod/src/main/java/dev/matswuuu/simulator/quest/QuestTooltip.java" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/mod/src/main/java/dev/matswuuu/simulator/quest/hud/QuestHudElement.java" beforeDir="false" afterPath="$PROJECT_DIR$/mod/src/main/java/dev/matswuuu/simulator/quest/hud/QuestHudElement.java" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/mod/src/main/java/dev/matswuuu/simulator/rebirth/RebirthMenu.java" beforeDir="false" afterPath="$PROJECT_DIR$/mod/src/main/java/dev/matswuuu/simulator/rebirth/RebirthMenu.java" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/mod/src/main/java/dev/matswuuu/simulator/shop/ShopInfoElement.java" beforeDir="false" afterPath="$PROJECT_DIR$/mod/src/main/java/dev/matswuuu/simulator/shop/ShopInfoElement.java" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/mod/src/main/java/dev/matswuuu/simulator/shop/ShopMenu.java" beforeDir="false" afterPath="$PROJECT_DIR$/mod/src/main/java/dev/matswuuu/simulator/shop/ShopMenu.java" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/mod/src/main/java/dev/matswuuu/simulator/shop/ShopProductElement.java" beforeDir="false" afterPath="$PROJECT_DIR$/mod/src/main/java/dev/matswuuu/simulator/shop/ShopProductElement.java" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/mod/src/main/java/dev/matswuuu/simulator/shop/ShopProductState.java" beforeDir="false" afterPath="$PROJECT_DIR$/mod/src/main/java/dev/matswuuu/simulator/shop/ShopProductState.java" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/mod/src/main/java/dev/matswuuu/simulator/tutorial/TutorialService.java" beforeDir="false" afterPath="$PROJECT_DIR$/mod/src/main/java/dev/matswuuu/simulator/tutorial/TutorialService.java" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/mod/src/main/java/dev/matswuuu/simulator/visual/donate/DonateButton.java" beforeDir="false" afterPath="$PROJECT_DIR$/mod/src/main/java/dev/matswuuu/simulator/visual/donate/DonateButton.java" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/mod/src/main/java/dev/matswuuu/simulator/world/TeleportWorldMenu.java" beforeDir="false" afterPath="$PROJECT_DIR$/mod/src/main/java/dev/matswuuu/simulator/world/TeleportWorldMenu.java" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/mod/src/main/java/dev/matswuuu/simulator/world/WorldElement.java" beforeDir="false" afterPath="$PROJECT_DIR$/mod/src/main/java/dev/matswuuu/simulator/world/WorldElement.java" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/mod/src/main/java/dev/matswuuu/simulator/world/WorldInfoElement.java" beforeDir="false" afterPath="$PROJECT_DIR$/mod/src/main/java/dev/matswuuu/simulator/world/WorldInfoElement.java" afterDir="false" />
       <change beforePath="$PROJECT_DIR$/plugin/src/main/java/dev/matswuuu/simulator/SimulatorModule.java" beforeDir="false" afterPath="$PROJECT_DIR$/plugin/src/main/java/dev/matswuuu/simulator/SimulatorModule.java" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/plugin/src/main/java/dev/matswuuu/simulator/SimulatorPlugin.java" beforeDir="false" afterPath="$PROJECT_DIR$/plugin/src/main/java/dev/matswuuu/simulator/SimulatorPlugin.java" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/plugin/src/main/java/dev/matswuuu/simulator/config/ConfigModule.java" beforeDir="false" afterPath="$PROJECT_DIR$/plugin/src/main/java/dev/matswuuu/simulator/config/ConfigModule.java" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/plugin/src/main/java/dev/matswuuu/simulator/guide/GuideMenu.java" beforeDir="false" afterPath="$PROJECT_DIR$/plugin/src/main/java/dev/matswuuu/simulator/guide/GuideMenu.java" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/plugin/src/main/java/dev/matswuuu/simulator/guide/GuideService.java" beforeDir="false" afterPath="$PROJECT_DIR$/plugin/src/main/java/dev/matswuuu/simulator/guide/GuideService.java" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/plugin/src/main/java/dev/matswuuu/simulator/guide/GuideState.java" beforeDir="false" afterPath="$PROJECT_DIR$/plugin/src/main/java/dev/matswuuu/simulator/guide/GuideState.java" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/plugin/src/main/java/dev/matswuuu/simulator/guide/config/GuideConfig.java" beforeDir="false" afterPath="$PROJECT_DIR$/plugin/src/main/java/dev/matswuuu/simulator/guide/config/GuideConfig.java" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/plugin/src/main/java/dev/matswuuu/simulator/guide/config/GuideStage.java" beforeDir="false" afterPath="$PROJECT_DIR$/plugin/src/main/java/dev/matswuuu/simulator/guide/config/GuideStage.java" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/plugin/src/main/java/dev/matswuuu/simulator/awakening/AwakeningService.java" beforeDir="false" afterPath="$PROJECT_DIR$/plugin/src/main/java/dev/matswuuu/simulator/awakening/AwakeningService.java" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/plugin/src/main/java/dev/matswuuu/simulator/battlepass/BattlePassPremiumDonateProcessor.java" beforeDir="false" afterPath="$PROJECT_DIR$/plugin/src/main/java/dev/matswuuu/simulator/battlepass/BattlePassPremiumDonateProcessor.java" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/plugin/src/main/java/dev/matswuuu/simulator/battlepass/BattlePassRequirementCompletedListener.java" beforeDir="false" afterPath="$PROJECT_DIR$/plugin/src/main/java/dev/matswuuu/simulator/battlepass/BattlePassRequirementCompletedListener.java" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/plugin/src/main/java/dev/matswuuu/simulator/booster/BoosterService.java" beforeDir="false" afterPath="$PROJECT_DIR$/plugin/src/main/java/dev/matswuuu/simulator/booster/BoosterService.java" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/plugin/src/main/java/dev/matswuuu/simulator/booster/handler/GlobalStatBoosterHandler.java" beforeDir="false" afterPath="$PROJECT_DIR$/plugin/src/main/java/dev/matswuuu/simulator/booster/handler/GlobalStatBoosterHandler.java" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/plugin/src/main/java/dev/matswuuu/simulator/booster/handler/LocalStatBoosterHandler.java" beforeDir="false" afterPath="$PROJECT_DIR$/plugin/src/main/java/dev/matswuuu/simulator/booster/handler/LocalStatBoosterHandler.java" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/plugin/src/main/java/dev/matswuuu/simulator/chat/ChatFormatter.java" beforeDir="false" afterPath="$PROJECT_DIR$/plugin/src/main/java/dev/matswuuu/simulator/chat/ChatFormatter.java" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/plugin/src/main/java/dev/matswuuu/simulator/chat/ChatService.java" beforeDir="false" afterPath="$PROJECT_DIR$/plugin/src/main/java/dev/matswuuu/simulator/chat/ChatService.java" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/plugin/src/main/java/dev/matswuuu/simulator/config/BaseConfigModule.java" beforeDir="false" afterPath="$PROJECT_DIR$/plugin/src/main/java/dev/matswuuu/simulator/config/BaseConfigModule.java" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/plugin/src/main/java/dev/matswuuu/simulator/donate/DonateService.java" beforeDir="false" afterPath="$PROJECT_DIR$/plugin/src/main/java/dev/matswuuu/simulator/donate/DonateService.java" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/plugin/src/main/java/dev/matswuuu/simulator/donate/ItemDonateProcessor.java" beforeDir="false" afterPath="$PROJECT_DIR$/plugin/src/main/java/dev/matswuuu/simulator/donate/ItemDonateProcessor.java" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/plugin/src/main/java/dev/matswuuu/simulator/donate/config/DonateProductProperties.java" beforeDir="false" afterPath="$PROJECT_DIR$/plugin/src/main/java/dev/matswuuu/simulator/donate/config/DonateProductProperties.java" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/plugin/src/main/java/dev/matswuuu/simulator/donate/customizer/DiscountDonateCustomizer.java" beforeDir="false" afterPath="$PROJECT_DIR$/plugin/src/main/java/dev/matswuuu/simulator/donate/customizer/DiscountDonateCustomizer.java" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/plugin/src/main/java/dev/matswuuu/simulator/event/EventDonateProcessor.java" beforeDir="false" afterPath="$PROJECT_DIR$/plugin/src/main/java/dev/matswuuu/simulator/event/EventDonateProcessor.java" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/plugin/src/main/java/dev/matswuuu/simulator/event/EventService.java" beforeDir="false" afterPath="$PROJECT_DIR$/plugin/src/main/java/dev/matswuuu/simulator/event/EventService.java" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/plugin/src/main/java/dev/matswuuu/simulator/event/listener/EventRegisterRequestPayloadListener.java" beforeDir="false" afterPath="$PROJECT_DIR$/plugin/src/main/java/dev/matswuuu/simulator/event/listener/EventRegisterRequestPayloadListener.java" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/plugin/src/main/java/dev/matswuuu/simulator/glossary/GlossaryCategory.java" beforeDir="false" afterPath="$PROJECT_DIR$/plugin/src/main/java/dev/matswuuu/simulator/glossary/GlossaryCategory.java" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/plugin/src/main/java/dev/matswuuu/simulator/guide/progress/GuideHudProgressView.java" beforeDir="false" afterPath="$PROJECT_DIR$/plugin/src/main/java/dev/matswuuu/simulator/guide/progress/GuideHudProgressView.java" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/plugin/src/main/java/dev/matswuuu/simulator/lootbox/LootBoxService.java" beforeDir="false" afterPath="$PROJECT_DIR$/plugin/src/main/java/dev/matswuuu/simulator/lootbox/LootBoxService.java" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/plugin/src/main/java/dev/matswuuu/simulator/lootbox/adapter/DonateCurrencyAdapter.java" beforeDir="false" afterPath="$PROJECT_DIR$/plugin/src/main/java/dev/matswuuu/simulator/lootbox/adapter/DonateCurrencyAdapter.java" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/plugin/src/main/java/dev/matswuuu/simulator/menu/RemoteMenu.java" beforeDir="false" afterPath="$PROJECT_DIR$/plugin/src/main/java/dev/matswuuu/simulator/menu/RemoteMenu.java" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/plugin/src/main/java/dev/matswuuu/simulator/notification/NotificationService.java" beforeDir="false" afterPath="$PROJECT_DIR$/plugin/src/main/java/dev/matswuuu/simulator/notification/NotificationService.java" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/plugin/src/main/java/dev/matswuuu/simulator/player/SimulatorPlayerService.java" beforeDir="false" afterPath="$PROJECT_DIR$/plugin/src/main/java/dev/matswuuu/simulator/player/SimulatorPlayerService.java" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/plugin/src/main/java/dev/matswuuu/simulator/player/command/ClearPlayerDataCommand.java" beforeDir="false" afterPath="$PROJECT_DIR$/plugin/src/main/java/dev/matswuuu/simulator/player/command/ClearPlayerDataCommand.java" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/plugin/src/main/java/dev/matswuuu/simulator/quest/QuestRequirementCompletedListener.java" beforeDir="false" afterPath="$PROJECT_DIR$/plugin/src/main/java/dev/matswuuu/simulator/quest/QuestRequirementCompletedListener.java" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/plugin/src/main/java/dev/matswuuu/simulator/quest/QuestService.java" beforeDir="false" afterPath="$PROJECT_DIR$/plugin/src/main/java/dev/matswuuu/simulator/quest/QuestService.java" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/plugin/src/main/java/dev/matswuuu/simulator/quest/listener/ClaimQuestPayloadListener.java" beforeDir="false" afterPath="$PROJECT_DIR$/plugin/src/main/java/dev/matswuuu/simulator/quest/listener/ClaimQuestPayloadListener.java" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/plugin/src/main/java/dev/matswuuu/simulator/rebirth/talent/ResetRebirthTalentTreeDonateProcessor.java" beforeDir="false" afterPath="$PROJECT_DIR$/plugin/src/main/java/dev/matswuuu/simulator/rebirth/talent/ResetRebirthTalentTreeDonateProcessor.java" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/plugin/src/main/java/dev/matswuuu/simulator/rebirth/talent/TalentService.java" beforeDir="false" afterPath="$PROJECT_DIR$/plugin/src/main/java/dev/matswuuu/simulator/rebirth/talent/TalentService.java" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/plugin/src/main/java/dev/matswuuu/simulator/requirement/handler/AwakeObjectRequirementHandler.java" beforeDir="false" afterPath="$PROJECT_DIR$/plugin/src/main/java/dev/matswuuu/simulator/requirement/handler/AwakeObjectRequirementHandler.java" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/plugin/src/main/java/dev/matswuuu/simulator/requirement/handler/BuyShopProductRequirementHandler.java" beforeDir="false" afterPath="$PROJECT_DIR$/plugin/src/main/java/dev/matswuuu/simulator/requirement/handler/BuyShopProductRequirementHandler.java" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/plugin/src/main/java/dev/matswuuu/simulator/requirement/handler/CompleteQuestRequirementHandler.java" beforeDir="false" afterPath="$PROJECT_DIR$/plugin/src/main/java/dev/matswuuu/simulator/requirement/handler/CompleteQuestRequirementHandler.java" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/plugin/src/main/java/dev/matswuuu/simulator/requirement/handler/JoinEventRequirementHandler.java" beforeDir="false" afterPath="$PROJECT_DIR$/plugin/src/main/java/dev/matswuuu/simulator/requirement/handler/JoinEventRequirementHandler.java" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/plugin/src/main/java/dev/matswuuu/simulator/requirement/handler/OpenLootBoxRequirementHandler.java" beforeDir="false" afterPath="$PROJECT_DIR$/plugin/src/main/java/dev/matswuuu/simulator/requirement/handler/OpenLootBoxRequirementHandler.java" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/plugin/src/main/java/dev/matswuuu/simulator/requirement/handler/rebirth/RebirthRequirementHandler.java" beforeDir="false" afterPath="$PROJECT_DIR$/plugin/src/main/java/dev/matswuuu/simulator/requirement/handler/rebirth/RebirthRequirementHandler.java" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/plugin/src/main/java/dev/matswuuu/simulator/requirement/handler/rebirth/RebornRequirementHandler.java" beforeDir="false" afterPath="$PROJECT_DIR$/plugin/src/main/java/dev/matswuuu/simulator/requirement/handler/rebirth/RebornRequirementHandler.java" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/plugin/src/main/java/dev/matswuuu/simulator/requirement/handler/world/GoToPointRequirementHandler.java" beforeDir="false" afterPath="$PROJECT_DIR$/plugin/src/main/java/dev/matswuuu/simulator/requirement/handler/world/GoToPointRequirementHandler.java" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/plugin/src/main/java/dev/matswuuu/simulator/requirement/handler/world/TalkWithNpcRequirementHandler.java" beforeDir="false" afterPath="$PROJECT_DIR$/plugin/src/main/java/dev/matswuuu/simulator/requirement/handler/world/TalkWithNpcRequirementHandler.java" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/plugin/src/main/java/dev/matswuuu/simulator/requirement/handler/world/TeleportToWorldRequirementHandler.java" beforeDir="false" afterPath="$PROJECT_DIR$/plugin/src/main/java/dev/matswuuu/simulator/requirement/handler/world/TeleportToWorldRequirementHandler.java" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/plugin/src/main/java/dev/matswuuu/simulator/requirement/handler/world/WorldRequirementHandler.java" beforeDir="false" afterPath="$PROJECT_DIR$/plugin/src/main/java/dev/matswuuu/simulator/requirement/handler/world/WorldRequirementHandler.java" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/plugin/src/main/java/dev/matswuuu/simulator/shop/ShopMenu.java" beforeDir="false" afterPath="$PROJECT_DIR$/plugin/src/main/java/dev/matswuuu/simulator/shop/ShopMenu.java" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/plugin/src/main/java/dev/matswuuu/simulator/shop/ShopService.java" beforeDir="false" afterPath="$PROJECT_DIR$/plugin/src/main/java/dev/matswuuu/simulator/shop/ShopService.java" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/plugin/src/main/java/dev/matswuuu/simulator/vip/command/SwitchRealmVipCommand.java" beforeDir="false" afterPath="$PROJECT_DIR$/plugin/src/main/java/dev/matswuuu/simulator/vip/command/SwitchRealmVipCommand.java" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/plugin/src/main/java/dev/matswuuu/simulator/whitelist/listener/WhitelistListener.java" beforeDir="false" afterPath="$PROJECT_DIR$/plugin/src/main/java/dev/matswuuu/simulator/whitelist/listener/WhitelistListener.java" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/plugin/src/main/java/dev/matswuuu/simulator/world/DecorativeBlockService.java" beforeDir="false" afterPath="$PROJECT_DIR$/plugin/src/main/java/dev/matswuuu/simulator/world/DecorativeBlockService.java" afterDir="false" />
     </list>
     <list id="f3985a9a-ffee-4349-9287-021f79a7f1ba" name="trash" comment="" />
     <option name="SHOW_DIALOG" value="false" />
@@ -183,7 +267,7 @@
 }</component>
   <component name="GitLabMergeRequestsSettings">{
   &quot;selectedUrlAndAccountId&quot;: {
-    &quot;first&quot;: &quot;https://gitlab.com/matswuuu_cristalix/simulators/core&quot;,
+    &quot;first&quot;: &quot;git@gitlab.com:matswuuu_cristalix/simulators/core&quot;,
     &quot;second&quot;: &quot;662be6fb-d093-448e-a8a8-aa12ca445076&quot;
   }
 }</component>
@@ -221,61 +305,61 @@
   </component>
   <component name="NextEditCompletionFeaturesState">
     <decayedCancelled>
-      <entry key="MS100" value="2.2494522750823835E-145" />
-      <entry key="MS500" value="1.1835183802406152E-29" />
-      <entry key="S2" value="8.310523945841219E-8" />
-      <entry key="S5" value="0.002630880952109817" />
-      <entry key="S10" value="0.08763925093859537" />
-      <entry key="S30" value="0.9217809512092863" />
-      <entry key="S60" value="1.6962276723540275" />
-      <entry key="M2" value="2.49504957009271" />
-      <entry key="M5" value="3.553204295650425" />
-      <entry key="M10" value="4.1603643514865185" />
-      <entry key="M15" value="4.416523566379302" />
-      <entry key="M30" value="5.125176890184985" />
-      <entry key="H1" value="9.757534236937081" />
-      <entry key="H2" value="27.762807210600318" />
-      <entry key="H4" value="82.63401328048435" />
-      <entry key="D1" value="687.0916716384148" />
-      <entry key="W1" value="3573.343009754771" />
+      <entry key="MS100" value="1.0" />
+      <entry key="MS500" value="1.0000000966939004" />
+      <entry key="S2" value="1.01801269848705" />
+      <entry key="S5" value="1.2802086946789806" />
+      <entry key="S10" value="2.0022354396736843" />
+      <entry key="S30" value="4.29129460354633" />
+      <entry key="S60" value="6.479414864846574" />
+      <entry key="M2" value="8.889974532940805" />
+      <entry key="M5" value="11.647422921092524" />
+      <entry key="M10" value="13.083772456519629" />
+      <entry key="M15" value="13.66498704372352" />
+      <entry key="M30" value="14.713135041210297" />
+      <entry key="H1" value="19.452572841521846" />
+      <entry key="H2" value="37.42002573945973" />
+      <entry key="H4" value="92.1725777365314" />
+      <entry key="D1" value="696.4817079916083" />
+      <entry key="W1" value="3582.892198705248" />
     </decayedCancelled>
     <decayedSelected>
-      <entry key="MS100" value="1.0003630243471506" />
-      <entry key="MS500" value="1.276583082747454" />
-      <entry key="S2" value="2.5095462412812437" />
-      <entry key="S5" value="3.2631732547164147" />
-      <entry key="S10" value="3.6970537072914627" />
-      <entry key="S30" value="4.814850204079503" />
-      <entry key="S60" value="5.639158891589391" />
-      <entry key="M2" value="6.3507599756681845" />
-      <entry key="M5" value="7.107610928669211" />
-      <entry key="M10" value="7.494298725697564" />
-      <entry key="M15" value="7.6563394624166" />
-      <entry key="M30" value="8.341572255820978" />
-      <entry key="H1" value="13.512266774009078" />
-      <entry key="H2" value="33.0140787079252" />
-      <entry key="H4" value="90.27539927036457" />
-      <entry key="D1" value="725.7739930863434" />
-      <entry key="W1" value="5086.702535488105" />
+      <entry key="MS100" value="0.011759740214148962" />
+      <entry key="MS500" value="0.41122503435623214" />
+      <entry key="S2" value="0.8007922960300782" />
+      <entry key="S5" value="0.9149733562821294" />
+      <entry key="S10" value="0.9588591197008882" />
+      <entry key="S30" value="1.4445823301348248" />
+      <entry key="S60" value="2.8583132641470104" />
+      <entry key="M2" value="4.892856338033516" />
+      <entry key="M5" value="7.288177045935559" />
+      <entry key="M10" value="8.48084116888408" />
+      <entry key="M15" value="8.953365567227689" />
+      <entry key="M30" value="9.954250418212089" />
+      <entry key="H1" value="15.208256673320632" />
+      <entry key="H2" value="34.65595347005353" />
+      <entry key="H4" value="91.79364000807375" />
+      <entry key="D1" value="727.1332666543294" />
+      <entry key="W1" value="5088.061532589748" />
     </decayedSelected>
     <decayedShown>
-      <entry key="MS100" value="0.04639240989986542" />
-      <entry key="MS500" value="0.6567067259862117" />
-      <entry key="S2" value="2.1316577831341768" />
-      <entry key="S5" value="3.066495556883378" />
-      <entry key="S10" value="3.6658923521601823" />
-      <entry key="S30" value="5.665714019251379" />
-      <entry key="S60" value="7.285973010193229" />
-      <entry key="M2" value="8.81321800009957" />
-      <entry key="M5" value="10.64310474798441" />
-      <entry key="M10" value="11.644399847717285" />
-      <entry key="M15" value="12.065619604315113" />
-      <entry key="M30" value="13.462564017528985" />
-      <entry key="H1" value="23.265677586467884" />
-      <entry key="H2" value="60.770858222818944" />
-      <entry key="H4" value="172.90136164551015" />
-      <entry key="D1" value="1412.8570782933773" />
-      <entry key="W1" value="8660.03781957818" />
+      <entry key="MS100" value="0.026279960402760632" />
+      <entry key="MS500" value="0.5550610281155901" />
+      <entry key="S2" value="1.3628676579784937" />
+      <entry key="S5" value="1.938922736543557" />
+      <entry key="S10" value="2.7917875116118593" />
+      <entry key="S30" value="5.6330320881418965" />
+      <entry key="S60" value="9.248373985722885" />
+      <entry key="M2" value="13.713489866295738" />
+      <entry key="M5" value="18.895726235152146" />
+      <entry key="M10" value="21.54140386792919" />
+      <entry key="M15" value="22.60198609152267" />
+      <entry key="M30" value="24.658381129338828" />
+      <entry key="H1" value="34.654260855880096" />
+      <entry key="H2" value="72.06874023285144" />
+      <entry key="H4" value="183.95756971014256" />
+      <entry key="D1" value="1423.6062888667825" />
+      <entry key="W1" value="8670.945991322014" />
     </decayedShown>
   </component>
   <component name="ProblemsViewState">
@@ -328,6 +412,7 @@
     &quot;RunOnceActivity.readMode.enableVisualFormatting&quot;: &quot;true&quot;,
     &quot;RunOnceActivity.typescript.service.memoryLimit.init&quot;: &quot;true&quot;,
     &quot;SHELLCHECK.PATH&quot;: &quot;/home/matswuuu/.local/share/JetBrains/IntelliJIdea2026.2/Shell Script/shellcheck&quot;,
+    &quot;android.gradle.sync.needed&quot;: &quot;true&quot;,
     &quot;cidr.known.project.marker&quot;: &quot;true&quot;,
     &quot;codeWithMe.voiceChat.enabledByDefault&quot;: &quot;false&quot;,
     &quot;com.intellij.ml.llm.matterhorn.ej.ui.settings.DefaultModelSelectionForGA.v1&quot;: &quot;true&quot;,

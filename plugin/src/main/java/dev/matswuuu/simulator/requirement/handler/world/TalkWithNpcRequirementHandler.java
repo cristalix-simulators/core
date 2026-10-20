@@ -2,6 +2,7 @@ package dev.matswuuu.simulator.requirement.handler.world;
 
 import dev.matswuuu.config.wada.vanilladialog.VanillaDialogProperties;
 import dev.matswuuu.simulator.guide.TargetProvider;
+import dev.matswuuu.simulator.i18n.SimulatorI18n;
 import dev.matswuuu.simulator.requirement.RequirementDescription;
 import dev.matswuuu.simulator.requirement.config.world.TalkWithNpcRequirement;
 import dev.matswuuu.simulator.number.BigNumber;
@@ -45,7 +46,7 @@ public class TalkWithNpcRequirementHandler
         }
 
         return RequirementDescription.builder()
-                .displayName("Поговорите с §a«%s»§r".formatted(npcName))
+                .displayName(SimulatorI18n.of(SimulatorI18n.REQUIREMENT_TALK_WITH_NPC, npcName))
                 .build();
     }
 

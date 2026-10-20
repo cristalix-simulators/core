@@ -1,5 +1,6 @@
 package dev.matswuuu.simulator.stat.range;
 
+import dev.matswuuu.simulator.i18n.SimulatorI18n;
 import dev.matswuuu.simulator.random.DoubleRange;
 import dev.matswuuu.simulator.stat.FlatStat;
 import dev.matswuuu.simulator.stat.Stat;
@@ -43,7 +44,7 @@ public class FlatStatRange extends StatRange<FlatStat> {
         String min = FlatStat.getDisplayValue(value.getMin());
         String maxColor = Stat.getColor(value.getMax());
         String max = FlatStat.getDisplayValue(value.getMax());
-        return String.format("от %s%s§r до %s%s§r", minColor, min, maxColor, max);
+        return SimulatorI18n.of(SimulatorI18n.STAT_RANGE, minColor, min, maxColor, max);
     }
 
 }

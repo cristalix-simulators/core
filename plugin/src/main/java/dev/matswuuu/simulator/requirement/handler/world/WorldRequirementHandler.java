@@ -1,5 +1,6 @@
 package dev.matswuuu.simulator.requirement.handler.world;
 
+import dev.matswuuu.simulator.i18n.SimulatorI18n;
 import dev.matswuuu.simulator.number.BigNumber;
 import dev.matswuuu.simulator.player.SimulatorPlayer;
 import dev.matswuuu.simulator.requirement.PlayerRequirementContext;
@@ -46,7 +47,7 @@ public class WorldRequirementHandler implements RequirementHandler<PlayerRequire
     public RequirementDescription getDescription(PlayerRequirementContext context, WorldRequirement requirement) {
         String displayName = worldService.requireWorld(requirement.getWorldId()).getDisplayName();
         return RequirementDescription.builder()
-                .displayName("Мир <§a%s§r>".formatted(displayName))
+                .displayName(SimulatorI18n.of(SimulatorI18n.REQUIREMENT_WORLD, displayName))
                 .build();
     }
 

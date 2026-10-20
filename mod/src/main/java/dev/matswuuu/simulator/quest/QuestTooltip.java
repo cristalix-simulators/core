@@ -2,6 +2,7 @@ package dev.matswuuu.simulator.quest;
 
 import dev.matswuuu.simulator.element.CompoundDisplay;
 import dev.matswuuu.simulator.element.menu.AbstractMenu;
+import dev.matswuuu.simulator.i18n.SimulatorI18n;
 import dev.matswuuu.simulator.quest.payload.QuestMenuPayload;
 import dev.matswuuu.simulator.requirement.RequirementData;
 import dev.matswuuu.simulator.requirement.RequirementDescription;
@@ -90,7 +91,11 @@ public class QuestTooltip extends AbstractTooltip<VerticalLayout> {
         requirementsLayout.clearChildren();
         for (RequirementData requirement : questData.getRequirements()) {
             RequirementDescription description = requirement.getDescription();
-            Text text = new Text(description.getDisplayName() + " " + requirement.getProgressText());
+            Text text = new Text(SimulatorI18n.of(
+                    SimulatorI18n.QUEST_REQUIREMENT_LINE,
+                    description.getDisplayName(),
+                    requirement.getProgressText()
+            ));
             requirementsLayout.addChild(text);
         }
 
@@ -114,8 +119,8 @@ public class QuestTooltip extends AbstractTooltip<VerticalLayout> {
 
         layout.clearChildren();
         layout.addChild(
-                AbstractMenu.getBlock("Требования", x, requirementsLayout),
-                AbstractMenu.getBlock("Награды", x, rewardsLayout)
+                AbstractMenu.getBlock(SimulatorI18n.of(SimulatorI18n.QUEST_REQUIREMENTS), x, requirementsLayout),
+                AbstractMenu.getBlock(SimulatorI18n.of(SimulatorI18n.QUEST_REWARDS), x, rewardsLayout)
         );
     }
 

@@ -1,6 +1,7 @@
 package dev.matswuuu.simulator.glossary;
 
 import dev.matswuuu.simulator.element.menu.AbstractMenu;
+import dev.matswuuu.simulator.i18n.SimulatorI18n;
 import gg.cristalix.enginex.element.selector.Switcher;
 import gg.cristalix.enginex.event.element.SwitcherUpdateEvent;
 import gg.cristalix.enginex.math.V3;
@@ -58,7 +59,7 @@ public class GlossaryMenu extends AbstractMenu {
         double sizeX = categorySwitcher.getSizeX() / categorySwitcher.getSwitcherElements().size();
         categorySwitcher.getSwitcherElements().forEach(element -> element.setSizeX(sizeX));
         categorySwitcher.setSelectedInstant(0, true);
-        setHeader("Глоссарий");
+        setHeader(SimulatorI18n.of(SimulatorI18n.GLOSSARY_TITLE));
     }
 
     private void removePages() {

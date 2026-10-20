@@ -1,5 +1,6 @@
 package dev.matswuuu.simulator.requirement.handler;
 
+import dev.matswuuu.simulator.i18n.SimulatorI18n;
 import dev.matswuuu.simulator.number.BigNumber;
 import dev.matswuuu.simulator.quest.QuestService;
 import dev.matswuuu.simulator.quest.config.QuestBranchDefinition;
@@ -30,15 +31,20 @@ public class CompleteQuestRequirementHandler
         if (StringUtils.isNotBlank(requirement.getQuestId())) {
             QuestDefinition questDefinition = questService.requireQuestDefinition(requirement.getQuestId());
             return RequirementDescription.builder()
-                    .displayName("Выполните задание §a«%s»§r".formatted(questDefinition.getDisplayName()))
+                    .displayName(SimulatorI18n.of(SimulatorI18n.REQUIREMENT_COMPLETE_QUEST, questDefinition.getDisplayName()))
                     .build();
         } else if (StringUtils.isNotBlank(requirement.getBranchId())) {
             QuestBranchDefinition questBranchDefinition = questService.requireQuestBranchDefinition(requirement.getBranchId());
             int required = requirement.getQuantity();
 
             return RequirementDescription.builder()
-                    .displayName("Выполните %s ветки §a«%s»§r".formatted(
-                            Humanizer.plural(required, "любое задание", "любые задания", "любых заданий"),
+                    .displayName(SimulatorI18n.of(SimulatorI18n.REQUIREMENT_COMPLETE_QUEST_BRANCH,
+                            SimulatorI18n.of(Humanizer.plural(
+                                    required,
+                                    SimulatorI18n.REQUIREMENT_ANY_QUEST_ONE,
+                                    SimulatorI18n.REQUIREMENT_ANY_QUEST_FEW,
+                                    SimulatorI18n.REQUIREMENT_ANY_QUEST_MANY
+                            )),
                             questBranchDefinition.getDisplayName()
                     ))
                     .build();

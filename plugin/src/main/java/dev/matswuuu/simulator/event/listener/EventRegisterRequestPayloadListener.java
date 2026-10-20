@@ -1,5 +1,6 @@
 package dev.matswuuu.simulator.event.listener;
 
+import dev.matswuuu.simulator.i18n.SimulatorI18n;
 import dev.matswuuu.message.PayloadListener;
 import dev.matswuuu.simulator.event.EventService;
 import dev.matswuuu.simulator.event.payload.EventMenuPayload;
@@ -34,7 +35,7 @@ public class EventRegisterRequestPayloadListener implements PayloadListener<Even
         menuService.handleError(simulatorPlayer, future)
                 .thenAccept(success -> {
                     if (success) {
-                        NotificationService.success(simulatorPlayer, "§aВы успешно зарегистрировались на событие");
+                        NotificationService.success(simulatorPlayer, SimulatorI18n.EVENT_REGISTRATION_SUCCESS);
                     }
                 });
     }

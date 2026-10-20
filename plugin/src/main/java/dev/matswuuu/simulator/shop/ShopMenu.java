@@ -2,6 +2,7 @@ package dev.matswuuu.simulator.shop;
 
 import dev.matswuuu.message.MessageService;
 import dev.matswuuu.simulator.game.resource.GameResource;
+import dev.matswuuu.simulator.i18n.SimulatorI18n;
 import dev.matswuuu.simulator.menu.MenuService;
 import dev.matswuuu.simulator.player.SimulatorPlayer;
 import dev.matswuuu.simulator.shop.payload.BuyShopProductPayload;
@@ -63,7 +64,7 @@ public class ShopMenu {
                 .whenComplete((errorMessage, throwable) -> {
                     if (throwable != null) {
                         log.error("Failed to proceed shop purchase. payload={}", payload, throwable);
-                        errorMessage = "Произошла ошибка при покупке";
+                        errorMessage = SimulatorI18n.of(SimulatorI18n.SHOP_ERROR);
                     }
                     open(simulatorPlayer, shop); // Update menu
                     menuService.showError(simulatorPlayer, errorMessage);

@@ -2,6 +2,7 @@ package dev.matswuuu.simulator.element;
 
 import dev.matswuuu.simulator.element.block.BlockElement;
 import dev.matswuuu.simulator.element.menu.AbstractMenu;
+import dev.matswuuu.simulator.i18n.SimulatorI18n;
 import dev.matswuuu.simulator.random.IntRange;
 import dev.matswuuu.simulator.stat.Stat;
 import dev.matswuuu.simulator.stat.range.StatRange;
@@ -63,7 +64,7 @@ public class StatsLayout extends BlockElement<Mask> {
         setEnabled(!stats.isEmpty());
 
         if (autoUpdateTitle) {
-            titleElement.setTitle("Статы");
+            titleElement.setTitle(SimulatorI18n.of(SimulatorI18n.STATS_TITLE));
         }
 
         layout.clearChildren();
@@ -79,7 +80,7 @@ public class StatsLayout extends BlockElement<Mask> {
 
         if (autoUpdateTitle) {
             IntRange statsCount = stats.getCount();
-            titleElement.setTitle(String.format("Статы (от %s до %s)", statsCount.getMin(), statsCount.getMax()));
+            titleElement.setTitle(SimulatorI18n.of(SimulatorI18n.STATS_COUNT_RANGE, statsCount.getMin(), statsCount.getMax()));
         }
 
         layout.clearChildren();

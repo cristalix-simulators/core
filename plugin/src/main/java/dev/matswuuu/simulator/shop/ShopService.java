@@ -5,6 +5,7 @@ import dev.matswuuu.simulator.game.GameObject;
 import dev.matswuuu.simulator.game.GameObjectService;
 import dev.matswuuu.simulator.game.resource.GameResource;
 import dev.matswuuu.simulator.donate.PurchaseStatus;
+import dev.matswuuu.simulator.i18n.SimulatorI18n;
 import dev.matswuuu.simulator.menu.MenuService;
 import dev.matswuuu.simulator.requirement.config.BuyShopProductRequirement;
 import dev.matswuuu.simulator.notification.NotificationService;
@@ -106,7 +107,7 @@ public class ShopService {
                                          ShopProduct product,
                                          BigNumber amount) {
         if (amount == null || amount.lessThan(1)) {
-            return CompletableFuture.completedFuture("§cУказано неверное количество");
+            return CompletableFuture.completedFuture(SimulatorI18n.of(SimulatorI18n.SHOP_INVALID_QUANTITY));
         }
 
         GameObject gameObject = product.getGameObject();
@@ -114,7 +115,7 @@ public class ShopService {
         BigNumber bought = simulatorPlayer.getShopStore().getBought(productId);
         BigNumber totalQuantity = product.getQuantity().multiply(amount);
         if (product.isLimitExceeded(bought, totalQuantity)) {
-            return CompletableFuture.completedFuture("§cДостигнут лимит покупки");
+            return CompletableFuture.completedFuture(SimulatorI18n.of(SimulatorI18n.SHOP_LIMIT_REACHED));
         }
 
         ShopHandler shopHandler = getShopHandler(simulatorPlayer, product);
@@ -125,11 +126,11 @@ public class ShopService {
 
         Collection<GameResource> totalPrice = scaleResourcePrice(product.getResourcePrice(), amount);
         if (!playerService.hasEnoughItems(simulatorPlayer, totalPrice)) {
-            return CompletableFuture.completedFuture("§cНедостаточно ресурсов");
+            return CompletableFuture.completedFuture(SimulatorI18n.of(SimulatorI18n.COMMON_INSUFFICIENT_RESOURCES));
         }
 
         if (!shopHandler.proceedPurchase(simulatorPlayer, product, amount)) {
-            return CompletableFuture.completedFuture("§cНе удалось выполнить покупку");
+            return CompletableFuture.completedFuture(SimulatorI18n.of(SimulatorI18n.SHOP_PURCHASE_FAILED));
         }
 
         simulatorPlayer.getShopStore().addBought(productId, totalQuantity);
@@ -146,7 +147,7 @@ public class ShopService {
         );
 
         NotificationService.success(simulatorPlayer,
-                "§aПокупка «%s» прошла успешна!".formatted(gameObject.getDisplayName()));
+                SimulatorI18n.SHOP_PURCHASE_SUCCESS, gameObject.getDisplayName());
         return CompletableFuture.completedFuture("");
     }
 

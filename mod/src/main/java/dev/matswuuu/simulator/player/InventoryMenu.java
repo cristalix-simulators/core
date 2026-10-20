@@ -10,6 +10,7 @@ import dev.matswuuu.simulator.element.menu.AbstractMenu;
 import dev.matswuuu.simulator.element.tooltip.Tooltip;
 import dev.matswuuu.simulator.game.payload.UseItemPayload;
 import dev.matswuuu.simulator.game.perk.Perk;
+import dev.matswuuu.simulator.i18n.SimulatorI18n;
 import dev.matswuuu.simulator.number.BigNumber;
 import dev.xdark.clientapi.entity.FakeEntityPlayer;
 import gg.cristalix.enginex.element.Text;
@@ -185,7 +186,7 @@ public class InventoryMenu extends AbstractMenu {
         ).whenComplete((response, throwable) -> {
             if (throwable != null) {
                 LoggerUtils.error("Unexpected error while using item", throwable);
-                raiseError("§cПроизошла непредвиденная ошибка");
+                raiseError(SimulatorI18n.of(SimulatorI18n.COMMON_UNEXPECTED_ERROR));
                 onFail.run();
                 return;
             }

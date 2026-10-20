@@ -9,6 +9,7 @@ import dev.matswuuu.simulator.element.confirmation.ConfirmEvent;
 import dev.matswuuu.simulator.element.confirmation.ConfirmationElement;
 import dev.matswuuu.simulator.element.menu.AbstractMenu;
 import dev.matswuuu.simulator.element.menu.AbstractModal;
+import dev.matswuuu.simulator.i18n.SimulatorI18n;
 import dev.matswuuu.simulator.util.NumberUtils;
 import dev.matswuuu.simulator.visual.display.Display;
 import gg.cristalix.enginex.element.carved.Payment;
@@ -117,7 +118,7 @@ public class DonateModal extends AbstractModal {
         ).whenComplete((response, throwable) -> {
             if (throwable != null) {
                 closeInstant();
-                ((AbstractMenu) getScreen()).raiseError("§cПроизошла непредвиденная ошибка");
+                ((AbstractMenu) getScreen()).raiseError(SimulatorI18n.of(SimulatorI18n.COMMON_UNEXPECTED_ERROR));
                 LoggerUtils.error("Unexpected error while loading donate product", throwable);
                 return;
             }
@@ -155,8 +156,8 @@ public class DonateModal extends AbstractModal {
         paymentElement.setCost(NumberUtils.getDiscountedPrice(price, discount));
         paymentElement.setBalance(playerBalance);
 
-        confirmationElement.setMessage(String.format(
-                "Вы уверены, что хотите купить §a«%s»§r за %s?",
+        confirmationElement.setMessage(SimulatorI18n.of(
+                SimulatorI18n.DONATE_CONFIRM_PURCHASE,
                 displayName,
                 NumberUtils.formatPrice(price, discount)
         ));
@@ -192,7 +193,7 @@ public class DonateModal extends AbstractModal {
 
                     if (throwable != null) {
                         closeInstant();
-                        ((AbstractMenu) getScreen()).raiseError("§cПроизошла непредвиденная ошибка");
+                        ((AbstractMenu) getScreen()).raiseError(SimulatorI18n.of(SimulatorI18n.COMMON_UNEXPECTED_ERROR));
                         LoggerUtils.error("Unexpected error while loading donate product", throwable);
                         return;
                     }

@@ -1,10 +1,12 @@
 package dev.matswuuu.simulator.chat;
 
+import dev.matswuuu.simulator.i18n.SimulatorI18n;
 import net.md_5.bungee.api.chat.BaseComponent;
 import net.md_5.bungee.api.chat.ClickEvent;
 import net.md_5.bungee.api.chat.ComponentBuilder;
 import net.md_5.bungee.api.chat.HoverEvent;
 import net.md_5.bungee.api.chat.TextComponent;
+import net.md_5.bungee.api.chat.TranslatableComponent;
 
 import java.util.Map;
 import java.util.UUID;
@@ -26,8 +28,9 @@ public interface ChatFormatter {
             return new BaseComponent[0];
         } else {
             return new ComponentBuilder(new TextComponent("\uE36A"))
-                    .event(new HoverEvent(HoverEvent.Action.SHOW_TEXT,
-                            TextComponent.fromLegacyText("\uE36A §6§lVIP§r\n\uE3FE Купить")))
+                    .event(new HoverEvent(HoverEvent.Action.SHOW_TEXT, new BaseComponent[]{
+                            new TranslatableComponent(SimulatorI18n.of(SimulatorI18n.CHAT_VIP_HOVER))
+                    }))
                     .event(new ClickEvent(ClickEvent.Action.RUN_COMMAND, "/donate vip"))
                     .create();
         }

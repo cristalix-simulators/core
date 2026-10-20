@@ -2,6 +2,7 @@ package dev.matswuuu.simulator.rebirth;
 
 import dev.matswuuu.message.MessageService;
 import dev.matswuuu.simulator.element.menu.AbstractMenu;
+import dev.matswuuu.simulator.i18n.SimulatorI18n;
 import dev.matswuuu.simulator.requirement.RequirementData;
 import dev.matswuuu.simulator.requirement.RequirementDescription;
 import dev.matswuuu.simulator.util.NumberUtils;
@@ -61,7 +62,7 @@ public class RebirthMenu extends AbstractMenu {
         this.requirementsGroup = new VerticalLayout()
                 .setSpacing(8)
                 .setOriginAndAlign(Relative.CENTER)
-                .addChild(getTitleElement("требования", 518), requirementsLayout);
+                .addChild(getTitleElement(SimulatorI18n.of(SimulatorI18n.REBIRTH_REQUIREMENTS), 518), requirementsLayout);
 
         this.rewardsLayout = new VerticalLayout();
         Mask rewardsMask = new Mask()
@@ -72,18 +73,18 @@ public class RebirthMenu extends AbstractMenu {
         this.rewardsGroup = new VerticalLayout()
                 .setSpacing(8)
                 .setOriginAndAlign(Relative.CENTER)
-                .addChild(getTitleElement("награды", 518), rewardsMask);
+                .addChild(getTitleElement(SimulatorI18n.of(SimulatorI18n.REBIRTH_REWARDS), 518), rewardsMask);
 
-        this.cannotRebornText = new Text("\uE311 §cНе выполнены требования для перерождения");
+        this.cannotRebornText = new Text(SimulatorI18n.of(SimulatorI18n.REBIRTH_REQUIREMENTS_NOT_MET));
         this.rebornButton = new Button()
-                .setText("Переродиться")
+                .setText(SimulatorI18n.of(SimulatorI18n.REBIRTH_BUTTON))
                 .setButtonColor(AbstractMenu.SUCCESS_BUTTON)
                 .setSize(new V3(254, 38));
         rebornButton.registerEvent(ButtonLeftActionEvent.class, event -> {
             MessageService.get().sendJson("sim:reborn", null);
             close();
         });
-        Button rewardTreeButton = new Button("\uE0E9 Дерево улучшений")
+        Button rewardTreeButton = new Button(SimulatorI18n.of(SimulatorI18n.REBIRTH_TALENT_TREE))
                 .setButtonColor(AbstractMenu.FEATURE_BUTTON)
                 .setSize(new V3(254, 38));
         rewardTreeButton.registerEvent(ButtonLeftActionEvent.class, event ->
@@ -100,7 +101,7 @@ public class RebirthMenu extends AbstractMenu {
                 .addChild(progressLayout, requirementsGroup, rewardsGroup, cannotRebornText, buttonLayout);
 
         getRootElement().addChild(layout);
-        setHeader("Перерождение");
+        setHeader(SimulatorI18n.of(SimulatorI18n.REBIRTH_TITLE));
     }
 
     private VerticalLayout createRequirement(String displayName, boolean completed) {
@@ -135,13 +136,20 @@ public class RebirthMenu extends AbstractMenu {
 
     public void setMainRequirement(RequirementData requirementData, long timeLeft) {
         RequirementDescription description = requirementData.getDescription();
-        String text = String.format("%s %s/%s",
+        String text = SimulatorI18n.of(
+                SimulatorI18n.REBIRTH_MAIN_REQUIREMENT,
                 description.getDisplayName(),
                 requirementData.getCompleted().getFormatted(),
                 requirementData.getRequired().getFormatted()
         );
         if (timeLeft > 0) {
-            text += String.format("(~%s)", TimeUtils.formatDuration(TimeUnit.MILLISECONDS, timeLeft));
+            text = SimulatorI18n.of(
+                    SimulatorI18n.REBIRTH_MAIN_REQUIREMENT_TIMER,
+                    description.getDisplayName(),
+                    requirementData.getCompleted().getFormatted(),
+                    requirementData.getRequired().getFormatted(),
+                    TimeUtils.formatDuration(TimeUnit.MILLISECONDS, timeLeft)
+            );
         }
         progressBar.setText(text);
         progressBar.setProgressInstant(requirementData.getProgress());

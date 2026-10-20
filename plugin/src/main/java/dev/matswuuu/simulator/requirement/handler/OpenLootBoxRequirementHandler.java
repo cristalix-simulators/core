@@ -1,5 +1,6 @@
 package dev.matswuuu.simulator.requirement.handler;
 
+import dev.matswuuu.simulator.i18n.SimulatorI18n;
 import dev.matswuuu.simulator.requirement.RequirementDescription;
 import dev.matswuuu.simulator.requirement.config.OpenLootBoxRequirement;
 import dev.matswuuu.simulator.lootbox.LootBoxService;
@@ -32,7 +33,7 @@ public class OpenLootBoxRequirementHandler
                         "No loot box found for id: %s".formatted(lootBoxId)));
         String title = lootBox.getSettings().getTitle();
         return RequirementDescription.builder()
-                .displayName("Откройте кейс §a«%s»§r".formatted(title))
+                .displayName(SimulatorI18n.of(SimulatorI18n.REQUIREMENT_OPEN_LOOT_BOX, title))
                 .build();
     }
 

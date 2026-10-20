@@ -5,6 +5,7 @@ import dev.matswuuu.simulator.element.Wrapper;
 import dev.matswuuu.simulator.element.menu.AbstractMenu;
 import dev.matswuuu.simulator.game.GameObject;
 import dev.matswuuu.simulator.game.resource.GameResource;
+import dev.matswuuu.simulator.i18n.SimulatorI18n;
 import dev.matswuuu.simulator.number.BigNumber;
 import dev.matswuuu.simulator.tutorial.TutorialHintElement;
 import gg.cristalix.enginex.element.Container;
@@ -53,7 +54,7 @@ public class ShopMenu extends AbstractMenu {
         this.rightBlockWrapper = new Container()
                 .setSize(ShopInfoElement.SIZE);
         this.infoHint = new TutorialHintElement(rightBlockWrapper)
-                .setText("%color%Здесь вы можете увидеть все характеристики товара")
+                .setText(SimulatorI18n.of(SimulatorI18n.SHOP_TUTORIAL_INFO))
                 .setTextOriginAndAlign(Relative.LEFT, Relative.RIGHT);
 
         VerticalLayout rightLayout = new VerticalLayout()
@@ -83,7 +84,7 @@ public class ShopMenu extends AbstractMenu {
                 .setOriginAndAlign(Relative.RIGHT);
 
         this.balanceHint = new TutorialHintElement(balanceLayout)
-                .setText("%color%Здесь показывается ваш баланс")
+                .setText(SimulatorI18n.of(SimulatorI18n.SHOP_TUTORIAL_BALANCE))
                 .setTextOriginAndAlign(Relative.BOTTOM, Relative.TOP);
         header.getBackgroundCarved().addChild(balanceHint);
     }
@@ -127,7 +128,7 @@ public class ShopMenu extends AbstractMenu {
                 .setSpacing(8);
 
         this.productsHint = new TutorialHintElement(new Wrapper(productScroll))
-                .setText("%color%Здесь показываются все товары, которые вы можете купить")
+                .setText(SimulatorI18n.of(SimulatorI18n.SHOP_TUTORIAL_PRODUCTS))
                 .setTextOriginAndAlign(Relative.RIGHT, Relative.LEFT);
 
         categorySwitcher.registerEvent(SwitcherUpdateEvent.class, event -> {

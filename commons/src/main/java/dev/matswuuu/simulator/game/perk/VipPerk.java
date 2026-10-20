@@ -1,5 +1,6 @@
 package dev.matswuuu.simulator.game.perk;
 
+import dev.matswuuu.simulator.i18n.SimulatorI18n;
 import lombok.Data;
 import lombok.EqualsAndHashCode;
 
@@ -24,7 +25,7 @@ public class VipPerk extends Perk {
         String endDate = Instant.ofEpochMilli(endTime)
                 .atZone(ZoneId.of("Europe/Moscow"))
                 .format(FORMATTER);
-        return Collections.singletonList(String.format("Истекает §a%s МСК", endDate));
+        return Collections.singletonList(SimulatorI18n.of(SimulatorI18n.PERK_VIP_EXPIRES, endDate));
     }
 
 }

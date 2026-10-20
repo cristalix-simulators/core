@@ -9,6 +9,7 @@ import dev.matswuuu.simulator.element.menu.AbstractMenu;
 import dev.matswuuu.simulator.element.tooltip.Tooltip;
 import dev.matswuuu.simulator.game.GameObject;
 import dev.matswuuu.simulator.game.resource.GameResource;
+import dev.matswuuu.simulator.i18n.SimulatorI18n;
 import dev.matswuuu.simulator.number.BigNumber;
 import dev.matswuuu.simulator.rare.HasRarity;
 import dev.xdark.clientapi.render.font.Font;
@@ -59,7 +60,7 @@ public class ShopProductElement extends Button {
         Tooltip.add(display, () -> Tooltip.update(gameObject));
 
         Text quantityText = new Text(BigNumber.format(product.getQuantity()))
-                .setTooltip("Количество")
+                .setTooltip(SimulatorI18n.of(SimulatorI18n.SHOP_QUANTITY_TOOLTIP))
                 .setOriginAndAlign(Relative.CENTER);
         this.quantityCarved = new CarvedRectangle()
                 .setCarveCorners(false, false, false, true)

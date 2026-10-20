@@ -1,5 +1,6 @@
 package dev.matswuuu.simulator.stat.range;
 
+import dev.matswuuu.simulator.i18n.SimulatorI18n;
 import dev.matswuuu.simulator.random.DoubleRange;
 import dev.matswuuu.simulator.stat.PercentStat;
 import dev.matswuuu.simulator.stat.Stat;
@@ -43,7 +44,7 @@ public class PercentStatRange extends StatRange<PercentStat> {
         String min = PercentStat.getDisplayValue(value.getMin());
         String maxColor = Stat.getColor(value.getMax() * 100);
         String max = PercentStat.getDisplayValue(value.getMax());
-        return String.format("от %s%s§r до %s%s§r", minColor, min, maxColor, max);
+        return SimulatorI18n.of(SimulatorI18n.STAT_RANGE, minColor, min, maxColor, max);
     }
 
 }

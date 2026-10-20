@@ -6,6 +6,7 @@ import dev.matswuuu.simulator.chat.config.AbstractMessage;
 import dev.matswuuu.simulator.chat.config.ChatConfig;
 import dev.matswuuu.simulator.chat.config.ChatMessage;
 import dev.matswuuu.simulator.chat.config.NotificationMessage;
+import dev.matswuuu.simulator.i18n.SimulatorI18n;
 import dev.matswuuu.simulator.notification.NotificationService;
 import dev.matswuuu.simulator.player.SimulatorPlayer;
 import gg.cristalix.wada.Wada;
@@ -16,6 +17,7 @@ import net.md_5.bungee.api.ChatColor;
 import net.md_5.bungee.api.chat.BaseComponent;
 import net.md_5.bungee.api.chat.ComponentBuilder;
 import net.md_5.bungee.api.chat.TextComponent;
+import net.md_5.bungee.api.chat.TranslatableComponent;
 import org.bukkit.Bukkit;
 import org.bukkit.entity.Entity;
 import org.bukkit.entity.Player;
@@ -209,7 +211,9 @@ public class ChatService {
         if (message == null) {
             return;
         }
-        BaseComponent[] prefix = TextComponent.fromLegacyText("[ВНИМАНИЕ]");
+        BaseComponent[] prefix = new BaseComponent[]{
+                new TranslatableComponent(SimulatorI18n.of(SimulatorI18n.CHAT_ALERT_PREFIX))
+        };
         BaseComponent[] combined = new BaseComponent[prefix.length + message.length];
         System.arraycopy(prefix, 0, combined, 0, prefix.length);
         System.arraycopy(message, 0, combined, prefix.length, message.length);

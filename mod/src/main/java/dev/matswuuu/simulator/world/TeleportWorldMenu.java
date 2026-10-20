@@ -4,6 +4,7 @@ import dev.matswuuu.simulator.SimulatorMod;
 import dev.matswuuu.simulator.SimulatorTexture;
 import dev.matswuuu.simulator.element.Wrapper;
 import dev.matswuuu.simulator.element.menu.AbstractMenu;
+import dev.matswuuu.simulator.i18n.SimulatorI18n;
 import dev.matswuuu.simulator.world.payload.OpenTeleportWorldMenuPayload.WorldData;
 import dev.xdark.clientapi.render.font.Font;
 import gg.cristalix.enginex.Enginex;
@@ -44,14 +45,14 @@ public class TeleportWorldMenu extends AbstractMenu {
                 .addChild(leftBlock, rightBlock);
         getRootElement()
                 .addChild(layout);
-        setHeader("Выбор локации");
+        setHeader(SimulatorI18n.of(SimulatorI18n.WORLD_TELEPORT_TITLE));
         setCloseKeys(SimulatorMod.OPEN_WORLD_TELEPORT);
     }
 
     private VerticalLayout leftBlock(double y) {
         VerticalLayout topPreview = topPreview(y);
 
-        this.teleportButton = new Button("Телепортироваться")
+        this.teleportButton = new Button(SimulatorI18n.of(SimulatorI18n.WORLD_TELEPORT_BUTTON))
                 .setSize(new V3(508, 38));
         teleportButton.registerEvent(ButtonLeftActionEvent.class, event -> {
             WorldData world = selectedWorld;
@@ -126,11 +127,11 @@ public class TeleportWorldMenu extends AbstractMenu {
 
         if (selectedWorld.isAvailable()) {
             teleportButton.setActiveInstant(true);
-            teleportButton.setText("Телепортироваться");
+            teleportButton.setText(SimulatorI18n.of(SimulatorI18n.WORLD_TELEPORT_BUTTON));
             teleportButton.setButtonColorInstant(AbstractMenu.PRIMARY_BUTTON);
         } else {
             teleportButton.setActiveInstant(false);
-            teleportButton.setText("Недоступно");
+            teleportButton.setText(SimulatorI18n.of(SimulatorI18n.COMMON_UNAVAILABLE));
             teleportButton.setButtonColorInstant(AbstractMenu.DANGER_BUTTON);
         }
 
@@ -150,7 +151,7 @@ public class TeleportWorldMenu extends AbstractMenu {
         worldScroll.clearChildren();
         for (int i = 1; i < worlds.size(); i++) {
             WorldData world = worlds.get(i);
-            String fullName = String.format("§6#%s§r %s", i, world.getDisplayName());
+            String fullName = SimulatorI18n.of("i18n.simulator.common.world_number_name", i, world.getDisplayName());
             WorldElement element = new WorldElement(this, new V3(334, 140), false);
             element.setWorld(world);
             element.setTitle(fullName);

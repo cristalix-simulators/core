@@ -6,6 +6,7 @@ import dev.matswuuu.simulator.element.confirmation.ConfirmationElement;
 import dev.matswuuu.simulator.element.confirmation.ConfirmationModal;
 import dev.matswuuu.simulator.game.GameObject;
 import dev.matswuuu.simulator.game.booster.BoosterItem;
+import dev.matswuuu.simulator.i18n.SimulatorI18n;
 import gg.cristalix.enginex.event.element.ButtonLeftActionEvent;
 import gg.cristalix.enginex.math.V3;
 
@@ -17,11 +18,11 @@ public class OtherItemsPage extends SelectablePage<GameObject> {
     protected final BoosterUseModal boosterUseModal;
 
     public OtherItemsPage(InventoryMenu menu) {
-        super(menu, PAGE_ID, "Прочее");
+        super(menu, PAGE_ID, SimulatorI18n.of(SimulatorI18n.INVENTORY_OTHER_PAGE));
         iconElement.getDisplay()
                 .setTexture(SimulatorTexture.INVENTORY_OTHER)
                 .setSize(new V3(48, 48));
-        emptyTextElement.setValue("Здесь будут остальные Ваши предметы");
+        emptyTextElement.setValue(SimulatorI18n.of(SimulatorI18n.INVENTORY_OTHER_EMPTY));
 
         ConfirmationElement confirmationElement = new ConfirmationElement();
         this.confirmationModal = new ConfirmationModal(confirmationElement);

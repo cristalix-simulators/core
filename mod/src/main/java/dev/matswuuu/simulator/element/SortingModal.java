@@ -5,6 +5,7 @@ import dev.matswuuu.message.MessageService;
 import dev.matswuuu.simulator.element.menu.AbstractCanvasMenu;
 import dev.matswuuu.simulator.element.menu.AbstractMenu;
 import dev.matswuuu.simulator.element.menu.AbstractModal;
+import dev.matswuuu.simulator.i18n.SimulatorI18n;
 import dev.matswuuu.simulator.player.inventory.SortingStatsRequestPayload;
 import dev.matswuuu.simulator.player.inventory.SortingStatsResponsePayload;
 import dev.matswuuu.simulator.stat.range.StatRange;
@@ -97,11 +98,11 @@ public class SortingModal extends AbstractModal {
     private static final double X = OrdinalCheckmarkElement.DEFAULT_WIDTH * 2 + 8 + 14;
     private static final double MAX_STATS_HEIGHT = 5 * OrdinalCheckmarkElement.ROW_HEIGHT + 4 * 6;
 
-    private static final String RARITY_ASC_LABEL = "Сначала менее редкие \uE0BB";
-    private static final String RARITY_DESC_LABEL = "Сначала более редкие \uE0BA";
+    private static final String RARITY_ASC_LABEL = SimulatorI18n.of(SimulatorI18n.SORTING_RARITY_ASC);
+    private static final String RARITY_DESC_LABEL = SimulatorI18n.of(SimulatorI18n.SORTING_RARITY_DESC);
 
-    private static final String DIRECTION_ASC_LABEL = "Сначала с меньшим значением \uE0BB";
-    private static final String DIRECTION_DESC_LABEL = "Сначала с большим значением \uE0BA";
+    private static final String DIRECTION_ASC_LABEL = SimulatorI18n.of(SimulatorI18n.SORTING_DIRECTION_ASC);
+    private static final String DIRECTION_DESC_LABEL = SimulatorI18n.of(SimulatorI18n.SORTING_DIRECTION_DESC);
 
 
     private UUID playerId;
@@ -164,7 +165,7 @@ public class SortingModal extends AbstractModal {
                 .addChild(directionDropdown, new Wrapper(statsList));
 
         V3 buttonSize = new V3((X - 10) / 2, 38);
-        Button applyButton = new Button("Применить")
+        Button applyButton = new Button(SimulatorI18n.of(SimulatorI18n.COMMON_APPLY))
                 .setButtonColor(AbstractMenu.SUCCESS_BUTTON)
                 .setSize(buttonSize);
         applyButton.registerEvent(ButtonLeftActionEvent.class, event -> {
@@ -177,7 +178,7 @@ public class SortingModal extends AbstractModal {
             }
         });
 
-        Button cancelButton = new Button("Отмена")
+        Button cancelButton = new Button(SimulatorI18n.of(SimulatorI18n.COMMON_CANCEL))
                 .setButtonColor(AbstractMenu.DANGER_BUTTON)
                 .setSize(buttonSize);
         cancelButton.registerEvent(ButtonLeftActionEvent.class, event -> close());
@@ -191,12 +192,12 @@ public class SortingModal extends AbstractModal {
                 .setSpacing(14)
                 .setColor(AbstractMenu.BACKGROUND_COLOR)
                 .addChild(
-                        AbstractMenu.getBlock("Редкость", X, rarityDropdown),
-                        AbstractMenu.getBlock("Статы", X, statsLayout),
+                        AbstractMenu.getBlock(SimulatorI18n.of(SimulatorI18n.SORTING_RARITY_LABEL), X, rarityDropdown),
+                        AbstractMenu.getBlock(SimulatorI18n.of(SimulatorI18n.STATS_TITLE), X, statsLayout),
                         buttonsLayout
                 );
         root.addChild(layout);
-        setHeader("Сортировка");
+        setHeader(SimulatorI18n.of(SimulatorI18n.SORTING_TITLE));
     }
 
     @Override
@@ -289,7 +290,7 @@ public class SortingModal extends AbstractModal {
         // AbstractCanvasMenu, not AbstractMenu: a scene menu roots a plain container and
         // never extends the layout-based AbstractMenu, and it still owns the error modal.
         if (screen instanceof AbstractCanvasMenu) {
-            ((AbstractCanvasMenu<?>) screen).raiseError("§cНе удалось загрузить характеристики для сортировки");
+            ((AbstractCanvasMenu<?>) screen).raiseError(SimulatorI18n.of(SimulatorI18n.SORTING_LOAD_ERROR));
         }
     }
 

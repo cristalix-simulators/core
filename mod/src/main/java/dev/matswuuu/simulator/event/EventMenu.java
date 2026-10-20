@@ -4,6 +4,7 @@ import dev.matswuuu.message.MessageService;
 import dev.matswuuu.simulator.SimulatorTexture;
 import dev.matswuuu.simulator.element.menu.AbstractMenu;
 import dev.matswuuu.simulator.event.payload.EventMenuPayload;
+import dev.matswuuu.simulator.i18n.SimulatorI18n;
 import dev.xdark.clientapi.render.font.Font;
 import gg.cristalix.enginex.element.Image;
 import gg.cristalix.enginex.element.Text;
@@ -88,7 +89,7 @@ public class EventMenu extends AbstractMenu {
                 .setSize(new V3(622, 38));
         button.registerEvent(PreTickEvent.class, event -> {
             if (selectedTimeLeft == -1) return;
-            button.setText("Событие начнется через " + getTime(selectedTimeLeft));
+            button.setText(SimulatorI18n.of(SimulatorI18n.EVENT_STARTS_IN, getTime(selectedTimeLeft)));
         });
         button.registerEvent(ButtonLeftActionEvent.class, event -> {
             button.setActiveInstant(false);
@@ -114,7 +115,7 @@ public class EventMenu extends AbstractMenu {
 
         getRootElement()
                 .addChild(layout);
-        setHeader("Событие");
+        setHeader(SimulatorI18n.of(SimulatorI18n.EVENT_TITLE));
     }
 
     /**
@@ -159,7 +160,9 @@ public class EventMenu extends AbstractMenu {
                     .setPos(new V3(14, eventNameText.getPosY() + eventNameText.getSizeY() + 10));
             stateText.registerEvent(PreTickEvent.class, event -> {
                 long timeLeft = info.getTimeLeft();
-                stateText.setValue(timeLeft == -1 ? "§a\uE403§7 АКТИВЕН" : "§c\uE403§7 через " + getTime(timeLeft));
+                stateText.setValue(timeLeft == -1
+                        ? SimulatorI18n.of(SimulatorI18n.EVENT_STATE_ACTIVE)
+                        : SimulatorI18n.of(SimulatorI18n.EVENT_STATE_NEXT, getTime(timeLeft)));
             });
 
             Button eventButton = new Button()
@@ -205,17 +208,17 @@ public class EventMenu extends AbstractMenu {
             case NEXT:
                 button.setButtonColorInstant(AbstractMenu.WARNING_BUTTON);
                 button.setActiveInstant(false);
-                button.setText("Событие начнется через");
+                button.setText(SimulatorI18n.of(SimulatorI18n.EVENT_STARTS_IN_LABEL));
                 break;
             case PREPARING:
                 button.setButtonColorInstant(AbstractMenu.SUCCESS_BUTTON);
                 button.setActiveInstant(true);
-                button.setText("Зайти на событие");
+                button.setText(SimulatorI18n.of(SimulatorI18n.EVENT_JOIN));
                 break;
             case STARTED:
                 button.setButtonColorInstant(AbstractMenu.DANGER_BUTTON);
                 button.setActiveInstant(false);
-                button.setText("Событие уже идет");
+                button.setText(SimulatorI18n.of(SimulatorI18n.EVENT_ALREADY_STARTED));
                 break;
         }
     }

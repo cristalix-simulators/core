@@ -2,6 +2,7 @@ package dev.matswuuu.simulator.rebirth.talent;
 
 import dev.matswuuu.config.ConfigSupplier;
 import dev.matswuuu.config.wada.talent.TalentManagerCustomizer;
+import dev.matswuuu.simulator.i18n.SimulatorI18n;
 import dev.matswuuu.simulator.notification.NotificationService;
 import dev.matswuuu.simulator.player.SimulatorPlayer;
 import dev.matswuuu.simulator.rebirth.PlayerRebirthStore;
@@ -72,7 +73,7 @@ public class TalentService {
 
         Tooltip tooltip = Tooltip.builder()
                 .title(uiNode.getTitle())
-                .description("\n", "Награда", rewardSummary(rewardService, node.getRewards()))
+                .description("\n", SimulatorI18n.of(SimulatorI18n.REBIRTH_TALENT_REWARD_LABEL), rewardSummary(rewardService, node.getRewards()))
                 .build();
         uiNode.setTooltip(tooltip);
     }
@@ -172,9 +173,14 @@ public class TalentService {
         simulatorPlayer.invalidateStatCache();
         NotificationService.success(
                 simulatorPlayer,
-                "§7Дерево улучшений было сброшено, возращено §a%s§7 %s",
+                SimulatorI18n.REBIRTH_TALENT_RESET_SUCCESS,
                 toReturn,
-                Humanizer.plural(toReturn, "очко", "очка", "очков")
+                SimulatorI18n.of(Humanizer.plural(
+                        toReturn,
+                        SimulatorI18n.REBIRTH_TALENT_POINT_ONE,
+                        SimulatorI18n.REBIRTH_TALENT_POINT_FEW,
+                        SimulatorI18n.REBIRTH_TALENT_POINT_MANY
+                ))
         );
         log.info("Reset talent tree. playerId={}, returnedPoints={}, rebirthPoints={}",
                 simulatorPlayer.getId(), toReturn, rebirthStore.getRebirthPoints());

@@ -2,6 +2,7 @@ package dev.matswuuu.simulator.lootbox;
 
 import dev.matswuuu.config.ConfigSupplier;
 import dev.matswuuu.simulator.game.GameObjectService;
+import dev.matswuuu.simulator.i18n.SimulatorI18n;
 import dev.matswuuu.simulator.requirement.config.AwakeObjectRequirement;
 import dev.matswuuu.simulator.requirement.config.OpenLootBoxRequirement;
 import dev.matswuuu.simulator.lootbox.adapter.LootBoxCurrencyAdapter;
@@ -153,8 +154,12 @@ public class LootBoxService {
             String emoji = adapter.getEmoji();
             double discount = adapter.getDiscount(simulatorPlayer);
             BigNumber price = lootBox.getLowestPrice();
-            return worldText.getText()
-                    .replace("%price%", NumberUtils.formatPrice(emoji, price, discount));
+            String text = worldText.getText();
+            String formattedPrice = NumberUtils.formatPrice(emoji, price, discount);
+            if (text.startsWith("i18n.")) {
+                return SimulatorI18n.of(text, formattedPrice);
+            }
+            return text.replace("%price%", formattedPrice);
         });
 
         return lootBox;
@@ -250,7 +255,7 @@ public class LootBoxService {
             int inventoryLimit = playerInventory.getLimit(type);
             long inventoryCount = playerInventory.countItem(section, type);
             if (inventoryCount + e.getValue() > inventoryLimit) {
-                return CompletableFuture.failedFuture(new MenuException("Недостаточно места в инвентаре"));
+                return CompletableFuture.failedFuture(new MenuException(SimulatorI18n.of(SimulatorI18n.COMMON_INVENTORY_FULL)));
             }
         }
 
@@ -260,7 +265,7 @@ public class LootBoxService {
 
         return currencyAdapter.getBalance(simulatorPlayer).thenCompose(balance -> {
             if (balance.lessThan(price)) {
-                return CompletableFuture.failedFuture(new MenuException("Недостаточно средств"));
+                return CompletableFuture.failedFuture(new MenuException(SimulatorI18n.of(SimulatorI18n.COMMON_INSUFFICIENT_FUNDS)));
             }
 
             return currencyAdapter.deduct(simulatorPlayer, lootBox, count).thenApply(unboxResult -> {

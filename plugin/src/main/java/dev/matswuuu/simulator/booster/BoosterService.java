@@ -9,6 +9,7 @@ import dev.matswuuu.simulator.booster.event.PlayerBuyBoosterPayload;
 import dev.matswuuu.simulator.booster.event.PlayerRewardForBoosterThxPayload;
 import dev.matswuuu.simulator.booster.event.PlayerThxBoosterPayload;
 import dev.matswuuu.simulator.booster.handler.BoosterHandler;
+import dev.matswuuu.simulator.i18n.SimulatorI18n;
 import dev.matswuuu.simulator.notification.Notification;
 import dev.matswuuu.simulator.notification.NotificationService;
 import dev.matswuuu.simulator.player.SimulatorPlayer;
@@ -175,7 +176,7 @@ public class BoosterService {
                 .thenAccept(response -> {
                     if ("scheduled".equals(response.getResponse())) {
                         NotificationService.send(simulatorPlayer, new Notification()
-                                .setMessage("§a%s§7 добавлен в очередь".formatted(booster.getLocalizedName()))
+                                .setMessage(SimulatorI18n.of(SimulatorI18n.BOOSTER_ADDED_TO_QUEUE, booster.getLocalizedName()))
                                 .setStoreInHistory(true));
                     }
                 })
@@ -398,7 +399,7 @@ public class BoosterService {
         if (thanked != null) {
             getPlayerName(buyerId).thenAccept(playerName -> {
                 NotificationService.send(thanked, new Notification()
-                        .setMessage("§7Вы поблагодарили игрока §a%s§7 за бустеры!".formatted(playerName))
+                        .setMessage(SimulatorI18n.of(SimulatorI18n.BOOSTER_THANKED_PLAYER, playerName))
                         .setStoreInHistory(true));
             });
         }
@@ -407,7 +408,7 @@ public class BoosterService {
         if (buyer != null) {
             getPlayerName(thankedId).thenAccept(playerName -> {
                 NotificationService.send(buyer, new Notification()
-                        .setMessage("§7Вас поблагодарил игрок §a%s§7 за бустеры!".formatted(playerName)));
+                        .setMessage(SimulatorI18n.of(SimulatorI18n.BOOSTER_THANKED_BY_PLAYER, playerName)));
             });
         }
 

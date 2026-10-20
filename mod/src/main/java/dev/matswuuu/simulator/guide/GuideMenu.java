@@ -4,6 +4,7 @@ import dev.matswuuu.simulator.element.block.BlockElement;
 import dev.matswuuu.simulator.element.menu.AbstractMenu;
 import dev.matswuuu.simulator.guide.payload.OpenGuideMenuPayload;
 import dev.matswuuu.simulator.guide.payload.OpenGuideMenuPayload.Stage;
+import dev.matswuuu.simulator.i18n.SimulatorI18n;
 import dev.matswuuu.simulator.requirement.RequirementData;
 import dev.matswuuu.simulator.requirement.RequirementDescription;
 import dev.matswuuu.simulator.tutorial.TutorialModal;
@@ -51,7 +52,7 @@ public class GuideMenu extends AbstractMenu {
         addModals(new TutorialModal());
         getRootElement()
                 .addChild(layout);
-        setHeader("Обучение");
+        setHeader(SimulatorI18n.of(SimulatorI18n.GUIDE_TITLE));
     }
 
     private CarvedRectangle leftBlock() {
@@ -63,18 +64,18 @@ public class GuideMenu extends AbstractMenu {
         stagesScroll.getLayout().setSpacing(10);
 
         V3 buttonSize = new V3(422 - 28, 38);
-        this.skipGuideButton = new Button("Пропустить обучение")
+        this.skipGuideButton = new Button(SimulatorI18n.of(SimulatorI18n.GUIDE_SKIP))
                 .setButtonColorInstant(AbstractMenu.DANGER_BUTTON)
                 .setSize(buttonSize)
                 .setPos(new V3(0, -14))
                 .setOriginAndAlign(Relative.BOTTOM);
-        this.startGuideButton = new Button("Начать обучение")
+        this.startGuideButton = new Button(SimulatorI18n.of(SimulatorI18n.GUIDE_START))
                 .setSize(buttonSize)
                 .setPos(new V3(0, -14))
                 .setOriginAndAlign(Relative.BOTTOM);
 
         skipGuideButton.registerEvent(ButtonLeftActionEvent.class, event -> {
-            confirm("Вы уверены, что хотите пропустить обучение?", confirmed -> {
+            confirm(SimulatorI18n.of(SimulatorI18n.GUIDE_SKIP_CONFIRM), confirmed -> {
                 if (confirmed) {
                     Enginex.getChat().sendChatMessage("/guide skip");
                     close();
@@ -97,7 +98,7 @@ public class GuideMenu extends AbstractMenu {
         this.progressBar = new ProgressBar()
                 .setSize(new V3(808 - 28, 32));
         BlockElement<ProgressBar> progressBarBlock =
-                AbstractMenu.getBlock("общий прогресс", 808 - 28, progressBar);
+                AbstractMenu.getBlock(SimulatorI18n.of(SimulatorI18n.GUIDE_PROGRESS), 808 - 28, progressBar);
         progressBarBlock.setPos(new V3(14, 14));
 
         this.relativeTutorialsLayout = new VerticalLayout()
@@ -110,7 +111,7 @@ public class GuideMenu extends AbstractMenu {
         contentScroll.getLayout().setSpacing(14);
 
         BlockElement<VerticalScrollView<VerticalLayout>> contentScrollBlock =
-                AbstractMenu.getBlock("этапы", 808 - 28, contentScroll);
+                AbstractMenu.getBlock(SimulatorI18n.of(SimulatorI18n.GUIDE_STAGES), 808 - 28, contentScroll);
         contentScrollBlock.setPos(new V3(14, progressBarBlock.getPosY() + progressBarBlock.getSizeY() + 14));
 
         return new CarvedRectangle()
@@ -184,12 +185,14 @@ public class GuideMenu extends AbstractMenu {
             Text requirementText = new Text();
 
             if (requirement.getRequired().equals(1)) {
-                requirementText.setValue(String.format("%s %s",
+                requirementText.setValue(SimulatorI18n.of(
+                        SimulatorI18n.GUIDE_REQUIREMENT_EMOJI,
                         requirement.getEmoji(),
                         description.getDisplayName()
                 ));
             } else {
-                requirementText.setValue(String.format("%s %s - %s",
+                requirementText.setValue(SimulatorI18n.of(
+                        SimulatorI18n.GUIDE_REQUIREMENT_PROGRESS,
                         requirement.getEmoji(),
                         description.getDisplayName(),
                         requirement.getProgressText()
@@ -215,7 +218,7 @@ public class GuideMenu extends AbstractMenu {
         relativeTutorialsLayout.clearChildren();
         stage.getRelativeTutorials().forEach((topicId, title) -> {
             Text titleText = new Text("\uE3F9 " + title)
-                    .setTooltip("\uE3FE Открыть подробности");
+                    .setTooltip(SimulatorI18n.of(SimulatorI18n.GUIDE_OPEN_DETAILS));
             titleText.registerEvent(HoverEvent.class, event ->
                 SimpleAnimation.playColor(
                         titleText,

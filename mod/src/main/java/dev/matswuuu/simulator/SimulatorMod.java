@@ -16,6 +16,7 @@ import dev.matswuuu.simulator.game.perk.VipPerk;
 import dev.matswuuu.simulator.game.resource.GameResource;
 import dev.matswuuu.simulator.glossary.GlossaryMenuManager;
 import dev.matswuuu.simulator.guide.GuideMenuManager;
+import dev.matswuuu.simulator.i18n.SimulatorI18n;
 import dev.matswuuu.simulator.lootbox.LootBoxMenuManager;
 import dev.matswuuu.simulator.lootbox.option.LootBoxOption;
 import dev.matswuuu.simulator.notification.Notification;
@@ -119,34 +120,39 @@ public abstract class SimulatorMod extends Mod {
         visualObjectService.registerManager(worldDisplayManager);
     }
 
+    private static String localized(String key) {
+        return Enginex.getClientApi().languageManager().getCurrentLocale()
+                .formatMessage(SimulatorI18n.of(key));
+    }
+
     protected void registerBinds() {
         OPEN_INVENTORY = KeyBind.of(
-                "Инвентарь",
+                localized(SimulatorI18n.MENU_KEYBIND_INVENTORY),
                 Keyboard.KEY_E,
                 () -> getBean(InventoryMenuManager.class).open(Enginex.getPlayer().getUniqueID())
         );
         OPEN_WORLD_TELEPORT = KeyBind.of(
-                "Меню локаций",
+                localized(SimulatorI18n.MENU_KEYBIND_WORLD_TELEPORT),
                 Keyboard.KEY_Q,
                 () -> Enginex.getChat().sendChatMessage("/worlds")
         );
         OPEN_GUIDE = KeyBind.of(
-                "Гайд",
+                localized(SimulatorI18n.MENU_KEYBIND_GUIDE),
                 Keyboard.KEY_G,
                 () -> Enginex.getChat().sendChatMessage("/guide menu")
         );
         OPEN_BATTLE_PASS = KeyBind.of(
-                "Боевой пропуск",
+                localized(SimulatorI18n.MENU_KEYBIND_BATTLE_PASS),
                 Keyboard.KEY_B,
                 () -> Enginex.getChat().sendChatMessage("/bp")
         );
         TELEPORT_TO_SPAWN = KeyBind.of(
-                "Телепортация на спавн",
+                localized(SimulatorI18n.MENU_KEYBIND_TELEPORT_TO_SPAWN),
                 Keyboard.KEY_Y,
                 () -> Enginex.getChat().sendChatMessage("/world")
         );
         HIDE_PLAYERS = KeyBind.of(
-                "Скрывать игроков",
+                localized(SimulatorI18n.MENU_KEYBIND_HIDE_PLAYERS),
                 Keyboard.KEY_H,
                 () -> MessageService.get().sendAndAwait(
                         "sim:pla-set-req",
@@ -165,7 +171,9 @@ public abstract class SimulatorMod extends Mod {
 
                     SimulatorMod.get().getBean(NotificationService.class)
                             .showNotification(new Notification()
-                                    .setMessage(hidePlayers ? "§7Скрытие игроков: §aвключено" : "§7Скрытие игроков: §cвыключено")
+                                    .setMessage(hidePlayers
+                                            ? SimulatorI18n.of(SimulatorI18n.NOTIFICATION_HIDE_PLAYERS_ENABLED)
+                                            : SimulatorI18n.of(SimulatorI18n.NOTIFICATION_HIDE_PLAYERS_DISABLED))
                             );
                 })
         );

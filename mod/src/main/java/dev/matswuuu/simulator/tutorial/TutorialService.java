@@ -5,6 +5,7 @@ import com.google.gson.JsonElement;
 import com.google.gson.JsonObject;
 import dev.matswuuu.simulator.Bean;
 import dev.matswuuu.simulator.SimulatorMod;
+import dev.matswuuu.simulator.i18n.SimulatorI18n;
 import dev.matswuuu.wada.tutorial.TutorialManager;
 import dev.matswuuu.wada.tutorial.TutorialModal;
 import dev.matswuuu.wada.tutorial.event.ReadTutorialEvent;
@@ -77,7 +78,7 @@ public class TutorialService implements Bean {
         button.setSize(new V3(38, 38))
                 .setPos(new V3(-14, 14))
                 .setOriginAndAlign(Relative.TOP_RIGHT)
-                .setTooltip("Нажмите, чтобы узнать подробности");
+                .setTooltip(SimulatorI18n.of(SimulatorI18n.TUTORIAL_INFO_TOOLTIP));
         button.registerEvent(ButtonLeftActionEvent.class, event -> {
             if (topicId != null) {
                 open(topicId, true);

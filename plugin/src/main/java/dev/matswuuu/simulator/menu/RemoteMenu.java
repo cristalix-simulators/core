@@ -1,5 +1,6 @@
 package dev.matswuuu.simulator.menu;
 
+import dev.matswuuu.simulator.i18n.SimulatorI18n;
 import dev.matswuuu.simulator.player.SimulatorPlayer;
 import dev.matswuuu.wada.WadaAddons;
 import gg.cristalix.wada.Wada;
@@ -45,7 +46,7 @@ public class RemoteMenu {
                 .toList();
 
         Selection selection = Selection.builder()
-                .title("Меню")
+                .title(SimulatorI18n.of(SimulatorI18n.MENU_REMOTE_TITLE))
                 .buttons(buttons)
                 .build();
 

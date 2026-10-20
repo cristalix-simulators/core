@@ -7,6 +7,7 @@ java {
 }
 
 dependencies {
+    implementation(project(":commons"))
     api(libs.enginex)
     api(libs.message.mod)
     api(libs.tutorial.mod)

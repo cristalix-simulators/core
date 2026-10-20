@@ -5,6 +5,7 @@ import dev.matswuuu.message.MessageService;
 import dev.matswuuu.simulator.element.HasRarityElement;
 import dev.matswuuu.simulator.element.donate.DonateModal;
 import dev.matswuuu.simulator.element.menu.AbstractMenu;
+import dev.matswuuu.simulator.i18n.SimulatorI18n;
 import dev.matswuuu.simulator.lootbox.option.LootBoxOption;
 import dev.matswuuu.simulator.lootbox.option.MultipleOpenOption;
 import dev.matswuuu.simulator.lootbox.option.SpeedRollOption;
@@ -80,7 +81,7 @@ public class LootBoxMenu extends AbstractMenu {
         openButton.setSizeX(settingsElement.getSizeX());
         this.rewardPreviewLayout = new RewardPreviewLayout(this);
 
-        Text footerText = new Text("\uE3FF Заблокировать")
+        Text footerText = new Text(SimulatorI18n.of(SimulatorI18n.LOOTBOX_LOCK))
                 .setPos(new V3(14, 0))
                 .setOriginAndAlign(Relative.LEFT);
         this.footer = new CarvedRectangle()
@@ -89,7 +90,7 @@ public class LootBoxMenu extends AbstractMenu {
                 .addChild(footerText);
 
         this.rewardPreviewTutorial = new TutorialHintElement(rewardPreviewLayout)
-                .setText("%color%Здесь Вы можете увидеть все награды, которые могут выпасть.\n%color%Нажав §r\uE3FF %color%ПКМ, Вы можете заблокировать награду - она не попадет к Вам в инвентарь")
+                .setText(SimulatorI18n.of(SimulatorI18n.LOOTBOX_PREVIEW_TUTORIAL))
                 .setTextOriginAndAlign(Relative.LEFT, Relative.RIGHT);
         tutorialSequence.addHint(0, rewardPreviewTutorial);
 
@@ -197,7 +198,7 @@ public class LootBoxMenu extends AbstractMenu {
             if (throwable != null) {
                 if (!unboxing) {
                     setUnboxing(false);
-                    raiseError("§cПроизошла непредвиденная ошибка");
+                    raiseError(SimulatorI18n.of(SimulatorI18n.COMMON_UNEXPECTED_ERROR));
                     LoggerUtils.error("Unexpected error while loading items", throwable);
                 }
                 return;

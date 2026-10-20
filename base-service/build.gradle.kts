@@ -15,4 +15,11 @@ dependencies {
 
     api("org.apache.logging.log4j:log4j-core:2.26.1")
     api("org.apache.logging.log4j:log4j-slf4j2-impl:2.26.1")
+
+    testImplementation("org.junit.jupiter:junit-jupiter:5.10.2")
+    testRuntimeOnly("org.junit.platform:junit-platform-launcher")
+}
+
+tasks.test {
+    useJUnitPlatform()
 }

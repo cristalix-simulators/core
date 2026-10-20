@@ -1,5 +1,6 @@
 package dev.matswuuu.simulator.lootbox;
 
+import dev.matswuuu.simulator.i18n.SimulatorI18n;
 import dev.matswuuu.simulator.lootbox.option.LootBoxOption;
 import dev.matswuuu.simulator.lootbox.option.MultipleOpenOption;
 import dev.matswuuu.simulator.lootbox.option.SpeedRollOption;
@@ -76,7 +77,7 @@ public class SettingsElement extends VerticalLayout {
         resizeElements(countSwitcher);
 
         TutorialHintElement tutorialHint = new TutorialHintElement(countSwitcher)
-                .setText("%color%Вы можете выбрать сколько кейсов будут открываться за раз")
+                .setText(SimulatorI18n.of(SimulatorI18n.LOOTBOX_TUTORIAL_COUNT))
                 .setTextOriginAndAlign(Relative.RIGHT, Relative.LEFT);
         menu.getTutorialSequence().addHint(tutorialHint);
 
@@ -110,7 +111,7 @@ public class SettingsElement extends VerticalLayout {
         resizeElements(speedSwitcher);
 
         TutorialHintElement tutorialHint = new TutorialHintElement(speedSwitcher)
-                .setText("%color%Вы можете выбрать с какой скоростью будет открываться кейс")
+                .setText(SimulatorI18n.of(SimulatorI18n.LOOTBOX_TUTORIAL_SPEED))
                 .setTextOriginAndAlign(Relative.LEFT, Relative.RIGHT);
         menu.getTutorialSequence().addHint(tutorialHint);
 
