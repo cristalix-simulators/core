@@ -16,6 +16,7 @@ import gg.cristalix.enginex.render.context.type.PostOverlay;
 import gg.cristalix.enginex.render.tooltip.AbstractTooltip;
 import gg.cristalix.enginex.render.util.GLUtils;
 
+import java.util.Collections;
 import java.util.List;
 
 public class Tooltip extends AbstractTooltip<VerticalLayout> {
@@ -80,10 +81,14 @@ public class Tooltip extends AbstractTooltip<VerticalLayout> {
     }
 
     public static void update(GameObject gameObject) {
+        if (gameObject == null) return;
+
         update(gameObject.getDisplayName(), gameObject.getExtraDescription(), gameObject.getDescription());
     }
 
     public static void update(GameObjectDefinition<?> definition) {
+        if (definition == null) return;
+
         update(definition.getDisplayName(), definition.getExtraDescription(), definition.getDescription());
     }
 
@@ -99,6 +104,10 @@ public class Tooltip extends AbstractTooltip<VerticalLayout> {
     private void setData(String displayName,
                         List<String> lore,
                         String description) {
+        displayName = displayName == null ? "" : displayName;
+        lore = lore == null ? Collections.emptyList() : lore;
+        description = description == null ? "" : description;
+
         String content = buildContentKey(displayName, lore, description);
         if (content.equals(lastContent)) {
             return;
@@ -109,8 +118,8 @@ public class Tooltip extends AbstractTooltip<VerticalLayout> {
 
         characteristicsLayout.clearChildren();
         for (String characteristic : lore) {
-            Text text = new Text(characteristic);
-            characteristicsLayout.addChild(text);
+            if (characteristic == null) continue;
+            characteristicsLayout.addChild(new Text(characteristic));
         }
         characteristicsLayout.setEnabled(characteristicsLayout.getChildCount() > 0);
         descriptionText.setValue(description);

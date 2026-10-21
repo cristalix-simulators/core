@@ -116,10 +116,20 @@ public class CompoundDisplay extends AbstractElement<CompoundDisplay> {
     }
 
     public CompoundDisplay apply(GameObject object) {
+        if (object == null) {
+            reset();
+            return this;
+        }
+
         return apply(object.getDisplay());
     }
 
     public CompoundDisplay apply(Display display) {
+        if (display == null) {
+            reset();
+            return this;
+        }
+
         if (display instanceof TextureDisplay) {
             TextureDisplay textureDisplay = (TextureDisplay) display;
             if (textureDisplay.isValid()) {
