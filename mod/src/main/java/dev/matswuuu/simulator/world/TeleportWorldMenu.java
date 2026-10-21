@@ -34,6 +34,8 @@ public class TeleportWorldMenu extends AbstractMenu {
     private Button teleportButton;
     private WorldInfoElement worldInfoElement;
 
+    private int worldColumns = 2;
+
     public TeleportWorldMenu(WorldInfoElement worldInfoElement) {
         this.worldInfoElement = worldInfoElement;
 
@@ -141,6 +143,15 @@ public class TeleportWorldMenu extends AbstractMenu {
         worldElement.setSelected(true);
     }
 
+    public void setWorldColumns(int columns) {
+        if (columns != 1 && columns != 2) {
+            throw new IllegalArgumentException("World columns must be 1 or 2");
+        }
+
+        this.worldColumns = columns;
+        worldScroll.getLayout().setColumns(columns);
+    }
+
     public void setWorlds(List<WorldData> worlds) {
         WorldData firstWorld = worlds.get(0);
         firstWorldElement.setWorld(firstWorld);
@@ -152,7 +163,10 @@ public class TeleportWorldMenu extends AbstractMenu {
         for (int i = 1; i < worlds.size(); i++) {
             WorldData world = worlds.get(i);
             String fullName = SimulatorI18n.of("i18n.simulator.common.world_number_name", i, world.getDisplayName());
-            WorldElement element = new WorldElement(this, new V3(334, 140), false);
+
+            double cardWidth = worldColumns == 1 ? 680 : 334;
+            WorldElement element = new WorldElement(this, new V3(cardWidth, 140), false);
+
             element.setWorld(world);
             element.setTitle(fullName);
             element.setTexture(world.getPreviewTexture());
