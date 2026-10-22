@@ -1,6 +1,7 @@
 package dev.matswuuu.simulator.tutorial;
 
 import dev.matswuuu.simulator.element.menu.AbstractMenu;
+import dev.xdark.clientapi.game.Minecraft;
 import dev.xdark.clientapi.opengl.GlStateManager;
 import dev.xdark.clientapi.render.ScaledResolution;
 import gg.cristalix.enginex.Enginex;
@@ -12,10 +13,12 @@ import gg.cristalix.enginex.element.AbstractElement;
 import gg.cristalix.enginex.element.Container;
 import gg.cristalix.enginex.element.Text;
 import gg.cristalix.enginex.element.mask.Mask;
+import gg.cristalix.enginex.event.AbstractEvent;
 import gg.cristalix.enginex.math.Relative;
 import gg.cristalix.enginex.math.V3;
 import gg.cristalix.enginex.render.effect.SimpleDrawer;
 import gg.cristalix.enginex.util.TextUtil;
+import org.lwjgl.input.Mouse;
 import org.lwjgl.opengl.GL11;
 
 public class TutorialHintElement extends Container {
@@ -44,6 +47,14 @@ public class TutorialHintElement extends Container {
 
     private V3 overrideOrigin;
     private V3 overrideAlign;
+
+    private TutorialSequence sequence;
+    /**
+     * A required hint is not dismissed by an arbitrary click: it stays on screen until
+     * {@link #complete()} is called, and while it is shown, clicks outside its target are
+     * swallowed so the player can only perform the action it points at.
+     */
+    private boolean required;
 
     boolean active;
 
@@ -135,6 +146,58 @@ public class TutorialHintElement extends Container {
         mask.setEnabled(active);
         textElement.setEnabled(active);
         return this;
+    }
+
+    public boolean isRequired() {
+        return required;
+    }
+
+    public TutorialHintElement setRequired(boolean required) {
+        this.required = required;
+        return this;
+    }
+
+    /**
+     * Completes this hint when the target fires the given event, e.g.
+     * {@code ButtonLeftActionEvent} for a button the player has to press. For actions
+     * that do not surface as an event on the target itself, call {@link #complete()}.
+     */
+    public <E extends AbstractEvent> TutorialHintElement completeOn(Class<E> eventClass) {
+        target.registerEvent(eventClass, event -> complete());
+        return this;
+    }
+
+    /**
+     * Advances the sequence past this hint if it is the one currently shown; a no-op
+     * otherwise, so the action can be reported unconditionally.
+     */
+    public void complete() {
+        if (sequence != null) {
+            sequence.complete(this);
+        }
+    }
+
+    void setSequence(TutorialSequence sequence) {
+        this.sequence = sequence;
+    }
+
+    boolean isTargetHovered() {
+        Minecraft minecraft = Enginex.getMinecraft();
+        ScaledResolution resolution = Enginex.getClientApi().resolution();
+        double scaledW = resolution.getScaledWidth_double();
+        double scaledH = resolution.getScaledHeight_double();
+        double mouseX = Mouse.getX() * scaledW / minecraft.getDisplayWidth();
+        double mouseY = scaledH - Mouse.getY() * scaledH / minecraft.getDisplayHeight();
+
+        V3 targetPos = target.getAbsolutePos2d();
+        V3 targetSize = target.getSize();
+        V3 targetScale = target.getAbsoluteScale();
+        double left = targetPos.getX();
+        double top = targetPos.getY();
+        double right = left + targetSize.getX() * targetScale.getX();
+        double bottom = top + targetSize.getY() * targetScale.getY();
+
+        return mouseX >= left && mouseX <= right && mouseY >= top && mouseY <= bottom;
     }
 
     public void playAppearAnimation() {

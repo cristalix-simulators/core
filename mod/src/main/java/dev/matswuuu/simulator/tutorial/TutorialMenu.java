@@ -15,6 +15,12 @@ public interface TutorialMenu extends TutorialHandler {
     }
 
     @Override
+    default boolean isTutorialBlockingClick() {
+        if (Enginex.getCurrentModal() != null) return false;
+        return TutorialHandler.super.isTutorialBlockingClick();
+    }
+
+    @Override
     default boolean tryOpenTutorial() {
         AbstractGuiScreen screen = (AbstractGuiScreen) this;
         if (screen instanceof GuiScreenResize) {

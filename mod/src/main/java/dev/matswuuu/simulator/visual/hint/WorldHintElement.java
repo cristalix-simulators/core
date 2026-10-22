@@ -10,6 +10,8 @@ import gg.cristalix.enginex.Enginex;
 import gg.cristalix.enginex.color.Color;
 import gg.cristalix.enginex.element.AbstractElement;
 import gg.cristalix.enginex.element.Text;
+import gg.cristalix.enginex.event.AbstractEvent;
+import gg.cristalix.enginex.event.tick.PreTransformEvent;
 import gg.cristalix.enginex.math.V3;
 import lombok.Getter;
 import lombok.Setter;
@@ -29,6 +31,12 @@ public class WorldHintElement extends AbstractElement<WorldHintElement> {
     private double pulseMax = 1.15;
 
     private AbstractElement<?> target;
+    /**
+     * A required hint is not dismissed by right-clicking it: it stays in the world until
+     * {@link #complete()} is called.
+     */
+    @Getter
+    private boolean required;
 
     public WorldHintElement() {
         this.text = new Text()
@@ -37,6 +45,7 @@ public class WorldHintElement extends AbstractElement<WorldHintElement> {
 
         addChild(text);
         VisualUtils.registerRotation(text);
+        registerEvent(PreTransformEvent.class, event -> updateTransforms());
     }
 
     private void updateTransforms() {
@@ -53,6 +62,31 @@ public class WorldHintElement extends AbstractElement<WorldHintElement> {
 
     public void setTarget(AbstractElement<?> target) {
         this.target = target;
+        updateTransforms();
+    }
+
+    public WorldHintElement setRequired(boolean required) {
+        this.required = required;
+        return this;
+    }
+
+    /**
+     * Completes this hint when the target fires the given event. Requires the target to be
+     * set; for actions that do not surface as an event on the target, call {@link #complete()}.
+     */
+    public <E extends AbstractEvent> WorldHintElement completeOn(Class<E> eventClass) {
+        if (target == null) {
+            throw new IllegalStateException("World hint has no target to complete on");
+        }
+        target.registerEvent(eventClass, event -> complete());
+        return this;
+    }
+
+    /**
+     * Removes this hint from the world; a no-op if it is not shown.
+     */
+    public void complete() {
+        WorldHintService.get().hide(this);
     }
 
     @Override

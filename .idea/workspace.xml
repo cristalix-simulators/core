@@ -5,22 +5,16 @@
   </component>
   <component name="ChangeListManager">
     <list default="true" id="f0f91ab7-0e0e-4385-aa6f-10466cc5d64a" name="Changes" comment=".">
-      <change beforePath="$PROJECT_DIR$/commons/src/main/java/dev/matswuuu/simulator/i18n/SimulatorI18n.java" beforeDir="false" afterPath="$PROJECT_DIR$/commons/src/main/java/dev/matswuuu/simulator/i18n/SimulatorI18n.java" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/commons/src/main/java/dev/matswuuu/simulator/stat/Stat.java" beforeDir="false" afterPath="$PROJECT_DIR$/commons/src/main/java/dev/matswuuu/simulator/stat/Stat.java" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/commons/src/main/java/dev/matswuuu/simulator/stat/range/StatRange.java" beforeDir="false" afterPath="$PROJECT_DIR$/commons/src/main/java/dev/matswuuu/simulator/stat/range/StatRange.java" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/docs/i18n.md" beforeDir="false" afterPath="$PROJECT_DIR$/docs/i18n.md" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/mod/src/main/java/dev/matswuuu/simulator/element/OrdinalCheckmarkElement.java" beforeDir="false" afterPath="$PROJECT_DIR$/mod/src/main/java/dev/matswuuu/simulator/element/OrdinalCheckmarkElement.java" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/mod/src/main/java/dev/matswuuu/simulator/element/PlaceholderText.java" beforeDir="false" afterPath="$PROJECT_DIR$/mod/src/main/java/dev/matswuuu/simulator/element/PlaceholderText.java" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/mod/src/main/java/dev/matswuuu/simulator/element/donate/DonateModal.java" beforeDir="false" afterPath="$PROJECT_DIR$/mod/src/main/java/dev/matswuuu/simulator/element/donate/DonateModal.java" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/mod/src/main/java/dev/matswuuu/simulator/glossary/GlossaryPreviewElement.java" beforeDir="false" afterPath="$PROJECT_DIR$/mod/src/main/java/dev/matswuuu/simulator/glossary/GlossaryPreviewElement.java" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/mod/src/main/java/dev/matswuuu/simulator/notification/NotificationService.java" beforeDir="false" afterPath="$PROJECT_DIR$/mod/src/main/java/dev/matswuuu/simulator/notification/NotificationService.java" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/mod/src/main/java/dev/matswuuu/simulator/quest/QuestListElement.java" beforeDir="false" afterPath="$PROJECT_DIR$/mod/src/main/java/dev/matswuuu/simulator/quest/QuestListElement.java" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/mod/src/main/java/dev/matswuuu/simulator/rebirth/RebirthMenu.java" beforeDir="false" afterPath="$PROJECT_DIR$/mod/src/main/java/dev/matswuuu/simulator/rebirth/RebirthMenu.java" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/mod/src/main/java/dev/matswuuu/simulator/settings/KeyBind.java" beforeDir="false" afterPath="$PROJECT_DIR$/mod/src/main/java/dev/matswuuu/simulator/settings/KeyBind.java" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/plugin/src/main/java/dev/matswuuu/simulator/booster/handler/GlobalStatBoosterHandler.java" beforeDir="false" afterPath="$PROJECT_DIR$/plugin/src/main/java/dev/matswuuu/simulator/booster/handler/GlobalStatBoosterHandler.java" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/plugin/src/main/java/dev/matswuuu/simulator/event/EventService.java" beforeDir="false" afterPath="$PROJECT_DIR$/plugin/src/main/java/dev/matswuuu/simulator/event/EventService.java" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/plugin/src/main/java/dev/matswuuu/simulator/requirement/handler/ResourceRequirementHandler.java" beforeDir="false" afterPath="$PROJECT_DIR$/plugin/src/main/java/dev/matswuuu/simulator/requirement/handler/ResourceRequirementHandler.java" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/plugin/src/main/java/dev/matswuuu/simulator/requirement/handler/world/TalkWithNpcRequirementHandler.java" beforeDir="false" afterPath="$PROJECT_DIR$/plugin/src/main/java/dev/matswuuu/simulator/requirement/handler/world/TalkWithNpcRequirementHandler.java" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/mod/src/main/java/dev/matswuuu/simulator/visual/hint/WorldHintService.java" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/mod/src/main/java/dev/matswuuu/simulator/SimulatorMod.java" beforeDir="false" afterPath="$PROJECT_DIR$/mod/src/main/java/dev/matswuuu/simulator/SimulatorMod.java" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/mod/src/main/java/dev/matswuuu/simulator/element/menu/AbstractCanvasMenu.java" beforeDir="false" afterPath="$PROJECT_DIR$/mod/src/main/java/dev/matswuuu/simulator/element/menu/AbstractCanvasMenu.java" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/mod/src/main/java/dev/matswuuu/simulator/event/EventMenu.java" beforeDir="false" afterPath="$PROJECT_DIR$/mod/src/main/java/dev/matswuuu/simulator/event/EventMenu.java" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/mod/src/main/java/dev/matswuuu/simulator/tutorial/TutorialHandler.java" beforeDir="false" afterPath="$PROJECT_DIR$/mod/src/main/java/dev/matswuuu/simulator/tutorial/TutorialHandler.java" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/mod/src/main/java/dev/matswuuu/simulator/tutorial/TutorialHintElement.java" beforeDir="false" afterPath="$PROJECT_DIR$/mod/src/main/java/dev/matswuuu/simulator/tutorial/TutorialHintElement.java" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/mod/src/main/java/dev/matswuuu/simulator/tutorial/TutorialMenu.java" beforeDir="false" afterPath="$PROJECT_DIR$/mod/src/main/java/dev/matswuuu/simulator/tutorial/TutorialMenu.java" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/mod/src/main/java/dev/matswuuu/simulator/tutorial/TutorialSequence.java" beforeDir="false" afterPath="$PROJECT_DIR$/mod/src/main/java/dev/matswuuu/simulator/tutorial/TutorialSequence.java" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/mod/src/main/java/dev/matswuuu/simulator/tutorial/TutorialService.java" beforeDir="false" afterPath="$PROJECT_DIR$/mod/src/main/java/dev/matswuuu/simulator/tutorial/TutorialService.java" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/mod/src/main/java/dev/matswuuu/simulator/visual/hint/WorldHintElement.java" beforeDir="false" afterPath="$PROJECT_DIR$/mod/src/main/java/dev/matswuuu/simulator/visual/hint/WorldHintElement.java" afterDir="false" />
     </list>
     <list id="f3985a9a-ffee-4349-9287-021f79a7f1ba" name="trash" comment="" />
     <option name="SHOW_DIALOG" value="false" />
@@ -215,61 +209,61 @@
   </component>
   <component name="NextEditCompletionFeaturesState">
     <decayedCancelled>
-      <entry key="MS100" value="1.0000000000095344" />
-      <entry key="MS500" value="1.0063344227731748" />
-      <entry key="S2" value="1.4485242338961446" />
-      <entry key="S5" value="2.6252731626182735" />
-      <entry key="S10" value="4.041550092041264" />
-      <entry key="S30" value="6.162181930712892" />
-      <entry key="S60" value="7.017229496051972" />
-      <entry key="M2" value="7.679214253122586" />
-      <entry key="M5" value="9.429499357800468" />
-      <entry key="M10" value="12.918161824232335" />
-      <entry key="M15" value="15.602039213653278" />
-      <entry key="M30" value="20.185335036972553" />
-      <entry key="H1" value="26.81681754211611" />
-      <entry key="H2" value="44.947347099454205" />
-      <entry key="H4" value="98.69715961030369" />
-      <entry key="D1" value="701.5618157662401" />
-      <entry key="W1" value="3589.798391916427" />
+      <entry key="MS100" value="4.748108339753973E-9" />
+      <entry key="MS500" value="0.021642335439233194" />
+      <entry key="S2" value="0.38355357142431346" />
+      <entry key="S5" value="0.6816013036412538" />
+      <entry key="S10" value="0.8255914871419483" />
+      <entry key="S30" value="0.9381128151982918" />
+      <entry key="S60" value="0.9685622412619087" />
+      <entry key="M2" value="0.9841555980950922" />
+      <entry key="M5" value="0.9936318605808528" />
+      <entry key="M10" value="0.9970790702074527" />
+      <entry key="M15" value="1.0097680262280655" />
+      <entry key="M30" value="1.565085318945375" />
+      <entry key="H1" value="5.543957216675107" />
+      <entry key="H2" value="19.564587034057563" />
+      <entry key="H4" value="64.36270965608146" />
+      <entry key="D1" value="652.431567589559" />
+      <entry key="W1" value="3553.245027570462" />
     </decayedCancelled>
     <decayedSelected>
-      <entry key="MS100" value="3.3453435616620186E-16" />
-      <entry key="MS500" value="0.0010009326770557211" />
-      <entry key="S2" value="0.29859624513351707" />
-      <entry key="S5" value="1.2025538745897246" />
-      <entry key="S10" value="2.2497473252565627" />
-      <entry key="S30" value="3.7460838504667335" />
-      <entry key="S60" value="4.3664389448844005" />
-      <entry key="M2" value="5.0099306310291025" />
-      <entry key="M5" value="7.318109497612906" />
-      <entry key="M10" value="11.868585088808826" />
-      <entry key="M15" value="15.24645509005411" />
-      <entry key="M30" value="20.86467536731167" />
-      <entry key="H1" value="28.605276289428474" />
-      <entry key="H2" value="48.508521040583545" />
-      <entry key="H4" value="104.8336498145178" />
-      <entry key="D1" value="738.8234469609715" />
-      <entry key="W1" value="5099.816781607084" />
+      <entry key="MS100" value="1.00000000000007" />
+      <entry key="MS500" value="1.0023388255949588" />
+      <entry key="S2" value="1.2199122689806088" />
+      <entry key="S5" value="1.5456319385274675" />
+      <entry key="S10" value="1.7386690337142863" />
+      <entry key="S30" value="1.9059351625132936" />
+      <entry key="S60" value="2.0135940990334777" />
+      <entry key="M2" value="2.329543480585105" />
+      <entry key="M5" value="2.9909882959787453" />
+      <entry key="M10" value="3.4102076327796866" />
+      <entry key="M15" value="3.597951760094668" />
+      <entry key="M30" value="4.423292465640047" />
+      <entry key="H1" value="9.065717379232389" />
+      <entry key="H2" value="24.773330023445823" />
+      <entry key="H4" value="72.52016757894457" />
+      <entry key="D1" value="691.8347247772659" />
+      <entry key="W1" value="5052.029080114755" />
     </decayedSelected>
     <decayedShown>
-      <entry key="MS100" value="0.07856333590777506" />
-      <entry key="MS500" value="0.604390936205077" />
-      <entry key="S2" value="1.494599259461142" />
-      <entry key="S5" value="3.5876288648662853" />
-      <entry key="S10" value="6.100592215775052" />
-      <entry key="S30" value="9.813892372543583" />
-      <entry key="S60" value="11.330121780294" />
-      <entry key="M2" value="12.658451543423997" />
-      <entry key="M5" value="16.728140049193833" />
-      <entry key="M10" value="24.768889723697228" />
-      <entry key="M15" value="30.83236190577226" />
-      <entry key="M30" value="41.0383198974576" />
-      <entry key="H1" value="55.4134720531093" />
-      <entry key="H2" value="93.44760507341181" />
-      <entry key="H4" value="203.52171232350423" />
-      <entry key="D1" value="1440.3765000824958" />
-      <entry key="W1" value="8689.607421165798" />
+      <entry key="MS100" value="3.2300783323597666E-6" />
+      <entry key="MS500" value="0.08481540572264615" />
+      <entry key="S2" value="0.9565717239238997" />
+      <entry key="S5" value="1.8479923026802665" />
+      <entry key="S10" value="2.343907035483081" />
+      <entry key="S30" value="2.762244824093378" />
+      <entry key="S60" value="2.9391662351238685" />
+      <entry key="M2" value="3.2896344062974046" />
+      <entry key="M5" value="3.9728988195467476" />
+      <entry key="M10" value="4.400764826290335" />
+      <entry key="M15" value="4.6031753608426715" />
+      <entry key="M30" value="5.985667396763418" />
+      <entry key="H1" value="14.606965765804764" />
+      <entry key="H2" value="44.333857336069265" />
+      <entry key="H4" value="136.87670261925427" />
+      <entry key="D1" value="1344.2580952951714" />
+      <entry key="W1" value="8605.26642805645" />
     </decayedShown>
   </component>
   <component name="ProblemsViewState">

@@ -13,6 +13,11 @@ public class TutorialSequence {
 
     private int currentIndex = -1;
     private long nextClick;
+    /**
+     * Set while the player replays the guide from the tutorial button: every hint is then
+     * dismissed by any click, whatever its {@link TutorialHintElement#isRequired()} says.
+     */
+    private boolean replay;
 
     public TutorialSequence(String id, List<TutorialHintElement> hints) {
         this.id = id;
@@ -26,6 +31,7 @@ public class TutorialSequence {
 
     private void update() {
         for (TutorialHintElement hint : hints) {
+            hint.setSequence(this);
             hint.setActive(false);
         }
     }
@@ -71,6 +77,44 @@ public class TutorialSequence {
 
     public void next() {
         next(currentIndex);
+    }
+
+    /**
+     * Shows the sequence from its first hint, dropping wherever a previous run stopped.
+     */
+    public void restart() {
+        replay = false;
+        next(-1);
+    }
+
+    /**
+     * Shows the sequence from its first hint with every hint treated as optional.
+     */
+    public void replay() {
+        replay = true;
+        next(-1);
+    }
+
+    /**
+     * Whether the shown hint waits for its action instead of being dismissed by any click.
+     */
+    public boolean isCurrentRequired() {
+        TutorialHintElement current = getCurrent();
+        return !replay && current != null && current.isActive() && current.isRequired();
+    }
+
+    void complete(TutorialHintElement hint) {
+        if (getCurrent() == hint) {
+            next();
+        }
+    }
+
+    /**
+     * Whether a click should be swallowed: a required hint is shown and the cursor is
+     * outside the element it highlights.
+     */
+    public boolean isBlockingClick() {
+        return isCurrentRequired() && !getCurrent().isTargetHovered();
     }
 
 }

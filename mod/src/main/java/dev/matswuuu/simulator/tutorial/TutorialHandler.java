@@ -15,9 +15,14 @@ public interface TutorialHandler {
         if (tutorialSequence == null) return;
 
         TutorialHintElement current = tutorialSequence.getCurrent();
-        if (current != null) {
+        if (current != null && !tutorialSequence.isCurrentRequired()) {
             tutorialSequence.next();
         }
+    }
+
+    default boolean isTutorialBlockingClick() {
+        TutorialSequence tutorialSequence = getTutorialSequence();
+        return tutorialSequence != null && tutorialSequence.isBlockingClick();
     }
 
     default boolean tryOpenTutorial() {

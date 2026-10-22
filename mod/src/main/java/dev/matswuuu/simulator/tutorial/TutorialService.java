@@ -84,7 +84,7 @@ public class TutorialService implements Bean {
                 open(topicId, true);
             }
             if (tutorialSequence != null) {
-                tutorialSequence.next(-1);
+                tutorialSequence.replay();
             }
         });
         return button;

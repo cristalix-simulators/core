@@ -175,7 +175,10 @@ public class EventMenu extends AbstractMenu {
 
         int maxLines = 1;
         for (EventMenuPayload.EventInfo info : events) {
-            List<String> lines = TextUtil.wrapMessageIntoLines(info.getDescription(), DESCRIPTION_WRAP_WIDTH);
+            List<String> lines = TextUtil.wrapMessageIntoLines(
+                    TextUtil.getLocalizedText(info.getDescription()),
+                    DESCRIPTION_WRAP_WIDTH
+            );
             maxLines = Math.max(maxLines, lines.size());
         }
         descriptionLayout.setSize(new V3(622, maxLines * DESCRIPTION_LINE_HEIGHT + (maxLines - 1) * DESCRIPTION_LINE_SPACING + 28));
@@ -194,7 +197,10 @@ public class EventMenu extends AbstractMenu {
 
     private void showEvent(EventMenuPayload.EventInfo info) {
         nameText.setValue(info.getDisplayName());
-        descriptionText.setValue(TextUtil.wrapMessageIntoLines(info.getDescription(), DESCRIPTION_WRAP_WIDTH));
+        descriptionText.setValue(TextUtil.wrapMessageIntoLines(
+                TextUtil.getLocalizedText(info.getDescription()),
+                DESCRIPTION_WRAP_WIDTH
+        ));
         SimulatorTexture.setTexture(previewImage, info.getPreviewTexture());
         tagsLayout.clearChildren();
         info.getTags().stream()

@@ -118,6 +118,7 @@ public abstract class AbstractCanvasMenu<
 
     @Override
     public boolean mouseClick(InteractionManager interactionManager, int mouse) {
+        if (isTutorialBlockingClick()) return true;
         onMouseClick();
         return super.mouseClick(interactionManager, mouse);
     }
@@ -137,7 +138,7 @@ public abstract class AbstractCanvasMenu<
         errorModal.closeInstant();
 
         if (tryOpenTutorial()) {
-            tutorialSequence.next();
+            tutorialSequence.restart();
         }
     }
 

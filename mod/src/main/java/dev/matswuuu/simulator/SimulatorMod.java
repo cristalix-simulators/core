@@ -40,6 +40,7 @@ import dev.matswuuu.simulator.visual.display.item.ItemDisplay;
 import dev.matswuuu.simulator.visual.display.texture.TextureDisplay;
 import dev.matswuuu.simulator.visual.donate.DonateButtonData;
 import dev.matswuuu.simulator.visual.donate.DonateButtonManager;
+import dev.matswuuu.simulator.visual.hint.WorldHintService;
 import dev.matswuuu.simulator.visual.text.WorldTextData;
 import dev.matswuuu.simulator.visual.text.WorldTextManager;
 import dev.matswuuu.simulator.visual.tutorial.TutorialButtonData;
@@ -85,6 +86,7 @@ public abstract class SimulatorMod extends Mod {
         MessageUtils.registerDeserializer(WorldEntity.REGISTRY);
 
         registerBean(new TutorialService());
+        registerBean(new WorldHintService());
         VisualObjectService visualObjectService = registerBean(new VisualObjectService());
         DonateButtonManager donateButtonManager = registerBean(new DonateButtonManager());
         WorldTextManager worldTextManager = registerBean(new WorldTextManager());
