@@ -10,7 +10,7 @@ import java.util.regex.Pattern;
 
 public class PlaceholderText extends Text {
 
-    private static final Pattern BIND_PATTERN = Pattern.compile("%bind:(.*?)%");
+    private static final Pattern BIND_PATTERN = Pattern.compile("\\$bind:(.*?)\\$");
 
     private static final TextFormatter BIND_FORMATTER = (string) -> {
         Matcher matcher = BIND_PATTERN.matcher(string);

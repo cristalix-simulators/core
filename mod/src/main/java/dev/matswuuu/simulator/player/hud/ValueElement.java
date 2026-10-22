@@ -8,6 +8,7 @@ import gg.cristalix.enginex.element.Text;
 import gg.cristalix.enginex.element.carved.CarvedRectangle;
 import gg.cristalix.enginex.math.Relative;
 import gg.cristalix.enginex.math.V3;
+import gg.cristalix.enginex.util.TextUtil;
 import lombok.Getter;
 import lombok.Setter;
 
@@ -84,7 +85,7 @@ public class ValueElement<T> extends CarvedRectangle {
     }
 
     public String formatValue(String value) {
-        return valueEmoji + " " + value;
+        return valueEmoji + " " + TextUtil.getLocalizedText(value);
     }
 
     public void updateValue(String value) {

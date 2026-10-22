@@ -27,6 +27,7 @@ import gg.cristalix.enginex.event.element.ButtonLeftActionEvent;
 import gg.cristalix.enginex.event.input.MouseLeftReleaseEvent;
 import gg.cristalix.enginex.math.Relative;
 import gg.cristalix.enginex.math.V3;
+import gg.cristalix.enginex.util.TextUtil;
 
 import java.util.List;
 
@@ -217,7 +218,7 @@ public class GuideMenu extends AbstractMenu {
 
         relativeTutorialsLayout.clearChildren();
         stage.getRelativeTutorials().forEach((topicId, title) -> {
-            Text titleText = new Text("\uE3F9 " + title)
+            Text titleText = new Text("\uE3F9 " + TextUtil.getLocalizedText(title))
                     .setTooltip(SimulatorI18n.of(SimulatorI18n.GUIDE_OPEN_DETAILS));
             titleText.registerEvent(HoverEvent.class, event ->
                 SimpleAnimation.playColor(
