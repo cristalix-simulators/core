@@ -120,39 +120,34 @@ public abstract class SimulatorMod extends Mod {
         visualObjectService.registerManager(worldDisplayManager);
     }
 
-    private static String localized(String key) {
-        return Enginex.getClientApi().languageManager().getCurrentLocale()
-                .formatMessage(SimulatorI18n.of(key));
-    }
-
     protected void registerBinds() {
         OPEN_INVENTORY = KeyBind.of(
-                localized(SimulatorI18n.MENU_KEYBIND_INVENTORY),
+                SimulatorI18n.MENU_KEYBIND_INVENTORY,
                 Keyboard.KEY_E,
                 () -> getBean(InventoryMenuManager.class).open(Enginex.getPlayer().getUniqueID())
         );
         OPEN_WORLD_TELEPORT = KeyBind.of(
-                localized(SimulatorI18n.MENU_KEYBIND_WORLD_TELEPORT),
+                SimulatorI18n.MENU_KEYBIND_WORLD_TELEPORT,
                 Keyboard.KEY_Q,
                 () -> Enginex.getChat().sendChatMessage("/worlds")
         );
         OPEN_GUIDE = KeyBind.of(
-                localized(SimulatorI18n.MENU_KEYBIND_GUIDE),
+                SimulatorI18n.MENU_KEYBIND_GUIDE,
                 Keyboard.KEY_G,
                 () -> Enginex.getChat().sendChatMessage("/guide menu")
         );
         OPEN_BATTLE_PASS = KeyBind.of(
-                localized(SimulatorI18n.MENU_KEYBIND_BATTLE_PASS),
+                SimulatorI18n.MENU_KEYBIND_BATTLE_PASS,
                 Keyboard.KEY_B,
                 () -> Enginex.getChat().sendChatMessage("/bp")
         );
         TELEPORT_TO_SPAWN = KeyBind.of(
-                localized(SimulatorI18n.MENU_KEYBIND_TELEPORT_TO_SPAWN),
+                SimulatorI18n.MENU_KEYBIND_TELEPORT_TO_SPAWN,
                 Keyboard.KEY_Y,
                 () -> Enginex.getChat().sendChatMessage("/world")
         );
         HIDE_PLAYERS = KeyBind.of(
-                localized(SimulatorI18n.MENU_KEYBIND_HIDE_PLAYERS),
+                SimulatorI18n.MENU_KEYBIND_HIDE_PLAYERS,
                 Keyboard.KEY_H,
                 () -> MessageService.get().sendAndAwait(
                         "sim:pla-set-req",

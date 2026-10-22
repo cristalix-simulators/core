@@ -113,8 +113,7 @@ public abstract class Mod extends JavaMod {
                     .writeString("simulator-mod")
                     .send("sim:mod-loaded");
         } catch (Exception e) {
-            Enginex.sendChatMessage(Enginex.getClientApi().languageManager().getCurrentLocale()
-                    .formatMessage(SimulatorI18n.of(SimulatorI18n.MOD_LOAD_ERROR)));
+            Enginex.sendChatMessage(SimulatorI18n.MOD_LOAD_ERROR);
             LoggerUtils.error("Unexpected error occurred during mod load", e);
         }
     }
