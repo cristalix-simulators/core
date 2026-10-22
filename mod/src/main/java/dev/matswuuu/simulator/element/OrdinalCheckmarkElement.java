@@ -6,6 +6,7 @@ import gg.cristalix.enginex.element.carved.CarvedRectangle;
 import gg.cristalix.enginex.event.input.MouseLeftClickEvent;
 import gg.cristalix.enginex.math.Relative;
 import gg.cristalix.enginex.math.V3;
+import gg.cristalix.enginex.util.TextUtil;
 import lombok.Getter;
 
 import java.util.function.Consumer;
@@ -91,7 +92,7 @@ public class OrdinalCheckmarkElement extends CarvedRectangle {
         if (detail == null || detail.isEmpty()) {
             setTooltip(this.label);
         } else {
-            setTooltip(this.label + " " + detail);
+            setTooltip(TextUtil.getLocalizedText(this.label) + " " + TextUtil.getLocalizedText(detail));
         }
         updateVisuals();
         return this;

@@ -108,7 +108,7 @@ public class GlobalStatBoosterHandler extends StatBoosterHandler {
     }
 
     private void sendBoosterTitle(Collection<Player> players, Booster booster, String playerName) {
-        String title = "§a%s".formatted(booster.getLocalizedName());
+        String title = SimulatorI18n.of(SimulatorI18n.BOOSTER_THANK_TITLE, booster.getLocalizedName());
         String subtitle = SimulatorI18n.of(SimulatorI18n.BOOSTER_THANK_SUBTITLE, playerName);
         ItemStack itemStack = gameObjectService.<BoosterItem, BoosterItemDefinition>getDefinition(booster.getName())
                 .map(definition -> definition.getItemDisplay().<ItemStack>getItem())

@@ -75,6 +75,7 @@ public final class SimulatorI18n {
     public static final String PERK_VIP_EXPIRES = "i18n.simulator.common.perk.vip_expires";
     public static final String BOOSTER_DURATION = "i18n.simulator.common.booster.duration";
     public static final String STAT_RANGE = "i18n.simulator.common.stat.range";
+    public static final String STAT_WITH_NAME = "i18n.simulator.common.stat.with_name";
     public static final String PROGRESS_COMPLETE = "i18n.simulator.common.progress.complete";
     public static final String PROGRESS_INCOMPLETE = "i18n.simulator.common.progress.incomplete";
 
@@ -140,6 +141,7 @@ public final class SimulatorI18n {
     public static final String BOOSTER_LOCAL_STARTED = "i18n.simulator.booster.local_started";
     public static final String BOOSTER_ENDED = "i18n.simulator.booster.ended";
     public static final String BOOSTER_EXTENDED = "i18n.simulator.booster.extended";
+    public static final String BOOSTER_THANK_TITLE = "i18n.simulator.booster.thank_title";
     public static final String BOOSTER_THANK_SUBTITLE = "i18n.simulator.booster.thank_subtitle";
     // Chat
     public static final String CHAT_ALERT_PREFIX = "i18n.simulator.chat.alert_prefix";
@@ -180,6 +182,7 @@ public final class SimulatorI18n {
     public static final String EVENT_ALREADY_RUNNING = "i18n.simulator.event.already_running";
     public static final String EVENT_WORLDTEXT_ACTIVE = "i18n.simulator.event.worldtext.active";
     public static final String EVENT_WORLDTEXT_NEXT = "i18n.simulator.event.worldtext.next";
+    public static final String EVENT_ANNOUNCE_TITLE = "i18n.simulator.event.announce.title";
     public static final String EVENT_ANNOUNCE_SUBTITLE = "i18n.simulator.event.announce.subtitle";
     public static final String EVENT_REGISTRATION_CLOSED = "i18n.simulator.event.registration.closed";
     public static final String EVENT_REGISTRATION_SUCCESS = "i18n.simulator.event.registration.success";
@@ -218,6 +221,8 @@ public final class SimulatorI18n {
     public static final String REQUIREMENT_OPEN_LOOT_BOX = "i18n.simulator.requirement.open_loot_box";
     public static final String REQUIREMENT_GO_TO_POINT = "i18n.simulator.requirement.go_to_point";
     public static final String REQUIREMENT_TALK_WITH_NPC = "i18n.simulator.requirement.talk_with_npc";
+    public static final String REQUIREMENT_TALK_WITH_NPC_NAME = "i18n.simulator.requirement.talk_with_npc_name";
+    public static final String REQUIREMENT_RESOURCE = "i18n.simulator.requirement.resource";
     public static final String REQUIREMENT_TELEPORT_TO_WORLD = "i18n.simulator.requirement.teleport_to_world";
     public static final String REQUIREMENT_WORLD = "i18n.simulator.requirement.world";
     // Shop

@@ -22,6 +22,7 @@ import gg.cristalix.enginex.event.element.LayoutRescaleEvent;
 import gg.cristalix.enginex.math.Relative;
 import gg.cristalix.enginex.math.V3;
 
+import gg.cristalix.enginex.util.TextUtil;
 import java.util.concurrent.TimeUnit;
 
 public class RebirthMenu extends AbstractMenu {
@@ -106,7 +107,7 @@ public class RebirthMenu extends AbstractMenu {
 
     private VerticalLayout createRequirement(String displayName, boolean completed) {
         String emoji = completed ? "\uE0EB" : "\uE0EC";
-        Text textElement = new Text(emoji + " " + displayName);
+        Text textElement = new Text(emoji + " " + TextUtil.getLocalizedText(displayName));
         return new VerticalLayout()
                 .setInset(6)
                 .setCarveSize(2)

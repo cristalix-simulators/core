@@ -58,6 +58,10 @@ public class KeyBind {
     public static String getDisplayString(String description) {
         SettingsManager settingsManager = Enginex.getClientApi().settingsManager();
         KeyBinding keyBinding = settingsManager.getBindingByName(description);
+        if (keyBinding == null && !description.startsWith("i18n.")) {
+            keyBinding = settingsManager.getBindingByName("i18n." + description);
+        }
+
         return keyBinding == null ? "null" : getDisplayString(keyBinding);
     }
 

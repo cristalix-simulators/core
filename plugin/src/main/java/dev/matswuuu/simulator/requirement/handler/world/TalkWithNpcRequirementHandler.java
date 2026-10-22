@@ -42,7 +42,7 @@ public class TalkWithNpcRequirementHandler
             VanillaDialogProperties vanillaDialog = requirement.getVanillaDialog();
             Color speakerColor = vanillaDialog.getSpeakerColor();
             String nameColor = speakerColor == null ? "" : "¨" + speakerColor.getHexRGB();
-            npcName = nameColor + vanillaDialog.getSpeakerName();
+            npcName = SimulatorI18n.of(SimulatorI18n.REQUIREMENT_TALK_WITH_NPC_NAME, nameColor, vanillaDialog.getSpeakerName());
         }
 
         return RequirementDescription.builder()

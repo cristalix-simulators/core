@@ -1,6 +1,7 @@
 package dev.matswuuu.simulator.stat.range;
 
 import dev.matswuuu.simulator.TypeRegistry;
+import dev.matswuuu.simulator.i18n.SimulatorI18n;
 import dev.matswuuu.simulator.random.DoubleRange;
 import dev.matswuuu.simulator.stat.FlatStat;
 import dev.matswuuu.simulator.stat.PercentStat;
@@ -42,7 +43,7 @@ public abstract class StatRange<T extends Stat> {
     }
 
     public String getWithName() {
-        return displayName + " " + getDisplayValue();
+        return SimulatorI18n.of(SimulatorI18n.STAT_WITH_NAME, displayName, getDisplayValue());
     }
 
     protected double rollValue(double qualityFraction) {

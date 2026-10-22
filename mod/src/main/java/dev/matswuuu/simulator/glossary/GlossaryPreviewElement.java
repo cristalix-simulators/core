@@ -16,6 +16,7 @@ import gg.cristalix.enginex.element.button.Button;
 import gg.cristalix.enginex.element.layout.type.VerticalLayout;
 import gg.cristalix.enginex.math.Relative;
 import gg.cristalix.enginex.math.V3;
+import gg.cristalix.enginex.util.TextUtil;
 import lombok.Getter;
 
 public class GlossaryPreviewElement extends Button {
@@ -43,7 +44,7 @@ public class GlossaryPreviewElement extends Button {
         Text nameText = new Text(available ? objectData.getDisplayName() : SimulatorI18n.of(SimulatorI18n.COMMON_UNAVAILABLE))
                 .setFont(Font.MINECRAFT_FIVE)
                 .setScale(1.16);
-        Text locationText = new Text(available ? "§7" + location : "");
+        Text locationText = new Text(available ? "§7" + TextUtil.getLocalizedText(location) : "");
 
         Rarity rarity = objectData.getRarity();
         if (rarity != null) {

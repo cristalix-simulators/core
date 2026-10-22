@@ -16,6 +16,7 @@ import gg.cristalix.enginex.element.carved.Payment;
 import gg.cristalix.enginex.event.input.MouseLeftClickEvent;
 import gg.cristalix.enginex.sound.Sound;
 import gg.cristalix.enginex.sound.SoundPlayer;
+import gg.cristalix.enginex.util.TextUtil;
 import lombok.Getter;
 import lombok.Setter;
 
@@ -126,7 +127,7 @@ public class DonateModal extends AbstractModal {
             String errorMessage = response.getErrorMessage();
             if (errorMessage != null && !errorMessage.isEmpty()) {
                 closeInstant();
-                ((AbstractMenu) getScreen()).raiseError("§c" + errorMessage);
+                ((AbstractMenu) getScreen()).raiseError("§c" + TextUtil.getLocalizedText(errorMessage));
                 return;
             }
 

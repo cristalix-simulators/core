@@ -236,7 +236,7 @@ public class EventService {
     private void announceEventStart(EventProperties eventProperties) {
         ItemTitle itemTitle = ItemTitle.builder()
                 .itemStack(eventProperties.getTitleItemStack().getItemStack())
-                .title("§e" + eventProperties.getDisplayName())
+                .title(SimulatorI18n.of(SimulatorI18n.EVENT_ANNOUNCE_TITLE, eventProperties.getDisplayName()))
                 .subTitle(SimulatorI18n.of(SimulatorI18n.EVENT_ANNOUNCE_SUBTITLE))
                 .build();
         Wada.get().getAlertManager().sendItemTitle(itemTitle, Bukkit.getOnlinePlayers());

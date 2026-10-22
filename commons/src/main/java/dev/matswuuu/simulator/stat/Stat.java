@@ -1,6 +1,7 @@
 package dev.matswuuu.simulator.stat;
 
 import dev.matswuuu.simulator.TypeRegistry;
+import dev.matswuuu.simulator.i18n.SimulatorI18n;
 import dev.matswuuu.simulator.number.BigNumber;
 import dev.matswuuu.simulator.visual.display.text.TextDisplay;
 import dev.matswuuu.simulator.visual.display.texture.TextureDisplay;
@@ -76,7 +77,7 @@ public abstract class Stat implements Comparable<Stat> {
     }
 
     public String getWithName() {
-        return displayName + " " + getColor() + getDisplayValue() + "§r";
+        return SimulatorI18n.of(SimulatorI18n.STAT_WITH_NAME, displayName, getColor() + getDisplayValue());
     }
 
 }
