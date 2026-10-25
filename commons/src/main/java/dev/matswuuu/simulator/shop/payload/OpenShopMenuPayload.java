@@ -20,5 +20,6 @@ public class OpenShopMenuPayload {
     private Shop shop;
     private Collection<GameResource> playerResources;
     private Map<String, BigNumber> boughtProducts;
+    private Map<String, BigNumber> maxQuantities;
 
 }

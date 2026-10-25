@@ -11,6 +11,7 @@ import dev.matswuuu.simulator.requirement.config.BuyShopProductRequirement;
 import dev.matswuuu.simulator.notification.NotificationService;
 import dev.matswuuu.simulator.number.BigNumber;
 import dev.matswuuu.simulator.player.SimulatorPlayer;
+import dev.matswuuu.simulator.player.SimulatorPlayerInventory;
 import dev.matswuuu.simulator.player.SimulatorPlayerService;
 import dev.matswuuu.simulator.requirement.listener.RequirementListener;
 import dev.matswuuu.simulator.requirement.RequirementService;
@@ -149,6 +150,55 @@ public class ShopService {
         NotificationService.success(simulatorPlayer,
                 SimulatorI18n.SHOP_PURCHASE_SUCCESS, gameObject.getDisplayName());
         return CompletableFuture.completedFuture("");
+    }
+
+    public BigNumber getMaxQuantity(SimulatorPlayer simulatorPlayer,
+                                    Collection<GameResource> playerResources,
+                                    ShopProduct product,
+                                    BigNumber boughtQuantity) {
+        BigNumber max = null;
+
+        for (GameResource priceResource : product.getResourcePrice()) {
+            GameResource resource = playerResources.stream()
+                    .filter(candidate -> Objects.equals(candidate.getName(), priceResource.getName()))
+                    .findFirst()
+                    .orElse(null);
+            if (resource == null) return BigNumber.ZERO;
+
+            BigNumber affordable = resource.getValue()
+                    .divide(priceResource.getValue())
+                    .floor();
+            max = min(max, affordable);
+        }
+
+        BigNumber quantity = product.getQuantity();
+        BigNumber limit = product.getLimit();
+        if (limit != null && limit.greaterThan(0)) {
+            BigNumber bought = boughtQuantity == null ? BigNumber.ZERO : boughtQuantity;
+            max = min(max, byQuantity(limit.subtract(bought), quantity));
+        }
+
+        GameObject gameObject = product.getGameObject();
+        SimulatorPlayerInventory inventory = simulatorPlayer.getInventory();
+        // Resources are credited past the inventory, so only stored items are capped by its limits
+        if (!(gameObject instanceof GameResource)
+                && !inventory.getUnlimitedItems().contains(gameObject.getName())) {
+            long freeSpace = inventory.getLimit(gameObject) - inventory.countItem(gameObject);
+            max = min(max, byQuantity(new BigNumber(freeSpace), quantity));
+        }
+
+        return max == null ? BigNumber.ZERO : max;
+    }
+
+    private BigNumber byQuantity(BigNumber available, BigNumber quantity) {
+        BigNumber amount = quantity != null && quantity.greaterThan(0)
+                ? available.divide(quantity).floor()
+                : available;
+        return amount.lessThan(0) ? BigNumber.ZERO : amount;
+    }
+
+    private BigNumber min(BigNumber current, BigNumber candidate) {
+        return current == null || candidate.lessThan(current) ? candidate : current;
     }
 
     @SuppressWarnings({"rawtypes", "unchecked"})

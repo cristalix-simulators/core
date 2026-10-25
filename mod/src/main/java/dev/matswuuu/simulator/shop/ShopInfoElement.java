@@ -16,7 +16,6 @@ import gg.cristalix.enginex.math.V3;
 import lombok.Setter;
 
 import java.util.Collection;
-import java.util.Objects;
 
 public abstract class ShopInfoElement extends Container {
 
@@ -76,62 +75,20 @@ public abstract class ShopInfoElement extends Container {
                 ? ShopProductState.CAN_BUY : ShopProductState.NOT_ENOUGH_RESOURCES;
     }
 
-    public void updateState(Collection<GameResource> playerResources, ShopProduct product) {
-        updateState(playerResources, product, null);
-    }
-
     public void updateState(Collection<GameResource> playerResources,
                             ShopProduct product,
-                            BigNumber boughtQuantity) {
+                            BigNumber boughtQuantity,
+                            BigNumber maxQuantity) {
         ShopProductState state = getState(playerResources, product, boughtQuantity);
         buyButton.setButtonColorInstant(state.getButtonColor());
         buyButton.setText(state.getText());
         buyButton.setActiveInstant(state.isActive());
 
-        BigNumber max = resolveMaxQuantity(playerResources, product, boughtQuantity);
+        BigNumber max = maxQuantity == null ? BigNumber.ZERO : maxQuantity;
         amountInput.setAmount(new BigNumber(1));
         amountInput.setMin(new BigNumber(1));
         amountInput.setMax(max);
         amountInput.setEnabled(max.greaterThan(1));
-    }
-
-    private BigNumber resolveMaxQuantity(Collection<GameResource> playerResources,
-                                         ShopProduct product,
-                                         BigNumber boughtQuantity) {
-        BigNumber max = null;
-
-        for (GameResource priceResource : product.getResourcePrice()) {
-            GameResource resource = playerResources.stream()
-                    .filter(candidate -> Objects.equals(candidate.getName(), priceResource.getName()))
-                    .findFirst()
-                    .orElse(null);
-            if (resource == null) return BigNumber.ZERO;
-
-            BigNumber affordable = resource.getValue()
-                    .divide(priceResource.getValue())
-                    .floor();
-            if (max == null || affordable.lessThan(max)) {
-                max = affordable;
-            }
-        }
-
-        BigNumber limit = product.getLimit();
-        if (limit != null && limit.greaterThan(0)) {
-            BigNumber quantity = product.getQuantity();
-            BigNumber bought = boughtQuantity == null ? BigNumber.ZERO : boughtQuantity;
-            BigNumber remaining = limit.subtract(bought);
-            BigNumber byLimit = quantity != null && quantity.greaterThan(0)
-                    ? remaining.divide(quantity).floor()
-                    : remaining;
-            if (byLimit.lessThan(0)) {
-                byLimit = BigNumber.ZERO;
-            }
-            if (max == null || byLimit.lessThan(max)) {
-                max = byLimit;
-            }
-        }
-
-        return max == null ? BigNumber.ZERO : max;
     }
 
 }

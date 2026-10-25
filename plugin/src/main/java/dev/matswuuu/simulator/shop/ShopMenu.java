@@ -4,12 +4,14 @@ import dev.matswuuu.message.MessageService;
 import dev.matswuuu.simulator.game.resource.GameResource;
 import dev.matswuuu.simulator.i18n.SimulatorI18n;
 import dev.matswuuu.simulator.menu.MenuService;
+import dev.matswuuu.simulator.number.BigNumber;
 import dev.matswuuu.simulator.player.SimulatorPlayer;
 import dev.matswuuu.simulator.shop.payload.BuyShopProductPayload;
 import dev.matswuuu.simulator.shop.payload.OpenShopMenuPayload;
 import lombok.extern.slf4j.Slf4j;
 import org.bukkit.entity.Player;
 
+import java.util.HashMap;
 import java.util.Map;
 import java.util.Set;
 import java.util.stream.Collectors;
@@ -45,10 +47,21 @@ public class ShopMenu {
                 .filter(resource -> shop.getPaymentResources().contains(resource.getName()))
                 .collect(Collectors.toSet());
 
+        PlayerShopStore shopStore = simulatorPlayer.getShopStore();
+        Map<String, BigNumber> maxQuantities = new HashMap<>();
+        for (ShopCategory category : shop.getCategories()) {
+            for (ShopProduct product : category.getProducts()) {
+                String productId = PlayerShopStore.key(shop.getId(), product.getGameObject().getName());
+                maxQuantities.put(productId,
+                        shopService.getMaxQuantity(simulatorPlayer, resources, product, shopStore.getBought(productId)));
+            }
+        }
+
         var payload = new OpenShopMenuPayload(
                 shop,
                 resources,
-                Map.copyOf(simulatorPlayer.getShopStore().getBoughtProducts())
+                Map.copyOf(shopStore.getBoughtProducts()),
+                maxQuantities
         );
         messageService.send(simulatorPlayer.getPlayer(), OpenShopMenuPayload.CHANNEL, payload);
     }
