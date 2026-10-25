@@ -79,12 +79,16 @@ public abstract class ShopInfoElement extends Container {
                             ShopProduct product,
                             BigNumber boughtQuantity,
                             BigNumber maxQuantity) {
+        BigNumber max = maxQuantity == null ? BigNumber.ZERO : maxQuantity;
         ShopProductState state = getState(playerResources, product, boughtQuantity);
+        // Affordable and within the purchase limit, so the only cap left is the server's inventory limit
+        if (state == ShopProductState.CAN_BUY && max.lessThan(1)) {
+            state = ShopProductState.INVENTORY_FULL;
+        }
         buyButton.setButtonColorInstant(state.getButtonColor());
         buyButton.setText(state.getText());
         buyButton.setActiveInstant(state.isActive());
 
-        BigNumber max = maxQuantity == null ? BigNumber.ZERO : maxQuantity;
         amountInput.setAmount(new BigNumber(1));
         amountInput.setMin(new BigNumber(1));
         amountInput.setMax(max);
