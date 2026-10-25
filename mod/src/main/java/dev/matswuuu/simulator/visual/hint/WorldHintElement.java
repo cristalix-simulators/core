@@ -8,10 +8,13 @@ import dev.xdark.clientapi.render.DefaultVertexFormats;
 import dev.xdark.clientapi.render.Tessellator;
 import gg.cristalix.enginex.Enginex;
 import gg.cristalix.enginex.color.Color;
+import gg.cristalix.enginex.color.util.ColorUtil;
 import gg.cristalix.enginex.element.AbstractElement;
 import gg.cristalix.enginex.element.Text;
 import gg.cristalix.enginex.event.AbstractEvent;
+import gg.cristalix.enginex.event.HoverEvent;
 import gg.cristalix.enginex.event.tick.PreTransformEvent;
+import gg.cristalix.enginex.manager.InteractionManager;
 import gg.cristalix.enginex.math.V3;
 import lombok.Getter;
 import lombok.Setter;
@@ -19,10 +22,19 @@ import org.lwjgl.opengl.GL11;
 
 public class WorldHintElement extends AbstractElement<WorldHintElement> {
 
-    private static final double PULSE_DURATION = 2.0;
-    private static final float LINE_WIDTH = 2.0f;
+    private static final double PULSE_DURATION = 2;
+    private static final float LINE_WIDTH = 3;
+    private static final double TEXT_MARGIN = 2;
+    private static final double HOVER_SPEED_MULTIPLIER = 2;
+    private static final double HOVER_FADE_DURATION = 0.15;
 
-    private final long startTime = System.nanoTime();
+    private long lastFrameTime = System.nanoTime();
+    private double pulsePhase;
+    private boolean hovered;
+    /**
+     * Eases between 0 (not hovered) and 1 (hovered) so the speed and color do not snap.
+     */
+    private double hoverProgress;
     @Getter
     private final Text text;
 
@@ -40,12 +52,15 @@ public class WorldHintElement extends AbstractElement<WorldHintElement> {
 
     public WorldHintElement() {
         this.text = new Text()
-                .setOrigin(new V3(0.5, 0.5, 0.5))
-                .setAlign(new V3(0.5, 0.5, 0.5));
+                .setShadow(true)
+                .setColor(cubeColor)
+                .setScale(0.16)
+                .setOrigin(new V3(0.5, 1, 0.5));
 
         addChild(text);
         VisualUtils.registerRotation(text);
         registerEvent(PreTransformEvent.class, event -> updateTransforms());
+        registerEvent(HoverEvent.class, event -> hovered = event.isHover());
     }
 
     private void updateTransforms() {
@@ -53,11 +68,19 @@ public class WorldHintElement extends AbstractElement<WorldHintElement> {
             setPos(target.getPos());
             setSize(target.getSize().multiply(16));
             setRenderSize(target.getRenderSize());
+            setOrigin(target.getOrigin());
             setAlign(target.getAlign());
             setRotation(target.getRotation());
             setOffset(target.getOffset());
-            text.setPos(new V3(0, size.getY() + 0.5, 0));
+            // Local -Y points up in world contexts; keep the text bottom above the cube at its largest pulse.
+            V3 center = getCubeCenter();
+            text.setPos(center.add(0, -size.getY() / 2 * pulseMax - TEXT_MARGIN, 0));
         }
+    }
+
+    public void setCubeColor(Color cubeColor) {
+        this.cubeColor = cubeColor;
+        text.setColor(cubeColor);
     }
 
     public void setTarget(AbstractElement<?> target) {
@@ -71,18 +94,6 @@ public class WorldHintElement extends AbstractElement<WorldHintElement> {
     }
 
     /**
-     * Completes this hint when the target fires the given event. Requires the target to be
-     * set; for actions that do not surface as an event on the target, call {@link #complete()}.
-     */
-    public <E extends AbstractEvent> WorldHintElement completeOn(Class<E> eventClass) {
-        if (target == null) {
-            throw new IllegalStateException("World hint has no target to complete on");
-        }
-        target.registerEvent(eventClass, event -> complete());
-        return this;
-    }
-
-    /**
      * Removes this hint from the world; a no-op if it is not shown.
      */
     public void complete() {
@@ -91,8 +102,19 @@ public class WorldHintElement extends AbstractElement<WorldHintElement> {
 
     @Override
     public void render(double partialTicks, double mouseX, double mouseY) {
-        double elapsed = (System.nanoTime() - startTime) / 1_000_000_000.0;
-        double pulse = (Math.sin(elapsed * Math.PI * 2 / PULSE_DURATION) + 1.0) / 2.0;
+        long now = System.nanoTime();
+        double delta = (now - lastFrameTime) / 1_000_000_000.0;
+        lastFrameTime = now;
+
+        double hoverStep = delta / HOVER_FADE_DURATION;
+        hoverProgress = hovered
+                ? Math.min(1.0, hoverProgress + hoverStep)
+                : Math.max(0.0, hoverProgress - hoverStep);
+
+        // Advance the phase instead of deriving it from absolute time, so changing speed does not jump.
+        double speed = 1.0 + (HOVER_SPEED_MULTIPLIER - 1.0) * hoverProgress;
+        pulsePhase = (pulsePhase + delta * speed / PULSE_DURATION) % 1.0;
+        double pulse = (Math.sin(pulsePhase * Math.PI * 2) + 1.0) / 2.0;
         double scale = pulseMin + (pulseMax - pulseMin) * pulse;
 
         GlStateManager.pushMatrix();
@@ -103,36 +125,61 @@ public class WorldHintElement extends AbstractElement<WorldHintElement> {
                 GL11.GL_ONE, GL11.GL_ONE_MINUS_SRC_ALPHA
         );
         GlStateManager.depthMask(false);
+        GlStateManager.disableDepth();
         GlStateManager.disableCull();
         GlStateManager.glLineWidth(LINE_WIDTH);
 
+        V3 center = getCubeCenter();
+        GlStateManager.translate(center.getX(), center.getY(), center.getZ());
         GlStateManager.scale(scale, scale, scale);
 
-        double alpha = 0.4 + 0.4 * pulse;
-        cubeColor.apply(alpha);
-        drawCube();
+        drawCube(hovered
+                ? ColorUtil.lighten(cubeColor, 40)
+                : cubeColor);
 
         GlStateManager.glLineWidth(1.0f);
         GlStateManager.enableCull();
+        GlStateManager.enableDepth();
         GlStateManager.depthMask(true);
         GlStateManager.disableBlend();
         GlStateManager.enableTexture2D();
         GlStateManager.popMatrix();
     }
 
-    private void drawCube() {
+    @Override
+    public void postRender(double partialTicks, double mouseX, double mouseY, boolean isInteractive, InteractionManager interactionManager) {
+        // Children (the text) render here; keep them visible through blocks like the cube.
+        GlStateManager.disableDepth();
+        super.postRender(partialTicks, mouseX, mouseY, isInteractive, interactionManager);
+        GlStateManager.enableDepth();
+    }
+
+    /**
+     * Center of the target's box in this element's local space. World contexts mirror X and Y,
+     * so on those axes the center is not at {@code size / 2}.
+     */
+    private V3 getCubeCenter() {
+        return new V3(
+                size.getX() * (2 * origin.getX() - 0.5),
+                size.getY() * (2 * origin.getY() - 0.5),
+                size.getZ() / 2
+        );
+    }
+
+    private void drawCube(Color color) {
         Tessellator tessellator = Enginex.getTessellator();
         BufferBuilder buffer = tessellator.getBufferBuilder();
 
-        double sx = getSize().getX();
-        double sy = getSize().getY();
-        double sz = getSize().getZ();
-        int r = cubeColor.getIntR();
-        int g = cubeColor.getIntG();
-        int b = cubeColor.getIntB();
-        int a = cubeColor.getIntAlpha();
+        double sx = getSize().getX() / 2;
+        double sy = getSize().getY() / 2;
+        double sz = getSize().getZ() / 2;
 
         buffer.begin(GL11.GL_LINES, DefaultVertexFormats.POSITION_COLOR);
+
+        int r = color.getIntR();
+        int g = color.getIntG();
+        int b = color.getIntB();
+        int a = color.getIntAlpha();
 
         line(buffer, -sx, -sy, -sz, sx, -sy, -sz, r, g, b, a);
         line(buffer, sx, -sy, -sz, sx, sy, -sz, r, g, b, a);
