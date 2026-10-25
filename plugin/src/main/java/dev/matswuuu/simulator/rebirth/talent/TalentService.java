@@ -73,7 +73,10 @@ public class TalentService {
 
         Tooltip tooltip = Tooltip.builder()
                 .title(uiNode.getTitle())
-                .description("\n", SimulatorI18n.of(SimulatorI18n.REBIRTH_TALENT_REWARD_LABEL), rewardSummary(rewardService, node.getRewards()))
+                .description(
+                        SimulatorI18n.REBIRTH_TALENT_REWARD_LABEL,
+                        rewardSummary(rewardService, node.getRewards())
+                )
                 .build();
         uiNode.setTooltip(tooltip);
     }
