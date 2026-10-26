@@ -77,6 +77,11 @@ public class LocationRequirementStageHandler implements GuideStageHandler<Simula
         clearVisuals(simulatorPlayer);
     }
 
+    @Override
+    public void onPlayerQuit(SimulatorPlayer simulatorPlayer) {
+        visualsByPlayer.remove(simulatorPlayer.getId());
+    }
+
     @SuppressWarnings({"unchecked"})
     private Location getTargetLocation(Requirement requirement,
                                        LocationRequirement locationRequirement) {

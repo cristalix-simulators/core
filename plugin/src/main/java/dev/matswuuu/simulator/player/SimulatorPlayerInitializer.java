@@ -202,6 +202,7 @@ public abstract class SimulatorPlayerInitializer<T extends SimulatorPlayer> {
                 .ifPresent(handler -> handler.invalidateProvider(simulatorPlayer));
         boosterService.getBoosterHandler(LocalStatBoosterHandler.class)
                 .ifPresent(handler -> handler.invalidateProvider(simulatorPlayer));
+        guideService.removePlayer(simulatorPlayer);
         simulatorPlayer.setLastJoinTime(System.currentTimeMillis());
     }
 

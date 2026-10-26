@@ -7,6 +7,8 @@ import dev.matswuuu.message.MessageService;
 import dev.matswuuu.simulator.Bean;
 import dev.matswuuu.simulator.SimulatorMod;
 import dev.matswuuu.simulator.i18n.SimulatorI18n;
+import dev.matswuuu.simulator.tutorial.handler.EntityTutorialHintHandler;
+import dev.matswuuu.simulator.tutorial.handler.TutorialHintHandler;
 import dev.matswuuu.simulator.tutorial.hint.HintData;
 import dev.matswuuu.wada.tutorial.TutorialManager;
 import dev.matswuuu.wada.tutorial.TutorialModal;
@@ -28,7 +30,7 @@ public class TutorialService implements Bean {
 
     private static TutorialService INSTANCE;
     private final Set<String> readTutorials = new HashSet<>();
-    private final Map<String, TutorialHintHandler> hintHandlers = new HashMap<>();
+    private final Map<String, TutorialHintHandler<?>> hintHandlers = new HashMap<>();
 
     public TutorialService() {
         INSTANCE = this;
@@ -68,6 +70,8 @@ public class TutorialService implements Bean {
                 Enginex.sendChatMessage("Done.");
             }
         });
+
+        registerHintHandler("entity", new EntityTutorialHintHandler());
     }
 
     @Override
@@ -127,12 +131,14 @@ public class TutorialService implements Bean {
         return readTutorials.contains(topicId);
     }
 
-    public void registerHintHandler(String id, TutorialHintHandler hintHandler) {
+    public void registerHintHandler(String id, TutorialHintHandler<?> hintHandler) {
         hintHandlers.put(id, hintHandler);
     }
 
-    public TutorialHintHandler getHintHandler(String handlerId) {
-        TutorialHintHandler tutorialHintHandler = hintHandlers.get(handlerId);
+    @SuppressWarnings("unchecked")
+    public <T extends HintData> TutorialHintHandler<T> getHintHandler(String handlerId) {
+        TutorialHintHandler<T> tutorialHintHandler =
+                (TutorialHintHandler<T>) hintHandlers.get(handlerId);
         if (tutorialHintHandler == null) {
             throw new IllegalStateException("Tutorial hint handler not found for id " + handlerId);
         }

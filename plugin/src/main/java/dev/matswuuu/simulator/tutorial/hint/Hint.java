@@ -4,6 +4,7 @@ import com.fasterxml.jackson.annotation.JsonSubTypes;
 import com.fasterxml.jackson.annotation.JsonTypeInfo;
 import dev.matswuuu.simulator.stat.FlatStat;
 import dev.matswuuu.simulator.stat.PercentStat;
+import jakarta.validation.constraints.NotBlank;
 import lombok.Data;
 
 @JsonTypeInfo(
@@ -17,7 +18,9 @@ import lombok.Data;
 @Data
 public abstract class Hint {
 
+    @NotBlank
     private String handlerId;
+    @NotBlank
     private String text;
 
 }

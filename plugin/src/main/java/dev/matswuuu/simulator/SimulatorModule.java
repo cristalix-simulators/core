@@ -90,6 +90,7 @@ import dev.matswuuu.simulator.guide.GuideRequirementContext;
 import dev.matswuuu.simulator.guide.GuideService;
 import dev.matswuuu.simulator.i18n.SimulatorI18n;
 import dev.matswuuu.simulator.guide.LocationRequirementStageHandler;
+import dev.matswuuu.simulator.guide.HintStageHandler;
 import dev.matswuuu.simulator.guide.TalkWithNpcStageHandler;
 import dev.matswuuu.simulator.guide.command.GuideCommand;
 import dev.matswuuu.simulator.guide.progress.GuideHudProgressView;
@@ -190,6 +191,8 @@ import dev.matswuuu.simulator.rebirth.listener.OpenRebirthTalentTreeListener;
 import dev.matswuuu.simulator.rebirth.talent.listener.RebirthTalentListener;
 import dev.matswuuu.simulator.stat.range.StatRangeSet;
 import dev.matswuuu.simulator.tutorial.hint.TutorialHintService;
+import dev.matswuuu.simulator.tutorial.hint.resolver.ElementHintTargetResolver;
+import dev.matswuuu.simulator.tutorial.hint.resolver.EntityHintTargetResolver;
 import dev.matswuuu.simulator.tutorial.listener.PlayerFlexibleNpcInteractTutorialEventListener;
 import dev.matswuuu.simulator.reward.RewardService;
 import dev.matswuuu.simulator.reward.handler.player.GameObjectRewardHandler;
@@ -616,6 +619,10 @@ public abstract class SimulatorModule<T extends ConfigModule> extends AbstractMo
             addDelegate(BattlePassRequirementContext.HANDLER);
         }};
 
+        this.tutorialHintService = new TutorialHintService(messageService, objectMapper);
+        tutorialHintService.registerTargetResolver(new ElementHintTargetResolver());
+        tutorialHintService.registerTargetResolver(new EntityHintTargetResolver());
+
         this.guideService = new GuideService(
                 requirementService,
                 configModule.getGuideConfig(),
@@ -674,6 +681,7 @@ public abstract class SimulatorModule<T extends ConfigModule> extends AbstractMo
         locationStageHandler.registerTargetProvider(TalkWithNpcRequirement.class, talkWithNpcRequirementHandler);
         guideService.registerStageHandler(locationStageHandler);
         guideService.registerStageHandler(new TalkWithNpcStageHandler());
+        guideService.registerStageHandler(new HintStageHandler(tutorialHintService, requirementService));
         Bukkit.getScheduler().runTaskTimer(plugin, guideService::updateAllProgress, 0, 20);
 
         rewardService.registerHandler(new StatRewardHandler(statService));
@@ -695,7 +703,6 @@ public abstract class SimulatorModule<T extends ConfigModule> extends AbstractMo
         );
         this.glossaryService = new GlossaryService();
         this.notificationService = new GameNotificationService(messageService);
-        this.tutorialHintService = new TutorialHintService(messageService, objectMapper);
 
         this.eventService = new EventService(socketClient, objectMapper, worldService, configModule.getEventConfig(), requirementService);
         Bukkit.getScheduler().runTaskTimer(plugin, eventService::updateTexts, 0, 20);

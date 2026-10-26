@@ -44,6 +44,12 @@ public class GuideService {
         stageHandlers.add(stageHandler);
     }
 
+    public void removePlayer(SimulatorPlayer simulatorPlayer) {
+        for (GuideStageHandler<SimulatorPlayer> stageHandler : stageHandlers) {
+            stageHandler.onPlayerQuit(simulatorPlayer);
+        }
+    }
+
     public Optional<GuideStage> getStage(String stageId) {
         return guideConfig.get().getStages().stream()
                 .filter(stage -> stage.getId().equals(stageId))
@@ -247,6 +253,11 @@ public class GuideService {
 
             updateStageProgress(simulatorPlayer);
             if (guideState.getCurrentStageId() != null) {
+                getStage(guideState.getCurrentStageId()).ifPresent(stage -> {
+                    for (GuideStageHandler<SimulatorPlayer> stageHandler : stageHandlers) {
+                        stageHandler.onStageUpdated(simulatorPlayer, stage);
+                    }
+                });
                 nextStage(simulatorPlayer);
             }
         }
