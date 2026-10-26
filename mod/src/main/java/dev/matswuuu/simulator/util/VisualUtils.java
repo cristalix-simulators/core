@@ -43,6 +43,29 @@ public class VisualUtils {
         registerRotation(element, true);
     }
 
+    /**
+     * Offset in world-context local space from a box center to just past the box's side on the camera's right.
+     * World contexts mirror X, so the camera right vector {@code (-cos(yaw), 0, -sin(yaw))} becomes
+     * {@code (cos(yaw), 0, -sin(yaw))} locally.
+     *
+     * @param size   box size in local units
+     * @param margin gap between the box side and the returned point
+     */
+    public V3 getCameraRightOffset(V3 size, double margin) {
+        double yaw = Enginex.getMinecraft().getRenderViewEntity().getPrevRotationYaw();
+        if (Enginex.getGameSettings().isPlayerInThirdPersonView()) {
+            yaw += 180;
+        }
+        double radYaw = Math.toRadians(yaw);
+        double rightX = Math.cos(radYaw);
+        double rightZ = -Math.sin(radYaw);
+
+        // Half-extent of the box along the right vector.
+        double halfExtent = (Math.abs(rightX) * size.getX() + Math.abs(rightZ) * size.getZ()) / 2;
+        double distance = halfExtent + margin;
+        return new V3(rightX * distance, 0, rightZ * distance);
+    }
+
     public V3 rotateSize(V3 size, V3 rotation) {
         double radX = Math.toRadians(rotation.getX());
         double radY = Math.toRadians(rotation.getY());

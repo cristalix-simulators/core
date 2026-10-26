@@ -23,7 +23,9 @@ public class EntityTutorialHintHandler implements TutorialHintHandler<EntityHint
         if (entity == null) return;
 
         WorldHintElement element = new WorldHintElement();
-        element.setTargetEntity((EntityLiving) entity);
+        element.setTargetEntity(entity);
+        element.getText()
+                .setValue(hintData.getText());
         element.start();
         elements.put(hintData, element);
     }

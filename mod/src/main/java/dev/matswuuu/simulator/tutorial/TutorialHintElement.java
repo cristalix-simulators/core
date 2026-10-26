@@ -106,7 +106,7 @@ public class TutorialHintElement extends Container implements TutorialHint {
 
     public TutorialHintElement setText(String text) {
         String localizedText = TextUtil.getLocalizedText(text);
-        localizedText = localizedText.replaceAll("%color%", getTextColor());
+        localizedText = localizedText.replaceAll("@color@", getTextColor());
         textElement.setValue(localizedText);
         return this;
     }

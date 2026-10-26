@@ -47,7 +47,7 @@ public class WorldHintElement extends AbstractElement<WorldHintElement> implemen
     private double pulseMax = 1.15;
 
     private AbstractElement<?> targetElement;
-    private EntityLiving targetEntity;
+    private Entity targetEntity;
 
     private TutorialSequence sequence;
     /**
@@ -72,6 +72,8 @@ public class WorldHintElement extends AbstractElement<WorldHintElement> implemen
     }
 
     private void updateTransforms() {
+        V3 center = getCubeCenter();
+
         if (targetElement != null) {
             setPos(targetElement.getPos());
             setSize(targetElement.getSize().multiply(16));
@@ -80,21 +82,29 @@ public class WorldHintElement extends AbstractElement<WorldHintElement> implemen
             setAlign(targetElement.getAlign());
             setRotation(targetElement.getRotation());
             setOffset(targetElement.getOffset());
+
+            text.setOrigin(new V3(0.5, 1, 0.5));
+            text.setPos(center.add(0, -size.getY() / 2 * pulseMax - TEXT_MARGIN, 0));
         } else if (targetEntity != null) {
             AxisAlignedBB boundingBox = targetEntity.getEntityBoundingBox();
-            setPos(new V3(targetEntity.getX(), targetEntity.getY(), targetEntity.getZ()));
+            // Interpolate like the entity renderer does, otherwise the box lags behind moving entities.
+            setPos(new V3(EntityUtil.interpolateEntityPosition(targetEntity, Enginex.getRenderPartialTicks())));
+            // Entity position is the bottom center of its hitbox.
+            setOrigin(new V3(0.5, 0, 0.5));
             setSize(new V3(
                     boundingBox.getMaxX() - boundingBox.getMinX(),
                     boundingBox.getMaxY() - boundingBox.getMinY(),
                     boundingBox.getMaxZ() - boundingBox.getMinZ()
-            ));
-            setRenderSize(getSize().multiply(16));
-            setRotation(new V3(targetEntity.getRotationYaw(), targetEntity.getRotationPitch(), 0));
+            ).multiply(16));
+            setRenderSize(getSize());
+
+            text.setOrigin(new V3(0, 0.5, 0.5));
+            text.setPos(center.add(VisualUtils.getCameraRightOffset(size.multiply(pulseMax), TEXT_MARGIN)));
         }
 
         // Local -Y points up in world contexts; keep the text bottom above the cube at its largest pulse.
-        V3 center = getCubeCenter();
-        text.setPos(center.add(0, -size.getY() / 2 * pulseMax - TEXT_MARGIN, 0));
+        // Wrap width is in unscaled font pixels; the text faces the camera, so use the wider horizontal side.
+        text.setClientAutoSkip(Math.max(size.getX(), size.getZ()) / text.getScale().getX() / 2);
     }
 
     public void setCubeColor(Color cubeColor) {
@@ -107,7 +117,7 @@ public class WorldHintElement extends AbstractElement<WorldHintElement> implemen
         updateTransforms();
     }
 
-    public void setTargetEntity(EntityLiving targetEntity) {
+    public void setTargetEntity(Entity targetEntity) {
         this.targetEntity = targetEntity;
         updateTransforms();
     }
