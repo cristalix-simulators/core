@@ -13,7 +13,8 @@ import lombok.Data;
 )
 @JsonSubTypes({
         @JsonSubTypes.Type(value = ElementHint.class, name = ElementHint.TYPE),
-        @JsonSubTypes.Type(value = EntityHint.class, name = EntityHint.TYPE)
+        @JsonSubTypes.Type(value = EntityHint.class, name = EntityHint.TYPE),
+        @JsonSubTypes.Type(value = LocationHint.class, name = LocationHint.TYPE)
 })
 @Data
 public abstract class Hint {

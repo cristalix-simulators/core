@@ -31,6 +31,10 @@ public class WorldHintElement extends AbstractElement<WorldHintElement> implemen
     private static final double TEXT_MARGIN = 2;
     private static final double HOVER_SPEED_MULTIPLIER = 2;
     private static final double HOVER_FADE_DURATION = 0.15;
+    /**
+     * Box drawn around a location target: one block.
+     */
+    private static final V3 LOCATION_BOX_SIZE = new V3(16, 16, 16);
 
     private long lastFrameTime = System.nanoTime();
     private double pulsePhase;
@@ -48,6 +52,7 @@ public class WorldHintElement extends AbstractElement<WorldHintElement> implemen
 
     private AbstractElement<?> targetElement;
     private Entity targetEntity;
+    private V3 targetLocation;
 
     private TutorialSequence sequence;
     /**
@@ -100,6 +105,15 @@ public class WorldHintElement extends AbstractElement<WorldHintElement> implemen
 
             text.setOrigin(new V3(0, 0.5, 0.5));
             text.setPos(center.add(VisualUtils.getCameraRightOffset(size.multiply(pulseMax), TEXT_MARGIN)));
+        } else if (targetLocation != null) {
+            setPos(targetLocation);
+            // Same anchoring as an entity: the location is the bottom center of the box.
+            setOrigin(new V3(0.5, 0, 0.5));
+            setSize(LOCATION_BOX_SIZE);
+            setRenderSize(getSize());
+
+            text.setOrigin(new V3(0, 0.5, 0.5));
+            text.setPos(center.add(VisualUtils.getCameraRightOffset(size.multiply(pulseMax), TEXT_MARGIN)));
         }
 
         // Local -Y points up in world contexts; keep the text bottom above the cube at its largest pulse.
@@ -119,6 +133,11 @@ public class WorldHintElement extends AbstractElement<WorldHintElement> implemen
 
     public void setTargetEntity(Entity targetEntity) {
         this.targetEntity = targetEntity;
+        updateTransforms();
+    }
+
+    public void setTargetLocation(V3 targetLocation) {
+        this.targetLocation = targetLocation;
         updateTransforms();
     }
 

@@ -192,6 +192,7 @@ import dev.matswuuu.simulator.stat.range.StatRangeSet;
 import dev.matswuuu.simulator.tutorial.hint.TutorialHintService;
 import dev.matswuuu.simulator.tutorial.hint.resolver.ElementHintTargetResolver;
 import dev.matswuuu.simulator.tutorial.hint.resolver.EntityHintTargetResolver;
+import dev.matswuuu.simulator.tutorial.hint.resolver.LocationHintTargetResolver;
 import dev.matswuuu.simulator.tutorial.listener.PlayerFlexibleNpcInteractTutorialEventListener;
 import dev.matswuuu.simulator.reward.RewardService;
 import dev.matswuuu.simulator.reward.handler.player.GameObjectRewardHandler;
@@ -621,6 +622,7 @@ public abstract class SimulatorModule<T extends ConfigModule> extends AbstractMo
         this.tutorialHintService = new TutorialHintService(messageService, objectMapper);
         tutorialHintService.registerTargetResolver(new ElementHintTargetResolver());
         tutorialHintService.registerTargetResolver(new EntityHintTargetResolver());
+        tutorialHintService.registerTargetResolver(new LocationHintTargetResolver());
 
         this.guideService = new GuideService(
                 requirementService,

@@ -5,13 +5,10 @@ import lombok.EqualsAndHashCode;
 
 @EqualsAndHashCode(callSuper = true)
 @Data
-public class EntityHintData extends HintData {
+public class EntityHintData extends WorldHintData {
 
     public static final String TYPE = "entity";
 
     private int entityId;
-    private boolean showPathArrow;
-    private boolean showMarker;
-    private boolean showWaypointArrow;
 
 }

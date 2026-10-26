@@ -8,6 +8,7 @@ import dev.matswuuu.simulator.Bean;
 import dev.matswuuu.simulator.SimulatorMod;
 import dev.matswuuu.simulator.i18n.SimulatorI18n;
 import dev.matswuuu.simulator.tutorial.handler.EntityTutorialHintHandler;
+import dev.matswuuu.simulator.tutorial.handler.LocationTutorialHintHandler;
 import dev.matswuuu.simulator.tutorial.handler.TutorialHintHandler;
 import dev.matswuuu.simulator.tutorial.hint.HintData;
 import dev.matswuuu.wada.tutorial.TutorialManager;
@@ -72,6 +73,7 @@ public class TutorialService implements Bean {
         });
 
         registerHintHandler("entity", new EntityTutorialHintHandler());
+        registerHintHandler("location", new LocationTutorialHintHandler());
     }
 
     @Override
