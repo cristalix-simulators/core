@@ -2,10 +2,13 @@ package dev.matswuuu.simulator.tutorial.hint.resolver;
 
 import dev.matswuuu.simulator.tutorial.hint.EntityHint;
 import dev.matswuuu.simulator.tutorial.hint.EntityHintData;
+import dev.matswuuu.simulator.util.MessageUtils;
 import gg.cristalix.wada.Wada;
 import gg.cristalix.wada.component.flexiblenpc.IFlexibleNPCManager;
 import gg.cristalix.wada.component.flexiblenpc.common.FlexibleNPC;
+import gg.cristalix.wada.component.flexiblenpc.common.NpcData;
 import org.apache.commons.lang3.StringUtils;
+import org.bukkit.Location;
 
 import java.util.Objects;
 
@@ -33,8 +36,11 @@ public class EntityHintTargetResolver implements HintTargetResolver<EntityHint> 
             throw new RuntimeException("Unable to resolve hints target entity");
         }
 
+        NpcData npcData = npc.getNpcData();
+        Location location = npc.getLocation();
         EntityHintData data = new EntityHintData();
-        data.setEntityId(npc.getNpcData().getEntityId());
+        data.setPos(MessageUtils.toArray(location));
+        data.setSize(new double[]{npcData.getHitboxWidth(), npcData.getHitboxHeight(), npcData.getHitboxWidth()});
         data.setShowPathArrow(hint.isShowPathArrow());
         data.setShowMarker(hint.isShowMarker());
         data.setShowWaypointArrow(hint.isShowWaypointArrow());

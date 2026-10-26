@@ -2,10 +2,6 @@ package dev.matswuuu.simulator.tutorial;
 
 import dev.matswuuu.simulator.element.menu.AbstractMenu;
 import dev.matswuuu.simulator.util.VisualUtils;
-import dev.xdark.clientapi.entity.Entity;
-import dev.xdark.clientapi.entity.EntityLiving;
-import dev.xdark.clientapi.entity.FakeEntityLiving;
-import dev.xdark.clientapi.math.AxisAlignedBB;
 import dev.xdark.clientapi.opengl.GlStateManager;
 import dev.xdark.clientapi.render.BufferBuilder;
 import dev.xdark.clientapi.render.DefaultVertexFormats;
@@ -20,7 +16,6 @@ import gg.cristalix.enginex.event.tick.PreTransformEvent;
 import gg.cristalix.enginex.manager.InteractionManager;
 import gg.cristalix.enginex.math.V3;
 import gg.cristalix.enginex.render.context.type.WorldPostContext;
-import gg.cristalix.enginex.util.EntityUtil;
 import lombok.Getter;
 import org.lwjgl.opengl.GL11;
 
@@ -31,10 +26,6 @@ public class WorldHintElement extends AbstractElement<WorldHintElement> implemen
     private static final double TEXT_MARGIN = 2;
     private static final double HOVER_SPEED_MULTIPLIER = 2;
     private static final double HOVER_FADE_DURATION = 0.15;
-    /**
-     * Box drawn around a location target: one block.
-     */
-    private static final V3 LOCATION_BOX_SIZE = new V3(16, 16, 16);
 
     private long lastFrameTime = System.nanoTime();
     private double pulsePhase;
@@ -51,8 +42,11 @@ public class WorldHintElement extends AbstractElement<WorldHintElement> implemen
     private double pulseMax = 1.15;
 
     private AbstractElement<?> targetElement;
-    private Entity targetEntity;
     private V3 targetLocation;
+    /**
+     * Size of the box drawn around {@link #targetLocation}, in blocks.
+     */
+    private V3 targetSize;
 
     private TutorialSequence sequence;
     /**
@@ -90,26 +84,11 @@ public class WorldHintElement extends AbstractElement<WorldHintElement> implemen
 
             text.setOrigin(new V3(0.5, 1, 0.5));
             text.setPos(center.add(0, -size.getY() / 2 * pulseMax - TEXT_MARGIN, 0));
-        } else if (targetEntity != null) {
-            AxisAlignedBB boundingBox = targetEntity.getEntityBoundingBox();
-            // Interpolate like the entity renderer does, otherwise the box lags behind moving entities.
-            setPos(new V3(EntityUtil.interpolateEntityPosition(targetEntity, Enginex.getRenderPartialTicks())));
-            // Entity position is the bottom center of its hitbox.
-            setOrigin(new V3(0.5, 0, 0.5));
-            setSize(new V3(
-                    boundingBox.getMaxX() - boundingBox.getMinX(),
-                    boundingBox.getMaxY() - boundingBox.getMinY(),
-                    boundingBox.getMaxZ() - boundingBox.getMinZ()
-            ).multiply(16));
-            setRenderSize(getSize());
-
-            text.setOrigin(new V3(0, 0.5, 0.5));
-            text.setPos(center.add(VisualUtils.getCameraRightOffset(size.multiply(pulseMax), TEXT_MARGIN)));
         } else if (targetLocation != null) {
             setPos(targetLocation);
-            // Same anchoring as an entity: the location is the bottom center of the box.
+            // The location is the bottom center of the box, like an entity position is of its hitbox.
             setOrigin(new V3(0.5, 0, 0.5));
-            setSize(LOCATION_BOX_SIZE);
+            setSize(targetSize.multiply(16));
             setRenderSize(getSize());
 
             text.setOrigin(new V3(0, 0.5, 0.5));
@@ -118,7 +97,7 @@ public class WorldHintElement extends AbstractElement<WorldHintElement> implemen
 
         // Local -Y points up in world contexts; keep the text bottom above the cube at its largest pulse.
         // Wrap width is in unscaled font pixels; the text faces the camera, so use the wider horizontal side.
-        text.setClientAutoSkip(Math.max(size.getX(), size.getZ()) / text.getScale().getX() / 2);
+        text.setClientAutoSkip(Math.max(size.getX(), size.getZ()) / text.getScale().getX());
     }
 
     public void setCubeColor(Color cubeColor) {
@@ -131,13 +110,9 @@ public class WorldHintElement extends AbstractElement<WorldHintElement> implemen
         updateTransforms();
     }
 
-    public void setTargetEntity(Entity targetEntity) {
-        this.targetEntity = targetEntity;
-        updateTransforms();
-    }
-
-    public void setTargetLocation(V3 targetLocation) {
+    public void setTarget(V3 targetLocation, V3 targetSize) {
         this.targetLocation = targetLocation;
+        this.targetSize = targetSize;
         updateTransforms();
     }
 

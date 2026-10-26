@@ -4,12 +4,21 @@ import lombok.Data;
 import lombok.EqualsAndHashCode;
 
 /**
- * Hint shown at a point in the world, optionally with the Wada path arrow, marker and waypoint arrow.
+ * Hint shown as a box in the world, optionally with the Wada path arrow, marker and waypoint arrow.
+ * The target is resolved on the server, so the client only draws what it receives.
  */
 @EqualsAndHashCode(callSuper = true)
 @Data
 public abstract class WorldHintData extends HintData {
 
+    /**
+     * Bottom center of the box in world coordinates: x, y, z.
+     */
+    private double[] pos;
+    /**
+     * Size of the box in blocks: x, y, z.
+     */
+    private double[] size;
     private boolean showPathArrow;
     private boolean showMarker;
     private boolean showWaypointArrow;

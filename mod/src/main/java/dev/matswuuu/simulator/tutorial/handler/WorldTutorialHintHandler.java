@@ -16,35 +16,24 @@ import java.util.Map;
 import java.util.UUID;
 
 /**
- * Shows a world hint at a point in the world. Path arrow, world marker and waypoint arrow are drawn by the Wada mod,
- * so their packets mirror the server-side Wada managers and are dispatched locally.
+ * Shows a world hint as a box at the position resolved by the server. Path arrow, world marker and waypoint arrow
+ * are drawn by the Wada mod, so their packets mirror the server-side Wada managers and are dispatched locally.
  */
-public abstract class WorldTutorialHintHandler<T extends WorldHintData> implements TutorialHintHandler<T> {
+public class WorldTutorialHintHandler implements TutorialHintHandler<WorldHintData> {
 
-    private final Map<T, HintVisuals> visuals = new HashMap<>();
-
-    /**
-     * Creates the hint element for the target, or returns {@code null} if the target is not available on the client.
-     */
-    protected abstract WorldHintElement createElement(T hintData);
-
-    /**
-     * Point the Wada visuals lead to.
-     */
-    protected abstract V3 getLocation(T hintData);
+    private final Map<WorldHintData, HintVisuals> visuals = new HashMap<>();
 
     @Override
-    public void showHint(T hintData) {
+    public void showHint(WorldHintData hintData) {
         removeHint(hintData);
 
-        WorldHintElement element = createElement(hintData);
-        if (element == null) return;
-
+        V3 location = toV3(hintData.getPos());
+        WorldHintElement element = new WorldHintElement();
+        element.setTarget(location, toV3(hintData.getSize()));
         element.getText()
                 .setValue(hintData.getText());
         element.start();
 
-        V3 location = getLocation(hintData);
         HintVisuals hintVisuals = new HintVisuals(element);
         if (hintData.isShowPathArrow()) {
             hintVisuals.setPathArrow(showPathArrow(location));
@@ -59,7 +48,7 @@ public abstract class WorldTutorialHintHandler<T extends WorldHintData> implemen
     }
 
     @Override
-    public void removeHint(T hintData) {
+    public void removeHint(WorldHintData hintData) {
         HintVisuals hintVisuals = visuals.remove(hintData);
         if (hintVisuals == null) return;
 
@@ -125,6 +114,10 @@ public abstract class WorldTutorialHintHandler<T extends WorldHintData> implemen
                 .writeByte(1)
                 .writeUUID(uuid);
         MessageService.get().sendToMod(channel, transfer.getBuffer());
+    }
+
+    private V3 toV3(double[] values) {
+        return new V3(values[0], values[1], values[2]);
     }
 
     private void writeV3(ModTransfer transfer, V3 v3) {

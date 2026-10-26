@@ -360,14 +360,18 @@ public abstract class SimulatorModule<T extends ConfigModule> extends AbstractMo
     @Override
     protected void registerEventListeners() {
         CoreApi coreApi = CoreApi.get();
-
         PluginManager pluginManager = plugin.getServer().getPluginManager();
+
+        DeferredMessageHandler messageHandler = new DeferredMessageHandler(plugin, "sim:mod-loaded");
+        messageHandler.addQueueInfo(new QueueInfo("sim", Set.of("simulator-mod"), QueueInfo.Action.PASS));
+        pluginManager.registerEvents(messageHandler, plugin);
+
         pluginManager.registerEvents(zoneIntersectionService, plugin);
         pluginManager.registerEvents(new PlayerDataLoadEventListener(
                 playerFactory, playerInitializer, objectMapper), plugin);
         pluginManager.registerEvents(new PlayerJoinEventListener(playerInitializer), plugin);
         pluginManager.registerEvents(new PlayerVisibilityListener(visibilityService), plugin);
-        pluginManager.registerEvents(new ModLoadedEventListener(playerInitializer), plugin);
+        pluginManager.registerEvents(new ModLoadedEventListener(playerInitializer, messageHandler), plugin);
         pluginManager.registerEvents(new CancellablePlayerListener(worldService), plugin);
         pluginManager.registerEvents(new PermissionListener(permissionService), plugin);
         pluginManager.registerEvents(new WhitelistListener(whitelistService, IPermissionService.get(), coreApi.bus()), plugin);
@@ -397,10 +401,6 @@ public abstract class SimulatorModule<T extends ConfigModule> extends AbstractMo
         IAddonsMenuManager menuManager = WadaAddons.get().getMenuManager();
         pluginManager.registerEvents(new PlayerFlexibleNpcInteractDonateEventListener(menuManager.getDonateMenu()), plugin);
         pluginManager.registerEvents(new PlayerFlexibleNpcInteractTutorialEventListener(menuManager.getTutorialMenu()), plugin);
-
-        DeferredMessageHandler messageHandler = new DeferredMessageHandler(plugin, "sim:mod-loaded");
-        messageHandler.addQueueInfo(new QueueInfo("sim", Set.of("simulator-mod"), QueueInfo.Action.PASS));
-        pluginManager.registerEvents(messageHandler, plugin);
     }
 
     @Override

@@ -9,6 +9,4 @@ public class EntityHintData extends WorldHintData {
 
     public static final String TYPE = "entity";
 
-    private int entityId;
-
 }

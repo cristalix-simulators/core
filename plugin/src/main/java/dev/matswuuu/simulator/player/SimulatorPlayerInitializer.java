@@ -189,7 +189,8 @@ public abstract class SimulatorPlayerInitializer<T extends SimulatorPlayer> {
     }
 
     public void initializeMods(T simulatorPlayer) {
-        simulatorPlayer.setModsLoaded(true);
+        if (!simulatorPlayer.isModsLoaded()) return;
+
         visualObjectService.refreshVisualObjects(simulatorPlayer);
         settingsService.applySettings(simulatorPlayer, simulatorPlayer.getSettings());
         notificationService.sendPending(simulatorPlayer);

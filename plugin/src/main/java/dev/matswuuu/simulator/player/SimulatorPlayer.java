@@ -53,7 +53,7 @@ public abstract class SimulatorPlayer implements
     protected long vipEndTime;
     protected long lastJoinTime = System.currentTimeMillis();
 
-    private boolean modsLoaded;
+    private Map<String, Boolean> modStates = new HashMap<>();
     private SimulatorWorld currentWorld;
     private Map<String, Integer> fakeBalance = new HashMap<>();
 
@@ -262,6 +262,10 @@ public abstract class SimulatorPlayer implements
 
     public void addWorldData(UUID worldId, CustomWorldData worldData) {
         worldDataMap.put(worldId, worldData);
+    }
+
+    public boolean isModsLoaded() {
+        return modStates.entrySet().stream().allMatch(Map.Entry::getValue);
     }
 
     @Override

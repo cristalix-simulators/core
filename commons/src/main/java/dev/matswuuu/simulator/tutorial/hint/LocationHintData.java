@@ -9,9 +9,4 @@ public class LocationHintData extends WorldHintData {
 
     public static final String TYPE = "location";
 
-    /**
-     * World coordinates: x, y, z.
-     */
-    private double[] pos;
-
 }
