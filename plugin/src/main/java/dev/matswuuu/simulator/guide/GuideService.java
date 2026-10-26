@@ -23,16 +23,24 @@ import java.util.stream.Collectors;
 public class GuideService {
 
     private final RequirementService requirementRegistry;
+    private final GuideProgressService progressService;
     private final ConfigSupplier<GuideConfig> guideConfig;
     private final ProgressView progressView;
     private final RewardService rewardService;
     private final List<GuideStageHandler<SimulatorPlayer>> stageHandlers = new ArrayList<>();
+    /**
+     * Requirement the stage handlers were last started for, by player. Only used to notify the handlers when the
+     * resolved current requirement changes, the guide progress itself is never read from here.
+     */
+    private final Map<UUID, StartedRequirement> startedRequirementByPlayer = new HashMap<>();
 
     public GuideService(RequirementService requirementRegistry,
+                        GuideProgressService progressService,
                         ConfigSupplier<GuideConfig> guideConfig,
                         ProgressView progressView,
                         RewardService rewardService) {
         this.requirementRegistry = requirementRegistry;
+        this.progressService = progressService;
         this.guideConfig = guideConfig;
         this.progressView = progressView;
         this.rewardService = rewardService;
@@ -45,6 +53,7 @@ public class GuideService {
     }
 
     public void removePlayer(SimulatorPlayer simulatorPlayer) {
+        startedRequirementByPlayer.remove(simulatorPlayer.getId());
         for (GuideStageHandler<SimulatorPlayer> stageHandler : stageHandlers) {
             stageHandler.onPlayerQuit(simulatorPlayer);
         }
@@ -54,6 +63,18 @@ public class GuideService {
         return guideConfig.get().getStages().stream()
                 .filter(stage -> stage.getId().equals(stageId))
                 .findFirst();
+    }
+
+    /**
+     * Returns the requirement of the current stage the player is working on, the only one that can take progress.
+     */
+    public Optional<GuideRequirement> getCurrentRequirement(SimulatorPlayer simulatorPlayer) {
+        GuideState guideState = simulatorPlayer.getGuideState();
+        if (guideState.isSkipped() || guideState.isCompleted() || guideState.getCurrentStageId() == null) {
+            return Optional.empty();
+        }
+        return getStage(guideState.getCurrentStageId())
+                .flatMap(stage -> progressService.getCurrentRequirement(simulatorPlayer, stage));
     }
 
     public void startGuide(SimulatorPlayer simulatorPlayer) {
@@ -68,11 +89,7 @@ public class GuideService {
     public void skipGuide(SimulatorPlayer simulatorPlayer) {
         GuideState guideState = simulatorPlayer.getGuideState();
         if (guideState.getCurrentStageId() != null) {
-            getStage(guideState.getCurrentStageId()).ifPresent(stage -> {
-                for (GuideStageHandler<SimulatorPlayer> stageHandler : stageHandlers) {
-                    stageHandler.onStageFinished(simulatorPlayer, stage);
-                }
-            });
+            getStage(guideState.getCurrentStageId()).ifPresent(stage -> stopStageHandlers(simulatorPlayer, stage));
         }
         GuideState skippedState = new GuideState();
         skippedState.setCompletedStageIds(new HashSet<>(guideState.getCompletedStageIds()));
@@ -83,9 +100,11 @@ public class GuideService {
     }
 
     /**
-     * Moves the player along the stage graph if the current stage is completed.
+     * Moves the player to the next requirement of the current stage, and along the stage graph once the last
+     * requirement is completed.
      *
-     * <p>The next stage is the target of the first transition whose requirements are completed. If the
+     * <p>Requirements are completed in config order, so the current requirement is the first one that is not
+     * completed, and the stage is completed when there is none. The next stage is the target of the first transition whose requirements are completed. If the
      * stage has transitions but none of them is available yet, the player stays on the current stage
      * and the transitions are checked again on the next update. A stage without transitions finishes
      * the guide.
@@ -107,7 +126,7 @@ public class GuideService {
         }
 
         GuideStage stage = currentStage.get();
-        if (!isStageCompleted(simulatorPlayer, stage)) {
+        if (updateCurrentRequirement(simulatorPlayer, stage).isPresent()) {
             return;
         }
 
@@ -124,10 +143,37 @@ public class GuideService {
         );
     }
 
-    private boolean isStageCompleted(SimulatorPlayer simulatorPlayer, GuideStage stage) {
-        GuideRequirementContext context = new GuideRequirementContext(simulatorPlayer, stage);
-        return stage.getRequirements().stream()
-                .allMatch(requirement -> requirementRegistry.isRequirementCompleted(context, requirement.getRequirement()));
+    /**
+     * Resolves the current requirement of the stage and notifies the stage handlers if it has changed since they
+     * were last started.
+     *
+     * @return the current requirement, empty if every requirement of the stage is completed
+     */
+    private Optional<GuideRequirement> updateCurrentRequirement(SimulatorPlayer simulatorPlayer, GuideStage stage) {
+        Optional<GuideRequirement> current = progressService.getCurrentRequirement(simulatorPlayer, stage);
+        StartedRequirement started = startedRequirementByPlayer.get(simulatorPlayer.getId());
+        // Compared by identity so a config reload starts the reloaded requirement again
+        if (started != null && started.requirement() == current.orElse(null)) {
+            return current;
+        }
+
+        finishStartedRequirement(simulatorPlayer);
+        current.ifPresent(requirement -> {
+            startedRequirementByPlayer.put(simulatorPlayer.getId(), new StartedRequirement(stage, requirement));
+            for (GuideStageHandler<SimulatorPlayer> stageHandler : stageHandlers) {
+                stageHandler.onRequirementStarted(simulatorPlayer, stage, requirement);
+            }
+        });
+        return current;
+    }
+
+    private void finishStartedRequirement(SimulatorPlayer simulatorPlayer) {
+        StartedRequirement started = startedRequirementByPlayer.remove(simulatorPlayer.getId());
+        if (started == null) return;
+
+        for (GuideStageHandler<SimulatorPlayer> stageHandler : stageHandlers) {
+            stageHandler.onRequirementFinished(simulatorPlayer, started.stage(), started.requirement());
+        }
     }
 
     private Optional<GuideStage> resolveNextStage(SimulatorPlayer simulatorPlayer,
@@ -153,9 +199,7 @@ public class GuideService {
             rewardService.reward(stage, simulatorPlayer);
             guideState.markStageCompleted(stage.getId());
         }
-        for (GuideStageHandler<SimulatorPlayer> stageHandler : stageHandlers) {
-            stageHandler.onStageFinished(simulatorPlayer, stage);
-        }
+        stopStageHandlers(simulatorPlayer, stage);
     }
 
     private void enterStage(SimulatorPlayer simulatorPlayer, GuideStage stage) {
@@ -165,8 +209,22 @@ public class GuideService {
         for (GuideRequirement requirement : stage.getRequirements()) {
             guideState.resetProgress(requirement.getRequirement().getId());
         }
+        startStageHandlers(simulatorPlayer, stage);
+    }
+
+    private void startStageHandlers(SimulatorPlayer simulatorPlayer, GuideStage stage) {
+        // Handlers restore their per-session state on start, so the current requirement is started again
+        finishStartedRequirement(simulatorPlayer);
         for (GuideStageHandler<SimulatorPlayer> stageHandler : stageHandlers) {
             stageHandler.onStageStarted(simulatorPlayer, stage);
+        }
+        updateCurrentRequirement(simulatorPlayer, stage);
+    }
+
+    private void stopStageHandlers(SimulatorPlayer simulatorPlayer, GuideStage stage) {
+        finishStartedRequirement(simulatorPlayer);
+        for (GuideStageHandler<SimulatorPlayer> stageHandler : stageHandlers) {
+            stageHandler.onStageFinished(simulatorPlayer, stage);
         }
     }
 
@@ -223,11 +281,7 @@ public class GuideService {
         }
         updateStageProgress(simulatorPlayer);
         hideHiddenObjects(simulatorPlayer);
-        getStage(guideState.getCurrentStageId()).ifPresent(stage -> {
-            for (GuideStageHandler<SimulatorPlayer> stageHandler : stageHandlers) {
-                stageHandler.onStageStarted(simulatorPlayer, stage);
-            }
-        });
+        getStage(guideState.getCurrentStageId()).ifPresent(stage -> startStageHandlers(simulatorPlayer, stage));
     }
 
     private void updateStageProgress(SimulatorPlayer simulatorPlayer) {
@@ -316,6 +370,10 @@ public class GuideService {
             }
             object.addWhoCanView(List.of(online));
         }
+    }
+
+    private record StartedRequirement(GuideStage stage, GuideRequirement requirement) {
+
     }
 
 }

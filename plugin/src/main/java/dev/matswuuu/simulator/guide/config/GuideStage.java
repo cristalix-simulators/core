@@ -20,6 +20,10 @@ public class GuideStage implements HasRewards {
     private boolean hidden;
     private Set<@NotBlank String> relativeTutorials = Collections.emptySet();
 
+    /**
+     * Completed one by one in list order: a requirement begins only after the previous one is completed, and the
+     * stage is completed after the last one.
+     */
     @NotEmpty
     private List<@Valid GuideRequirement> requirements;
     private List<@Valid Reward> rewards = Collections.emptyList();

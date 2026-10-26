@@ -88,6 +88,8 @@ import dev.matswuuu.simulator.guide.GuideMenu;
 import dev.matswuuu.simulator.guide.config.GuideConfig;
 import dev.matswuuu.simulator.guide.GuideRequirementContext;
 import dev.matswuuu.simulator.guide.GuideService;
+import dev.matswuuu.simulator.guide.GuideProgressService;
+import dev.matswuuu.simulator.guide.GuideRequirementCompletedListener;
 import dev.matswuuu.simulator.i18n.SimulatorI18n;
 import dev.matswuuu.simulator.guide.LocationRequirementStageHandler;
 import dev.matswuuu.simulator.guide.HintStageHandler;
@@ -275,6 +277,7 @@ public abstract class SimulatorModule<T extends ConfigModule> extends AbstractMo
     protected RequirementService requirementService;
     protected RewardService rewardService;
     protected GuideService guideService;
+    protected GuideProgressService guideProgressService;
     /**
      * Both a requirement listener and a Bukkit listener, so it is kept as a field to be
      * reachable from {@link #registerEventListeners()}.
@@ -624,11 +627,14 @@ public abstract class SimulatorModule<T extends ConfigModule> extends AbstractMo
         tutorialHintService.registerTargetResolver(new EntityHintTargetResolver());
         tutorialHintService.registerTargetResolver(new LocationHintTargetResolver());
 
+        this.guideProgressService = new GuideProgressService(requirementService);
         this.guideService = new GuideService(
                 requirementService,
+                guideProgressService,
                 configModule.getGuideConfig(),
-                new GuideHudProgressView(requirementService, messageService),
+                new GuideHudProgressView(guideProgressService, messageService),
                 rebirthService.getRewardService());
+        requirementService.registerCompletedListener(new GuideRequirementCompletedListener(guideService));
         statService.registerEnrichingProvider(new StatRewardEnrichingProvider(() ->
                 configModule.getGuideConfig().get().getStages()));
 
@@ -681,7 +687,7 @@ public abstract class SimulatorModule<T extends ConfigModule> extends AbstractMo
         locationStageHandler.registerTargetProvider(GoToPointRequirement.class, goToPointRequirementHandler);
         guideService.registerStageHandler(locationStageHandler);
         guideService.registerStageHandler(new TalkWithNpcStageHandler());
-        guideService.registerStageHandler(new HintStageHandler(tutorialHintService, requirementService));
+        guideService.registerStageHandler(new HintStageHandler(tutorialHintService));
         Bukkit.getScheduler().runTaskTimer(plugin, guideService::updateAllProgress, 0, 20);
 
         rewardService.registerHandler(new StatRewardHandler(statService));
@@ -787,7 +793,7 @@ public abstract class SimulatorModule<T extends ConfigModule> extends AbstractMo
         this.teleportWorldMenu = new TeleportWorldMenu(worldService, messageService);
         this.glossaryService.registerDetailsProvider(new LootBoxDetailsProvider(lootBoxService, worldService));
         this.glossaryMenu = new GlossaryMenu(gameObjectService, worldService, messageService, this.glossaryService);
-        this.guideMenu = new GuideMenu(configModule.getGuideConfig(), requirementService, messageService);
+        this.guideMenu = new GuideMenu(configModule.getGuideConfig(), guideProgressService, messageService);
         this.remoteMenu = new RemoteMenu();
 
         requirementService.registerHandler(goToPointRequirementHandler);

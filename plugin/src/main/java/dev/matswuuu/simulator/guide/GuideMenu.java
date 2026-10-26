@@ -9,32 +9,29 @@ import dev.matswuuu.simulator.guide.payload.OpenGuideMenuPayload;
 import dev.matswuuu.simulator.guide.payload.OpenGuideMenuPayload.Stage;
 import dev.matswuuu.simulator.player.SimulatorPlayer;
 import dev.matswuuu.simulator.requirement.RequirementData;
-import dev.matswuuu.simulator.requirement.RequirementService;
-import dev.matswuuu.simulator.requirement.config.Requirement;
 import dev.matswuuu.wada.WadaAddons;
 import dev.matswuuu.wada.menu.tutorial.ITutorialMenuModule;
 import dev.matswuuu.wada.menu.tutorial.data.TutorialSettings;
 import dev.matswuuu.wada.menu.tutorial.data.TutorialTopicData;
-import jakarta.validation.constraints.NotNull;
-import org.jetbrains.annotations.Nullable;
 
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Map;
 import java.util.Objects;
 import java.util.stream.Collectors;
+import java.util.stream.IntStream;
 
 public class GuideMenu {
 
     private final ConfigSupplier<GuideConfig> guideConfig;
-    private final RequirementService requirementService;
+    private final GuideProgressService progressService;
     private final MessageService messageService;
 
     public GuideMenu(ConfigSupplier<GuideConfig> guideConfig,
-                     RequirementService requirementService,
+                     GuideProgressService progressService,
                      MessageService messageService) {
         this.guideConfig = guideConfig;
-        this.requirementService = requirementService;
+        this.progressService = progressService;
         this.messageService = messageService;
     }
 
@@ -50,16 +47,17 @@ public class GuideMenu {
             Stage stage = new Stage();
             stage.setDisplayName(guideStage.getDisplayName());
 
-            GuideRequirementContext context = new GuideRequirementContext(simulatorPlayer, guideStage);
-            var requirements = guideStage.getRequirements().stream()
-                    .map(requirement -> {
-                        RequirementData requirementData = requirementService.getRequirementData(context, requirement.getRequirement());
+            List<GuideRequirement> guideRequirements = guideStage.getRequirements();
+            List<RequirementData> requirementsData = progressService.getRequirementsData(simulatorPlayer, guideStage);
+            var requirements = IntStream.range(0, guideRequirements.size())
+                    .mapToObj(index -> {
+                        RequirementData requirementData = requirementsData.get(index);
                         var guideRequirementData = new OpenGuideMenuPayload.GuideRequirementData();
                         guideRequirementData.setDescription(requirementData.getDescription());
                         guideRequirementData.setRequired(requirementData.getRequired());
                         guideRequirementData.setCompleted(requirementData.getCompleted());
-                        guideRequirementData.setCompleted(guideRequirementData.getCompleted());
-                        guideRequirementData.setExplanation(requirement.getExplanation());
+                        guideRequirementData.setProgress(requirementData.getProgress());
+                        guideRequirementData.setExplanation(guideRequirements.get(index).getExplanation());
                         return guideRequirementData;
                     })
                     .toList();

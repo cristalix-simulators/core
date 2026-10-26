@@ -27,49 +27,50 @@ public class LocationRequirementStageHandler implements GuideStageHandler<Simula
     }
 
     @Override
-    public void onStageStarted(SimulatorPlayer simulatorPlayer, GuideStage stage) {
+    public void onRequirementStarted(SimulatorPlayer simulatorPlayer, GuideStage stage, GuideRequirement guideRequirement) {
         clearVisuals(simulatorPlayer);
+
+        Requirement requirement = guideRequirement.getRequirement();
+        if (!(requirement instanceof LocationRequirement locationRequirement)) {
+            return;
+        }
 
         Player player = simulatorPlayer.getPlayer();
         StageVisuals visuals = new StageVisuals();
-        List<Requirement> requirements = stage.getRequirements().stream()
-                .map(GuideRequirement::getRequirement)
-                .toList();
-        for (Requirement requirement : requirements) {
-            if (!(requirement instanceof LocationRequirement locationRequirement)) {
-                continue;
-            }
-
-            Location target = getTargetLocation(requirement, locationRequirement);
-            if (locationRequirement.isShowPathArrow()) {
-                PathArrow pathArrow = PathArrow.builder()
-                        .endLocation(target)
-                        .color(Palette.YELLOW)
-                        .build();
-                Wada.get().getPathArrowManager().show(pathArrow, player);
-                visuals.getPathArrows().add(pathArrow);
-            }
-            if (locationRequirement.isShowMarker()) {
-                WorldMarker marker = WorldMarker.builder()
-                        .location(target)
-                        .emoji("\uE1F0")
-                        .color(Palette.YELLOW)
-                        .ownerName(stage.getDisplayName())
-                        .hideDistanceThreshold(4)
-                        .build();
-                Wada.get().getWorldMarkerManager().show(marker, player);
-                visuals.getMarkers().add(marker);
-            }
-            if (locationRequirement.isShowWaypointArrow()) {
-                WaypointArrow waypointArrow = WaypointArrow.builder()
-                        .location(target)
-                        .purpose(stage.getDisplayName())
-                        .build();
-                Wada.get().getWaypointArrowManager().show(waypointArrow, player);
-                visuals.getWaypointArrows().add(waypointArrow);
-            }
+        Location target = getTargetLocation(requirement, locationRequirement);
+        if (locationRequirement.isShowPathArrow()) {
+            PathArrow pathArrow = PathArrow.builder()
+                    .endLocation(target)
+                    .color(Palette.YELLOW)
+                    .build();
+            Wada.get().getPathArrowManager().show(pathArrow, player);
+            visuals.getPathArrows().add(pathArrow);
+        }
+        if (locationRequirement.isShowMarker()) {
+            WorldMarker marker = WorldMarker.builder()
+                    .location(target)
+                    .emoji("\uE1F0")
+                    .color(Palette.YELLOW)
+                    .ownerName(stage.getDisplayName())
+                    .hideDistanceThreshold(4)
+                    .build();
+            Wada.get().getWorldMarkerManager().show(marker, player);
+            visuals.getMarkers().add(marker);
+        }
+        if (locationRequirement.isShowWaypointArrow()) {
+            WaypointArrow waypointArrow = WaypointArrow.builder()
+                    .location(target)
+                    .purpose(stage.getDisplayName())
+                    .build();
+            Wada.get().getWaypointArrowManager().show(waypointArrow, player);
+            visuals.getWaypointArrows().add(waypointArrow);
         }
         visualsByPlayer.put(simulatorPlayer.getId(), visuals);
+    }
+
+    @Override
+    public void onRequirementFinished(SimulatorPlayer simulatorPlayer, GuideStage stage, GuideRequirement requirement) {
+        clearVisuals(simulatorPlayer);
     }
 
     @Override

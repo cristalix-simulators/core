@@ -2,17 +2,15 @@ package dev.matswuuu.simulator.guide.progress;
 
 import com.google.common.cache.Cache;
 import com.google.common.cache.CacheBuilder;
-import dev.matswuuu.simulator.guide.config.GuideRequirement;
+import dev.matswuuu.simulator.guide.GuideProgressService;
 import dev.matswuuu.simulator.guide.config.GuideStage;
-import dev.matswuuu.simulator.requirement.RequirementDescription;
+import dev.matswuuu.simulator.requirement.RequirementData;
 import dev.matswuuu.simulator.requirement.config.AwakeObjectRequirement;
 import dev.matswuuu.simulator.requirement.config.BuyShopProductRequirement;
 import dev.matswuuu.simulator.requirement.config.LocationRequirement;
 import dev.matswuuu.simulator.requirement.config.OpenLootBoxRequirement;
 import dev.matswuuu.simulator.player.SimulatorPlayer;
-import dev.matswuuu.simulator.requirement.RequirementService;
 import dev.matswuuu.simulator.requirement.config.Requirement;
-import dev.matswuuu.simulator.guide.GuideRequirementContext;
 import gg.cristalix.wada.Wada;
 import gg.cristalix.wada.component.target.common.TargetContent;
 import gg.cristalix.wada.component.target.common.TargetDisplay;
@@ -25,13 +23,13 @@ import java.util.concurrent.TimeUnit;
 
 public class WadaProgressView implements ProgressView {
 
-    private final RequirementService requirementRegistry;
+    private final GuideProgressService progressService;
     private final Cache<Integer, TargetDisplay> lastSentByPlayer = CacheBuilder.newBuilder()
             .expireAfterWrite(5, TimeUnit.MINUTES)
             .build();
 
-    public WadaProgressView(RequirementService requirementRegistry) {
-        this.requirementRegistry = requirementRegistry;
+    public WadaProgressView(GuideProgressService progressService) {
+        this.progressService = progressService;
     }
 
     private TargetType getTargetType(Requirement requirement) {
@@ -56,16 +54,16 @@ public class WadaProgressView implements ProgressView {
         Player player = simulatorPlayer.getPlayer();
 
         List<TargetContent> contents = new ArrayList<>();
-        GuideRequirementContext context = new GuideRequirementContext(simulatorPlayer, stage);
-        for (GuideRequirement guideRequirement : stage.getRequirements()) {
-            Requirement requirement = guideRequirement.getRequirement();
-            RequirementDescription description = requirementRegistry.getDescription(context, requirement);
-            int maxSteps = requirementRegistry.getRequired(context, requirement).toInt();
-            int currentStep = requirementRegistry.getCompleted(context, requirement).toInt();
+        List<RequirementData> requirementsData = progressService.getRequirementsData(simulatorPlayer, stage);
+        for (int index = 0; index < requirementsData.size(); index++) {
+            Requirement requirement = stage.getRequirements().get(index).getRequirement();
+            RequirementData data = requirementsData.get(index);
+            int maxSteps = data.getRequired().toInt();
+            int currentStep = data.getCompleted().toInt();
 
             TargetContent content = TargetContent.builder()
                     .targetType(getTargetType(requirement))
-                    .description(description.getDisplayName())
+                    .description(data.getDescription().getDisplayName())
                     .maxSteps(maxSteps)
                     .currentStep(currentStep)
                     .build();
