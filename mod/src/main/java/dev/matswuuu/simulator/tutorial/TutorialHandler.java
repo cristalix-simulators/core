@@ -14,7 +14,7 @@ public interface TutorialHandler {
         TutorialSequence tutorialSequence = getTutorialSequence();
         if (tutorialSequence == null) return;
 
-        TutorialHintElement current = tutorialSequence.getCurrent();
+        TutorialHint current = tutorialSequence.getCurrent();
         if (current != null && !tutorialSequence.isCurrentRequired()) {
             tutorialSequence.next();
         }

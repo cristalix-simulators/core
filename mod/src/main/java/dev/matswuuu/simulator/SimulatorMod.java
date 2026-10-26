@@ -30,6 +30,7 @@ import dev.matswuuu.simulator.shop.ShopMenuManager;
 import dev.matswuuu.simulator.stat.Stat;
 import dev.matswuuu.simulator.stat.range.StatRange;
 import dev.matswuuu.simulator.tutorial.TutorialService;
+import dev.matswuuu.simulator.tutorial.hint.HintData;
 import dev.matswuuu.simulator.util.MessageUtils;
 import dev.matswuuu.simulator.visual.VisualObjectService;
 import dev.matswuuu.simulator.visual.beam.BeamManager;
@@ -40,7 +41,6 @@ import dev.matswuuu.simulator.visual.display.item.ItemDisplay;
 import dev.matswuuu.simulator.visual.display.texture.TextureDisplay;
 import dev.matswuuu.simulator.visual.donate.DonateButtonData;
 import dev.matswuuu.simulator.visual.donate.DonateButtonManager;
-import dev.matswuuu.simulator.visual.hint.WorldHintService;
 import dev.matswuuu.simulator.visual.text.WorldTextData;
 import dev.matswuuu.simulator.visual.text.WorldTextManager;
 import dev.matswuuu.simulator.visual.tutorial.TutorialButtonData;
@@ -83,10 +83,9 @@ public abstract class SimulatorMod extends Mod {
         MessageUtils.registerDeserializer(GameObjectDefinition.REGISTRY);
         MessageUtils.registerDeserializer(LootBoxOption.REGISTRY);
         MessageUtils.registerDeserializer(WorldEntity.REGISTRY);
-        MessageUtils.registerDeserializer(WorldEntity.REGISTRY);
+        MessageUtils.registerDeserializer(HintData.REGISTRY);
 
         registerBean(new TutorialService());
-        registerBean(new WorldHintService());
         VisualObjectService visualObjectService = registerBean(new VisualObjectService());
         DonateButtonManager donateButtonManager = registerBean(new DonateButtonManager());
         WorldTextManager worldTextManager = registerBean(new WorldTextManager());

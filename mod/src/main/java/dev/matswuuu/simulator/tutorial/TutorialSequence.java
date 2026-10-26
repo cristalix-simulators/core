@@ -1,7 +1,5 @@
 package dev.matswuuu.simulator.tutorial;
 
-import gg.cristalix.enginex.Enginex;
-
 import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.List;
@@ -9,39 +7,40 @@ import java.util.List;
 public class TutorialSequence {
 
     private final String id;
-    private final List<TutorialHintElement> hints;
+    private final List<TutorialHint> hints;
 
     private int currentIndex = -1;
     private long nextClick;
     /**
      * Set while the player replays the guide from the tutorial button: every hint is then
-     * dismissed by any click, whatever its {@link TutorialHintElement#isRequired()} says.
+     * dismissed by any click, whatever its {@link TutorialHint#isRequired()} says.
      */
     private boolean replay;
 
-    public TutorialSequence(String id, List<TutorialHintElement> hints) {
+    public TutorialSequence(String id, List<TutorialHint> hints) {
         this.id = id;
         this.hints = hints;
         update();
     }
 
-    public TutorialSequence(String id, TutorialHintElement... hints) {
+    public TutorialSequence(String id, TutorialHint... hints) {
         this(id, new ArrayList<>(Arrays.asList(hints)));
     }
 
     private void update() {
-        for (TutorialHintElement hint : hints) {
+        for (TutorialHint hint : hints) {
             hint.setSequence(this);
             hint.setActive(false);
+            hint.remove();
         }
     }
 
-    public void addHint(int index, TutorialHintElement hint) {
+    public void addHint(int index, TutorialHint hint) {
         hints.add(index, hint);
         update();
     }
 
-    public void addHint(TutorialHintElement... hints) {
+    public void addHint(TutorialHint... hints) {
         this.hints.addAll(Arrays.asList(hints));
         update();
     }
@@ -51,7 +50,7 @@ public class TutorialSequence {
         update();
     }
 
-    public TutorialHintElement getCurrent() {
+    public TutorialHint getCurrent() {
         return currentIndex >= 0 ? hints.get(currentIndex) : null;
     }
 
@@ -70,9 +69,9 @@ public class TutorialSequence {
         }
 
         currentIndex++;
-        TutorialHintElement next = hints.get(currentIndex);
+        TutorialHint next = hints.get(currentIndex);
         next.setActive(true);
-        next.playAppearAnimation();
+        next.start();
     }
 
     public void next() {
@@ -99,11 +98,11 @@ public class TutorialSequence {
      * Whether the shown hint waits for its action instead of being dismissed by any click.
      */
     public boolean isCurrentRequired() {
-        TutorialHintElement current = getCurrent();
+        TutorialHint current = getCurrent();
         return !replay && current != null && current.isActive() && current.isRequired();
     }
 
-    void complete(TutorialHintElement hint) {
+    void complete(TutorialHint hint) {
         if (getCurrent() == hint) {
             next();
         }

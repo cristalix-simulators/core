@@ -1,7 +1,11 @@
-package dev.matswuuu.simulator.visual.hint;
+package dev.matswuuu.simulator.tutorial;
 
 import dev.matswuuu.simulator.element.menu.AbstractMenu;
 import dev.matswuuu.simulator.util.VisualUtils;
+import dev.xdark.clientapi.entity.Entity;
+import dev.xdark.clientapi.entity.EntityLiving;
+import dev.xdark.clientapi.entity.FakeEntityLiving;
+import dev.xdark.clientapi.math.AxisAlignedBB;
 import dev.xdark.clientapi.opengl.GlStateManager;
 import dev.xdark.clientapi.render.BufferBuilder;
 import dev.xdark.clientapi.render.DefaultVertexFormats;
@@ -11,16 +15,16 @@ import gg.cristalix.enginex.color.Color;
 import gg.cristalix.enginex.color.util.ColorUtil;
 import gg.cristalix.enginex.element.AbstractElement;
 import gg.cristalix.enginex.element.Text;
-import gg.cristalix.enginex.event.AbstractEvent;
 import gg.cristalix.enginex.event.HoverEvent;
 import gg.cristalix.enginex.event.tick.PreTransformEvent;
 import gg.cristalix.enginex.manager.InteractionManager;
 import gg.cristalix.enginex.math.V3;
+import gg.cristalix.enginex.render.context.type.WorldPostContext;
+import gg.cristalix.enginex.util.EntityUtil;
 import lombok.Getter;
-import lombok.Setter;
 import org.lwjgl.opengl.GL11;
 
-public class WorldHintElement extends AbstractElement<WorldHintElement> {
+public class WorldHintElement extends AbstractElement<WorldHintElement> implements TutorialHint {
 
     private static final double PULSE_DURATION = 2;
     private static final float LINE_WIDTH = 3;
@@ -42,13 +46,17 @@ public class WorldHintElement extends AbstractElement<WorldHintElement> {
     private double pulseMin = 0.85;
     private double pulseMax = 1.15;
 
-    private AbstractElement<?> target;
+    private AbstractElement<?> targetElement;
+    private EntityLiving targetEntity;
+
+    private TutorialSequence sequence;
     /**
      * A required hint is not dismissed by right-clicking it: it stays in the world until
      * {@link #complete()} is called.
      */
     @Getter
     private boolean required;
+    private boolean active;
 
     public WorldHintElement() {
         this.text = new Text()
@@ -64,18 +72,29 @@ public class WorldHintElement extends AbstractElement<WorldHintElement> {
     }
 
     private void updateTransforms() {
-        if (target != null) {
-            setPos(target.getPos());
-            setSize(target.getSize().multiply(16));
-            setRenderSize(target.getRenderSize());
-            setOrigin(target.getOrigin());
-            setAlign(target.getAlign());
-            setRotation(target.getRotation());
-            setOffset(target.getOffset());
-            // Local -Y points up in world contexts; keep the text bottom above the cube at its largest pulse.
-            V3 center = getCubeCenter();
-            text.setPos(center.add(0, -size.getY() / 2 * pulseMax - TEXT_MARGIN, 0));
+        if (targetElement != null) {
+            setPos(targetElement.getPos());
+            setSize(targetElement.getSize().multiply(16));
+            setRenderSize(targetElement.getRenderSize());
+            setOrigin(targetElement.getOrigin());
+            setAlign(targetElement.getAlign());
+            setRotation(targetElement.getRotation());
+            setOffset(targetElement.getOffset());
+        } else if (targetEntity != null) {
+            AxisAlignedBB boundingBox = targetEntity.getEntityBoundingBox();
+            setPos(new V3(targetEntity.getX(), targetEntity.getY(), targetEntity.getZ()));
+            setSize(new V3(
+                    boundingBox.getMaxX() - boundingBox.getMinX(),
+                    boundingBox.getMaxY() - boundingBox.getMinY(),
+                    boundingBox.getMaxZ() - boundingBox.getMinZ()
+            ));
+            setRenderSize(getSize().multiply(16));
+            setRotation(new V3(targetEntity.getRotationYaw(), targetEntity.getRotationPitch(), 0));
         }
+
+        // Local -Y points up in world contexts; keep the text bottom above the cube at its largest pulse.
+        V3 center = getCubeCenter();
+        text.setPos(center.add(0, -size.getY() / 2 * pulseMax - TEXT_MARGIN, 0));
     }
 
     public void setCubeColor(Color cubeColor) {
@@ -83,8 +102,13 @@ public class WorldHintElement extends AbstractElement<WorldHintElement> {
         text.setColor(cubeColor);
     }
 
-    public void setTarget(AbstractElement<?> target) {
-        this.target = target;
+    public void setTargetElement(AbstractElement<?> targetElement) {
+        this.targetElement = targetElement;
+        updateTransforms();
+    }
+
+    public void setTargetEntity(EntityLiving targetEntity) {
+        this.targetEntity = targetEntity;
         updateTransforms();
     }
 
@@ -97,7 +121,7 @@ public class WorldHintElement extends AbstractElement<WorldHintElement> {
      * Removes this hint from the world; a no-op if it is not shown.
      */
     public void complete() {
-        WorldHintService.get().hide(this);
+//        WorldHintService.get().hide(this);
     }
 
     @Override
@@ -203,4 +227,36 @@ public class WorldHintElement extends AbstractElement<WorldHintElement> {
         buffer.pos(x1, y1, z1).color(r, g, b, a).endVertex();
         buffer.pos(x2, y2, z2).color(r, g, b, a).endVertex();
     }
+
+    @Override
+    public boolean isActive() {
+        return active;
+    }
+
+    @Override
+    public TutorialHint setActive(boolean active) {
+        this.active = active;
+        return this;
+    }
+
+    @Override
+    public void setSequence(TutorialSequence tutorialSequence) {
+        this.sequence = tutorialSequence;
+    }
+
+    @Override
+    public boolean isTargetHovered() {
+        return getHover3d();
+    }
+
+    @Override
+    public void start() {
+        WorldPostContext.add(this);
+    }
+
+    @Override
+    public void remove() {
+        WorldPostContext.remove(this);
+    }
+
 }

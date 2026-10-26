@@ -189,6 +189,7 @@ import dev.matswuuu.simulator.rebirth.talent.TalentService;
 import dev.matswuuu.simulator.rebirth.listener.OpenRebirthTalentTreeListener;
 import dev.matswuuu.simulator.rebirth.talent.listener.RebirthTalentListener;
 import dev.matswuuu.simulator.stat.range.StatRangeSet;
+import dev.matswuuu.simulator.tutorial.hint.TutorialHintService;
 import dev.matswuuu.simulator.tutorial.listener.PlayerFlexibleNpcInteractTutorialEventListener;
 import dev.matswuuu.simulator.reward.RewardService;
 import dev.matswuuu.simulator.reward.handler.player.GameObjectRewardHandler;
@@ -308,6 +309,7 @@ public abstract class SimulatorModule<T extends ConfigModule> extends AbstractMo
     protected ShopService shopService;
     protected GlossaryService glossaryService;
     protected GameNotificationService notificationService;
+    protected TutorialHintService tutorialHintService;
     protected PlayerSettingsService settingsService;
     protected PlayerVisibilityService visibilityService;
     protected PlayerStatisticsService playerStatisticsService;
@@ -693,6 +695,7 @@ public abstract class SimulatorModule<T extends ConfigModule> extends AbstractMo
         );
         this.glossaryService = new GlossaryService();
         this.notificationService = new GameNotificationService(messageService);
+        this.tutorialHintService = new TutorialHintService(messageService, objectMapper);
 
         this.eventService = new EventService(socketClient, objectMapper, worldService, configModule.getEventConfig(), requirementService);
         Bukkit.getScheduler().runTaskTimer(plugin, eventService::updateTexts, 0, 20);

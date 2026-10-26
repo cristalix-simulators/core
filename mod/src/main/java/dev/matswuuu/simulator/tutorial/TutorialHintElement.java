@@ -13,7 +13,6 @@ import gg.cristalix.enginex.element.AbstractElement;
 import gg.cristalix.enginex.element.Container;
 import gg.cristalix.enginex.element.Text;
 import gg.cristalix.enginex.element.mask.Mask;
-import gg.cristalix.enginex.event.AbstractEvent;
 import gg.cristalix.enginex.math.Relative;
 import gg.cristalix.enginex.math.V3;
 import gg.cristalix.enginex.render.effect.SimpleDrawer;
@@ -21,7 +20,7 @@ import gg.cristalix.enginex.util.TextUtil;
 import org.lwjgl.input.Mouse;
 import org.lwjgl.opengl.GL11;
 
-public class TutorialHintElement extends Container {
+public class TutorialHintElement extends Container implements TutorialHint {
 
     private static final double OVERLAY_ALPHA = 0.5;
     /**
@@ -55,8 +54,7 @@ public class TutorialHintElement extends Container {
      * swallowed so the player can only perform the action it points at.
      */
     private boolean required;
-
-    boolean active;
+    private boolean active;
 
     public TutorialHintElement(AbstractElement<?> target) {
         this.target = target;
@@ -76,7 +74,7 @@ public class TutorialHintElement extends Container {
         setColor(AbstractMenu.TUTORIAL_HINT);
         addChild(target, maskContainer, darkOverlay);
         childUpdate(target);
-        playAppearAnimation();
+        start();
     }
 
     private <T extends AbstractElement<T>> void playPulseAnimation(T element) {
@@ -136,11 +134,18 @@ public class TutorialHintElement extends Container {
         return this;
     }
 
+    @Override
+    public boolean isRequired() {
+        return required;
+    }
+
+    @Override
     public boolean isActive() {
         return active;
     }
 
-    public TutorialHintElement setActive(boolean active) {
+    @Override
+    public TutorialHint setActive(boolean active) {
         this.active = active;
         darkOverlay.setEnabled(active);
         mask.setEnabled(active);
@@ -148,22 +153,8 @@ public class TutorialHintElement extends Container {
         return this;
     }
 
-    public boolean isRequired() {
-        return required;
-    }
-
     public TutorialHintElement setRequired(boolean required) {
         this.required = required;
-        return this;
-    }
-
-    /**
-     * Completes this hint when the target fires the given event, e.g.
-     * {@code ButtonLeftActionEvent} for a button the player has to press. For actions
-     * that do not surface as an event on the target itself, call {@link #complete()}.
-     */
-    public <E extends AbstractEvent> TutorialHintElement completeOn(Class<E> eventClass) {
-        target.registerEvent(eventClass, event -> complete());
         return this;
     }
 
@@ -177,11 +168,13 @@ public class TutorialHintElement extends Container {
         }
     }
 
-    void setSequence(TutorialSequence sequence) {
+    @Override
+    public void setSequence(TutorialSequence sequence) {
         this.sequence = sequence;
     }
 
-    boolean isTargetHovered() {
+    @Override
+    public boolean isTargetHovered() {
         Minecraft minecraft = Enginex.getMinecraft();
         ScaledResolution resolution = Enginex.getClientApi().resolution();
         double scaledW = resolution.getScaledWidth_double();
@@ -200,7 +193,8 @@ public class TutorialHintElement extends Container {
         return mouseX >= left && mouseX <= right && mouseY >= top && mouseY <= bottom;
     }
 
-    public void playAppearAnimation() {
+    @Override
+    public void start() {
         darkOverlay.setAlpha(0);
         SimpleAnimation.playAlpha(darkOverlay, 1, 0.5, Animation.DEFAULT_OUT_ANIMATION);
 

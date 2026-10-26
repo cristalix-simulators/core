@@ -19,9 +19,11 @@ public class GuideStage implements HasRewards {
     private String displayName;
     private boolean hidden;
     private Set<@NotBlank String> relativeTutorials = Collections.emptySet();
+
     @NotEmpty
     private List<@Valid GuideRequirement> requirements;
     private List<@Valid Reward> rewards = Collections.emptyList();
+
     /**
      * Outgoing edges of the stage graph, see {@link GuideTransition}. An empty list makes this stage terminal.
      */

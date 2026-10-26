@@ -38,6 +38,11 @@ subprojects {
         plugin("maven-publish")
     }
 
+    java {
+        withSourcesJar()
+        withJavadocJar()
+    }
+
     repositories {
         mavenLocal()
         mavenCentral()
@@ -65,6 +70,15 @@ subprojects {
     tasks {
         compileJava {
             options.compilerArgs.add("-Xlint:-options")
+        }
+
+        withType<Javadoc> {
+            isFailOnError = false
+            configureEach {
+                (options as StandardJavadocDocletOptions).apply {
+                    addBooleanOption("Xdoclint:none", true)
+                }
+            }
         }
 
         publishing {

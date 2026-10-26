@@ -10,6 +10,7 @@ public class GuideRequirement {
 
     @NotNull
     private Requirement requirement;
+    private GuideHint hint;
     @NotBlank
     private String explanation;
 
