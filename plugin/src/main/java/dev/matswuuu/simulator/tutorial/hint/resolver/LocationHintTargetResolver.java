@@ -1,7 +1,7 @@
 package dev.matswuuu.simulator.tutorial.hint.resolver;
 
 import dev.matswuuu.simulator.tutorial.hint.LocationHint;
-import dev.matswuuu.simulator.tutorial.hint.LocationHintData;
+import dev.matswuuu.simulator.tutorial.hint.WorldHintData;
 import dev.matswuuu.simulator.util.MessageUtils;
 import gg.cristalix.wada.Wada;
 import gg.cristalix.wada.common.world.AbstractWorldObject;
@@ -10,14 +10,14 @@ import org.bukkit.Location;
 public class LocationHintTargetResolver implements HintTargetResolver<LocationHint> {
 
     @Override
-    public LocationHintData resolveTarget(LocationHint hint) {
+    public WorldHintData resolveTarget(LocationHint hint) {
         AbstractWorldObject object = Wada.get().getWorldObjectManager().findObjectByKey(hint.getObjectKey());
         if (object == null) {
             throw new RuntimeException("Unable to resolve hints target world object: %s".formatted(hint.getObjectKey()));
         }
 
         Location location = object.getLocation();
-        LocationHintData data = new LocationHintData();
+        WorldHintData data = new WorldHintData();
         data.setPos(MessageUtils.toArray(location));
         data.setSize(hint.getSize());
         data.setShowPathArrow(hint.isShowPathArrow());

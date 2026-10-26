@@ -1,7 +1,7 @@
 package dev.matswuuu.simulator.tutorial.hint.resolver;
 
 import dev.matswuuu.simulator.tutorial.hint.EntityHint;
-import dev.matswuuu.simulator.tutorial.hint.EntityHintData;
+import dev.matswuuu.simulator.tutorial.hint.WorldHintData;
 import dev.matswuuu.simulator.util.MessageUtils;
 import gg.cristalix.wada.Wada;
 import gg.cristalix.wada.component.flexiblenpc.IFlexibleNPCManager;
@@ -30,7 +30,7 @@ public class EntityHintTargetResolver implements HintTargetResolver<EntityHint> 
     }
 
     @Override
-    public EntityHintData resolveTarget(EntityHint hint) {
+    public WorldHintData resolveTarget(EntityHint hint) {
         FlexibleNPC npc = resolveNpc(hint);
         if (npc == null) {
             throw new RuntimeException("Unable to resolve hints target entity");
@@ -38,7 +38,7 @@ public class EntityHintTargetResolver implements HintTargetResolver<EntityHint> 
 
         NpcData npcData = npc.getNpcData();
         Location location = npc.getLocation();
-        EntityHintData data = new EntityHintData();
+        WorldHintData data = new WorldHintData();
         data.setPos(MessageUtils.toArray(location));
         data.setSize(new double[]{npcData.getHitboxWidth(), npcData.getHitboxHeight(), npcData.getHitboxWidth()});
         data.setShowPathArrow(hint.isShowPathArrow());

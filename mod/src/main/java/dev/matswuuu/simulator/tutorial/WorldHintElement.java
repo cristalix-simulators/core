@@ -41,6 +41,7 @@ public class WorldHintElement extends AbstractElement<WorldHintElement> implemen
     private double pulseMin = 0.85;
     private double pulseMax = 1.15;
 
+    @Getter
     private AbstractElement<?> targetElement;
     private V3 targetLocation;
     /**

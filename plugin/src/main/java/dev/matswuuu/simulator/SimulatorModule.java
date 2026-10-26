@@ -619,7 +619,7 @@ public abstract class SimulatorModule<T extends ConfigModule> extends AbstractMo
             addDelegate(BattlePassRequirementContext.HANDLER);
         }};
 
-        this.tutorialHintService = new TutorialHintService(messageService, objectMapper);
+        this.tutorialHintService = new TutorialHintService(messageService);
         tutorialHintService.registerTargetResolver(new ElementHintTargetResolver());
         tutorialHintService.registerTargetResolver(new EntityHintTargetResolver());
         tutorialHintService.registerTargetResolver(new LocationHintTargetResolver());

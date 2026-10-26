@@ -7,7 +7,7 @@ import lombok.EqualsAndHashCode;
 @Data
 public class EntityHint extends WorldHint {
 
-    public static final String TYPE = EntityHintData.TYPE;
+    public static final String TYPE = "entity";
 
     private String objectKey;
     private String metadataKey = "hint";

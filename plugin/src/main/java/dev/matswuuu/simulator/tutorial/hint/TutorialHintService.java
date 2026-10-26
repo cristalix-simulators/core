@@ -4,10 +4,7 @@ import dev.matswuuu.message.MessageService;
 import dev.matswuuu.simulator.player.SimulatorPlayer;
 import dev.matswuuu.simulator.tutorial.ShowTutorialHintPayload;
 import dev.matswuuu.simulator.tutorial.hint.resolver.HintTargetResolver;
-import dev.matswuuu.simulator.util.JsonTypeUtils;
 import org.bukkit.entity.Player;
-import tools.jackson.databind.ObjectMapper;
-import tools.jackson.databind.SerializationConfig;
 
 import java.util.*;
 
@@ -18,14 +15,9 @@ public class TutorialHintService {
 
     private final Set<HintTargetResolver<?>> hintResolvers = new HashSet<>();
     private final MessageService messageService;
-    private final ObjectMapper objectMapper;
 
-    public TutorialHintService(MessageService messageService,
-                               ObjectMapper objectMapper) {
+    public TutorialHintService(MessageService messageService) {
         this.messageService = messageService;
-        this.objectMapper = objectMapper;
-
-        SerializationConfig config = objectMapper.serializationConfig();
     }
 
     public void registerTargetResolver(HintTargetResolver<?> resolver) {
@@ -43,7 +35,7 @@ public class TutorialHintService {
     public HintData resolveData(Hint hint) {
         HintTargetResolver hintTargetResolver = requireTargetResolver(hint);
         HintData data = hintTargetResolver.resolveTarget(hint);
-        data.setType(JsonTypeUtils.requireTypeName(objectMapper, hint));
+        data.setType(HintData.REGISTRY.getSubtype(data.getClass()));
         data.setHandlerId(hint.getHandlerId());
         data.setText(hint.getText());
         return data;

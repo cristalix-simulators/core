@@ -9,11 +9,12 @@ import dev.matswuuu.simulator.tutorial.hint.TutorialHintService;
 import lombok.extern.slf4j.Slf4j;
 
 import java.util.HashMap;
+import java.util.List;
 import java.util.Map;
 import java.util.UUID;
 
 /**
- * Shows {@link GuideRequirement#getHint()} of the current stage until the requirement is completed.
+ * Shows {@link GuideRequirement#getHints()} of the current stage until the requirement is completed.
  */
 @Slf4j
 public class HintStageHandler implements GuideStageHandler<SimulatorPlayer> {
@@ -21,9 +22,9 @@ public class HintStageHandler implements GuideStageHandler<SimulatorPlayer> {
     private final TutorialHintService hintService;
     private final RequirementService requirementService;
     /**
-     * Hints sent to the client, by requirement id. The hint instance is kept so it can be hidden after a config reload.
+     * Hints sent to the client, by requirement id. The hint instances are kept so they can be hidden after a config reload.
      */
-    private final Map<UUID, Map<String, Hint>> shownHintsByPlayer = new HashMap<>();
+    private final Map<UUID, Map<String, List<Hint>>> shownHintsByPlayer = new HashMap<>();
 
     public HintStageHandler(TutorialHintService hintService,
                             RequirementService requirementService) {
@@ -35,16 +36,19 @@ public class HintStageHandler implements GuideStageHandler<SimulatorPlayer> {
     public void onStageStarted(SimulatorPlayer simulatorPlayer, GuideStage stage) {
         hideHints(simulatorPlayer);
 
-        Map<String, Hint> shownHints = new HashMap<>();
+        Map<String, List<Hint>> shownHints = new HashMap<>();
         GuideRequirementContext context = new GuideRequirementContext(simulatorPlayer, stage);
         for (GuideRequirement requirement : stage.getRequirements()) {
-            Hint hint = requirement.getHint();
-            if (hint == null || requirementService.isRequirementCompleted(context, requirement.getRequirement())) {
+            List<Hint> hints = requirement.getHints();
+            if (hints == null || hints.isEmpty()
+                    || requirementService.isRequirementCompleted(context, requirement.getRequirement())) {
                 continue;
             }
 
-            hintService.showHint(simulatorPlayer, hint);
-            shownHints.put(requirement.getRequirement().getId(), hint);
+            for (Hint hint : hints) {
+                hintService.showHint(simulatorPlayer, hint);
+            }
+            shownHints.put(requirement.getRequirement().getId(), hints);
         }
         if (!shownHints.isEmpty()) {
             shownHintsByPlayer.put(simulatorPlayer.getId(), shownHints);
@@ -53,7 +57,7 @@ public class HintStageHandler implements GuideStageHandler<SimulatorPlayer> {
 
     @Override
     public void onStageUpdated(SimulatorPlayer simulatorPlayer, GuideStage stage) {
-        Map<String, Hint> shownHints = shownHintsByPlayer.get(simulatorPlayer.getId());
+        Map<String, List<Hint>> shownHints = shownHintsByPlayer.get(simulatorPlayer.getId());
         if (shownHints == null) return;
 
         GuideRequirementContext context = new GuideRequirementContext(simulatorPlayer, stage);
@@ -63,7 +67,9 @@ public class HintStageHandler implements GuideStageHandler<SimulatorPlayer> {
                     || !requirementService.isRequirementCompleted(context, requirement.getRequirement())) {
                 continue;
             }
-            hintService.hideHint(simulatorPlayer, shownHints.remove(requirementId));
+            for (Hint hint : shownHints.remove(requirementId)) {
+                hintService.hideHint(simulatorPlayer, hint);
+            }
         }
         if (shownHints.isEmpty()) {
             shownHintsByPlayer.remove(simulatorPlayer.getId());
@@ -81,11 +87,13 @@ public class HintStageHandler implements GuideStageHandler<SimulatorPlayer> {
     }
 
     private void hideHints(SimulatorPlayer simulatorPlayer) {
-        Map<String, Hint> shownHints = shownHintsByPlayer.remove(simulatorPlayer.getId());
+        Map<String, List<Hint>> shownHints = shownHintsByPlayer.remove(simulatorPlayer.getId());
         if (shownHints == null) return;
 
-        for (Hint hint : shownHints.values()) {
-            hintService.hideHint(simulatorPlayer, hint);
+        for (List<Hint> hints : shownHints.values()) {
+            for (Hint hint : hints) {
+                hintService.hideHint(simulatorPlayer, hint);
+            }
         }
     }
 

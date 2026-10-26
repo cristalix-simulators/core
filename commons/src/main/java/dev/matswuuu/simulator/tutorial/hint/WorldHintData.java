@@ -9,7 +9,9 @@ import lombok.EqualsAndHashCode;
  */
 @EqualsAndHashCode(callSuper = true)
 @Data
-public abstract class WorldHintData extends HintData {
+public class WorldHintData extends HintData {
+
+    public static final String TYPE = "world";
 
     /**
      * Bottom center of the box in world coordinates: x, y, z.

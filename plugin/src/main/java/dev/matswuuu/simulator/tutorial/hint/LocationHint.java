@@ -13,7 +13,7 @@ import lombok.EqualsAndHashCode;
 @Data
 public class LocationHint extends WorldHint {
 
-    public static final String TYPE = LocationHintData.TYPE;
+    public static final String TYPE = "location";
 
     @NotBlank
     private String objectKey;
