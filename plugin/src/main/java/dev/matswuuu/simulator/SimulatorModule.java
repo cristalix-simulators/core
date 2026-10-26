@@ -148,7 +148,6 @@ import dev.matswuuu.simulator.rebirth.talent.ResetRebirthTalentTreeDonateProcess
 import dev.matswuuu.simulator.requirement.RequirementService;
 import dev.matswuuu.simulator.requirement.config.world.GoToPointRequirement;
 import dev.matswuuu.simulator.guide.GuideRequirementDelegateListener;
-import dev.matswuuu.simulator.requirement.config.world.TalkWithNpcRequirement;
 import dev.matswuuu.simulator.requirement.handler.CompleteQuestRequirementHandler;
 import dev.matswuuu.simulator.requirement.handler.JoinEventRequirementHandler;
 import dev.matswuuu.simulator.requirement.handler.rebirth.RebirthRequirementHandler;
@@ -678,7 +677,6 @@ public abstract class SimulatorModule<T extends ConfigModule> extends AbstractMo
         requirementService.registerListener(talkWithNpcRequirementListener);
         LocationRequirementStageHandler locationStageHandler = new LocationRequirementStageHandler();
         locationStageHandler.registerTargetProvider(GoToPointRequirement.class, goToPointRequirementHandler);
-        locationStageHandler.registerTargetProvider(TalkWithNpcRequirement.class, talkWithNpcRequirementHandler);
         guideService.registerStageHandler(locationStageHandler);
         guideService.registerStageHandler(new TalkWithNpcStageHandler());
         guideService.registerStageHandler(new HintStageHandler(tutorialHintService, requirementService));

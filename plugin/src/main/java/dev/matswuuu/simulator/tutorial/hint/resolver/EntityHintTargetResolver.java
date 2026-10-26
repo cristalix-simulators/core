@@ -35,6 +35,9 @@ public class EntityHintTargetResolver implements HintTargetResolver<EntityHint> 
 
         EntityHintData data = new EntityHintData();
         data.setEntityId(npc.getNpcData().getEntityId());
+        data.setShowPathArrow(hint.isShowPathArrow());
+        data.setShowMarker(hint.isShowMarker());
+        data.setShowWaypointArrow(hint.isShowWaypointArrow());
         return data;
     }
 
