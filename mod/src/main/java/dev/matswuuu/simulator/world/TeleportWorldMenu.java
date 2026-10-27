@@ -5,6 +5,8 @@ import dev.matswuuu.simulator.SimulatorTexture;
 import dev.matswuuu.simulator.element.Wrapper;
 import dev.matswuuu.simulator.element.menu.AbstractMenu;
 import dev.matswuuu.simulator.i18n.SimulatorI18n;
+import dev.matswuuu.simulator.tutorial.TutorialSequence;
+import dev.matswuuu.simulator.tutorial.hint.UIHintElement;
 import dev.matswuuu.simulator.world.payload.OpenTeleportWorldMenuPayload.WorldData;
 import dev.xdark.clientapi.render.font.Font;
 import gg.cristalix.enginex.Enginex;
@@ -18,6 +20,7 @@ import gg.cristalix.enginex.element.layout.type.VerticalLayout;
 import gg.cristalix.enginex.element.scrollview.type.VerticalScrollView;
 import gg.cristalix.enginex.event.element.ButtonLeftActionEvent;
 import gg.cristalix.enginex.event.element.LayoutRescaleEvent;
+import gg.cristalix.enginex.math.Relative;
 import gg.cristalix.enginex.math.V3;
 
 import java.util.List;
@@ -36,6 +39,8 @@ public class TeleportWorldMenu extends AbstractMenu {
 
     private int worldColumns = 2;
 
+    private Wrapper worldScrollWrapper;
+
     public TeleportWorldMenu(WorldInfoElement worldInfoElement) {
         this.worldInfoElement = worldInfoElement;
 
@@ -45,10 +50,35 @@ public class TeleportWorldMenu extends AbstractMenu {
         HorizontalLayout layout = new HorizontalLayout()
                 .setSpacing(14)
                 .addChild(leftBlock, rightBlock);
+
+        UIHintElement worldsHint = new UIHintElement("worlds")
+                .setText(SimulatorI18n.of(SimulatorI18n.WORLD_TUTORIAL_WORLDS))
+                .setTextOriginAndAlign(Relative.TOP, Relative.BOTTOM)
+                .follow(worldScrollWrapper);
+        UIHintElement firstWorldHint = new UIHintElement("first-world")
+                .setText(SimulatorI18n.of(SimulatorI18n.WORLD_TUTORIAL_FIRST_WORLD))
+                .setTextOriginAndAlign(Relative.BOTTOM, Relative.TOP)
+                .follow(firstWorldElement);
+        UIHintElement infoHint = new UIHintElement("info")
+                .setText(SimulatorI18n.of(SimulatorI18n.WORLD_TUTORIAL_INFO))
+                .setTextOriginAndAlign(Relative.RIGHT, Relative.LEFT)
+                .follow(worldInfoElement);
+        UIHintElement teleportHint = new UIHintElement("teleport")
+                .setText(SimulatorI18n.of(SimulatorI18n.WORLD_TUTORIAL_TELEPORT))
+                .setTextOriginAndAlign(Relative.TOP, Relative.BOTTOM)
+                .follow(teleportButton);
+
+        Wrapper content = new Wrapper(layout);
+        content.addChild(worldsHint, firstWorldHint, infoHint, teleportHint);
         getRootElement()
-                .addChild(layout);
+                .addChild(content);
         setHeader(SimulatorI18n.of(SimulatorI18n.WORLD_TELEPORT_TITLE));
         setCloseKeys(SimulatorMod.OPEN_WORLD_TELEPORT);
+
+        TutorialSequence tutorialSequence = new TutorialSequence("world-teleport-menu");
+        tutorialSequence.addHint(worldsHint, firstWorldHint, infoHint, teleportHint);
+        setInfoSequence(tutorialSequence);
+        addTutorialSequence(tutorialSequence);
     }
 
     private VerticalLayout leftBlock(double y) {
@@ -114,11 +144,13 @@ public class TeleportWorldMenu extends AbstractMenu {
         worldScroll.getBar()
                 .setColor(AbstractMenu.SCROLL_BAR);
 
+        this.worldScrollWrapper = new Wrapper(worldScroll);
+
         return new VerticalLayout()
                 .setInset(14)
                 .setSpacing(10)
                 .setColor(AbstractMenu.BACKGROUND_COLOR)
-                .addChild(firstWorldElement, new Wrapper(worldScroll));
+                .addChild(firstWorldElement, worldScrollWrapper);
     }
 
     public void select(WorldElement worldElement) {
@@ -162,7 +194,7 @@ public class TeleportWorldMenu extends AbstractMenu {
         worldScroll.clearChildren();
         for (int i = 1; i < worlds.size(); i++) {
             WorldData world = worlds.get(i);
-            String fullName = SimulatorI18n.of("i18n.simulator.common.world_number_name", i, world.getDisplayName());
+            String fullName = SimulatorI18n.of(SimulatorI18n.COMMON_WORLD_NUMBER_NAME, i, world.getDisplayName());
 
             double cardWidth = worldColumns == 1 ? 680 : 334;
             WorldElement element = new WorldElement(this, new V3(cardWidth, 140), false);

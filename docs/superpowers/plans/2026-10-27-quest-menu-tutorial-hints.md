@@ -485,7 +485,7 @@ public QuestMenu getMenu() {
 
 - [ ] **Step 2: Let the handler accept any tutorial screen**
 
-`QuestMenu` extends `AbstractCanvasMenu` directly, not `AbstractMenu`, so widen the handler's supplier. In `MenuTutorialHintHandler`:
+`QuestMenu` extends `AbstractCanvasMenu` directly, not `AbstractMenu`, so widen the handler's supplier. In `UITutorialHintHandler`:
 
 ```java
 import dev.matswuuu.simulator.tutorial.TutorialObject;

@@ -53,6 +53,7 @@ public final class SimulatorI18n {
     public static final String COMMON_INVENTORY_FULL = "i18n.simulator.common.inventory_full";
     public static final String COMMON_INSUFFICIENT_FUNDS = "i18n.simulator.common.insufficient_funds";
     public static final String COMMON_INSUFFICIENT_RESOURCES = "i18n.simulator.common.insufficient_resources";
+    public static final String COMMON_WORLD_NUMBER_NAME = "i18n.simulator.common.world_number_name";
 
     // Rarity
 
@@ -386,5 +387,9 @@ public final class SimulatorI18n {
     public static final String WORLD_SELECTED = "i18n.simulator.world.selected";
     public static final String WORLD_SELECT = "i18n.simulator.world.select";
     public static final String WORLD_REQUIREMENTS = "i18n.simulator.world.requirements";
+    public static final String WORLD_TUTORIAL_WORLDS = "i18n.simulator.world.tutorial.worlds";
+    public static final String WORLD_TUTORIAL_FIRST_WORLD = "i18n.simulator.world.tutorial.first_world";
+    public static final String WORLD_TUTORIAL_INFO = "i18n.simulator.world.tutorial.info";
+    public static final String WORLD_TUTORIAL_TELEPORT = "i18n.simulator.world.tutorial.teleport";
 
 }

@@ -13,7 +13,7 @@ import gg.cristalix.enginex.element.AbstractElement;
 import gg.cristalix.enginex.element.Container;
 import gg.cristalix.enginex.element.Text;
 import gg.cristalix.enginex.element.mask.Mask;
-import gg.cristalix.enginex.event.tick.PreRenderEvent;
+import gg.cristalix.enginex.event.tick.PreTransformEvent;
 import gg.cristalix.enginex.math.Relative;
 import gg.cristalix.enginex.math.V3;
 import gg.cristalix.enginex.render.effect.SimpleDrawer;
@@ -72,7 +72,10 @@ public class UIHintElement extends Container implements TutorialHint {
 
         setColor(AbstractMenu.TUTORIAL_HINT);
         addChild(maskContainer);
-        registerEvent(PreRenderEvent.class, event -> syncFollow());
+        // Before transform, not before render: a box written after this hint's matrix is baked
+        // makes the mask and the text bake against the stale matrix, and once the box stops
+        // changing nothing marks them dirty again, so they stay offset from the target.
+        registerEvent(PreTransformEvent.class, event -> syncFollow());
         start();
     }
 
@@ -82,9 +85,14 @@ public class UIHintElement extends Container implements TutorialHint {
     }
 
     private <T extends AbstractElement<T>> void playPulseAnimation(T element) {
-        V3 size = element.getSize();
-        SimpleAnimation.playSize(element, size.add(expandSize), 0.36, EasingFunc.EASE_OUT_CUBIC)
-                .onComplete(e -> SimpleAnimation.playSize(e, size, 0.36, EasingFunc.EASE_IN_CUBIC).onComplete(this::playPulseAnimation));
+        // Re-read every cycle: a followed target may still be animating in when the hint starts.
+        SimpleAnimation.playSize(element, maskSize().add(expandSize), 0.36, EasingFunc.EASE_OUT_CUBIC)
+                .onComplete(e -> SimpleAnimation.playSize(e, maskSize(), 0.36, EasingFunc.EASE_IN_CUBIC)
+                        .onComplete(this::playPulseAnimation));
+    }
+
+    private V3 maskSize() {
+        return getSize().add(new V3(2, 2));
     }
 
     @Override
@@ -312,7 +320,7 @@ public class UIHintElement extends Container implements TutorialHint {
         mask.setSize(new V3(10_000, 10_000));
         SimpleAnimation.playSize(
                 mask,
-                getSize().add(new V3(2, 2)),
+                maskSize(),
                 0.5,
                 Animation.DEFAULT_OUT_ANIMATION
         ).onComplete(this::playPulseAnimation);

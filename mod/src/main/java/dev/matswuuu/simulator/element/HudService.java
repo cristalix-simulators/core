@@ -8,13 +8,19 @@ import dev.matswuuu.simulator.player.ShowHudInfoPayload;
 import dev.matswuuu.simulator.player.hud.MainHud;
 import dev.matswuuu.simulator.player.hud.TopHud;
 import dev.matswuuu.simulator.player.hud.UpdateHudPayload;
+import dev.matswuuu.simulator.util.CooldownUtils;
+import dev.matswuuu.simulator.visual.tutorial.ClickTutorialButtonPayload;
+import dev.matswuuu.simulator.visual.tutorial.TutorialButton;
+import dev.xdark.clientapi.event.input.MousePress;
 import gg.cristalix.enginex.Enginex;
 import gg.cristalix.enginex.element.AbstractElement;
+import gg.cristalix.enginex.event.input.MouseLeftReleaseEvent;
 import gg.cristalix.enginex.render.context.type.Overlay;
 import lombok.Getter;
 
 import java.util.HashMap;
 import java.util.Map;
+import java.util.concurrent.TimeUnit;
 import java.util.function.Consumer;
 
 @Getter
@@ -52,6 +58,14 @@ public class HudService implements Bean {
 
         enableHud(mainHud);
         Enginex.getMinecraft().execute(() -> Overlay.add(topHud, mainHud));
+
+        Enginex.registerEvent(MousePress.class, event -> {
+            if (Enginex.getScreen() != null) return;
+            if (!event.getState()) return;
+            if (event.getButton() != 0) return;
+
+            mainHud.onMouseClick();
+        });
     }
 
     public void enableHud(AbstractElement<?> hud) {

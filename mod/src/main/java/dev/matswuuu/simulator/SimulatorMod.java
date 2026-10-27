@@ -30,7 +30,7 @@ import dev.matswuuu.simulator.shop.ShopMenuManager;
 import dev.matswuuu.simulator.stat.Stat;
 import dev.matswuuu.simulator.stat.range.StatRange;
 import dev.matswuuu.simulator.tutorial.TutorialService;
-import dev.matswuuu.simulator.tutorial.handler.MenuTutorialHintHandler;
+import dev.matswuuu.simulator.tutorial.handler.UITutorialHintHandler;
 import dev.matswuuu.simulator.tutorial.hint.HintData;
 import dev.matswuuu.simulator.util.MessageUtils;
 import dev.matswuuu.simulator.visual.VisualObjectService;
@@ -101,7 +101,7 @@ public abstract class SimulatorMod extends Mod {
         registerBean(new InventoryMenuManager());
         LootBoxMenuManager lootBoxMenuManager = registerBean(new LootBoxMenuManager());
         registerBean(new RebirthMenuManager());
-        registerBean(new WorldTeleportMenuManager());
+        WorldTeleportMenuManager worldTeleportMenuManager = registerBean(new WorldTeleportMenuManager());
         registerBean(new ZoneIntersectionService());
         registerBean(new EventMenuManager());
         QuestMenuManager questMenuManager = registerBean(new QuestMenuManager());
@@ -109,9 +109,10 @@ public abstract class SimulatorMod extends Mod {
         registerBean(new GlossaryMenuManager());
         registerBean(new GuideMenuManager());
 
-        tutorialService.registerHintHandler("shop-menu", new MenuTutorialHintHandler(shopMenuManager::getMenu));
-        tutorialService.registerHintHandler("loot-box", new MenuTutorialHintHandler(lootBoxMenuManager::getMenu));
-        tutorialService.registerHintHandler("quest-menu", new MenuTutorialHintHandler(questMenuManager::getQuestMenu));
+        tutorialService.registerHintHandler("shop-menu", new UITutorialHintHandler(shopMenuManager::getMenu));
+        tutorialService.registerHintHandler("loot-box", new UITutorialHintHandler(lootBoxMenuManager::getMenu));
+        tutorialService.registerHintHandler("quest-menu", new UITutorialHintHandler(questMenuManager::getQuestMenu));
+        tutorialService.registerHintHandler("world-menu", new UITutorialHintHandler(worldTeleportMenuManager::getMenu));
 
         visualObjectService.registerVisualType(DonateButtonData.TYPE, DonateButtonData.class);
         visualObjectService.registerVisualType(WorldTextData.TYPE, WorldTextData.class);

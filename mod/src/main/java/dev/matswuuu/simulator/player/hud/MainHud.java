@@ -3,6 +3,8 @@ package dev.matswuuu.simulator.player.hud;
 import dev.matswuuu.simulator.element.CompoundDisplay;
 import dev.matswuuu.simulator.element.menu.AbstractMenu;
 import dev.matswuuu.simulator.settings.KeyBind;
+import dev.matswuuu.simulator.tutorial.TutorialObject;
+import dev.matswuuu.simulator.tutorial.TutorialSequence;
 import dev.matswuuu.simulator.visual.display.Display;
 import dev.xdark.clientapi.resource.ResourceLocation;
 import gg.cristalix.enginex.Enginex;
@@ -19,13 +21,14 @@ import gg.cristalix.enginex.event.element.ButtonLeftActionEvent;
 import gg.cristalix.enginex.math.Relative;
 import gg.cristalix.enginex.math.V3;
 import gg.cristalix.enginex.util.TextUtil;
+import lombok.Getter;
 
 import java.time.Duration;
 import java.util.*;
 import java.util.function.BiFunction;
 import java.util.function.Function;
 
-public class MainHud extends VerticalLayout {
+public class MainHud extends VerticalLayout implements TutorialObject {
 
     private static final int SPACING = 4;
 
@@ -33,8 +36,11 @@ public class MainHud extends VerticalLayout {
     private final CompoundDisplay infoDisplay;
     private final Text infoText;
 
+    protected final Set<TutorialSequence> tutorials = new HashSet<>();
     private final Map<Integer, List<ValueElement<?>>> valueElements = new HashMap<>();
+    @Getter
     private Button bind1;
+    @Getter
     private Button bind2;
 
     private String currentInfoId;
@@ -53,7 +59,8 @@ public class MainHud extends VerticalLayout {
                 .setColor(AbstractMenu.SURFACE_DIM)
                 .setSize(new V3(364, 20 + infoDisplay.getSizeX()))
                 .addChild(infoDisplay, infoText)
-                .setAlpha(0);
+                .setAlpha(0)
+                .setEnabled(false);
 
         setSpacing(8);
         setPos(new V3(0, -4));
@@ -199,12 +206,7 @@ public class MainHud extends VerticalLayout {
         this.currentInfoId = id;
 
         if (lifetime.isNegative()) {
-            SimpleAnimation.playAlpha(
-                    infoCarved,
-                    0,
-                    Animation.DEFAULT_ANIMATION_SPEED,
-                    Animation.DEFAULT_IN_ANIMATION
-            );
+            hideInfo();
             return;
         }
 
@@ -235,6 +237,7 @@ public class MainHud extends VerticalLayout {
         // Duration must stay positive: a duration-0 clip computes 0/0 progress (NaN alpha)
         // when the immediate tick lands in the same millisecond, which permanently breaks the bar.
         // When already shown (alpha == 1) the fade-in is a no-op: lerp(1, 1, x) == 1.
+        infoCarved.setEnabled(true);
         AnimationClip<CarvedRectangle> clip = SimpleAnimation.playAlpha(
                 infoCarved,
                 1,
@@ -249,9 +252,26 @@ public class MainHud extends VerticalLayout {
                                     0,
                                     Animation.DEFAULT_ANIMATION_SPEED,
                                     Animation.DEFAULT_IN_ANIMATION
-                            )
+                            ).onComplete(element -> {
+                                if (element.getAlpha() == 0) {
+                                    element.setEnabled(false);
+                                }
+                            })
                     );
         }
+    }
+
+    private void hideInfo() {
+        SimpleAnimation.playAlpha(
+                infoCarved,
+                0,
+                Animation.DEFAULT_ANIMATION_SPEED,
+                Animation.DEFAULT_IN_ANIMATION
+        ).onComplete(element -> {
+            if (element.getAlpha() == 0) {
+                element.setEnabled(false);
+            }
+        });
     }
 
     public void removeInfo(String id) {
@@ -259,12 +279,16 @@ public class MainHud extends VerticalLayout {
         currentInfoId = null;
         // Stop any running fade-in (an orphaned clip would complete and resurrect the bar),
         // then fade out smoothly instead of a hard alpha cut, which looked like blinking.
-        SimpleAnimation.playAlpha(
-                infoCarved,
-                0,
-                Animation.DEFAULT_ANIMATION_SPEED,
-                Animation.DEFAULT_IN_ANIMATION
-        );
+        hideInfo();
+    }
+
+    public void addTutorialSequence(TutorialSequence tutorialSequence) {
+        tutorials.add(tutorialSequence);
+    }
+
+    @Override
+    public Collection<TutorialSequence> getTutorials() {
+        return tutorials;
     }
 
 }
