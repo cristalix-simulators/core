@@ -6,6 +6,7 @@ import gg.cristalix.enginex.animation.easing.EasingFunc;
 import gg.cristalix.enginex.element.AbstractElement;
 import gg.cristalix.enginex.element.Container;
 import gg.cristalix.enginex.element.mask.Mask;
+import gg.cristalix.enginex.manager.InteractionManager;
 import gg.cristalix.enginex.event.input.MouseWheelEvent;
 import gg.cristalix.enginex.event.tick.PreRenderEvent;
 import gg.cristalix.enginex.math.Relative;
@@ -63,6 +64,12 @@ public class DraggableContainer<T> extends Mask {
         this.context = new Container()
                 .setOriginAndAlign(Relative.CENTER);
         super.addChild(context);
+
+        // The container fills the whole screen and would otherwise outrank every sibling
+        // (and the screen's own children, such as the tutorial button) in hover
+        // arbitration, swallowing their hover and clicks. Step back in the hierarchy so it
+        // only takes hover when nothing more specific is under the cursor.
+        setHierarchyDepthBonus(-2);
 
         registerEvent(MouseWheelEvent.class, event -> {
             if (pressed) return;
@@ -169,6 +176,22 @@ public class DraggableContainer<T> extends Mask {
         context.addChild(elements);
         updateBounds();
         return this;
+    }
+
+    /**
+     * The container itself is a full-screen surface for panning and zooming; it must never
+     * consume a click that a more specific child (a graph node) or a sibling (the tutorial
+     * button, the quest list) is entitled to. Children are still asked first, so node clicks
+     * keep working; the container level just stops claiming everything else.
+     */
+    @Override
+    public boolean mouseClick(InteractionManager interactionManager, int mouse) {
+        for (AbstractElement<?> child : getChildren()) {
+            if (child.mouseClick(interactionManager, mouse)) {
+                return true;
+            }
+        }
+        return false;
     }
 
     private void updateBounds() {

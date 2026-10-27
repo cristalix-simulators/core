@@ -22,14 +22,6 @@ public interface TutorialHint {
 
     }
 
-    /**
-     * The target's absolute top-left corner. {@code getAbsolutePos2d()} is the point the element's
-     * origin lands on, not its corner, so a centred target needs half its scaled size backed out.
-     */
-    static V3 targetTopLeft(V3 originPoint, V3 size, V3 origin, V3 absoluteScale) {
-        return originPoint.subtract(size.multiply(origin).multiply(absoluteScale));
-    }
-
     /** The hint's local position for an absolute top-left, inside a parent at {@code parentTopLeft}. */
     static V3 hintPos(V3 targetTopLeft, V3 parentTopLeft, V3 parentScale) {
         return targetTopLeft.subtract(parentTopLeft).divide(parentScale);

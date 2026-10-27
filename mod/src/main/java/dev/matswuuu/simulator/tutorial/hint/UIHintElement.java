@@ -204,13 +204,12 @@ public class UIHintElement extends Container implements TutorialHint {
         return targetTopLeft(target);
     }
 
+    /**
+     * The target's absolute top-left corner. The baked matrix already includes the origin
+     * translate, so {@code getAbsolutePos2d()} is the corner whatever the target's origin is.
+     */
     private static V3 targetTopLeft(AbstractElement<?> target) {
-        return TutorialHint.targetTopLeft(
-                target.getAbsolutePos2d(),
-                target.getSize(),
-                target.getOrigin(),
-                target.getAbsoluteScale()
-        );
+        return target.getAbsolutePos2d();
     }
 
     public String getTextColor() {
@@ -341,11 +340,7 @@ public class UIHintElement extends Container implements TutorialHint {
             double localRight = (scaledW - myPos.getX()) / myScale.getX();
             double localBottom = (scaledH - myPos.getY()) / myScale.getY();
 
-            V3 targetPos = TutorialHint.targetTopLeft(
-                    target.getAbsolutePos2d(),
-                    target.getSize(),
-                    target.getOrigin(),
-                    target.getAbsoluteScale());
+            V3 targetPos = targetTopLeft(target);
             V3 targetSize = target.getSize();
             V3 targetScale = target.getAbsoluteScale();
             double tsw = targetSize.getX() * targetScale.getX();
