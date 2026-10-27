@@ -33,8 +33,7 @@ public class WorldHintElement extends AbstractElement<WorldHintElement> implemen
     private double pulseMin = 0.85;
     private double pulseMax = 1.15;
 
-    @Getter
-    private final Text text;
+    private final Text textElement;
 
     private long lastFrameTime = System.nanoTime();
     private double pulsePhase;
@@ -58,14 +57,13 @@ public class WorldHintElement extends AbstractElement<WorldHintElement> implemen
 
     public WorldHintElement(String key) {
         this.key = key;
-        this.text = new Text()
+        this.textElement = new Text()
                 .setShadow(true)
-                .setColor(cubeColor)
                 .setScale(0.16)
                 .setOrigin(new V3(0.5, 1, 0.5));
 
-        addChild(text);
-        VisualUtils.registerRotation(text);
+        addChild(textElement);
+        VisualUtils.registerRotation(textElement);
         registerEvent(PreTransformEvent.class, event -> updateTransforms());
         registerEvent(HoverEvent.class, event -> hovered = event.isHover());
     }
@@ -82,8 +80,8 @@ public class WorldHintElement extends AbstractElement<WorldHintElement> implemen
             setRotation(targetElement.getRotation());
             setOffset(targetElement.getOffset());
 
-            text.setOrigin(new V3(0.5, 1, 0.5));
-            text.setPos(center.add(0, -size.getY() / 2 * pulseMax - TEXT_MARGIN, 0));
+            textElement.setOrigin(new V3(0.5, 1, 0.5));
+            textElement.setPos(center.add(0, -size.getY() / 2 * pulseMax - TEXT_MARGIN, 0));
         } else if (targetLocation != null) {
             setPos(targetLocation);
             // The location is the bottom center of the box, like an entity position is of its hitbox.
@@ -91,18 +89,23 @@ public class WorldHintElement extends AbstractElement<WorldHintElement> implemen
             setSize(targetSize.multiply(16));
             setRenderSize(getSize());
 
-            text.setOrigin(new V3(0, 0.5, 0.5));
-            text.setPos(center.add(VisualUtils.getCameraRightOffset(size.multiply(pulseMax), TEXT_MARGIN)));
+            textElement.setOrigin(new V3(0, 0.5, 0.5));
+            textElement.setPos(center.add(VisualUtils.getCameraRightOffset(size.multiply(pulseMax), TEXT_MARGIN)));
         }
 
         // Local -Y points up in world contexts; keep the text bottom above the cube at its largest pulse.
         // Wrap width is in unscaled font pixels; the text faces the camera, so use the wider horizontal side.
-        text.setClientAutoSkip(Math.max(size.getX(), size.getZ()) / text.getScale().getX());
+        textElement.setClientAutoSkip(Math.max(size.getX(), size.getZ()) / textElement.getScale().getX());
     }
 
     public void setTargetElement(AbstractElement<?> targetElement) {
         this.targetElement = targetElement;
         updateTransforms();
+    }
+
+    public WorldHintElement setText(String text) {
+        textElement.setValue(UIHintElement.formatText(text, cubeColor));
+        return this;
     }
 
     public void setTargetLocation(V3 targetLocation, V3 targetSize) {

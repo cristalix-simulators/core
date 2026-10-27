@@ -17,8 +17,10 @@ public class GuideAwakeRequirementListener extends AbstractRequirementListener<R
     @Override
     protected boolean supports(Requirement requirement, Context context) {
         String objectType = context.getData(AwakeObjectRequirement.OBJECT_TYPE);
+        boolean success = Boolean.TRUE.equals(context.getData(AwakeObjectRequirement.SUCCESS));
         return requirement instanceof AwakeObjectRequirement awakeObjectRequirement
-                && Objects.equals(awakeObjectRequirement.getObjectType(), objectType);
+                && Objects.equals(awakeObjectRequirement.getObjectType(), objectType)
+                && (success || awakeObjectRequirement.isCountFailures());
     }
 
     @Override

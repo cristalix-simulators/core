@@ -237,18 +237,16 @@ public class AwakeningService {
 
         log.info("Player {} awakened object {}", simulatorPlayer.getId(), gameObject.getId());
 
-        // Only a successful awakening counts; a broken or catalyst-saved item did not wake.
-        if (success) {
-            String objectType = simulatorPlayer.getInventory().getType(gameObject);
-            requirementService.callListeners(
-                    simulatorPlayer,
-                    AwakeObjectRequirement.class,
-                    new RequirementListener.Context(Map.of(
-                            AwakeObjectRequirement.OBJECT_TYPE, objectType,
-                            AwakeObjectRequirement.AWAKE_COUNT, new BigNumber(1)
-                    ))
-            );
-        }
+        String objectType = simulatorPlayer.getInventory().getType(gameObject);
+        requirementService.callListeners(
+                simulatorPlayer,
+                AwakeObjectRequirement.class,
+                new RequirementListener.Context(Map.of(
+                        AwakeObjectRequirement.OBJECT_TYPE, objectType,
+                        AwakeObjectRequirement.AWAKE_COUNT, new BigNumber(1),
+                        AwakeObjectRequirement.SUCCESS, success
+                ))
+        );
 
         simulatorPlayer.invalidateStatCache();
 

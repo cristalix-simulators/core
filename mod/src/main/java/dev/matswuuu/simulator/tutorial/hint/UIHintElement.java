@@ -220,14 +220,14 @@ public class UIHintElement extends Container implements TutorialHint {
         return target.getAbsolutePos2d();
     }
 
-    public String getTextColor() {
-        return "¨" + mask.getOutlineColor().getHexRGB();
+    public static String formatText(String text, Color color) {
+        String textColor = "¨" + color.getHexRGB();
+        String localizedText = TextUtil.getLocalizedText(text);
+        return localizedText.replaceAll("@color@", textColor);
     }
 
     public UIHintElement setText(String text) {
-        String localizedText = TextUtil.getLocalizedText(text);
-        localizedText = localizedText.replaceAll("@color@", getTextColor());
-        textElement.setValue(localizedText);
+        textElement.setValue(formatText(text, mask.getOutlineColor()));
         return this;
     }
 
