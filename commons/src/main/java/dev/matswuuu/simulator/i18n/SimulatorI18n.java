@@ -357,6 +357,9 @@ public final class SimulatorI18n {
     public static final String QUEST_REQUIREMENTS = "i18n.simulator.quest.requirements";
     public static final String QUEST_REWARDS_COMPLETION = "i18n.simulator.quest.rewards_completion";
     public static final String QUEST_REWARDS = "i18n.simulator.quest.rewards";
+    public static final String QUEST_TUTORIAL_LIST = "i18n.simulator.quest.tutorial.list";
+    public static final String QUEST_TUTORIAL_TAKE = "i18n.simulator.quest.tutorial.take";
+    public static final String QUEST_TUTORIAL_DETAILS = "i18n.simulator.quest.tutorial.details";
     // Rebirth
     public static final String REBIRTH_REQUIREMENTS = "i18n.simulator.rebirth.requirements";
     public static final String REBIRTH_REWARDS = "i18n.simulator.rebirth.rewards";
