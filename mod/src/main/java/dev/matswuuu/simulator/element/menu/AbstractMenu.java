@@ -169,7 +169,9 @@ public abstract class AbstractMenu extends AbstractCanvasMenu<VerticalLayout> im
 
         if (header != null && enableStack) {
             MenuManager menuManager = MenuManager.get();
-            if (needsOpenAnimation(menuManager.contains(this), isVisible())) {
+            boolean onStack = menuManager.contains(this);
+            boolean rootVisible = isVisible();
+            if (!(onStack && rootVisible)) {
                 animationOpen();
             }
 
@@ -206,40 +208,6 @@ public abstract class AbstractMenu extends AbstractCanvasMenu<VerticalLayout> im
         // root a visible snap from its mid-close scale, which is the better trade.
         Animation.stop(getRootElement(), CLOSE_ANIMATION);
         super.animationOpen();
-    }
-
-    /**
-     * Whether opening the menu has to run the open animation.
-     *
-     * <p>Both of these have to hold for the animation to be skipped: the menu is already on
-     * the menu stack, and its root is still faded in. Neither one on its own is enough.
-     *
-     * <p>The root matters because the animation is the only thing that raises that alpha
-     * again. A menu whose close has already run is invisible until it plays, and the engine
-     * draws the screen and the dim backdrop either way, so the player is left looking at an
-     * empty panel rather than at a missing one. Stack membership matters because such a menu
-     * is somewhere below the one being opened and is already showing; replaying the animation
-     * on it would make the whole stack flicker. That is the case the back button hits, since
-     * {@code popAndOpen} leaves the menu underneath on the stack while it opens it.
-     *
-     * <p>This replaces a test on the stack <em>depth</em>, which described every menu on the
-     * stack rather than this one. Any entry left behind made the depth non-zero, and the
-     * next unrelated menu to open then skipped its animation; if that menu had been closed
-     * at some earlier point, it came up on an alpha of zero and drew nothing at all.
-     * Membership is per menu, so an entry left behind cannot speak for it — which is the
-     * whole point, because entries are still left behind by screens that were never on the
-     * stack to begin with and so have nothing to pop when they go.
-     *
-     * <p>Note the deliberate asymmetry with the depth test it replaces: a menu that is not on
-     * the stack animates even when another menu is on top of it, so forward navigation out
-     * of the inventory now fades in where it used to appear instantly. Only the return to a
-     * menu that is already showing is animation-free.
-     *
-     * @param onStack     whether this menu already has an entry on the menu stack
-     * @param rootVisible whether this menu's root is still showing
-     */
-    static boolean needsOpenAnimation(boolean onStack, boolean rootVisible) {
-        return !(onStack && rootVisible);
     }
 
     public void setHeader(String title) {

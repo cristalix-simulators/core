@@ -1,35 +1,36 @@
 package dev.matswuuu.simulator.tutorial;
 
+import dev.matswuuu.simulator.tutorial.hint.TutorialHint;
+import dev.matswuuu.simulator.util.CooldownUtils;
+import gg.cristalix.enginex.Enginex;
+import lombok.Getter;
+
 import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.List;
+import java.util.Optional;
 
 public class TutorialSequence {
 
+    @Getter
     private final String id;
     private final List<TutorialHint> hints;
 
     private int currentIndex = -1;
-    private long nextClick;
-    /**
-     * Set while the player replays the guide from the tutorial button: every hint is then
-     * dismissed by any click, whatever its {@link TutorialHint#isRequired()} says.
-     */
     private boolean replay;
 
     public TutorialSequence(String id, List<TutorialHint> hints) {
         this.id = id;
         this.hints = hints;
-        update();
+        hideAll();
     }
 
     public TutorialSequence(String id, TutorialHint... hints) {
         this(id, new ArrayList<>(Arrays.asList(hints)));
     }
 
-    private void update() {
+    public void hideAll() {
         for (TutorialHint hint : hints) {
-            hint.setSequence(this);
             hint.setActive(false);
             hint.remove();
         }
@@ -37,17 +38,23 @@ public class TutorialSequence {
 
     public void addHint(int index, TutorialHint hint) {
         hints.add(index, hint);
-        update();
+        hideAll();
     }
 
     public void addHint(TutorialHint... hints) {
         this.hints.addAll(Arrays.asList(hints));
-        update();
+        hideAll();
+    }
+
+    public Optional<TutorialHint> getHint(String hintKey) {
+        return hints.stream()
+                .filter(hint -> hint.getKey().equals(hintKey))
+                .findFirst();
     }
 
     public void clearHints() {
         hints.clear();
-        update();
+        hideAll();
     }
 
     public TutorialHint getCurrent() {
@@ -55,23 +62,20 @@ public class TutorialSequence {
     }
 
     public void next(int index) {
-        // Prevent from instant click
-        long current = System.currentTimeMillis();
-        if (nextClick > current && index != -1) return;
-        nextClick = current + 100;
+        CooldownUtils.execute("tutorial-sequence-" + id, () -> {
+            currentIndex = index;
+            hideAll();
 
-        currentIndex = index;
-        update();
+            if (currentIndex + 1 >= hints.size()) {
+                TutorialService.get().addRead(id);
+                return;
+            }
 
-        if (currentIndex + 1 >= hints.size()) {
-            TutorialService.get().addRead(id);
-            return;
-        }
-
-        currentIndex++;
-        TutorialHint next = hints.get(currentIndex);
-        next.setActive(true);
-        next.start();
+            currentIndex++;
+            TutorialHint next = hints.get(currentIndex);
+            next.setActive(true);
+            next.start();
+        }, 100);
     }
 
     public void next() {
@@ -94,26 +98,20 @@ public class TutorialSequence {
         next(-1);
     }
 
+    public void start(String hintKey) {
+        replay = false;
+        getHint(hintKey).ifPresent(hint -> next(hints.indexOf(hint)));
+    }
+
     /**
      * Whether the shown hint waits for its action instead of being dismissed by any click.
      */
-    public boolean isCurrentRequired() {
+    public boolean isAwaitingCondition() {
         TutorialHint current = getCurrent();
-        return !replay && current != null && current.isActive() && current.isRequired();
-    }
-
-    void complete(TutorialHint hint) {
-        if (getCurrent() == hint) {
-            next();
-        }
-    }
-
-    /**
-     * Whether a click should be swallowed: a required hint is shown and the cursor is
-     * outside the element it highlights.
-     */
-    public boolean isBlockingClick() {
-        return isCurrentRequired() && !getCurrent().isTargetHovered();
+        return !replay
+                && current != null
+                && current.isActive()
+                && !current.isConditionMet();
     }
 
 }

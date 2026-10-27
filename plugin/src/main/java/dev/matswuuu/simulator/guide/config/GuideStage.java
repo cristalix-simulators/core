@@ -31,8 +31,7 @@ public class GuideStage implements HasRewards {
     /**
      * Outgoing edges of the stage graph, see {@link GuideTransition}. An empty list makes this stage terminal.
      */
-    @NotNull
-    private List<@Valid GuideTransition> next;
+    private List<@Valid GuideTransition> next = Collections.emptyList();
 
     @Override
     public List<Reward> getRewards() {

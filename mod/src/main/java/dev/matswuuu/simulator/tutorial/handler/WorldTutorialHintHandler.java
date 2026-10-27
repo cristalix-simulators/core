@@ -1,9 +1,9 @@
 package dev.matswuuu.simulator.tutorial.handler;
 
 import dev.matswuuu.message.MessageService;
-import dev.matswuuu.simulator.tutorial.WorldHintElement;
+import dev.matswuuu.simulator.tutorial.hint.WorldHintElement;
 import dev.matswuuu.simulator.tutorial.hint.WorldHintData;
-import gg.cristalix.enginex.Enginex;
+import dev.matswuuu.simulator.util.MessageUtils;
 import gg.cristalix.enginex.color.palette.Palette;
 import gg.cristalix.enginex.math.Relative;
 import gg.cristalix.enginex.math.V3;
@@ -28,9 +28,9 @@ public class WorldTutorialHintHandler implements TutorialHintHandler<WorldHintDa
     public void showHint(WorldHintData hintData) {
         removeHint(hintData);
 
-        V3 location = toV3(hintData.getPos());
-        WorldHintElement element = new WorldHintElement();
-        element.setTarget(location, toV3(hintData.getSize()));
+        V3 location = MessageUtils.from(hintData.getPos());
+        WorldHintElement element = new WorldHintElement("");
+        element.setTargetLocation(location, MessageUtils.from(hintData.getSize()));
         element.getText()
                 .setValue(hintData.getText());
         element.start();
@@ -71,8 +71,8 @@ public class WorldTutorialHintHandler implements TutorialHintHandler<WorldHintDa
                 .writeByte(1)
                 .writeUUID(uuid)
                 .writeColor(Palette.YELLOW)
-                .writeBoolean(true);
-        writeV3(transfer, location);
+                .writeBoolean(true)
+                .writeV3(location);
         MessageService.get().sendToMod("w4:p15r:show", transfer.getBuffer());
         return uuid;
     }
@@ -81,9 +81,9 @@ public class WorldTutorialHintHandler implements TutorialHintHandler<WorldHintDa
         UUID uuid = UUID.randomUUID();
         ModTransfer transfer = new ModTransfer()
                 .writeByte(2)
-                .writeUUID(uuid);
-        writeV3(transfer, location);
-        transfer.writeLong(System.currentTimeMillis())
+                .writeUUID(uuid)
+                .writeV3(location)
+                .writeLong(System.currentTimeMillis())
                 .writeLong(-1)
                 .writeString("")
                 .writeString("")
@@ -101,11 +101,11 @@ public class WorldTutorialHintHandler implements TutorialHintHandler<WorldHintDa
         ModTransfer transfer = new ModTransfer()
                 .writeByte(1)
                 .writeUUID(uuid)
-                .writeString(purpose);
-        writeV3(transfer, location);
-        writeV3(transfer, new V3(0, 16));
-        writeV3(transfer, Relative.TOP);
-        transfer.writeBoolean(true);
+                .writeString(purpose)
+                .writeV3(location)
+                .writeV3(new V3(0, 16))
+                .writeV3(Relative.TOP)
+                .writeBoolean(true);
         MessageService.get().sendToMod("w4:w18r:show", transfer.getBuffer());
         return uuid;
     }
@@ -115,16 +115,6 @@ public class WorldTutorialHintHandler implements TutorialHintHandler<WorldHintDa
                 .writeByte(1)
                 .writeUUID(uuid);
         MessageService.get().sendToMod(channel, transfer.getBuffer());
-    }
-
-    private V3 toV3(double[] values) {
-        return new V3(values[0], values[1], values[2]);
-    }
-
-    private void writeV3(ModTransfer transfer, V3 v3) {
-        transfer.writeDouble(v3.getX())
-                .writeDouble(v3.getY())
-                .writeDouble(v3.getZ());
     }
 
     @Getter

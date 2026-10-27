@@ -10,9 +10,9 @@ import dev.matswuuu.simulator.lootbox.option.LootBoxOption;
 import dev.matswuuu.simulator.lootbox.option.MultipleOpenOption;
 import dev.matswuuu.simulator.lootbox.option.SpeedRollOption;
 import dev.matswuuu.simulator.lootbox.payload.RollLootBoxPayload;
-import dev.matswuuu.simulator.rare.HasRarity;
 import dev.matswuuu.simulator.rare.HasRarityDefinition;
-import dev.matswuuu.simulator.tutorial.TutorialHintElement;
+import dev.matswuuu.simulator.tutorial.TutorialSequence;
+import dev.matswuuu.simulator.tutorial.hint.UIHintElement;
 import gg.cristalix.enginex.color.Color;
 import gg.cristalix.enginex.element.Text;
 import gg.cristalix.enginex.element.carved.CarvedRectangle;
@@ -44,7 +44,7 @@ public class LootBoxMenu extends AbstractMenu {
     private SettingsElement settingsElement;
     private OpenButton openButton;
     private RewardPreviewLayout rewardPreviewLayout;
-    private TutorialHintElement rewardPreviewTutorial;
+    private UIHintElement rewardPreviewTutorial;
     private CarvedRectangle footer;
 
     @Getter
@@ -64,16 +64,19 @@ public class LootBoxMenu extends AbstractMenu {
         this.dynamicContent = new VerticalLayout()
                 .setSpacing(14);
 
+        TutorialSequence tutorialSequence = new TutorialSequence("loot-box-menu");
+        setInfoSequence(tutorialSequence);
+        addTutorialSequence(tutorialSequence);
+
         getRootElement().addChild(dynamicContent);
         addModals(donateModal);
-        init();
     }
 
     public void updateLootBox(LootBox lootBox, PlayerLootBoxData playerData) {
         this.lootBox = lootBox;
         this.playerData = playerData;
 
-        tutorialSequence.clearHints();
+        infoSequence.clearHints();
 
         this.controllerElement = new RollControllerElement(this);
         this.settingsElement = new SettingsElement(this);
@@ -89,10 +92,10 @@ public class LootBoxMenu extends AbstractMenu {
                 .setSize(new V3(settingsElement.getSizeX(), 36))
                 .addChild(footerText);
 
-        this.rewardPreviewTutorial = new TutorialHintElement(rewardPreviewLayout)
+        this.rewardPreviewTutorial = new UIHintElement("reward", rewardPreviewLayout)
                 .setText(SimulatorI18n.of(SimulatorI18n.LOOTBOX_PREVIEW_TUTORIAL))
                 .setTextOriginAndAlign(Relative.LEFT, Relative.RIGHT);
-        tutorialSequence.addHint(0, rewardPreviewTutorial);
+        infoSequence.addHint(0, rewardPreviewTutorial);
 
         dynamicContent.clearChildren();
         dynamicContent.addChild(controllerElement, settingsElement, openButton, rewardPreviewTutorial, footer);
@@ -105,11 +108,6 @@ public class LootBoxMenu extends AbstractMenu {
     public void setHeader(String title) {
         super.setHeader(title);
         header.getBackgroundCarved().addChild(balanceText);
-    }
-
-    @Override
-    public String getTutorialId() {
-        return TUTORIAL_ID;
     }
 
     protected void setUnboxing(boolean unboxing) {

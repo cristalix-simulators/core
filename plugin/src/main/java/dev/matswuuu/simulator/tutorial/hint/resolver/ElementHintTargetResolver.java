@@ -13,7 +13,8 @@ public class ElementHintTargetResolver implements HintTargetResolver<ElementHint
     @Override
     public Collection<? extends HintData> resolveTargets(World world, ElementHint hint) {
         ElementHintData data = new ElementHintData();
-        data.setElementId(hint.getElementId());
+        data.setSequenceId(hint.getSequenceId());
+        data.setHintKey(hint.getHintKey());
         return Set.of(data);
     }
 

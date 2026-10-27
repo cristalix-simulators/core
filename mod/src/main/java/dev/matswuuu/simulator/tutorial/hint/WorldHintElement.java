@@ -1,4 +1,4 @@
-package dev.matswuuu.simulator.tutorial;
+package dev.matswuuu.simulator.tutorial.hint;
 
 import dev.matswuuu.simulator.element.menu.AbstractMenu;
 import dev.matswuuu.simulator.util.VisualUtils;
@@ -19,6 +19,8 @@ import gg.cristalix.enginex.render.context.type.WorldPostContext;
 import lombok.Getter;
 import org.lwjgl.opengl.GL11;
 
+import java.util.function.BooleanSupplier;
+
 public class WorldHintElement extends AbstractElement<WorldHintElement> implements TutorialHint {
 
     private static final double PULSE_DURATION = 2;
@@ -27,6 +29,13 @@ public class WorldHintElement extends AbstractElement<WorldHintElement> implemen
     private static final double HOVER_SPEED_MULTIPLIER = 2;
     private static final double HOVER_FADE_DURATION = 0.15;
 
+    private Color cubeColor = AbstractMenu.TUTORIAL_HINT;
+    private double pulseMin = 0.85;
+    private double pulseMax = 1.15;
+
+    @Getter
+    private final Text text;
+
     private long lastFrameTime = System.nanoTime();
     private double pulsePhase;
     private boolean hovered;
@@ -34,12 +43,6 @@ public class WorldHintElement extends AbstractElement<WorldHintElement> implemen
      * Eases between 0 (not hovered) and 1 (hovered) so the speed and color do not snap.
      */
     private double hoverProgress;
-    @Getter
-    private final Text text;
-
-    private Color cubeColor = AbstractMenu.TUTORIAL_HINT;
-    private double pulseMin = 0.85;
-    private double pulseMax = 1.15;
 
     @Getter
     private AbstractElement<?> targetElement;
@@ -49,16 +52,12 @@ public class WorldHintElement extends AbstractElement<WorldHintElement> implemen
      */
     private V3 targetSize;
 
-    private TutorialSequence sequence;
-    /**
-     * A required hint is not dismissed by right-clicking it: it stays in the world until
-     * {@link #complete()} is called.
-     */
-    @Getter
-    private boolean required;
+    private final String key;
+    private BooleanSupplier condition = () -> true;
     private boolean active;
 
-    public WorldHintElement() {
+    public WorldHintElement(String key) {
+        this.key = key;
         this.text = new Text()
                 .setShadow(true)
                 .setColor(cubeColor)
@@ -101,32 +100,15 @@ public class WorldHintElement extends AbstractElement<WorldHintElement> implemen
         text.setClientAutoSkip(Math.max(size.getX(), size.getZ()) / text.getScale().getX());
     }
 
-    public void setCubeColor(Color cubeColor) {
-        this.cubeColor = cubeColor;
-        text.setColor(cubeColor);
-    }
-
     public void setTargetElement(AbstractElement<?> targetElement) {
         this.targetElement = targetElement;
         updateTransforms();
     }
 
-    public void setTarget(V3 targetLocation, V3 targetSize) {
+    public void setTargetLocation(V3 targetLocation, V3 targetSize) {
         this.targetLocation = targetLocation;
         this.targetSize = targetSize;
         updateTransforms();
-    }
-
-    public WorldHintElement setRequired(boolean required) {
-        this.required = required;
-        return this;
-    }
-
-    /**
-     * Removes this hint from the world; a no-op if it is not shown.
-     */
-    public void complete() {
-//        WorldHintService.get().hide(this);
     }
 
     @Override
@@ -228,9 +210,27 @@ public class WorldHintElement extends AbstractElement<WorldHintElement> implemen
         tessellator.draw();
     }
 
-    private static void line(BufferBuilder buffer, double x1, double y1, double z1, double x2, double y2, double z2, int r, int g, int b, int a) {
+    private static void line(BufferBuilder buffer,
+                             double x1, double y1, double z1,
+                             double x2, double y2, double z2,
+                             int r, int g, int b, int a) {
         buffer.pos(x1, y1, z1).color(r, g, b, a).endVertex();
         buffer.pos(x2, y2, z2).color(r, g, b, a).endVertex();
+    }
+
+    @Override
+    public String getKey() {
+        return key;
+    }
+
+    @Override
+    public boolean isConditionMet() {
+        return condition.getAsBoolean();
+    }
+
+    public WorldHintElement setCondition(BooleanSupplier condition) {
+        this.condition = condition;
+        return this;
     }
 
     @Override
@@ -239,19 +239,13 @@ public class WorldHintElement extends AbstractElement<WorldHintElement> implemen
     }
 
     @Override
-    public TutorialHint setActive(boolean active) {
+    public void setActive(boolean active) {
         this.active = active;
-        return this;
-    }
-
-    @Override
-    public void setSequence(TutorialSequence tutorialSequence) {
-        this.sequence = tutorialSequence;
     }
 
     @Override
     public boolean isTargetHovered() {
-        return getHover3d();
+        return targetElement.getHover3d();
     }
 
     @Override

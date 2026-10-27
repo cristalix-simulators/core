@@ -7,6 +7,7 @@ import dev.matswuuu.message.MessageService;
 import dev.matswuuu.simulator.Bean;
 import dev.matswuuu.simulator.SimulatorMod;
 import dev.matswuuu.simulator.i18n.SimulatorI18n;
+import dev.matswuuu.simulator.tutorial.handler.MenuTutorialHintHandler;
 import dev.matswuuu.simulator.tutorial.handler.TutorialHintHandler;
 import dev.matswuuu.simulator.tutorial.handler.WorldTutorialHintHandler;
 import dev.matswuuu.simulator.tutorial.hint.HintData;
@@ -62,6 +63,7 @@ public class TutorialService implements Bean {
 
         Enginex.registerEvent(ChatSend.class, event -> {
             if (event.getMessage().equals("/reset-my-tutorials")) {
+                event.setCancelled(true);
                 readTutorials.clear();
                 Enginex.sendChatMessage("Done.");
             }
@@ -95,19 +97,22 @@ public class TutorialService implements Bean {
         return modal;
     }
 
-    public Button infoButton(String topicId, TutorialSequence tutorialSequence) {
-        TutorialButton button = new TutorialButton("?");
+    public Button infoButton(TutorialSequence tutorialSequence) {
+        Button button = new Button("?") {
+            @Override
+            public V3 getAbsoluteScale() {
+                return scale;
+            }
+        };
         button.setSize(new V3(38, 38))
                 .setPos(new V3(-14, 14))
                 .setOriginAndAlign(Relative.TOP_RIGHT)
                 .setTooltip(SimulatorI18n.of(SimulatorI18n.TUTORIAL_INFO_TOOLTIP));
         button.registerEvent(ButtonLeftActionEvent.class, event -> {
-            if (topicId != null) {
-                open(topicId, true);
+            if (tutorialSequence.getId() != null) {
+                open(tutorialSequence.getId(), true);
             }
-            if (tutorialSequence != null) {
-                tutorialSequence.replay();
-            }
+            tutorialSequence.replay();
         });
         return button;
     }
@@ -141,19 +146,6 @@ public class TutorialService implements Bean {
             throw new IllegalStateException("Tutorial hint handler not found for id " + handlerId);
         }
         return tutorialHintHandler;
-    }
-
-    private static class TutorialButton extends Button {
-
-        public TutorialButton(String text) {
-            super(text);
-        }
-
-        @Override
-        public V3 getAbsoluteScale() {
-            return scale;
-        }
-
     }
 
 }

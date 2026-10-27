@@ -7,7 +7,6 @@ import dev.matswuuu.simulator.guide.payload.OpenGuideMenuPayload.Stage;
 import dev.matswuuu.simulator.i18n.SimulatorI18n;
 import dev.matswuuu.simulator.requirement.RequirementData;
 import dev.matswuuu.simulator.requirement.RequirementDescription;
-import dev.matswuuu.simulator.tutorial.TutorialModal;
 import dev.matswuuu.simulator.tutorial.TutorialService;
 import dev.matswuuu.simulator.util.NumberUtils;
 import dev.xdark.clientapi.render.font.Font;
@@ -50,7 +49,6 @@ public class GuideMenu extends AbstractMenu {
                 .setSpacing(14)
                 .addChild(leftBlock, rightBlock);
 
-        addModals(new TutorialModal());
         getRootElement()
                 .addChild(layout);
         setHeader(SimulatorI18n.of(SimulatorI18n.GUIDE_TITLE));

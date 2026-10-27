@@ -30,6 +30,7 @@ import dev.matswuuu.simulator.shop.ShopMenuManager;
 import dev.matswuuu.simulator.stat.Stat;
 import dev.matswuuu.simulator.stat.range.StatRange;
 import dev.matswuuu.simulator.tutorial.TutorialService;
+import dev.matswuuu.simulator.tutorial.handler.MenuTutorialHintHandler;
 import dev.matswuuu.simulator.tutorial.hint.HintData;
 import dev.matswuuu.simulator.util.MessageUtils;
 import dev.matswuuu.simulator.visual.VisualObjectService;
@@ -85,7 +86,8 @@ public abstract class SimulatorMod extends Mod {
         MessageUtils.registerDeserializer(WorldEntity.REGISTRY);
         MessageUtils.registerDeserializer(HintData.REGISTRY);
 
-        registerBean(new TutorialService());
+        TutorialService tutorialService = registerBean(new TutorialService());
+
         VisualObjectService visualObjectService = registerBean(new VisualObjectService());
         DonateButtonManager donateButtonManager = registerBean(new DonateButtonManager());
         WorldTextManager worldTextManager = registerBean(new WorldTextManager());
@@ -97,15 +99,18 @@ public abstract class SimulatorMod extends Mod {
         registerBean(new HudService());
         registerBean(new NotificationService());
         registerBean(new InventoryMenuManager());
-        registerBean(new LootBoxMenuManager());
+        LootBoxMenuManager lootBoxMenuManager = registerBean(new LootBoxMenuManager());
         registerBean(new RebirthMenuManager());
         registerBean(new WorldTeleportMenuManager());
         registerBean(new ZoneIntersectionService());
         registerBean(new EventMenuManager());
         registerBean(new QuestMenuManager());
-        registerBean(new ShopMenuManager());
+        ShopMenuManager shopMenuManager = registerBean(new ShopMenuManager());
         registerBean(new GlossaryMenuManager());
         registerBean(new GuideMenuManager());
+
+        tutorialService.registerHintHandler("shop-menu", new MenuTutorialHintHandler(shopMenuManager::getMenu));
+        tutorialService.registerHintHandler("loot-box", new MenuTutorialHintHandler(lootBoxMenuManager::getMenu));
 
         visualObjectService.registerVisualType(DonateButtonData.TYPE, DonateButtonData.class);
         visualObjectService.registerVisualType(WorldTextData.TYPE, WorldTextData.class);

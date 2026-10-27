@@ -5,7 +5,6 @@ import dev.matswuuu.simulator.element.confirmation.ConfirmationModal;
 import dev.matswuuu.simulator.element.error.ErrorModal;
 import dev.matswuuu.simulator.settings.KeyBind;
 import dev.matswuuu.simulator.tutorial.TutorialMenu;
-import dev.matswuuu.simulator.tutorial.TutorialModal;
 import dev.matswuuu.simulator.tutorial.TutorialSequence;
 import dev.xdark.clientapi.gui.Screen;
 import gg.cristalix.enginex.animation.Animation;
@@ -14,6 +13,7 @@ import gg.cristalix.enginex.element.screen.AbstractGuiScreen;
 import gg.cristalix.enginex.element.screen.type.GuiModal;
 import gg.cristalix.enginex.element.screen.type.GuiScreenResize;
 import gg.cristalix.enginex.manager.InteractionManager;
+import lombok.Getter;
 import org.lwjgl.input.Keyboard;
 
 import java.util.*;
@@ -22,17 +22,6 @@ import java.util.function.Consumer;
 public abstract class AbstractCanvasMenu<
         T extends AbstractElement<T>> extends GuiScreenResize<T> implements TutorialMenu {
 
-    protected final ConfirmationModal confirmationModal = new ConfirmationModal(new ConfirmationElement());
-    protected final ErrorModal errorModal = new ErrorModal();
-    protected final Set<KeyBind> keyBinds = new HashSet<>();
-    protected final TutorialSequence tutorialSequence = new TutorialSequence(getTutorialId());
-    /**
-     * Modals that always sit in front of everything else a menu opens, in the order they
-     * were registered. A set, not a list: each one is re-inserted on every add, so the same
-     * instance registered twice must be inserted once, or the second insert is skipped by
-     * the engine (see {@link #addModal(int, GuiModal)}).
-     */
-    protected final LinkedHashSet<GuiModal> topLevelModals = new LinkedHashSet<>();
     /**
      * The clip id {@code GuiScreenResize#animationClose} registers its close animation under
      * (enginex 5.17.6; the engine exposes no accessor for it, hence the literal). If a future
@@ -41,6 +30,22 @@ public abstract class AbstractCanvasMenu<
      * the stop becomes a no-op — and the menu reverts to opening invisible.
      */
     protected static final String CLOSE_ANIMATION = "close_animation";
+
+    protected final ConfirmationModal confirmationModal = new ConfirmationModal(new ConfirmationElement());
+    protected final ErrorModal errorModal = new ErrorModal();
+    protected final Set<KeyBind> keyBinds = new HashSet<>();
+    /**
+     * Modals that always sit in front of everything else a menu opens, in the order they
+     * were registered. A set, not a list: each one is re-inserted on every add, so the same
+     * instance registered twice must be inserted once, or the second insert is skipped by
+     * the engine (see {@link #addModal(int, GuiModal)}).
+     */
+    protected final LinkedHashSet<GuiModal> topLevelModals = new LinkedHashSet<>();
+
+    protected final Set<TutorialSequence> tutorials = new HashSet<>();
+    @Getter
+    protected TutorialSequence infoSequence;
+
     protected boolean enableStack = true;
 
     public AbstractCanvasMenu(T element) {
@@ -89,15 +94,18 @@ public abstract class AbstractCanvasMenu<
         this.keyBinds.addAll(Arrays.asList(keyBinds));
     }
 
-    @Override
-    public TutorialSequence getTutorialSequence() {
-        return tutorialSequence;
+    public void setInfoSequence(TutorialSequence tutorialSequence) {
+        this.infoSequence = tutorialSequence;
+        addTutorialButton(tutorialSequence);
+    }
+
+    public void addTutorialSequence(TutorialSequence tutorialSequence) {
+        tutorials.add(tutorialSequence);
     }
 
     @Override
-    public void init() {
-        TutorialMenu.super.init();
-        addModals(new TutorialModal());
+    public Set<TutorialSequence> getTutorials() {
+        return tutorials;
     }
 
     @Override
@@ -118,7 +126,6 @@ public abstract class AbstractCanvasMenu<
 
     @Override
     public boolean mouseClick(InteractionManager interactionManager, int mouse) {
-        if (isTutorialBlockingClick()) return true;
         onMouseClick();
         return super.mouseClick(interactionManager, mouse);
     }
@@ -137,8 +144,8 @@ public abstract class AbstractCanvasMenu<
 
         errorModal.closeInstant();
 
-        if (tryOpenTutorial()) {
-            tutorialSequence.restart();
+        if (infoSequence != null && tryOpenTutorial(infoSequence)) {
+            infoSequence.restart();
         }
     }
 

@@ -1,4 +1,4 @@
-package dev.matswuuu.simulator.tutorial;
+package dev.matswuuu.simulator.tutorial.hint;
 
 import dev.matswuuu.simulator.element.menu.AbstractMenu;
 import dev.xdark.clientapi.game.Minecraft;
@@ -20,7 +20,9 @@ import gg.cristalix.enginex.util.TextUtil;
 import org.lwjgl.input.Mouse;
 import org.lwjgl.opengl.GL11;
 
-public class TutorialHintElement extends Container implements TutorialHint {
+import java.util.function.BooleanSupplier;
+
+public class UIHintElement extends Container implements TutorialHint {
 
     private static final double OVERLAY_ALPHA = 0.5;
     /**
@@ -47,16 +49,12 @@ public class TutorialHintElement extends Container implements TutorialHint {
     private V3 overrideOrigin;
     private V3 overrideAlign;
 
-    private TutorialSequence sequence;
-    /**
-     * A required hint is not dismissed by an arbitrary click: it stays on screen until
-     * {@link #complete()} is called, and while it is shown, clicks outside its target are
-     * swallowed so the player can only perform the action it points at.
-     */
-    private boolean required;
+    private final String key;
+    private BooleanSupplier condition = () -> true;
     private boolean active;
 
-    public TutorialHintElement(AbstractElement<?> target) {
+    public UIHintElement(String key, AbstractElement<?> target) {
+        this.key = key;
         this.target = target;
         this.textElement = new Text()
                 .setAutoSkip(290)
@@ -95,7 +93,7 @@ public class TutorialHintElement extends Container implements TutorialHint {
     }
 
     @Override
-    public TutorialHintElement setColor(Color color) {
+    public UIHintElement setColor(Color color) {
         mask.setOutlineColor(color);
         return this;
     }
@@ -104,39 +102,49 @@ public class TutorialHintElement extends Container implements TutorialHint {
         return "¨" + mask.getOutlineColor().getHexRGB();
     }
 
-    public TutorialHintElement setText(String text) {
+    public UIHintElement setText(String text) {
         String localizedText = TextUtil.getLocalizedText(text);
         localizedText = localizedText.replaceAll("@color@", getTextColor());
         textElement.setValue(localizedText);
         return this;
     }
 
-    public TutorialHintElement setAutoSkip(double autoSkip) {
+    public UIHintElement setAutoSkip(double autoSkip) {
         textElement.setAutoSkip(autoSkip);
         return this;
     }
 
-    public TutorialHintElement setTextOriginAndAlign(V3 origin, V3 align) {
+    public UIHintElement setTextOriginAndAlign(V3 origin, V3 align) {
         textElement.setOrigin(origin);
         textElement.setAlign(align);
         return this;
     }
 
-    public TutorialHintElement setOverrideOrigin(V3 overrideOrigin) {
+    public UIHintElement setOverrideOrigin(V3 overrideOrigin) {
         this.overrideOrigin = overrideOrigin;
         childUpdate(target);
         return this;
     }
 
-    public TutorialHintElement setOverrideAlign(V3 overrideAlign) {
+    public UIHintElement setOverrideAlign(V3 overrideAlign) {
         this.overrideAlign = overrideAlign;
         childUpdate(target);
         return this;
     }
 
     @Override
-    public boolean isRequired() {
-        return required;
+    public String getKey() {
+        return key;
+    }
+
+    public UIHintElement setCondition(BooleanSupplier condition) {
+        this.condition = condition;
+        return this;
+    }
+
+    @Override
+    public boolean isConditionMet() {
+        return condition.getAsBoolean();
     }
 
     @Override
@@ -145,32 +153,11 @@ public class TutorialHintElement extends Container implements TutorialHint {
     }
 
     @Override
-    public TutorialHint setActive(boolean active) {
+    public void setActive(boolean active) {
         this.active = active;
         darkOverlay.setEnabled(active);
         mask.setEnabled(active);
         textElement.setEnabled(active);
-        return this;
-    }
-
-    public TutorialHintElement setRequired(boolean required) {
-        this.required = required;
-        return this;
-    }
-
-    /**
-     * Advances the sequence past this hint if it is the one currently shown; a no-op
-     * otherwise, so the action can be reported unconditionally.
-     */
-    public void complete() {
-        if (sequence != null) {
-            sequence.complete(this);
-        }
-    }
-
-    @Override
-    public void setSequence(TutorialSequence sequence) {
-        this.sequence = sequence;
     }
 
     @Override
