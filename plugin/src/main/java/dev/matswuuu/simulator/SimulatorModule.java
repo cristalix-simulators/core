@@ -727,6 +727,8 @@ public abstract class SimulatorModule<T extends ConfigModule> extends AbstractMo
 
         this.settingsService = new PlayerSettingsService(messageService);
         this.visibilityService = new PlayerVisibilityService(plugin, coreApi.getService(ISpectateService.class));
+        Bukkit.getScheduler().runTaskTimer(plugin, visibilityService::syncListNames,
+                PlayerVisibilityService.TAB_SYNC_INTERVAL_TICKS, PlayerVisibilityService.TAB_SYNC_INTERVAL_TICKS);
         settingsService.registerUpdateHandler(new PetSettingsHandler());
         settingsService.registerUpdateHandler(new AuraSettingsHandler());
         settingsService.registerUpdateHandler(visibilityService);
