@@ -22,7 +22,6 @@ public abstract class Hint {
 
     @NotBlank
     private String handlerId;
-    @NotBlank
-    private String text;
+    private String text = "";
 
 }

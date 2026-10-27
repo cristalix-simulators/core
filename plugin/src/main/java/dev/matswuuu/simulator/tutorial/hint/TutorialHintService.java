@@ -4,6 +4,7 @@ import dev.matswuuu.message.MessageService;
 import dev.matswuuu.simulator.player.SimulatorPlayer;
 import dev.matswuuu.simulator.tutorial.ShowTutorialHintPayload;
 import dev.matswuuu.simulator.tutorial.hint.resolver.HintTargetResolver;
+import org.bukkit.World;
 import org.bukkit.entity.Player;
 
 import java.util.*;
@@ -31,26 +32,33 @@ public class TutorialHintService {
                 .orElseThrow(() -> new RuntimeException("No HintTargetResolver found for: %s".formatted(hint.getClass())));
     }
 
-    @SuppressWarnings({"rawtypes", "unchecked"})
-    public HintData resolveData(Hint hint) {
-        HintTargetResolver hintTargetResolver = requireTargetResolver(hint);
-        HintData data = hintTargetResolver.resolveTarget(hint);
-        data.setType(HintData.REGISTRY.getSubtype(data.getClass()));
-        data.setHandlerId(hint.getHandlerId());
-        data.setText(hint.getText());
-        return data;
+    @SuppressWarnings({"unchecked"})
+    public <T extends Hint> Collection<? extends HintData> resolveData(World world, T hint) {
+        HintTargetResolver<T> hintTargetResolver = (HintTargetResolver<T>) requireTargetResolver(hint);
+        Collection<? extends HintData> hints = hintTargetResolver.resolveTargets(world, hint);
+        for (HintData data : hints) {
+            String type = HintData.REGISTRY.getSubtype(data.getClass());
+            if (type == null) {
+                // The client resolves the data class by this type, so without it the payload cannot be read there
+                throw new IllegalStateException("HintData subtype is not registered. dataClass=%s".formatted(data.getClass()));
+            }
+            data.setType(type);
+            data.setHandlerId(hint.getHandlerId());
+            data.setText(hint.getText());
+        }
+        return hints;
     }
 
     public void showHint(SimulatorPlayer simulatorPlayer, Hint hint) {
         Player player = simulatorPlayer.getPlayer();
-        HintData data = resolveData(hint);
+        var data = resolveData(player.getWorld(), hint);
         ShowTutorialHintPayload payload = new ShowTutorialHintPayload(data);
         messageService.send(player, ShowTutorialHintPayload.SHOW, payload);
     }
 
     public void hideHint(SimulatorPlayer simulatorPlayer, Hint hint) {
         Player player = simulatorPlayer.getPlayer();
-        HintData data = resolveData(hint);
+        var data = resolveData(player.getWorld(), hint);
         ShowTutorialHintPayload payload = new ShowTutorialHintPayload(data);
         messageService.send(player, ShowTutorialHintPayload.REMOVE, payload);
     }

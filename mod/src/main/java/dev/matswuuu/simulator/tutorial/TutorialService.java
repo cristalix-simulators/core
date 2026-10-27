@@ -44,17 +44,13 @@ public class TutorialService implements Bean {
     public void init() {
         MessageService.registerListener(
                 ShowTutorialHintPayload.class, ShowTutorialHintPayload.SHOW,
-                payload -> {
-                    HintData hintData = payload.getHintData();
-                    getHintHandler(hintData.getHandlerId()).showHint(hintData);
-                }
+                payload -> payload.getHints()
+                        .forEach(hint -> getHintHandler(hint.getHandlerId()).showHint(hint))
         );
         MessageService.registerListener(
                 ShowTutorialHintPayload.class, ShowTutorialHintPayload.REMOVE,
-                payload -> {
-                    HintData hintData = payload.getHintData();
-                    getHintHandler(hintData.getHandlerId()).removeHint(hintData);
-                }
+                payload -> payload.getHints()
+                        .forEach(hint -> getHintHandler(hint.getHandlerId()).removeHint(hint))
         );
 
         JsonObject data = SimulatorMod.get().getData();

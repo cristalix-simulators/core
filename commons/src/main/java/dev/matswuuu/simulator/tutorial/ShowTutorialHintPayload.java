@@ -5,6 +5,8 @@ import lombok.AllArgsConstructor;
 import lombok.Data;
 import lombok.NoArgsConstructor;
 
+import java.util.Collection;
+
 @AllArgsConstructor
 @NoArgsConstructor
 @Data
@@ -13,6 +15,6 @@ public class ShowTutorialHintPayload {
     public static final String SHOW = "sim:tt-hint-sh";
     public static final String REMOVE = "sim:tt-hint-rm";
 
-    private HintData hintData;
+    private Collection<? extends HintData> hints;
 
 }

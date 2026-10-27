@@ -5,21 +5,15 @@
   </component>
   <component name="ChangeListManager">
     <list default="true" id="f0f91ab7-0e0e-4385-aa6f-10466cc5d64a" name="Changes" comment=".">
-      <change afterPath="$PROJECT_DIR$/plugin/src/main/java/dev/matswuuu/simulator/guide/GuideProgressService.java" afterDir="false" />
-      <change afterPath="$PROJECT_DIR$/plugin/src/main/java/dev/matswuuu/simulator/guide/GuideRequirementCompletedListener.java" afterDir="false" />
       <change beforePath="$PROJECT_DIR$/.idea/workspace.xml" beforeDir="false" afterPath="$PROJECT_DIR$/.idea/workspace.xml" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/plugin/src/main/java/dev/matswuuu/simulator/SimulatorModule.java" beforeDir="false" afterPath="$PROJECT_DIR$/plugin/src/main/java/dev/matswuuu/simulator/SimulatorModule.java" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/plugin/src/main/java/dev/matswuuu/simulator/guide/GuideMenu.java" beforeDir="false" afterPath="$PROJECT_DIR$/plugin/src/main/java/dev/matswuuu/simulator/guide/GuideMenu.java" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/plugin/src/main/java/dev/matswuuu/simulator/guide/GuideRequirementDelegateListener.java" beforeDir="false" afterPath="$PROJECT_DIR$/plugin/src/main/java/dev/matswuuu/simulator/guide/GuideRequirementDelegateListener.java" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/plugin/src/main/java/dev/matswuuu/simulator/guide/GuideService.java" beforeDir="false" afterPath="$PROJECT_DIR$/plugin/src/main/java/dev/matswuuu/simulator/guide/GuideService.java" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/plugin/src/main/java/dev/matswuuu/simulator/guide/GuideStageHandler.java" beforeDir="false" afterPath="$PROJECT_DIR$/plugin/src/main/java/dev/matswuuu/simulator/guide/GuideStageHandler.java" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/plugin/src/main/java/dev/matswuuu/simulator/guide/HintStageHandler.java" beforeDir="false" afterPath="$PROJECT_DIR$/plugin/src/main/java/dev/matswuuu/simulator/guide/HintStageHandler.java" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/plugin/src/main/java/dev/matswuuu/simulator/guide/LocationRequirementStageHandler.java" beforeDir="false" afterPath="$PROJECT_DIR$/plugin/src/main/java/dev/matswuuu/simulator/guide/LocationRequirementStageHandler.java" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/plugin/src/main/java/dev/matswuuu/simulator/guide/TalkWithNpcStageHandler.java" beforeDir="false" afterPath="$PROJECT_DIR$/plugin/src/main/java/dev/matswuuu/simulator/guide/TalkWithNpcStageHandler.java" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/plugin/src/main/java/dev/matswuuu/simulator/guide/config/GuideStage.java" beforeDir="false" afterPath="$PROJECT_DIR$/plugin/src/main/java/dev/matswuuu/simulator/guide/config/GuideStage.java" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/plugin/src/main/java/dev/matswuuu/simulator/guide/progress/GuideHudProgressView.java" beforeDir="false" afterPath="$PROJECT_DIR$/plugin/src/main/java/dev/matswuuu/simulator/guide/progress/GuideHudProgressView.java" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/plugin/src/main/java/dev/matswuuu/simulator/guide/progress/WadaProgressView.java" beforeDir="false" afterPath="$PROJECT_DIR$/plugin/src/main/java/dev/matswuuu/simulator/guide/progress/WadaProgressView.java" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/commons/src/main/java/dev/matswuuu/simulator/tutorial/ShowTutorialHintPayload.java" beforeDir="false" afterPath="$PROJECT_DIR$/commons/src/main/java/dev/matswuuu/simulator/tutorial/ShowTutorialHintPayload.java" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/mod/src/main/java/dev/matswuuu/simulator/tutorial/TutorialService.java" beforeDir="false" afterPath="$PROJECT_DIR$/mod/src/main/java/dev/matswuuu/simulator/tutorial/TutorialService.java" afterDir="false" />
       <change beforePath="$PROJECT_DIR$/plugin/src/main/java/dev/matswuuu/simulator/tutorial/hint/Hint.java" beforeDir="false" afterPath="$PROJECT_DIR$/plugin/src/main/java/dev/matswuuu/simulator/tutorial/hint/Hint.java" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/plugin/src/main/java/dev/matswuuu/simulator/tutorial/hint/TutorialHintService.java" beforeDir="false" afterPath="$PROJECT_DIR$/plugin/src/main/java/dev/matswuuu/simulator/tutorial/hint/TutorialHintService.java" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/plugin/src/main/java/dev/matswuuu/simulator/tutorial/hint/resolver/ElementHintTargetResolver.java" beforeDir="false" afterPath="$PROJECT_DIR$/plugin/src/main/java/dev/matswuuu/simulator/tutorial/hint/resolver/ElementHintTargetResolver.java" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/plugin/src/main/java/dev/matswuuu/simulator/tutorial/hint/resolver/EntityHintTargetResolver.java" beforeDir="false" afterPath="$PROJECT_DIR$/plugin/src/main/java/dev/matswuuu/simulator/tutorial/hint/resolver/EntityHintTargetResolver.java" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/plugin/src/main/java/dev/matswuuu/simulator/tutorial/hint/resolver/HintTargetResolver.java" beforeDir="false" afterPath="$PROJECT_DIR$/plugin/src/main/java/dev/matswuuu/simulator/tutorial/hint/resolver/HintTargetResolver.java" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/plugin/src/main/java/dev/matswuuu/simulator/tutorial/hint/resolver/LocationHintTargetResolver.java" beforeDir="false" afterPath="$PROJECT_DIR$/plugin/src/main/java/dev/matswuuu/simulator/tutorial/hint/resolver/LocationHintTargetResolver.java" afterDir="false" />
     </list>
     <list id="f3985a9a-ffee-4349-9287-021f79a7f1ba" name="trash" comment="" />
     <option name="SHOW_DIALOG" value="false" />
@@ -28,7 +22,7 @@
     <option name="LAST_RESOLUTION" value="IGNORE" />
   </component>
   <component name="EmbeddingIndexingInfo">
-    <option name="cachedIndexableFilesCount" value="1327" />
+    <option name="cachedIndexableFilesCount" value="1353" />
   </component>
   <component name="ExternalProjectsData">
     <projectState path="$PROJECT_DIR$">
@@ -214,61 +208,61 @@
   </component>
   <component name="NextEditCompletionFeaturesState">
     <decayedCancelled>
-      <entry key="MS100" value="1.0" />
-      <entry key="MS500" value="1.0000002004853286" />
-      <entry key="S2" value="1.021160242920889" />
-      <entry key="S5" value="1.2138987564206505" />
-      <entry key="S10" value="1.462491898867892" />
-      <entry key="S30" value="1.773808498521693" />
-      <entry key="S60" value="1.90113964521404" />
-      <entry key="M2" value="2.0852213162488944" />
-      <entry key="M5" value="2.4456367200213" />
-      <entry key="M10" value="3.1900301942296623" />
-      <entry key="M15" value="5.297938228457436" />
-      <entry key="M30" value="16.231411828197714" />
-      <entry key="H1" value="43.81366294458798" />
-      <entry key="H2" value="103.17820184932575" />
-      <entry key="H4" value="195.20805522616837" />
-      <entry key="D1" value="827.0614237931544" />
-      <entry key="W1" value="3780.1218132748863" />
+      <entry key="MS100" value="5.506475512649368E-75" />
+      <entry key="MS500" value="2.049257160610722E-15" />
+      <entry key="S2" value="4.402249053771061E-4" />
+      <entry key="S5" value="0.08696347274093529" />
+      <entry key="S10" value="0.5169772753547528" />
+      <entry key="S30" value="1.8677943400784167" />
+      <entry key="S60" value="3.1115814251074596" />
+      <entry key="M2" value="6.444705736968532" />
+      <entry key="M5" value="16.009974863364228" />
+      <entry key="M10" value="24.266324733363554" />
+      <entry key="M15" value="29.346876232736193" />
+      <entry key="M30" value="42.76765400318049" />
+      <entry key="H1" value="71.05079444711276" />
+      <entry key="H2" value="130.51183424537115" />
+      <entry key="H4" value="223.42417120324228" />
+      <entry key="D1" value="857.5619640643397" />
+      <entry key="W1" value="3812.2330209647316" />
     </decayedCancelled>
     <decayedSelected>
-      <entry key="MS100" value="4.12355921902133E-22" />
-      <entry key="MS500" value="7.239717704988896E-5" />
-      <entry key="S2" value="0.2051818516378599" />
-      <entry key="S5" value="1.155973217213096" />
-      <entry key="S10" value="2.125010907350357" />
-      <entry key="S30" value="3.2301226320901146" />
-      <entry key="S60" value="3.593171182015589" />
-      <entry key="M2" value="3.7977386238667226" />
-      <entry key="M5" value="4.063328672914754" />
-      <entry key="M10" value="5.206593770588812" />
-      <entry key="M15" value="8.65211246467805" />
-      <entry key="M30" value="25.90096728746813" />
-      <entry key="H1" value="65.6306017126877" />
-      <entry key="H2" value="144.93048623340707" />
-      <entry key="H4" value="262.5010388420385" />
-      <entry key="D1" value="963.3713063156922" />
-      <entry key="W1" value="5345.070172439529" />
+      <entry key="MS100" value="1.0094858975343364" />
+      <entry key="MS500" value="1.3939269430746832" />
+      <entry key="S2" value="1.7979549737574825" />
+      <entry key="S5" value="2.293316841775633" />
+      <entry key="S10" value="3.927204622668677" />
+      <entry key="S30" value="9.275984789458027" />
+      <entry key="S60" value="13.371385912790442" />
+      <entry key="M2" value="20.857752130589336" />
+      <entry key="M5" value="40.717549674846225" />
+      <entry key="M10" value="57.84608850280051" />
+      <entry key="M15" value="67.92414539329465" />
+      <entry key="M30" value="91.54741220040472" />
+      <entry key="H1" value="134.26062262899612" />
+      <entry key="H2" value="215.14956136474743" />
+      <entry key="H4" value="334.82731380414873" />
+      <entry key="D1" value="1040.0178337204416" />
+      <entry key="W1" value="5422.973233900933" />
     </decayedSelected>
     <decayedShown>
-      <entry key="MS100" value="0.0022906932602185133" />
-      <entry key="MS500" value="0.2965163812771215" />
-      <entry key="S2" value="0.9082930343827786" />
-      <entry key="S5" value="2.0873198254777336" />
-      <entry key="S10" value="3.3590685322621283" />
-      <entry key="S30" value="4.892922392022753" />
-      <entry key="S60" value="5.432654536190843" />
-      <entry key="M2" value="5.849622219379679" />
-      <entry key="M5" value="6.494098457191472" />
-      <entry key="M10" value="8.387277253984752" />
-      <entry key="M15" value="13.940396567721818" />
-      <entry key="M30" value="42.119212770445344" />
-      <entry key="H1" value="109.42791234091497" />
-      <entry key="H2" value="248.09038222131315" />
-      <entry key="H4" value="457.69192092827114" />
-      <entry key="D1" value="1790.4217114654139" />
-      <entry key="W1" value="9125.183840676811" />
+      <entry key="MS100" value="0.012792536821238211" />
+      <entry key="MS500" value="0.6673277368361449" />
+      <entry key="S2" value="1.5175218718465682" />
+      <entry key="S5" value="2.225227381526804" />
+      <entry key="S10" value="4.288235966449832" />
+      <entry key="S30" value="10.990309792282524" />
+      <entry key="S60" value="16.36249406628904" />
+      <entry key="M2" value="27.20093872905983" />
+      <entry key="M5" value="56.64241244045486" />
+      <entry key="M10" value="82.05017950394168" />
+      <entry key="M15" value="97.22134819178657" />
+      <entry key="M30" value="134.27976212450614" />
+      <entry key="H1" value="205.28356625916888" />
+      <entry key="H2" value="345.6372499607721" />
+      <entry key="H4" value="558.2313026001161" />
+      <entry key="D1" value="1897.568237216255" />
+      <entry key="W1" value="9235.19803002438" />
     </decayedShown>
   </component>
   <component name="ProblemsViewState">
@@ -283,71 +277,71 @@
     <option name="hideEmptyMiddlePackages" value="true" />
     <option name="showLibraryContents" value="true" />
   </component>
-  <component name="PropertiesComponent"><![CDATA[{
-  "keyToString": {
-    "CidrDebugProfileConversion": "true",
-    "Git.Working.Tree.Tab.closed.by.user": "closed",
-    "Gradle.Build simulator-core.executor": "Run",
-    "Gradle.Load Gradle Dependencies.executor": "Run",
-    "Gradle.NumberUtilsDiscountedPriceTest.executor": "Run",
-    "Gradle.WhitelistListenerTest.executor": "Run",
-    "Gradle.simulator-core [:commons:jmh].executor": "Run",
-    "Gradle.simulator-core [:event-plugin:publish].executor": "Run",
-    "Gradle.simulator-core [:event-service:jar].executor": "Run",
-    "Gradle.simulator-core [:event-service:shadowJar].executor": "Run",
-    "Gradle.simulator-core [:event-service:uploadToDev].executor": "Run",
-    "Gradle.simulator-core [publishAllPublicationsToC7x-releasesRepository].executor": "Run",
-    "Gradle.simulator-core [publishAllPublicationsToCristalixRepository].executor": "Run",
-    "Gradle.simulator-core [publishAllPublicationsToMavenLocalRepository].executor": "Run",
-    "Gradle.simulator-core [publishModulesToMavenLocal].executor": "Run",
-    "Gradle.simulator-core [publishModules].executor": "Run",
-    "Gradle.simulator-core [publishProjectPublicationToC7x-releasesRepository].executor": "Run",
-    "Gradle.simulator-core [publish].executor": "Run",
-    "JUnit.Whole project (1).executor": "Run",
-    "JUnit.Whole project.executor": "Run",
-    "JUnit.dev.matswuuu.simulator.world in simulator-core.plugin.main.executor": "Debug",
-    "ModuleVcsDetector.initialDetectionPerformed": "true",
-    "NIXITCH_NIXPKGS_CONFIG": "/etc/nix/nixpkgs-config.nix",
-    "NIXITCH_NIX_CONF_DIR": "",
-    "NIXITCH_NIX_OTHER_STORES": "",
-    "NIXITCH_NIX_PATH": "nixpkgs=flake:nixpkgs:/nix/var/nix/profiles/per-user/root/channels",
-    "NIXITCH_NIX_PROFILES": "/run/current-system/sw /nix/var/nix/profiles/default /etc/profiles/per-user/matswuuu /home/matswuuu/.local/state/nix/profile /nix/profile /home/matswuuu/.nix-profile /var/lib/flatpak/exports /home/matswuuu/.local/share/flatpak/exports",
-    "NIXITCH_NIX_REMOTE": "",
-    "NIXITCH_NIX_USER_PROFILE_DIR": "/nix/var/nix/profiles/per-user/matswuuu",
-    "RunOnceActivity.MCP Project settings loaded": "true",
-    "RunOnceActivity.ShowReadmeOnStart": "true",
-    "RunOnceActivity.TerminalTabsStorage.copyFrom.TerminalArrangementManager.252": "true",
-    "RunOnceActivity.cidr.known.project.marker": "true",
-    "RunOnceActivity.git.unshallow": "true",
-    "RunOnceActivity.readMode.enableVisualFormatting": "true",
-    "RunOnceActivity.typescript.service.memoryLimit.init": "true",
-    "SHELLCHECK.PATH": "/home/matswuuu/.local/share/JetBrains/IntelliJIdea2026.2/Shell Script/shellcheck",
-    "SearchEverywhere.PersistedScope.ClassSearchEverywhereContributor": "All Places",
-    "android.gradle.sync.needed": "true",
-    "cidr.known.project.marker": "true",
-    "codeWithMe.voiceChat.enabledByDefault": "false",
-    "com.intellij.ml.llm.matterhorn.ej.ui.settings.DefaultModelSelectionForGA.v1": "true",
-    "git-widget-placeholder": "1.0.0-SNAPSHOT",
-    "junie.onboarding.icon.badge.shown": "true",
-    "kotlin-language-version-configured": "true",
-    "last_opened_file_path": "/home/matswuuu/IdeaProjects/cristalix/simulators/simulator-core",
-    "node.js.detected.package.eslint": "true",
-    "node.js.detected.package.jshint": "true",
-    "node.js.detected.package.tslint": "true",
-    "node.js.selected.package.eslint": "(autodetect)",
-    "node.js.selected.package.jshint": "",
-    "node.js.selected.package.tslint": "(autodetect)",
-    "nodejs_package_manager_path": "npm",
-    "onboarding.tips.debug.path": "/home/matswuuu/IdeaProjects/cristalix/simulators/simulator-core/queue-plugin/src/main/java/dev/matswuuu/simulator/Main.java",
-    "project.structure.last.edited": "SDKs",
-    "project.structure.proportion": "0.15",
-    "project.structure.side.proportion": "0.42015707",
-    "run.code.analysis.last.selected.profile": "pProject Default",
-    "settings.editor.selected.configurable": "preferences.pluginManager",
-    "to.speed.mode.migration.done": "true",
-    "vue.rearranger.settings.migration": "true"
+  <component name="PropertiesComponent">{
+  &quot;keyToString&quot;: {
+    &quot;CidrDebugProfileConversion&quot;: &quot;true&quot;,
+    &quot;Git.Working.Tree.Tab.closed.by.user&quot;: &quot;closed&quot;,
+    &quot;Gradle.Build simulator-core.executor&quot;: &quot;Run&quot;,
+    &quot;Gradle.Load Gradle Dependencies.executor&quot;: &quot;Run&quot;,
+    &quot;Gradle.NumberUtilsDiscountedPriceTest.executor&quot;: &quot;Run&quot;,
+    &quot;Gradle.WhitelistListenerTest.executor&quot;: &quot;Run&quot;,
+    &quot;Gradle.simulator-core [:commons:jmh].executor&quot;: &quot;Run&quot;,
+    &quot;Gradle.simulator-core [:event-plugin:publish].executor&quot;: &quot;Run&quot;,
+    &quot;Gradle.simulator-core [:event-service:jar].executor&quot;: &quot;Run&quot;,
+    &quot;Gradle.simulator-core [:event-service:shadowJar].executor&quot;: &quot;Run&quot;,
+    &quot;Gradle.simulator-core [:event-service:uploadToDev].executor&quot;: &quot;Run&quot;,
+    &quot;Gradle.simulator-core [publishAllPublicationsToC7x-releasesRepository].executor&quot;: &quot;Run&quot;,
+    &quot;Gradle.simulator-core [publishAllPublicationsToCristalixRepository].executor&quot;: &quot;Run&quot;,
+    &quot;Gradle.simulator-core [publishAllPublicationsToMavenLocalRepository].executor&quot;: &quot;Run&quot;,
+    &quot;Gradle.simulator-core [publishModulesToMavenLocal].executor&quot;: &quot;Run&quot;,
+    &quot;Gradle.simulator-core [publishModules].executor&quot;: &quot;Run&quot;,
+    &quot;Gradle.simulator-core [publishProjectPublicationToC7x-releasesRepository].executor&quot;: &quot;Run&quot;,
+    &quot;Gradle.simulator-core [publish].executor&quot;: &quot;Run&quot;,
+    &quot;JUnit.Whole project (1).executor&quot;: &quot;Run&quot;,
+    &quot;JUnit.Whole project.executor&quot;: &quot;Run&quot;,
+    &quot;JUnit.dev.matswuuu.simulator.world in simulator-core.plugin.main.executor&quot;: &quot;Debug&quot;,
+    &quot;ModuleVcsDetector.initialDetectionPerformed&quot;: &quot;true&quot;,
+    &quot;NIXITCH_NIXPKGS_CONFIG&quot;: &quot;/etc/nix/nixpkgs-config.nix&quot;,
+    &quot;NIXITCH_NIX_CONF_DIR&quot;: &quot;&quot;,
+    &quot;NIXITCH_NIX_OTHER_STORES&quot;: &quot;&quot;,
+    &quot;NIXITCH_NIX_PATH&quot;: &quot;nixpkgs=flake:nixpkgs:/nix/var/nix/profiles/per-user/root/channels&quot;,
+    &quot;NIXITCH_NIX_PROFILES&quot;: &quot;/run/current-system/sw /nix/var/nix/profiles/default /etc/profiles/per-user/matswuuu /home/matswuuu/.local/state/nix/profile /nix/profile /home/matswuuu/.nix-profile /var/lib/flatpak/exports /home/matswuuu/.local/share/flatpak/exports&quot;,
+    &quot;NIXITCH_NIX_REMOTE&quot;: &quot;&quot;,
+    &quot;NIXITCH_NIX_USER_PROFILE_DIR&quot;: &quot;/nix/var/nix/profiles/per-user/matswuuu&quot;,
+    &quot;RunOnceActivity.MCP Project settings loaded&quot;: &quot;true&quot;,
+    &quot;RunOnceActivity.ShowReadmeOnStart&quot;: &quot;true&quot;,
+    &quot;RunOnceActivity.TerminalTabsStorage.copyFrom.TerminalArrangementManager.252&quot;: &quot;true&quot;,
+    &quot;RunOnceActivity.cidr.known.project.marker&quot;: &quot;true&quot;,
+    &quot;RunOnceActivity.git.unshallow&quot;: &quot;true&quot;,
+    &quot;RunOnceActivity.readMode.enableVisualFormatting&quot;: &quot;true&quot;,
+    &quot;RunOnceActivity.typescript.service.memoryLimit.init&quot;: &quot;true&quot;,
+    &quot;SHELLCHECK.PATH&quot;: &quot;/home/matswuuu/.local/share/JetBrains/IntelliJIdea2026.2/Shell Script/shellcheck&quot;,
+    &quot;SearchEverywhere.PersistedScope.ClassSearchEverywhereContributor&quot;: &quot;All Places&quot;,
+    &quot;android.gradle.sync.needed&quot;: &quot;true&quot;,
+    &quot;cidr.known.project.marker&quot;: &quot;true&quot;,
+    &quot;codeWithMe.voiceChat.enabledByDefault&quot;: &quot;false&quot;,
+    &quot;com.intellij.ml.llm.matterhorn.ej.ui.settings.DefaultModelSelectionForGA.v1&quot;: &quot;true&quot;,
+    &quot;git-widget-placeholder&quot;: &quot;1.0.0-SNAPSHOT&quot;,
+    &quot;junie.onboarding.icon.badge.shown&quot;: &quot;true&quot;,
+    &quot;kotlin-language-version-configured&quot;: &quot;true&quot;,
+    &quot;last_opened_file_path&quot;: &quot;/home/matswuuu/IdeaProjects/cristalix/simulators/simulator-core&quot;,
+    &quot;node.js.detected.package.eslint&quot;: &quot;true&quot;,
+    &quot;node.js.detected.package.jshint&quot;: &quot;true&quot;,
+    &quot;node.js.detected.package.tslint&quot;: &quot;true&quot;,
+    &quot;node.js.selected.package.eslint&quot;: &quot;(autodetect)&quot;,
+    &quot;node.js.selected.package.jshint&quot;: &quot;&quot;,
+    &quot;node.js.selected.package.tslint&quot;: &quot;(autodetect)&quot;,
+    &quot;nodejs_package_manager_path&quot;: &quot;npm&quot;,
+    &quot;onboarding.tips.debug.path&quot;: &quot;/home/matswuuu/IdeaProjects/cristalix/simulators/simulator-core/queue-plugin/src/main/java/dev/matswuuu/simulator/Main.java&quot;,
+    &quot;project.structure.last.edited&quot;: &quot;SDKs&quot;,
+    &quot;project.structure.proportion&quot;: &quot;0.15&quot;,
+    &quot;project.structure.side.proportion&quot;: &quot;0.42015707&quot;,
+    &quot;run.code.analysis.last.selected.profile&quot;: &quot;pProject Default&quot;,
+    &quot;settings.editor.selected.configurable&quot;: &quot;preferences.pluginManager&quot;,
+    &quot;to.speed.mode.migration.done&quot;: &quot;true&quot;,
+    &quot;vue.rearranger.settings.migration&quot;: &quot;true&quot;
   }
-}]]></component>
+}</component>
   <component name="RecentsManager">
     <key name="CreateClassDialog.RecentsKey">
       <recent name="dev.matswuuu.simulator.tutorial.hint.resolver" />
