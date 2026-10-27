@@ -105,6 +105,7 @@ import dev.matswuuu.simulator.requirement.handler.BuyShopProductRequirementHandl
 import dev.matswuuu.simulator.requirement.handler.world.GoToPointRequirementHandler;
 import dev.matswuuu.simulator.requirement.handler.OpenLootBoxRequirementHandler;
 import dev.matswuuu.simulator.requirement.handler.world.TalkWithNpcRequirementHandler;
+import dev.matswuuu.simulator.guide.listener.HintWorldChangeListener;
 import dev.matswuuu.simulator.guide.listener.PlayerFlexibleNpcInteractGuideEventListener;
 import dev.matswuuu.simulator.glossary.GlossaryMenu;
 import dev.matswuuu.simulator.glossary.GlossaryService;
@@ -316,6 +317,7 @@ public abstract class SimulatorModule<T extends ConfigModule> extends AbstractMo
     protected GlossaryService glossaryService;
     protected GameNotificationService notificationService;
     protected TutorialHintService tutorialHintService;
+    protected HintStageHandler hintStageHandler;
     protected PlayerSettingsService settingsService;
     protected PlayerVisibilityService visibilityService;
     protected PlayerStatisticsService playerStatisticsService;
@@ -393,6 +395,7 @@ public abstract class SimulatorModule<T extends ConfigModule> extends AbstractMo
         pluginManager.registerEvents(new PlayerFlexibleNpcInteractWorldEventListener(teleportWorldMenu), plugin);
         pluginManager.registerEvents(new PlayerFlexibleNpcInteractGlossaryEventListener(glossaryMenu), plugin);
         pluginManager.registerEvents(new PlayerFlexibleNpcInteractGuideEventListener(guideMenu), plugin);
+        pluginManager.registerEvents(new HintWorldChangeListener(hintStageHandler), plugin);
         pluginManager.registerEvents(new PlayerFlexibleNpcInteractQuestEventListener(questMenu), plugin);
         pluginManager.registerEvents(new PlayerFlexibleNpcInteractBattlePassEventListener(battlePassMenu), plugin);
         pluginManager.registerEvents(talkWithNpcRequirementListener, plugin);
@@ -687,7 +690,8 @@ public abstract class SimulatorModule<T extends ConfigModule> extends AbstractMo
         locationStageHandler.registerTargetProvider(GoToPointRequirement.class, goToPointRequirementHandler);
         guideService.registerStageHandler(locationStageHandler);
         guideService.registerStageHandler(new TalkWithNpcStageHandler());
-        guideService.registerStageHandler(new HintStageHandler(tutorialHintService));
+        this.hintStageHandler = new HintStageHandler(tutorialHintService);
+        guideService.registerStageHandler(hintStageHandler);
         Bukkit.getScheduler().runTaskTimer(plugin, guideService::updateAllProgress, 0, 20);
 
         rewardService.registerHandler(new StatRewardHandler(statService));

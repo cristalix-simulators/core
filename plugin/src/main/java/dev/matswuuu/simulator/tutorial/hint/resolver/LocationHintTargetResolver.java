@@ -24,6 +24,10 @@ public class LocationHintTargetResolver implements HintTargetResolver<LocationHi
     @Override
     public Collection<? extends HintData> resolveTargets(World world, LocationHint hint) {
         Location location = resolveLocation(hint);
+        if (location.getWorld() != world) {
+            return Set.of();
+        }
+
         WorldHintData data = new WorldHintData();
         data.setPos(MessageUtils.toArray(location));
         data.setSize(hint.getSize());

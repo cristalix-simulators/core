@@ -49,18 +49,29 @@ public class TutorialHintService {
         return hints;
     }
 
-    public void showHint(SimulatorPlayer simulatorPlayer, Hint hint) {
+    /**
+     * Shows the hint targets available in the player's current world.
+     *
+     * @return the data sent to the client, to be passed to {@link #hideHint(SimulatorPlayer, Collection)}
+     */
+    public Collection<? extends HintData> showHint(SimulatorPlayer simulatorPlayer, Hint hint) {
         Player player = simulatorPlayer.getPlayer();
         var data = resolveData(player.getWorld(), hint);
-        ShowTutorialHintPayload payload = new ShowTutorialHintPayload(data);
-        messageService.send(player, ShowTutorialHintPayload.SHOW, payload);
+        if (!data.isEmpty()) {
+            ShowTutorialHintPayload payload = new ShowTutorialHintPayload(data);
+            messageService.send(player, ShowTutorialHintPayload.SHOW, payload);
+        }
+        return data;
     }
 
-    public void hideHint(SimulatorPlayer simulatorPlayer, Hint hint) {
-        Player player = simulatorPlayer.getPlayer();
-        var data = resolveData(player.getWorld(), hint);
+    /**
+     * Hides hints previously returned by {@link #showHint(SimulatorPlayer, Hint)}. The data is not resolved again,
+     * since it may differ once the player has changed world.
+     */
+    public void hideHint(SimulatorPlayer simulatorPlayer, Collection<? extends HintData> data) {
+        if (data.isEmpty()) return;
         ShowTutorialHintPayload payload = new ShowTutorialHintPayload(data);
-        messageService.send(player, ShowTutorialHintPayload.REMOVE, payload);
+        messageService.send(simulatorPlayer.getPlayer(), ShowTutorialHintPayload.REMOVE, payload);
     }
 
 }
