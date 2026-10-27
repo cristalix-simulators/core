@@ -103,6 +103,14 @@ public abstract class AbstractCanvasMenu<
         tutorials.add(tutorialSequence);
     }
 
+    /**
+     * Whether an unread info sequence may start on its own when the menu opens. Menus that can be
+     * opened with nothing to point at override this; the default keeps every other menu unchanged.
+     */
+    protected boolean canAutoPlayTutorial() {
+        return true;
+    }
+
     @Override
     public Set<TutorialSequence> getTutorials() {
         return tutorials;
@@ -144,7 +152,7 @@ public abstract class AbstractCanvasMenu<
 
         errorModal.closeInstant();
 
-        if (infoSequence != null && tryOpenTutorial(infoSequence)) {
+        if (infoSequence != null && canAutoPlayTutorial() && tryOpenTutorial(infoSequence)) {
             infoSequence.restart();
         }
     }

@@ -15,12 +15,15 @@ import dev.matswuuu.simulator.element.menu.AbstractCanvasMenu;
 import dev.matswuuu.simulator.element.menu.MenuManager;
 import dev.matswuuu.simulator.element.tree.DraggableContainer;
 import dev.matswuuu.simulator.element.tree.Node;
+import dev.matswuuu.simulator.i18n.SimulatorI18n;
 import dev.matswuuu.simulator.menu.GraphNodeSettings;
 import dev.matswuuu.simulator.menu.MenuBackgroundSettings;
 import dev.matswuuu.simulator.quest.payload.QuestClaimPayload;
 import dev.matswuuu.simulator.quest.payload.QuestMenuPayload;
 import dev.matswuuu.simulator.quest.payload.QuestMenuPayload.QuestBranch;
 import dev.matswuuu.simulator.quest.payload.QuestMenuPayload.QuestData;
+import dev.matswuuu.simulator.tutorial.TutorialSequence;
+import dev.matswuuu.simulator.tutorial.hint.UIHintElement;
 import dev.matswuuu.simulator.util.MessageUtils;
 import dev.matswuuu.simulator.visual.display.Display;
 import dev.matswuuu.simulator.visual.display.texture.TextureDisplay;
@@ -42,6 +45,7 @@ import gg.cristalix.enginex.event.input.MouseLeftClickEvent;
 import gg.cristalix.enginex.event.input.MouseLeftReleaseEvent;
 import gg.cristalix.enginex.event.input.MouseRightReleaseEvent;
 import gg.cristalix.enginex.event.tick.PreRenderEvent;
+import gg.cristalix.enginex.math.Relative;
 import gg.cristalix.enginex.math.V3;
 import gg.cristalix.enginex.math.util.MathUtil;
 import gg.cristalix.enginex.render.util.GLUtils;
@@ -68,12 +72,17 @@ public class QuestMenu extends AbstractCanvasMenu<Container> {
      * before the gesture counts as a pan of the graph rather than a click on the node.
      */
     private static final double NODE_CLICK_TOLERANCE = 3;
+    private static final String TUTORIAL_ID = "quest-menu";
 
     private final DraggableContainer<Object> nodeContainer;
     private final GraphBackgroundElement background = new GraphBackgroundElement();
     private final QuestListElement listElement;
     private final QuestHelpElement helpElement;
     private final QuestInfoModal infoModal;
+    private final UIHintElement listHint;
+    private final UIHintElement takeHint;
+    private final UIHintElement detailsHint;
+    private final TutorialSequence tutorialSequence;
     private final GraphLinkRenderer linkRenderer = new GraphLinkRenderer();
     private final Map<AbstractElement<?>, LinkAnim> linkAnimations = new IdentityHashMap<>();
     /** The connections of the open branch, built once when it opens and animated every frame. */
@@ -150,6 +159,21 @@ public class QuestMenu extends AbstractCanvasMenu<Container> {
         listElement.setOnQuestDeselected(this::unhighlightQuest);
         listElement.setOnBranchOpened(this::showBranch);
 
+        this.listHint = new UIHintElement("list")
+                .setText(SimulatorI18n.of(SimulatorI18n.QUEST_TUTORIAL_LIST))
+                .setTextOriginAndAlign(Relative.LEFT, Relative.RIGHT);
+        this.takeHint = new UIHintElement("take")
+                .setText(SimulatorI18n.of(SimulatorI18n.QUEST_TUTORIAL_TAKE))
+                .setTextOriginAndAlign(Relative.BOTTOM, Relative.TOP);
+        this.detailsHint = new UIHintElement("details")
+                .setText(SimulatorI18n.of(SimulatorI18n.QUEST_TUTORIAL_DETAILS))
+                .setTextOriginAndAlign(Relative.BOTTOM, Relative.TOP);
+
+        this.tutorialSequence = new TutorialSequence(TUTORIAL_ID);
+        tutorialSequence.addHint(listHint, takeHint, detailsHint);
+        setInfoSequence(tutorialSequence);
+        addTutorialSequence(tutorialSequence);
+
         this.helpElement = new QuestHelpElement();
 
         // The modal answers node clicks, so it has to exist before the first one: the node
@@ -168,7 +192,8 @@ public class QuestMenu extends AbstractCanvasMenu<Container> {
         });
 
         getRootElement()
-                .addChild(background, nodeContainer, listElement, helpElement);
+                .addChild(background, nodeContainer, listElement, helpElement,
+                        listHint, takeHint, detailsHint);
     }
 
     @Override
@@ -344,6 +369,49 @@ public class QuestMenu extends AbstractCanvasMenu<Container> {
         applySettings(settings);
         // Last, because opening the branch builds the graph against the style above.
         listElement.setBranches(payload.getBranches(), payload.getBranchId());
+        bindQuestHints();
+    }
+
+    /**
+     * Points the sequence at what the current branch can teach: the list panel, then the first quest
+     * the player may take and, for the details step, that same quest. Falls back to the branch's first
+     * node so a branch without an available quest still shows the node steps, and clears the node
+     * hints when the branch has no nodes at all.
+     */
+    private void bindQuestHints() {
+        listHint.follow(listElement);
+
+        GraphNodeElement target = firstNodeInState(GraphNodeState.AVAILABLE);
+        if (target == null) {
+            target = firstNode();
+        }
+        takeHint.follow(target);
+        detailsHint.follow(target);
+    }
+
+    private GraphNodeElement firstNodeInState(GraphNodeState state) {
+        for (AbstractElement<?> element : nodeContainer.getNodeElements()) {
+            if (element instanceof GraphNodeElement && ((GraphNodeElement) element).getState() == state) {
+                return (GraphNodeElement) element;
+            }
+        }
+        return null;
+    }
+
+    private GraphNodeElement firstNode() {
+        for (AbstractElement<?> element : nodeContainer.getNodeElements()) {
+            if (element instanceof GraphNodeElement) {
+                return (GraphNodeElement) element;
+            }
+        }
+        return null;
+    }
+
+    @Override
+    protected boolean canAutoPlayTutorial() {
+        // An empty or fully locked branch would burn the read flag on hints that cannot point at
+        // anything, so the first run waits until there is a quest to take.
+        return firstNodeInState(GraphNodeState.AVAILABLE) != null;
     }
 
     /**
@@ -417,6 +485,7 @@ public class QuestMenu extends AbstractCanvasMenu<Container> {
             animateNodeOpen(opened.get(i), delay);
             linkAnimations.put(opened.get(i), new LinkAnim(delay));
         }
+        bindQuestHints();
     }
 
     /**
