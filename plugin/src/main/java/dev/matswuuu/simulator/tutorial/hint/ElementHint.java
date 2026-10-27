@@ -10,6 +10,7 @@ public class ElementHint extends Hint {
     public static final String TYPE = ElementHintData.TYPE;
 
     private String sequenceId;
-    private String hintKey;
+    private String startHintKey;
+    private String showHintKey;
 
 }

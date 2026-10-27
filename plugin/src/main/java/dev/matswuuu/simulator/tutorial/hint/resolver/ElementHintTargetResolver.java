@@ -14,7 +14,8 @@ public class ElementHintTargetResolver implements HintTargetResolver<ElementHint
     public Collection<? extends HintData> resolveTargets(World world, ElementHint hint) {
         ElementHintData data = new ElementHintData();
         data.setSequenceId(hint.getSequenceId());
-        data.setHintKey(hint.getHintKey());
+        data.setStartHintKey(hint.getStartHintKey());
+        data.setShowHintKey(hint.getShowHintKey());
         return Set.of(data);
     }
 

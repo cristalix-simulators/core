@@ -18,6 +18,7 @@ public class TutorialSequence {
 
     private int currentIndex = -1;
     private boolean replay;
+    private boolean single;
 
     public TutorialSequence(String id, List<TutorialHint> hints) {
         this.id = id;
@@ -64,6 +65,12 @@ public class TutorialSequence {
     public void next(int index) {
         hideAll();
 
+        if (single) {
+            single = false;
+            currentIndex = -1;
+            return;
+        }
+
         currentIndex = index;
         if (currentIndex + 1 >= hints.size()) {
             TutorialService.get().addRead(id);
@@ -87,6 +94,7 @@ public class TutorialSequence {
      */
     public void restart() {
         replay = false;
+        single = false;
         next(-1);
     }
 
@@ -95,12 +103,29 @@ public class TutorialSequence {
      */
     public void replay() {
         replay = true;
+        single = false;
         next(-1);
     }
 
     public void start(String hintKey) {
         replay = false;
+        single = false;
         getHint(hintKey).ifPresent(hint -> next(hints.indexOf(hint)));
+    }
+
+    /**
+     * Shows only the hint with {@code hintKey}; dismissing it hides the sequence instead of
+     * advancing to the following hint, and the sequence is not marked as read.
+     */
+    public void show(String hintKey) {
+        getHint(hintKey).ifPresent(hint -> {
+            hideAll();
+            replay = false;
+            single = true;
+            currentIndex = hints.indexOf(hint);
+            hint.setActive(true);
+            hint.start();
+        });
     }
 
     /**

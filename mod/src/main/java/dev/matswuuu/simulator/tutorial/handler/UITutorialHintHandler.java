@@ -19,8 +19,10 @@ public class UITutorialHintHandler implements TutorialHintHandler<ElementHintDat
         TutorialSequence tutorialSequence = ui.getTutorialSequence(hintData.getSequenceId())
                 .orElseThrow(() -> new IllegalStateException("No tutorial sequence found for: " + hintData.getSequenceId()));
 
-        if (hintData.getHintKey() != null) {
-            tutorialSequence.start(hintData.getHintKey());
+        if (hintData.getShowHintKey() != null) {
+            tutorialSequence.show(hintData.getShowHintKey());
+        } else if (hintData.getStartHintKey() != null) {
+            tutorialSequence.start(hintData.getStartHintKey());
         } else {
             tutorialSequence.restart();
         }
