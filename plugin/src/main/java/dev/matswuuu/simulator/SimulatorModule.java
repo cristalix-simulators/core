@@ -625,7 +625,7 @@ public abstract class SimulatorModule<T extends ConfigModule> extends AbstractMo
         this.tutorialHintService = new TutorialHintService(messageService);
         tutorialHintService.registerTargetResolver(new ElementHintTargetResolver());
         tutorialHintService.registerTargetResolver(new EntityHintTargetResolver());
-        tutorialHintService.registerTargetResolver(new LocationHintTargetResolver());
+        tutorialHintService.registerTargetResolver(new LocationHintTargetResolver(worldService));
 
         this.guideProgressService = new GuideProgressService(requirementService);
         this.guideService = new GuideService(

@@ -15,12 +15,12 @@
         <dependency>
             <groupId>gg.cristalix</groupId>
             <artifactId>diamondpaper</artifactId>
-            <version>1.5.4</version>
+            <version>1.7.2</version>
         </dependency>
         <dependency>
             <groupId>ru.cristalix.core</groupId>
             <artifactId>bukkit-api</artifactId>
-            <version>1.18.0</version>
+            <version>1.19.1</version>
 
             <exclusions>
                 <exclusion>
