@@ -15,6 +15,7 @@ import dev.matswuuu.wada.tutorial.TutorialManager;
 import dev.matswuuu.wada.tutorial.TutorialModal;
 import dev.matswuuu.wada.tutorial.event.ReadTutorialEvent;
 import dev.xdark.clientapi.event.chat.ChatSend;
+import dev.xdark.clientapi.event.input.MousePress;
 import gg.cristalix.enginex.Enginex;
 import gg.cristalix.enginex.element.button.Button;
 import gg.cristalix.enginex.element.screen.AbstractGuiScreen;
@@ -104,10 +105,11 @@ public class TutorialService implements Bean {
                 return scale;
             }
         };
-        button.setSize(new V3(38, 38))
+        button.setId("tutorial-button")
+                .setSize(new V3(38, 38))
                 .setPos(new V3(-14, 14))
                 .setOriginAndAlign(Relative.TOP_RIGHT)
-                .setTooltip(SimulatorI18n.of(SimulatorI18n.TUTORIAL_INFO_TOOLTIP));
+                .setTooltip(SimulatorI18n.TUTORIAL_INFO_TOOLTIP);
         button.registerEvent(ButtonLeftActionEvent.class, event -> {
             if (tutorialSequence.getId() != null) {
                 open(tutorialSequence.getId(), true);

@@ -23,6 +23,7 @@ import dev.matswuuu.simulator.quest.payload.QuestMenuPayload;
 import dev.matswuuu.simulator.quest.payload.QuestMenuPayload.QuestBranch;
 import dev.matswuuu.simulator.quest.payload.QuestMenuPayload.QuestData;
 import dev.matswuuu.simulator.tutorial.TutorialSequence;
+import dev.matswuuu.simulator.tutorial.TutorialService;
 import dev.matswuuu.simulator.tutorial.hint.UIHintElement;
 import dev.matswuuu.simulator.util.MessageUtils;
 import dev.matswuuu.simulator.visual.display.Display;
@@ -36,9 +37,9 @@ import gg.cristalix.enginex.animation.simple.SimpleAnimation;
 import gg.cristalix.enginex.color.Color;
 import gg.cristalix.enginex.element.AbstractElement;
 import gg.cristalix.enginex.element.Container;
-import gg.cristalix.enginex.element.Text;
-import gg.cristalix.enginex.element.carved.CarvedRectangle;
+import gg.cristalix.enginex.element.button.Button;
 import gg.cristalix.enginex.element.screen.AbstractGuiScreen;
+import gg.cristalix.enginex.element.screen.type.GuiScreenResize;
 import gg.cristalix.enginex.event.HoverEvent;
 import gg.cristalix.enginex.event.element.GuiScreenCloseEvent;
 import gg.cristalix.enginex.event.input.MouseLeftClickEvent;
@@ -72,7 +73,6 @@ public class QuestMenu extends AbstractCanvasMenu<Container> {
      * before the gesture counts as a pan of the graph rather than a click on the node.
      */
     private static final double NODE_CLICK_TOLERANCE = 3;
-    private static final String TUTORIAL_ID = "quest-menu";
 
     private final DraggableContainer<Object> nodeContainer;
     private final GraphBackgroundElement background = new GraphBackgroundElement();
@@ -82,7 +82,6 @@ public class QuestMenu extends AbstractCanvasMenu<Container> {
     private final UIHintElement listHint;
     private final UIHintElement takeHint;
     private final UIHintElement detailsHint;
-    private final TutorialSequence tutorialSequence;
     private final GraphLinkRenderer linkRenderer = new GraphLinkRenderer();
     private final Map<AbstractElement<?>, LinkAnim> linkAnimations = new IdentityHashMap<>();
     /** The connections of the open branch, built once when it opens and animated every frame. */
@@ -159,21 +158,6 @@ public class QuestMenu extends AbstractCanvasMenu<Container> {
         listElement.setOnQuestDeselected(this::unhighlightQuest);
         listElement.setOnBranchOpened(this::showBranch);
 
-        this.listHint = new UIHintElement("list")
-                .setText(SimulatorI18n.of(SimulatorI18n.QUEST_TUTORIAL_LIST))
-                .setTextOriginAndAlign(Relative.LEFT, Relative.RIGHT);
-        this.takeHint = new UIHintElement("take")
-                .setText(SimulatorI18n.of(SimulatorI18n.QUEST_TUTORIAL_TAKE))
-                .setTextOriginAndAlign(Relative.BOTTOM, Relative.TOP);
-        this.detailsHint = new UIHintElement("details")
-                .setText(SimulatorI18n.of(SimulatorI18n.QUEST_TUTORIAL_DETAILS))
-                .setTextOriginAndAlign(Relative.BOTTOM, Relative.TOP);
-
-        this.tutorialSequence = new TutorialSequence(TUTORIAL_ID);
-        tutorialSequence.addHint(listHint, takeHint, detailsHint);
-        setInfoSequence(tutorialSequence);
-        addTutorialSequence(tutorialSequence);
-
         this.helpElement = new QuestHelpElement();
 
         // The modal answers node clicks, so it has to exist before the first one: the node
@@ -191,9 +175,24 @@ public class QuestMenu extends AbstractCanvasMenu<Container> {
             background.tick(Enginex.getPartialTicks());
         });
 
+        this.listHint = new UIHintElement("list")
+                .setText(SimulatorI18n.of(SimulatorI18n.QUEST_TUTORIAL_LIST))
+                .setTextOriginAndAlign(Relative.LEFT, Relative.RIGHT);
+        this.takeHint = new UIHintElement("take")
+                .setText(SimulatorI18n.of(SimulatorI18n.QUEST_TUTORIAL_TAKE))
+                .setTextOriginAndAlign(Relative.BOTTOM, Relative.TOP);
+        this.detailsHint = new UIHintElement("details")
+                .setText(SimulatorI18n.of(SimulatorI18n.QUEST_TUTORIAL_DETAILS))
+                .setTextOriginAndAlign(Relative.BOTTOM, Relative.TOP);
+
         getRootElement()
                 .addChild(background, nodeContainer, listElement, helpElement,
                         listHint, takeHint, detailsHint);
+
+        TutorialSequence tutorialSequence = new TutorialSequence("quest-menu");
+        tutorialSequence.addHint(listHint, takeHint, detailsHint);
+        setInfoSequence(tutorialSequence);
+        addTutorialSequence(tutorialSequence);
     }
 
     @Override
@@ -405,13 +404,6 @@ public class QuestMenu extends AbstractCanvasMenu<Container> {
             }
         }
         return null;
-    }
-
-    @Override
-    protected boolean canAutoPlayTutorial() {
-        // An empty or fully locked branch would burn the read flag on hints that cannot point at
-        // anything, so the first run waits until there is a quest to take.
-        return firstNodeInState(GraphNodeState.AVAILABLE) != null;
     }
 
     /**

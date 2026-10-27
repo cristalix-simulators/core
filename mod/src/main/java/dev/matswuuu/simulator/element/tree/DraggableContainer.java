@@ -1,5 +1,6 @@
 package dev.matswuuu.simulator.element.tree;
 
+import gg.cristalix.enginex.Enginex;
 import gg.cristalix.enginex.animation.Animation;
 import gg.cristalix.enginex.animation.easing.EasingFunc;
 import gg.cristalix.enginex.element.AbstractElement;
@@ -193,6 +194,9 @@ public class DraggableContainer<T> extends Mask {
     }
 
     private void updateMove() {
+        if (!isHover) return;
+        if (Enginex.getCurrentModal() != null) return;
+
         V3 mouse = GLUtils.getMousePos();
         V3 scale = new V3(1, 1, 1).divide(context.getAbsoluteScale());
 

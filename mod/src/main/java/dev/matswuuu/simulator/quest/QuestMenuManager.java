@@ -15,6 +15,7 @@ import dev.matswuuu.simulator.quest.payload.QuestHudPayload;
 import dev.matswuuu.simulator.quest.payload.QuestMenuPayload;
 import gg.cristalix.enginex.Enginex;
 import gg.cristalix.enginex.render.context.type.Overlay;
+import lombok.Getter;
 
 import java.util.LinkedHashSet;
 import java.util.Set;
@@ -37,6 +38,7 @@ public class QuestMenuManager implements Bean {
     private Set<String> hidden = new LinkedHashSet<>();
     private Set<String> collapsed = new LinkedHashSet<>();
 
+    @Getter
     private final QuestMenu questMenu = new QuestMenu(this);
     private final QuestHud questHud = new QuestHud(this);
 
@@ -114,10 +116,6 @@ public class QuestMenuManager implements Bean {
     private void apply(QuestHudPayload payload) {
         lastPayload = payload;
         questHud.apply(payload, collapsed);
-    }
-
-    public QuestMenu getMenu() {
-        return questMenu;
     }
 
     public void togglePin(String questId) {

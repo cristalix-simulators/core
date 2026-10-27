@@ -42,8 +42,6 @@ public class GraphGridRenderer {
 
     public void render(V3 viewSize, V3 pos, double zoom, Collection<GraphNodeElement> nodes, double alpha) {
         if (!style.isDottedBackground()) return;
-
-        double step = GRID_STEP;
         if (zoom <= 0) return;
 
         GlStateManager.enableBlend();
@@ -56,7 +54,7 @@ public class GraphGridRenderer {
         GlStateManager.pushMatrix();
 
         writeNodeMask(tessellator, buffer, viewSize, pos, zoom, nodes);
-        drawDots(tessellator, buffer, viewSize, pos, step, alpha);
+        drawDots(tessellator, buffer, viewSize, pos, GRID_STEP, alpha);
 
         GlStateManager.disableStencil();
         GlStateManager.popMatrix();

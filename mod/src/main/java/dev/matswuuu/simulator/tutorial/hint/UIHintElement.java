@@ -177,7 +177,7 @@ public class UIHintElement extends Container implements TutorialHint {
     /**
      * Copies the followed target's absolute box onto this hint. A hint inside the same parent as
      * the target would inherit the pan and zoom; one outside it has to divide them back out, which
-     * is what {@link HintBox} does.
+     * is what {@link TutorialHint} does.
      */
     private void syncFollow() {
         if (!follow || target == null || !active) {
@@ -195,8 +195,8 @@ public class UIHintElement extends Container implements TutorialHint {
         // TOP_LEFT keeps local (0, 0) on the highlighted corner, which is what DarkOverlay's maths
         // and the text anchors assume.
         setOriginAndAlign(Relative.TOP_LEFT);
-        setSize(HintBox.hintSize(target.getSize(), target.getAbsoluteScale(), parentScale));
-        setPos(HintBox.hintPos(topLeft, parent.getAbsolutePos2d(), parentScale));
+        setSize(TutorialHint.hintSize(target.getSize(), target.getAbsoluteScale(), parentScale));
+        setPos(TutorialHint.hintPos(topLeft, parent.getAbsolutePos2d(), parentScale));
         maskContainer.setSize(getSize().add(expandSize.add(new V3(14, 14))));
     }
 
@@ -205,7 +205,7 @@ public class UIHintElement extends Container implements TutorialHint {
     }
 
     private static V3 targetTopLeft(AbstractElement<?> target) {
-        return HintBox.targetTopLeft(
+        return TutorialHint.targetTopLeft(
                 target.getAbsolutePos2d(),
                 target.getSize(),
                 target.getOrigin(),
@@ -341,7 +341,7 @@ public class UIHintElement extends Container implements TutorialHint {
             double localRight = (scaledW - myPos.getX()) / myScale.getX();
             double localBottom = (scaledH - myPos.getY()) / myScale.getY();
 
-            V3 targetPos = HintBox.targetTopLeft(
+            V3 targetPos = TutorialHint.targetTopLeft(
                     target.getAbsolutePos2d(),
                     target.getSize(),
                     target.getOrigin(),
