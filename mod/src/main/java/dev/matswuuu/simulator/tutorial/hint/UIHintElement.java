@@ -127,6 +127,12 @@ public class UIHintElement extends Container implements TutorialHint {
      * active. {@code null} clears the follow target.
      */
     public UIHintElement follow(AbstractElement<?> target) {
+        // Re-binding the same target only rebuilds the overlay and drops its fade-in, so leave an
+        // already-tracked target alone. Rebinds that change the target still go through below.
+        if (target != null && this.target == target && follow) {
+            return this;
+        }
+
         boolean wasActive = active;
         detachTarget();
         if (target == null) {
