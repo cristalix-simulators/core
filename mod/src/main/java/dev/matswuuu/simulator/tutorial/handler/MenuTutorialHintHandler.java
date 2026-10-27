@@ -3,8 +3,6 @@ package dev.matswuuu.simulator.tutorial.handler;
 import dev.matswuuu.simulator.tutorial.TutorialObject;
 import dev.matswuuu.simulator.tutorial.TutorialSequence;
 import dev.matswuuu.simulator.tutorial.hint.ElementHintData;
-import gg.cristalix.enginex.Enginex;
-
 import java.util.function.Supplier;
 
 public class MenuTutorialHintHandler implements TutorialHintHandler<ElementHintData> {
