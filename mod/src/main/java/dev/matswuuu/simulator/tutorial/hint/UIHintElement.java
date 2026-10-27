@@ -13,6 +13,7 @@ import gg.cristalix.enginex.element.AbstractElement;
 import gg.cristalix.enginex.element.Container;
 import gg.cristalix.enginex.element.Text;
 import gg.cristalix.enginex.element.mask.Mask;
+import gg.cristalix.enginex.event.tick.PreRenderEvent;
 import gg.cristalix.enginex.math.Relative;
 import gg.cristalix.enginex.math.V3;
 import gg.cristalix.enginex.render.effect.SimpleDrawer;
@@ -49,6 +50,9 @@ public class UIHintElement extends Container implements TutorialHint {
     private V3 overrideOrigin;
     private V3 overrideAlign;
 
+    /** Whether {@link #target} is tracked in place instead of being adopted as a child. */
+    private boolean follow;
+
     private final String key;
     private BooleanSupplier condition = () -> true;
     private boolean active;
@@ -68,6 +72,7 @@ public class UIHintElement extends Container implements TutorialHint {
 
         setColor(AbstractMenu.TUTORIAL_HINT);
         addChild(maskContainer);
+        registerEvent(PreRenderEvent.class, event -> syncFollow());
         start();
     }
 
@@ -85,7 +90,7 @@ public class UIHintElement extends Container implements TutorialHint {
     @Override
     protected void childUpdate(AbstractElement<?> child) {
         super.childUpdate(child);
-        if (child == target) {
+        if (!follow && child == target) {
             setSize(child.getSize());
             setOrigin(overrideOrigin == null ? child.getOrigin() : overrideOrigin);
             setAlign(overrideAlign == null ? child.getAlign() : overrideAlign);
@@ -100,9 +105,8 @@ public class UIHintElement extends Container implements TutorialHint {
     }
 
     public UIHintElement setTarget(AbstractElement<?> target) {
-        if (this.target != null) {
-            removeChild(this.target, darkOverlay);
-        }
+        detachTarget();
+        this.follow = false;
 
         this.target = target;
         this.darkOverlay = new DarkOverlay(this);
@@ -114,6 +118,93 @@ public class UIHintElement extends Container implements TutorialHint {
         setActive(active);
 
         return this;
+    }
+
+    /**
+     * Tracks {@code target} where it already lives instead of adopting it as a child. A graph node
+     * cannot be re-parented into a hint: its container owns the node list, the links and the zoom.
+     * The hint's box is refreshed every frame from the target's absolute box while the hint is
+     * active. {@code null} clears the follow target.
+     */
+    public UIHintElement follow(AbstractElement<?> target) {
+        boolean wasActive = active;
+        detachTarget();
+        if (target == null) {
+            disableHint();
+            return this;
+        }
+        this.follow = true;
+        this.target = target;
+        this.darkOverlay = new DarkOverlay(this);
+        darkOverlay.setRenderLayer(HINT_LAYER);
+        addChild(darkOverlay);
+        // Preserve the visibility a mid-sequence rebind found, so the hint that is on screen when
+        // the server re-pushes a payload does not blink out until the next step.
+        setActive(wasActive);
+        return this;
+    }
+
+    private void detachTarget() {
+        if (darkOverlay != null) {
+            if (!follow && this.target != null) {
+                removeChild(this.target, darkOverlay);
+            } else {
+                removeChild(darkOverlay);
+            }
+            this.darkOverlay = null;
+        } else if (!follow && this.target != null) {
+            removeChild(this.target);
+        }
+        this.target = null;
+        this.follow = false;
+    }
+
+    private void disableHint() {
+        this.active = false;
+        if (darkOverlay != null) {
+            darkOverlay.setEnabled(false);
+        }
+        mask.setEnabled(false);
+        textElement.setEnabled(false);
+    }
+
+    /**
+     * Copies the followed target's absolute box onto this hint. A hint inside the same parent as
+     * the target would inherit the pan and zoom; one outside it has to divide them back out, which
+     * is what {@link HintBox} does.
+     */
+    private void syncFollow() {
+        if (!follow || target == null || !active) {
+            return;
+        }
+        AbstractElement<?> parent = getLastParent();
+        if (parent == null) {
+            return;
+        }
+        V3 parentScale = parent.getAbsoluteScale();
+        if (parentScale.getX() == 0 || parentScale.getY() == 0) {
+            return;
+        }
+        V3 topLeft = targetTopLeft(target);
+        // TOP_LEFT keeps local (0, 0) on the highlighted corner, which is what DarkOverlay's maths
+        // and the text anchors assume.
+        setOriginAndAlign(Relative.TOP_LEFT);
+        setSize(HintBox.hintSize(target.getSize(), target.getAbsoluteScale(), parentScale));
+        setPos(HintBox.hintPos(topLeft, parent.getAbsolutePos2d(), parentScale));
+        maskContainer.setSize(getSize().add(expandSize.add(new V3(14, 14))));
+    }
+
+    private V3 targetTopLeft() {
+        return targetTopLeft(target);
+    }
+
+    private static V3 targetTopLeft(AbstractElement<?> target) {
+        return HintBox.targetTopLeft(
+                target.getAbsolutePos2d(),
+                target.getSize(),
+                target.getOrigin(),
+                target.getAbsoluteScale()
+        );
     }
 
     public String getTextColor() {
@@ -194,7 +285,7 @@ public class UIHintElement extends Container implements TutorialHint {
         double mouseX = Mouse.getX() * scaledW / minecraft.getDisplayWidth();
         double mouseY = scaledH - Mouse.getY() * scaledH / minecraft.getDisplayHeight();
 
-        V3 targetPos = target.getAbsolutePos2d();
+        V3 targetPos = targetTopLeft();
         V3 targetSize = target.getSize();
         V3 targetScale = target.getAbsoluteScale();
         double left = targetPos.getX();
@@ -207,6 +298,7 @@ public class UIHintElement extends Container implements TutorialHint {
 
     @Override
     public void start() {
+        syncFollow();
         if (target == null) return;
 
         darkOverlay.setAlpha(0);
@@ -215,7 +307,7 @@ public class UIHintElement extends Container implements TutorialHint {
         mask.setSize(new V3(10_000, 10_000));
         SimpleAnimation.playSize(
                 mask,
-                target.getSize().add(new V3(2, 2)),
+                getSize().add(new V3(2, 2)),
                 0.5,
                 Animation.DEFAULT_OUT_ANIMATION
         ).onComplete(this::playPulseAnimation);
@@ -243,7 +335,11 @@ public class UIHintElement extends Container implements TutorialHint {
             double localRight = (scaledW - myPos.getX()) / myScale.getX();
             double localBottom = (scaledH - myPos.getY()) / myScale.getY();
 
-            V3 targetPos = target.getAbsolutePos2d();
+            V3 targetPos = HintBox.targetTopLeft(
+                    target.getAbsolutePos2d(),
+                    target.getSize(),
+                    target.getOrigin(),
+                    target.getAbsoluteScale());
             V3 targetSize = target.getSize();
             V3 targetScale = target.getAbsoluteScale();
             double tsw = targetSize.getX() * targetScale.getX();
