@@ -116,6 +116,10 @@ public class QuestMenuManager implements Bean {
         questHud.apply(payload, collapsed);
     }
 
+    public QuestMenu getMenu() {
+        return questMenu;
+    }
+
     public void togglePin(String questId) {
         if (hidden.contains(questId)) {
             hidden.remove(questId);

@@ -104,13 +104,14 @@ public abstract class SimulatorMod extends Mod {
         registerBean(new WorldTeleportMenuManager());
         registerBean(new ZoneIntersectionService());
         registerBean(new EventMenuManager());
-        registerBean(new QuestMenuManager());
+        QuestMenuManager questMenuManager = registerBean(new QuestMenuManager());
         ShopMenuManager shopMenuManager = registerBean(new ShopMenuManager());
         registerBean(new GlossaryMenuManager());
         registerBean(new GuideMenuManager());
 
         tutorialService.registerHintHandler("shop-menu", new MenuTutorialHintHandler(shopMenuManager::getMenu));
         tutorialService.registerHintHandler("loot-box", new MenuTutorialHintHandler(lootBoxMenuManager::getMenu));
+        tutorialService.registerHintHandler("quest-menu", new MenuTutorialHintHandler(questMenuManager::getMenu));
 
         visualObjectService.registerVisualType(DonateButtonData.TYPE, DonateButtonData.class);
         visualObjectService.registerVisualType(WorldTextData.TYPE, WorldTextData.class);
