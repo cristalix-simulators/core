@@ -4,7 +4,7 @@
 
 **Goal:** Add a three-step, replayable tutorial walkthrough to the quest menu that highlights the quest list, the first available quest node, and explains right-click details.
 
-**Architecture:** The quest menu owns a `TutorialSequence` of three `UIHintElement`s, like the shop and loot-box menus. Graph nodes cannot be re-parented into a hint, so `UIHintElement` gains an opt-in follow mode that tracks a target's absolute box each frame; the box maths lives in a pure `HintBox` helper with unit tests. The sequence auto-plays once on first open, rebinds after every server payload, and is reachable from a guide config through a new `quest-menu` hint handler.
+**Architecture:** The quest menu owns a `TutorialSequence` of three `UIHintElement`s, like the shop and loot-box menus. Graph nodes cannot be re-parented into a hint, so `UIHintElement` gains an opt-in follow mode that tracks a target's absolute box each frame; the box maths lives in a pure `HintBox` helper. The sequence auto-plays once on first open, rebinds after every server payload, and is reachable from a guide config through a new `quest-menu` hint handler.
 
 **Tech Stack:** Java 8 (`mod`), Java 25 (`plugin`), EngineX 5.17.10 UI, JUnit 5, Gradle Kotlin DSL.
 
@@ -16,6 +16,7 @@
 - `commons` stays free of EngineX and Wada; it only carries the i18n key strings.
 - Do not change adopting-mode hint behaviour; shop and loot-box must look and behave exactly as before.
 - The sequence id is `quest-menu`; the hint keys are `list`, `take`, `details`.
+- No tests are added or run for this change: the requester asked for implementation only. Verification is compilation plus the manual passes in Task 6.
 - New i18n keys are `i18n.simulator.quest.tutorial.list`, `i18n.simulator.quest.tutorial.take`, `i18n.simulator.quest.tutorial.details`.
 - Use Lombok `@Slf4j` if logging is needed; no new loggers.
 - Commit after every task.
@@ -34,8 +35,6 @@
 
 **Files:**
 - Create: `mod/src/main/java/dev/matswuuu/simulator/tutorial/hint/HintBox.java`
-- Create: `mod/src/test/java/dev/matswuuu/simulator/tutorial/hint/HintBoxTest.java`
-- Modify: `mod/build.gradle.kts`
 
 **Interfaces:**
 - Consumes: `gg.cristalix.enginex.math.V3` and its `subtract`/`multiply`/`divide` overloads.
@@ -44,108 +43,7 @@
   - `static V3 HintBox.hintPos(V3 targetTopLeft, V3 parentTopLeft, V3 parentScale)`
   - `static V3 HintBox.hintSize(V3 targetSize, V3 targetScale, V3 parentScale)`
 
-- [ ] **Step 1: Add the mod test source set**
-
-In `mod/build.gradle.kts`, add the JUnit dependencies and the test task after the existing `dependencies` block:
-
-```kotlin
-dependencies {
-    api(project(":commons"))
-    api(project(":mod-core"))
-
-    testImplementation("org.junit.jupiter:junit-jupiter:5.10.2")
-    testRuntimeOnly("org.junit.platform:junit-platform-launcher")
-}
-
-tasks.test {
-    useJUnitPlatform()
-}
-```
-
-- [ ] **Step 2: Write the failing test**
-
-Create `mod/src/test/java/dev/matswuuu/simulator/tutorial/hint/HintBoxTest.java`:
-
-```java
-package dev.matswuuu.simulator.tutorial.hint;
-
-import gg.cristalix.enginex.math.V3;
-import org.junit.jupiter.api.Test;
-
-import static org.junit.jupiter.api.Assertions.assertEquals;
-
-class HintBoxTest {
-
-    private static final double EPSILON = 1.0e-9;
-
-    @Test
-    void centredTarget_reportsItsTopLeftCorner() {
-        V3 topLeft = HintBox.targetTopLeft(
-                new V3(200, 150, 0),
-                new V3(80, 80, 0),
-                new V3(0.5, 0.5, 0),
-                new V3(0.5, 0.5, 0));
-        assertEquals(180, topLeft.getX(), EPSILON);
-        assertEquals(130, topLeft.getY(), EPSILON);
-    }
-
-    @Test
-    void topLeftTarget_isUnchanged() {
-        V3 topLeft = HintBox.targetTopLeft(
-                new V3(200, 150, 0),
-                new V3(80, 80, 0),
-                new V3(0, 0, 0),
-                new V3(0.5, 0.5, 0));
-        assertEquals(200, topLeft.getX(), EPSILON);
-        assertEquals(150, topLeft.getY(), EPSILON);
-    }
-
-    @Test
-    void hintInHalfScaledParent_mapsAbsoluteBoxIntoParentSpace() {
-        V3 pos = HintBox.hintPos(
-                new V3(180, 130, 0),
-                new V3(0, 0, 0),
-                new V3(0.5, 0.5, 0));
-        assertEquals(360, pos.getX(), EPSILON);
-        assertEquals(260, pos.getY(), EPSILON);
-    }
-
-    @Test
-    void hintSize_keepsTheAbsoluteSize() {
-        V3 size = HintBox.hintSize(
-                new V3(80, 80, 0),
-                new V3(0.5, 0.5, 0),
-                new V3(0.5, 0.5, 0));
-        assertEquals(80, size.getX(), EPSILON);
-        assertEquals(80, size.getY(), EPSILON);
-    }
-
-    @Test
-    void zoomedTarget_matchesItsOnScreenBox() {
-        V3 size = HintBox.hintSize(
-                new V3(64, 64, 0),
-                new V3(1.25, 1.25, 0),
-                new V3(0.5, 0.5, 0));
-        assertEquals(160, size.getX(), EPSILON);
-        assertEquals(160, size.getY(), EPSILON);
-
-        V3 pos = HintBox.hintPos(
-                new V3(40, 30, 0),
-                new V3(10, 20, 0),
-                new V3(0.5, 0.5, 0));
-        assertEquals(60, pos.getX(), EPSILON);
-        assertEquals(20, pos.getY(), EPSILON);
-    }
-}
-```
-
-- [ ] **Step 3: Run the test to verify it fails**
-
-Run: `./gradlew :mod:test --tests dev.matswuuu.simulator.tutorial.hint.HintBoxTest`
-
-Expected: compilation fails with `cannot find symbol: class HintBox`.
-
-- [ ] **Step 4: Implement `HintBox`**
+- [ ] **Step 1: Create `HintBox`**
 
 Create `mod/src/main/java/dev/matswuuu/simulator/tutorial/hint/HintBox.java`:
 
@@ -186,16 +84,16 @@ final class HintBox {
 }
 ```
 
-- [ ] **Step 5: Run the test to verify it passes**
+- [ ] **Step 2: Compile**
 
-Run: `./gradlew :mod:test --tests dev.matswuuu.simulator.tutorial.hint.HintBoxTest`
+Run: `./gradlew :mod:compileJava`
 
-Expected: `BUILD SUCCESSFUL`, 5 tests passed.
+Expected: `BUILD SUCCESSFUL`.
 
-- [ ] **Step 6: Commit**
+- [ ] **Step 3: Commit**
 
 ```bash
-git add mod/build.gradle.kts mod/src/main/java/dev/matswuuu/simulator/tutorial/hint/HintBox.java mod/src/test/java/dev/matswuuu/simulator/tutorial/hint/HintBoxTest.java
+git add mod/src/main/java/dev/matswuuu/simulator/tutorial/hint/HintBox.java
 git commit -m "feat(tutorial): add hint box geometry helper"
 ```
 
@@ -643,19 +541,13 @@ git commit -m "feat(quest): let guide stages trigger the quest menu tutorial"
 - Consumes: everything above.
 - Produces: a verified branch.
 
-- [ ] **Step 1: Run the module test suites**
-
-Run: `./gradlew :commons:test :mod:test`
-
-Expected: `BUILD SUCCESSFUL`; `HintBoxTest` passes and the existing `commons` suites stay green.
-
-- [ ] **Step 2: Compile every touched module**
+- [ ] **Step 1: Compile every touched module**
 
 Run: `./gradlew :commons:compileJava :mod:compileJava`
 
 Expected: `BUILD SUCCESSFUL`.
 
-- [ ] **Step 3: Manual pass, fresh profile with an available quest**
+- [ ] **Step 2: Manual pass, fresh profile with an available quest**
 
 Open the quest menu and confirm, in order:
 
@@ -665,7 +557,7 @@ Open the quest menu and confirm, in order:
 4. Hint `details` explains right-click; right-clicking opens the info modal with requirements and rewards.
 5. Finishing marks the tutorial read; closing and reopening the menu does not auto-play; the "?" button replays from step 1.
 
-- [ ] **Step 4: Manual pass, degraded cases**
+- [ ] **Step 3: Manual pass, degraded cases**
 
 Open a branch with no available quest (all locked or all taken) and an empty branch:
 
@@ -673,15 +565,15 @@ Open a branch with no available quest (all locked or all taken) and an empty bra
 - no exception;
 - "?" replay highlights what exists and advances on clicks.
 
-- [ ] **Step 5: Regression pass on the other tutorials**
+- [ ] **Step 4: Regression pass on the other tutorials**
 
 Open the shop and a loot box on a fresh profile: the existing hints still outline their targets, still advance on outside clicks, and still replay from "?".
 
-- [ ] **Step 6: Guide-triggered pass**
+- [ ] **Step 5: Guide-triggered pass**
 
 With a config hint `handlerId: quest-menu`, `sequenceId: quest-menu`, `hintKey: take`, entering the requirement starts the sequence at the `take` step.
 
-- [ ] **Step 7: Commit any fixes**
+- [ ] **Step 6: Commit any fixes**
 
 ```bash
 git add -A
