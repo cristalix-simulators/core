@@ -368,6 +368,11 @@ public final class SimulatorI18n {
     public static final String REBIRTH_BUTTON = "i18n.simulator.rebirth.button";
     public static final String REBIRTH_TALENT_TREE = "i18n.simulator.rebirth.talent_tree";
     public static final String REBIRTH_TITLE = "i18n.simulator.rebirth.title";
+    public static final String REBIRTH_TUTORIAL_MAIN_REQUIREMENT = "i18n.simulator.rebirth.tutorial.main_requirement";
+    public static final String REBIRTH_TUTORIAL_REQUIREMENTS = "i18n.simulator.rebirth.tutorial.requirements";
+    public static final String REBIRTH_TUTORIAL_REWARDS = "i18n.simulator.rebirth.tutorial.rewards";
+    public static final String REBIRTH_TUTORIAL_REBIRTH = "i18n.simulator.rebirth.tutorial.rebirth";
+    public static final String REBIRTH_TUTORIAL_TALENT_TREE = "i18n.simulator.rebirth.tutorial.talent_tree";
     // Shop
     public static final String SHOP_QUANTITY = "i18n.simulator.shop.quantity";
     public static final String SHOP_QUANTITY_TOOLTIP = "i18n.simulator.shop.quantity_tooltip";

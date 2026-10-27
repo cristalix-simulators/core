@@ -100,7 +100,7 @@ public abstract class SimulatorMod extends Mod {
         registerBean(new NotificationService());
         registerBean(new InventoryMenuManager());
         LootBoxMenuManager lootBoxMenuManager = registerBean(new LootBoxMenuManager());
-        registerBean(new RebirthMenuManager());
+        RebirthMenuManager rebirthMenuManager = registerBean(new RebirthMenuManager());
         WorldTeleportMenuManager worldTeleportMenuManager = registerBean(new WorldTeleportMenuManager());
         registerBean(new ZoneIntersectionService());
         registerBean(new EventMenuManager());
@@ -113,6 +113,7 @@ public abstract class SimulatorMod extends Mod {
         tutorialService.registerHintHandler("loot-box", new UITutorialHintHandler(lootBoxMenuManager::getMenu));
         tutorialService.registerHintHandler("quest-menu", new UITutorialHintHandler(questMenuManager::getQuestMenu));
         tutorialService.registerHintHandler("world-menu", new UITutorialHintHandler(worldTeleportMenuManager::getMenu));
+        tutorialService.registerHintHandler("rebirth-menu", new UITutorialHintHandler(rebirthMenuManager::getMenu));
 
         visualObjectService.registerVisualType(DonateButtonData.TYPE, DonateButtonData.class);
         visualObjectService.registerVisualType(WorldTextData.TYPE, WorldTextData.class);

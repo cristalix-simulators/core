@@ -3,24 +3,25 @@ package dev.matswuuu.simulator.rebirth;
 import dev.matswuuu.message.MessageService;
 import dev.matswuuu.simulator.Bean;
 import dev.matswuuu.simulator.requirement.RequirementData;
-import dev.matswuuu.simulator.requirement.RequirementDescription;
 import dev.matswuuu.simulator.reward.RewardDescription;
+import lombok.Getter;
 
 import java.util.List;
 
 public class RebirthMenuManager implements Bean {
 
-    private final RebirthMenu rebirthMenu = new RebirthMenu();
+    @Getter
+    private final RebirthMenu menu = new RebirthMenu();
 
     @Override
     public void init() {
         MessageService.registerListener(
                 OpenRebirthMenuPayload.class, "sim:rebirth-m-op",
                 payload -> {
-                    rebirthMenu.setCurrentRebirth(payload.getCurrentRebirth());
+                    menu.setCurrentRebirth(payload.getCurrentRebirth());
                     RequirementData mainRequirement = payload.getMainRequirement();
                     if (mainRequirement != null) {
-                        rebirthMenu.setMainRequirement(
+                        menu.setMainRequirement(
                                 mainRequirement,
                                 payload.getApproximateRebirthLeftMillis()
                         );
@@ -28,24 +29,24 @@ public class RebirthMenuManager implements Bean {
 
                     boolean canReborn = mainRequirement != null && mainRequirement.getProgress() >= 1;
                     List<RequirementData> requirements = payload.getRequirements();
-                    rebirthMenu.clearRequirements();
+                    menu.clearRequirements();
                     for (RequirementData requirement : requirements) {
                         if (requirement.getProgress() < 1) {
                             canReborn = false;
                         }
 
-                        rebirthMenu.addRequirement(requirement);
+                        menu.addRequirement(requirement);
                     }
-                    rebirthMenu.setCanReborn(canReborn);
+                    menu.setCanReborn(canReborn);
 
                     List<OpenRebirthMenuPayload.Reward> rewards = payload.getRewards();
-                    rebirthMenu.clearRewards();
+                    menu.clearRewards();
                     for (OpenRebirthMenuPayload.Reward reward : rewards) {
                         RewardDescription description = reward.getDescription();
-                        rebirthMenu.addReward(description.getDisplayName(), description.getUpgradedValue());
+                        menu.addReward(description.getDisplayName(), description.getUpgradedValue());
                     }
 
-                    rebirthMenu.open();
+                    menu.open();
                 }
         );
     }
