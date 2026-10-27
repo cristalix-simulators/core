@@ -38,14 +38,14 @@ public class UIHintElement extends Container implements TutorialHint {
      */
     private static final long HINT_LAYER = 10;
 
-    private final AbstractElement<?> target;
     private final Text textElement;
     private final Mask mask;
     private final Container maskContainer;
-    private final DarkOverlay darkOverlay;
+    private DarkOverlay darkOverlay;
 
     private final V3 expandSize = new V3(16, 16);
 
+    private AbstractElement<?> target;
     private V3 overrideOrigin;
     private V3 overrideAlign;
 
@@ -53,9 +53,8 @@ public class UIHintElement extends Container implements TutorialHint {
     private BooleanSupplier condition = () -> true;
     private boolean active;
 
-    public UIHintElement(String key, AbstractElement<?> target) {
+    public UIHintElement(String key) {
         this.key = key;
-        this.target = target;
         this.textElement = new Text()
                 .setAutoSkip(290)
                 .setRenderLayer(HINT_LAYER);
@@ -66,13 +65,15 @@ public class UIHintElement extends Container implements TutorialHint {
                 .setOriginAndAlign(Relative.CENTER)
                 .addChild(mask, textElement)
                 .setRenderLayer(HINT_LAYER);
-        this.darkOverlay = new DarkOverlay(this);
-        darkOverlay.setRenderLayer(HINT_LAYER);
 
         setColor(AbstractMenu.TUTORIAL_HINT);
-        addChild(target, maskContainer, darkOverlay);
-        childUpdate(target);
+        addChild(maskContainer);
         start();
+    }
+
+    public UIHintElement(String key, AbstractElement<?> target) {
+        this(key);
+        setTarget(target);
     }
 
     private <T extends AbstractElement<T>> void playPulseAnimation(T element) {
@@ -95,6 +96,23 @@ public class UIHintElement extends Container implements TutorialHint {
     @Override
     public UIHintElement setColor(Color color) {
         mask.setOutlineColor(color);
+        return this;
+    }
+
+    public UIHintElement setTarget(AbstractElement<?> target) {
+        if (this.target != null) {
+            removeChild(this.target, darkOverlay);
+        }
+
+        this.target = target;
+        this.darkOverlay = new DarkOverlay(this);
+        darkOverlay.setRenderLayer(HINT_LAYER);
+
+        addChild(0, this.target);
+        addChild(darkOverlay);
+        childUpdate(target);
+        setActive(active);
+
         return this;
     }
 
@@ -154,7 +172,10 @@ public class UIHintElement extends Container implements TutorialHint {
 
     @Override
     public void setActive(boolean active) {
+        if (target == null) return;
+
         this.active = active;
+        childUpdate(target);
         darkOverlay.setEnabled(active);
         mask.setEnabled(active);
         textElement.setEnabled(active);
@@ -162,6 +183,10 @@ public class UIHintElement extends Container implements TutorialHint {
 
     @Override
     public boolean isTargetHovered() {
+        if (target == null) {
+            return false;
+        }
+
         Minecraft minecraft = Enginex.getMinecraft();
         ScaledResolution resolution = Enginex.getClientApi().resolution();
         double scaledW = resolution.getScaledWidth_double();
@@ -182,6 +207,8 @@ public class UIHintElement extends Container implements TutorialHint {
 
     @Override
     public void start() {
+        if (target == null) return;
+
         darkOverlay.setAlpha(0);
         SimpleAnimation.playAlpha(darkOverlay, 1, 0.5, Animation.DEFAULT_OUT_ANIMATION);
 

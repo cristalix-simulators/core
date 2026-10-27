@@ -35,15 +35,13 @@ public class ShopMenu extends AbstractMenu {
     private Switcher categorySwitcher;
     @Getter
     private VerticalScrollView<GridLayout> productScroll;
-    private ResourceLayout balanceLayout;
+    private final ResourceLayout balanceLayout;
 
     private final VerticalLayout leftBlock;
     private final Container rightBlockWrapper;
-    private ShopInfoElement rightBlock;
 
-    private UIHintElement balanceHint;
-    private UIHintElement productsHint;
-    private UIHintElement infoHint;
+    private final UIHintElement balanceHint;
+    private final UIHintElement productsHint;
 
     private Collection<GameResource> playerResources = Collections.emptyList();
     private Map<String, BigNumber> boughtProducts = Collections.emptyMap();
@@ -54,14 +52,10 @@ public class ShopMenu extends AbstractMenu {
     public ShopMenu() {
         this.rightBlockWrapper = new Container()
                 .setSize(ShopInfoElement.SIZE);
-        this.infoHint = new UIHintElement("info", rightBlockWrapper)
-                .setText(SimulatorI18n.of(SimulatorI18n.SHOP_TUTORIAL_INFO))
-                .setTextOriginAndAlign(Relative.LEFT, Relative.RIGHT);
 
         VerticalLayout rightLayout = new VerticalLayout()
                 .setInset(14)
-                .setColor(AbstractMenu.BACKGROUND_COLOR)
-                .addChild(infoHint);
+                .setColor(AbstractMenu.BACKGROUND_COLOR);
         this.leftBlock = new VerticalLayout()
                 .setInset(14)
                 .setSpacing(14)
@@ -71,25 +65,33 @@ public class ShopMenu extends AbstractMenu {
                 .setSpacing(14)
                 .addChild(leftBlock, rightLayout);
 
-        TutorialSequence tutorialSequence = new TutorialSequence("shop-menu");
-        setInfoSequence(tutorialSequence);
-        addTutorialSequence(tutorialSequence);
+        this.balanceLayout = new ResourceLayout();
+        balanceLayout.setPos(new V3(-14, 0))
+                .setOriginAndAlign(Relative.RIGHT);
 
         getRootElement()
                 .addChild(layout);
+
+        this.balanceHint = new UIHintElement("balance", balanceLayout)
+                .setText(SimulatorI18n.of(SimulatorI18n.SHOP_TUTORIAL_BALANCE))
+                .setTextOriginAndAlign(Relative.BOTTOM, Relative.TOP);
+        this.productsHint = new UIHintElement("products")
+                .setText(SimulatorI18n.of(SimulatorI18n.SHOP_TUTORIAL_PRODUCTS))
+                .setTextOriginAndAlign(Relative.RIGHT, Relative.LEFT);
+        UIHintElement infoHint = new UIHintElement("info", rightBlockWrapper)
+                .setText(SimulatorI18n.of(SimulatorI18n.SHOP_TUTORIAL_INFO))
+                .setTextOriginAndAlign(Relative.LEFT, Relative.RIGHT);
+        rightLayout.addChild(infoHint);
+
+        TutorialSequence tutorialSequence = new TutorialSequence("shop-menu");
+        tutorialSequence.addHint(balanceHint, productsHint, infoHint);
+        setInfoSequence(tutorialSequence);
+        addTutorialSequence(tutorialSequence);
     }
 
     @Override
     public void setHeader(String title) {
         super.setHeader(title);
-
-        this.balanceLayout = new ResourceLayout();
-        balanceLayout.setPos(new V3(-14, 0))
-                .setOriginAndAlign(Relative.RIGHT);
-
-        this.balanceHint = new UIHintElement("balance", balanceLayout)
-                .setText(SimulatorI18n.of(SimulatorI18n.SHOP_TUTORIAL_BALANCE))
-                .setTextOriginAndAlign(Relative.BOTTOM, Relative.TOP);
         header.getBackgroundCarved().addChild(balanceHint);
     }
 
@@ -101,8 +103,6 @@ public class ShopMenu extends AbstractMenu {
         this.shop = shop;
         rebuildLeftBlock();
         setHeader(shop.getDisplayName());
-        infoSequence.clearHints();
-        infoSequence.addHint(balanceHint, productsHint, infoHint);
     }
 
     private void rebuildLeftBlock() {
@@ -126,9 +126,7 @@ public class ShopMenu extends AbstractMenu {
                 .setRows(5)
                 .setSpacing(8);
 
-        this.productsHint = new UIHintElement("products", new Wrapper(productScroll))
-                .setText(SimulatorI18n.of(SimulatorI18n.SHOP_TUTORIAL_PRODUCTS))
-                .setTextOriginAndAlign(Relative.RIGHT, Relative.LEFT);
+        productsHint.setTarget(new Wrapper(productScroll));
 
         categorySwitcher.registerEvent(SwitcherUpdateEvent.class, event -> {
             productScroll.clearChildren();
@@ -168,7 +166,7 @@ public class ShopMenu extends AbstractMenu {
         GameObject gameObject = product.getGameObject();
         String type = GameObject.REGISTRY.getSubtype(gameObject.getClass());
 
-        this.rightBlock = infoElements.getOrDefault(type, new BaseShopInfoElement());
+        ShopInfoElement rightBlock = infoElements.getOrDefault(type, new BaseShopInfoElement());
         rightBlock.setShop(shop);
         rightBlock.select(product);
         rightBlock.updateState(playerResources, product, getBought(product), getMaxQuantity(product));

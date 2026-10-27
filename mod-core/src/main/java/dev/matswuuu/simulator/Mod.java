@@ -8,6 +8,7 @@ import dev.xdark.clientapi.io.ClientPath;
 import gg.cristalix.enginex.Enginex;
 import gg.cristalix.enginex.JavaMod;
 import gg.cristalix.enginex.transfer.ModTransfer;
+import gg.cristalix.enginex.util.TextUtil;
 import lombok.Getter;
 
 import java.io.BufferedReader;
@@ -113,7 +114,7 @@ public abstract class Mod extends JavaMod {
                     .writeString("simulator-mod")
                     .send("sim:mod-loaded");
         } catch (Exception e) {
-            Enginex.sendChatMessage(SimulatorI18n.MOD_LOAD_ERROR);
+            Enginex.sendChatMessage(TextUtil.getLocalizedText(SimulatorI18n.MOD_LOAD_ERROR));
             LoggerUtils.error("Unexpected error occurred during mod load", e);
         }
     }

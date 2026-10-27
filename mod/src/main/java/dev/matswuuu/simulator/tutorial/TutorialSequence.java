@@ -62,15 +62,15 @@ public class TutorialSequence {
     }
 
     public void next(int index) {
+        hideAll();
+
+        currentIndex = index;
+        if (currentIndex + 1 >= hints.size()) {
+            TutorialService.get().addRead(id);
+            return;
+        }
+
         CooldownUtils.execute("tutorial-sequence-" + id, () -> {
-            currentIndex = index;
-            hideAll();
-
-            if (currentIndex + 1 >= hints.size()) {
-                TutorialService.get().addRead(id);
-                return;
-            }
-
             currentIndex++;
             TutorialHint next = hints.get(currentIndex);
             next.setActive(true);

@@ -1,6 +1,7 @@
 package dev.matswuuu.simulator.tutorial.handler;
 
 import dev.matswuuu.message.MessageService;
+import dev.matswuuu.simulator.element.menu.AbstractMenu;
 import dev.matswuuu.simulator.tutorial.hint.WorldHintElement;
 import dev.matswuuu.simulator.tutorial.hint.WorldHintData;
 import dev.matswuuu.simulator.util.MessageUtils;
@@ -70,7 +71,7 @@ public class WorldTutorialHintHandler implements TutorialHintHandler<WorldHintDa
         ModTransfer transfer = new ModTransfer()
                 .writeByte(1)
                 .writeUUID(uuid)
-                .writeColor(Palette.YELLOW)
+                .writeColor(AbstractMenu.TUTORIAL_HINT)
                 .writeBoolean(true)
                 .writeV3(location);
         MessageService.get().sendToMod("w4:p15r:show", transfer.getBuffer());
@@ -91,7 +92,7 @@ public class WorldTutorialHintHandler implements TutorialHintHandler<WorldHintDa
                 .writeDouble(300)
                 .writeVarInt(0)
                 .writeString(ownerName)
-                .writeColor(Palette.YELLOW);
+                .writeColor(AbstractMenu.TUTORIAL_HINT);
         MessageService.get().sendToMod("w4:w16r:add", transfer.getBuffer());
         return uuid;
     }
