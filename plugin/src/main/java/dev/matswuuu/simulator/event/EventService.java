@@ -33,7 +33,6 @@ import java.time.Duration;
 import java.time.LocalTime;
 import java.util.*;
 import java.util.concurrent.CompletableFuture;
-import java.util.concurrent.ConcurrentHashMap;
 import java.util.concurrent.TimeoutException;
 import java.util.stream.Collectors;
 
@@ -217,7 +216,7 @@ public class EventService {
         EventProperties found = null;
         int minDiff = Integer.MAX_VALUE;
         for (EventProperties event : eventConfig.get().getEvents()) {
-            for (LocalTime time : event.getTime()) {
+            for (LocalTime time : event.getTimes()) {
                 int diff = (time.toSecondOfDay() - now + 86400) % 86400;
                 if (diff < minDiff) {
                     minDiff = diff;

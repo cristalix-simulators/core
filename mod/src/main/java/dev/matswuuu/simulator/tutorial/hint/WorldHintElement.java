@@ -50,6 +50,9 @@ public class WorldHintElement extends AbstractElement<WorldHintElement> implemen
      * Size of the box drawn around {@link #targetLocation}, in blocks.
      */
     private V3 targetSize;
+    private V3 targetOrigin = new V3(0.5, 0, 0.5);
+    private V3 targetAlign = new V3();
+    private V3 targetRotation = new V3();
 
     private final String key;
     private BooleanSupplier condition = () -> true;
@@ -84,10 +87,11 @@ public class WorldHintElement extends AbstractElement<WorldHintElement> implemen
             textElement.setPos(center.add(0, -size.getY() / 2 * pulseMax - TEXT_MARGIN, 0));
         } else if (targetLocation != null) {
             setPos(targetLocation);
-            // The location is the bottom center of the box, like an entity position is of its hitbox.
-            setOrigin(new V3(0.5, 0, 0.5));
+            setOrigin(targetOrigin);
+            setAlign(targetAlign);
+            setRotation(targetRotation);
             setSize(targetSize.multiply(16));
-            setRenderSize(getSize());
+            setRenderSize(VisualUtils.rotateSize(getSize(), targetRotation));
 
             textElement.setOrigin(new V3(0, 0.5, 0.5));
             textElement.setPos(center.add(VisualUtils.getCameraRightOffset(size.multiply(pulseMax), TEXT_MARGIN)));
@@ -111,6 +115,20 @@ public class WorldHintElement extends AbstractElement<WorldHintElement> implemen
     public void setTargetLocation(V3 targetLocation, V3 targetSize) {
         this.targetLocation = targetLocation;
         this.targetSize = targetSize;
+        updateTransforms();
+    }
+
+    /**
+     * Placement of the box drawn around {@link #targetLocation}.
+     *
+     * @param origin   point of the box placed at the location, relative to the box size
+     * @param align    alignment of the box relative to its parent
+     * @param rotation rotation of the box in degrees
+     */
+    public void setTargetTransform(V3 origin, V3 align, V3 rotation) {
+        this.targetOrigin = origin;
+        this.targetAlign = align;
+        this.targetRotation = rotation;
         updateTransforms();
     }
 

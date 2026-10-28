@@ -23,5 +23,24 @@ public class LocationHint extends WorldHint {
     @NotNull
     @Size(min = 3, max = 3)
     private double[] size;
+    /**
+     * Point of the box placed at the location, relative to the box size: x, y, z.
+     * Defaults to the bottom center.
+     */
+    @NotNull
+    @Size(min = 3, max = 3)
+    private double[] origin = {0.5, 0, 0.5};
+    /**
+     * Alignment of the box relative to its parent: x, y, z.
+     */
+    @NotNull
+    @Size(min = 3, max = 3)
+    private double[] align = {0, 0, 0};
+    /**
+     * Rotation of the box in degrees: x, y, z.
+     */
+    @NotNull
+    @Size(min = 3, max = 3)
+    private double[] rotation = {0, 0, 0};
 
 }

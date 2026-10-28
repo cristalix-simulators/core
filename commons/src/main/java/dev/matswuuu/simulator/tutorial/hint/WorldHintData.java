@@ -21,6 +21,19 @@ public class WorldHintData extends HintData {
      * Size of the box in blocks: x, y, z.
      */
     private double[] size;
+    /**
+     * Point of the box placed at {@link #pos}, relative to the box size: x, y, z.
+     * Defaults to the bottom center, like an entity position is of its hitbox.
+     */
+    private double[] origin = {0.5, 0, 0.5};
+    /**
+     * Alignment of the box relative to its parent: x, y, z.
+     */
+    private double[] align = {0, 0, 0};
+    /**
+     * Rotation of the box in degrees: x, y, z.
+     */
+    private double[] rotation = {0, 0, 0};
     private boolean showPathArrow;
     private boolean showMarker;
     private boolean showWaypointArrow;

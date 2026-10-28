@@ -224,6 +224,7 @@ public class MainHud extends VerticalLayout implements TutorialObject {
                     .setPos(new V3(10 + infoDisplay.getSizeX() + 10, 0));
         }
 
+        text = TextUtil.getLocalizedText(text);
         infoText.setValue(text);
 
         List<String> lines = TextUtil.wrapMessageIntoLines(text, (int) autoSkip);
