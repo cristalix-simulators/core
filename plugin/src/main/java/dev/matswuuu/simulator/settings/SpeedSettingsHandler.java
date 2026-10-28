@@ -20,7 +20,7 @@ public class SpeedSettingsHandler implements
         StatRecalculatedListener<SimulatorPlayer> {
 
     private static final String MODIFIER_NAME = "Custom Speed";
-    private static final float MIN_WALK_SPEED = 0.2f;
+    public static float MIN_WALK_SPEED = 0.4f;
 
     @Override
     public boolean shouldUpdate(SimulatorPlayer simulatorPlayer,
