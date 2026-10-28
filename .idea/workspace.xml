@@ -5,10 +5,20 @@
   </component>
   <component name="ChangeListManager">
     <list default="true" id="f0f91ab7-0e0e-4385-aa6f-10466cc5d64a" name="Changes" comment=".">
-      <change beforePath="$PROJECT_DIR$/gradle/libs.versions.toml" beforeDir="false" afterPath="$PROJECT_DIR$/gradle/libs.versions.toml" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/plugin/src/main/java/dev/matswuuu/simulator/SimulatorModule.java" beforeDir="false" afterPath="$PROJECT_DIR$/plugin/src/main/java/dev/matswuuu/simulator/SimulatorModule.java" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/plugin/src/main/java/dev/matswuuu/simulator/settings/DisalbeNpcModelUpdateSettingsHandler.java" beforeDir="false" afterPath="$PROJECT_DIR$/plugin/src/main/java/dev/matswuuu/simulator/settings/DisableNpcModelUpdateSettingsHandler.java" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/plugin/src/main/java/dev/matswuuu/simulator/settings/HideDecorativeNpcUpdateSettingsHandler.java" beforeDir="false" afterPath="$PROJECT_DIR$/plugin/src/main/java/dev/matswuuu/simulator/settings/HideDecorativeNpcUpdateSettingsHandler.java" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/storage-service/.dockerignore" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/storage-service/Dockerfile" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/storage-service/build.gradle.kts" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/storage-service/entrypoint.sh" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/storage-service/jvm.options" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/storage-service/src/main/java/dev/matswuuu/simulator/Main.java" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/storage-service/src/main/java/dev/matswuuu/simulator/StorageApp.java" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/storage-service/src/main/java/dev/matswuuu/simulator/storage/CdnCachePurgeService.java" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/storage-service/src/main/java/dev/matswuuu/simulator/storage/CdnPurgeUrls.java" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/storage-service/src/main/resources/log4j2.xml" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/storage-service/src/test/java/dev/matswuuu/simulator/storage/CdnCachePurgeServiceTest.java" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/storage-service/src/test/java/dev/matswuuu/simulator/storage/CdnPurgeUrlsTest.java" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/.gitlab-ci.yml" beforeDir="false" afterPath="$PROJECT_DIR$/.gitlab-ci.yml" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/settings.gradle.kts" beforeDir="false" afterPath="$PROJECT_DIR$/settings.gradle.kts" afterDir="false" />
     </list>
     <list id="f3985a9a-ffee-4349-9287-021f79a7f1ba" name="trash" comment="" />
     <option name="SHOW_DIALOG" value="false" />

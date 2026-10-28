@@ -1,0 +1,3 @@
+# `COPY build/libs/*.jar app.jar` must match only the fat jar; assemble also writes sources and javadoc jars.
+build/libs/*-sources.jar
+build/libs/*-javadoc.jar

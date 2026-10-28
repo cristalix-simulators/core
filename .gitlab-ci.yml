@@ -23,6 +23,7 @@ variables:
   QUEUE_IMAGE: "$CI_REGISTRY_IMAGE/queue:$CI_COMMIT_SHORT_SHA"
   BOOSTER_IMAGE: "$CI_REGISTRY_IMAGE/booster:$CI_COMMIT_SHORT_SHA"
   BOT_IMAGE: "$CI_REGISTRY_IMAGE/bot:$CI_COMMIT_SHORT_SHA"
+  STORAGE_IMAGE: "$CI_REGISTRY_IMAGE/storage-service:$CI_COMMIT_SHORT_SHA"
   DOCKER_BUILDKIT: "1"
 
 .gradle-cache:
@@ -65,10 +66,11 @@ build:
   extends: .gradle-job
   script:
     - chmod +x ./gradlew
-    - ./gradlew :simulator-service:assemble :queue-plugin:assemble $GRADLE_ARGS -x test -x check
+    - ./gradlew :simulator-service:assemble :storage-service:assemble :queue-plugin:assemble $GRADLE_ARGS -x test -x check
   artifacts:
     paths:
       - simulator-service/build/libs/*.jar
+      - storage-service/build/libs/*.jar
       - queue-plugin/build/libs/*.jar
     expire_in: 1 hour
 
@@ -80,7 +82,7 @@ test:
       artifacts: false
   script:
     - chmod +x ./gradlew
-    - ./gradlew :event-service:test :event-service:check :booster-service:test :booster-service:check :bot-service:test :bot-service:check :queue-plugin:test :queue-plugin:check $GRADLE_ARGS
+    - ./gradlew :event-service:test :event-service:check :booster-service:test :booster-service:check :bot-service:test :bot-service:check :storage-service:test :storage-service:check :queue-plugin:test :queue-plugin:check $GRADLE_ARGS
   allow_failure: true
   artifacts:
     when: on_failure
@@ -105,6 +107,23 @@ docker:
       -t "$CI_REGISTRY_IMAGE/simulator-service:latest"
       --push
       ./simulator-service
+
+docker-storage:
+  stage: docker
+  extends: .docker-job
+  needs:
+    - job: build
+      artifacts: true
+  script:
+    - >
+      docker buildx build
+      --provenance=false --sbom=false
+      --cache-from type=registry,ref=$CI_REGISTRY_IMAGE/storage-service:cache
+      --cache-to type=registry,ref=$CI_REGISTRY_IMAGE/storage-service:cache,mode=max
+      -t "$STORAGE_IMAGE"
+      -t "$CI_REGISTRY_IMAGE/storage-service:latest"
+      --push
+      ./storage-service
 
 docker-queue:
   stage: docker
