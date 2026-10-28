@@ -6,6 +6,8 @@ import dev.matswuuu.simulator.guide.config.GuideRequirement;
 import dev.matswuuu.simulator.guide.config.GuideStage;
 import dev.matswuuu.simulator.guide.config.GuideTransition;
 import dev.matswuuu.simulator.guide.progress.ProgressView;
+import dev.matswuuu.simulator.i18n.SimulatorI18n;
+import dev.matswuuu.simulator.notification.NotificationService;
 import dev.matswuuu.simulator.player.SimulatorPlayer;
 import dev.matswuuu.simulator.requirement.RequirementService;
 import dev.matswuuu.simulator.reward.RewardService;
@@ -198,6 +200,7 @@ public class GuideService {
         if (!guideState.isStageCompleted(stage.getId())) {
             rewardService.reward(stage, simulatorPlayer);
             guideState.markStageCompleted(stage.getId());
+            NotificationService.success(simulatorPlayer, SimulatorI18n.GUIDE_STAGE_COMPLETED, stage.getDisplayName());
         }
         stopStageHandlers(simulatorPlayer, stage);
     }

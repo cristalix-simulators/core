@@ -5,12 +5,9 @@
   </component>
   <component name="ChangeListManager">
     <list default="true" id="f0f91ab7-0e0e-4385-aa6f-10466cc5d64a" name="Changes" comment=".">
-      <change beforePath="$PROJECT_DIR$/mod/src/main/java/dev/matswuuu/simulator/tutorial/handler/WorldTutorialHintHandler.java" beforeDir="false" afterPath="$PROJECT_DIR$/mod/src/main/java/dev/matswuuu/simulator/tutorial/handler/WorldTutorialHintHandler.java" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/mod/src/main/java/dev/matswuuu/simulator/tutorial/hint/UIHintElement.java" beforeDir="false" afterPath="$PROJECT_DIR$/mod/src/main/java/dev/matswuuu/simulator/tutorial/hint/UIHintElement.java" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/mod/src/main/java/dev/matswuuu/simulator/tutorial/hint/WorldHintElement.java" beforeDir="false" afterPath="$PROJECT_DIR$/mod/src/main/java/dev/matswuuu/simulator/tutorial/hint/WorldHintElement.java" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/plugin/src/main/java/dev/matswuuu/simulator/awakening/AwakeningService.java" beforeDir="false" afterPath="$PROJECT_DIR$/plugin/src/main/java/dev/matswuuu/simulator/awakening/AwakeningService.java" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/plugin/src/main/java/dev/matswuuu/simulator/requirement/config/AwakeObjectRequirement.java" beforeDir="false" afterPath="$PROJECT_DIR$/plugin/src/main/java/dev/matswuuu/simulator/requirement/config/AwakeObjectRequirement.java" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/plugin/src/main/java/dev/matswuuu/simulator/requirement/listener/GuideAwakeRequirementListener.java" beforeDir="false" afterPath="$PROJECT_DIR$/plugin/src/main/java/dev/matswuuu/simulator/requirement/listener/GuideAwakeRequirementListener.java" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/commons/src/main/java/dev/matswuuu/simulator/i18n/SimulatorI18n.java" beforeDir="false" afterPath="$PROJECT_DIR$/commons/src/main/java/dev/matswuuu/simulator/i18n/SimulatorI18n.java" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/plugin/src/main/java/dev/matswuuu/simulator/guide/GuideService.java" beforeDir="false" afterPath="$PROJECT_DIR$/plugin/src/main/java/dev/matswuuu/simulator/guide/GuideService.java" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/plugin/src/main/java/dev/matswuuu/simulator/requirement/handler/ResourceRequirementHandler.java" beforeDir="false" afterPath="$PROJECT_DIR$/plugin/src/main/java/dev/matswuuu/simulator/requirement/handler/ResourceRequirementHandler.java" afterDir="false" />
     </list>
     <list id="f3985a9a-ffee-4349-9287-021f79a7f1ba" name="trash" comment="" />
     <option name="SHOW_DIALOG" value="false" />
@@ -205,61 +202,61 @@
   </component>
   <component name="NextEditCompletionFeaturesState">
     <decayedCancelled>
-      <entry key="MS100" value="1.0002545082423933" />
-      <entry key="MS500" value="1.1919066931273128" />
-      <entry key="S2" value="1.8361492729951916" />
-      <entry key="S5" value="2.509653331821157" />
-      <entry key="S10" value="3.34202227562215" />
-      <entry key="S30" value="5.036242033403358" />
-      <entry key="S60" value="5.865456058339229" />
-      <entry key="M2" value="6.4691591095898655" />
-      <entry key="M5" value="7.909669587858614" />
-      <entry key="M10" value="10.703370818386897" />
-      <entry key="M15" value="13.329563737615434" />
-      <entry key="M30" value="19.687936676716706" />
-      <entry key="H1" value="30.174552621548937" />
-      <entry key="H2" value="55.047036384131815" />
-      <entry key="H4" value="115.89093345816045" />
-      <entry key="D1" value="764.5031781941077" />
-      <entry key="W1" value="3832.5612780044394" />
+      <entry key="MS100" value="0.0" />
+      <entry key="MS500" value="0.0" />
+      <entry key="S2" value="0.0" />
+      <entry key="S5" value="0.0" />
+      <entry key="S10" value="0.0" />
+      <entry key="S30" value="3.0544460661734945E-301" />
+      <entry key="S60" value="7.815934511767203E-151" />
+      <entry key="M2" value="1.250274502980736E-75" />
+      <entry key="M5" value="1.6573814805329926E-30" />
+      <entry key="M10" value="1.8320496522454672E-15" />
+      <entry key="M15" value="2.0176305215772857E-10" />
+      <entry key="M30" value="3.949271131320922E-5" />
+      <entry key="H1" value="0.03672209323081601" />
+      <entry key="H2" value="1.8615730939371722" />
+      <entry key="H4" value="21.135702518351813" />
+      <entry key="D1" value="575.1219956795758" />
+      <entry key="W1" value="3680.3357313565652" />
     </decayedCancelled>
     <decayedSelected>
-      <entry key="MS100" value="6.085706506414374E-8" />
-      <entry key="MS500" value="0.036057690773851396" />
-      <entry key="S2" value="0.5012072419239354" />
-      <entry key="S5" value="1.248948151169976" />
-      <entry key="S10" value="2.303598898450523" />
-      <entry key="S30" value="4.767675659654582" />
-      <entry key="S60" value="6.092551496864561" />
-      <entry key="M2" value="7.041053938345269" />
-      <entry key="M5" value="8.72685149412731" />
-      <entry key="M10" value="11.106774374606504" />
-      <entry key="M15" value="13.202756027784103" />
-      <entry key="M30" value="19.598753512257094" />
-      <entry key="H1" value="33.00447131362883" />
-      <entry key="H2" value="65.81485786994055" />
-      <entry key="H4" value="147.25589574869156" />
-      <entry key="D1" value="944.0693774382676" />
-      <entry key="W1" value="5419.710274197415" />
+      <entry key="MS100" value="1.0000249420988112" />
+      <entry key="MS500" value="1.172926324108613" />
+      <entry key="S2" value="2.504318282089126" />
+      <entry key="S5" value="3.6335528019676278" />
+      <entry key="S10" value="4.2295659128329" />
+      <entry key="S30" value="4.72040637924551" />
+      <entry key="S60" value="4.857108954423856" />
+      <entry key="M2" value="4.927760989239898" />
+      <entry key="M5" value="4.970911342910477" />
+      <entry key="M10" value="4.985423275260141" />
+      <entry key="M15" value="4.990274967953072" />
+      <entry key="M30" value="4.99515996419381" />
+      <entry key="H1" value="5.033386408840472" />
+      <entry key="H2" value="7.140724968884767" />
+      <entry key="H4" value="31.477834608749685" />
+      <entry key="D1" value="714.0431310733196" />
+      <entry key="W1" value="5207.676883763902" />
     </decayedSelected>
     <decayedShown>
-      <entry key="MS100" value="6.27734245165135E-4" />
-      <entry key="MS500" value="0.32116386908181926" />
-      <entry key="S2" value="1.817097618284521" />
-      <entry key="S5" value="3.4534839528854877" />
-      <entry key="S10" value="5.434891576498658" />
-      <entry key="S30" value="9.693109258038817" />
-      <entry key="S60" value="11.89225969975205" />
-      <entry key="M2" value="13.47339932743485" />
-      <entry key="M5" value="16.617870525707406" />
-      <entry key="M10" value="21.797320582154313" />
-      <entry key="M15" value="26.521443390862835" />
-      <entry key="M30" value="39.277554406887276" />
-      <entry key="H1" value="63.17031248602049" />
-      <entry key="H2" value="120.85269834643351" />
-      <entry key="H4" value="263.1367028738324" />
-      <entry key="D1" value="1708.5619258268375" />
-      <entry key="W1" value="9252.263285648723" />
+      <entry key="MS100" value="0.15177682561543204" />
+      <entry key="MS500" value="0.7739605887205248" />
+      <entry key="S2" value="2.0888624243703804" />
+      <entry key="S5" value="3.337838368375039" />
+      <entry key="S10" value="4.045751298044034" />
+      <entry key="S30" value="4.649062612891964" />
+      <entry key="S60" value="4.8200210537559025" />
+      <entry key="M2" value="4.908850078501346" />
+      <entry key="M5" value="4.963257196022674" />
+      <entry key="M10" value="4.981581093076068" />
+      <entry key="M15" value="4.98771014504553" />
+      <entry key="M30" value="4.993915343650504" />
+      <entry key="H1" value="5.06945617341494" />
+      <entry key="H2" value="9.001674032560786" />
+      <entry key="H4" value="52.611547964447524" />
+      <entry key="D1" value="1289.1571119771645" />
+      <entry key="W1" value="8888.00467490754" />
     </decayedShown>
   </component>
   <component name="ProblemsViewState">

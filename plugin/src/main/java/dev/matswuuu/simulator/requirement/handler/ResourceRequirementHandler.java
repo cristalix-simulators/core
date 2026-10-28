@@ -31,10 +31,7 @@ public class ResourceRequirementHandler
     @Override
     public RequirementDescription getDescription(PlayerRequirementContext context,
                                                  ResourceRequirement requirement) {
-        SimulatorPlayer target = context.getSimulatorPlayer();
         GameResourceDefinition definition = gameObjectService.requireDefinition(requirement.getResourceName());
-        GameResource playerResource = target.requireResource(requirement.getResourceName());
-
         return RequirementDescription.builder()
                 .displayName(SimulatorI18n.of(SimulatorI18n.REQUIREMENT_RESOURCE,
                         definition.getTextDisplay().getText(), definition.getDisplayName()))

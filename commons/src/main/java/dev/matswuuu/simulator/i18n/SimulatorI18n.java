@@ -160,6 +160,7 @@ public final class SimulatorI18n {
     public static final String GLOSSARY_CATEGORY_AURA = "i18n.simulator.glossary.category_aura";
     // Guide
     public static final String GUIDE_HUD_FOOTER = "i18n.simulator.guide.hud_footer";
+    public static final String GUIDE_STAGE_COMPLETED = "i18n.simulator.guide.stage_completed";
     // Loot box
     public static final String LOOTBOX_CASE_DESCRIPTION = "i18n.simulator.lootbox.case_description";
     // Menu
