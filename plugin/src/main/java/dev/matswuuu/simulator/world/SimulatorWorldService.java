@@ -12,6 +12,7 @@ import dev.matswuuu.simulator.world.provider.WorldEntityProvider;
 import dev.matswuuu.world.BaseWorld;
 import dev.matswuuu.world.WorldPoint;
 import dev.matswuuu.world.exception.MalformedTagException;
+import dev.matswuuu.world.zone.WorldZone;
 import lombok.Getter;
 import org.bukkit.Bukkit;
 import org.bukkit.Location;
@@ -185,6 +186,35 @@ public class SimulatorWorldService {
                 .map(GameWorld::getMap)
                 .collect(Collectors.toSet());
         return requireLocation(maps, location);
+    }
+
+    public static WorldZone requireZone(Iterable<BaseWorld> maps, String zoneName) {
+        BaseWorld foundMap = null;
+        WorldZone foundZone = null;
+
+        for (BaseWorld map : maps) {
+            Optional<WorldZone> zone = map.getZone(zoneName);
+            if (zone.isPresent()) {
+                if (foundZone != null) {
+                    throw new IllegalStateException(
+                            "Duplicate zone %s:%s and %s:%s".formatted(foundMap.getId(), zoneName, map.getId(), zoneName));
+                }
+
+                foundZone = zone.get();
+                foundMap = map;
+            }
+        }
+
+        if (foundZone != null) return foundZone;
+
+        throw new IllegalStateException("No zone found for %s".formatted(zoneName));
+    }
+
+    public WorldZone requireZone(String zoneName) {
+        Set<BaseWorld> maps = getWorlds().stream()
+                .map(GameWorld::getMap)
+                .collect(Collectors.toSet());
+        return requireZone(maps, zoneName);
     }
 
 }
