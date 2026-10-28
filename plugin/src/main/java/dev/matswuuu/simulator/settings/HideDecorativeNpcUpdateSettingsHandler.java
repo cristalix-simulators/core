@@ -5,6 +5,7 @@ import dev.matswuuu.simulator.player.SimulatorPlayerSettings;
 import gg.cristalix.wada.Wada;
 import gg.cristalix.wada.component.flexiblenpc.IFlexibleNPCManager;
 import gg.cristalix.wada.component.flexiblenpc.common.FlexibleNPC;
+import org.bukkit.World;
 import org.bukkit.entity.Player;
 
 public class HideDecorativeNpcUpdateSettingsHandler
@@ -21,8 +22,11 @@ public class HideDecorativeNpcUpdateSettingsHandler
     public void onUpdate(SimulatorPlayer simulatorPlayer, SimulatorPlayerSettings settings) {
         IFlexibleNPCManager flexibleNPCManager = Wada.get().getFlexibleNPCManager();
         Player player = simulatorPlayer.getPlayer();
+        World world = player.getLocation().getWorld();
 
         for (FlexibleNPC npc : flexibleNPCManager.getNpcById().values()) {
+            if (npc.getLocation().getWorld() != world) continue;
+
             npc.getProvider().updateView(player);
         }
     }
