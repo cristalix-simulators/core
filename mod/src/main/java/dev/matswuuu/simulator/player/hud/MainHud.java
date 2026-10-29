@@ -78,16 +78,16 @@ public class MainHud extends VerticalLayout implements TutorialObject {
             for (ValueElement<?> valueElement : valueElements.getOrDefault(0, Collections.emptyList())) {
                 if (i++ % 2 == 0) {
                     row = new HorizontalLayout(SPACING);
-                    row.addChild(valueElement);
+                    row.addChild(valueElement.asElement());
                     innerLayout.addChild(row);
                 } else {
-                    row.addChild(valueElement);
+                    row.addChild(valueElement.asElement());
                 }
             }
         }
         {
             for (ValueElement<?> valueElement : valueElements.getOrDefault(1, Collections.emptyList())) {
-                innerLayout.addChild(valueElement);
+                innerLayout.addChild(valueElement.asElement());
             }
         }
 
@@ -98,16 +98,16 @@ public class MainHud extends VerticalLayout implements TutorialObject {
             for (ValueElement<?> valueElement : valueElements.getOrDefault(2, Collections.emptyList())) {
                 if (i++ % 2 == 0) {
                     row = new HorizontalLayout(SPACING);
-                    row.addChild(valueElement);
+                    row.addChild(valueElement.asElement());
                     topLayout.addChild(row);
                 } else {
-                    row.addChild(valueElement);
+                    row.addChild(valueElement.asElement());
                 }
             }
         }
         {
             for (ValueElement<?> valueElement : valueElements.getOrDefault(3, Collections.emptyList())) {
-                topLayout.addChild(valueElement);
+                topLayout.addChild(valueElement.asElement());
             }
         }
 
@@ -171,7 +171,7 @@ public class MainHud extends VerticalLayout implements TutorialObject {
     }
 
     public MainHud addValueElement(int version, ValueElement<?> element) {
-        element.setSize(getSize(version));
+        element.asElement().setSize(getSize(version));
         valueElements.computeIfAbsent(version, k -> new ArrayList<>()).add(element);
         regroup();
         return this;

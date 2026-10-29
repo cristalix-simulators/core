@@ -1465,15 +1465,15 @@ HudService hudService = getBean(HudService.class);
 MainHud mainHud = hudService.getMainHud()
     .addBindElement(OPEN_WORLD_TELEPORT, AlienTexture.WORLD_BIND)
     .addBindElement(OPEN_INVENTORY, AlienTexture.INVENTORY_BIND)
-    .addValueElement(0, new ValueElement("ethereum", "\uE1CF", "Эфириум"))
-    .addValueElement(0, new ValueElement("rebirth", "\uE0CE", "Перерождения"))
-    .addValueElement(1, new ValueElement("money", "\uE108", "Деньги"));
+    .addValueElement(0, new StaticValueElement("ethereum", "\uE1CF", "Эфириум"))
+    .addValueElement(0, new StaticValueElement("rebirth", "\uE0CE", "Перерождения"))
+    .addValueElement(1, new StaticValueElement("money", "\uE108", "Деньги"));
 
 // Top HUD (center, temporary info)
 TopHud topHud = hudService.getTopHud()
     .addValueElements(
-        new ValueElement("playtime", "\uE0C3", "Время в игре", true),
-        new ValueElement("top", "\uE120", "Место в топе", true)
+        new StaticValueElement("playtime", "\uE0C3", "Время в игре", true),
+        new StaticValueElement("top", "\uE120", "Место в топе", true)
     );
 
 // Register updaters matching server data keys
@@ -1923,13 +1923,13 @@ public void init() {
     MainHud mainHud = hudService.getMainHud()
         .addBindElement(OPEN_WORLD_TELEPORT, AlienTexture.WORLD_BIND)
         .addBindElement(OPEN_INVENTORY, AlienTexture.INVENTORY_BIND)
-        .addValueElement(0, new ValueElement("ethereum", "\uE1CF", "Эфириум"))
-        .addValueElement(0, new ValueElement("rebirth", "\uE0CE", "Перерождения"))
-        .addValueElement(1, new ValueElement("money", "\uE108", "Деньги"));
+        .addValueElement(0, new StaticValueElement("ethereum", "\uE1CF", "Эфириум"))
+        .addValueElement(0, new StaticValueElement("rebirth", "\uE0CE", "Перерождения"))
+        .addValueElement(1, new StaticValueElement("money", "\uE108", "Деньги"));
     TopHud topHud = hudService.getTopHud()
         .addValueElements(
-            new ValueElement("playtime", "\uE0C3", "Время в игре", true),
-            new ValueElement("top", "\uE120", "Место в топе", true));
+            new StaticValueElement("playtime", "\uE0C3", "Время в игре", true),
+            new StaticValueElement("top", "\uE120", "Место в топе", true));
 
     hudService.registerHudUpdater("ethereum", String.class,
         data -> mainHud.updateText("ethereum", data));

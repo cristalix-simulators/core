@@ -5,9 +5,13 @@
   </component>
   <component name="ChangeListManager">
     <list default="true" id="f0f91ab7-0e0e-4385-aa6f-10466cc5d64a" name="Changes" comment=".">
-      <change beforePath="$PROJECT_DIR$/.idea/gradle.xml" beforeDir="false" afterPath="$PROJECT_DIR$/.idea/gradle.xml" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/mod/src/main/java/dev/matswuuu/simulator/player/hud/ProgressValueElement.java" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/mod/src/main/java/dev/matswuuu/simulator/player/hud/StaticValueElement.java" afterDir="false" />
       <change beforePath="$PROJECT_DIR$/.idea/workspace.xml" beforeDir="false" afterPath="$PROJECT_DIR$/.idea/workspace.xml" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/plugin/src/main/java/dev/matswuuu/simulator/world/SimulatorWorldService.java" beforeDir="false" afterPath="$PROJECT_DIR$/plugin/src/main/java/dev/matswuuu/simulator/world/SimulatorWorldService.java" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/IMPLEMENTATION.md" beforeDir="false" afterPath="$PROJECT_DIR$/IMPLEMENTATION.md" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/mod/src/main/java/dev/matswuuu/simulator/player/hud/MainHud.java" beforeDir="false" afterPath="$PROJECT_DIR$/mod/src/main/java/dev/matswuuu/simulator/player/hud/MainHud.java" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/mod/src/main/java/dev/matswuuu/simulator/player/hud/TopHud.java" beforeDir="false" afterPath="$PROJECT_DIR$/mod/src/main/java/dev/matswuuu/simulator/player/hud/TopHud.java" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/mod/src/main/java/dev/matswuuu/simulator/player/hud/ValueElement.java" beforeDir="false" afterPath="$PROJECT_DIR$/mod/src/main/java/dev/matswuuu/simulator/player/hud/ValueElement.java" afterDir="false" />
     </list>
     <list id="f3985a9a-ffee-4349-9287-021f79a7f1ba" name="trash" comment="" />
     <option name="SHOW_DIALOG" value="false" />

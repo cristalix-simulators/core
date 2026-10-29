@@ -23,8 +23,10 @@ public class TopHud extends VerticalLayout {
 
     public TopHud addValueElements(ValueElement<?>... elements) {
         HorizontalLayout horizontalLayout = new HorizontalLayout()
-                .setSpacing(8)
-                .addChild(elements);
+                .setSpacing(8);
+        for (ValueElement<?> element : elements) {
+            horizontalLayout.addChild(element.asElement());
+        }
         valueElements.addAll(Arrays.asList(elements));
         addChild(horizontalLayout);
         return this;
