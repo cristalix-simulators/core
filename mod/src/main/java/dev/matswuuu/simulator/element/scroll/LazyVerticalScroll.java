@@ -146,6 +146,18 @@ public class LazyVerticalScroll extends LazyVerticalScrollView<GridLayout> {
         }
     }
 
+    /**
+     * Appends a batch without clearing the already rendered children, so the scroll
+     * offset is kept between batches.
+     */
+    public void appendLoadedChildren(List<AbstractElement<?>> elements) {
+        if (isLoading()) {
+            onBatchReceived(elements);
+        } else {
+            addChild(elements);
+        }
+    }
+
     public void updateLazyState(boolean hasMoreData, boolean empty) {
         getLoadingElement().setEnabled(hasMoreData);
         emptyText.setEnabled(empty);

@@ -949,6 +949,7 @@ Handles left/right/CTRL clicks for selection, deletion marking, and locking.
 | `AttentionMark` | `element/attention/` | Attention marker |
 | `ResourceElement` | `element/resource/` | Resource display |
 | `LazyVerticalScroll` | `element/scroll/` | Lazy-loading scroll component |
+| `InventoryModal` | `player/inventory/` | Lazy-loaded inventory item grid; items filtered server-side by `InventoryLoadStrategy` |
 | `DonateModal` | `element/donate/` | Donate product display |
 | `LoadingContainer` | `element/` | Loading state container |
 | `Wrapper` | `element/` | Generic wrapper element |

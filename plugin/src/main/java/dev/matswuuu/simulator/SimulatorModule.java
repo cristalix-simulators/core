@@ -142,6 +142,7 @@ import dev.matswuuu.simulator.player.donate.CargoModuleDonateProcessor;
 import dev.matswuuu.simulator.player.donate.VipDonateProcessor;
 import dev.matswuuu.simulator.player.hud.HudService;
 import dev.matswuuu.simulator.player.inventory.InventoryMenu;
+import dev.matswuuu.simulator.player.inventory.RequestInventoryModalItemsPayloadListener;
 import dev.matswuuu.simulator.player.inventory.RequestLoadItemsOtherPayloadListener;
 import dev.matswuuu.simulator.player.listener.CancellablePlayerListener;
 import dev.matswuuu.simulator.player.listener.ModLoadedEventListener;
@@ -414,6 +415,7 @@ public abstract class SimulatorModule<T extends ConfigModule> extends AbstractMo
         messageService.registerListener(new RequestLoadItemsOtherPayloadListener(inventoryMenu));
         messageService.registerListener(new RequestLoadItemsAuraPayloadListener(inventoryMenu));
         messageService.registerListener(new RequestLoadItemsPetPayloadListener(petService, inventoryMenu));
+        messageService.registerListener(new RequestInventoryModalItemsPayloadListener(messageService, configModule.getInventoryConfig()));
         messageService.registerListener(new RequestSortingStatsPetPayloadListener(gameObjectService, messageService));
         messageService.registerListener(new AuraSelectableItemUpdateListener(auraService));
         messageService.registerListener(new AuraDeletePayloadItemsListener(auraService));
