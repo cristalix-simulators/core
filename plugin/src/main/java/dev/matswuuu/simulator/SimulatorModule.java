@@ -27,6 +27,7 @@ import dev.matswuuu.simulator.battlepass.listener.BattlePassRewardEventListener;
 import dev.matswuuu.simulator.battlepass.listener.BattlePassSkipLevelEventListener;
 import dev.matswuuu.simulator.battlepass.listener.PlayerFlexibleNpcInteractBattlePassEventListener;
 import dev.matswuuu.simulator.battlepass.tooltip.GameObjectTooltipProvider;
+import dev.matswuuu.simulator.block.CancellableBlockListener;
 import dev.matswuuu.simulator.booster.BoosterDonateProcessor;
 import dev.matswuuu.simulator.booster.BoosterService;
 import dev.matswuuu.simulator.booster.command.BoosterCommand;
@@ -379,6 +380,7 @@ public abstract class SimulatorModule<T extends ConfigModule> extends AbstractMo
         pluginManager.registerEvents(new PlayerVisibilityListener(visibilityService), plugin);
         pluginManager.registerEvents(new ModLoadedEventListener(playerInitializer, messageHandler), plugin);
         pluginManager.registerEvents(new CancellablePlayerListener(worldService), plugin);
+        pluginManager.registerEvents(new CancellableBlockListener(), plugin);
         pluginManager.registerEvents(new PermissionListener(permissionService), plugin);
         pluginManager.registerEvents(new WhitelistListener(whitelistService, IPermissionService.get(), coreApi.bus()), plugin);
         pluginManager.registerEvents(new VisualObjectListener(visualObjectService), plugin);

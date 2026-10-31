@@ -19,7 +19,6 @@ public interface TutorialObject {
         for (TutorialSequence tutorialSequence : getTutorials()) {
             TutorialHint current = tutorialSequence.getCurrent();
             if (current != null
-                    && !current.isTargetHovered()
                     && !tutorialSequence.isAwaitingCondition()) {
                 tutorialSequence.next();
             }
