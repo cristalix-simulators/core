@@ -387,7 +387,7 @@ public abstract class SimulatorModule<T extends ConfigModule> extends AbstractMo
         pluginManager.registerEvents(new RebirthTalentListener(talentService), plugin);
         pluginManager.registerEvents(new PlayerChatListener(IRealmService.get(), coreApi.getSocketClient(), chatService), plugin);
 
-        pluginManager.registerEvents(new WorldListener(worldService, zoneIntersectionService, messageService), plugin);
+        pluginManager.registerEvents(new WorldListener(worldService, zoneIntersectionService), plugin);
         pluginManager.registerEvents(new PlayerInteractLootBoxEventListener(lootBoxService, lootBoxMenu), plugin);
         pluginManager.registerEvents(new PlayerDonateEventListener(donateService, donateButtonManager), plugin);
 
@@ -550,7 +550,7 @@ public abstract class SimulatorModule<T extends ConfigModule> extends AbstractMo
         this.decorativeBlockService = new DecorativeBlockService(configModule.getDecorativeBlockConfig());
         worldService.setDecorativeBlockService(decorativeBlockService);
         customBlockService.setDecorativeBlockService(decorativeBlockService);
-        this.zoneIntersectionService = new ZoneIntersectionService();
+        this.zoneIntersectionService = new ZoneIntersectionService(messageService);
         this.fakeMiningService = new FakeMiningService();
         Bukkit.getScheduler().runTaskTimer(plugin, fakeMiningService::tick, 0, FakeMiningService.TICKS_INTERVAL);
 
