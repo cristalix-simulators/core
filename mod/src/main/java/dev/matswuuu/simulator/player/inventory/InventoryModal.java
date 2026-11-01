@@ -170,7 +170,10 @@ public class InventoryModal extends AbstractModal {
             if (throwable != null) {
                 scroll.finishLoading();
                 updateState();
-                raiseError();
+                AbstractGuiScreen screen = getScreen();
+                if (screen instanceof AbstractCanvasMenu) {
+                    ((AbstractCanvasMenu<?>) screen).raiseError(SimulatorI18n.COMMON_UNEXPECTED_ERROR);
+                }
                 LoggerUtils.error("Unexpected error while loading inventory modal items", throwable);
                 return;
             }
@@ -217,13 +220,6 @@ public class InventoryModal extends AbstractModal {
         if (!batchNotEmpty || !hasMoreData() || scroll.isLoading()) return;
         if (scroll.getLayout().getSize().getY() > scroll.getSize().getY()) return;
         scroll.loadNextBatch();
-    }
-
-    private void raiseError() {
-        AbstractGuiScreen screen = getScreen();
-        if (screen instanceof AbstractCanvasMenu) {
-            ((AbstractCanvasMenu<?>) screen).raiseError(SimulatorI18n.of(SimulatorI18n.COMMON_UNEXPECTED_ERROR));
-        }
     }
 
 }

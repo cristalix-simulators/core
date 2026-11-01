@@ -5,19 +5,9 @@
   </component>
   <component name="ChangeListManager">
     <list default="true" id="f0f91ab7-0e0e-4385-aa6f-10466cc5d64a" name="Changes" comment=".">
-      <change afterPath="$PROJECT_DIR$/commons/src/main/java/dev/matswuuu/simulator/player/inventory/InventoryLoadStrategy.java" afterDir="false" />
-      <change afterPath="$PROJECT_DIR$/commons/src/main/java/dev/matswuuu/simulator/player/inventory/InventoryModalItemsPayload.java" afterDir="false" />
-      <change afterPath="$PROJECT_DIR$/mod/src/main/java/dev/matswuuu/simulator/player/inventory/InventoryItemElement.java" afterDir="false" />
-      <change afterPath="$PROJECT_DIR$/mod/src/main/java/dev/matswuuu/simulator/player/inventory/InventoryModal.java" afterDir="false" />
-      <change afterPath="$PROJECT_DIR$/plugin/src/main/java/dev/matswuuu/simulator/player/inventory/InventoryLoadFilter.java" afterDir="false" />
-      <change afterPath="$PROJECT_DIR$/plugin/src/main/java/dev/matswuuu/simulator/player/inventory/RequestInventoryModalItemsPayloadListener.java" afterDir="false" />
-      <change afterPath="$PROJECT_DIR$/plugin/src/main/java/dev/matswuuu/simulator/player/inventory/TypeInventoryLoadFilter.java" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/commons/src/main/java/dev/matswuuu/simulator/random/BigNumberRange.java" afterDir="false" />
       <change beforePath="$PROJECT_DIR$/.idea/workspace.xml" beforeDir="false" afterPath="$PROJECT_DIR$/.idea/workspace.xml" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/USAGE.md" beforeDir="false" afterPath="$PROJECT_DIR$/USAGE.md" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/commons/src/main/java/dev/matswuuu/simulator/i18n/SimulatorI18n.java" beforeDir="false" afterPath="$PROJECT_DIR$/commons/src/main/java/dev/matswuuu/simulator/i18n/SimulatorI18n.java" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/gradle/libs.versions.toml" beforeDir="false" afterPath="$PROJECT_DIR$/gradle/libs.versions.toml" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/mod/src/main/java/dev/matswuuu/simulator/element/scroll/LazyVerticalScroll.java" beforeDir="false" afterPath="$PROJECT_DIR$/mod/src/main/java/dev/matswuuu/simulator/element/scroll/LazyVerticalScroll.java" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/plugin/src/main/java/dev/matswuuu/simulator/SimulatorModule.java" beforeDir="false" afterPath="$PROJECT_DIR$/plugin/src/main/java/dev/matswuuu/simulator/SimulatorModule.java" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/mod/src/main/java/dev/matswuuu/simulator/player/inventory/InventoryModal.java" beforeDir="false" afterPath="$PROJECT_DIR$/mod/src/main/java/dev/matswuuu/simulator/player/inventory/InventoryModal.java" afterDir="false" />
     </list>
     <list id="f3985a9a-ffee-4349-9287-021f79a7f1ba" name="trash" comment="" />
     <option name="SHOW_DIALOG" value="false" />
@@ -212,61 +202,61 @@
   </component>
   <component name="NextEditCompletionFeaturesState">
     <decayedCancelled>
-      <entry key="MS100" value="0.0018097423083796298" />
-      <entry key="MS500" value="0.28296493860976657" />
-      <entry key="S2" value="0.8992712038957328" />
-      <entry key="S5" value="1.7607975984161897" />
-      <entry key="S10" value="2.9255108160312164" />
-      <entry key="S30" value="5.930201868329012" />
-      <entry key="S60" value="8.067865286651994" />
-      <entry key="M2" value="9.72148687318986" />
-      <entry key="M5" value="11.041375944527788" />
-      <entry key="M10" value="11.691280129500521" />
-      <entry key="M15" value="12.003268693399244" />
-      <entry key="M30" value="12.417105528373396" />
-      <entry key="H1" value="12.694308895945941" />
-      <entry key="H2" value="13.923651758547313" />
-      <entry key="H4" value="29.09049743291908" />
-      <entry key="D1" value="563.0351333506688" />
-      <entry key="W1" value="3669.9729759294787" />
+      <entry key="MS100" value="1.0" />
+      <entry key="MS500" value="1.0000001844841233" />
+      <entry key="S2" value="1.0207253223346833" />
+      <entry key="S5" value="1.2167635250213487" />
+      <entry key="S10" value="1.5564505002244862" />
+      <entry key="S30" value="2.498095953503962" />
+      <entry key="S60" value="3.0844559800652713" />
+      <entry key="M2" value="3.5336165034927434" />
+      <entry key="M5" value="4.216146429884312" />
+      <entry key="M10" value="4.820517790903489" />
+      <entry key="M15" value="5.127923057796758" />
+      <entry key="M30" value="5.555189442095724" />
+      <entry key="H1" value="6.105293272987369" />
+      <entry key="H2" value="7.00815748350303" />
+      <entry key="H4" value="8.713384736158524" />
+      <entry key="D1" value="306.65324747025113" />
+      <entry key="W1" value="3359.906149048769" />
     </decayedCancelled>
     <decayedSelected>
-      <entry key="MS100" value="1.0000001874003104" />
-      <entry key="MS500" value="1.0589957768172469" />
-      <entry key="S2" value="2.254834050830191" />
-      <entry key="S5" value="4.450192552469798" />
-      <entry key="S10" value="6.4181517060642" />
-      <entry key="S30" value="8.93024620011008" />
-      <entry key="S60" value="9.867215750631287" />
-      <entry key="M2" value="10.406689403158415" />
-      <entry key="M5" value="10.842216803741257" />
-      <entry key="M10" value="11.30156626142625" />
-      <entry key="M15" value="11.689745614540756" />
-      <entry key="M30" value="12.732487224317824" />
-      <entry key="H1" value="14.246244230405033" />
-      <entry key="H2" value="16.927257015864694" />
-      <entry key="H4" value="36.95941842247526" />
-      <entry key="D1" value="695.8920290527087" />
-      <entry key="W1" value="5187.618287613472" />
+      <entry key="MS100" value="0.0034242410988907625" />
+      <entry key="MS500" value="0.321330240880223" />
+      <entry key="S2" value="0.8385164791932204" />
+      <entry key="S5" value="1.4201355386288936" />
+      <entry key="S10" value="2.0283353074286805" />
+      <entry key="S30" value="3.231191462870283" />
+      <entry key="S60" value="3.9254602977077213" />
+      <entry key="M2" value="4.55755969485013" />
+      <entry key="M5" value="6.281476747308344" />
+      <entry key="M10" value="8.15036938721687" />
+      <entry key="M15" value="9.136233213606218" />
+      <entry key="M30" value="10.393967545132043" />
+      <entry key="H1" value="11.18416527008426" />
+      <entry key="H2" value="11.89959532685145" />
+      <entry key="H4" value="13.531208413064387" />
+      <entry key="D1" value="378.4166354416596" />
+      <entry key="W1" value="4743.760320659755" />
     </decayedSelected>
     <decayedShown>
-      <entry key="MS100" value="0.27033038652879493" />
-      <entry key="MS500" value="1.0057610216195627" />
-      <entry key="S2" value="2.6818730859843085" />
-      <entry key="S5" value="5.742595109927545" />
-      <entry key="S10" value="8.981184540177036" />
-      <entry key="S30" value="14.682675451665178" />
-      <entry key="S60" value="17.83524085016067" />
-      <entry key="M2" value="20.07506253699127" />
-      <entry key="M5" value="21.861427962667406" />
-      <entry key="M10" value="22.98145083021765" />
-      <entry key="M15" value="23.68525973948311" />
-      <entry key="M30" value="25.145486828987778" />
-      <entry key="H1" value="26.93831889763321" />
-      <entry key="H2" value="30.849528238465222" />
-      <entry key="H4" value="66.0478832943398" />
-      <entry key="D1" value="1258.9194116069762" />
-      <entry key="W1" value="8857.583361516734" />
+      <entry key="MS100" value="0.003662908849984618" />
+      <entry key="MS500" value="0.48734639414644443" />
+      <entry key="S2" value="1.4732647629931774" />
+      <entry key="S5" value="2.398778295191727" />
+      <entry key="S10" value="3.414567172118255" />
+      <entry key="S30" value="5.633762456489505" />
+      <entry key="S60" value="6.950428434686587" />
+      <entry key="M2" value="8.055927908800166" />
+      <entry key="M5" value="10.477187362435583" />
+      <entry key="M10" value="12.95718826042354" />
+      <entry key="M15" value="14.253795071029895" />
+      <entry key="M30" value="15.94316112213421" />
+      <entry key="H1" value="17.286105212147678" />
+      <entry key="H2" value="18.905854566442493" />
+      <entry key="H4" value="22.243473195268695" />
+      <entry key="D1" value="685.0655941889222" />
+      <entry key="W1" value="8103.6592293447175" />
     </decayedShown>
   </component>
   <component name="ProblemsViewState">
@@ -281,71 +271,70 @@
     <option name="hideEmptyMiddlePackages" value="true" />
     <option name="showLibraryContents" value="true" />
   </component>
-  <component name="PropertiesComponent">{
-  &quot;keyToString&quot;: {
-    &quot;CidrDebugProfileConversion&quot;: &quot;true&quot;,
-    &quot;Git.Working.Tree.Tab.closed.by.user&quot;: &quot;closed&quot;,
-    &quot;Gradle.Build simulator-core.executor&quot;: &quot;Run&quot;,
-    &quot;Gradle.Load Gradle Dependencies.executor&quot;: &quot;Run&quot;,
-    &quot;Gradle.NumberUtilsDiscountedPriceTest.executor&quot;: &quot;Run&quot;,
-    &quot;Gradle.WhitelistListenerTest.executor&quot;: &quot;Run&quot;,
-    &quot;Gradle.simulator-core [:commons:jmh].executor&quot;: &quot;Run&quot;,
-    &quot;Gradle.simulator-core [:event-plugin:publish].executor&quot;: &quot;Run&quot;,
-    &quot;Gradle.simulator-core [:event-service:jar].executor&quot;: &quot;Run&quot;,
-    &quot;Gradle.simulator-core [:event-service:shadowJar].executor&quot;: &quot;Run&quot;,
-    &quot;Gradle.simulator-core [:event-service:uploadToDev].executor&quot;: &quot;Run&quot;,
-    &quot;Gradle.simulator-core [publishAllPublicationsToC7x-releasesRepository].executor&quot;: &quot;Run&quot;,
-    &quot;Gradle.simulator-core [publishAllPublicationsToCristalixRepository].executor&quot;: &quot;Run&quot;,
-    &quot;Gradle.simulator-core [publishAllPublicationsToMavenLocalRepository].executor&quot;: &quot;Run&quot;,
-    &quot;Gradle.simulator-core [publishModulesToMavenLocal].executor&quot;: &quot;Run&quot;,
-    &quot;Gradle.simulator-core [publishModules].executor&quot;: &quot;Run&quot;,
-    &quot;Gradle.simulator-core [publishProjectPublicationToC7x-releasesRepository].executor&quot;: &quot;Run&quot;,
-    &quot;Gradle.simulator-core [publish].executor&quot;: &quot;Run&quot;,
-    &quot;JUnit.Whole project (1).executor&quot;: &quot;Run&quot;,
-    &quot;JUnit.Whole project.executor&quot;: &quot;Run&quot;,
-    &quot;JUnit.dev.matswuuu.simulator.world in simulator-core.plugin.main.executor&quot;: &quot;Debug&quot;,
-    &quot;ModuleVcsDetector.initialDetectionPerformed&quot;: &quot;true&quot;,
-    &quot;NIXITCH_NIXPKGS_CONFIG&quot;: &quot;/etc/nix/nixpkgs-config.nix&quot;,
-    &quot;NIXITCH_NIX_CONF_DIR&quot;: &quot;&quot;,
-    &quot;NIXITCH_NIX_OTHER_STORES&quot;: &quot;&quot;,
-    &quot;NIXITCH_NIX_PATH&quot;: &quot;nixpkgs=flake:nixpkgs:/nix/var/nix/profiles/per-user/root/channels&quot;,
-    &quot;NIXITCH_NIX_PROFILES&quot;: &quot;/run/current-system/sw /nix/var/nix/profiles/default /etc/profiles/per-user/matswuuu /home/matswuuu/.local/state/nix/profile /nix/profile /home/matswuuu/.nix-profile /var/lib/flatpak/exports /home/matswuuu/.local/share/flatpak/exports&quot;,
-    &quot;NIXITCH_NIX_REMOTE&quot;: &quot;&quot;,
-    &quot;NIXITCH_NIX_USER_PROFILE_DIR&quot;: &quot;/nix/var/nix/profiles/per-user/matswuuu&quot;,
-    &quot;RunOnceActivity.MCP Project settings loaded&quot;: &quot;true&quot;,
-    &quot;RunOnceActivity.ShowReadmeOnStart&quot;: &quot;true&quot;,
-    &quot;RunOnceActivity.TerminalTabsStorage.copyFrom.TerminalArrangementManager.252&quot;: &quot;true&quot;,
-    &quot;RunOnceActivity.cidr.known.project.marker&quot;: &quot;true&quot;,
-    &quot;RunOnceActivity.git.unshallow&quot;: &quot;true&quot;,
-    &quot;RunOnceActivity.readMode.enableVisualFormatting&quot;: &quot;true&quot;,
-    &quot;RunOnceActivity.typescript.service.memoryLimit.init&quot;: &quot;true&quot;,
-    &quot;SHELLCHECK.PATH&quot;: &quot;/home/matswuuu/.local/share/JetBrains/IntelliJIdea2026.2/Shell Script/shellcheck&quot;,
-    &quot;SearchEverywhere.PersistedScope.ClassSearchEverywhereContributor&quot;: &quot;All Places&quot;,
-    &quot;android.gradle.sync.needed&quot;: &quot;true&quot;,
-    &quot;cidr.known.project.marker&quot;: &quot;true&quot;,
-    &quot;codeWithMe.voiceChat.enabledByDefault&quot;: &quot;false&quot;,
-    &quot;com.intellij.ml.llm.matterhorn.ej.ui.settings.DefaultModelSelectionForGA.v1&quot;: &quot;true&quot;,
-    &quot;git-widget-placeholder&quot;: &quot;1.0.0-SNAPSHOT&quot;,
-    &quot;junie.onboarding.icon.badge.shown&quot;: &quot;true&quot;,
-    &quot;kotlin-language-version-configured&quot;: &quot;true&quot;,
-    &quot;last_opened_file_path&quot;: &quot;/home/matswuuu/IdeaProjects/cristalix/simulators/simulator-core&quot;,
-    &quot;node.js.detected.package.eslint&quot;: &quot;true&quot;,
-    &quot;node.js.detected.package.jshint&quot;: &quot;true&quot;,
-    &quot;node.js.detected.package.tslint&quot;: &quot;true&quot;,
-    &quot;node.js.selected.package.eslint&quot;: &quot;(autodetect)&quot;,
-    &quot;node.js.selected.package.jshint&quot;: &quot;&quot;,
-    &quot;node.js.selected.package.tslint&quot;: &quot;(autodetect)&quot;,
-    &quot;nodejs_package_manager_path&quot;: &quot;npm&quot;,
-    &quot;onboarding.tips.debug.path&quot;: &quot;/home/matswuuu/IdeaProjects/cristalix/simulators/simulator-core/queue-plugin/src/main/java/dev/matswuuu/simulator/Main.java&quot;,
-    &quot;project.structure.last.edited&quot;: &quot;SDKs&quot;,
-    &quot;project.structure.proportion&quot;: &quot;0.15&quot;,
-    &quot;project.structure.side.proportion&quot;: &quot;0.42015707&quot;,
-    &quot;run.code.analysis.last.selected.profile&quot;: &quot;pProject Default&quot;,
-    &quot;settings.editor.selected.configurable&quot;: &quot;preferences.pluginManager&quot;,
-    &quot;to.speed.mode.migration.done&quot;: &quot;true&quot;,
-    &quot;vue.rearranger.settings.migration&quot;: &quot;true&quot;
+  <component name="PropertiesComponent"><![CDATA[{
+  "keyToString": {
+    "CidrDebugProfileConversion": "true",
+    "Git.Working.Tree.Tab.closed.by.user": "closed",
+    "Gradle.Build simulator-core.executor": "Run",
+    "Gradle.Load Gradle Dependencies.executor": "Run",
+    "Gradle.NumberUtilsDiscountedPriceTest.executor": "Run",
+    "Gradle.WhitelistListenerTest.executor": "Run",
+    "Gradle.simulator-core [:commons:jmh].executor": "Run",
+    "Gradle.simulator-core [:event-plugin:publish].executor": "Run",
+    "Gradle.simulator-core [:event-service:jar].executor": "Run",
+    "Gradle.simulator-core [:event-service:shadowJar].executor": "Run",
+    "Gradle.simulator-core [:event-service:uploadToDev].executor": "Run",
+    "Gradle.simulator-core [publishAllPublicationsToC7x-releasesRepository].executor": "Run",
+    "Gradle.simulator-core [publishAllPublicationsToCristalixRepository].executor": "Run",
+    "Gradle.simulator-core [publishAllPublicationsToMavenLocalRepository].executor": "Run",
+    "Gradle.simulator-core [publishModulesToMavenLocal].executor": "Run",
+    "Gradle.simulator-core [publishModules].executor": "Run",
+    "Gradle.simulator-core [publishProjectPublicationToC7x-releasesRepository].executor": "Run",
+    "Gradle.simulator-core [publish].executor": "Run",
+    "JUnit.Whole project (1).executor": "Run",
+    "JUnit.Whole project.executor": "Run",
+    "JUnit.dev.matswuuu.simulator.world in simulator-core.plugin.main.executor": "Debug",
+    "ModuleVcsDetector.initialDetectionPerformed": "true",
+    "NIXITCH_NIXPKGS_CONFIG": "/etc/nix/nixpkgs-config.nix",
+    "NIXITCH_NIX_CONF_DIR": "",
+    "NIXITCH_NIX_OTHER_STORES": "",
+    "NIXITCH_NIX_PATH": "nixpkgs=flake:nixpkgs:/nix/var/nix/profiles/per-user/root/channels",
+    "NIXITCH_NIX_PROFILES": "/run/current-system/sw /nix/var/nix/profiles/default /etc/profiles/per-user/matswuuu /home/matswuuu/.local/state/nix/profile /nix/profile /home/matswuuu/.nix-profile /var/lib/flatpak/exports /home/matswuuu/.local/share/flatpak/exports",
+    "NIXITCH_NIX_REMOTE": "",
+    "NIXITCH_NIX_USER_PROFILE_DIR": "/nix/var/nix/profiles/per-user/matswuuu",
+    "RunOnceActivity.MCP Project settings loaded": "true",
+    "RunOnceActivity.ShowReadmeOnStart": "true",
+    "RunOnceActivity.TerminalTabsStorage.copyFrom.TerminalArrangementManager.252": "true",
+    "RunOnceActivity.cidr.known.project.marker": "true",
+    "RunOnceActivity.git.unshallow": "true",
+    "RunOnceActivity.readMode.enableVisualFormatting": "true",
+    "RunOnceActivity.typescript.service.memoryLimit.init": "true",
+    "SHELLCHECK.PATH": "/home/matswuuu/.local/share/JetBrains/IntelliJIdea2026.2/Shell Script/shellcheck",
+    "SearchEverywhere.PersistedScope.ClassSearchEverywhereContributor": "All Places",
+    "cidr.known.project.marker": "true",
+    "codeWithMe.voiceChat.enabledByDefault": "false",
+    "com.intellij.ml.llm.matterhorn.ej.ui.settings.DefaultModelSelectionForGA.v1": "true",
+    "git-widget-placeholder": "1.0.0-SNAPSHOT",
+    "junie.onboarding.icon.badge.shown": "true",
+    "kotlin-language-version-configured": "true",
+    "last_opened_file_path": "/home/matswuuu/IdeaProjects/cristalix/simulators/simulator-core",
+    "node.js.detected.package.eslint": "true",
+    "node.js.detected.package.jshint": "true",
+    "node.js.detected.package.tslint": "true",
+    "node.js.selected.package.eslint": "(autodetect)",
+    "node.js.selected.package.jshint": "",
+    "node.js.selected.package.tslint": "(autodetect)",
+    "nodejs_package_manager_path": "npm",
+    "onboarding.tips.debug.path": "/home/matswuuu/IdeaProjects/cristalix/simulators/simulator-core/queue-plugin/src/main/java/dev/matswuuu/simulator/Main.java",
+    "project.structure.last.edited": "SDKs",
+    "project.structure.proportion": "0.15",
+    "project.structure.side.proportion": "0.42015707",
+    "run.code.analysis.last.selected.profile": "pProject Default",
+    "settings.editor.selected.configurable": "preferences.pluginManager",
+    "to.speed.mode.migration.done": "true",
+    "vue.rearranger.settings.migration": "true"
   }
-}</component>
+}]]></component>
   <component name="RecentsManager">
     <key name="CreateClassDialog.RecentsKey">
       <recent name="dev.matswuuu.simulator.tutorial.hint.resolver" />
@@ -372,11 +361,11 @@
       <recent name="dev.matswuuu.simulator.vip" />
     </key>
     <key name="CopyClassDialog.RECENTS_KEY">
+      <recent name="dev.matswuuu.simulator.random" />
       <recent name="dev.matswuuu.simulator.tutorial.handler" />
       <recent name="dev.matswuuu.simulator.tutorial.hint" />
       <recent name="dev.matswuuu.simulator.settings" />
       <recent name="dev.matswuuu.simulator.event.player.listener" />
-      <recent name="dev.matswuuu.simulator.game.aura.inventory" />
     </key>
   </component>
   <component name="RunManager" selected="Gradle.simulator-core [publishModulesToMavenLocal]">
@@ -514,6 +503,14 @@
         <item itemvalue="Gradle.simulator-core [publish]" />
       </list>
     </recent_temporary>
+  </component>
+  <component name="SharedIndexes">
+    <attachedChunks>
+      <set>
+        <option value="bundled-jdk-30f59d01ecdd-2df11533d9fe-intellij.indexing.shared.core-IU-262.11879.100" />
+        <option value="bundled-js-predefined-d6986cc7102b-4abd2a77f808-JavaScript-IU-262.11879.100" />
+      </set>
+    </attachedChunks>
   </component>
   <component name="TaskManager">
     <task active="true" id="Default" summary="Default task">
