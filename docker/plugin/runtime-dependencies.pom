@@ -20,7 +20,7 @@
         <dependency>
             <groupId>ru.cristalix.core</groupId>
             <artifactId>bukkit-api</artifactId>
-            <version>1.19.1</version>
+            <version>1.21.1</version>
 
             <exclusions>
                 <exclusion>

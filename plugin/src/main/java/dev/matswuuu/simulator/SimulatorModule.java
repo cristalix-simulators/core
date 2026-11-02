@@ -251,6 +251,8 @@ import ru.cristalix.core.invoice.IInvoiceService;
 import ru.cristalix.core.invoice.InvoiceService;
 import ru.cristalix.core.map.IMapService;
 import ru.cristalix.core.map.MapService;
+import ru.cristalix.core.mod.provider.FolderModsProvider;
+import ru.cristalix.core.mod.sync.IModSyncService;
 import ru.cristalix.core.network.ISocketClient;
 import ru.cristalix.core.permissions.IPermissionService;
 import ru.cristalix.core.realm.IRealmService;
@@ -263,6 +265,7 @@ import ru.cristalix.core.tab.ITabService;
 import ru.cristalix.core.transfer.TransferService;
 import tools.jackson.databind.ObjectMapper;
 
+import java.nio.file.Paths;
 import java.util.ArrayList;
 import java.util.Collection;
 import java.util.LinkedHashMap;
@@ -512,6 +515,9 @@ public abstract class SimulatorModule<T extends ConfigModule> extends AbstractMo
         coreApi.registerService(ICouponsService.class, couponsService);
         ITransferService transferService = new TransferService(socketClient);
         coreApi.registerService(ITransferService.class, transferService);
+
+        IModSyncService modSyncService = IModSyncService.register(plugin);
+        modSyncService.registerProvider(new FolderModsProvider(Paths.get("./mods")));
 
         IPermissionService permissionService = coreApi.getService(IPermissionService.class);
         ITabService tabService = coreApi.getService(ITabService.class);
