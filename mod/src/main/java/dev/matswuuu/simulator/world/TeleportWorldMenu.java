@@ -197,7 +197,8 @@ public class TeleportWorldMenu extends AbstractMenu {
             String fullName = SimulatorI18n.of(SimulatorI18n.COMMON_WORLD_NUMBER_NAME, i, world.getDisplayName());
 
             double cardWidth = worldColumns == 1 ? 680 : 334;
-            WorldElement element = new WorldElement(this, new V3(cardWidth, 140), false);
+            double cardHeight = worldColumns == 1 ? 200 : 140;
+            WorldElement element = new WorldElement(this, new V3(cardWidth, cardHeight), false);
 
             element.setWorld(world);
             element.setTitle(fullName);
