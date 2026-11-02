@@ -26,17 +26,7 @@ import java.util.function.Function;
 
 public class WorldInfoElement extends CarvedRectangle {
 
-    public static final Function<WorldEntity, AbstractElement<?>> DEFAULT_FACTORY = worldEntity -> {
-        CompoundDisplay compoundDisplay = new CompoundDisplay()
-                .setSize(new V3(32, 32))
-                .setOriginAndAlign(Relative.CENTER)
-                .apply(worldEntity.getDisplay());
-        return new Button()
-                .setButtonColorInstant(AbstractMenu.NEUTRAL_BUTTON)
-                .setSize(new V3(60, 60))
-                .setTooltip(worldEntity.getDisplayName())
-                .addChild(compoundDisplay);
-    };
+    public static final Function<WorldEntity, AbstractElement<?>> DEFAULT_FACTORY = WorldInfoElement::createDefaultElement;
     private final Map<String, Function<? extends WorldEntity, AbstractElement<?>>> factories = new HashMap<>();
     private final VerticalScrollView<VerticalLayout> scroll;
     private final Text loadingText;
@@ -69,6 +59,56 @@ public class WorldInfoElement extends CarvedRectangle {
     public <T extends WorldEntity> void addElementFactory(String entityType,
                                                           Function<T, AbstractElement<?>> factory) {
         factories.put(entityType, factory);
+    }
+
+    private static AbstractElement<?> createDefaultElement(WorldEntity entity) {
+        WorldEntityDisplaySettings settings = entity.getMenuDisplay();
+
+        if (settings == null) {
+            settings = new WorldEntityDisplaySettings();
+        }
+
+        double scale = settings.getScale();
+
+        if (!Double.isFinite(scale) || scale <= 0) {
+            scale = 1;
+        }
+
+        CompoundDisplay display = new CompoundDisplay()
+                .setSize(readVector(settings.getSize(), new V3(32, 32), true))
+                .setOriginAndAlign(Relative.CENTER)
+                .setPos(readVector(settings.getPos(), new V3(), false))
+                .setRotation(readVector(settings.getRotation(), new V3(), false))
+                .setScale(scale)
+                .apply(settings.getDisplay() == null ? entity.getDisplay() : settings.getDisplay());
+
+        return new Button()
+                .setButtonColorInstant(AbstractMenu.NEUTRAL_BUTTON)
+                .setSize(readVector(settings.getButtonSize(), new V3(60, 60), true))
+                .setTooltip(entity.getDisplayName())
+                .addChild(display);
+    }
+
+    private static V3 readVector(double[] values, V3 fallback, boolean positiveSize) {
+        if (values == null || (values.length != 2 && values.length != 3)) {
+            return fallback;
+        }
+
+        for (double value : values) {
+            if (!Double.isFinite(value)) {
+                return fallback;
+            }
+        }
+
+        if (positiveSize && (values[0] <= 0 || values[1] <= 0)) {
+            return fallback;
+        }
+
+        return new V3(
+                values[0],
+                values[1],
+                values.length == 3 ? values[2] : 0
+        );
     }
 
     @SuppressWarnings("unchecked")
