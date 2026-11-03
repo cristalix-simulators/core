@@ -6,10 +6,14 @@
   <component name="ChangeListManager">
     <list default="true" id="f0f91ab7-0e0e-4385-aa6f-10466cc5d64a" name="Changes" comment=".">
       <change beforePath="$PROJECT_DIR$/.idea/workspace.xml" beforeDir="false" afterPath="$PROJECT_DIR$/.idea/workspace.xml" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/docker/plugin/runtime-dependencies.pom" beforeDir="false" afterPath="$PROJECT_DIR$/docker/plugin/runtime-dependencies.pom" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/commons/src/main/java/dev/matswuuu/simulator/world/WorldEntity.java" beforeDir="false" afterPath="$PROJECT_DIR$/commons/src/main/java/dev/matswuuu/simulator/world/WorldEntity.java" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/commons/src/main/java/dev/matswuuu/simulator/world/WorldEntityDisplaySettings.java" beforeDir="false" />
       <change beforePath="$PROJECT_DIR$/gradle/libs.versions.toml" beforeDir="false" afterPath="$PROJECT_DIR$/gradle/libs.versions.toml" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/plugin/src/main/java/dev/matswuuu/simulator/SimulatorModule.java" beforeDir="false" afterPath="$PROJECT_DIR$/plugin/src/main/java/dev/matswuuu/simulator/SimulatorModule.java" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/plugin/src/main/java/dev/matswuuu/simulator/wada/WadaModule.java" beforeDir="false" afterPath="$PROJECT_DIR$/plugin/src/main/java/dev/matswuuu/simulator/wada/WadaModule.java" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/mod/src/main/java/dev/matswuuu/simulator/world/WorldInfoElement.java" beforeDir="false" afterPath="$PROJECT_DIR$/mod/src/main/java/dev/matswuuu/simulator/world/WorldInfoElement.java" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/plugin/src/main/java/dev/matswuuu/simulator/lootbox/config/LootBoxDefinition.java" beforeDir="false" afterPath="$PROJECT_DIR$/plugin/src/main/java/dev/matswuuu/simulator/lootbox/config/LootBoxDefinition.java" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/plugin/src/main/java/dev/matswuuu/simulator/world/config/worldentity/NpcMetadataDefinition.java" beforeDir="false" afterPath="$PROJECT_DIR$/plugin/src/main/java/dev/matswuuu/simulator/world/config/worldentity/NpcMetadataDefinition.java" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/plugin/src/main/java/dev/matswuuu/simulator/world/provider/LootBoxEntityProvider.java" beforeDir="false" afterPath="$PROJECT_DIR$/plugin/src/main/java/dev/matswuuu/simulator/world/provider/LootBoxEntityProvider.java" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/plugin/src/main/java/dev/matswuuu/simulator/world/provider/NpcEntityProvider.java" beforeDir="false" afterPath="$PROJECT_DIR$/plugin/src/main/java/dev/matswuuu/simulator/world/provider/NpcEntityProvider.java" afterDir="false" />
     </list>
     <list id="f3985a9a-ffee-4349-9287-021f79a7f1ba" name="trash" comment="" />
     <option name="SHOW_DIALOG" value="false" />
@@ -273,71 +277,70 @@
     <option name="hideEmptyMiddlePackages" value="true" />
     <option name="showLibraryContents" value="true" />
   </component>
-  <component name="PropertiesComponent"><![CDATA[{
-  "keyToString": {
-    "CidrDebugProfileConversion": "true",
-    "Git.Working.Tree.Tab.closed.by.user": "closed",
-    "Gradle.Build simulator-core.executor": "Run",
-    "Gradle.Load Gradle Dependencies.executor": "Run",
-    "Gradle.NumberUtilsDiscountedPriceTest.executor": "Run",
-    "Gradle.WhitelistListenerTest.executor": "Run",
-    "Gradle.simulator-core [:commons:jmh].executor": "Run",
-    "Gradle.simulator-core [:event-plugin:publish].executor": "Run",
-    "Gradle.simulator-core [:event-service:jar].executor": "Run",
-    "Gradle.simulator-core [:event-service:shadowJar].executor": "Run",
-    "Gradle.simulator-core [:event-service:uploadToDev].executor": "Run",
-    "Gradle.simulator-core [publishAllPublicationsToC7x-releasesRepository].executor": "Run",
-    "Gradle.simulator-core [publishAllPublicationsToCristalixRepository].executor": "Run",
-    "Gradle.simulator-core [publishAllPublicationsToMavenLocalRepository].executor": "Run",
-    "Gradle.simulator-core [publishModulesToMavenLocal].executor": "Run",
-    "Gradle.simulator-core [publishModules].executor": "Run",
-    "Gradle.simulator-core [publishProjectPublicationToC7x-releasesRepository].executor": "Run",
-    "Gradle.simulator-core [publish].executor": "Run",
-    "JUnit.Whole project (1).executor": "Run",
-    "JUnit.Whole project.executor": "Run",
-    "JUnit.dev.matswuuu.simulator.world in simulator-core.plugin.main.executor": "Debug",
-    "ModuleVcsDetector.initialDetectionPerformed": "true",
-    "NIXITCH_NIXPKGS_CONFIG": "/etc/nix/nixpkgs-config.nix",
-    "NIXITCH_NIX_CONF_DIR": "",
-    "NIXITCH_NIX_OTHER_STORES": "",
-    "NIXITCH_NIX_PATH": "nixpkgs=flake:nixpkgs:/nix/var/nix/profiles/per-user/root/channels",
-    "NIXITCH_NIX_PROFILES": "/run/current-system/sw /nix/var/nix/profiles/default /etc/profiles/per-user/matswuuu /home/matswuuu/.local/state/nix/profile /nix/profile /home/matswuuu/.nix-profile /var/lib/flatpak/exports /home/matswuuu/.local/share/flatpak/exports",
-    "NIXITCH_NIX_REMOTE": "",
-    "NIXITCH_NIX_USER_PROFILE_DIR": "/nix/var/nix/profiles/per-user/matswuuu",
-    "RunOnceActivity.MCP Project settings loaded": "true",
-    "RunOnceActivity.ShowReadmeOnStart": "true",
-    "RunOnceActivity.TerminalTabsStorage.copyFrom.TerminalArrangementManager.252": "true",
-    "RunOnceActivity.cidr.known.project.marker": "true",
-    "RunOnceActivity.git.unshallow": "true",
-    "RunOnceActivity.readMode.enableVisualFormatting": "true",
-    "RunOnceActivity.typescript.service.memoryLimit.init": "true",
-    "SHELLCHECK.PATH": "/home/matswuuu/.local/share/JetBrains/IntelliJIdea2026.2/Shell Script/shellcheck",
-    "SearchEverywhere.PersistedScope.ClassSearchEverywhereContributor": "All Places",
-    "android.gradle.sync.needed": "true",
-    "cidr.known.project.marker": "true",
-    "codeWithMe.voiceChat.enabledByDefault": "false",
-    "com.intellij.ml.llm.matterhorn.ej.ui.settings.DefaultModelSelectionForGA.v1": "true",
-    "git-widget-placeholder": "1.0.0-SNAPSHOT",
-    "junie.onboarding.icon.badge.shown": "true",
-    "kotlin-language-version-configured": "true",
-    "last_opened_file_path": "/home/matswuuu/IdeaProjects/cristalix/simulators/simulator-core",
-    "node.js.detected.package.eslint": "true",
-    "node.js.detected.package.jshint": "true",
-    "node.js.detected.package.tslint": "true",
-    "node.js.selected.package.eslint": "(autodetect)",
-    "node.js.selected.package.jshint": "",
-    "node.js.selected.package.tslint": "(autodetect)",
-    "nodejs_package_manager_path": "npm",
-    "onboarding.tips.debug.path": "/home/matswuuu/IdeaProjects/cristalix/simulators/simulator-core/queue-plugin/src/main/java/dev/matswuuu/simulator/Main.java",
-    "project.structure.last.edited": "SDKs",
-    "project.structure.proportion": "0.15",
-    "project.structure.side.proportion": "0.42015707",
-    "run.code.analysis.last.selected.profile": "pProject Default",
-    "settings.editor.selected.configurable": "preferences.pluginManager",
-    "to.speed.mode.migration.done": "true",
-    "vue.rearranger.settings.migration": "true"
+  <component name="PropertiesComponent">{
+  &quot;keyToString&quot;: {
+    &quot;CidrDebugProfileConversion&quot;: &quot;true&quot;,
+    &quot;Git.Working.Tree.Tab.closed.by.user&quot;: &quot;closed&quot;,
+    &quot;Gradle.Build simulator-core.executor&quot;: &quot;Run&quot;,
+    &quot;Gradle.Load Gradle Dependencies.executor&quot;: &quot;Run&quot;,
+    &quot;Gradle.NumberUtilsDiscountedPriceTest.executor&quot;: &quot;Run&quot;,
+    &quot;Gradle.WhitelistListenerTest.executor&quot;: &quot;Run&quot;,
+    &quot;Gradle.simulator-core [:commons:jmh].executor&quot;: &quot;Run&quot;,
+    &quot;Gradle.simulator-core [:event-plugin:publish].executor&quot;: &quot;Run&quot;,
+    &quot;Gradle.simulator-core [:event-service:jar].executor&quot;: &quot;Run&quot;,
+    &quot;Gradle.simulator-core [:event-service:shadowJar].executor&quot;: &quot;Run&quot;,
+    &quot;Gradle.simulator-core [:event-service:uploadToDev].executor&quot;: &quot;Run&quot;,
+    &quot;Gradle.simulator-core [publishAllPublicationsToC7x-releasesRepository].executor&quot;: &quot;Run&quot;,
+    &quot;Gradle.simulator-core [publishAllPublicationsToCristalixRepository].executor&quot;: &quot;Run&quot;,
+    &quot;Gradle.simulator-core [publishAllPublicationsToMavenLocalRepository].executor&quot;: &quot;Run&quot;,
+    &quot;Gradle.simulator-core [publishModulesToMavenLocal].executor&quot;: &quot;Run&quot;,
+    &quot;Gradle.simulator-core [publishModules].executor&quot;: &quot;Run&quot;,
+    &quot;Gradle.simulator-core [publishProjectPublicationToC7x-releasesRepository].executor&quot;: &quot;Run&quot;,
+    &quot;Gradle.simulator-core [publish].executor&quot;: &quot;Run&quot;,
+    &quot;JUnit.Whole project (1).executor&quot;: &quot;Run&quot;,
+    &quot;JUnit.Whole project.executor&quot;: &quot;Run&quot;,
+    &quot;JUnit.dev.matswuuu.simulator.world in simulator-core.plugin.main.executor&quot;: &quot;Debug&quot;,
+    &quot;ModuleVcsDetector.initialDetectionPerformed&quot;: &quot;true&quot;,
+    &quot;NIXITCH_NIXPKGS_CONFIG&quot;: &quot;/etc/nix/nixpkgs-config.nix&quot;,
+    &quot;NIXITCH_NIX_CONF_DIR&quot;: &quot;&quot;,
+    &quot;NIXITCH_NIX_OTHER_STORES&quot;: &quot;&quot;,
+    &quot;NIXITCH_NIX_PATH&quot;: &quot;nixpkgs=flake:nixpkgs:/nix/var/nix/profiles/per-user/root/channels&quot;,
+    &quot;NIXITCH_NIX_PROFILES&quot;: &quot;/run/current-system/sw /nix/var/nix/profiles/default /etc/profiles/per-user/matswuuu /home/matswuuu/.local/state/nix/profile /nix/profile /home/matswuuu/.nix-profile /var/lib/flatpak/exports /home/matswuuu/.local/share/flatpak/exports&quot;,
+    &quot;NIXITCH_NIX_REMOTE&quot;: &quot;&quot;,
+    &quot;NIXITCH_NIX_USER_PROFILE_DIR&quot;: &quot;/nix/var/nix/profiles/per-user/matswuuu&quot;,
+    &quot;RunOnceActivity.MCP Project settings loaded&quot;: &quot;true&quot;,
+    &quot;RunOnceActivity.ShowReadmeOnStart&quot;: &quot;true&quot;,
+    &quot;RunOnceActivity.TerminalTabsStorage.copyFrom.TerminalArrangementManager.252&quot;: &quot;true&quot;,
+    &quot;RunOnceActivity.cidr.known.project.marker&quot;: &quot;true&quot;,
+    &quot;RunOnceActivity.git.unshallow&quot;: &quot;true&quot;,
+    &quot;RunOnceActivity.readMode.enableVisualFormatting&quot;: &quot;true&quot;,
+    &quot;RunOnceActivity.typescript.service.memoryLimit.init&quot;: &quot;true&quot;,
+    &quot;SHELLCHECK.PATH&quot;: &quot;/home/matswuuu/.local/share/JetBrains/IntelliJIdea2026.2/Shell Script/shellcheck&quot;,
+    &quot;SearchEverywhere.PersistedScope.ClassSearchEverywhereContributor&quot;: &quot;All Places&quot;,
+    &quot;cidr.known.project.marker&quot;: &quot;true&quot;,
+    &quot;codeWithMe.voiceChat.enabledByDefault&quot;: &quot;false&quot;,
+    &quot;com.intellij.ml.llm.matterhorn.ej.ui.settings.DefaultModelSelectionForGA.v1&quot;: &quot;true&quot;,
+    &quot;git-widget-placeholder&quot;: &quot;1.0.0-SNAPSHOT&quot;,
+    &quot;junie.onboarding.icon.badge.shown&quot;: &quot;true&quot;,
+    &quot;kotlin-language-version-configured&quot;: &quot;true&quot;,
+    &quot;last_opened_file_path&quot;: &quot;/home/matswuuu/IdeaProjects/cristalix/simulators/simulator-core&quot;,
+    &quot;node.js.detected.package.eslint&quot;: &quot;true&quot;,
+    &quot;node.js.detected.package.jshint&quot;: &quot;true&quot;,
+    &quot;node.js.detected.package.tslint&quot;: &quot;true&quot;,
+    &quot;node.js.selected.package.eslint&quot;: &quot;(autodetect)&quot;,
+    &quot;node.js.selected.package.jshint&quot;: &quot;&quot;,
+    &quot;node.js.selected.package.tslint&quot;: &quot;(autodetect)&quot;,
+    &quot;nodejs_package_manager_path&quot;: &quot;npm&quot;,
+    &quot;onboarding.tips.debug.path&quot;: &quot;/home/matswuuu/IdeaProjects/cristalix/simulators/simulator-core/queue-plugin/src/main/java/dev/matswuuu/simulator/Main.java&quot;,
+    &quot;project.structure.last.edited&quot;: &quot;SDKs&quot;,
+    &quot;project.structure.proportion&quot;: &quot;0.15&quot;,
+    &quot;project.structure.side.proportion&quot;: &quot;0.42015707&quot;,
+    &quot;run.code.analysis.last.selected.profile&quot;: &quot;pProject Default&quot;,
+    &quot;settings.editor.selected.configurable&quot;: &quot;preferences.pluginManager&quot;,
+    &quot;to.speed.mode.migration.done&quot;: &quot;true&quot;,
+    &quot;vue.rearranger.settings.migration&quot;: &quot;true&quot;
   }
-}]]></component>
+}</component>
   <component name="RecentsManager">
     <key name="CreateClassDialog.RecentsKey">
       <recent name="dev.matswuuu.simulator.tutorial.hint.resolver" />

@@ -28,7 +28,6 @@ public class NpcEntityProvider implements WorldEntityProvider {
         metadata.setDisplay(definition.getDisplay());
         metadata.setDescription(definition.getDescription());
         metadata.setLocation(MessageUtils.toArray(npc.getLocation()));
-        metadata.setMenuDisplay(definition.getMenuDisplay());
         return metadata;
     }
 

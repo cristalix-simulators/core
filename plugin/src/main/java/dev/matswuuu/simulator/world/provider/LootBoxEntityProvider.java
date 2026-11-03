@@ -33,7 +33,6 @@ public class LootBoxEntityProvider implements WorldEntityProvider {
         metadata.setLocation(MessageUtils.toArray(lootBox.getEntity().getLocation()));
         metadata.setPrice(lootBox.getPrice());
         metadata.setRewards(lootBox.getRewards());
-        metadata.setMenuDisplay(definition.getMenuDisplay());
         return metadata;
     }
 

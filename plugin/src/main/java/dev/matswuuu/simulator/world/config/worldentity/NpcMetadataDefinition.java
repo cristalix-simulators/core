@@ -1,7 +1,6 @@
 package dev.matswuuu.simulator.world.config.worldentity;
 
 import dev.matswuuu.simulator.visual.display.Display;
-import dev.matswuuu.simulator.world.WorldEntityDisplaySettings;
 import jakarta.validation.Valid;
 import jakarta.validation.constraints.NotBlank;
 import jakarta.validation.constraints.NotNull;
@@ -20,5 +19,4 @@ public class NpcMetadataDefinition extends WorldEntityMetadataDefinition {
     @NotNull
     private Display display;
 
-    private WorldEntityDisplaySettings menuDisplay;
 }

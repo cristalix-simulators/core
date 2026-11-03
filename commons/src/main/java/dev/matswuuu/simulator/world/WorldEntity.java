@@ -14,5 +14,5 @@ public abstract class WorldEntity {
 
     private String displayName;
     private Display display;
-    private WorldEntityDisplaySettings menuDisplay;
+
 }
