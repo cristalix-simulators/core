@@ -11,8 +11,10 @@ import org.bson.UuidRepresentation;
 import org.bson.codecs.configuration.CodecRegistry;
 import org.bson.codecs.pojo.PojoCodecProvider;
 
+import java.util.Arrays;
 import java.util.Collections;
 import java.util.Set;
+import java.util.stream.Collectors;
 
 import static org.bson.codecs.configuration.CodecRegistries.fromProviders;
 import static org.bson.codecs.configuration.CodecRegistries.fromRegistries;
@@ -34,6 +36,12 @@ public class MongoConfig {
     private Set<String> hosts = Collections.emptySet();
 
     private String replicaSet;
+
+    public void setHosts(Set<String> hosts) {
+        this.hosts = hosts.stream()
+                .flatMap(host -> Arrays.stream(host.split(",")))
+                .collect(Collectors.toSet());
+    }
 
     public String getConnectionString() {
         String hosts = String.join(",", this.hosts);

@@ -75,6 +75,17 @@ public class GameObjectService {
         return Optional.ofNullable((P) allDefinitions.get(name));
     }
 
+    public boolean hasDefinition(String name) {
+        return allDefinitions.containsKey(name);
+    }
+
+    /**
+     * @return names of every configured game object, for command completion
+     */
+    public Set<String> getDefinitionNames() {
+        return Set.copyOf(allDefinitions.keySet());
+    }
+
     public <T extends GameObject, P extends GameObjectDefinition<? extends T>> Set<P> getAllDefinitions(Class<P> definitionClass) {
         return allDefinitions.values().stream()
                 .filter(definitionClass::isInstance)

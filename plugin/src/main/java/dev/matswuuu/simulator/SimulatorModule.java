@@ -138,6 +138,7 @@ import dev.matswuuu.simulator.permission.PermissionService;
 import dev.matswuuu.simulator.pet.Pet;
 import dev.matswuuu.simulator.player.*;
 import dev.matswuuu.simulator.player.command.ClearPlayerDataCommand;
+import dev.matswuuu.simulator.player.command.ItemCommand;
 import dev.matswuuu.simulator.player.command.OpenInventoryCommand;
 import dev.matswuuu.simulator.player.donate.CargoModuleDonateProcessor;
 import dev.matswuuu.simulator.player.donate.VipDonateProcessor;
@@ -455,6 +456,8 @@ public abstract class SimulatorModule<T extends ConfigModule> extends AbstractMo
         commanderService.registerCommand(new LeaderboardCommand(leaderboardService));
         commanderService.registerCommand(new ClearPlayerDataCommand());
         commanderService.registerCommand(new OpenInventoryCommand(inventoryMenu));
+        commanderService.registerCommand(new ItemCommand(
+                gameObjectService, playerService, auraService, petService));
         commanderService.registerCommand(new OpenDonateMenuCommand());
         commanderService.registerCommand(new RemoteMenuCommand(remoteMenu));
         commanderService.registerCommand(new GiveFakeBalanceCommand());
