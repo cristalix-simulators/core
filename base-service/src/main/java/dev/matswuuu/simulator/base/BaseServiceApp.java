@@ -18,6 +18,8 @@ import ru.cristalix.core.realm.RealmService;
 import tools.jackson.databind.ObjectMapper;
 import tools.jackson.databind.json.JsonMapper;
 
+import java.nio.file.FileSystems;
+import java.nio.file.PathMatcher;
 import java.util.concurrent.Executors;
 import java.util.concurrent.ScheduledExecutorService;
 import java.util.concurrent.TimeUnit;
@@ -28,6 +30,9 @@ public abstract class BaseServiceApp {
 
     public static final String PROFILE = System.getenv("PROFILE");
     public static final String NAMESPACE = System.getenv("SIMULATOR_NAMESPACE");
+
+    private static final PathMatcher ROOT_MATCHER =
+            FileSystems.getDefault().getPathMatcher("glob:git/*/*");
 
     private ScheduledExecutorService executor;
     private CoreApi coreApi;
@@ -63,7 +68,7 @@ public abstract class BaseServiceApp {
                         .token(System.getenv("CONFIG_GIT_TOKEN"))
                         .gitUrl(System.getenv("CONFIG_GIT_URL"))
                         .branch(System.getenv("CONFIG_GIT_BRANCH"))
-                        .filter(path -> !path.toFile().getName().startsWith("."))
+                        .filter(path -> !path.toFile().getName().startsWith(".") && ROOT_MATCHER.matches(path))
                         .build()
         );
 
