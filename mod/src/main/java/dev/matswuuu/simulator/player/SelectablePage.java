@@ -92,7 +92,8 @@ public abstract class SelectablePage<T extends GameObject> extends InventoryPage
         scroll.setOnLoadMore(() -> load(items.size()));
 
         this.emptyTextElement = new Text()
-                .setScale(1.36)
+                .setScale(1.55)
+                .setClientAutoSkip((getSizeX() - 28 * 2) / 2)
                 .setOriginAndAlign(Relative.CENTER);
 
         this.deleteButton = deleteButton();
