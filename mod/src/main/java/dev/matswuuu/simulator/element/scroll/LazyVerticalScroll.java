@@ -32,7 +32,7 @@ public class LazyVerticalScroll extends LazyVerticalScrollView<GridLayout> {
     public LazyVerticalScroll() {
         super(GridLayout.class);
         this.emptyText = new Text()
-                .setScale(1.36)
+                .setScale(1.55)
                 .setOriginAndAlign(Relative.CENTER);
 
         children = new ArrayList<>(children);

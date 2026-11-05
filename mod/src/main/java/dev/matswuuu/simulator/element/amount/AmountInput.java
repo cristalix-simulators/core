@@ -28,9 +28,11 @@ import lombok.Getter;
 import lombok.Setter;
 import org.lwjgl.input.Keyboard;
 
+import java.util.function.Consumer;
+
 public class AmountInput extends AbstractElement<AmountInput> {
 
-    private final Input input;
+    private final AmountField input;
     private final Button decreaseButton;
     private final Button increaseButton;
     private final Button maxAmountButton;
@@ -49,59 +51,14 @@ public class AmountInput extends AbstractElement<AmountInput> {
     @Setter
     private BigNumber shortFormatStart = new BigNumber(1_000_000);
 
+    @Setter
+    private Consumer<BigNumber> changeListener;
+
     @Getter
     private BigNumber amount = BigNumber.ZERO;
 
     public AmountInput() {
-        this.input = new Input(){
-
-            @Override
-            public Input setText(String text) {
-                if (isFocused()) {
-                    try {
-                        amount = BigNumber.parseSuffixed(text);
-                    } catch (NumberFormatException ignored) {
-                    }
-                    return super.setText(text);
-                }
-                return applyBounds(text);
-            }
-
-            @Override
-            protected void onFocusChanged(FocusedEvent event) {
-                super.onFocusChanged(event);
-                if (!event.isFocused()) {
-                    applyBounds(getText());
-                }
-            }
-
-            private Input applyBounds(String text) {
-                try {
-                    amount = BigNumber.parseSuffixed(text);
-                    if (amount.lessThan(min)) {
-                        playFailAnimation();
-                        amount = min;
-                    } else if (amount.greaterThan(max)) {
-                        playFailAnimation();
-                        amount = max;
-                    }
-                } catch (NumberFormatException e) {
-                    playFailAnimation();
-                    amount = min;
-                }
-                return super.setText(formatAmount(amount));
-            }
-
-            @Override
-            public void playFailAnimation() {
-                super.playFailAnimation();
-                if (!Animation.hasAnimation(decreaseButton, "fail")) {
-                    Animation.play(fail(decreaseButton, true)).playAfter(fail(decreaseButton, false));
-                    Animation.play(fail(increaseButton, true)).playAfter(fail(increaseButton, false));
-                }
-            }
-
-        };
+        this.input = new AmountField();
         input.setTextAlignment(TextAlignment.CENTER)
                 .setFilter(Input.NUMBERS_FILTER)
                 .setCarveOutlines(true, false, true, false)
@@ -119,7 +76,7 @@ public class AmountInput extends AbstractElement<AmountInput> {
                 .setAlign(Relative.LEFT)
                 .addChild(decreaseText);
         decreaseButton.registerEvent(ButtonLeftActionEvent.class, event -> {
-            input.setText(formatAmount(amount.subtract(selectStep())));
+            applyAmount(amount.subtract(selectStep()), true);
         });
 
         Text increaseText = new Text("\uE40C")
@@ -134,14 +91,14 @@ public class AmountInput extends AbstractElement<AmountInput> {
                 .setAlign(Relative.RIGHT)
                 .addChild(increaseText);
         increaseButton.registerEvent(ButtonLeftActionEvent.class, event -> {
-            input.setText(formatAmount(amount.add(selectStep())));
+            applyAmount(amount.add(selectStep()), true);
         });
 
         this.maxAmountButton = new Button("MAX")
                 .setButtonColorInstant(AbstractMenu.PRIMARY_BUTTON)
                 .setTooltip(SimulatorI18n.of(SimulatorI18n.AMOUNT_MAX_TOOLTIP));
         maxAmountButton.registerEvent(ButtonLeftActionEvent.class, event -> {
-            input.setText(formatAmount(max));
+            applyAmount(upperBound(), false);
         });
         this.resetButton = new Button()
                 .setButtonColorInstant(AbstractMenu.DANGER_BUTTON)
@@ -151,7 +108,7 @@ public class AmountInput extends AbstractElement<AmountInput> {
                 .setValue("\uE3F8")
                 .setPos(new V3(2, 0));
         resetButton.registerEvent(ButtonLeftActionEvent.class, event -> {
-            input.setText(formatAmount(min));
+            applyAmount(min, false);
         });
 
         HorizontalLayout inputLayout = new HorizontalLayout()
@@ -162,7 +119,7 @@ public class AmountInput extends AbstractElement<AmountInput> {
                 .setOriginAndAlign(Relative.RIGHT)
                 .addChild(maxAmountButton, resetButton);
 
-        input.setText(formatAmount(min));
+        input.display(formatAmount(amount));
         addChild(inputLayout, buttonLayout);
     }
 
@@ -220,8 +177,101 @@ public class AmountInput extends AbstractElement<AmountInput> {
     }
 
     public void setAmount(BigNumber amount) {
-        this.amount = amount;
-        input.setText(formatAmount(amount));
+        applyAmount(amount, false);
+    }
+
+    private void applyAmount(BigNumber value, boolean failOnClamp) {
+        BigNumber clamped = clamp(value);
+        if (failOnClamp && !clamped.equals(value)) {
+            input.playFailAnimation();
+        }
+        amount = clamped;
+        input.display(formatAmount(amount));
+        notifyChange();
+    }
+
+    private BigNumber clamp(BigNumber value) {
+        if (value.lessThan(min)) {
+            return min;
+        }
+        BigNumber upper = upperBound();
+        if (value.greaterThan(upper)) {
+            return upper;
+        }
+        return value;
+    }
+
+    private BigNumber upperBound() {
+        return max.lessThan(min) ? min : max;
+    }
+
+    private static BigNumber parseAmount(String text) {
+        String trimmed = text.trim();
+        if (trimmed.matches("[\\d.]+")) {
+            // Dots without a suffix are thousands separators from getFormattedWithDots
+            trimmed = trimmed.replace(".", "");
+        }
+        return BigNumber.parseSuffixed(trimmed).round();
+    }
+
+    private void notifyChange() {
+        if (changeListener != null) {
+            changeListener.accept(amount);
+        }
+    }
+
+    private final class AmountField extends Input {
+
+        private void display(String text) {
+            super.setText(text);
+        }
+
+        @Override
+        public Input setText(String text) {
+            Input result = super.setText(text);
+            if (isFocused()) {
+                try {
+                    amount = clamp(parseAmount(text));
+                    notifyChange();
+                } catch (NumberFormatException ignored) {
+                }
+            } else {
+                commit(text);
+            }
+            return result;
+        }
+
+        @Override
+        protected void onFocusChanged(FocusedEvent event) {
+            super.onFocusChanged(event);
+            if (event.isFocused()) {
+                display(amount.round().getFormattedWithDots().replace(".", ""));
+            } else {
+                commit(getText());
+            }
+        }
+
+        private void commit(String text) {
+            BigNumber parsed;
+            try {
+                parsed = parseAmount(text);
+            } catch (NumberFormatException e) {
+                playFailAnimation();
+                applyAmount(min, false);
+                return;
+            }
+            applyAmount(parsed, true);
+        }
+
+        @Override
+        public void playFailAnimation() {
+            super.playFailAnimation();
+            if (!Animation.hasAnimation(decreaseButton, "fail")) {
+                Animation.play(fail(decreaseButton, true)).playAfter(fail(decreaseButton, false));
+                Animation.play(fail(increaseButton, true)).playAfter(fail(increaseButton, false));
+            }
+        }
+
     }
 
 }

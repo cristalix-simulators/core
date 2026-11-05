@@ -16,6 +16,7 @@ import gg.cristalix.enginex.math.V3;
 import lombok.Setter;
 
 import java.util.Collection;
+import java.util.stream.Collectors;
 
 public abstract class ShopInfoElement extends Container {
 
@@ -26,6 +27,7 @@ public abstract class ShopInfoElement extends Container {
     protected final VerticalLayout bottomLayout;
 
     protected ShopProduct selectedProduct;
+    private ShopProductState state;
 
     @Setter
     private Shop shop;
@@ -33,6 +35,7 @@ public abstract class ShopInfoElement extends Container {
     public ShopInfoElement() {
         this.amountInput = new AmountInput();
         amountInput.setSize(new V3(SIZE.getX(), 38));
+        amountInput.setChangeListener(amount -> updateButtonText());
 
         this.buyButton = new Button()
                 .setSize(new V3(SIZE.getX(), 38));
@@ -85,14 +88,29 @@ public abstract class ShopInfoElement extends Container {
         if (state == ShopProductState.CAN_BUY && max.lessThan(1)) {
             state = ShopProductState.INVENTORY_FULL;
         }
+        this.state = state;
         buyButton.setButtonColorInstant(state.getButtonColor());
-        buyButton.setText(state.getText());
         buyButton.setActiveInstant(state.isActive());
 
-        amountInput.setAmount(new BigNumber(1));
         amountInput.setMin(new BigNumber(1));
         amountInput.setMax(max);
         amountInput.setEnabled(max.greaterThan(1));
+        amountInput.setAmount(new BigNumber(1));
+        updateButtonText();
+    }
+
+    private void updateButtonText() {
+        if (state == null || selectedProduct == null) return;
+        if (state != ShopProductState.CAN_BUY || selectedProduct.getResourcePrice().isEmpty()) {
+            buyButton.setText(state.getText());
+            return;
+        }
+
+        BigNumber amount = amountInput.getAmount().atLeast(new BigNumber(1));
+        String price = selectedProduct.getResourcePrice().stream()
+                .map(resource -> resource.formatValue(resource.getValue().multiply(amount)) + " " + resource.getDisplayName())
+                .collect(Collectors.joining(", "));
+        buyButton.setText(SimulatorI18n.of(SimulatorI18n.SHOP_BUY_PRICE, price));
     }
 
 }

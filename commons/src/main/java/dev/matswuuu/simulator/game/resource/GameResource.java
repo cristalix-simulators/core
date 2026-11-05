@@ -57,6 +57,10 @@ public class GameResource implements GameObject, CountableItem {
     }
 
     public String getFormattedValue() {
+        return formatValue(value);
+    }
+
+    public String formatValue(BigNumber value) {
         return shortFormat ? value.getFormatted() : NumberUtils.formatWithDot(value.toDouble());
     }
 

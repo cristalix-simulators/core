@@ -383,6 +383,7 @@ public final class SimulatorI18n {
     public static final String SHOP_TUTORIAL_BALANCE = "i18n.simulator.shop.tutorial.balance";
     public static final String SHOP_TUTORIAL_PRODUCTS = "i18n.simulator.shop.tutorial.products";
     public static final String SHOP_BUY = "i18n.simulator.shop.buy";
+    public static final String SHOP_BUY_PRICE = "i18n.simulator.shop.buy_price";
     public static final String SHOP_LIMIT_EXCEEDED = "i18n.simulator.shop.limit_exceeded";
     // Tutorial
     public static final String TUTORIAL_INFO_TOOLTIP = "i18n.simulator.tutorial.info_tooltip";
