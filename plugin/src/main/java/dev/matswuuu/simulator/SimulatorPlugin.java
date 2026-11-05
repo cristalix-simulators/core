@@ -12,7 +12,10 @@ import net.minecraft.server.v1_12_R1.*;
 import org.bukkit.Bukkit;
 import org.bukkit.plugin.java.JavaPlugin;
 import org.spigotmc.SpigotConfig;
+import ru.cristalix.core.mod.provider.FolderModsProvider;
+import ru.cristalix.core.mod.sync.IModSyncService;
 
+import java.nio.file.Paths;
 import java.util.*;
 
 public abstract class SimulatorPlugin extends JavaPlugin {
@@ -65,6 +68,10 @@ public abstract class SimulatorPlugin extends JavaPlugin {
     public final void onEnable() {
         registerModule(new SimulatorLoggingModule(NAMESPACE));
         fakeEntityApi = FakeEntityAPI.init(this);
+
+        IModSyncService modSyncService = IModSyncService.register(this);
+        modSyncService.registerProvider(new FolderModsProvider(Paths.get("./mods")));
+
         init();
     }
 

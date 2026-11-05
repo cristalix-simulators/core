@@ -5,111 +5,10 @@
   </component>
   <component name="ChangeListManager">
     <list default="true" id="f0f91ab7-0e0e-4385-aa6f-10466cc5d64a" name="Changes" comment=".">
-      <change afterPath="$PROJECT_DIR$/mod/src/main/java/dev/matswuuu/simulator/admin/ModelPreviewer.java" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/.idea/vcs.xml" beforeDir="false" afterPath="$PROJECT_DIR$/.idea/vcs.xml" afterDir="false" />
       <change beforePath="$PROJECT_DIR$/.idea/workspace.xml" beforeDir="false" afterPath="$PROJECT_DIR$/.idea/workspace.xml" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/aura/commons/build.gradle.kts" beforeDir="false" afterPath="$PROJECT_DIR$/aura/commons/build.gradle.kts" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/aura/commons/src/main/java/dev/matswuuu/simulator/aura/Aura.java" beforeDir="false" afterPath="$PROJECT_DIR$/aura/commons/src/main/java/dev/matswuuu/simulator/aura/Aura.java" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/aura/commons/src/main/java/dev/matswuuu/simulator/aura/AuraDefinition.java" beforeDir="false" afterPath="$PROJECT_DIR$/aura/commons/src/main/java/dev/matswuuu/simulator/aura/AuraDefinition.java" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/aura/commons/src/main/java/dev/matswuuu/simulator/aura/AuraTextureDisplay.java" beforeDir="false" afterPath="$PROJECT_DIR$/aura/commons/src/main/java/dev/matswuuu/simulator/aura/AuraTextureDisplay.java" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/commons/build.gradle.kts" beforeDir="false" afterPath="$PROJECT_DIR$/commons/build.gradle.kts" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/commons/src/main/java/dev/matswuuu/simulator/awakening/AwakeningMenuPayload.java" beforeDir="false" afterPath="$PROJECT_DIR$/commons/src/main/java/dev/matswuuu/simulator/awakening/AwakeningMenuPayload.java" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/commons/src/main/java/dev/matswuuu/simulator/awakening/AwakeningProtectionCatalyst.java" beforeDir="false" afterPath="$PROJECT_DIR$/commons/src/main/java/dev/matswuuu/simulator/awakening/AwakeningProtectionCatalyst.java" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/commons/src/main/java/dev/matswuuu/simulator/donate/payload/BuyDonateProductPayload.java" beforeDir="false" afterPath="$PROJECT_DIR$/commons/src/main/java/dev/matswuuu/simulator/donate/payload/BuyDonateProductPayload.java" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/commons/src/main/java/dev/matswuuu/simulator/donate/payload/GetDonatePurchaseStatePayload.java" beforeDir="false" afterPath="$PROJECT_DIR$/commons/src/main/java/dev/matswuuu/simulator/donate/payload/GetDonatePurchaseStatePayload.java" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/commons/src/main/java/dev/matswuuu/simulator/donate/payload/RequestDonateProductPayload.java" beforeDir="false" afterPath="$PROJECT_DIR$/commons/src/main/java/dev/matswuuu/simulator/donate/payload/RequestDonateProductPayload.java" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/commons/src/main/java/dev/matswuuu/simulator/event/EventState.java" beforeDir="false" afterPath="$PROJECT_DIR$/commons/src/main/java/dev/matswuuu/simulator/event/EventState.java" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/commons/src/main/java/dev/matswuuu/simulator/event/payload/EventMenuPayload.java" beforeDir="false" afterPath="$PROJECT_DIR$/commons/src/main/java/dev/matswuuu/simulator/event/payload/EventMenuPayload.java" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/commons/src/main/java/dev/matswuuu/simulator/game/booster/BoosterItem.java" beforeDir="false" afterPath="$PROJECT_DIR$/commons/src/main/java/dev/matswuuu/simulator/game/booster/BoosterItem.java" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/commons/src/main/java/dev/matswuuu/simulator/game/booster/StatBoosterItem.java" beforeDir="false" afterPath="$PROJECT_DIR$/commons/src/main/java/dev/matswuuu/simulator/game/booster/StatBoosterItem.java" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/commons/src/main/java/dev/matswuuu/simulator/game/payload/UseItemPayload.java" beforeDir="false" afterPath="$PROJECT_DIR$/commons/src/main/java/dev/matswuuu/simulator/game/payload/UseItemPayload.java" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/commons/src/main/java/dev/matswuuu/simulator/game/perk/Perk.java" beforeDir="false" afterPath="$PROJECT_DIR$/commons/src/main/java/dev/matswuuu/simulator/game/perk/Perk.java" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/commons/src/main/java/dev/matswuuu/simulator/game/perk/VipPerk.java" beforeDir="false" afterPath="$PROJECT_DIR$/commons/src/main/java/dev/matswuuu/simulator/game/perk/VipPerk.java" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/commons/src/main/java/dev/matswuuu/simulator/game/resource/GameResource.java" beforeDir="false" afterPath="$PROJECT_DIR$/commons/src/main/java/dev/matswuuu/simulator/game/resource/GameResource.java" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/commons/src/main/java/dev/matswuuu/simulator/glossary/GlossaryMenuPayload.java" beforeDir="false" afterPath="$PROJECT_DIR$/commons/src/main/java/dev/matswuuu/simulator/glossary/GlossaryMenuPayload.java" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/commons/src/main/java/dev/matswuuu/simulator/guide/payload/GuideHudPayload.java" beforeDir="false" afterPath="$PROJECT_DIR$/commons/src/main/java/dev/matswuuu/simulator/guide/payload/GuideHudPayload.java" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/commons/src/main/java/dev/matswuuu/simulator/guide/payload/OpenGuideMenuPayload.java" beforeDir="false" afterPath="$PROJECT_DIR$/commons/src/main/java/dev/matswuuu/simulator/guide/payload/OpenGuideMenuPayload.java" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/commons/src/main/java/dev/matswuuu/simulator/i18n/SimulatorI18n.java" beforeDir="false" afterPath="$PROJECT_DIR$/commons/src/main/java/dev/matswuuu/simulator/i18n/SimulatorI18n.java" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/commons/src/main/java/dev/matswuuu/simulator/lootbox/LootBox.java" beforeDir="false" afterPath="$PROJECT_DIR$/commons/src/main/java/dev/matswuuu/simulator/lootbox/LootBox.java" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/commons/src/main/java/dev/matswuuu/simulator/lootbox/LootBoxReward.java" beforeDir="false" afterPath="$PROJECT_DIR$/commons/src/main/java/dev/matswuuu/simulator/lootbox/LootBoxReward.java" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/commons/src/main/java/dev/matswuuu/simulator/lootbox/LootBoxSettings.java" beforeDir="false" afterPath="$PROJECT_DIR$/commons/src/main/java/dev/matswuuu/simulator/lootbox/LootBoxSettings.java" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/commons/src/main/java/dev/matswuuu/simulator/lootbox/PlayerLootBoxData.java" beforeDir="false" afterPath="$PROJECT_DIR$/commons/src/main/java/dev/matswuuu/simulator/lootbox/PlayerLootBoxData.java" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/commons/src/main/java/dev/matswuuu/simulator/lootbox/option/LootBoxOption.java" beforeDir="false" afterPath="$PROJECT_DIR$/commons/src/main/java/dev/matswuuu/simulator/lootbox/option/LootBoxOption.java" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/commons/src/main/java/dev/matswuuu/simulator/lootbox/option/MultipleOpenOption.java" beforeDir="false" afterPath="$PROJECT_DIR$/commons/src/main/java/dev/matswuuu/simulator/lootbox/option/MultipleOpenOption.java" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/commons/src/main/java/dev/matswuuu/simulator/lootbox/option/SpeedRollOption.java" beforeDir="false" afterPath="$PROJECT_DIR$/commons/src/main/java/dev/matswuuu/simulator/lootbox/option/SpeedRollOption.java" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/commons/src/main/java/dev/matswuuu/simulator/lootbox/payload/BanLootBoxRewardPayload.java" beforeDir="false" afterPath="$PROJECT_DIR$/commons/src/main/java/dev/matswuuu/simulator/lootbox/payload/BanLootBoxRewardPayload.java" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/commons/src/main/java/dev/matswuuu/simulator/lootbox/payload/OpenLootBoxMenuPayload.java" beforeDir="false" afterPath="$PROJECT_DIR$/commons/src/main/java/dev/matswuuu/simulator/lootbox/payload/OpenLootBoxMenuPayload.java" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/commons/src/main/java/dev/matswuuu/simulator/lootbox/payload/RollLootBoxPayload.java" beforeDir="false" afterPath="$PROJECT_DIR$/commons/src/main/java/dev/matswuuu/simulator/lootbox/payload/RollLootBoxPayload.java" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/commons/src/main/java/dev/matswuuu/simulator/menu/GraphNodeSettings.java" beforeDir="false" afterPath="$PROJECT_DIR$/commons/src/main/java/dev/matswuuu/simulator/menu/GraphNodeSettings.java" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/commons/src/main/java/dev/matswuuu/simulator/menu/MenuBackgroundSettings.java" beforeDir="false" afterPath="$PROJECT_DIR$/commons/src/main/java/dev/matswuuu/simulator/menu/MenuBackgroundSettings.java" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/commons/src/main/java/dev/matswuuu/simulator/menu/payload/ShowMenuErrorPayload.java" beforeDir="false" afterPath="$PROJECT_DIR$/commons/src/main/java/dev/matswuuu/simulator/menu/payload/ShowMenuErrorPayload.java" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/commons/src/main/java/dev/matswuuu/simulator/notification/Notification.java" beforeDir="false" afterPath="$PROJECT_DIR$/commons/src/main/java/dev/matswuuu/simulator/notification/Notification.java" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/commons/src/main/java/dev/matswuuu/simulator/number/BigNumber.java" beforeDir="false" afterPath="$PROJECT_DIR$/commons/src/main/java/dev/matswuuu/simulator/number/BigNumber.java" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/commons/src/main/java/dev/matswuuu/simulator/player/ShowHudInfoPayload.java" beforeDir="false" afterPath="$PROJECT_DIR$/commons/src/main/java/dev/matswuuu/simulator/player/ShowHudInfoPayload.java" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/commons/src/main/java/dev/matswuuu/simulator/player/SimulatorPlayerSettings.java" beforeDir="false" afterPath="$PROJECT_DIR$/commons/src/main/java/dev/matswuuu/simulator/player/SimulatorPlayerSettings.java" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/commons/src/main/java/dev/matswuuu/simulator/player/inventory/DeleteItemsUpdatePayload.java" beforeDir="false" afterPath="$PROJECT_DIR$/commons/src/main/java/dev/matswuuu/simulator/player/inventory/DeleteItemsUpdatePayload.java" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/commons/src/main/java/dev/matswuuu/simulator/player/inventory/InventoryLoadStrategy.java" beforeDir="false" afterPath="$PROJECT_DIR$/commons/src/main/java/dev/matswuuu/simulator/player/inventory/InventoryLoadStrategy.java" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/commons/src/main/java/dev/matswuuu/simulator/player/inventory/InventoryModalItemsPayload.java" beforeDir="false" afterPath="$PROJECT_DIR$/commons/src/main/java/dev/matswuuu/simulator/player/inventory/InventoryModalItemsPayload.java" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/commons/src/main/java/dev/matswuuu/simulator/player/inventory/InventorySortSettings.java" beforeDir="false" afterPath="$PROJECT_DIR$/commons/src/main/java/dev/matswuuu/simulator/player/inventory/InventorySortSettings.java" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/commons/src/main/java/dev/matswuuu/simulator/player/inventory/OpenPlayerInventoryPayload.java" beforeDir="false" afterPath="$PROJECT_DIR$/commons/src/main/java/dev/matswuuu/simulator/player/inventory/OpenPlayerInventoryPayload.java" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/commons/src/main/java/dev/matswuuu/simulator/player/inventory/RequestLoadItemsPayload.java" beforeDir="false" afterPath="$PROJECT_DIR$/commons/src/main/java/dev/matswuuu/simulator/player/inventory/RequestLoadItemsPayload.java" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/commons/src/main/java/dev/matswuuu/simulator/player/inventory/SelectableItemUpdatePayload.java" beforeDir="false" afterPath="$PROJECT_DIR$/commons/src/main/java/dev/matswuuu/simulator/player/inventory/SelectableItemUpdatePayload.java" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/commons/src/main/java/dev/matswuuu/simulator/player/inventory/SortingStatsRequestPayload.java" beforeDir="false" afterPath="$PROJECT_DIR$/commons/src/main/java/dev/matswuuu/simulator/player/inventory/SortingStatsRequestPayload.java" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/commons/src/main/java/dev/matswuuu/simulator/player/inventory/SortingStatsResponsePayload.java" beforeDir="false" afterPath="$PROJECT_DIR$/commons/src/main/java/dev/matswuuu/simulator/player/inventory/SortingStatsResponsePayload.java" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/commons/src/main/java/dev/matswuuu/simulator/quest/payload/QuestClaimPayload.java" beforeDir="false" afterPath="$PROJECT_DIR$/commons/src/main/java/dev/matswuuu/simulator/quest/payload/QuestClaimPayload.java" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/commons/src/main/java/dev/matswuuu/simulator/quest/payload/QuestHudPayload.java" beforeDir="false" afterPath="$PROJECT_DIR$/commons/src/main/java/dev/matswuuu/simulator/quest/payload/QuestHudPayload.java" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/commons/src/main/java/dev/matswuuu/simulator/quest/payload/QuestMenuPayload.java" beforeDir="false" afterPath="$PROJECT_DIR$/commons/src/main/java/dev/matswuuu/simulator/quest/payload/QuestMenuPayload.java" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/commons/src/main/java/dev/matswuuu/simulator/random/BigNumberRange.java" beforeDir="false" afterPath="$PROJECT_DIR$/commons/src/main/java/dev/matswuuu/simulator/random/BigNumberRange.java" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/commons/src/main/java/dev/matswuuu/simulator/random/DoubleRange.java" beforeDir="false" afterPath="$PROJECT_DIR$/commons/src/main/java/dev/matswuuu/simulator/random/DoubleRange.java" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/commons/src/main/java/dev/matswuuu/simulator/random/IntRange.java" beforeDir="false" afterPath="$PROJECT_DIR$/commons/src/main/java/dev/matswuuu/simulator/random/IntRange.java" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/commons/src/main/java/dev/matswuuu/simulator/rare/Rarity.java" beforeDir="false" afterPath="$PROJECT_DIR$/commons/src/main/java/dev/matswuuu/simulator/rare/Rarity.java" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/commons/src/main/java/dev/matswuuu/simulator/rebirth/OpenRebirthMenuPayload.java" beforeDir="false" afterPath="$PROJECT_DIR$/commons/src/main/java/dev/matswuuu/simulator/rebirth/OpenRebirthMenuPayload.java" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/commons/src/main/java/dev/matswuuu/simulator/requirement/RequirementData.java" beforeDir="false" afterPath="$PROJECT_DIR$/commons/src/main/java/dev/matswuuu/simulator/requirement/RequirementData.java" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/commons/src/main/java/dev/matswuuu/simulator/requirement/RequirementDescription.java" beforeDir="false" afterPath="$PROJECT_DIR$/commons/src/main/java/dev/matswuuu/simulator/requirement/RequirementDescription.java" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/commons/src/main/java/dev/matswuuu/simulator/reward/RewardDescription.java" beforeDir="false" afterPath="$PROJECT_DIR$/commons/src/main/java/dev/matswuuu/simulator/reward/RewardDescription.java" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/commons/src/main/java/dev/matswuuu/simulator/shop/Shop.java" beforeDir="false" afterPath="$PROJECT_DIR$/commons/src/main/java/dev/matswuuu/simulator/shop/Shop.java" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/commons/src/main/java/dev/matswuuu/simulator/shop/ShopCategory.java" beforeDir="false" afterPath="$PROJECT_DIR$/commons/src/main/java/dev/matswuuu/simulator/shop/ShopCategory.java" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/commons/src/main/java/dev/matswuuu/simulator/shop/ShopProduct.java" beforeDir="false" afterPath="$PROJECT_DIR$/commons/src/main/java/dev/matswuuu/simulator/shop/ShopProduct.java" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/commons/src/main/java/dev/matswuuu/simulator/shop/payload/BuyShopProductPayload.java" beforeDir="false" afterPath="$PROJECT_DIR$/commons/src/main/java/dev/matswuuu/simulator/shop/payload/BuyShopProductPayload.java" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/commons/src/main/java/dev/matswuuu/simulator/shop/payload/OpenShopMenuPayload.java" beforeDir="false" afterPath="$PROJECT_DIR$/commons/src/main/java/dev/matswuuu/simulator/shop/payload/OpenShopMenuPayload.java" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/commons/src/main/java/dev/matswuuu/simulator/stat/FlatStat.java" beforeDir="false" afterPath="$PROJECT_DIR$/commons/src/main/java/dev/matswuuu/simulator/stat/FlatStat.java" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/commons/src/main/java/dev/matswuuu/simulator/stat/PercentStat.java" beforeDir="false" afterPath="$PROJECT_DIR$/commons/src/main/java/dev/matswuuu/simulator/stat/PercentStat.java" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/commons/src/main/java/dev/matswuuu/simulator/stat/Stat.java" beforeDir="false" afterPath="$PROJECT_DIR$/commons/src/main/java/dev/matswuuu/simulator/stat/Stat.java" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/commons/src/main/java/dev/matswuuu/simulator/stat/range/StatRange.java" beforeDir="false" afterPath="$PROJECT_DIR$/commons/src/main/java/dev/matswuuu/simulator/stat/range/StatRange.java" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/commons/src/main/java/dev/matswuuu/simulator/stat/range/StatRangeSet.java" beforeDir="false" afterPath="$PROJECT_DIR$/commons/src/main/java/dev/matswuuu/simulator/stat/range/StatRangeSet.java" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/commons/src/main/java/dev/matswuuu/simulator/tutorial/ShowTutorialHintPayload.java" beforeDir="false" afterPath="$PROJECT_DIR$/commons/src/main/java/dev/matswuuu/simulator/tutorial/ShowTutorialHintPayload.java" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/commons/src/main/java/dev/matswuuu/simulator/tutorial/hint/ElementHintData.java" beforeDir="false" afterPath="$PROJECT_DIR$/commons/src/main/java/dev/matswuuu/simulator/tutorial/hint/ElementHintData.java" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/commons/src/main/java/dev/matswuuu/simulator/tutorial/hint/HintData.java" beforeDir="false" afterPath="$PROJECT_DIR$/commons/src/main/java/dev/matswuuu/simulator/tutorial/hint/HintData.java" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/commons/src/main/java/dev/matswuuu/simulator/tutorial/hint/WorldHintData.java" beforeDir="false" afterPath="$PROJECT_DIR$/commons/src/main/java/dev/matswuuu/simulator/tutorial/hint/WorldHintData.java" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/commons/src/main/java/dev/matswuuu/simulator/visual/beam/GuardianBeamData.java" beforeDir="false" afterPath="$PROJECT_DIR$/commons/src/main/java/dev/matswuuu/simulator/visual/beam/GuardianBeamData.java" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/commons/src/main/java/dev/matswuuu/simulator/visual/display/model/ModelDisplay.java" beforeDir="false" afterPath="$PROJECT_DIR$/commons/src/main/java/dev/matswuuu/simulator/visual/display/model/ModelDisplay.java" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/commons/src/main/java/dev/matswuuu/simulator/visual/display/text/TextDisplay.java" beforeDir="false" afterPath="$PROJECT_DIR$/commons/src/main/java/dev/matswuuu/simulator/visual/display/text/TextDisplay.java" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/commons/src/main/java/dev/matswuuu/simulator/visual/display/texture/TextureDisplay.java" beforeDir="false" afterPath="$PROJECT_DIR$/commons/src/main/java/dev/matswuuu/simulator/visual/display/texture/TextureDisplay.java" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/commons/src/main/java/dev/matswuuu/simulator/visual/donate/ClickDonateButtonPayload.java" beforeDir="false" afterPath="$PROJECT_DIR$/commons/src/main/java/dev/matswuuu/simulator/visual/donate/ClickDonateButtonPayload.java" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/commons/src/main/java/dev/matswuuu/simulator/visual/donate/DonateButtonData.java" beforeDir="false" afterPath="$PROJECT_DIR$/commons/src/main/java/dev/matswuuu/simulator/visual/donate/DonateButtonData.java" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/commons/src/main/java/dev/matswuuu/simulator/visual/payload/AddVisualObjectsPayload.java" beforeDir="false" afterPath="$PROJECT_DIR$/commons/src/main/java/dev/matswuuu/simulator/visual/payload/AddVisualObjectsPayload.java" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/commons/src/main/java/dev/matswuuu/simulator/visual/payload/RemoveVisualObjectsPayload.java" beforeDir="false" afterPath="$PROJECT_DIR$/commons/src/main/java/dev/matswuuu/simulator/visual/payload/RemoveVisualObjectsPayload.java" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/commons/src/main/java/dev/matswuuu/simulator/visual/payload/UpdateVisualObjectsPayload.java" beforeDir="false" afterPath="$PROJECT_DIR$/commons/src/main/java/dev/matswuuu/simulator/visual/payload/UpdateVisualObjectsPayload.java" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/commons/src/main/java/dev/matswuuu/simulator/visual/text/WorldTextData.java" beforeDir="false" afterPath="$PROJECT_DIR$/commons/src/main/java/dev/matswuuu/simulator/visual/text/WorldTextData.java" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/commons/src/main/java/dev/matswuuu/simulator/visual/tutorial/ClickTutorialButtonPayload.java" beforeDir="false" afterPath="$PROJECT_DIR$/commons/src/main/java/dev/matswuuu/simulator/visual/tutorial/ClickTutorialButtonPayload.java" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/commons/src/main/java/dev/matswuuu/simulator/visual/tutorial/TutorialButtonData.java" beforeDir="false" afterPath="$PROJECT_DIR$/commons/src/main/java/dev/matswuuu/simulator/visual/tutorial/TutorialButtonData.java" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/commons/src/main/java/dev/matswuuu/simulator/visual/worlddisplay/WorldDisplayData.java" beforeDir="false" afterPath="$PROJECT_DIR$/commons/src/main/java/dev/matswuuu/simulator/visual/worlddisplay/WorldDisplayData.java" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/commons/src/main/java/dev/matswuuu/simulator/world/LootBoxWorldEntity.java" beforeDir="false" afterPath="$PROJECT_DIR$/commons/src/main/java/dev/matswuuu/simulator/world/LootBoxWorldEntity.java" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/commons/src/main/java/dev/matswuuu/simulator/world/NpcWorldEntity.java" beforeDir="false" afterPath="$PROJECT_DIR$/commons/src/main/java/dev/matswuuu/simulator/world/NpcWorldEntity.java" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/commons/src/main/java/dev/matswuuu/simulator/world/WorldEntity.java" beforeDir="false" afterPath="$PROJECT_DIR$/commons/src/main/java/dev/matswuuu/simulator/world/WorldEntity.java" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/commons/src/main/java/dev/matswuuu/simulator/world/payload/OpenTeleportWorldMenuPayload.java" beforeDir="false" afterPath="$PROJECT_DIR$/commons/src/main/java/dev/matswuuu/simulator/world/payload/OpenTeleportWorldMenuPayload.java" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/commons/src/main/java/dev/matswuuu/simulator/world/payload/RequestWorldDataPayload.java" beforeDir="false" afterPath="$PROJECT_DIR$/commons/src/main/java/dev/matswuuu/simulator/world/payload/RequestWorldDataPayload.java" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/commons/src/main/java/dev/matswuuu/simulator/world/payload/WorldZonesPayload.java" beforeDir="false" afterPath="$PROJECT_DIR$/commons/src/main/java/dev/matswuuu/simulator/world/payload/WorldZonesPayload.java" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/commons/src/main/java/dev/matswuuu/simulator/world/payload/ZoneData.java" beforeDir="false" afterPath="$PROJECT_DIR$/commons/src/main/java/dev/matswuuu/simulator/world/payload/ZoneData.java" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/commons/src/main/java/dev/matswuuu/simulator/world/payload/ZoneTransitionPayload.java" beforeDir="false" afterPath="$PROJECT_DIR$/commons/src/main/java/dev/matswuuu/simulator/world/payload/ZoneTransitionPayload.java" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/commons/src/main/java/dev/matswuuu/simulator/world/payload/ZoneUpdatePayload.java" beforeDir="false" afterPath="$PROJECT_DIR$/commons/src/main/java/dev/matswuuu/simulator/world/payload/ZoneUpdatePayload.java" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/mod/src/main/java/dev/matswuuu/simulator/SimulatorMod.java" beforeDir="false" afterPath="$PROJECT_DIR$/mod/src/main/java/dev/matswuuu/simulator/SimulatorMod.java" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/mod/src/main/java/dev/matswuuu/simulator/player/hud/UpdateHudPayload.java" beforeDir="false" afterPath="$PROJECT_DIR$/mod/src/main/java/dev/matswuuu/simulator/player/hud/UpdateHudPayload.java" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/mod/src/main/java/dev/matswuuu/simulator/shop/ShopInfoElement.java" beforeDir="false" afterPath="$PROJECT_DIR$/mod/src/main/java/dev/matswuuu/simulator/shop/ShopInfoElement.java" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/mod/src/main/java/dev/matswuuu/simulator/visual/display/item/ClientItemDisplay.java" beforeDir="false" afterPath="$PROJECT_DIR$/mod/src/main/java/dev/matswuuu/simulator/visual/display/item/ClientItemDisplay.java" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/pet/commons/build.gradle.kts" beforeDir="false" afterPath="$PROJECT_DIR$/pet/commons/build.gradle.kts" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/pet/commons/src/main/java/dev/matswuuu/simulator/pet/Pet.java" beforeDir="false" afterPath="$PROJECT_DIR$/pet/commons/src/main/java/dev/matswuuu/simulator/pet/Pet.java" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/pet/commons/src/main/java/dev/matswuuu/simulator/pet/PetDefinition.java" beforeDir="false" afterPath="$PROJECT_DIR$/pet/commons/src/main/java/dev/matswuuu/simulator/pet/PetDefinition.java" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/AGENTS.md" beforeDir="false" afterPath="$PROJECT_DIR$/AGENTS.md" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/plugin/src/main/java/dev/matswuuu/simulator/player/listener/ModLoadedEventListener.java" beforeDir="false" afterPath="$PROJECT_DIR$/plugin/src/main/java/dev/matswuuu/simulator/player/listener/ModLoadedEventListener.java" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/plugin/src/main/java/dev/matswuuu/simulator/world/listener/WorldListener.java" beforeDir="false" afterPath="$PROJECT_DIR$/plugin/src/main/java/dev/matswuuu/simulator/world/listener/WorldListener.java" afterDir="false" />
     </list>
     <list id="f3985a9a-ffee-4349-9287-021f79a7f1ba" name="trash" comment="" />
     <option name="SHOW_DIALOG" value="false" />
@@ -306,59 +205,59 @@
     <decayedCancelled>
       <entry key="MS100" value="1.0" />
       <entry key="MS500" value="1.0" />
-      <entry key="S2" value="1.0000000130694102" />
-      <entry key="S5" value="1.002163118239629" />
-      <entry key="S10" value="1.1221710201409734" />
-      <entry key="S30" value="2.8128598140352796" />
-      <entry key="S60" value="4.56160023420006" />
-      <entry key="M2" value="5.992868739045611" />
-      <entry key="M5" value="7.11496805350558" />
-      <entry key="M10" value="7.546744320830675" />
-      <entry key="M15" value="7.742308946054037" />
-      <entry key="M30" value="8.852355277334922" />
-      <entry key="H1" value="13.494084121588216" />
-      <entry key="H2" value="21.880810576862007" />
-      <entry key="H4" value="30.972646402949657" />
-      <entry key="D1" value="313.6008368348213" />
-      <entry key="W1" value="3351.5772005379545" />
+      <entry key="S2" value="1.0" />
+      <entry key="S5" value="1.0" />
+      <entry key="S10" value="1.0" />
+      <entry key="S30" value="1.0000000000843008" />
+      <entry key="S60" value="1.00002497233099" />
+      <entry key="M2" value="1.014021862228777" />
+      <entry key="M5" value="1.630726860469057" />
+      <entry key="M10" value="3.2469521429608945" />
+      <entry key="M15" value="4.452178853474094" />
+      <entry key="M30" value="6.911126190783839" />
+      <entry key="H1" value="12.026790181635276" />
+      <entry key="H2" value="20.779543097294184" />
+      <entry key="H4" value="30.44792774848738" />
+      <entry key="D1" value="311.97342982949925" />
+      <entry key="W1" value="3348.551272174198" />
     </decayedCancelled>
     <decayedSelected>
-      <entry key="MS100" value="1.0668053651345542E-12" />
-      <entry key="MS500" value="0.004805680186889781" />
-      <entry key="S2" value="0.5508686454732727" />
-      <entry key="S5" value="1.7283416907577027" />
-      <entry key="S10" value="2.70885489265967" />
-      <entry key="S30" value="4.211512279332271" />
-      <entry key="S60" value="4.944925466577403" />
-      <entry key="M2" value="5.422340051687503" />
-      <entry key="M5" value="5.755343076143855" />
-      <entry key="M10" value="5.879789489391689" />
-      <entry key="M15" value="5.971319626864413" />
-      <entry key="M30" value="7.01091115978677" />
-      <entry key="H1" value="11.815717742627058" />
-      <entry key="H2" value="20.706148414125696" />
-      <entry key="H4" value="30.453048953517527" />
-      <entry key="D1" value="375.1695509846653" />
-      <entry key="W1" value="4713.314962655914" />
+      <entry key="MS100" value="0.0" />
+      <entry key="MS500" value="0.0" />
+      <entry key="S2" value="6.393690811649765E-109" />
+      <entry key="S5" value="1.0072824371515216E-43" />
+      <entry key="S10" value="5.4854375466139665E-22" />
+      <entry key="S30" value="1.7032033017655966E-7" />
+      <entry key="S60" value="7.415786730227485E-4" />
+      <entry key="M2" value="0.058984474896894665" />
+      <entry key="M5" value="1.075779262960921" />
+      <entry key="M10" value="3.0532257101785834" />
+      <entry key="M15" value="4.382720416532243" />
+      <entry key="M30" value="6.953203557899256" />
+      <entry key="H1" value="12.265872239343853" />
+      <entry key="H2" value="21.5162066440245" />
+      <entry key="H4" value="31.851418290518666" />
+      <entry key="D1" value="375.00897952723244" />
+      <entry key="W1" value="4710.650827386956" />
     </decayedSelected>
     <decayedShown>
-      <entry key="MS100" value="1.0706020520391546E-12" />
-      <entry key="MS500" value="0.00552209836275634" />
-      <entry key="S2" value="0.6361341969011255" />
-      <entry key="S5" value="2.0592121254022366" />
-      <entry key="S10" value="3.3705134386264546" />
-      <entry key="S30" value="6.7883427960974645" />
-      <entry key="S60" value="9.36494007933098" />
-      <entry key="M2" value="11.336385344748631" />
-      <entry key="M5" value="12.83649061265631" />
-      <entry key="M10" value="13.409202150003884" />
-      <entry key="M15" value="13.70193693794113" />
-      <entry key="M30" value="15.856854257562897" />
-      <entry key="H1" value="25.30523390172123" />
-      <entry key="H2" value="42.5833594477723" />
-      <entry key="H4" value="61.423149035643746" />
-      <entry key="D1" value="688.7660727806698" />
-      <entry key="W1" value="8064.884957252606" />
+      <entry key="MS100" value="0.03125" />
+      <entry key="MS500" value="0.5" />
+      <entry key="S2" value="0.8408964152537145" />
+      <entry key="S5" value="0.9330329915368074" />
+      <entry key="S10" value="0.9659363289248456" />
+      <entry key="S30" value="0.9885141890989526" />
+      <entry key="S60" value="0.9950027301791148" />
+      <entry key="M2" value="1.069825510570977" />
+      <entry key="M5" value="2.70180380100396" />
+      <entry key="M10" value="6.29380713081386" />
+      <entry key="M15" value="8.828743854105944" />
+      <entry key="M30" value="13.859487533527737" />
+      <entry key="H1" value="24.28862196913711" />
+      <entry key="H2" value="42.2923344038679" />
+      <entry key="H4" value="62.296842329780404" />
+      <entry key="D1" value="686.9781163929144" />
+      <entry key="W1" value="8059.194900257507" />
     </decayedShown>
   </component>
   <component name="ProblemsViewState">

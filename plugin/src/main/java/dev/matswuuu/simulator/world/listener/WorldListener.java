@@ -10,10 +10,12 @@ import lombok.extern.slf4j.Slf4j;
 import org.bukkit.World;
 import org.bukkit.entity.Player;
 import org.bukkit.event.EventHandler;
+import org.bukkit.event.EventPriority;
 import org.bukkit.event.Listener;
 import org.bukkit.event.player.PlayerChangedWorldEvent;
 import org.bukkit.event.player.PlayerJoinEvent;
 import org.bukkit.event.player.PlayerMoveEvent;
+import ru.cristalix.core.data.event.PlayerDataLoadEvent;
 
 @Slf4j
 public class WorldListener implements Listener {
@@ -54,6 +56,16 @@ public class WorldListener implements Listener {
     public void onModLoaded(ModLoadedEvent event) {
         Player player = event.getPlayer();
         SimulatorPlayer simulatorPlayer = player.getBungeePlayer();
+        if (simulatorPlayer == null) return;
+
+        zoneIntersectionService.sendZones(simulatorPlayer, simulatorPlayer.getCurrentWorld());
+    }
+
+    @EventHandler(priority = EventPriority.MONITOR)
+    public void onPlayerDataLoad(PlayerDataLoadEvent event) {
+        SimulatorPlayer simulatorPlayer = event.getPlayer().getBungeePlayer();
+        if (simulatorPlayer == null || !simulatorPlayer.getModStates().containsValue(true)) return;
+
         zoneIntersectionService.sendZones(simulatorPlayer, simulatorPlayer.getCurrentWorld());
     }
 

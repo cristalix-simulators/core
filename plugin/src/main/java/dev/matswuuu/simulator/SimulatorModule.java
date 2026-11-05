@@ -519,9 +519,6 @@ public abstract class SimulatorModule<T extends ConfigModule> extends AbstractMo
         ITransferService transferService = new TransferService(socketClient);
         coreApi.registerService(ITransferService.class, transferService);
 
-        IModSyncService modSyncService = IModSyncService.register(plugin);
-        modSyncService.registerProvider(new FolderModsProvider(Paths.get("./mods")));
-
         IPermissionService permissionService = coreApi.getService(IPermissionService.class);
         ITabService tabService = coreApi.getService(ITabService.class);
         IPlayerDataService playerDataService = coreApi.getService(IPlayerDataService.class);
