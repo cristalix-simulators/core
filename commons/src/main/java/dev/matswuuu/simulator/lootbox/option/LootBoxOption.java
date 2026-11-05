@@ -1,5 +1,6 @@
 package dev.matswuuu.simulator.lootbox.option;
 
+import com.google.gson.annotations.SerializedName;
 import dev.matswuuu.simulator.TypeRegistry;
 import lombok.Data;
 
@@ -11,12 +12,17 @@ public abstract class LootBoxOption {
         map.put(SpeedRollOption.TYPE, SpeedRollOption.class);
     });
 
+    @SerializedName("id")
     private String id;
+    @SerializedName("modalType")
     private ModalType modalType;
+    @SerializedName("unavailableText")
     private String unavailableText;
 
     public enum ModalType {
+        @SerializedName("ERROR")
         ERROR,
+        @SerializedName("DONATE")
         DONATE
     }
 

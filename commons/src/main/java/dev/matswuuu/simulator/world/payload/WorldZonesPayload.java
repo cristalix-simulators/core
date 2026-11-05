@@ -1,5 +1,6 @@
 package dev.matswuuu.simulator.world.payload;
 
+import com.google.gson.annotations.SerializedName;
 import lombok.AllArgsConstructor;
 import lombok.Data;
 import lombok.NoArgsConstructor;
@@ -20,7 +21,9 @@ public class WorldZonesPayload {
 
     public static final String CHANNEL = "sim:world-zones";
 
+    @SerializedName("worldId")
     private String worldId;
+    @SerializedName("zones")
     private List<ZoneData> zones = new ArrayList<>();
 
 }

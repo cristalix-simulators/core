@@ -1,5 +1,6 @@
 package dev.matswuuu.simulator.aura;
 
+import com.google.gson.annotations.SerializedName;
 import dev.matswuuu.simulator.visual.display.texture.TextureDisplay;
 import lombok.Data;
 import lombok.EqualsAndHashCode;
@@ -12,6 +13,7 @@ public class AuraTextureDisplay extends TextureDisplay {
 
     public static final String TYPE = "aura-texture";
 
+    @SerializedName("name")
     private String name;
 
     @Override

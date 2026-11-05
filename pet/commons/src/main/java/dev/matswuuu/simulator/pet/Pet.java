@@ -1,5 +1,6 @@
 package dev.matswuuu.simulator.pet;
 
+import com.google.gson.annotations.SerializedName;
 import dev.matswuuu.simulator.TypeRegistry;
 import dev.matswuuu.simulator.awakening.Awakened;
 import dev.matswuuu.simulator.game.IdentifiableGameObject;
@@ -22,16 +23,27 @@ public class Pet implements IdentifiableGameObject, HasRarity, HasStats, Awakene
         map.put(TYPE, Pet.class);
     });
 
+    @SerializedName("id")
     private UUID id;
+    @SerializedName("name")
     private String name;
+    @SerializedName("displayName")
     private String displayName;
+    @SerializedName("description")
     private String description;
+    @SerializedName("rarity")
     private Rarity rarity;
+    @SerializedName("rawStats")
     private Set<Stat> rawStats = new LinkedHashSet<>();
+    @SerializedName("modelDisplay")
     private ModelDisplay modelDisplay;
+    @SerializedName("selected")
     private boolean selected;
+    @SerializedName("locked")
     private boolean locked;
+    @SerializedName("awakeningTimes")
     private int awakeningTimes;
+    @SerializedName("baseStatUpgradePercent")
     private double baseStatUpgradePercent;
 
     @Override

@@ -1,5 +1,6 @@
 package dev.matswuuu.simulator.requirement;
 
+import com.google.gson.annotations.SerializedName;
 import dev.matswuuu.simulator.i18n.SimulatorI18n;
 import dev.matswuuu.simulator.number.BigNumber;
 import lombok.Data;
@@ -7,9 +8,13 @@ import lombok.Data;
 @Data
 public class RequirementData {
 
+    @SerializedName("description")
     private RequirementDescription description;
+    @SerializedName("required")
     private BigNumber required;
+    @SerializedName("completed")
     private BigNumber completed;
+    @SerializedName("progress")
     private double progress;
 
     public String getProgressText() {

@@ -1,5 +1,6 @@
 package dev.matswuuu.simulator.stat;
 
+import com.google.gson.annotations.SerializedName;
 import dev.matswuuu.simulator.TypeRegistry;
 import dev.matswuuu.simulator.i18n.SimulatorI18n;
 import dev.matswuuu.simulator.number.BigNumber;
@@ -15,8 +16,11 @@ public abstract class Stat implements Comparable<Stat> {
         map.put(PercentStat.TYPE, PercentStat.class);
     });
 
+    @SerializedName("name")
     private String name;
+    @SerializedName("displayName")
     private String displayName;
+    @SerializedName("textDisplay")
     private TextDisplay textDisplay;
 
     public static BigNumber softCap(BigNumber value, BigNumber cap) {

@@ -110,7 +110,8 @@ public abstract class ShopInfoElement extends Container {
         String price = selectedProduct.getResourcePrice().stream()
                 .map(resource -> resource.formatValue(resource.getValue().multiply(amount)) + " " + resource.getDisplayName())
                 .collect(Collectors.joining(", "));
-        buyButton.setText(SimulatorI18n.of(SimulatorI18n.SHOP_BUY_PRICE, price));
+//        buyButton.setText(SimulatorI18n.of(SimulatorI18n.SHOP_BUY_PRICE, price));
+        buyButton.setText("Купить");
     }
 
 }

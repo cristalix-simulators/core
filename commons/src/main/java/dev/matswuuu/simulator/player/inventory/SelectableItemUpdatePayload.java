@@ -1,5 +1,6 @@
 package dev.matswuuu.simulator.player.inventory;
 
+import com.google.gson.annotations.SerializedName;
 import lombok.AllArgsConstructor;
 import lombok.Data;
 import lombok.NoArgsConstructor;
@@ -11,10 +12,15 @@ import java.util.UUID;
 @Data
 public class SelectableItemUpdatePayload {
 
+    @SerializedName("pageId")
     private String pageId;
+    @SerializedName("itemId")
     private UUID itemId;
+    @SerializedName("itemName")
     private String itemName;
+    @SerializedName("selected")
     private boolean selected;
+    @SerializedName("locked")
     private boolean locked;
 
     public SelectableItemUpdatePayload(String pageId,

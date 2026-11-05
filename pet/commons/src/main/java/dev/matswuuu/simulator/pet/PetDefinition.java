@@ -1,5 +1,6 @@
 package dev.matswuuu.simulator.pet;
 
+import com.google.gson.annotations.SerializedName;
 import dev.matswuuu.simulator.game.GameObject;
 import dev.matswuuu.simulator.game.GameObjectDefinition;
 import dev.matswuuu.simulator.rare.HasRarityDefinition;
@@ -19,16 +20,22 @@ import java.util.List;
 public class PetDefinition implements GameObjectDefinition<Pet>, HasRarityDefinition, HasStatsDefinition {
 
     @NotBlank
+    @SerializedName("name")
     private String name;
     @NotBlank
+    @SerializedName("displayName")
     private String displayName;
     @NotBlank
+    @SerializedName("description")
     private String description;
     @NotNull
+    @SerializedName("modelDisplay")
     private ModelDisplay modelDisplay;
     @NotNull
+    @SerializedName("rarity")
     private Rarity rarity;
     @NotNull
+    @SerializedName("stats")
     private StatRangeSet stats;
 
     @Override

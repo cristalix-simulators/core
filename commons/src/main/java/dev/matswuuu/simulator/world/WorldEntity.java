@@ -1,5 +1,6 @@
 package dev.matswuuu.simulator.world;
 
+import com.google.gson.annotations.SerializedName;
 import dev.matswuuu.simulator.TypeRegistry;
 import dev.matswuuu.simulator.visual.display.Display;
 import lombok.Data;
@@ -12,7 +13,9 @@ public abstract class WorldEntity {
         map.put(LootBoxWorldEntity.TYPE, LootBoxWorldEntity.class);
     });
 
+    @SerializedName("displayName")
     private String displayName;
+    @SerializedName("display")
     private Display display;
 
 }

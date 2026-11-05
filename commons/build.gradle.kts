@@ -8,6 +8,8 @@ java {
 
 dependencies {
     compileOnly(rootProject.libs.jakarta.validation.api)
+    // Only for @SerializedName on the wire DTOs; the mod supplies Gson at runtime.
+    compileOnly("com.google.code.gson:gson:2.14.0")
 
     testImplementation("org.junit.jupiter:junit-jupiter:5.10.2")
     testRuntimeOnly("org.junit.platform:junit-platform-launcher")

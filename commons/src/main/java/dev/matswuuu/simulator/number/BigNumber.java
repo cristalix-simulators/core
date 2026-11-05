@@ -1,5 +1,6 @@
 package dev.matswuuu.simulator.number;
 
+import com.google.gson.annotations.SerializedName;
 import lombok.Getter;
 import lombok.NonNull;
 
@@ -39,7 +40,9 @@ public final class BigNumber implements Comparable<BigNumber> {
 
     public static final BigNumber ZERO = new BigNumber(0);
 
+    @SerializedName("mantissa")
     private final double mantissa;
+    @SerializedName("exponent")
     private final long exponent;
 
     /**

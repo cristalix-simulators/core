@@ -1,5 +1,6 @@
 package dev.matswuuu.simulator.game.resource;
 
+import com.google.gson.annotations.SerializedName;
 import dev.matswuuu.simulator.TypeRegistry;
 import dev.matswuuu.simulator.game.CountableItem;
 import dev.matswuuu.simulator.game.GameObject;
@@ -18,12 +19,19 @@ public class GameResource implements GameObject, CountableItem {
         map.put(TYPE, GameResource.class);
     });
 
+    @SerializedName("name")
     private String name;
+    @SerializedName("displayName")
     private String displayName;
+    @SerializedName("description")
     private String description;
+    @SerializedName("textureDisplay")
     private TextureDisplay textureDisplay;
+    @SerializedName("textDisplay")
     private TextDisplay textDisplay;
+    @SerializedName("shortFormat")
     private boolean shortFormat;
+    @SerializedName("value")
     private BigNumber value;
 
     @Override

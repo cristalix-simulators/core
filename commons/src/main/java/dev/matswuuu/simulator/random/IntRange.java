@@ -1,5 +1,6 @@
 package dev.matswuuu.simulator.random;
 
+import com.google.gson.annotations.SerializedName;
 import lombok.Data;
 
 import java.util.concurrent.ThreadLocalRandom;
@@ -7,7 +8,9 @@ import java.util.concurrent.ThreadLocalRandom;
 @Data
 public class IntRange {
 
+    @SerializedName("min")
     private int min;
+    @SerializedName("max")
     private int max;
 
     public IntRange(int min, int max) {

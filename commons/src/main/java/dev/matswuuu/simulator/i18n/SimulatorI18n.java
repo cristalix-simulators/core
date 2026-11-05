@@ -401,4 +401,16 @@ public final class SimulatorI18n {
     public static final String WORLD_TUTORIAL_INFO = "i18n.simulator.world.tutorial.info";
     public static final String WORLD_TUTORIAL_TELEPORT = "i18n.simulator.world.tutorial.teleport";
 
+    // Model preview
+    public static final String ADMIN_HELP_SPAWN = "i18n.simulator.alien.admin.help.spawn";
+    public static final String ADMIN_HELP_MENU = "i18n.simulator.alien.admin.help.menu";
+    public static final String ADMIN_HELP_TEXTURE = "i18n.simulator.alien.admin.help.texture";
+    public static final String ADMIN_HELP_ANIMATION = "i18n.simulator.alien.admin.help.animation";
+    public static final String ADMIN_HELP_ROTATION = "i18n.simulator.alien.admin.help.rotation";
+    public static final String ADMIN_HELP_BASE_SIZE = "i18n.simulator.alien.admin.help.base_size";
+    public static final String ADMIN_HELP_POS = "i18n.simulator.alien.admin.help.pos";
+    public static final String ADMIN_HELP_SCALE = "i18n.simulator.alien.admin.help.scale";
+    public static final String ADMIN_HELP_INFO = "i18n.simulator.alien.admin.help.info";
+    public static final String ADMIN_HELP_HELP = "i18n.simulator.alien.admin.help.help";
+
 }

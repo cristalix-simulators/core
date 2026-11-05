@@ -1,5 +1,6 @@
 package dev.matswuuu.simulator.visual.display.text;
 
+import com.google.gson.annotations.SerializedName;
 import dev.matswuuu.simulator.visual.display.Display;
 import lombok.Data;
 
@@ -8,7 +9,9 @@ public class TextDisplay implements Display {
 
     public static final String TYPE = "text";
 
+    @SerializedName("text")
     private String text;
+    @SerializedName("font")
     private String font = "default";
 
     public boolean isValid() {

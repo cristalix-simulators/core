@@ -2,6 +2,7 @@ package dev.matswuuu.simulator;
 
 import dev.matswuuu.message.LoggerUtils;
 import dev.matswuuu.message.MessageService;
+import dev.matswuuu.simulator.admin.ModelPreviewer;
 import dev.matswuuu.simulator.awakening.AwakeningManager;
 import dev.matswuuu.simulator.awakening.AwakeningProtectionCatalyst;
 import dev.matswuuu.simulator.awakening.AwakeningTargetData;
@@ -96,6 +97,7 @@ public abstract class SimulatorMod extends Mod {
         AwakeningManager awakeningTargetManager = registerBean(new AwakeningManager());
         WorldDisplayManager worldDisplayManager = registerBean(new WorldDisplayManager());
 
+        registerBean(new ModelPreviewer());
         registerBean(new HudService());
         registerBean(new NotificationService());
         registerBean(new InventoryMenuManager());

@@ -1,5 +1,6 @@
 package dev.matswuuu.simulator.random;
 
+import com.google.gson.annotations.SerializedName;
 import dev.matswuuu.simulator.number.BigNumber;
 import lombok.Data;
 
@@ -8,7 +9,9 @@ import java.util.concurrent.ThreadLocalRandom;
 @Data
 public class BigNumberRange {
 
+    @SerializedName("min")
     private BigNumber min;
+    @SerializedName("max")
     private BigNumber max;
 
     public BigNumberRange(BigNumber min, BigNumber max) {

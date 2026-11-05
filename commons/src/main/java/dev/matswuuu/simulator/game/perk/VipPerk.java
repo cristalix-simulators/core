@@ -1,5 +1,6 @@
 package dev.matswuuu.simulator.game.perk;
 
+import com.google.gson.annotations.SerializedName;
 import dev.matswuuu.simulator.i18n.SimulatorI18n;
 import lombok.Data;
 import lombok.EqualsAndHashCode;
@@ -18,6 +19,7 @@ public class VipPerk extends Perk {
             DateTimeFormatter.ofPattern("yyyy-MM-dd HH:mm");
     public static final String TYPE = "vip-perk";
 
+    @SerializedName("endTime")
     private long endTime;
 
     @Override

@@ -1,5 +1,6 @@
 package dev.matswuuu.simulator.shop;
 
+import com.google.gson.annotations.SerializedName;
 import dev.matswuuu.simulator.game.GameObject;
 import dev.matswuuu.simulator.game.resource.GameResource;
 import dev.matswuuu.simulator.number.BigNumber;
@@ -12,9 +13,13 @@ import java.util.Set;
 @Data
 public class ShopProduct {
 
+    @SerializedName("gameObject")
     private GameObject gameObject;
+    @SerializedName("quantity")
     private BigNumber quantity;
+    @SerializedName("resourcePrice")
     private Set<GameResource> resourcePrice;
+    @SerializedName("limit")
     private BigNumber limit;
 
     @SuppressWarnings("unchecked")

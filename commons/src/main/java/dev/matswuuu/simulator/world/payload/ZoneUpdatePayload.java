@@ -1,5 +1,6 @@
 package dev.matswuuu.simulator.world.payload;
 
+import com.google.gson.annotations.SerializedName;
 import lombok.AllArgsConstructor;
 import lombok.Data;
 import lombok.NoArgsConstructor;
@@ -24,8 +25,11 @@ public class ZoneUpdatePayload {
 
     public static final String CHANNEL = "sim:zone-update";
 
+    @SerializedName("worldId")
     private String worldId;
+    @SerializedName("added")
     private List<ZoneData> added = new ArrayList<>();
+    @SerializedName("removed")
     private List<String> removed = new ArrayList<>();
 
 }

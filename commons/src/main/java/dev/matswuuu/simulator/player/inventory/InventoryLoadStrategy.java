@@ -1,5 +1,6 @@
 package dev.matswuuu.simulator.player.inventory;
 
+import com.google.gson.annotations.SerializedName;
 import lombok.AllArgsConstructor;
 import lombok.Data;
 import lombok.NoArgsConstructor;
@@ -24,6 +25,7 @@ public class InventoryLoadStrategy {
     /**
      * {@code GameObject.REGISTRY} subtypes allowed to load. Empty means every type.
      */
+    @SerializedName("types")
     private Set<String> types;
 
     public static InventoryLoadStrategy all() {

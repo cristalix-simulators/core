@@ -1,5 +1,6 @@
 package dev.matswuuu.simulator.visual.payload;
 
+import com.google.gson.annotations.SerializedName;
 import dev.matswuuu.simulator.visual.VisualObjectData;
 import lombok.AllArgsConstructor;
 import lombok.Data;
@@ -12,6 +13,7 @@ import java.util.Set;
 @Data
 public class AddVisualObjectsPayload {
 
+    @SerializedName("objects")
     private Set<VisualObjectData> objects;
 
 }

@@ -1,5 +1,6 @@
 package dev.matswuuu.simulator.aura;
 
+import com.google.gson.annotations.SerializedName;
 import dev.matswuuu.simulator.game.GameObject;
 import dev.matswuuu.simulator.game.GameObjectDefinition;
 import dev.matswuuu.simulator.rare.HasRarityDefinition;
@@ -18,16 +19,22 @@ import java.util.List;
 public class AuraDefinition implements GameObjectDefinition<Aura>, HasRarityDefinition, HasStatsDefinition {
 
     @NotBlank
+    @SerializedName("name")
     private String name;
     @NotBlank
+    @SerializedName("displayName")
     private String displayName;
     @NotBlank
+    @SerializedName("description")
     private String description;
     @NotNull
+    @SerializedName("textureDisplay")
     private AuraTextureDisplay textureDisplay;
     @NotNull
+    @SerializedName("rarity")
     private Rarity rarity;
     @NotNull
+    @SerializedName("stats")
     private StatRangeSet stats;
 
     @Override
