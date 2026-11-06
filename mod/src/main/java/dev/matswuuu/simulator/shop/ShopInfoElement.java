@@ -13,6 +13,8 @@ import gg.cristalix.enginex.element.layout.type.VerticalLayout;
 import gg.cristalix.enginex.event.element.ButtonLeftActionEvent;
 import gg.cristalix.enginex.math.Relative;
 import gg.cristalix.enginex.math.V3;
+import gg.cristalix.enginex.util.TextUtil;
+import gg.cristalix.i18n.I18n;
 import lombok.Setter;
 
 import java.util.Collection;
@@ -108,10 +110,13 @@ public abstract class ShopInfoElement extends Container {
 
         BigNumber amount = amountInput.getAmount().atLeast(new BigNumber(1));
         String price = selectedProduct.getResourcePrice().stream()
-                .map(resource -> resource.formatValue(resource.getValue().multiply(amount)) + " " + resource.getDisplayName())
+                .map(resource ->
+                        TextUtil.getLocalizedText(resource.getTextDisplay().getText())
+                        + " "
+                        + TextUtil.getLocalizedText(resource.formatValue(resource.getValue().multiply(amount)))
+                )
                 .collect(Collectors.joining(", "));
-//        buyButton.setText(SimulatorI18n.of(SimulatorI18n.SHOP_BUY_PRICE, price));
-        buyButton.setText("Купить");
+        buyButton.setText(SimulatorI18n.of(SimulatorI18n.SHOP_BUY_PRICE, price));
     }
 
 }

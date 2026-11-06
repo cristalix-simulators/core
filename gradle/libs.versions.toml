@@ -12,7 +12,7 @@ enginex = "5.17.12"
 diamondpaper = "1.7.2"
 bukkit-api = "1.21.1"
 wada = "4.20.0"
-wada-addons = "0.0.65"
+wada-addons = "0.0.66"
 
 config = "1.0.0-SNAPSHOT"
 world = "1.0.0-SNAPSHOT"

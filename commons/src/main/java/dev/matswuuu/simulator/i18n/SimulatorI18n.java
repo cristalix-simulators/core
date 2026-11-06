@@ -280,6 +280,13 @@ public final class SimulatorI18n {
     public static final String INVENTORY_MAX_SELECTED_ERROR = "i18n.simulator.inventory.max_selected_error";
     public static final String INVENTORY_MODAL_TITLE = "i18n.simulator.inventory.modal_title";
     public static final String INVENTORY_MODAL_EMPTY = "i18n.simulator.inventory.modal_empty";
+    public static final String INVENTORY_PET_PAGE = "i18n.simulator.inventory.pet_page";
+    public static final String INVENTORY_PET_EMPTY = "i18n.simulator.inventory.pet_empty";
+    public static final String INVENTORY_AURA_PAGE = "i18n.simulator.inventory.aura_page";
+    public static final String INVENTORY_AURA_EMPTY = "i18n.simulator.inventory.aura_empty";
+    public static final String INVENTORY_FOOTER_EQUIP = "i18n.simulator.inventory.footer.equip";
+    public static final String INVENTORY_FOOTER_DELETE = "i18n.simulator.inventory.footer.delete";
+    public static final String INVENTORY_FOOTER_LOCK = "i18n.simulator.inventory.footer.lock";
     public static final String NOTIFICATION_TITLE = "i18n.simulator.notification.title";
     public static final String NOTIFICATION_EMPTY = "i18n.simulator.notification.empty";
     public static final String NOTIFICATION_CLEAR_ALL = "i18n.simulator.notification.clear_all";

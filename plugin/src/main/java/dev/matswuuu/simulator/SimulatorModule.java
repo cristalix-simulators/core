@@ -459,7 +459,7 @@ public abstract class SimulatorModule<T extends ConfigModule> extends AbstractMo
         commanderService.registerCommand(new ItemCommand(
                 gameObjectService, playerService, auraService, petService));
         commanderService.registerCommand(new OpenDonateMenuCommand());
-        commanderService.registerCommand(new RemoteMenuCommand(remoteMenu));
+//        commanderService.registerCommand(new RemoteMenuCommand(remoteMenu));
         commanderService.registerCommand(new GiveFakeBalanceCommand());
         commanderService.registerCommand(new AddResourceCommand());
         commanderService.registerCommand(new OpenWorldTeleportMenuCommand(teleportWorldMenu));
