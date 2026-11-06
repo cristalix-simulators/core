@@ -12,6 +12,8 @@ import dev.matswuuu.simulator.util.CooldownUtils;
 import dev.matswuuu.simulator.visual.tutorial.ClickTutorialButtonPayload;
 import dev.matswuuu.simulator.visual.tutorial.TutorialButton;
 import dev.xdark.clientapi.event.input.MousePress;
+import dev.xdark.clientapi.gui.Screen;
+import dev.xdark.clientapi.gui.ingame.ChatScreen;
 import gg.cristalix.enginex.Enginex;
 import gg.cristalix.enginex.element.AbstractElement;
 import gg.cristalix.enginex.event.input.MouseLeftReleaseEvent;
@@ -60,7 +62,8 @@ public class HudService implements Bean {
         Enginex.getMinecraft().execute(() -> Overlay.add(topHud, mainHud));
 
         Enginex.registerEvent(MousePress.class, event -> {
-            if (Enginex.getScreen() != null) return;
+            Screen screen = Enginex.getScreen();
+            if (screen != null && !(screen instanceof ChatScreen)) return;
             if (!event.getState()) return;
             if (event.getButton() != 0) return;
 

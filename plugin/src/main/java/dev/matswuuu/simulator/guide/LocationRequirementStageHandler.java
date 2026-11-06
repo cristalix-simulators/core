@@ -2,9 +2,11 @@ package dev.matswuuu.simulator.guide;
 
 import dev.matswuuu.simulator.guide.config.GuideRequirement;
 import dev.matswuuu.simulator.guide.config.GuideStage;
+import dev.matswuuu.simulator.player.SimulatorPlayerSettings;
 import dev.matswuuu.simulator.requirement.config.LocationRequirement;
 import dev.matswuuu.simulator.player.SimulatorPlayer;
 import dev.matswuuu.simulator.requirement.config.Requirement;
+import dev.matswuuu.simulator.settings.UpdateSettingsHandler;
 import gg.cristalix.wada.Wada;
 import gg.cristalix.wada.color.palette.Palette;
 import gg.cristalix.wada.component.patharrow.data.PathArrow;
@@ -16,9 +18,16 @@ import org.bukkit.entity.Player;
 
 import java.util.*;
 
-public class LocationRequirementStageHandler implements GuideStageHandler<SimulatorPlayer> {
+/**
+ * Shows the path arrow, marker and waypoint arrow of the current location requirement. They are drawn by the Wada
+ * mod, so they are not sent at all while the player hides hints, and come back once hints are shown again.
+ */
+public class LocationRequirementStageHandler implements
+        GuideStageHandler<SimulatorPlayer>,
+        UpdateSettingsHandler<SimulatorPlayer, SimulatorPlayerSettings> {
 
     private final Map<UUID, StageVisuals> visualsByPlayer = new HashMap<>();
+    private final Map<UUID, CurrentRequirement> requirementsByPlayer = new HashMap<>();
     private final Map<Class<?>, TargetProvider<?>> targetProviders = new HashMap<>();
 
     public <T extends LocationRequirement> void registerTargetProvider(Class<T> requirementType,
@@ -29,13 +38,66 @@ public class LocationRequirementStageHandler implements GuideStageHandler<Simula
     @Override
     public void onRequirementStarted(SimulatorPlayer simulatorPlayer, GuideStage stage, GuideRequirement guideRequirement) {
         clearVisuals(simulatorPlayer);
+        requirementsByPlayer.remove(simulatorPlayer.getId());
 
-        Requirement requirement = guideRequirement.getRequirement();
-        if (!(requirement instanceof LocationRequirement locationRequirement)) {
+        if (!(guideRequirement.getRequirement() instanceof LocationRequirement)) {
             return;
         }
 
+        CurrentRequirement current = new CurrentRequirement(stage, guideRequirement);
+        requirementsByPlayer.put(simulatorPlayer.getId(), current);
+        if (!isHintsHidden(simulatorPlayer.getSettings())) {
+            showVisuals(simulatorPlayer, current);
+        }
+    }
+
+    @Override
+    public void onRequirementFinished(SimulatorPlayer simulatorPlayer, GuideStage stage, GuideRequirement requirement) {
+        clearVisuals(simulatorPlayer);
+        requirementsByPlayer.remove(simulatorPlayer.getId());
+    }
+
+    @Override
+    public void onStageFinished(SimulatorPlayer simulatorPlayer, GuideStage stage) {
+        clearVisuals(simulatorPlayer);
+        requirementsByPlayer.remove(simulatorPlayer.getId());
+    }
+
+    @Override
+    public void onPlayerQuit(SimulatorPlayer simulatorPlayer) {
+        visualsByPlayer.remove(simulatorPlayer.getId());
+        requirementsByPlayer.remove(simulatorPlayer.getId());
+    }
+
+    @Override
+    public boolean shouldUpdate(SimulatorPlayer simulatorPlayer,
+                                SimulatorPlayerSettings oldSettings,
+                                SimulatorPlayerSettings currentSettings) {
+        return isHintsHidden(oldSettings) != isHintsHidden(currentSettings);
+    }
+
+    @Override
+    public void onUpdate(SimulatorPlayer simulatorPlayer, SimulatorPlayerSettings settings) {
+        clearVisuals(simulatorPlayer);
+        if (isHintsHidden(settings)) {
+            return;
+        }
+
+        CurrentRequirement current = requirementsByPlayer.get(simulatorPlayer.getId());
+        if (current != null) {
+            showVisuals(simulatorPlayer, current);
+        }
+    }
+
+    private void showVisuals(SimulatorPlayer simulatorPlayer, CurrentRequirement current) {
         Player player = simulatorPlayer.getPlayer();
+        if (player == null) {
+            return;
+        }
+
+        GuideStage stage = current.stage();
+        Requirement requirement = current.requirement().getRequirement();
+        LocationRequirement locationRequirement = (LocationRequirement) requirement;
         StageVisuals visuals = new StageVisuals();
         Location target = getTargetLocation(requirement, locationRequirement);
         if (locationRequirement.isShowPathArrow()) {
@@ -68,19 +130,8 @@ public class LocationRequirementStageHandler implements GuideStageHandler<Simula
         visualsByPlayer.put(simulatorPlayer.getId(), visuals);
     }
 
-    @Override
-    public void onRequirementFinished(SimulatorPlayer simulatorPlayer, GuideStage stage, GuideRequirement requirement) {
-        clearVisuals(simulatorPlayer);
-    }
-
-    @Override
-    public void onStageFinished(SimulatorPlayer simulatorPlayer, GuideStage stage) {
-        clearVisuals(simulatorPlayer);
-    }
-
-    @Override
-    public void onPlayerQuit(SimulatorPlayer simulatorPlayer) {
-        visualsByPlayer.remove(simulatorPlayer.getId());
+    private static boolean isHintsHidden(SimulatorPlayerSettings settings) {
+        return settings != null && settings.isHideHints();
     }
 
     @SuppressWarnings({"unchecked"})
@@ -114,6 +165,9 @@ public class LocationRequirementStageHandler implements GuideStageHandler<Simula
         for (WaypointArrow waypointArrow : visuals.getWaypointArrows()) {
             Wada.get().getWaypointArrowManager().remove(waypointArrow, player);
         }
+    }
+
+    private record CurrentRequirement(GuideStage stage, GuideRequirement requirement) {
     }
 
     @Getter

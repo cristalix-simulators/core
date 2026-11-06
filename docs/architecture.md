@@ -148,8 +148,12 @@ This pattern is used by aura creation and should be reused for future collectibl
 ### Player Model and Persistence
 
 `PlayerSettingsDocument` persists `SimulatorPlayerSettings`, including the visual
-toggles `hideDecorativeBlocks`, `hideDecorativeNpc` and `disableNpcModel`, the
-`Hide` modes for auras and pets, and the speed multiplier. The server reads the
+toggles `hideDecorativeBlocks`, `hideDecorativeNpc`, `disableNpcModel` and
+`hideHints`, the `Hide` modes for auras and pets, and the speed multiplier.
+`hideHints` is applied by the client `TutorialService` (server hints are kept and
+re-shown when the toggle is turned off, local `TutorialSequence`s do not start) and
+by `LocationRequirementStageHandler`, which withholds the Wada-drawn guide path
+arrow, marker and waypoint arrow. The server reads the
 document back into a fresh settings object on player load (`read`) and writes
 runtime state back on save (`write`). `SimulatorPlayerSettings` is the shared
 commons contract; the client edits it through the inventory `SettingsPage` and

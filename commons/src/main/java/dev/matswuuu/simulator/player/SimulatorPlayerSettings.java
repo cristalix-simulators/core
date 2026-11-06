@@ -25,6 +25,13 @@ public class SimulatorPlayerSettings {
      */
     @SerializedName("disableNpcModel")
     private boolean disableNpcModel;
+
+    /**
+     * Hides every visual hint on the client: tutorial hints, world hints and guide
+     * path arrows, markers and waypoint arrows. Visual only, guide progress is untouched.
+     */
+    @SerializedName("hideHints")
+    private boolean hideHints;
     @SerializedName("auras")
     private Hide auras = Hide.NONE;
     @SerializedName("pets")

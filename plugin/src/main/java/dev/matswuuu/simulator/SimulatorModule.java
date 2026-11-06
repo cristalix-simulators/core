@@ -748,6 +748,7 @@ public abstract class SimulatorModule<T extends ConfigModule> extends AbstractMo
         settingsService.registerUpdateHandler(decorativeBlockService);
         settingsService.registerUpdateHandler(new HideDecorativeNpcUpdateSettingsHandler());
         settingsService.registerUpdateHandler(new DisableNpcModelUpdateSettingsHandler());
+        settingsService.registerUpdateHandler(locationStageHandler);
 
         this.playerStatisticsService = new PlayerStatisticsService();
         Bukkit.getScheduler().runTaskTimer(plugin, () -> playerStatisticsService.updatePlaytime(1000), 0, 20);

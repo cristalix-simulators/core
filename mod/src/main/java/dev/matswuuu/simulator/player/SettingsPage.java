@@ -160,6 +160,11 @@ public abstract class SettingsPage<T extends SimulatorPlayerSettings> extends In
                         toggle(settings.isDisableNpcModel(), this.settings::setDisableNpcModel))
         ));
 
+        rows.add(group(SimulatorI18n.of(SimulatorI18n.SETTINGS_GUIDE),
+                row(SimulatorI18n.of(SimulatorI18n.SETTINGS_HIDE_HINTS),
+                        toggle(settings.isHideHints(), this.settings::setHideHints))
+        ));
+
         return rows;
     }
 

@@ -62,10 +62,19 @@ public class TutorialSequence {
         return currentIndex >= 0 ? hints.get(currentIndex) : null;
     }
 
+    /**
+     * Hides the shown hint and drops the progress, so the sequence does not resume on the next click.
+     */
+    public void stop() {
+        hideAll();
+        single = false;
+        currentIndex = -1;
+    }
+
     public void next(int index) {
         hideAll();
 
-        if (single) {
+        if (single || isHintsHidden()) {
             single = false;
             currentIndex = -1;
             return;
@@ -78,10 +87,14 @@ public class TutorialSequence {
         }
 
         CooldownUtils.execute("tutorial-sequence-" + id, () -> {
+            if (isHintsHidden()) {
+                currentIndex = -1;
+                return;
+            }
+
             currentIndex++;
             TutorialHint next = hints.get(currentIndex);
-            next.setActive(true);
-            next.start();
+            activate(next);
         }, 100);
     }
 
@@ -118,14 +131,26 @@ public class TutorialSequence {
      * advancing to the following hint, and the sequence is not marked as read.
      */
     public void show(String hintKey) {
+        if (isHintsHidden()) return;
+
         getHint(hintKey).ifPresent(hint -> {
             hideAll();
             replay = false;
             single = true;
             currentIndex = hints.indexOf(hint);
-            hint.setActive(true);
-            hint.start();
+            activate(hint);
         });
+    }
+
+    private void activate(TutorialHint hint) {
+        TutorialService.get().trackSequence(this);
+        hint.setActive(true);
+        hint.start();
+    }
+
+    private static boolean isHintsHidden() {
+        TutorialService service = TutorialService.get();
+        return service != null && service.isHintsHidden();
     }
 
     /**

@@ -307,6 +307,8 @@ public final class SimulatorI18n {
     public static final String SETTINGS_HIDE_DECORATIVE_BLOCKS = "i18n.simulator.settings.hide_decorative_blocks";
     public static final String SETTINGS_HIDE_DECORATIVE_NPC = "i18n.simulator.settings.hide_decorative_npc";
     public static final String SETTINGS_DISABLE_NPC_MODEL = "i18n.simulator.settings.disable_npc_model";
+    public static final String SETTINGS_GUIDE = "i18n.simulator.settings.guide";
+    public static final String SETTINGS_HIDE_HINTS = "i18n.simulator.settings.hide_hints";
     public static final String MENU_BATTLE_PASS = "i18n.simulator.menu.battle_pass";
     public static final String PLAYER_BOOSTER_TITLE = "i18n.simulator.player.booster_title";
     public static final String PLAYER_BOOSTER_COUNT = "i18n.simulator.player.booster_count";

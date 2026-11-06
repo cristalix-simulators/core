@@ -7,6 +7,7 @@ import dev.matswuuu.message.MessageService;
 import dev.matswuuu.simulator.Bean;
 import dev.matswuuu.simulator.SimulatorMod;
 import dev.matswuuu.simulator.i18n.SimulatorI18n;
+import dev.matswuuu.simulator.player.SimulatorPlayerSettings;
 import dev.matswuuu.simulator.tutorial.handler.TutorialHintHandler;
 import dev.matswuuu.simulator.tutorial.handler.WorldTutorialHintHandler;
 import dev.matswuuu.simulator.tutorial.hint.HintData;
@@ -21,16 +22,24 @@ import gg.cristalix.enginex.event.element.ButtonLeftActionEvent;
 import gg.cristalix.enginex.math.Relative;
 import gg.cristalix.enginex.math.V3;
 
+import java.util.ArrayList;
+import java.util.Collections;
 import java.util.HashMap;
 import java.util.HashSet;
+import java.util.LinkedHashSet;
+import java.util.List;
 import java.util.Map;
 import java.util.Set;
+import java.util.WeakHashMap;
 
 public class TutorialService implements Bean {
 
     private static TutorialService INSTANCE;
     private final Set<String> readTutorials = new HashSet<>();
     private final Map<String, TutorialHintHandler<?>> hintHandlers = new HashMap<>();
+    private final Set<HintData> shownHints = new LinkedHashSet<>();
+    private final Set<TutorialSequence> sequences = Collections.newSetFromMap(new WeakHashMap<>());
+    private boolean hintsHidden;
 
     public TutorialService() {
         INSTANCE = this;
@@ -44,13 +53,15 @@ public class TutorialService implements Bean {
     public void init() {
         MessageService.registerListener(
                 ShowTutorialHintPayload.class, ShowTutorialHintPayload.SHOW,
-                payload -> payload.getHints()
-                        .forEach(hint -> getHintHandler(hint.getHandlerId()).showHint(hint))
+                payload -> payload.getHints().forEach(this::showHint)
         );
         MessageService.registerListener(
                 ShowTutorialHintPayload.class, ShowTutorialHintPayload.REMOVE,
-                payload -> payload.getHints()
-                        .forEach(hint -> getHintHandler(hint.getHandlerId()).removeHint(hint))
+                payload -> payload.getHints().forEach(this::removeHint)
+        );
+        MessageService.registerListener(
+                SimulatorPlayerSettings.class, "sim:ref-settings",
+                settings -> setHintsHidden(settings.isHideHints())
         );
 
         JsonObject data = SimulatorMod.get().getData();
@@ -132,6 +143,45 @@ public class TutorialService implements Bean {
 
     public boolean hasRead(String topicId) {
         return readTutorials.contains(topicId);
+    }
+
+    public boolean isHintsHidden() {
+        return hintsHidden;
+    }
+
+    /**
+     * Remembers a sequence that has shown a hint, so it can be stopped when hints get hidden.
+     */
+    public void trackSequence(TutorialSequence sequence) {
+        sequences.add(sequence);
+    }
+
+    private void showHint(HintData hint) {
+        shownHints.add(hint);
+        if (!hintsHidden) {
+            getHintHandler(hint.getHandlerId()).showHint(hint);
+        }
+    }
+
+    private void removeHint(HintData hint) {
+        shownHints.remove(hint);
+        getHintHandler(hint.getHandlerId()).removeHint(hint);
+    }
+
+    /**
+     * Server hints keep being tracked while hidden, so they come back once hints are shown again.
+     */
+    private void setHintsHidden(boolean hidden) {
+        if (hintsHidden == hidden) return;
+        hintsHidden = hidden;
+
+        List<HintData> hints = new ArrayList<>(shownHints);
+        if (hidden) {
+            hints.forEach(hint -> getHintHandler(hint.getHandlerId()).removeHint(hint));
+            new ArrayList<>(sequences).forEach(TutorialSequence::stop);
+        } else {
+            hints.forEach(hint -> getHintHandler(hint.getHandlerId()).showHint(hint));
+        }
     }
 
     public void registerHintHandler(String id, TutorialHintHandler<?> hintHandler) {
