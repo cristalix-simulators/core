@@ -7,6 +7,7 @@ import dev.matswuuu.message.JsonUtils;
 import dev.matswuuu.message.MessageService;
 import dev.matswuuu.simulator.Bean;
 import dev.matswuuu.simulator.SimulatorMod;
+import dev.matswuuu.simulator.i18n.SimulatorI18n;
 import dev.xdark.clientapi.event.lifecycle.GameTickPre;
 import gg.cristalix.enginex.Enginex;
 import gg.cristalix.enginex.animation.Animation;
@@ -151,7 +152,10 @@ public class NotificationService implements Bean {
             NotificationElement existing = findSimilarNotification(notification.getMessage());
             if (existing != null) {
                 existing.incrementRepeatCount();
-                String updatedMessage = TextUtil.getLocalizedText(notification.getMessage()) + " §7(x" + existing.getRepeatCount() + ")";
+                String updatedMessage = TextUtil.getLocalizedText(SimulatorI18n.of(
+                        SimulatorI18n.NOTIFICATION_REPEATED,
+                        notification.getMessage(),
+                        existing.getRepeatCount()));
                 existing.rebuildWithMessage(updatedMessage);
                 existing.resetRemoveTime();
                 return;

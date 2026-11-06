@@ -289,6 +289,7 @@ public final class SimulatorI18n {
     public static final String INVENTORY_FOOTER_LOCK = "i18n.simulator.inventory.footer.lock";
     public static final String NOTIFICATION_TITLE = "i18n.simulator.notification.title";
     public static final String NOTIFICATION_EMPTY = "i18n.simulator.notification.empty";
+    public static final String NOTIFICATION_REPEATED = "i18n.simulator.notification.repeated";
     public static final String NOTIFICATION_CLEAR_ALL = "i18n.simulator.notification.clear_all";
     public static final String NOTIFICATION_MSK_DATE = "i18n.simulator.notification.msk_date";
     public static final String NOTIFICATION_HIDE_PLAYERS_ENABLED = "i18n.simulator.notification.hide_players_enabled";
