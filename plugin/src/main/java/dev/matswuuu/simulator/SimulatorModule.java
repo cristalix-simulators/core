@@ -245,6 +245,8 @@ import ru.cristalix.core.CoreApi;
 import ru.cristalix.core.account.IAccountService;
 import ru.cristalix.core.chat.IChatService;
 import ru.cristalix.core.commander.IBukkitCommanderService;
+import ru.cristalix.core.cdncache.CdnCacheService;
+import ru.cristalix.core.cdncache.ICdnCacheService;
 import ru.cristalix.core.coupons.CouponsService;
 import ru.cristalix.core.coupons.ICouponsService;
 import ru.cristalix.core.data.IPlayerDataService;
@@ -518,6 +520,8 @@ public abstract class SimulatorModule<T extends ConfigModule> extends AbstractMo
         coreApi.registerService(ICouponsService.class, couponsService);
         ITransferService transferService = new TransferService(socketClient);
         coreApi.registerService(ITransferService.class, transferService);
+        ICdnCacheService cdnCacheService = new CdnCacheService(socketClient);
+        coreApi.registerService(ICdnCacheService.class, cdnCacheService);
 
         IPermissionService permissionService = coreApi.getService(IPermissionService.class);
         ITabService tabService = coreApi.getService(ITabService.class);
@@ -564,7 +568,7 @@ public abstract class SimulatorModule<T extends ConfigModule> extends AbstractMo
         configModule.getWadaConfigModule().init(locationProvider, Wada.get());
         configModule.getWadaAddonsConfigModule().init(WadaAddons.get());
 
-        this.resourcePackService = new ResourcePackService(executor, configModule.getResourcePackConfig());
+        this.resourcePackService = new ResourcePackService(executor, cdnCacheService, configModule.getResourcePackConfig());
         this.permissionService = new PermissionService(configModule.getPermissionConfig());
         this.whitelistService = new WhitelistService(configModule.getWhitelistConfig(), permissionService);
         this.donateService = new DonateService(invoiceService, couponsService, configModule.getDonateConfig());

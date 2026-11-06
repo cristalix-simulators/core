@@ -14,10 +14,8 @@ val publishedModules = listOf(
     "event-plugin",
     "aura:aura-commons",
     "aura:aura-mod",
-//    "aura:aura-plugin",
     "pet:pet-commons",
-    "pet:pet-mod",
-//    "pet:pet-plugin",
+    "pet:pet-mod"
 )
 
 allprojects {
