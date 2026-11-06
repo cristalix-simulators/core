@@ -28,8 +28,6 @@ import java.util.function.Function;
 
 public class LootBoxMenu extends AbstractMenu {
 
-    private static final String TUTORIAL_ID = "loot-box-menu";
-
     @Getter
     private LootBox lootBox;
     @Getter

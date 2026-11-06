@@ -149,7 +149,7 @@ public class DonateModal extends AbstractModal {
                         double discount,
                         int playerBalance,
                         Display display) {
-        this.displayName = displayName;
+        this.displayName = TextUtil.getLocalizedText(displayName);
         this.price = price;
         this.discount = discount;
         this.playerBalance = playerBalance;

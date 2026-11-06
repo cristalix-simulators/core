@@ -5,6 +5,7 @@ import dev.matswuuu.simulator.lootbox.option.LootBoxOption;
 import dev.matswuuu.simulator.lootbox.option.MultipleOpenOption;
 import dev.matswuuu.simulator.lootbox.option.SpeedRollOption;
 import dev.matswuuu.simulator.tutorial.hint.UIHintElement;
+import gg.cristalix.enginex.element.AbstractElement;
 import gg.cristalix.enginex.element.layout.type.HorizontalLayout;
 import gg.cristalix.enginex.element.layout.type.VerticalLayout;
 import gg.cristalix.enginex.element.selector.Switcher;
@@ -23,8 +24,8 @@ public class SettingsElement extends VerticalLayout {
 
     public SettingsElement(LootBoxMenu menu) {
         this.menu = menu;
-        UIHintElement countSwitcher = getCountSwitcher(menu);
-        UIHintElement speedSwitcher = getSpeedSwitcher(menu);
+        AbstractElement<?> countSwitcher = getCountSwitcher(menu);
+        AbstractElement<?> speedSwitcher = getSpeedSwitcher(menu);
 
         HorizontalLayout switcherLayout = new HorizontalLayout()
                 .setSpacing(10)
@@ -50,7 +51,7 @@ public class SettingsElement extends VerticalLayout {
         }
     }
 
-    private UIHintElement getCountSwitcher(LootBoxMenu menu) {
+    private AbstractElement<?> getCountSwitcher(LootBoxMenu menu) {
         LootBoxSettings settings = menu.getLootBox().getSettings();
 
         List<MultipleOpenOption> options = settings.getOptions(MultipleOpenOption.class);
@@ -76,15 +77,10 @@ public class SettingsElement extends VerticalLayout {
         });
         resizeElements(countSwitcher);
 
-        UIHintElement tutorialHint = new UIHintElement("count", countSwitcher)
-                .setText(SimulatorI18n.of(SimulatorI18n.LOOTBOX_TUTORIAL_COUNT))
-                .setTextOriginAndAlign(Relative.RIGHT, Relative.LEFT);
-        menu.getInfoSequence().addHint(tutorialHint);
-
-        return tutorialHint;
+        return countSwitcher;
     }
 
-    private UIHintElement getSpeedSwitcher(LootBoxMenu menu) {
+    private AbstractElement<?> getSpeedSwitcher(LootBoxMenu menu) {
         LootBoxSettings settings = menu.getLootBox().getSettings();
 
         List<SpeedRollOption> options = settings.getOptions(SpeedRollOption.class);
@@ -110,12 +106,7 @@ public class SettingsElement extends VerticalLayout {
         });
         resizeElements(speedSwitcher);
 
-        UIHintElement tutorialHint = new UIHintElement("speed", speedSwitcher)
-                .setText(SimulatorI18n.LOOTBOX_TUTORIAL_SPEED)
-                .setTextOriginAndAlign(Relative.LEFT, Relative.RIGHT);
-        menu.getInfoSequence().addHint(tutorialHint);
-
-        return tutorialHint;
+        return speedSwitcher;
     }
 
     public SettingsElement setActiveInstant(boolean active) {

@@ -31,7 +31,7 @@ public class DonateCurrencyAdapter implements LootBoxCurrencyAdapter {
         donateProduct.setPrice(price);
         donateProduct.setCategory(TransactionCategory.LOOT_BOX);
         donateProduct.setAllowBonuses(true);
-        donateProduct.setHumanDescription(SimulatorI18n.of(SimulatorI18n.LOOTBOX_CASE_DESCRIPTION, lootBox.getSettings().getTitle()));
+        donateProduct.setHumanDescription(lootBox.getSettings().getTitle());
         donateProduct.setLimit(-1);
         donateService.registerProduct(donateProduct);
     }
