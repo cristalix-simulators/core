@@ -5,6 +5,7 @@ import lombok.Getter;
 import lombok.extern.slf4j.Slf4j;
 import net.minecraft.server.v1_12_R1.MinecraftServer;
 import org.apache.commons.codec.digest.DigestUtils;
+import org.apache.commons.io.FileUtils;
 import org.apache.commons.lang3.StringUtils;
 import org.bukkit.Bukkit;
 import org.bukkit.entity.Player;
@@ -12,8 +13,17 @@ import org.eclipse.jgit.api.Git;
 import org.eclipse.jgit.api.LsRemoteCommand;
 import org.eclipse.jgit.api.errors.GitAPIException;
 import org.eclipse.jgit.lib.Constants;
+import org.eclipse.jgit.lib.NullProgressMonitor;
 import org.eclipse.jgit.lib.ObjectId;
 import org.eclipse.jgit.lib.Ref;
+import org.eclipse.jgit.revwalk.RevCommit;
+import org.eclipse.jgit.revwalk.RevWalk;
+import org.eclipse.jgit.transport.CredentialsProvider;
+import org.eclipse.jgit.transport.FetchResult;
+import org.eclipse.jgit.transport.FilterSpec;
+import org.eclipse.jgit.transport.RefSpec;
+import org.eclipse.jgit.transport.Transport;
+import org.eclipse.jgit.transport.URIish;
 import org.eclipse.jgit.transport.UsernamePasswordCredentialsProvider;
 import ru.cristalix.core.SimpleResult;
 import ru.cristalix.core.cdncache.ICdnCacheService;
@@ -21,10 +31,15 @@ import ru.cristalix.core.cdncache.ICdnCacheService;
 import java.io.IOException;
 import java.io.InputStream;
 import java.net.URI;
+import java.net.URISyntaxException;
 import java.net.http.HttpClient;
 import java.net.http.HttpRequest;
 import java.net.http.HttpResponse;
+import java.nio.file.Files;
+import java.nio.file.Path;
 import java.time.Duration;
+import java.util.ArrayList;
+import java.util.List;
 import java.util.Map;
 import java.util.concurrent.CompletableFuture;
 import java.util.concurrent.ScheduledExecutorService;
@@ -64,54 +79,77 @@ public class ResourcePackService {
     private void init(ResourcePackConfig config) {
         int currentGeneration = generation.incrementAndGet();
         executor.submit(() -> {
-            String url;
+            List<String> urls;
             try {
-                url = resolveUrl(config);
+                urls = resolveUrls(config);
             } catch (Exception e) {
                 log.error("Failed to resolve resource pack URL.", e);
                 return;
             }
 
-            if (StringUtils.isBlank(url)) {
+            if (urls.isEmpty()) {
                 log.warn("Resource pack URL is not configured.");
                 return;
             }
 
-            load(url, currentGeneration, 1);
+            load(urls, currentGeneration, 1);
         });
     }
 
-    private void load(String url, int loadGeneration, int attempt) {
+    /**
+     * Tries {@code urls} in order and uses the first one that downloads. When none of them
+     * download, purges their CDN cache and retries.
+     */
+    private void load(List<String> urls, int loadGeneration, int attempt) {
         if (loadGeneration != generation.get()) return;
 
-        try {
-            log.info("Downloading resource pack. url={}, attempt={}", url, attempt);
-            String hash = downloadHash(url);
-            if (loadGeneration != generation.get()) return;
+        HttpStatusException lastError = null;
+        for (String url : urls) {
+            try {
+                log.info("Downloading resource pack. url={}, attempt={}", url, attempt);
+                String hash = downloadHash(url);
+                if (loadGeneration != generation.get()) return;
 
-            resolvedPack = new ResolvedPack(url, hash);
-            log.info("Downloaded resource pack. url={}, hash={}", url, hash);
+                resolvedPack = new ResolvedPack(url, hash);
+                log.info("Downloaded resource pack. url={}, hash={}", url, hash);
 
-            MinecraftServer.SERVER.postToMainThread(() ->
-                    Bukkit.getOnlinePlayers().forEach(this::setResourcePack));
-        } catch (HttpStatusException e) {
-            if (attempt >= MAX_DOWNLOAD_ATTEMPTS) {
-                log.error("Failed to load resource pack. url={}, status={}, attempt={}", url, e.getStatusCode(), attempt, e);
+                MinecraftServer.SERVER.postToMainThread(() ->
+                        Bukkit.getOnlinePlayers().forEach(this::setResourcePack));
+                return;
+            } catch (HttpStatusException e) {
+                lastError = e;
+                log.warn("Failed to download resource pack. url={}, status={}, attempt={}",
+                        url, e.getStatusCode(), attempt);
+            } catch (InterruptedException e) {
+                Thread.currentThread().interrupt();
+                log.error("Interrupted while loading resource pack. url={}", url, e);
+                return;
+            } catch (Exception e) {
+                log.error("Failed to load resource pack. url={}", url, e);
                 return;
             }
-
-            log.warn("Failed to download resource pack, purging CDN cache. url={}, status={}, attempt={}",
-                    url, e.getStatusCode(), attempt);
-            purgeAndRetry(url, loadGeneration, attempt);
-        } catch (InterruptedException e) {
-            Thread.currentThread().interrupt();
-            log.error("Interrupted while loading resource pack. url={}", url, e);
-        } catch (Exception e) {
-            log.error("Failed to load resource pack. url={}", url, e);
         }
+
+        if (attempt >= MAX_DOWNLOAD_ATTEMPTS) {
+            log.error("Failed to load resource pack. urls={}, attempt={}", urls, attempt, lastError);
+            return;
+        }
+
+        log.warn("Failed to download resource pack, purging CDN cache. urls={}, attempt={}", urls, attempt);
+        purgeAndRetry(urls, loadGeneration, attempt);
     }
 
-    private void purgeAndRetry(String url, int loadGeneration, int attempt) {
+    private void purgeAndRetry(List<String> urls, int loadGeneration, int attempt) {
+        CompletableFuture<?>[] purges = urls.stream()
+                .map(this::purge)
+                .toArray(CompletableFuture[]::new);
+
+        CompletableFuture.allOf(purges).whenComplete((ignored, error) ->
+                executor.schedule(() -> load(urls, loadGeneration, attempt + 1),
+                        RETRY_DELAY.toMillis(), TimeUnit.MILLISECONDS));
+    }
+
+    private CompletableFuture<Void> purge(String url) {
         CompletableFuture<SimpleResult> purge;
         try {
             purge = cdnCacheService.purge(url);
@@ -119,8 +157,8 @@ public class ResourcePackService {
             purge = CompletableFuture.failedFuture(e);
         }
 
-        purge.orTimeout(PURGE_TIMEOUT.toMillis(), TimeUnit.MILLISECONDS)
-                .whenComplete((result, error) -> {
+        return purge.orTimeout(PURGE_TIMEOUT.toMillis(), TimeUnit.MILLISECONDS)
+                .handle((result, error) -> {
                     if (error != null) {
                         log.error("Failed to purge resource pack CDN cache. url={}", url, error);
                     } else if (result == null || !result.isSuccess()) {
@@ -129,21 +167,25 @@ public class ResourcePackService {
                     } else {
                         log.info("Resource pack CDN cache purge accepted. url={}, retryDelay={}", url, RETRY_DELAY);
                     }
-
-                    executor.schedule(() -> load(url, loadGeneration, attempt + 1),
-                            RETRY_DELAY.toMillis(), TimeUnit.MILLISECONDS);
+                    return null;
                 });
     }
 
-    private String resolveUrl(ResourcePackConfig config) throws GitAPIException {
+    private List<String> resolveUrls(ResourcePackConfig config) throws GitAPIException, IOException, URISyntaxException {
         String url = config.getUrl();
-        if (StringUtils.isNotBlank(url)) return url;
+        if (StringUtils.isNotBlank(url)) return List.of(url);
 
         String template = config.getAutoRpUrl();
-        if (StringUtils.isBlank(template) || StringUtils.isBlank(config.getAssetsGitUrl())) return null;
+        if (StringUtils.isBlank(template) || StringUtils.isBlank(config.getAssetsGitUrl())) return List.of();
 
-        String commit = fetchLatestCommit(config);
-        return template.replace(COMMIT_PLACEHOLDER, commit);
+        int commitCount = Math.max(1, config.getAssetsCommitCount());
+        List<String> commits = commitCount == 1
+                ? List.of(fetchLatestCommit(config))
+                : fetchLatestCommits(config, commitCount);
+
+        return commits.stream()
+                .map(commit -> template.replace(COMMIT_PLACEHOLDER, commit))
+                .toList();
     }
 
     private String fetchLatestCommit(ResourcePackConfig config) throws GitAPIException {
@@ -155,14 +197,8 @@ public class ResourcePackService {
                 .setHeads(true)
                 .setTimeout(GIT_TIMEOUT_SECONDS);
 
-        String username = config.getAssetsGitUsername();
-        String password = config.getAssetsGitPassword();
-        if (StringUtils.isNotBlank(username) || StringUtils.isNotBlank(password)) {
-            command.setCredentialsProvider(new UsernamePasswordCredentialsProvider(
-                    StringUtils.defaultString(username),
-                    StringUtils.defaultString(password)
-            ));
-        }
+        CredentialsProvider credentials = credentials(config);
+        if (credentials != null) command.setCredentialsProvider(credentials);
 
         Map<String, Ref> refs = command.callAsMap();
         Ref ref = refs.get(Constants.R_HEADS + branch);
@@ -174,6 +210,60 @@ public class ResourcePackService {
         String commit = objectId.name();
         log.info("Fetched latest assets commit. gitUrl={}, branch={}, commit={}", gitUrl, branch, commit);
         return commit;
+    }
+
+    /**
+     * Returns up to {@code count} latest commits of the branch, newest first. Uses a shallow
+     * fetch that skips trees and blobs, so only commit objects are downloaded.
+     */
+    private List<String> fetchLatestCommits(ResourcePackConfig config, int count)
+            throws GitAPIException, IOException, URISyntaxException {
+        String gitUrl = config.getAssetsGitUrl();
+        String branch = config.getAssetsGitBranch();
+        String ref = Constants.R_HEADS + branch;
+
+        Path directory = Files.createTempDirectory("simulator-assets-");
+        try (Git git = Git.init().setBare(true).setDirectory(directory.toFile()).call();
+             Transport transport = Transport.open(git.getRepository(), new URIish(gitUrl))) {
+            transport.setDepth(count);
+            transport.setFilterSpec(FilterSpec.fromFilterLine("tree:0"));
+            transport.setTimeout(GIT_TIMEOUT_SECONDS);
+
+            CredentialsProvider credentials = credentials(config);
+            if (credentials != null) transport.setCredentialsProvider(credentials);
+
+            FetchResult result = transport.fetch(NullProgressMonitor.INSTANCE,
+                    List.of(new RefSpec("+" + ref + ":" + ref)));
+            Ref head = result.getAdvertisedRef(ref);
+            if (head == null) {
+                throw new IllegalStateException("Branch '%s' not found in %s".formatted(branch, gitUrl));
+            }
+
+            List<String> commits = new ArrayList<>(count);
+            try (RevWalk walk = new RevWalk(git.getRepository())) {
+                walk.markStart(walk.parseCommit(head.getObjectId()));
+                for (RevCommit commit : walk) {
+                    commits.add(commit.name());
+                    if (commits.size() >= count) break;
+                }
+            }
+
+            log.info("Fetched latest assets commits. gitUrl={}, branch={}, commits={}", gitUrl, branch, commits);
+            return commits;
+        } finally {
+            FileUtils.deleteQuietly(directory.toFile());
+        }
+    }
+
+    private static CredentialsProvider credentials(ResourcePackConfig config) {
+        String username = config.getAssetsGitUsername();
+        String password = config.getAssetsGitPassword();
+        if (StringUtils.isBlank(username) && StringUtils.isBlank(password)) return null;
+
+        return new UsernamePasswordCredentialsProvider(
+                StringUtils.defaultString(username),
+                StringUtils.defaultString(password)
+        );
     }
 
     private String downloadHash(String url) throws IOException, InterruptedException {

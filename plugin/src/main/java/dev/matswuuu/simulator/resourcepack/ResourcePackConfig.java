@@ -24,6 +24,12 @@ public class ResourcePackConfig {
      * Resource pack URL template; {@code %commit%} is replaced with the latest commit id.
      */
     private String autoRpUrl;
+    /**
+     * How many latest commits of {@link #assetsGitBranch} to try, newest first, when building
+     * the URL from {@link #autoRpUrl}. Older commits are used when the pack for a newer one
+     * cannot be downloaded yet.
+     */
+    private int assetsCommitCount = 1;
 
     public void setUrl(String url) {
         this.url = fixStorageHost(url);
