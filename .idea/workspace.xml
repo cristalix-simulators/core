@@ -4,9 +4,7 @@
     <option name="autoReloadType" value="SELECTIVE" />
   </component>
   <component name="ChangeListManager">
-    <list default="true" id="f0f91ab7-0e0e-4385-aa6f-10466cc5d64a" name="Changes" comment="rp url purge">
-      <change beforePath="$PROJECT_DIR$/.idea/workspace.xml" beforeDir="false" afterPath="$PROJECT_DIR$/.idea/workspace.xml" afterDir="false" />
-    </list>
+    <list default="true" id="f0f91ab7-0e0e-4385-aa6f-10466cc5d64a" name="Changes" comment="." />
     <list id="f3985a9a-ffee-4349-9287-021f79a7f1ba" name="trash" comment="" />
     <option name="SHOW_DIALOG" value="false" />
     <option name="HIGHLIGHT_CONFLICTS" value="true" />
@@ -200,23 +198,23 @@
   </component>
   <component name="NextEditCompletionFeaturesState">
     <decayedCancelled>
-      <entry key="MS100" value="1.615861013333557" />
-      <entry key="MS500" value="2.2249741752636956" />
-      <entry key="S2" value="4.051771712479767" />
-      <entry key="S5" value="5.698530581459543" />
-      <entry key="S10" value="6.657947549333887" />
-      <entry key="S30" value="7.499432796707631" />
-      <entry key="S60" value="7.742237593448977" />
-      <entry key="M2" value="7.869179919788169" />
-      <entry key="M5" value="7.9471974514090435" />
-      <entry key="M10" value="7.9735188598368945" />
-      <entry key="M15" value="7.982328100307944" />
-      <entry key="M30" value="7.9911554517246115" />
-      <entry key="H1" value="7.999162633070788" />
-      <entry key="H2" value="8.448972624126878" />
-      <entry key="H4" value="13.715226350259893" />
-      <entry key="D1" value="235.04405105933841" />
-      <entry key="W1" value="3191.04807162848" />
+      <entry key="MS100" value="1.0" />
+      <entry key="MS500" value="1.0" />
+      <entry key="S2" value="1.0" />
+      <entry key="S5" value="1.0" />
+      <entry key="S10" value="1.0" />
+      <entry key="S30" value="1.0000000000001044" />
+      <entry key="S60" value="1.0000009129150251" />
+      <entry key="M2" value="1.002702162142159" />
+      <entry key="M5" value="1.3269842056536905" />
+      <entry key="M10" value="2.617358933919639" />
+      <entry key="M15" value="3.7557120298393345" />
+      <entry key="M30" value="5.69528228649968" />
+      <entry key="H1" value="7.1315544738671806" />
+      <entry key="H2" value="8.39719274601272" />
+      <entry key="H4" value="13.833186196827729" />
+      <entry key="D1" value="233.4544420774851" />
+      <entry key="W1" value="3187.0016899539064" />
     </decayedCancelled>
     <decayedSelected>
       <entry key="MS100" value="0.0" />
@@ -225,36 +223,36 @@
       <entry key="S5" value="0.0" />
       <entry key="S10" value="0.0" />
       <entry key="S30" value="0.0" />
-      <entry key="S60" value="5.729075133483436E-238" />
-      <entry key="M2" value="4.1744796914707415E-119" />
-      <entry key="M5" value="9.505610051629315E-48" />
-      <entry key="M10" value="6.700348169121431E-24" />
-      <entry key="M15" value="6.808405556112015E-16" />
-      <entry key="M30" value="9.604751427867735E-8" />
-      <entry key="H1" value="0.001604617551961276" />
-      <entry key="H2" value="0.2701264792236076" />
-      <entry key="H4" value="4.044519145571025" />
-      <entry key="D1" value="256.4567910827099" />
-      <entry key="W1" value="4448.248570886139" />
+      <entry key="S60" value="6.755358132914895E-245" />
+      <entry key="M2" value="1.433455722258684E-122" />
+      <entry key="M5" value="3.911044580167898E-49" />
+      <entry key="M10" value="1.359107335443403E-24" />
+      <entry key="M15" value="2.350442735406859E-16" />
+      <entry key="M30" value="5.643366534155867E-8" />
+      <entry key="H1" value="0.0012299787341361957" />
+      <entry key="H2" value="0.236499480056644" />
+      <entry key="H4" value="3.784412006496999" />
+      <entry key="D1" value="253.63126622193647" />
+      <entry key="W1" value="4441.214029391246" />
     </decayedSelected>
     <decayedShown>
-      <entry key="MS100" value="1.5826070745382654" />
-      <entry key="MS500" value="2.215739877573246" />
-      <entry key="S2" value="4.047421883607423" />
-      <entry key="S5" value="5.69585167576543" />
-      <entry key="S10" value="6.656289219089356" />
-      <entry key="S30" value="7.498779311267427" />
-      <entry key="S60" value="7.741895752129824" />
-      <entry key="M2" value="7.86900500528976" />
-      <entry key="M5" value="7.947126497560042" />
-      <entry key="M10" value="7.973483215712749" />
-      <entry key="M15" value="7.982304300213691" />
-      <entry key="M30" value="7.991143628919512" />
-      <entry key="H1" value="8.000760646730651" />
-      <entry key="H2" value="8.719046624321983" />
-      <entry key="H4" value="17.759390523782226" />
-      <entry key="D1" value="491.4978442420724" />
-      <entry key="W1" value="7639.289829986303" />
+      <entry key="MS100" value="0.9726549474122855" />
+      <entry key="MS500" value="0.9944701686732144" />
+      <entry key="S2" value="0.9986146661010289" />
+      <entry key="S5" value="0.9994456359721023" />
+      <entry key="S10" value="0.9997227795604651" />
+      <entry key="S30" value="0.9999075846465916" />
+      <entry key="S60" value="0.9999547041303369" />
+      <entry key="M2" value="1.0026789974399573" />
+      <entry key="M5" value="1.3269720443667417" />
+      <entry key="M10" value="2.6173470828486205" />
+      <entry key="M15" value="3.755700732764207" />
+      <entry key="M30" value="5.6952737995679295" />
+      <entry key="H1" value="7.132778620392713" />
+      <entry key="H2" value="8.633645894870169" />
+      <entry key="H4" value="17.61726586734859" />
+      <entry key="D1" value="487.0827433968607" />
+      <entry key="W1" value="7628.208917585709" />
     </decayedShown>
   </component>
   <component name="ProblemsViewState">
@@ -667,9 +665,9 @@
     <MESSAGE value="reformat table" />
     <MESSAGE value="battlepass reward" />
     <MESSAGE value="immutable bignumber" />
-    <MESSAGE value="." />
     <MESSAGE value="rp url purge" />
-    <option name="LAST_COMMIT_MESSAGE" value="rp url purge" />
+    <MESSAGE value="." />
+    <option name="LAST_COMMIT_MESSAGE" value="." />
     <option name="NON_MODAL_COMMIT_POSTPONE_SLOW_CHECKS" value="false" />
   </component>
   <component name="XDebuggerManager">

@@ -86,7 +86,7 @@ public final class TimeUtils {
     }
 
     public static String formatDurationAs(Duration duration, TimeUnit targetUnit) {
-        return formatDurationAs(TimeUnit.SECONDS, duration.getSeconds(), targetUnit);
+        return formatDurationAs(TimeUnit.MILLISECONDS, duration.toMillis(), targetUnit);
     }
 
     public static String formatDurationAs(TimeUnit unit, long value, TimeUnit targetUnit) {
@@ -95,6 +95,8 @@ public final class TimeUtils {
 
     private static String unitKey(TimeUnit unit) {
         switch (unit) {
+            case MILLISECONDS:
+                return SimulatorI18n.TIME_MILLIS;
             case SECONDS:
                 return SimulatorI18n.TIME_SECONDS;
             case MINUTES:

@@ -89,6 +89,7 @@ public final class SimulatorI18n {
     public static final String TIME_HOURS = "i18n.simulator.common.time.hours";
     public static final String TIME_MINUTES = "i18n.simulator.common.time.minutes";
     public static final String TIME_SECONDS = "i18n.simulator.common.time.seconds";
+    public static final String TIME_MILLIS = "i18n.simulator.common.time.millis";
     public static final String TIME_NONE = "i18n.simulator.common.time.none";
 
     // Loot box options
