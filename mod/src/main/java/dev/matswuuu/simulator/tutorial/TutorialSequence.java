@@ -81,7 +81,8 @@ public class TutorialSequence {
         }
 
         currentIndex = index;
-        if (currentIndex + 1 >= hints.size()) {
+        int nextIndex = nextAvailableIndex(index);
+        if (nextIndex < 0) {
             TutorialService.get().addRead(id);
             return;
         }
@@ -92,10 +93,18 @@ public class TutorialSequence {
                 return;
             }
 
-            currentIndex++;
-            TutorialHint next = hints.get(currentIndex);
-            activate(next);
+            currentIndex = nextIndex;
+            activate(hints.get(nextIndex));
         }, 100);
+    }
+
+    private int nextAvailableIndex(int index) {
+        for (int i = index + 1; i < hints.size(); i++) {
+            if (hints.get(i).isAvailable()) {
+                return i;
+            }
+        }
+        return -1;
     }
 
     public void next() {
@@ -133,7 +142,7 @@ public class TutorialSequence {
     public void show(String hintKey) {
         if (isHintsHidden()) return;
 
-        getHint(hintKey).ifPresent(hint -> {
+        getHint(hintKey).filter(TutorialHint::isAvailable).ifPresent(hint -> {
             hideAll();
             replay = false;
             single = true;

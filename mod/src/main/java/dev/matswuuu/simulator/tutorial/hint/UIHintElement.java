@@ -286,6 +286,11 @@ public class UIHintElement extends Container implements TutorialHint {
     }
 
     @Override
+    public boolean isAvailable() {
+        return target != null;
+    }
+
+    @Override
     public boolean isTargetHovered() {
         if (target == null) {
             return false;

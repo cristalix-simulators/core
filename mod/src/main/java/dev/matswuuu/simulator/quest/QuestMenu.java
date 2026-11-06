@@ -373,19 +373,33 @@ public class QuestMenu extends AbstractCanvasMenu<Container> {
 
     /**
      * Points the sequence at what the current branch can teach: the list panel, then the first quest
-     * the player may take and, for the details step, that same quest. Falls back to the branch's first
-     * node so a branch without an available quest still shows the node steps, and clears the node
-     * hints when the branch has no nodes at all.
+     * the player may take and, for the details step, that same quest. A branch without an available
+     * quest skips the take step, and its details step falls back to the branch's first node; both node
+     * hints are cleared when the branch has no nodes at all.
      */
     private void bindQuestHints() {
         listHint.follow(listElement);
 
-        GraphNodeElement target = firstNodeInState(GraphNodeState.AVAILABLE);
-        if (target == null) {
-            target = firstNode();
+        // Without a quest to take there is nothing for the take step to teach, so it follows
+        // nothing and the sequence skips it.
+        takeHint.follow(firstNodeInState(GraphNodeState.AVAILABLE));
+        detailsHint.follow(hintTarget());
+    }
+
+    /**
+     * Moves the camera to the node the hints point at, so a branch opens on the quest the
+     * player can take next instead of wherever the previous branch left the camera.
+     */
+    private void focusHintTarget() {
+        GraphNodeElement target = hintTarget();
+        if (target != null) {
+            nodeContainer.focusOn(target, FOCUS_SCALE);
         }
-        takeHint.follow(target);
-        detailsHint.follow(target);
+    }
+
+    private GraphNodeElement hintTarget() {
+        GraphNodeElement target = firstNodeInState(GraphNodeState.AVAILABLE);
+        return target != null ? target : firstNode();
     }
 
     private GraphNodeElement firstNodeInState(GraphNodeState state) {
@@ -478,6 +492,7 @@ public class QuestMenu extends AbstractCanvasMenu<Container> {
             linkAnimations.put(opened.get(i), new LinkAnim(delay));
         }
         bindQuestHints();
+        focusHintTarget();
     }
 
     /**

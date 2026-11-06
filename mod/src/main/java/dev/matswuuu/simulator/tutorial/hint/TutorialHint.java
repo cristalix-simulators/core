@@ -14,6 +14,11 @@ public interface TutorialHint {
 
     boolean isTargetHovered();
 
+    /** Whether the hint has something to point at; a sequence skips the hints that do not. */
+    default boolean isAvailable() {
+        return true;
+    }
+
     default void start() {
 
     }
