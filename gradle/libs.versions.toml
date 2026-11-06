@@ -20,6 +20,8 @@ message = "1.0.0-SNAPSHOT"
 fakeentity = "1.0.0-SNAPSHOT"
 tutorial-mod = "1.0.0-SNAPSHOT"
 
+jgit = "7.5.0.202512021534-r"
+
 [libraries]
 # Log4j is provided by the server at runtime; these two exist only for the logging tests, and
 # the version has to match what the server jar ships so the tests exercise the real API.
@@ -46,3 +48,5 @@ diamondpaper = { group = "gg.cristalix", name = "diamondpaper", version.ref = "d
 bukkit-api = { group = "ru.cristalix.core", name = "bukkit-api", version.ref = "bukkit-api" }
 wada = { group = "gg.cristalix", name = "wada", version.ref = "wada" }
 wada-addons = { group = "dev.matswuuu.wada", name = "addons", version.ref = "wada-addons" }
+
+jgit = { group = "org.eclipse.jgit", name = "org.eclipse.jgit", version.ref = "jgit" }

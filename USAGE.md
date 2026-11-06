@@ -1208,7 +1208,7 @@ Config resolution uses the profile to select profile-specific variants.
 | `simulator.donate` | `DonateConfig` | Donate products and categories |
 | `simulator.leaderboard` | `LeaderboardConfig` | Leaderboard definitions |
 | `simulator.world` | `WorldConfig` | World definitions and locations |
-| `simulator.resourcePack` | `ResourcePackConfig` | Resource pack URL/hash |
+| `simulator.resourcePack` | `ResourcePackConfig` | Resource pack URL, or `autoRpUrl` (`%commit%` = latest commit of `assetsGitBranch` in `assetsGitUrl`) when `url` is blank |
 | `simulator.lootBox` | `LootBoxConfig` | Loot box definitions |
 | `simulator.stat` | `StatConfig` | Stat type definitions |
 | `simulator.resource` | `GameResourceConfig` | Game resource definitions |

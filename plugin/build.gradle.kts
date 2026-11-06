@@ -69,6 +69,7 @@ dependencies {
     api(rootProject.libs.message.plugin)
     api(rootProject.libs.fakeentity.plugin)
     api("com.github.ben-manes.caffeine:caffeine:3.2.1")
+    api(rootProject.libs.jgit)
 
     compileOnlyApi(rootProject.libs.diamondpaper)
     compileOnlyApi(rootProject.libs.bukkit.api)
