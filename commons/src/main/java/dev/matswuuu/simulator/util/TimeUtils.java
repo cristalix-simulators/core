@@ -85,6 +85,29 @@ public final class TimeUtils {
         return SimulatorI18n.of(SimulatorI18n.TIME_DURATION, units);
     }
 
+    public static String formatDurationAs(Duration duration, TimeUnit targetUnit) {
+        return formatDurationAs(TimeUnit.SECONDS, duration.getSeconds(), targetUnit);
+    }
+
+    public static String formatDurationAs(TimeUnit unit, long value, TimeUnit targetUnit) {
+        return SimulatorI18n.of(unitKey(targetUnit), targetUnit.convert(value, unit));
+    }
+
+    private static String unitKey(TimeUnit unit) {
+        switch (unit) {
+            case SECONDS:
+                return SimulatorI18n.TIME_SECONDS;
+            case MINUTES:
+                return SimulatorI18n.TIME_MINUTES;
+            case HOURS:
+                return SimulatorI18n.TIME_HOURS;
+            case DAYS:
+                return SimulatorI18n.TIME_DAYS;
+            default:
+                throw new IllegalArgumentException("Unsupported target unit: " + unit);
+        }
+    }
+
     private static String unitPayload(long value, String key) {
         return value > 0
                 ? SimulatorI18n.of(key, value)

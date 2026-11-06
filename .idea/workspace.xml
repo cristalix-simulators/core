@@ -4,9 +4,8 @@
     <option name="autoReloadType" value="SELECTIVE" />
   </component>
   <component name="ChangeListManager">
-    <list default="true" id="f0f91ab7-0e0e-4385-aa6f-10466cc5d64a" name="Changes" comment=".">
+    <list default="true" id="f0f91ab7-0e0e-4385-aa6f-10466cc5d64a" name="Changes" comment="rp url purge">
       <change beforePath="$PROJECT_DIR$/.idea/workspace.xml" beforeDir="false" afterPath="$PROJECT_DIR$/.idea/workspace.xml" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/build.gradle.kts" beforeDir="false" afterPath="$PROJECT_DIR$/build.gradle.kts" afterDir="false" />
     </list>
     <list id="f3985a9a-ffee-4349-9287-021f79a7f1ba" name="trash" comment="" />
     <option name="SHOW_DIALOG" value="false" />
@@ -201,61 +200,61 @@
   </component>
   <component name="NextEditCompletionFeaturesState">
     <decayedCancelled>
-      <entry key="MS100" value="1.0" />
-      <entry key="MS500" value="1.0" />
-      <entry key="S2" value="1.0" />
-      <entry key="S5" value="1.0" />
-      <entry key="S10" value="1.0000000000193723" />
-      <entry key="S30" value="1.0022007309836432" />
-      <entry key="S60" value="1.2293598379805655" />
-      <entry key="M2" value="3.3450034307091614" />
-      <entry key="M5" value="10.46592512615138" />
-      <entry key="M10" value="16.148851170365447" />
-      <entry key="M15" value="19.005513889543757" />
-      <entry key="M30" value="24.06024587353" />
-      <entry key="H1" value="31.13920316786923" />
-      <entry key="H2" value="42.036360254852745" />
-      <entry key="H4" value="55.17628974607691" />
-      <entry key="D1" value="331.296089493694" />
-      <entry key="W1" value="3359.5947282221773" />
+      <entry key="MS100" value="1.615861013333557" />
+      <entry key="MS500" value="2.2249741752636956" />
+      <entry key="S2" value="4.051771712479767" />
+      <entry key="S5" value="5.698530581459543" />
+      <entry key="S10" value="6.657947549333887" />
+      <entry key="S30" value="7.499432796707631" />
+      <entry key="S60" value="7.742237593448977" />
+      <entry key="M2" value="7.869179919788169" />
+      <entry key="M5" value="7.9471974514090435" />
+      <entry key="M10" value="7.9735188598368945" />
+      <entry key="M15" value="7.982328100307944" />
+      <entry key="M30" value="7.9911554517246115" />
+      <entry key="H1" value="7.999162633070788" />
+      <entry key="H2" value="8.448972624126878" />
+      <entry key="H4" value="13.715226350259893" />
+      <entry key="D1" value="235.04405105933841" />
+      <entry key="W1" value="3191.04807162848" />
     </decayedCancelled>
     <decayedSelected>
       <entry key="MS100" value="0.0" />
-      <entry key="MS500" value="9.98439482709302E-169" />
-      <entry key="S2" value="1.9885627016043042E-42" />
-      <entry key="S5" value="3.983738353158924E-17" />
-      <entry key="S10" value="1.0909748367950064E-8" />
-      <entry key="S30" value="0.00461129224990515" />
-      <entry key="S60" value="0.11761948697944562" />
-      <entry key="M2" value="0.5981357135495368" />
-      <entry key="M5" value="1.739638245194487" />
-      <entry key="M10" value="2.866400340594529" />
-      <entry key="M15" value="3.865494576977077" />
-      <entry key="M30" value="7.237123022554585" />
-      <entry key="H1" value="13.928727792401025" />
-      <entry key="H2" value="25.167328304654262" />
-      <entry key="H4" value="39.03928668503611" />
-      <entry key="D1" value="374.2140020383884" />
-      <entry key="W1" value="4694.969095207659" />
+      <entry key="MS500" value="0.0" />
+      <entry key="S2" value="0.0" />
+      <entry key="S5" value="0.0" />
+      <entry key="S10" value="0.0" />
+      <entry key="S30" value="0.0" />
+      <entry key="S60" value="5.729075133483436E-238" />
+      <entry key="M2" value="4.1744796914707415E-119" />
+      <entry key="M5" value="9.505610051629315E-48" />
+      <entry key="M10" value="6.700348169121431E-24" />
+      <entry key="M15" value="6.808405556112015E-16" />
+      <entry key="M30" value="9.604751427867735E-8" />
+      <entry key="H1" value="0.001604617551961276" />
+      <entry key="H2" value="0.2701264792236076" />
+      <entry key="H4" value="4.044519145571025" />
+      <entry key="D1" value="256.4567910827099" />
+      <entry key="W1" value="4448.248570886139" />
     </decayedSelected>
     <decayedShown>
-      <entry key="MS100" value="5.240267556382774E-5" />
-      <entry key="MS500" value="0.13927420635241652" />
-      <entry key="S2" value="0.6108965508367503" />
-      <entry key="S5" value="0.8210830166386086" />
-      <entry key="S10" value="0.906136322676888" />
-      <entry key="S30" value="0.9743874307046746" />
-      <entry key="S60" value="1.3288892690530525" />
-      <entry key="M2" value="3.928643669366133" />
-      <entry key="M5" value="12.1931446708481" />
-      <entry key="M10" value="19.00591866060184" />
-      <entry key="M15" value="22.863161929178435" />
-      <entry key="M30" value="31.29092562917797" />
-      <entry key="H1" value="45.06237706785714" />
-      <entry key="H2" value="67.19907709924694" />
-      <entry key="H4" value="94.2121645019237" />
-      <entry key="D1" value="705.5057174498853" />
-      <entry key="W1" value="8054.55663308456" />
+      <entry key="MS100" value="1.5826070745382654" />
+      <entry key="MS500" value="2.215739877573246" />
+      <entry key="S2" value="4.047421883607423" />
+      <entry key="S5" value="5.69585167576543" />
+      <entry key="S10" value="6.656289219089356" />
+      <entry key="S30" value="7.498779311267427" />
+      <entry key="S60" value="7.741895752129824" />
+      <entry key="M2" value="7.86900500528976" />
+      <entry key="M5" value="7.947126497560042" />
+      <entry key="M10" value="7.973483215712749" />
+      <entry key="M15" value="7.982304300213691" />
+      <entry key="M30" value="7.991143628919512" />
+      <entry key="H1" value="8.000760646730651" />
+      <entry key="H2" value="8.719046624321983" />
+      <entry key="H4" value="17.759390523782226" />
+      <entry key="D1" value="491.4978442420724" />
+      <entry key="W1" value="7639.289829986303" />
     </decayedShown>
   </component>
   <component name="ProblemsViewState">
@@ -645,7 +644,6 @@
   </component>
   <component name="VcsManagerConfiguration">
     <option name="CHECK_CODE_SMELLS_BEFORE_PROJECT_COMMIT" value="false" />
-    <MESSAGE value="multichat" />
     <MESSAGE value="fix duplicate field name in  SendBotNotificationPayload" />
     <MESSAGE value="enhance gitlab ci cd" />
     <MESSAGE value="fix gitlab ci cd" />
@@ -670,7 +668,8 @@
     <MESSAGE value="battlepass reward" />
     <MESSAGE value="immutable bignumber" />
     <MESSAGE value="." />
-    <option name="LAST_COMMIT_MESSAGE" value="." />
+    <MESSAGE value="rp url purge" />
+    <option name="LAST_COMMIT_MESSAGE" value="rp url purge" />
     <option name="NON_MODAL_COMMIT_POSTPONE_SLOW_CHECKS" value="false" />
   </component>
   <component name="XDebuggerManager">
