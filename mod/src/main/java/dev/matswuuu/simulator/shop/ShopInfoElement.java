@@ -1,8 +1,11 @@
 package dev.matswuuu.simulator.shop;
 
 import dev.matswuuu.message.MessageService;
+import dev.matswuuu.simulator.element.ResourceLayout;
 import dev.matswuuu.simulator.element.amount.AmountInput;
 import dev.matswuuu.simulator.element.menu.AbstractMenu;
+import dev.matswuuu.simulator.game.CountableItem;
+import dev.matswuuu.simulator.game.GameObject;
 import dev.matswuuu.simulator.game.resource.GameResource;
 import dev.matswuuu.simulator.i18n.SimulatorI18n;
 import dev.matswuuu.simulator.number.BigNumber;
@@ -18,8 +21,9 @@ import gg.cristalix.enginex.util.TextUtil;
 import gg.cristalix.i18n.I18n;
 import lombok.Setter;
 
+import java.util.ArrayList;
 import java.util.Collection;
-import java.util.stream.Collectors;
+import java.util.List;
 
 public abstract class ShopInfoElement extends Container {
 
@@ -68,25 +72,25 @@ public abstract class ShopInfoElement extends Container {
         this.selectedProduct = product;
     }
 
-    public ShopProductState getState(Collection<GameResource> playerResources,
-                                     ShopProduct product) {
-        return getState(playerResources, product, null);
+    public <T extends GameObject & CountableItem> ShopProductState getState(Collection<? extends T> balance,
+                                                                            ShopProduct product) {
+        return getState(balance, product, null);
     }
 
-    public ShopProductState getState(Collection<GameResource> playerResources,
-                                     ShopProduct product,
-                                     BigNumber boughtQuantity) {
+    public <T extends GameObject & CountableItem> ShopProductState getState(Collection<? extends T> balance,
+                                                                            ShopProduct product,
+                                                                            BigNumber boughtQuantity) {
         if (product.isLimitExceeded(boughtQuantity)) return ShopProductState.LIMIT_EXCEEDED;
-        return product.canBuy(playerResources, boughtQuantity)
+        return product.canBuy(balance, boughtQuantity)
                 ? ShopProductState.CAN_BUY : ShopProductState.NOT_ENOUGH_RESOURCES;
     }
 
-    public void updateState(Collection<GameResource> playerResources,
-                            ShopProduct product,
-                            BigNumber boughtQuantity,
-                            BigNumber maxQuantity) {
+    public <T extends GameObject & CountableItem> void updateState(Collection<? extends T> balance,
+                                                                   ShopProduct product,
+                                                                   BigNumber boughtQuantity,
+                                                                   BigNumber maxQuantity) {
         BigNumber max = maxQuantity == null ? BigNumber.ZERO : maxQuantity;
-        ShopProductState state = getState(playerResources, product, boughtQuantity);
+        ShopProductState state = getState(balance, product, boughtQuantity);
         // Affordable and within the purchase limit, so the only cap left is the server's inventory limit
         if (state == ShopProductState.CAN_BUY && max.lessThan(1)) {
             state = ShopProductState.INVENTORY_FULL;
@@ -104,31 +108,32 @@ public abstract class ShopInfoElement extends Container {
 
     private void updateButtonText() {
         if (state == null || selectedProduct == null) return;
-        if (state != ShopProductState.CAN_BUY || selectedProduct.getResourcePrice().isEmpty()) {
+        if (state != ShopProductState.CAN_BUY || selectedProduct.getPrice().isEmpty()) {
             buyButton.setText(state.getText());
             return;
         }
 
         BigNumber amount = amountInput.getAmount().atLeast(new BigNumber(1));
-        String price = selectedProduct.getResourcePrice().stream()
-                .map(resource ->
-                        getPriceLabel(resource)
-                        + " "
-                        + TextUtil.getLocalizedText(resource.formatValue(resource.getValue().multiply(amount)))
-                )
-                .collect(Collectors.joining(", "));
-        buyButton.setText(SimulatorI18n.of(SimulatorI18n.SHOP_BUY_PRICE, price));
+        List<String> prices = new ArrayList<>();
+        for (GameObject price : selectedProduct.getPrice()) {
+            BigNumber quantity = ((CountableItem) price).getQuantity();
+            String formatted = ResourceLayout.formatQuantity(price, quantity == null ? null : quantity.multiply(amount));
+            prices.add(getPriceLabel(price) + " " + TextUtil.getLocalizedText(formatted));
+        }
+        buyButton.setText(SimulatorI18n.of(SimulatorI18n.SHOP_BUY_PRICE, String.join(", ", prices)));
     }
 
     /**
-     * The resource's glyph, or its display name when it has none, as countable items paying for
-     * products do.
+     * The resource's glyph, or the item's display name when it has none.
      */
-    private String getPriceLabel(GameResource resource) {
-        TextDisplay textDisplay = resource.getTextDisplay();
-        return textDisplay != null && textDisplay.isValid()
-                ? TextUtil.getLocalizedText(textDisplay.getText())
-                : TextUtil.getLocalizedText(resource.getDisplayName());
+    private String getPriceLabel(GameObject price) {
+        if (price instanceof GameResource) {
+            TextDisplay textDisplay = ((GameResource) price).getTextDisplay();
+            if (textDisplay != null && textDisplay.isValid()) {
+                return TextUtil.getLocalizedText(textDisplay.getText());
+            }
+        }
+        return TextUtil.getLocalizedText(price.getDisplayName());
     }
 
 }

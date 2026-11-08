@@ -65,7 +65,10 @@ public abstract class SimulatorPlayerService<T extends SimulatorPlayer> {
                                                                 I item,
                                                                 BigNumber quantity) {
         BigNumber newQuantity = item.getQuantity().subtract(quantity);
-        if (newQuantity.greaterThanOrEqual(1)) {
+        // Resources stay in the inventory at zero instead of being removed
+        if (item instanceof GameResource) {
+            item.setQuantity(newQuantity.atLeast(BigNumber.ZERO));
+        } else if (newQuantity.greaterThanOrEqual(1)) {
             item.setQuantity(newQuantity);
         } else {
             takeItem(simulatorPlayer, item);

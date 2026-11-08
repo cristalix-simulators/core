@@ -1,7 +1,7 @@
 package dev.matswuuu.simulator.shop;
 
 import dev.matswuuu.message.MessageService;
-import dev.matswuuu.simulator.game.resource.GameResource;
+import dev.matswuuu.simulator.game.GameObject;
 import dev.matswuuu.simulator.i18n.SimulatorI18n;
 import dev.matswuuu.simulator.menu.MenuService;
 import dev.matswuuu.simulator.number.BigNumber;
@@ -12,8 +12,8 @@ import lombok.extern.slf4j.Slf4j;
 import org.bukkit.entity.Player;
 
 import java.util.HashMap;
+import java.util.List;
 import java.util.Map;
-import java.util.Set;
 
 @Slf4j
 public class ShopMenu {
@@ -42,7 +42,7 @@ public class ShopMenu {
     }
 
     public void open(SimulatorPlayer simulatorPlayer, Shop shop) {
-        Set<GameResource> resources = shopService.getBalance(simulatorPlayer, shop);
+        List<GameObject> balance = shopService.getBalance(simulatorPlayer, shop);
 
         PlayerShopStore shopStore = simulatorPlayer.getShopStore();
         Map<String, BigNumber> maxQuantities = new HashMap<>();
@@ -50,13 +50,13 @@ public class ShopMenu {
             for (ShopProduct product : category.getProducts()) {
                 String productId = PlayerShopStore.key(shop.getId(), product.getGameObject().getName());
                 maxQuantities.put(productId,
-                        shopService.getMaxQuantity(simulatorPlayer, resources, product, shopStore.getBought(productId)));
+                        shopService.getMaxQuantity(simulatorPlayer, balance, product, shopStore.getBought(productId)));
             }
         }
 
         var payload = new OpenShopMenuPayload(
                 shop,
-                resources,
+                balance,
                 Map.copyOf(shopStore.getBoughtProducts()),
                 maxQuantities
         );

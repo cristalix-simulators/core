@@ -3,6 +3,7 @@ package dev.matswuuu.simulator.shop;
 import dev.matswuuu.simulator.element.ResourceLayout;
 import dev.matswuuu.simulator.element.Wrapper;
 import dev.matswuuu.simulator.element.menu.AbstractMenu;
+import dev.matswuuu.simulator.game.CountableItem;
 import dev.matswuuu.simulator.game.GameObject;
 import dev.matswuuu.simulator.game.resource.GameResource;
 import dev.matswuuu.simulator.i18n.SimulatorI18n;
@@ -48,7 +49,7 @@ public class ShopMenu extends AbstractMenu {
     private final UIHintElement balanceHint;
     private final UIHintElement productsHint;
 
-    private Collection<GameResource> playerResources = Collections.emptyList();
+    private List<GameObject> balance = Collections.emptyList();
     private Map<String, BigNumber> boughtProducts = Collections.emptyMap();
     private Map<String, BigNumber> maxQuantities = Collections.emptyMap();
     @Getter
@@ -144,12 +145,9 @@ public class ShopMenu extends AbstractMenu {
             resetProducts(category.getProducts());
             productScroll.manualLoading();
 
-            ShopProductElement firstElement = productScroll.getChildren(ShopProductElement.class).stream()
+            productScroll.getChildren(ShopProductElement.class).stream()
                     .findFirst()
-                    .orElse(null);
-            if (firstElement != null) {
-                setSelectedElement(firstElement);
-            }
+                    .ifPresent(this::setSelectedElement);
         });
         categorySwitcher.setSelected(0, true);
 
@@ -216,7 +214,7 @@ public class ShopMenu extends AbstractMenu {
                 (getProductScrollHeight() - (rows - 1) * productLayout.getVerticalSpacing()) / rows
         ));
         element.registerEvent(ButtonLeftActionEvent.class, event -> setSelectedElement(element));
-        element.updateState(playerResources);
+        element.updateState(getBalance());
         return element;
     }
 
@@ -234,7 +232,7 @@ public class ShopMenu extends AbstractMenu {
         ShopInfoElement rightBlock = infoElements.getOrDefault(type, new BaseShopInfoElement());
         rightBlock.setShop(shop);
         rightBlock.select(product);
-        rightBlock.updateState(playerResources, product, getBought(product), getMaxQuantity(product));
+        rightBlock.updateState(getBalance(), product, getBought(product), getMaxQuantity(product));
 
         rightBlockWrapper.clearChildren();
         rightBlockWrapper.addChild(rightBlock);
@@ -254,21 +252,31 @@ public class ShopMenu extends AbstractMenu {
                 .ifPresent(this::setSelectedElement);
     }
 
-    public void updateBalance(Collection<GameResource> balance) {
+    public <T extends GameObject & CountableItem> void updateBalance(List<T> balance) {
         updateBalance(balance, boughtProducts, maxQuantities);
     }
 
-    public void updateBalance(Collection<GameResource> balance,
-                              Map<String, BigNumber> boughtProducts,
-                              Map<String, BigNumber> maxQuantities) {
-        this.playerResources = balance;
+    @SuppressWarnings("unchecked")
+    public <T extends GameObject & CountableItem> void updateBalance(List<T> balance,
+                                                                     Map<String, BigNumber> boughtProducts,
+                                                                     Map<String, BigNumber> maxQuantities) {
+        this.balance = balance == null ? Collections.emptyList() : (List<GameObject>) (List<?>) balance;
         this.boughtProducts = boughtProducts == null ? Collections.emptyMap() : boughtProducts;
         this.maxQuantities = maxQuantities == null ? Collections.emptyMap() : maxQuantities;
-        balanceLayout.setResources(balance);
+
+        balanceLayout.setResources(getBalance().stream()
+                .filter(item -> item instanceof GameResource)
+                .collect(Collectors.toList()));
+
         for (ShopProductElement productElement : productScroll.getChildren(ShopProductElement.class)) {
-            productElement.updateState(balance);
+            productElement.updateState(getBalance());
         }
         setSelectedElement(selectedElement);
+    }
+
+    @SuppressWarnings("unchecked")
+    private <T extends GameObject & CountableItem> List<T> getBalance() {
+        return (List<T>) (List<?>) balance;
     }
 
     private BigNumber getBought(ShopProduct product) {

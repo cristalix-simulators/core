@@ -7,8 +7,8 @@ import dev.matswuuu.simulator.element.RarityHighlight;
 import dev.matswuuu.simulator.element.ResourceLayout;
 import dev.matswuuu.simulator.element.menu.AbstractMenu;
 import dev.matswuuu.simulator.element.tooltip.Tooltip;
+import dev.matswuuu.simulator.game.CountableItem;
 import dev.matswuuu.simulator.game.GameObject;
-import dev.matswuuu.simulator.game.resource.GameResource;
 import dev.matswuuu.simulator.i18n.SimulatorI18n;
 import dev.matswuuu.simulator.number.BigNumber;
 import dev.matswuuu.simulator.rare.HasRarity;
@@ -97,7 +97,7 @@ public class ShopProductElement extends Button {
 
         this.priceLayout = new ResourceLayout();
         priceLayout.setSpacing(8)
-                .setPos(new V3(10, -10))
+                .setPos(new V3(10, -8))
                 .setOriginAndAlign(Relative.BOTTOM_LEFT);
 
         this.rightContainer = new Container()
@@ -144,7 +144,7 @@ public class ShopProductElement extends Button {
         return super.setSize(size);
     }
 
-    public void updateState(Collection<GameResource> balance) {
-        priceLayout.setResources(product.getResourcePrice(), balance);
+    public <T extends GameObject & CountableItem> void updateState(Collection<? extends T> balance) {
+        priceLayout.setResources(product.getPrice(), balance);
     }
 }
