@@ -1,6 +1,7 @@
 package dev.matswuuu.simulator.player.hud;
 
 import dev.matswuuu.simulator.element.CompoundDisplay;
+import dev.matswuuu.simulator.element.healthbar.HealthBarHud;
 import dev.matswuuu.simulator.element.menu.AbstractMenu;
 import dev.matswuuu.simulator.settings.KeyBind;
 import dev.matswuuu.simulator.tutorial.TutorialObject;
@@ -42,6 +43,8 @@ public class MainHud extends VerticalLayout implements TutorialObject {
     private Button bind1;
     @Getter
     private Button bind2;
+    @Getter
+    private HealthBarHud healthBar;
 
     private String currentInfoId;
 
@@ -115,7 +118,19 @@ public class MainHud extends VerticalLayout implements TutorialObject {
                 .addChild(bind1, innerLayout, bind2);
 
         clearChildren();
-        addChild(infoCarved, topLayout, bottomLayout);
+        addChild(infoCarved, topLayout);
+        if (healthBar != null) {
+            addChild(healthBar);
+        }
+        addChild(bottomLayout);
+    }
+
+    public MainHud addHealthBar() {
+        if (healthBar == null) {
+            healthBar = new HealthBarHud();
+            regroup();
+        }
+        return this;
     }
 
     private static V3 getSize(int version) {
