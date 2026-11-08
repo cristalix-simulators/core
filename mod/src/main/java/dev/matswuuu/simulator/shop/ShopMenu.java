@@ -149,7 +149,7 @@ public class ShopMenu extends AbstractMenu {
                     .findFirst()
                     .ifPresent(this::setSelectedElement);
         });
-        categorySwitcher.setSelected(0, true);
+        categorySwitcher.setSelectedInstant(0, true);
 
         leftBlock.clearChildren();
         leftBlock.addChild(categorySwitcher, productsHint);

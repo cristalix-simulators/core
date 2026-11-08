@@ -162,7 +162,7 @@ public class MainHud extends VerticalLayout implements TutorialObject {
     }
 
     @SuppressWarnings("unchecked")
-    private <T> Optional<ValueElement<T>> getValueElement(String id) {
+    public  <T> Optional<ValueElement<T>> getValueElement(String id) {
         return valueElements.values().stream()
                 .flatMap(Collection::stream)
                 .filter(element -> element.getId().equals(id))
