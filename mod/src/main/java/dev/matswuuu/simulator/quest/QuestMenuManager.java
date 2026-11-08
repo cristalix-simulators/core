@@ -145,6 +145,14 @@ public class QuestMenuManager implements Bean {
         reapply();
     }
 
+    /**
+     * Moves the quest HUD down by {@code offsetY}, for a game that puts its own HUD above it in the
+     * top-right corner.
+     */
+    public void setHudOffsetY(double offsetY) {
+        questHud.setTopOffset(offsetY);
+    }
+
     private void applyQuestHudSuppression() {
         questHud.setAlpha(notificationsSuppressed && hidePinnedQuestsOnNotifications ? 0 : 1);
     }
