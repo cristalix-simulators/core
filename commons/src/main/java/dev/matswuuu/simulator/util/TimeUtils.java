@@ -115,4 +115,13 @@ public final class TimeUtils {
                 ? SimulatorI18n.of(key, value)
                 : SimulatorI18n.of(SimulatorI18n.TIME_NONE);
     }
+
+    public static long toTicks(Duration duration) {
+        return duration.toMillis() / 50;
+    }
+
+    public static long toTicks(TimeUnit unit, long value) {
+        return unit.toMillis(value) / 50;
+    }
+
 }
