@@ -14,7 +14,6 @@ import org.bukkit.entity.Player;
 import java.util.HashMap;
 import java.util.Map;
 import java.util.Set;
-import java.util.stream.Collectors;
 
 @Slf4j
 public class ShopMenu {
@@ -43,9 +42,7 @@ public class ShopMenu {
     }
 
     public void open(SimulatorPlayer simulatorPlayer, Shop shop) {
-        Set<GameResource> resources = simulatorPlayer.getInventory().getItems(GameResource.class).stream()
-                .filter(resource -> shop.getPaymentResources().contains(resource.getName()))
-                .collect(Collectors.toSet());
+        Set<GameResource> resources = shopService.getBalance(simulatorPlayer, shop);
 
         PlayerShopStore shopStore = simulatorPlayer.getShopStore();
         Map<String, BigNumber> maxQuantities = new HashMap<>();

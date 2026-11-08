@@ -1,6 +1,7 @@
 package dev.matswuuu.simulator.shop;
 
 import dev.matswuuu.config.ConfigSupplier;
+import dev.matswuuu.simulator.game.CountableItem;
 import dev.matswuuu.simulator.game.GameObject;
 import dev.matswuuu.simulator.game.GameObjectService;
 import dev.matswuuu.simulator.game.resource.GameResource;
@@ -21,6 +22,8 @@ import dev.matswuuu.simulator.shop.config.ShopConfig;
 import dev.matswuuu.simulator.shop.config.ShopDefinition;
 import dev.matswuuu.simulator.shop.config.ShopProductDefinition;
 import dev.matswuuu.simulator.shop.handler.ShopHandler;
+import dev.matswuuu.simulator.visual.display.text.TextDisplay;
+import dev.matswuuu.simulator.visual.display.texture.TextureDisplay;
 
 import java.util.*;
 import java.util.concurrent.CompletableFuture;
@@ -30,6 +33,11 @@ public class ShopService {
 
     private final Set<ShopHandler<?>> shopHandlers = new HashSet<>();
     private final Map<String, Shop> shops = new HashMap<>();
+    /**
+     * Countable items that pay for products, by name. Prices and balances still travel as
+     * {@link GameResource}s, so anything named here is paid from the item's quantity instead.
+     */
+    private final Map<String, GameObject> itemCurrencies = new HashMap<>();
     private final GameObjectService gameObjectService;
     private final SimulatorPlayerService<?> playerService;
     private final RequirementService requirementService;
@@ -41,7 +49,10 @@ public class ShopService {
         this.gameObjectService = gameObjectService;
         this.playerService = playerService;
         this.requirementService = requirementService;
-        shopConfig.onReload(_ -> shops.clear(), this::init);
+        shopConfig.onReload(_ -> {
+            shops.clear();
+            itemCurrencies.clear();
+        }, this::init);
     }
 
     public void init(ShopConfig shopConfig) {
@@ -54,6 +65,15 @@ public class ShopService {
             shop.setCategories(categories);
 
             shops.put(shop.getId(), shop);
+
+            for (String paymentName : shopDefinition.getPaymentResources()) {
+                if (!itemCurrencies.containsKey(paymentName) && gameObjectService.hasDefinition(paymentName)) {
+                    GameObject currency = gameObjectService.create(paymentName);
+                    if (isItemCurrency(currency)) {
+                        itemCurrencies.put(paymentName, currency);
+                    }
+                }
+            }
 
             for (ShopCategoryDefinition categoryDefinition : shopDefinition.getCategories()) {
                 ShopCategory shopCategory = new ShopCategory();
@@ -72,11 +92,7 @@ public class ShopService {
                     shopProduct.setQuantity(productDefinition.getQuantity());
                     shopProduct.setLimit(productDefinition.getLimit());
                     Set<GameResource> resourcePrice = productDefinition.getPrice().entrySet().stream()
-                            .map(e -> {
-                                GameResource resource = gameObjectService.create(e.getKey());
-                                resource.setValue(new BigNumber(e.getValue()));
-                                return resource;
-                            })
+                            .map(e -> createPrice(e.getKey(), new BigNumber(e.getValue())))
                             .collect(Collectors.toSet());
                     shopProduct.setResourcePrice(resourcePrice);
                 }
@@ -126,7 +142,14 @@ public class ShopService {
         }
 
         Collection<GameResource> totalPrice = scaleResourcePrice(product.getResourcePrice(), amount);
-        if (!playerService.hasEnoughItems(simulatorPlayer, totalPrice)) {
+        Collection<GameResource> resourcePrice = totalPrice.stream()
+                .filter(price -> !itemCurrencies.containsKey(price.getName()))
+                .toList();
+        Collection<GameResource> itemPrice = totalPrice.stream()
+                .filter(price -> itemCurrencies.containsKey(price.getName()))
+                .toList();
+        if (!playerService.hasEnoughItems(simulatorPlayer, resourcePrice)
+                || !hasEnoughItemCurrency(simulatorPlayer, itemPrice)) {
             return CompletableFuture.completedFuture(SimulatorI18n.of(SimulatorI18n.COMMON_INSUFFICIENT_RESOURCES));
         }
 
@@ -135,7 +158,8 @@ public class ShopService {
         }
 
         simulatorPlayer.getShopStore().addBought(productId, totalQuantity);
-        playerService.takeItems(simulatorPlayer, totalPrice);
+        playerService.takeItems(simulatorPlayer, resourcePrice);
+        takeItemCurrency(simulatorPlayer, itemPrice);
 
         requirementService.callListeners(
                 simulatorPlayer,
@@ -208,6 +232,91 @@ public class ShopService {
                 .findFirst()
                 .orElseThrow(() -> new IllegalStateException(
                         "No shop handler found for %s".formatted(product.getGameObject().getName())));
+    }
+
+    /**
+     * @return what the player can pay the shop with: their {@link GameResource}s listed in its payment
+     * resources, plus every countable item listed there, at the quantity they hold (zero if none)
+     */
+    public Set<GameResource> getBalance(SimulatorPlayer simulatorPlayer, Shop shop) {
+        SimulatorPlayerInventory inventory = simulatorPlayer.getInventory();
+        Set<GameResource> balance = inventory.getItems(GameResource.class).stream()
+                .filter(resource -> shop.getPaymentResources().contains(resource.getName()))
+                .filter(resource -> !itemCurrencies.containsKey(resource.getName()))
+                .collect(Collectors.toSet());
+        for (String paymentName : shop.getPaymentResources()) {
+            GameObject currency = itemCurrencies.get(paymentName);
+            if (currency != null) {
+                balance.add(toResource(currency, getItemCurrency(inventory, paymentName)
+                        .map(CountableItem::getQuantity)
+                        .orElse(BigNumber.ZERO)));
+            }
+        }
+        return balance;
+    }
+
+    private GameResource createPrice(String name, BigNumber value) {
+        GameObject currency = gameObjectService.create(name);
+        if (currency instanceof GameResource resource) {
+            resource.setValue(value);
+            return resource;
+        }
+        if (!isItemCurrency(currency)) {
+            throw new IllegalStateException(
+                    "Shop price %s is neither a resource nor a countable item".formatted(name));
+        }
+
+        itemCurrencies.put(name, currency);
+        return toResource(currency, value);
+    }
+
+    private boolean isItemCurrency(GameObject gameObject) {
+        return !(gameObject instanceof GameResource) && gameObject instanceof CountableItem;
+    }
+
+    /**
+     * The client reads prices and balances as resources, so an item currency is sent as a resource
+     * carrying the item's name, texts, texture and the given quantity.
+     */
+    private GameResource toResource(GameObject item, BigNumber value) {
+        GameResource resource = new GameResource();
+        resource.setName(item.getName());
+        resource.setDisplayName(item.getDisplayName());
+        resource.setDescription(item.getDescription());
+        if (item.getDisplay() instanceof TextureDisplay textureDisplay) {
+            resource.setTextureDisplay(textureDisplay);
+        }
+        resource.setTextDisplay(new TextDisplay());
+        resource.setValue(value);
+        return resource;
+    }
+
+    @SuppressWarnings("unchecked")
+    private <T extends GameObject & CountableItem> Optional<T> getItemCurrency(SimulatorPlayerInventory inventory,
+                                                                               String name) {
+        return inventory.getItem(name)
+                .filter(item -> item instanceof CountableItem && !(item instanceof GameResource))
+                .map(item -> (T) item);
+    }
+
+    private boolean hasEnoughItemCurrency(SimulatorPlayer simulatorPlayer, Collection<GameResource> prices) {
+        SimulatorPlayerInventory inventory = simulatorPlayer.getInventory();
+        for (GameResource price : prices) {
+            BigNumber quantity = getItemCurrency(inventory, price.getName())
+                    .map(CountableItem::getQuantity)
+                    .orElse(BigNumber.ZERO);
+            if (quantity.lessThan(price.getValue())) return false;
+        }
+        return true;
+    }
+
+    @SuppressWarnings({"rawtypes", "unchecked"})
+    private void takeItemCurrency(SimulatorPlayer simulatorPlayer, Collection<GameResource> prices) {
+        SimulatorPlayerInventory inventory = simulatorPlayer.getInventory();
+        for (GameResource price : prices) {
+            getItemCurrency(inventory, price.getName()).ifPresent(item ->
+                    ((SimulatorPlayerService) playerService).takeItem(simulatorPlayer, item, price.getValue()));
+        }
     }
 
     private Collection<GameResource> scaleResourcePrice(Set<GameResource> resourcePrice, BigNumber amount) {

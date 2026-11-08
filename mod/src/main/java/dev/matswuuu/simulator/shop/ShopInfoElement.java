@@ -7,6 +7,7 @@ import dev.matswuuu.simulator.game.resource.GameResource;
 import dev.matswuuu.simulator.i18n.SimulatorI18n;
 import dev.matswuuu.simulator.number.BigNumber;
 import dev.matswuuu.simulator.shop.payload.BuyShopProductPayload;
+import dev.matswuuu.simulator.visual.display.text.TextDisplay;
 import gg.cristalix.enginex.element.Container;
 import gg.cristalix.enginex.element.button.Button;
 import gg.cristalix.enginex.element.layout.type.VerticalLayout;
@@ -111,12 +112,23 @@ public abstract class ShopInfoElement extends Container {
         BigNumber amount = amountInput.getAmount().atLeast(new BigNumber(1));
         String price = selectedProduct.getResourcePrice().stream()
                 .map(resource ->
-                        TextUtil.getLocalizedText(resource.getTextDisplay().getText())
+                        getPriceLabel(resource)
                         + " "
                         + TextUtil.getLocalizedText(resource.formatValue(resource.getValue().multiply(amount)))
                 )
                 .collect(Collectors.joining(", "));
         buyButton.setText(SimulatorI18n.of(SimulatorI18n.SHOP_BUY_PRICE, price));
+    }
+
+    /**
+     * The resource's glyph, or its display name when it has none, as countable items paying for
+     * products do.
+     */
+    private String getPriceLabel(GameResource resource) {
+        TextDisplay textDisplay = resource.getTextDisplay();
+        return textDisplay != null && textDisplay.isValid()
+                ? TextUtil.getLocalizedText(textDisplay.getText())
+                : TextUtil.getLocalizedText(resource.getDisplayName());
     }
 
 }

@@ -3,6 +3,7 @@ package dev.matswuuu.simulator.element;
 import dev.matswuuu.simulator.element.menu.AbstractMenu;
 import dev.matswuuu.simulator.element.tooltip.Tooltip;
 import dev.matswuuu.simulator.game.resource.GameResource;
+import dev.matswuuu.simulator.visual.display.text.TextDisplay;
 import gg.cristalix.enginex.color.Color;
 import gg.cristalix.enginex.element.AbstractElement;
 import gg.cristalix.enginex.element.Text;
@@ -19,9 +20,10 @@ public class ResourceLayout extends HorizontalLayout {
 
     private AbstractElement<?> getEntry(GameResource resource,
                                         Color textColor) {
+        TextDisplay textDisplay = resource.getTextDisplay();
         CompoundDisplay display = new CompoundDisplay()
                 .setSize(new V3(16, 16))
-                .apply(resource.getTextDisplay());
+                .apply(textDisplay != null && textDisplay.isValid() ? textDisplay : resource.getDisplay());
         Text text = new Text(resource.getFormattedValue());
         if (textColor != null) {
             text.setColor(textColor);
