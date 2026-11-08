@@ -14,7 +14,7 @@ public class GlossaryMenuManager implements Bean {
         MessageService.registerListener(
                 GlossaryMenuPayload.class, GlossaryMenuPayload.OPEN_GLOSSARY_MENU,
                 payload -> {
-                    menu.setCategories(payload.getCategories());
+                    menu.setCategories(payload.getCategories(), payload.getCategory(), payload.getSelectedObject());
                     menu.open();
                 }
         );

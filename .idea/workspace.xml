@@ -4,7 +4,21 @@
     <option name="autoReloadType" value="SELECTIVE" />
   </component>
   <component name="ChangeListManager">
-    <list default="true" id="f0f91ab7-0e0e-4385-aa6f-10466cc5d64a" name="Changes" comment="." />
+    <list default="true" id="f0f91ab7-0e0e-4385-aa6f-10466cc5d64a" name="Changes" comment=".">
+      <change beforePath="$PROJECT_DIR$/.idea/workspace.xml" beforeDir="false" afterPath="$PROJECT_DIR$/.idea/workspace.xml" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/commons/src/main/java/dev/matswuuu/simulator/glossary/GlossaryMenuPayload.java" beforeDir="false" afterPath="$PROJECT_DIR$/commons/src/main/java/dev/matswuuu/simulator/glossary/GlossaryMenuPayload.java" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/commons/src/main/java/dev/matswuuu/simulator/player/inventory/RequestLoadItemsPayload.java" beforeDir="false" afterPath="$PROJECT_DIR$/commons/src/main/java/dev/matswuuu/simulator/player/inventory/RequestLoadItemsPayload.java" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/mod/src/main/java/dev/matswuuu/simulator/glossary/GlossaryMenu.java" beforeDir="false" afterPath="$PROJECT_DIR$/mod/src/main/java/dev/matswuuu/simulator/glossary/GlossaryMenu.java" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/mod/src/main/java/dev/matswuuu/simulator/glossary/GlossaryMenuManager.java" beforeDir="false" afterPath="$PROJECT_DIR$/mod/src/main/java/dev/matswuuu/simulator/glossary/GlossaryMenuManager.java" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/mod/src/main/java/dev/matswuuu/simulator/glossary/GlossaryPage.java" beforeDir="false" afterPath="$PROJECT_DIR$/mod/src/main/java/dev/matswuuu/simulator/glossary/GlossaryPage.java" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/mod/src/main/java/dev/matswuuu/simulator/player/SelectablePage.java" beforeDir="false" afterPath="$PROJECT_DIR$/mod/src/main/java/dev/matswuuu/simulator/player/SelectablePage.java" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/mod/src/main/java/dev/matswuuu/simulator/shop/ShopMenu.java" beforeDir="false" afterPath="$PROJECT_DIR$/mod/src/main/java/dev/matswuuu/simulator/shop/ShopMenu.java" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/mod/src/main/java/dev/matswuuu/simulator/shop/ShopMenuManager.java" beforeDir="false" afterPath="$PROJECT_DIR$/mod/src/main/java/dev/matswuuu/simulator/shop/ShopMenuManager.java" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/plugin/src/main/java/dev/matswuuu/simulator/glossary/GlossaryMenu.java" beforeDir="false" afterPath="$PROJECT_DIR$/plugin/src/main/java/dev/matswuuu/simulator/glossary/GlossaryMenu.java" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/plugin/src/main/java/dev/matswuuu/simulator/notification/NotificationService.java" beforeDir="false" afterPath="$PROJECT_DIR$/plugin/src/main/java/dev/matswuuu/simulator/notification/NotificationService.java" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/plugin/src/main/java/dev/matswuuu/simulator/player/inventory/InventoryMenu.java" beforeDir="false" afterPath="$PROJECT_DIR$/plugin/src/main/java/dev/matswuuu/simulator/player/inventory/InventoryMenu.java" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/plugin/src/main/java/dev/matswuuu/simulator/util/PlayerUtils.java" beforeDir="false" afterPath="$PROJECT_DIR$/plugin/src/main/java/dev/matswuuu/simulator/util/PlayerUtils.java" afterDir="false" />
+    </list>
     <list id="f3985a9a-ffee-4349-9287-021f79a7f1ba" name="trash" comment="" />
     <option name="SHOW_DIALOG" value="false" />
     <option name="HIGHLIGHT_CONFLICTS" value="true" />
@@ -198,61 +212,61 @@
   </component>
   <component name="NextEditCompletionFeaturesState">
     <decayedCancelled>
-      <entry key="MS100" value="1.0" />
-      <entry key="MS500" value="1.0" />
-      <entry key="S2" value="1.0" />
-      <entry key="S5" value="1.0" />
-      <entry key="S10" value="1.0" />
-      <entry key="S30" value="1.0000000000001044" />
-      <entry key="S60" value="1.0000009129150251" />
-      <entry key="M2" value="1.002702162142159" />
-      <entry key="M5" value="1.3269842056536905" />
-      <entry key="M10" value="2.617358933919639" />
-      <entry key="M15" value="3.7557120298393345" />
-      <entry key="M30" value="5.69528228649968" />
-      <entry key="H1" value="7.1315544738671806" />
-      <entry key="H2" value="8.39719274601272" />
-      <entry key="H4" value="13.833186196827729" />
-      <entry key="D1" value="233.4544420774851" />
-      <entry key="W1" value="3187.0016899539064" />
+      <entry key="MS100" value="1.5045176426105532E-24" />
+      <entry key="MS500" value="2.3795750079753376E-5" />
+      <entry key="S2" value="0.15531724110868958" />
+      <entry key="S5" value="1.0735134433147822" />
+      <entry key="S10" value="2.5105883568225744" />
+      <entry key="S30" value="6.951643948631033" />
+      <entry key="S60" value="10.207028447344852" />
+      <entry key="M2" value="12.67450213323311" />
+      <entry key="M5" value="14.547592625552458" />
+      <entry key="M10" value="15.25155773107826" />
+      <entry key="M15" value="15.495947161524798" />
+      <entry key="M30" value="15.745389446162253" />
+      <entry key="H1" value="15.872041374750838" />
+      <entry key="H2" value="15.93610632490485" />
+      <entry key="H4" value="16.043351368123822" />
+      <entry key="D1" value="113.9448587488425" />
+      <entry key="W1" value="2831.120095323316" />
     </decayedCancelled>
     <decayedSelected>
-      <entry key="MS100" value="0.0" />
-      <entry key="MS500" value="0.0" />
-      <entry key="S2" value="0.0" />
-      <entry key="S5" value="0.0" />
-      <entry key="S10" value="0.0" />
-      <entry key="S30" value="0.0" />
-      <entry key="S60" value="6.755358132914895E-245" />
-      <entry key="M2" value="1.433455722258684E-122" />
-      <entry key="M5" value="3.911044580167898E-49" />
-      <entry key="M10" value="1.359107335443403E-24" />
-      <entry key="M15" value="2.350442735406859E-16" />
-      <entry key="M30" value="5.643366534155867E-8" />
-      <entry key="H1" value="0.0012299787341361957" />
-      <entry key="H2" value="0.236499480056644" />
-      <entry key="H4" value="3.784412006496999" />
-      <entry key="D1" value="253.63126622193647" />
-      <entry key="W1" value="4441.214029391246" />
+      <entry key="MS100" value="1.006258361089619" />
+      <entry key="MS500" value="1.3828625613863552" />
+      <entry key="S2" value="2.4991638896206947" />
+      <entry key="S5" value="4.123450097914251" />
+      <entry key="S10" value="6.083553947516447" />
+      <entry key="S30" value="12.059694295636252" />
+      <entry key="S60" value="16.400364773451084" />
+      <entry key="M2" value="19.65560279734158" />
+      <entry key="M5" value="22.10823804864316" />
+      <entry key="M10" value="23.0262028766853" />
+      <entry key="M15" value="23.344419314173294" />
+      <entry key="M30" value="23.668972327296924" />
+      <entry key="H1" value="23.83366807840328" />
+      <entry key="H2" value="23.916635451252308" />
+      <entry key="H4" value="23.97890780741707" />
+      <entry key="D1" value="130.40882056849875" />
+      <entry key="W1" value="3946.982259555477" />
     </decayedSelected>
     <decayedShown>
-      <entry key="MS100" value="0.9726549474122855" />
-      <entry key="MS500" value="0.9944701686732144" />
-      <entry key="S2" value="0.9986146661010289" />
-      <entry key="S5" value="0.9994456359721023" />
-      <entry key="S10" value="0.9997227795604651" />
-      <entry key="S30" value="0.9999075846465916" />
-      <entry key="S60" value="0.9999547041303369" />
-      <entry key="M2" value="1.0026789974399573" />
-      <entry key="M5" value="1.3269720443667417" />
-      <entry key="M10" value="2.6173470828486205" />
-      <entry key="M15" value="3.755700732764207" />
-      <entry key="M30" value="5.6952737995679295" />
-      <entry key="H1" value="7.132778620392713" />
-      <entry key="H2" value="8.633645894870169" />
-      <entry key="H4" value="17.61726586734859" />
-      <entry key="D1" value="487.0827433968607" />
-      <entry key="W1" value="7628.208917585709" />
+      <entry key="MS100" value="0.012267283321093081" />
+      <entry key="MS500" value="0.648808244287865" />
+      <entry key="S2" value="2.2226062277306218" />
+      <entry key="S5" value="4.811011152749693" />
+      <entry key="S10" value="8.237516904384131" />
+      <entry key="S30" value="18.69848000007665" />
+      <entry key="S60" value="26.379023670450024" />
+      <entry key="M2" value="32.189018781239064" />
+      <entry key="M5" value="36.591315616592425" />
+      <entry key="M10" value="38.243994031762874" />
+      <entry key="M15" value="38.81750694794876" />
+      <entry key="M30" value="39.402754372464194" />
+      <entry key="H1" value="39.69986069501121" />
+      <entry key="H2" value="39.84980604926118" />
+      <entry key="H4" value="40.020786652857915" />
+      <entry key="D1" value="244.35218982195536" />
+      <entry key="W1" value="6778.096311711242" />
     </decayedShown>
   </component>
   <component name="ProblemsViewState">

@@ -38,6 +38,14 @@ public class GlossaryMenu extends AbstractMenu {
     }
 
     public void setCategories(Map<String, String> categories) {
+        setCategories(categories, null, null);
+    }
+
+    /**
+     * Rebuilds the pages and opens {@code category} with {@code selectedObject} selected. An unknown
+     * or {@code null} category opens the first one.
+     */
+    public void setCategories(Map<String, String> categories, String category, String selectedObject) {
         removePages();
         activePage = null;
 
@@ -58,7 +66,12 @@ public class GlossaryMenu extends AbstractMenu {
 
         double sizeX = categorySwitcher.getSizeX() / categorySwitcher.getSwitcherElements().size();
         categorySwitcher.getSwitcherElements().forEach(element -> element.setSizeX(sizeX));
-        categorySwitcher.setSelectedInstant(0, true);
+
+        GlossaryPage initialPage = category == null ? null : pages.get(category);
+        if (initialPage != null) {
+            initialPage.setInitialSelection(selectedObject);
+        }
+        categorySwitcher.setSelectedInstant(initialPage == null ? 0 : categoryIds.indexOf(category), true);
         setHeader(SimulatorI18n.of(SimulatorI18n.GLOSSARY_TITLE));
     }
 

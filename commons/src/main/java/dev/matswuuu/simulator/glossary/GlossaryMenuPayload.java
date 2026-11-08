@@ -29,6 +29,9 @@ public class GlossaryMenuPayload {
     private List<ObjectData> objects;
     @SerializedName("categories")
     private Map<String, String> categories;
+    /** Name of the object to preselect in {@link #category} when the menu opens; {@code null} selects the first available one. */
+    @SerializedName("selectedObject")
+    private String selectedObject;
 
     @Data
     public static class ObjectData {

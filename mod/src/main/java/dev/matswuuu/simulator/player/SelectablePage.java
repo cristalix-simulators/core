@@ -25,9 +25,12 @@ import gg.cristalix.enginex.element.button.AbstractButton;
 import gg.cristalix.enginex.element.button.Button;
 import gg.cristalix.enginex.element.layout.type.GridLayout;
 import gg.cristalix.enginex.element.scrollview.type.LazyVerticalScrollView;
+import gg.cristalix.enginex.element.selector.DropDownList;
 import gg.cristalix.enginex.event.element.ButtonLeftActionEvent;
+import gg.cristalix.enginex.event.element.DropDownListSelectEvent;
 import gg.cristalix.enginex.math.Relative;
 import gg.cristalix.enginex.math.V3;
+import lombok.Getter;
 import lombok.Setter;
 
 import java.util.*;
@@ -63,6 +66,13 @@ public abstract class SelectablePage<T extends GameObject> extends InventoryPage
 
     private int maxSelected = -1;
     private int totalCount = -1;
+    @Getter
+    private String filter;
+    /**
+     * Bumped on every {@link #reset()}, so a response requested before it is dropped instead of
+     * being appended to the items of the new filter or sort order.
+     */
+    private int generation;
 
     public SelectablePage(InventoryMenu menu, String pageId, String displayName) {
         super(menu);
@@ -107,7 +117,8 @@ public abstract class SelectablePage<T extends GameObject> extends InventoryPage
 
         setSortSettingsEnabled(false);
         setLoadingEnabled(false);
-        addChild(sortSettingsContainer, scroll, emptyTextElement, deleteButton);
+        // The toolbar goes last, so an expanded dropdown in it is drawn over the items
+        addChild(scroll, emptyTextElement, deleteButton, sortSettingsContainer);
     }
 
     protected abstract SelectableItemElement<T> createElement(T item);
@@ -216,6 +227,34 @@ public abstract class SelectablePage<T extends GameObject> extends InventoryPage
         }
     }
 
+    /**
+     * Adds a dropdown to the left of the toolbar and shows the toolbar. Each option maps its label
+     * to the filter key sent with the load requests, {@code null} meaning no filter; the first
+     * option is selected initially. Choosing an option reloads the items with its key.
+     */
+    protected DropDownList addFilterDropdown(LinkedHashMap<String, String> options) {
+        List<String> keys = new ArrayList<>(options.values());
+        DropDownList dropdown = new DropDownList(options.keySet())
+                .setSize(new V3(238, 38))
+                .setOriginAndAlign(Relative.LEFT);
+        dropdown.setSelected(0, false);
+        dropdown.registerEvent(DropDownListSelectEvent.class, event -> setFilter(keys.get(event.getIndex())));
+        this.filter = keys.isEmpty() ? null : keys.get(0);
+
+        sortSettingsContainer.addChild(dropdown);
+        setSortSettingsEnabled(true);
+        return dropdown;
+    }
+
+    /**
+     * Sets the filter key sent with the load requests and reloads the items if it changed.
+     */
+    protected void setFilter(String filter) {
+        if (Objects.equals(this.filter, filter)) return;
+        this.filter = filter;
+        reload();
+    }
+
     public boolean isLockEnabled() {
         return isPlayerInteractionEnabled() && lockEnabled;
     }
@@ -242,13 +281,15 @@ public abstract class SelectablePage<T extends GameObject> extends InventoryPage
     @SuppressWarnings("unchecked")
     private void load(int offset) {
         emptyTextElement.setEnabled(false);
+        int requestGeneration = generation;
 
         MessageService.get().sendAndAwait(
                 "sim:inv-items-req",
-                new RequestLoadItemsPayload(menu.getPlayerId(), pageId, offset, toSortSettings(sortConfig)),
+                new RequestLoadItemsPayload(menu.getPlayerId(), pageId, offset, toSortSettings(sortConfig), filter),
                 "sim:inv-items-res",
                 RequestLoadItemsPayload.class
         ).thenAccept(response -> {
+            if (requestGeneration != generation) return;
             if (offset > 0 && response.getCount() != totalCount) {
                 reset();
                 // Re-arm through the scroll view: reset() drops the loading state, and
@@ -271,6 +312,7 @@ public abstract class SelectablePage<T extends GameObject> extends InventoryPage
 
             loadUntilScrollable(!batch.isEmpty());
         }).exceptionally(ex -> {
+            if (requestGeneration != generation) return null;
             scroll.clearChildren();
             renderBatch(items);
             menu.raiseError(SimulatorI18n.of(SimulatorI18n.COMMON_UNEXPECTED_ERROR));
@@ -280,6 +322,7 @@ public abstract class SelectablePage<T extends GameObject> extends InventoryPage
     }
 
     private void reset() {
+        generation++;
         items.clear();
         maxSelected = -1;
         totalCount = -1;
@@ -289,7 +332,7 @@ public abstract class SelectablePage<T extends GameObject> extends InventoryPage
         emptyTextElement.setEnabled(false);
     }
 
-    void sendUpdate(SelectableItemElement<T> element) {
+    protected void sendUpdate(SelectableItemElement<T> element) {
         T item = element.getItem();
 
         SelectableItemUpdatePayload payload;
@@ -313,7 +356,11 @@ public abstract class SelectablePage<T extends GameObject> extends InventoryPage
         MessageService.get().sendJson("sim:inv-upd-item", payload);
     }
 
-    void setSelected(SelectableItemElement<T> element, boolean selected) {
+    /**
+     * Handles a click on an item while selection is enabled. The default allows up to
+     * {@code maxSelected} selected items across the page; override for other selection rules.
+     */
+    protected void setSelected(SelectableItemElement<T> element, boolean selected) {
         if (selected) {
             long selectedElementsCount = scroll.getChildren(SelectableItemElement.class).stream()
                     .filter(SelectableItemElement::isSelected)
@@ -377,9 +424,7 @@ public abstract class SelectablePage<T extends GameObject> extends InventoryPage
 
     public void refresh() {
         sortingModal.setPageContext(menu.getPlayerId(), pageId);
-        reset();
-        scroll.manualLoading();
-        updateDeleteButton();
+        reload();
     }
 
     /**
@@ -389,6 +434,10 @@ public abstract class SelectablePage<T extends GameObject> extends InventoryPage
     protected void applySortConfig(SortingModal.SortConfig config) {
         this.sortConfig = config;
         sortingModal.setSortConfig(config);
+        reload();
+    }
+
+    private void reload() {
         reset();
         scroll.manualLoading();
         updateDeleteButton();

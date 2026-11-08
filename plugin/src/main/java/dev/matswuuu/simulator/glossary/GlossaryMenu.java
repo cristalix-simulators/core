@@ -36,6 +36,14 @@ public class GlossaryMenu {
     }
 
     public void open(SimulatorPlayer simulatorPlayer) {
+        open(simulatorPlayer, null, null);
+    }
+
+    /**
+     * Opens the menu on {@code category} with {@code objectName} selected. A {@code null} category
+     * opens the first one, and a {@code null} object selects the first available object.
+     */
+    public void open(SimulatorPlayer simulatorPlayer, String category, String objectName) {
         Map<String, String> categories = glossaryService.getCategories().values().stream()
                 .collect(Collectors.toMap(
                         GlossaryCategory::id,
@@ -46,6 +54,8 @@ public class GlossaryMenu {
 
         GlossaryMenuPayload payload = new GlossaryMenuPayload();
         payload.setCategories(categories);
+        payload.setCategory(category);
+        payload.setSelectedObject(objectName);
         messageService.send(simulatorPlayer.getPlayer(), GlossaryMenuPayload.OPEN_GLOSSARY_MENU, payload);
     }
 

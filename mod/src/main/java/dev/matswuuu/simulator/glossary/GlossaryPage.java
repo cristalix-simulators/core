@@ -25,6 +25,7 @@ import gg.cristalix.enginex.math.V3;
 
 import java.util.ArrayList;
 import java.util.List;
+import java.util.function.Predicate;
 
 public class GlossaryPage extends Container {
 
@@ -43,6 +44,7 @@ public class GlossaryPage extends Container {
     private int requestGeneration;
     private boolean initialized;
     private boolean autoSelect;
+    private String initialSelection;
     private GlossaryPreviewElement selectedElement;
 
     public GlossaryPage(String pageId) {
@@ -83,6 +85,14 @@ public class GlossaryPage extends Container {
     }
 
     protected void onSelect(ObjectData objectData) {
+    }
+
+    /**
+     * Name of the object that {@link #loadInitial()} selects instead of the first available one.
+     * More batches are loaded until it is found; if it never is, the first available is selected.
+     */
+    public void setInitialSelection(String name) {
+        this.initialSelection = name;
     }
 
     public void loadInitial() {
@@ -197,11 +207,16 @@ public class GlossaryPage extends Container {
             renderItems();
 
             if (autoSelect) {
-                if (trySelectFirstAvailable()) {
+                if (trySelectInitial()) {
                     autoSelect = false;
+                    initialSelection = null;
                 } else if (hasMoreData() && batch != null && !batch.isEmpty()) {
                     load(objects.size());
                 } else {
+                    if (initialSelection != null) {
+                        initialSelection = null;
+                        trySelectFirstAvailable();
+                    }
                     autoSelect = false;
                 }
             }
@@ -220,9 +235,21 @@ public class GlossaryPage extends Container {
         updateState();
     }
 
+    private boolean trySelectInitial() {
+        if (initialSelection == null) {
+            return trySelectFirstAvailable();
+        }
+        return trySelect(objectData -> initialSelection.equals(objectData.getName()));
+    }
+
     private boolean trySelectFirstAvailable() {
+        return trySelect(objectData -> true);
+    }
+
+    private boolean trySelect(Predicate<ObjectData> filter) {
         for (int i = 0; i < objects.size(); i++) {
-            if (objects.get(i).isAvailable()) {
+            ObjectData objectData = objects.get(i);
+            if (objectData.isAvailable() && filter.test(objectData)) {
                 select(previewElements.get(i));
                 return true;
             }

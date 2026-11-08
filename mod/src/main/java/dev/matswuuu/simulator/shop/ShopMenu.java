@@ -13,7 +13,7 @@ import gg.cristalix.enginex.element.Container;
 import gg.cristalix.enginex.element.layout.type.GridLayout;
 import gg.cristalix.enginex.element.layout.type.HorizontalLayout;
 import gg.cristalix.enginex.element.layout.type.VerticalLayout;
-import gg.cristalix.enginex.element.scrollview.type.VerticalScrollView;
+import gg.cristalix.enginex.element.scrollview.type.LazyVerticalScrollView;
 import gg.cristalix.enginex.element.selector.Switcher;
 import gg.cristalix.enginex.event.element.ButtonLeftActionEvent;
 import gg.cristalix.enginex.event.element.SwitcherUpdateEvent;
@@ -27,6 +27,8 @@ import java.util.stream.Collectors;
 public class ShopMenu extends AbstractMenu {
 
     private static final double LEFT_WIDTH = 776;
+    private static final int PRODUCT_ROWS = 5;
+    private static final int PRODUCT_BATCH_SIZE = PRODUCT_ROWS * 2;
     private final Map<String, ShopInfoElement> infoElements = new HashMap<>();
 
     @Getter
@@ -34,7 +36,10 @@ public class ShopMenu extends AbstractMenu {
 
     private Switcher categorySwitcher;
     @Getter
-    private VerticalScrollView<GridLayout> productScroll;
+    private LazyVerticalScrollView<GridLayout> productScroll;
+    private List<ShopProduct> products = Collections.emptyList();
+    @Getter
+    private int loadedProductsCount;
     private final ResourceLayout balanceLayout;
 
     private final VerticalLayout leftBlock;
@@ -115,31 +120,91 @@ public class ShopMenu extends AbstractMenu {
         double sizeX = categorySwitcher.getSizeX() / categorySwitcher.getSwitcherElements().size();
         categorySwitcher.getSwitcherElements().forEach(element -> element.setSizeX(sizeX));
 
-        productScroll = new VerticalScrollView<>(GridLayout.class)
-                .setSize(new V3(LEFT_WIDTH - 14, 526 + (categorySwitcher.isEnabled() ? 0 : 38 + 14)));
+        productScroll = new LazyVerticalScrollView<>(GridLayout.class)
+                .setSize(new V3(LEFT_WIDTH - 14, getProductScrollHeight()));
         productScroll.getHandle()
                 .setColor(AbstractMenu.SCROLL_HANDLE);
         productScroll.getBar()
                 .setColor(AbstractMenu.SCROLL_BAR);
         productScroll.getLayout()
                 .setColumns(1)
-                .setRows(5)
+                .setRows(PRODUCT_ROWS)
                 .setSpacing(8);
+        productScroll.setHasMoreData(() -> {
+            boolean has = hasMoreProducts();
+            productScroll.getLoadingElement().setEnabled(has);
+            return has;
+        });
+        productScroll.setOnLoadMore(this::loadProducts);
 
         productsHint.setTarget(new Wrapper(productScroll));
 
         categorySwitcher.registerEvent(SwitcherUpdateEvent.class, event -> {
-            productScroll.clearChildren();
             ShopCategory category = shop.getCategories().get(event.getIndex());
-            for (ShopProduct product : category.getProducts()) {
-                productScroll.addChild(createProductElement(product));
+            resetProducts(category.getProducts());
+            productScroll.manualLoading();
+
+            ShopProductElement firstElement = productScroll.getChildren(ShopProductElement.class).stream()
+                    .findFirst()
+                    .orElse(null);
+            if (firstElement != null) {
+                setSelectedElement(firstElement);
             }
-            setSelectedElement((ShopProductElement) productScroll.getChild(0));
         });
         categorySwitcher.setSelected(0, true);
 
         leftBlock.clearChildren();
         leftBlock.addChild(categorySwitcher, productsHint);
+    }
+
+    private double getProductScrollHeight() {
+        return 526 + (categorySwitcher.isEnabled() ? 0 : 38 + 14);
+    }
+
+    private boolean hasMoreProducts() {
+        return loadedProductsCount < products.size();
+    }
+
+    private void resetProducts(List<ShopProduct> categoryProducts) {
+        products = categoryProducts == null ? Collections.emptyList() : categoryProducts;
+        loadedProductsCount = 0;
+        productScroll.clearChildren();
+        productScroll.finishLoading();
+        productScroll.setScrollProgress(0);
+    }
+
+    private void loadProducts() {
+        int toIndex = Math.min(loadedProductsCount + PRODUCT_BATCH_SIZE, products.size());
+        List<ShopProductElement> batch = new ArrayList<>(toIndex - loadedProductsCount);
+        for (ShopProduct product : products.subList(loadedProductsCount, toIndex)) {
+            batch.add(createProductElement(product));
+        }
+        loadedProductsCount = toIndex;
+
+        productScroll.onBatchReceived(batch);
+        productScroll.getLoadingElement().setEnabled(hasMoreProducts());
+        loadUntilScrollable(!batch.isEmpty());
+    }
+
+    /**
+     * The lazy scroll view only requests the next batch from a scroll event, and
+     * {@code tryLoadMore()} bails out while the content is not scrollable yet, so keep
+     * loading batches until the content overflows the viewport or the products run out.
+     */
+    private void loadUntilScrollable(boolean batchNotEmpty) {
+        if (!batchNotEmpty || !hasMoreProducts() || productScroll.isLoading()) return;
+        if (productScroll.getLayout().getSize().getY() > productScroll.getSize().getY()) return;
+        productScroll.loadNextBatch();
+    }
+
+    /**
+     * Loads product batches until at least {@code count} products of the current category
+     * are rendered or the category runs out of products.
+     */
+    public void ensureProductsLoaded(int count) {
+        while (loadedProductsCount < count && hasMoreProducts() && !productScroll.isLoading()) {
+            productScroll.loadNextBatch();
+        }
     }
 
     private ShopProductElement createProductElement(ShopProduct product) {
@@ -148,7 +213,7 @@ public class ShopMenu extends AbstractMenu {
         int rows = productLayout.getRows();
         element.setSize(new V3(
                 LEFT_WIDTH - 14,
-                (526 + (categorySwitcher.isEnabled() ? 0 : 38 + 14) - (rows - 1) * productLayout.getVerticalSpacing()) / rows
+                (getProductScrollHeight() - (rows - 1) * productLayout.getVerticalSpacing()) / rows
         ));
         element.registerEvent(ButtonLeftActionEvent.class, event -> setSelectedElement(element));
         element.updateState(playerResources);
@@ -176,6 +241,13 @@ public class ShopMenu extends AbstractMenu {
     }
 
     public void setSelected(String gameObjectName) {
+        for (int i = 0; i < products.size(); i++) {
+            if (products.get(i).getGameObject().getName().equals(gameObjectName)) {
+                ensureProductsLoaded(i + 1);
+                break;
+            }
+        }
+
         productScroll.getChildren(ShopProductElement.class).stream()
                 .filter(element -> element.getProduct().getGameObject().getName().equals(gameObjectName))
                 .findFirst()
