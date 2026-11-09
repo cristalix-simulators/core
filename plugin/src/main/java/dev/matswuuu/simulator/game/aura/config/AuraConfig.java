@@ -8,13 +8,13 @@ import jakarta.validation.constraints.NotEmpty;
 import lombok.Data;
 
 import java.util.Collection;
+import java.util.Collections;
 import java.util.Set;
 
 @Data
 public class AuraConfig implements GameObjectConfig {
 
-    @NotEmpty
-    private Set<@Valid AuraDefinition> auras;
+    private Set<@Valid AuraDefinition> auras = Collections.emptySet();
 
     @Override
     public Collection<? extends GameObjectDefinition<?>> getDefinitions() {
