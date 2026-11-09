@@ -22,6 +22,7 @@ import dev.matswuuu.simulator.game.resource.persistent.GameResourceDocument;
 import dev.matswuuu.simulator.lootbox.LootBoxOptionMixin;
 import dev.matswuuu.simulator.lootbox.option.LootBoxOption;
 import dev.matswuuu.simulator.number.BigNumber;
+import dev.matswuuu.simulator.random.BigNumberRange;
 import dev.matswuuu.simulator.reward.config.Reward;
 import dev.matswuuu.simulator.reward.RewardMixin;
 import dev.matswuuu.simulator.stat.*;
@@ -62,6 +63,7 @@ public class ObjectMapperModule implements AppModule {
             module.addDeserializer(String.class, new StringArrayToStringDeserializer());
             module.addSerializer(BigNumber.class, new BidNumberSerializer());
             module.addDeserializer(BigNumber.class, new BidNumberDeserializer());
+            module.addDeserializer(BigNumberRange.class, new BigNumberRangeDeserializer());
             module.addSerializer(ItemStack.class, new ItemStackJsonSerializer());
             module.addDeserializer(RealmId.class, new RealmIdDeserializer());
             module.addDeserializer(Color.class, new ColorDeserializer());

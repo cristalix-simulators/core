@@ -1,6 +1,8 @@
 package dev.matswuuu.simulator.reward.config;
 
-import dev.matswuuu.simulator.number.BigNumber;
+import dev.matswuuu.simulator.random.BigNumberRange;
+import jakarta.validation.constraints.DecimalMax;
+import jakarta.validation.constraints.DecimalMin;
 import jakarta.validation.constraints.NotBlank;
 import jakarta.validation.constraints.NotNull;
 import lombok.Data;
@@ -14,8 +16,18 @@ public class GameObjectReward extends Reward {
 
     @NotBlank
     private String name;
+    /**
+     * How many to give, drawn from the range each time. A single value in the config gives exactly
+     * that many.
+     */
     @NotNull
-    private BigNumber quantity;
+    private BigNumberRange quantity;
+    /**
+     * The chance the reward is given at all.
+     */
+    @DecimalMin("0")
+    @DecimalMax("1")
+    private double probability = 1;
 
     @Override
     public boolean isAncestorTo(Reward reward) {

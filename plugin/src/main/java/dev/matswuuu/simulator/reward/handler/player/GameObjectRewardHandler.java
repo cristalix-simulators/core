@@ -12,6 +12,8 @@ import dev.matswuuu.simulator.reward.handler.RewardHandler;
 import dev.matswuuu.simulator.visual.display.Display;
 import lombok.extern.slf4j.Slf4j;
 
+import java.util.concurrent.ThreadLocalRandom;
+
 @Slf4j
 @SuppressWarnings({"rawtypes", "unchecked"})
 public class GameObjectRewardHandler implements RewardHandler<
@@ -30,9 +32,15 @@ public class GameObjectRewardHandler implements RewardHandler<
     @Override
     public void reward(SimulatorPlayer target,
                        GameObjectReward reward) {
+        if (reward.getProbability() < 1 && ThreadLocalRandom.current().nextDouble() >= reward.getProbability()) {
+            return;
+        }
+
         GameObject object = gameObjectService.create(reward.getName(), target);
         if (object instanceof CountableItem countableItem) {
-            countableItem.setQuantity(reward.getQuantity());
+            BigNumber quantity = reward.getQuantity().random();
+            if (!quantity.greaterThan(BigNumber.ZERO)) return;
+            countableItem.setQuantity(quantity);
         }
         playerService.addItem(target, object);
     }
@@ -49,9 +57,12 @@ public class GameObjectRewardHandler implements RewardHandler<
                 .build();
     }
 
+    /**
+     * @return the most the reward can give
+     */
     @Override
     public BigNumber getQuantity(SimulatorPlayer target, GameObjectReward reward) {
-        return reward.getQuantity();
+        return reward.getQuantity().getMax();
     }
 
     /**
