@@ -232,6 +232,10 @@ Failures are contained at three levels. `LeaderboardService#loadEntries` wraps e
 
 This is the house registry pattern rather than a leaderboard invention: a `<Capability>Provider` interface named for the capability, `<ConcreteThing>Provider` implementations, a self-scoping `supports(...)` default wherever type or key matching is needed, a `register<Role>Provider(...)` method on the consumer called from `SimulatorModule`, and resolution through a `Set` or `Map` the consumer holds itself. New consumers should follow it rather than introduce a registry shape of their own.
 
+### OpenStat
+
+`SimulatorModule` registers Core API's `OpenStatService` as `IOpenStatService` when the `PROJECT_KEY` and `GAME_ID` environment variables are set (`SEASON_KEY` is optional and defaults to `default`). When they are missing, the integration is skipped and `openStatStatisticsService` stays `null`. Credentials are read once at startup and do not reload.
+
 ## Coding Patterns
 
 - Constructors are used for required dependencies. There is no DI container; module classes instantiate services directly.

@@ -98,6 +98,7 @@ import dev.matswuuu.simulator.guide.TalkWithNpcStageHandler;
 import dev.matswuuu.simulator.guide.command.GuideCommand;
 import dev.matswuuu.simulator.guide.progress.GuideHudProgressView;
 import dev.matswuuu.simulator.notification.GameNotificationService;
+import dev.matswuuu.simulator.openstat.OpenStatStatisticsService;
 import dev.matswuuu.simulator.quest.QuestRequirementDelegateListener;
 import dev.matswuuu.simulator.rebirth.RebirthRequirementContext;
 import dev.matswuuu.simulator.requirement.RequirementContext;
@@ -238,6 +239,7 @@ import dev.matswuuu.wada.menu.donate.IDonateMenuModule;
 import gg.cristalix.wada.Wada;
 import gg.cristalix.wada.component.keybinding.data.KeyBinding;
 import lombok.extern.slf4j.Slf4j;
+import org.apache.commons.lang3.StringUtils;
 import org.bukkit.Bukkit;
 import org.bukkit.plugin.Plugin;
 import org.bukkit.plugin.PluginManager;
@@ -257,6 +259,8 @@ import ru.cristalix.core.map.MapService;
 import ru.cristalix.core.mod.provider.FolderModsProvider;
 import ru.cristalix.core.mod.sync.IModSyncService;
 import ru.cristalix.core.network.ISocketClient;
+import ru.cristalix.core.openstat.IOpenStatService;
+import ru.cristalix.core.openstat.OpenStatService;
 import ru.cristalix.core.permissions.IPermissionService;
 import ru.cristalix.core.realm.IRealmService;
 import ru.cristalix.core.spectate.ISpectateService;
@@ -275,6 +279,7 @@ import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.Set;
+import java.util.UUID;
 import java.util.concurrent.TimeUnit;
 import java.util.function.Function;
 import java.util.stream.Collectors;
@@ -329,6 +334,10 @@ public abstract class SimulatorModule<T extends ConfigModule> extends AbstractMo
     protected PlayerSettingsService settingsService;
     protected PlayerVisibilityService visibilityService;
     protected PlayerStatisticsService playerStatisticsService;
+    /**
+     * {@code null} when the OpenStat environment ({@code PROJECT_KEY}, {@code GAME_ID}) is not set.
+     */
+    protected OpenStatStatisticsService openStatStatisticsService;
     protected VipService vipService;
     protected DonateButtonManager donateButtonManager;
     protected TutorialButtonManager tutorialButtonManager;
@@ -756,6 +765,27 @@ public abstract class SimulatorModule<T extends ConfigModule> extends AbstractMo
 
         this.playerStatisticsService = new PlayerStatisticsService();
         Bukkit.getScheduler().runTaskTimer(plugin, () -> playerStatisticsService.updatePlaytime(1000), 0, 20);
+
+
+        String projectKey = System.getenv("PROJECT_KEY");
+        String gameId = System.getenv("GAME_ID");
+        String seasonKey = System.getenv().getOrDefault("SEASON_KEY", "default");
+
+        if (StringUtils.isEmpty(projectKey)
+                || StringUtils.isEmpty(gameId)
+                || StringUtils.isEmpty(seasonKey)) {
+            log.info("OpenStat is disabled, environment is not set. projectKeySet={}, gameIdSet={}",
+                    projectKey != null && !projectKey.isBlank(), gameId != null && !gameId.isBlank());
+        } else {
+            IOpenStatService openStatService = new OpenStatService(
+                    socketClient, projectKey, UUID.fromString(gameId), seasonKey);
+            coreApi.registerService(IOpenStatService.class, openStatService);
+
+            this.openStatStatisticsService = new OpenStatStatisticsService(
+                    openStatService, configModule.getOpenStatConfig(), seasonKey);
+            Bukkit.getScheduler().runTaskTimer(plugin, openStatStatisticsService::tick,
+                    OpenStatStatisticsService.TICK_INTERVAL_TICKS, OpenStatStatisticsService.TICK_INTERVAL_TICKS);
+        }
 
         donateService.registerProcessor(new BundleDonateProcessor(donateService, configModule.getDonateConfig()));
         donateService.registerProcessor(new LootBoxDonateProcessor(lootBoxService, perkService));

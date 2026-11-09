@@ -16,6 +16,7 @@ import dev.matswuuu.simulator.guide.config.GuideConfig;
 import dev.matswuuu.simulator.leaderboard.config.LeaderboardConfig;
 import dev.matswuuu.simulator.lootbox.config.LootBoxConfig;
 import dev.matswuuu.simulator.mongo.MongoConfig;
+import dev.matswuuu.simulator.openstat.config.OpenStatConfig;
 import dev.matswuuu.simulator.player.SimulatorPlayer;
 import dev.matswuuu.simulator.player.SimulatorPlayerSettings;
 import dev.matswuuu.simulator.player.config.PlayerConfig;
@@ -69,6 +70,7 @@ public abstract class ConfigModule extends BaseConfigModule {
     private ConfigSupplier<BattlePassConfig> battlePassConfig;
     private ConfigSupplier<QuestConfig> questConfig;
     private ConfigSupplier<ChatConfig> chatConfig;
+    private ConfigSupplier<OpenStatConfig> openStatConfig;
 
     public ConfigModule(ObjectMapper objectMapper,
                         String username,
@@ -121,6 +123,7 @@ public abstract class ConfigModule extends BaseConfigModule {
         this.battlePassConfig = service.registerConfig(BattlePassConfig.class, "simulator.battlePass");
         this.questConfig = service.registerConfig(QuestConfig.class, "simulator.quest");
         this.chatConfig = service.registerConfig(ChatConfig.class, "simulator.chat");
+        this.openStatConfig = service.registerConfig(OpenStatConfig.class, "simulator.openStat");
     }
 
 }
