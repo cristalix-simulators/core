@@ -29,8 +29,8 @@ public class LootBoxEntityProvider implements WorldEntityProvider {
                                            LootBoxDefinition definition) {
         LootBoxWorldEntity metadata = new LootBoxWorldEntity();
         metadata.setDisplayName(definition.getSettings().getTitle());
-        metadata.setDisplay(definition.getItemDisplay());
-        metadata.setLocation(MessageUtils.toArray(lootBox.getEntity().getLocation()));
+        metadata.setDisplay(definition.getDisplay());
+        metadata.setLocation(MessageUtils.toArray(lootBox.getLocation()));
         metadata.setPrice(lootBox.getPrice());
         metadata.setRewards(lootBox.getRewards());
         return metadata;
@@ -41,7 +41,7 @@ public class LootBoxEntityProvider implements WorldEntityProvider {
                                                    SimulatorWorld simulatorWorld) {
         var world = simulatorWorld.getMap().getWorld();
         return lootBoxService.getLootBoxes().stream()
-                .filter(lootBox -> lootBox.getEntity().getLocation().getWorld() == world)
+                .filter(lootBox -> lootBox.getLocation().getWorld() == world)
                 .map(lootBox -> lootBoxConfig.get().getLootBoxes().stream()
                         .filter(definition -> definition.getId().equals(lootBox.getId()))
                         .findFirst()

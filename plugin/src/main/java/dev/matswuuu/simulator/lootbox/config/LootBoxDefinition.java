@@ -2,7 +2,7 @@ package dev.matswuuu.simulator.lootbox.config;
 
 import dev.matswuuu.simulator.lootbox.LootBoxSettings;
 import dev.matswuuu.simulator.number.BigNumber;
-import dev.matswuuu.simulator.visual.display.item.BukkitItemDisplay;
+import dev.matswuuu.simulator.visual.display.Display;
 import jakarta.validation.constraints.Min;
 import jakarta.validation.constraints.NotBlank;
 import jakarta.validation.constraints.NotEmpty;
@@ -19,7 +19,7 @@ public class LootBoxDefinition {
     private String id;
 
     @NotNull
-    private BukkitItemDisplay itemDisplay;
+    private Display display;
     @NotBlank
     private String location;
     @NotBlank

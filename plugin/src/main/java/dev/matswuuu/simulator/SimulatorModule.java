@@ -616,7 +616,7 @@ public abstract class SimulatorModule<T extends ConfigModule> extends AbstractMo
         this.petService = new PetService(playerService, configModule.getPetConfig());
         this.perkService = new PerkService(gameObjectService);
 
-        this.lootBoxService = new LootBoxService(worldService, playerService, gameObjectService, configModule.getLootBoxConfig(), requirementService);
+        this.lootBoxService = new LootBoxService(worldService, playerService, gameObjectService, configModule.getLootBoxConfig(), requirementService, visualObjectService);
         gameObjectService.getAllDefinitions(GameResourceDefinition.class)
                 .forEach(definition -> lootBoxService.registerCurrencyAdapter(new GameResourceCurrencyAdapter(definition)));
         lootBoxService.registerCurrencyAdapter(new DonateCurrencyAdapter(donateService));

@@ -21,6 +21,10 @@ import dev.matswuuu.simulator.util.NumberUtils;
 import dev.matswuuu.simulator.util.RandomUtils;
 import dev.matswuuu.simulator.util.SoundUtils;
 import dev.matswuuu.simulator.util.WeightedRandomPicker;
+import dev.matswuuu.simulator.visual.VisualObjectService;
+import dev.matswuuu.simulator.visual.display.Display;
+import dev.matswuuu.simulator.visual.display.item.BukkitItemDisplay;
+import dev.matswuuu.simulator.visual.worlddisplay.WorldDisplay;
 import dev.matswuuu.simulator.world.SimulatorWorldService;
 import gg.cristalix.wada.Wada;
 import gg.cristalix.wada.component.worldtext.data.WorldText;
@@ -29,6 +33,7 @@ import org.bukkit.Location;
 import org.bukkit.Material;
 import org.bukkit.block.Block;
 import org.bukkit.entity.ArmorStand;
+import org.bukkit.entity.Entity;
 
 import lombok.extern.slf4j.Slf4j;
 
@@ -48,17 +53,20 @@ public class LootBoxService {
     private final GameObjectService gameObjectService;
     private final ConfigSupplier<LootBoxConfig> lootBoxConfig;
     private final RequirementService requirementService;
+    private final VisualObjectService visualObjectService;
 
     public LootBoxService(SimulatorWorldService worldService,
                           SimulatorPlayerService<?> playerService,
                           GameObjectService gameObjectService,
                           ConfigSupplier<LootBoxConfig> lootBoxConfig,
-                          RequirementService requirementService) {
+                          RequirementService requirementService,
+                          VisualObjectService visualObjectService) {
         this.worldService = worldService;
         this.playerService = playerService;
         this.gameObjectService = gameObjectService;
         this.lootBoxConfig = lootBoxConfig;
         this.requirementService = requirementService;
+        this.visualObjectService = visualObjectService;
 
         init(lootBoxConfig.get());
         lootBoxConfig.onReload(this::clean, this::init);
@@ -78,7 +86,7 @@ public class LootBoxService {
 
     private void clean(LootBoxConfig config) {
         for (ServerLootBox lootBox : lootBoxes.values()) {
-            lootBox.getEntity().remove();
+            removeDisplay(lootBox);
 
             LootBoxCurrencyAdapter currencyAdapter = currencyAdapters.get(lootBox.getCurrency());
             if (currencyAdapter != null) {
@@ -118,14 +126,6 @@ public class LootBoxService {
         Block block = location.getBlock();
         block.setType(Material.BARRIER);
 
-        ArmorStand entity = location.getWorld().spawn(location, ArmorStand.class);
-        entity.setInvulnerable(true);
-        entity.setCanMove(false);
-        entity.setCanTick(false);
-        entity.setSmall(true);
-        entity.setVisible(false);
-        entity.setHelmet(lootBoxDefinition.getItemDisplay().getItem());
-
         WorldText worldText = (WorldText) Wada.get().getWorldObjectManager().findObjectByKey(lootBoxDefinition.getTextKey());
         if (worldText == null) {
             throw new IllegalStateException("No world text found for key: %s".formatted(lootBoxDefinition.getTextKey()));
@@ -144,7 +144,8 @@ public class LootBoxService {
                 .collect(Collectors.toSet()));
         lootBox.setTotalRewardsCount(lootBox.getRewards().size());
         lootBox.setSettings(lootBoxDefinition.getSettings());
-        lootBox.setEntity(entity);
+        lootBox.setLocation(location);
+        spawnDisplay(lootBox, lootBoxDefinition.getDisplay());
         lootBoxes.put(block.getBlockKey(), lootBox);
 
         worldText.setTextProvider(player -> {
@@ -163,6 +164,37 @@ public class LootBoxService {
         });
 
         return lootBox;
+    }
+
+    private void spawnDisplay(ServerLootBox lootBox, Display display) {
+        Location location = lootBox.getLocation();
+        if (display instanceof BukkitItemDisplay itemDisplay) {
+            ArmorStand entity = location.getWorld().spawn(location, ArmorStand.class);
+            entity.setInvulnerable(true);
+            entity.setCanMove(false);
+            entity.setCanTick(false);
+            entity.setSmall(true);
+            entity.setVisible(false);
+            entity.setHelmet(itemDisplay.getItem());
+            lootBox.setEntity(entity);
+            return;
+        }
+
+        WorldDisplay worldDisplay = new WorldDisplay(location);
+        worldDisplay.setModelDisplay(display);
+        visualObjectService.addVisualObjects(worldDisplay);
+        lootBox.setWorldDisplay(worldDisplay);
+    }
+
+    private void removeDisplay(ServerLootBox lootBox) {
+        Entity entity = lootBox.getEntity();
+        if (entity != null) {
+            entity.remove();
+        }
+        WorldDisplay worldDisplay = lootBox.getWorldDisplay();
+        if (worldDisplay != null) {
+            visualObjectService.removeVisualObjects(worldDisplay);
+        }
     }
 
     public Optional<ServerLootBox> getLootBox(Block block) {
