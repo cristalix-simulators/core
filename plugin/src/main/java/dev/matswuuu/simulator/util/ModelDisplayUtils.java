@@ -4,8 +4,6 @@ import dev.matswuuu.fakeentity.entity.AbstractFakeEntity;
 import dev.matswuuu.simulator.visual.display.model.EntityModelDisplay;
 import dev.matswuuu.simulator.visual.display.model.ModelDisplay;
 import lombok.experimental.UtilityClass;
-import net.minecraft.server.v1_12_R1.DataWatcher;
-import net.minecraft.server.v1_12_R1.DataWatcherObject;
 import net.minecraft.server.v1_12_R1.NBTTagCompound;
 import org.apache.commons.lang3.StringUtils;
 import org.bukkit.craftbukkit.v1_12_R1.entity.CraftEntity;
@@ -43,7 +41,7 @@ public class ModelDisplayUtils {
         fakeEntity.updateCustomNBT(nbt -> writeModel(nbt, modelDisplay));
         double scale = modelDisplay.getScale();
         if (scale != 1) {
-            setFakeMetadata(fakeEntity.getDataWatcher(), EntityDataParameters.SCALE_DATA,
+            DataWatcherUtils.update(fakeEntity.getDataWatcher(), EntityDataParameters.SCALE_DATA,
                     new EntityScaleData(scale, scale, scale));
         }
     }
@@ -59,20 +57,6 @@ public class ModelDisplayUtils {
             nbt.setString(BedrockModelParameters.ANIMATION, modelDisplay.getAnimation());
         }
         return nbt;
-    }
-
-    /**
-     * Sets a value on a fake entity's data watcher. {@link DataWatcher#set} cannot be used: it
-     * notifies the backing entity, which a fake entity's watcher does not have.
-     */
-    private <T> void setFakeMetadata(DataWatcher dataWatcher, DataWatcherObject<T> key, T value) {
-        DataWatcher.Item<T> item = dataWatcher.c(key);
-        if (item == null) {
-            dataWatcher.register(key, value);
-            return;
-        }
-        item.a(value);
-        dataWatcher.markDirty(key);
     }
 
     public NBTTagCompound toNbt(ModelDisplay modelDisplay) {

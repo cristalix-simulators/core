@@ -23,4 +23,16 @@ public class DataWatcherUtils {
         dataWatcher.markDirty(watcherObject);
     }
 
+    public static <T> void update(DataWatcher dataWatcher,
+                                  DataWatcherObject<T> watcherObject,
+                                  T value) {
+        DataWatcher.Item<T> item = dataWatcher.c(watcherObject);
+        if (item == null) {
+            dataWatcher.register(watcherObject, value);
+            return;
+        }
+        item.a(value);
+        dataWatcher.markDirty(watcherObject);
+    }
+
 }
