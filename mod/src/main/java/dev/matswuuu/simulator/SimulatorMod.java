@@ -40,6 +40,7 @@ import dev.matswuuu.simulator.visual.beam.GuardianBeamData;
 import dev.matswuuu.simulator.visual.display.Display;
 import dev.matswuuu.simulator.visual.display.item.ClientItemDisplay;
 import dev.matswuuu.simulator.visual.display.item.ItemDisplay;
+import dev.matswuuu.simulator.visual.display.model.ModelDisplay;
 import dev.matswuuu.simulator.visual.display.texture.TextureDisplay;
 import dev.matswuuu.simulator.visual.donate.DonateButtonData;
 import dev.matswuuu.simulator.visual.donate.DonateButtonManager;
@@ -68,6 +69,7 @@ public abstract class SimulatorMod extends Mod {
         Display.REGISTRY.registerSubtype("bukkit-item", ClientItemDisplay.class);
         ItemDisplay.REGISTRY.registerSubtype("bukkit-item", ClientItemDisplay.class);
         Display.REGISTRY.registerSubtype("aura-texture", TextureDisplay.class);
+        Display.REGISTRY.registerSubtype("entity", ModelDisplay.class);
 
         GameObject.REGISTRY.registerSubtype(GameResource.TYPE, GameResource.class);
         GameObject.REGISTRY.registerSubtype(Perk.TYPE, Perk.class);
