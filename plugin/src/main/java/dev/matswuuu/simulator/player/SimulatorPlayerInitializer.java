@@ -92,7 +92,8 @@ public abstract class SimulatorPlayerInitializer<T extends SimulatorPlayer> {
                                          BattlePassService battlePassService,
                                          QuestService questService,
                                          BoosterService boosterService,
-                                         RebirthService rebirthService, TalentService talentService,
+                                         RebirthService rebirthService,
+                                         TalentService talentService,
                                          VipService vipService,
                                          ChatService chatService,
                                          LeaderboardService leaderboardService) {
