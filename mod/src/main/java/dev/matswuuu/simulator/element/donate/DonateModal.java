@@ -127,7 +127,7 @@ public class DonateModal extends AbstractModal {
             String errorMessage = response.getErrorMessage();
             if (errorMessage != null && !errorMessage.isEmpty()) {
                 closeInstant();
-                ((AbstractMenu) getScreen()).raiseError("§c" + TextUtil.getLocalizedText(errorMessage));
+                ((AbstractMenu) getScreen()).raiseError(errorMessage);
                 return;
             }
 
@@ -149,7 +149,7 @@ public class DonateModal extends AbstractModal {
                         double discount,
                         int playerBalance,
                         Display display) {
-        this.displayName = TextUtil.getLocalizedText(displayName);
+        this.displayName = displayName == null ? null : TextUtil.getLocalizedText(displayName);
         this.price = price;
         this.discount = discount;
         this.playerBalance = playerBalance;

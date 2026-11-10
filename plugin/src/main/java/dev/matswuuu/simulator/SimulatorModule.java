@@ -43,6 +43,7 @@ import dev.matswuuu.simulator.chat.listener.PlayerChatListener;
 import dev.matswuuu.simulator.config.ConfigModule;
 import dev.matswuuu.simulator.config.command.ReloadConfigCommand;
 import dev.matswuuu.simulator.core.realm.RealmInitializer;
+import dev.matswuuu.simulator.core.command.CommandListCommand;
 import dev.matswuuu.simulator.core.realm.command.BlockRealmCommand;
 import dev.matswuuu.simulator.donate.BundleDonateProcessor;
 import dev.matswuuu.simulator.donate.DonateService;
@@ -136,7 +137,6 @@ import dev.matswuuu.simulator.lootbox.listener.PlayerInteractLootBoxEventListene
 import dev.matswuuu.simulator.lootbox.listener.RollLootBoxPayloadListener;
 import dev.matswuuu.simulator.menu.MenuService;
 import dev.matswuuu.simulator.menu.RemoteMenu;
-import dev.matswuuu.simulator.menu.command.RemoteMenuCommand;
 import dev.matswuuu.simulator.permission.PermissionListener;
 import dev.matswuuu.simulator.permission.PermissionService;
 import dev.matswuuu.simulator.pet.Pet;
@@ -262,8 +262,6 @@ import ru.cristalix.core.invoice.IInvoiceService;
 import ru.cristalix.core.invoice.InvoiceService;
 import ru.cristalix.core.map.IMapService;
 import ru.cristalix.core.map.MapService;
-import ru.cristalix.core.mod.provider.FolderModsProvider;
-import ru.cristalix.core.mod.sync.IModSyncService;
 import ru.cristalix.core.network.ISocketClient;
 import ru.cristalix.core.openstat.IOpenStatService;
 import ru.cristalix.core.openstat.OpenStatService;
@@ -278,7 +276,6 @@ import ru.cristalix.core.tab.ITabService;
 import ru.cristalix.core.transfer.TransferService;
 import tools.jackson.databind.ObjectMapper;
 
-import java.nio.file.Paths;
 import java.util.ArrayList;
 import java.util.Collection;
 import java.util.LinkedHashMap;
@@ -399,12 +396,12 @@ public abstract class SimulatorModule<T extends ConfigModule> extends AbstractMo
         pluginManager.registerEvents(zoneIntersectionService, plugin);
         pluginManager.registerEvents(new PlayerDataLoadEventListener(
                 playerFactory, playerInitializer, objectMapper), plugin);
-        pluginManager.registerEvents(new PlayerJoinEventListener(playerInitializer), plugin);
+        pluginManager.registerEvents(new PlayerJoinEventListener(playerInitializer, ITabService.get()), plugin);
         pluginManager.registerEvents(new PlayerVisibilityListener(visibilityService), plugin);
         pluginManager.registerEvents(new ModLoadedEventListener(playerInitializer, messageHandler), plugin);
         pluginManager.registerEvents(new CancellablePlayerListener(worldService), plugin);
         pluginManager.registerEvents(new CancellableBlockListener(), plugin);
-        pluginManager.registerEvents(new PermissionListener(permissionService), plugin);
+        pluginManager.registerEvents(new PermissionListener(permissionService, plugin, ITabService.get()), plugin);
         pluginManager.registerEvents(new WhitelistListener(whitelistService, IPermissionService.get(), coreApi.bus()), plugin);
         pluginManager.registerEvents(new VisualObjectListener(visualObjectService), plugin);
         pluginManager.registerEvents(new RebirthTalentListener(talentService), plugin);
@@ -495,6 +492,7 @@ public abstract class SimulatorModule<T extends ConfigModule> extends AbstractMo
         commanderService.registerCommand(new RebirthCommand());
         commanderService.registerCommand(new BoosterThxCommand(boosterService));
         commanderService.registerCommand(new SwitchRealmVipCommand(IRealmService.get(), ITransferService.get()));
+        commanderService.registerCommand(new CommandListCommand(commanderService));
     }
 
     protected void registerStatConfig(ConfigSupplier<? extends GameObjectConfig> config) {

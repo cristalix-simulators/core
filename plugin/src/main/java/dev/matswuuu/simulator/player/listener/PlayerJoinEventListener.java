@@ -7,15 +7,20 @@ import org.bukkit.event.EventHandler;
 import org.bukkit.event.EventPriority;
 import org.bukkit.event.Listener;
 import org.bukkit.event.player.PlayerJoinEvent;
+import org.bukkit.event.player.PlayerPostJoinEvent;
 import org.bukkit.event.player.PlayerQuitEvent;
+import ru.cristalix.core.tab.ITabService;
 
 @SuppressWarnings({"unchecked", "rawtypes"})
 public class PlayerJoinEventListener implements Listener {
 
     private final SimulatorPlayerInitializer simulatorPlayerInitializer;
+    private final ITabService tabService;
 
-    public PlayerJoinEventListener(SimulatorPlayerInitializer<?> simulatorPlayerInitializer) {
+    public PlayerJoinEventListener(SimulatorPlayerInitializer<?> simulatorPlayerInitializer,
+                                   ITabService tabService) {
         this.simulatorPlayerInitializer = simulatorPlayerInitializer;
+        this.tabService = tabService;
     }
 
     @EventHandler
@@ -23,6 +28,12 @@ public class PlayerJoinEventListener implements Listener {
         Player player = event.getPlayer();
         SimulatorPlayer simulatorPlayer = player.getBungeePlayer();
         simulatorPlayerInitializer.initializePlayer(simulatorPlayer);
+    }
+
+    @EventHandler(priority = EventPriority.MONITOR)
+    public void onPlayerPostJoin(PlayerPostJoinEvent event) {
+        Player player = event.getPlayer();
+        tabService.update(player);
     }
 
     @EventHandler(priority = EventPriority.LOW)

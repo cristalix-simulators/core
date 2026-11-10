@@ -9,6 +9,7 @@ import ru.cristalix.core.permissions.IPermissionContext;
 import ru.cristalix.core.permissions.IPermissionService;
 
 import java.util.Collections;
+import java.util.Objects;
 import java.util.Set;
 import java.util.UUID;
 
@@ -42,16 +43,38 @@ public class PermissionService {
         if (groupName != null) {
             IGroup group = permissionService.getGroup(groupName);
             if (group == null) {
-                log.error("Invalid group: {}", groupName);
+                log.error("Invalid group. groupName={}, playerId={}", groupName, playerId);
             } else {
-                context.registerGroup(group);
+                applyGroup(context, group);
             }
         }
 
         Set<String> permissions = config.getPermissions().getOrDefault(playerId, Collections.emptySet());
         context.addPermissions(permissions);
-
         context.addPermissions(config.getGlobalPermissions());
+    }
+
+    /**
+     * Assigns a configured group and makes it the one displayed. Registering alone is not enough:
+     * the context only displays the highest priority role, and the player's Cristalix custom profile
+     * overrides group prefixes in tab and display names.
+     */
+    private void applyGroup(IPermissionContext context, IGroup group) {
+        IGroup previousDisplayGroup = context.getDisplayGroup();
+        String previousColor = context.getColor();
+
+        context.registerGroup(group);
+        context.setDisplayGroup(group);
+
+        if (previousDisplayGroup == null || Objects.equals(previousColor, previousDisplayGroup.getNameColor())) {
+            context.setColor(group.getNameColor());
+        }
+
+        if (group instanceof CustomGroup customGroup) {
+            context.setCustomProfile(customGroup.toProfile(context.getCustomProfile()));
+        }
+
+        log.info("Registered group. groupName={}, playerId={}", group.getName(), context.getId());
     }
 
 }

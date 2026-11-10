@@ -6,14 +6,13 @@ import jakarta.validation.constraints.NotBlank;
 import lombok.Data;
 import lombok.EqualsAndHashCode;
 import ru.cristalix.core.HashMapPropertiesContainer;
-import ru.cristalix.core.IPropertiesContainer;
 import ru.cristalix.core.permissions.CustomProfile;
 import ru.cristalix.core.permissions.IGroup;
 
-import java.util.Collections;
+import java.util.HashMap;
+import java.util.HashSet;
 import java.util.Map;
 import java.util.Set;
-import java.util.function.Supplier;
 
 @EqualsAndHashCode(callSuper = true)
 @Data
@@ -31,12 +30,13 @@ public class CustomGroup extends HashMapPropertiesContainer implements IGroup {
     private String nameColor;
     @NotBlank
     private String prefixColor;
+    private String tabPrefixColor;
     @NotBlank
     private String chatMessageColor;
     private boolean staffGroup;
     private int priority;
-    private Set<@NotBlank String> permissions = Collections.emptySet();
-    private Map<@NotBlank String, Object> payload = Collections.emptyMap();
+    private Set<@NotBlank String> permissions = new HashSet<>();
+    private Map<@NotBlank String, Object> payload = new HashMap<>();
     @Valid
     private CustomProfileProperties customProfile;
 
@@ -72,7 +72,7 @@ public class CustomGroup extends HashMapPropertiesContainer implements IGroup {
 
     @Override
     public String getTabPrefixColor() {
-        return tabPrefix;
+        return tabPrefixColor != null ? tabPrefixColor : prefixColor;
     }
 
     @Override
@@ -103,6 +103,11 @@ public class CustomGroup extends HashMapPropertiesContainer implements IGroup {
     @Override
     public Map<String, Object> getPayload() {
         return payload;
+    }
+
+    public CustomProfile toProfile(CustomProfile existing) {
+        CustomProfileProperties properties = customProfile != null ? customProfile : new CustomProfileProperties();
+        return properties.toProfile(this, existing);
     }
 
 }
