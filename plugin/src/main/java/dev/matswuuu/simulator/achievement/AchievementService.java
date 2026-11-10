@@ -6,6 +6,7 @@ import dev.matswuuu.simulator.achievement.config.AchievementDefinition;
 import dev.matswuuu.simulator.player.SimulatorPlayer;
 import dev.matswuuu.simulator.requirement.RequirementContext;
 import dev.matswuuu.simulator.requirement.RequirementService;
+import dev.matswuuu.simulator.util.TimeUtils;
 import lombok.extern.slf4j.Slf4j;
 import org.bukkit.Bukkit;
 import org.bukkit.entity.Player;
@@ -13,6 +14,7 @@ import ru.cristalix.core.achivements.IAchievementService;
 import ru.cristalix.core.achivements.transaction.AchievementTransaction;
 
 import java.util.*;
+import java.util.concurrent.TimeUnit;
 
 /**
  * Bridges the simulator requirement system to the Cristalix achievement service.
@@ -25,10 +27,11 @@ import java.util.*;
 @Slf4j
 public class AchievementService {
 
+    public static final long SYNC_INTERVAL_TICKS = TimeUtils.toTicks(TimeUnit.MINUTES, 1);
+
     private final IAchievementService achievementService;
     private final RequirementService requirementService;
     private final ConfigSupplier<AchievementConfig> achievementConfig;
-    private final Set<String> failedKeys = new HashSet<>();
 
     public AchievementService(IAchievementService achievementService,
                               RequirementService requirementService,
@@ -36,7 +39,6 @@ public class AchievementService {
         this.achievementService = achievementService;
         this.requirementService = requirementService;
         this.achievementConfig = achievementConfig;
-        achievementConfig.onReload(_ -> failedKeys.clear());
     }
 
     public Collection<RequirementContext> getContexts(SimulatorPlayer simulatorPlayer) {
@@ -119,9 +121,6 @@ public class AchievementService {
                         requirementService.isRequirementCompleted(context, definition.getRequirement()) ? 1 : 0;
             };
         } catch (RuntimeException e) {
-            if (failedKeys.add(definition.getKey())) {
-                log.error("Failed to resolve achievement. key={}", definition.getKey(), e);
-            }
             return null;
         }
     }

@@ -19,10 +19,6 @@ public class AchievementConfig {
      */
     @NotNull
     private AchievementEnvironment environment = AchievementEnvironment.STAGING;
-
-    @Positive
-    private int syncIntervalSeconds = 5;
-
     @NotNull
     private List<@NotNull @Valid AchievementDefinition> achievements = Collections.emptyList();
 

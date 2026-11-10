@@ -575,8 +575,8 @@ public abstract class SimulatorModule<T extends ConfigModule> extends AbstractMo
         this.achievementService = new AchievementService(coreAchievementService, requirementService, configModule.getAchievementConfig());
         this.achievementRequirementDelegateListener = new AchievementRequirementDelegateListener();
         requirementService.addContextsProvider(achievementService::getContexts);
-        long achievementSyncTicks = configModule.getAchievementConfig().get().getSyncIntervalSeconds() * 20L;
-        Bukkit.getScheduler().runTaskTimer(plugin, achievementService::sync, achievementSyncTicks, achievementSyncTicks);
+        Bukkit.getScheduler().runTaskTimer(plugin, achievementService::sync,
+                AchievementService.SYNC_INTERVAL_TICKS, AchievementService.SYNC_INTERVAL_TICKS);
 
         this.rewardService = new RewardService();
 
