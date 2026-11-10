@@ -320,7 +320,7 @@ public class UIHintElement extends Container implements TutorialHint {
         if (target == null) return;
 
         darkOverlay.setAlpha(0);
-        SimpleAnimation.playAlpha(darkOverlay, 1, 0.5, Animation.DEFAULT_OUT_ANIMATION);
+        SimpleAnimation.playAlpha(darkOverlay, 1, 0.25, Animation.DEFAULT_OUT_ANIMATION);
 
         ScaledResolution resolution = Enginex.getClientApi().resolution();
         V3 screenSize = new V3(resolution.getScaledWidth_double(), resolution.getScaledHeight_double())
