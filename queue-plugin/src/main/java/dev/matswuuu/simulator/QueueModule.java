@@ -56,7 +56,7 @@ public class QueueModule extends AbstractModule<QueueConfigModule> {
         ITransferService transferService = new TransferService(socketClient);
         coreApi.registerService(ITransferService.class, transferService);
 
-        this.permissionService = new PermissionService(configModule.getPermissionConfig());
+        this.permissionService = new PermissionService(IPermissionService.get(), configModule.getPermissionConfig());
         this.whitelistService = new WhitelistService(configModule.getWhitelistConfig(), IPermissionService.get());
 
         new WorldInitializer();

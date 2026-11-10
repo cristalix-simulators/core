@@ -22,6 +22,7 @@ import ru.cristalix.core.map.IMapService;
 import ru.cristalix.core.map.MapService;
 import ru.cristalix.core.multiarena.IArenaController;
 import ru.cristalix.core.multiarena.IMultiArenaService;
+import ru.cristalix.core.permissions.IPermissionService;
 import ru.cristalix.core.realm.IRealmService;
 import ru.cristalix.core.realm.RealmStatus;
 import tools.jackson.databind.ObjectMapper;
@@ -68,7 +69,7 @@ public abstract class EventModule<T extends BaseConfigModule> extends AbstractMo
         IMultiArenaService multiArenaService = coreApi.getService(IMultiArenaService.class);
         IArenaController<EventArena<?>> arenaController = multiArenaService.getArenaController();
 
-        this.permissionService = new PermissionService(configModule.getPermissionConfig());
+        this.permissionService = new PermissionService(IPermissionService.get(), configModule.getPermissionConfig());
         this.eventService = new EventArenaService(arenaController);
         this.resourcePackService = new ResourcePackService(executor, cdnCacheService, configModule.getResourcePackConfig());
         new EventNotificationService();

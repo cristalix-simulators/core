@@ -595,7 +595,7 @@ public abstract class SimulatorModule<T extends ConfigModule> extends AbstractMo
         configModule.getWadaAddonsConfigModule().init(WadaAddons.get());
 
         this.resourcePackService = new ResourcePackService(executor, cdnCacheService, configModule.getResourcePackConfig());
-        this.permissionService = new PermissionService(configModule.getPermissionConfig());
+        this.permissionService = new PermissionService(IPermissionService.get(), configModule.getPermissionConfig());
         this.whitelistService = new WhitelistService(configModule.getWhitelistConfig(), permissionService);
         this.donateService = new DonateService(invoiceService, couponsService, configModule.getDonateConfig());
         this.vipService = new VipService(tabService);
