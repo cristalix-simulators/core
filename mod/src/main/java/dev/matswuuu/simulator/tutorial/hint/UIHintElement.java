@@ -322,11 +322,16 @@ public class UIHintElement extends Container implements TutorialHint {
         darkOverlay.setAlpha(0);
         SimpleAnimation.playAlpha(darkOverlay, 1, 0.5, Animation.DEFAULT_OUT_ANIMATION);
 
-        mask.setSize(new V3(10_000, 10_000));
+        ScaledResolution resolution = Enginex.getClientApi().resolution();
+        V3 screenSize = new V3(resolution.getScaledWidth_double(), resolution.getScaledHeight_double())
+                .multiply(resolution.getScaleFactor())
+                .multiply(1.2);
+
+        mask.setSize(screenSize);
         SimpleAnimation.playSize(
                 mask,
                 maskSize(),
-                0.5,
+                0.3,
                 Animation.DEFAULT_OUT_ANIMATION
         ).onComplete(this::playPulseAnimation);
     }
