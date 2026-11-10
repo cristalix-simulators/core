@@ -29,48 +29,48 @@ The catalog must contain every configured key before `enabled: true`.
 
 ```yaml
 metrics:
-    simulator.alien.eggs.placed:
+    alien-simulator.eggs.placed:
         minValue: 0
         maxValue: 100000
-    simulator.alien.aliens.grown:
+    alien-simulator.aliens.grown:
         minValue: 0
         maxValue: 100000
-    simulator.alien.aliens.merged:
+    alien-simulator.aliens.merged:
         minValue: 0
         maxValue: 50000
-    simulator.alien.ores.mined:
+    alien-simulator.ores.mined:
         minValue: 0
         maxValue: 1000000
-    simulator.alien.ores.recycled:
+    alien-simulator.ores.recycled:
         minValue: 0
         maxValue: 1000000
-    simulator.alien.evolites.applied:
+    alien-simulator.evolites.applied:
         minValue: 0
         maxValue: 10000
-    simulator.alien.rebirth.level:
+    alien-simulator.rebirth.level:
         minValue: 0
         maxValue: 100
 
 achievements:
-    simulator.alien.eggs.place100:
+    alien-simulator.eggs.place100:
         metrics:
-          - simulator.alien.eggs.placed
+          - alien-simulator.eggs.placed
         metricsToTrigger: 100
         rewardPoints: 10
-    simulator.alien.eggs.place1000:
-        nextLevelOf: simulator.alien.eggs.place100
+    alien-simulator.eggs.place1000:
+        nextLevelOf: alien-simulator.eggs.place100
         metrics:
-          - simulator.alien.eggs.placed
+          - alien-simulator.eggs.placed
         metricsToTrigger: 1000
         rewardPoints: 20
-    simulator.alien.ores.mine1000:
+    alien-simulator.ores.mine1000:
         metrics:
-          - simulator.alien.ores.mined
+          - alien-simulator.ores.mined
         metricsToTrigger: 1000
         rewardPoints: 10
-    simulator.alien.rebirth.reach10:
+    alien-simulator.rebirth.reach10:
         metrics:
-          - simulator.alien.rebirth.level
+          - alien-simulator.rebirth.level
         metricsToTrigger: 10
         rewardPoints: 25
     simulator.root.first-lootbox:
