@@ -14,6 +14,7 @@ import dev.matswuuu.simulator.number.BigNumber;
 import dev.matswuuu.simulator.player.SimulatorPlayer;
 import dev.matswuuu.simulator.player.SimulatorPlayerInventory;
 import dev.matswuuu.simulator.player.SimulatorPlayerService;
+import dev.matswuuu.simulator.player.hud.HudService;
 import dev.matswuuu.simulator.requirement.listener.RequirementListener;
 import dev.matswuuu.simulator.requirement.RequirementService;
 import dev.matswuuu.simulator.guide.GuideRequirementContext;
@@ -33,14 +34,17 @@ public class ShopService {
     private final GameObjectService gameObjectService;
     private final SimulatorPlayerService<?> playerService;
     private final RequirementService requirementService;
+    private final HudService hudService;
 
     public ShopService(GameObjectService gameObjectService,
                        SimulatorPlayerService<?> playerService,
                        ConfigSupplier<ShopConfig> shopConfig,
-                       RequirementService requirementService) {
+                       RequirementService requirementService,
+                       HudService hudService) {
         this.gameObjectService = gameObjectService;
         this.playerService = playerService;
         this.requirementService = requirementService;
+        this.hudService = hudService;
         shopConfig.onReload(_ -> shops.clear(), this::init);
     }
 
@@ -151,6 +155,7 @@ public class ShopService {
                 )
         );
 
+        hudService.showItemPickup(simulatorPlayer, "shop:" + productId, gameObject, totalQuantity);
         NotificationService.success(simulatorPlayer,
                 SimulatorI18n.SHOP_PURCHASE_SUCCESS, gameObject.getDisplayName());
         return CompletableFuture.completedFuture("");

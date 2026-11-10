@@ -1,7 +1,10 @@
 package dev.matswuuu.simulator.player.hud;
 
 import dev.matswuuu.message.MessageService;
+import dev.matswuuu.simulator.game.GameObject;
 import dev.matswuuu.simulator.notification.NotificationService;
+import dev.matswuuu.simulator.number.BigNumber;
+import dev.matswuuu.simulator.player.ItemPickupPayload;
 import dev.matswuuu.simulator.player.ShowHudInfoPayload;
 import dev.matswuuu.simulator.player.SimulatorPlayer;
 import dev.matswuuu.simulator.visual.display.Display;
@@ -156,6 +159,19 @@ public class HudService {
 
     public void removeHudInfo(SimulatorPlayer simulatorPlayer) {
         setHudInfo(simulatorPlayer, null, null, "", Duration.ofSeconds(-1));
+    }
+
+    /**
+     * Plays the incoming item animation flying into the inventory bind button.
+     * Pickups sharing {@code key} are merged into one stack until it starts flying.
+     */
+    public void showItemPickup(SimulatorPlayer simulatorPlayer,
+                               String key,
+                               GameObject item,
+                               BigNumber amount) {
+        Player player = simulatorPlayer.getPlayer();
+        ItemPickupPayload payload = new ItemPickupPayload(key, item, amount);
+        messageService.send(player, ItemPickupPayload.CHANNEL, payload);
     }
 
     private record Cache(Map<String, Object> data) {

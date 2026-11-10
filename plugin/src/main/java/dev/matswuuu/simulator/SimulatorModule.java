@@ -576,6 +576,7 @@ public abstract class SimulatorModule<T extends ConfigModule> extends AbstractMo
         Bukkit.getScheduler().runTaskTimer(plugin, achievementService::sync,
                 AchievementService.SYNC_INTERVAL_TICKS, AchievementService.SYNC_INTERVAL_TICKS);
 
+        this.hudService = new HudService(messageService);
         this.rewardService = new RewardService();
 
         this.worldService = new SimulatorWorldService(plugin, mapService, configModule.getWorldConfig(), requirementService);
@@ -743,7 +744,7 @@ public abstract class SimulatorModule<T extends ConfigModule> extends AbstractMo
         Bukkit.getScheduler().runTaskTimer(plugin, guideService::updateAllProgress, 0, 20);
 
         rewardService.registerHandler(new StatRewardHandler(statService));
-        rewardService.registerHandler(new GameObjectRewardHandler(gameObjectService, playerService));
+        rewardService.registerHandler(new GameObjectRewardHandler(gameObjectService, playerService, hudService));
 
         this.talentService = new TalentService(
                 configModule.getWadaConfigModule().getTalentManagerCustomizer(),
@@ -757,7 +758,8 @@ public abstract class SimulatorModule<T extends ConfigModule> extends AbstractMo
                 gameObjectService,
                 playerService,
                 configModule.getShopConfig(),
-                requirementService
+                requirementService,
+                hudService
         );
         this.glossaryService = new GlossaryService();
         this.notificationService = new GameNotificationService(messageService);
@@ -861,7 +863,6 @@ public abstract class SimulatorModule<T extends ConfigModule> extends AbstractMo
         battlePassMenu.registerTooltipProvider(new GameObjectTooltipProvider(gameObjectService));
         requirementService.registerCompletedListener(new BattlePassRequirementCompletedListener(configModule.getBattlePassConfig(), configModule.getVipConfig()));
 
-        this.hudService = new HudService(messageService);
         this.questHudProvider = new QuestHudProvider(questService, requirementService);
         this.hudService.registerDataProvider(
                 QuestHudPayload.KEY, player -> questHudProvider.snapshot(player));

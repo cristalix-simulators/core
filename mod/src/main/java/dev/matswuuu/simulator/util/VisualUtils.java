@@ -1,12 +1,16 @@
 package dev.matswuuu.simulator.util;
 
 import dev.xdark.clientapi.entity.Entity;
+import dev.xdark.clientapi.entity.EntityPlayer;
+import dev.xdark.clientapi.entity.EntityPlayerSP;
 import gg.cristalix.enginex.Enginex;
 import gg.cristalix.enginex.element.AbstractElement;
 import gg.cristalix.enginex.event.tick.PreTransformEvent;
+import gg.cristalix.enginex.math.AbstractV3;
 import gg.cristalix.enginex.math.MutableV3;
 import gg.cristalix.enginex.math.V3;
 import lombok.experimental.UtilityClass;
+import lombok.val;
 
 @UtilityClass
 public class VisualUtils {
@@ -101,6 +105,17 @@ public class VisualUtils {
             size = size.addZ(4);
         }
         return rotateSize(size, rotation);
+    }
+
+    public void registerDistanceScale(AbstractElement<?> element) {
+        element.registerEvent(PreTransformEvent.class, event -> {
+            Entity player = Enginex.getPlayer().getRenderingEntity();
+            element.setPos(element.getPos().add(0, 0.01 * (double) Enginex.getPartialTicks(), 0));
+            double distance = Enginex.getGameSettings().getInterpolatedPlayerPos().clone()
+                    .add(0, player.getEyeHeight(), 0)
+                    .distance(element.getPos());
+            element.setScale(distance * 0.05);
+        });
     }
 
 }

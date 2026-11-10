@@ -6,6 +6,7 @@ import dev.matswuuu.simulator.game.GameObjectService;
 import dev.matswuuu.simulator.number.BigNumber;
 import dev.matswuuu.simulator.player.SimulatorPlayer;
 import dev.matswuuu.simulator.player.SimulatorPlayerService;
+import dev.matswuuu.simulator.player.hud.HudService;
 import dev.matswuuu.simulator.reward.RewardDescription;
 import dev.matswuuu.simulator.reward.config.GameObjectReward;
 import dev.matswuuu.simulator.reward.handler.RewardHandler;
@@ -22,11 +23,14 @@ public class GameObjectRewardHandler implements RewardHandler<
 
     private final GameObjectService gameObjectService;
     private final SimulatorPlayerService playerService;
+    private final HudService hudService;
 
     public GameObjectRewardHandler(GameObjectService gameObjectService,
-                                   SimulatorPlayerService<?> playerService) {
+                                   SimulatorPlayerService<?> playerService,
+                                   HudService hudService) {
         this.gameObjectService = gameObjectService;
         this.playerService = playerService;
+        this.hudService = hudService;
     }
 
     @Override
@@ -37,12 +41,16 @@ public class GameObjectRewardHandler implements RewardHandler<
         }
 
         GameObject object = gameObjectService.create(reward.getName(), target);
+        BigNumber amount = new BigNumber(1);
         if (object instanceof CountableItem countableItem) {
             BigNumber quantity = reward.getQuantity().random();
             if (!quantity.greaterThan(BigNumber.ZERO)) return;
             countableItem.setQuantity(quantity);
+            amount = quantity;
         }
-        playerService.addItem(target, object);
+        if (playerService.addItem(target, object)) {
+            hudService.showItemPickup(target, "reward:" + reward.getName(), object, amount);
+        }
     }
 
     @Override
