@@ -1,6 +1,7 @@
 package dev.matswuuu.simulator.player;
 
 import dev.matswuuu.simulator.aura.Aura;
+import dev.matswuuu.simulator.achievement.PlayerAchievementStore;
 import dev.matswuuu.simulator.battlepass.PlayerBattlePassStore;
 import dev.matswuuu.simulator.game.aura.AuraPlayer;
 import dev.matswuuu.simulator.game.perk.Perk;
@@ -50,6 +51,7 @@ public abstract class SimulatorPlayer implements
     protected PlayerShopStore shopStore = new PlayerShopStore();
     protected PlayerBattlePassStore battlePassStore = new PlayerBattlePassStore();
     protected GuideState guideState = new GuideState();
+    protected PlayerAchievementStore achievementStore = new PlayerAchievementStore();
     protected long vipEndTime;
     protected long lastJoinTime = System.currentTimeMillis();
 

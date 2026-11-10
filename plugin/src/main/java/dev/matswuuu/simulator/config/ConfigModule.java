@@ -2,6 +2,7 @@ package dev.matswuuu.simulator.config;
 
 import dev.matswuuu.config.ConfigSupplier;
 import dev.matswuuu.config.ConfigurationService;
+import dev.matswuuu.simulator.achievement.config.AchievementConfig;
 import dev.matswuuu.simulator.awakening.config.AwakeningConfig;
 import dev.matswuuu.simulator.battlepass.config.BattlePassConfig;
 import dev.matswuuu.simulator.chat.config.ChatConfig;
@@ -71,6 +72,7 @@ public abstract class ConfigModule extends BaseConfigModule {
     private ConfigSupplier<QuestConfig> questConfig;
     private ConfigSupplier<ChatConfig> chatConfig;
     private ConfigSupplier<OpenStatConfig> openStatConfig;
+    private ConfigSupplier<AchievementConfig> achievementConfig;
 
     public ConfigModule(ObjectMapper objectMapper,
                         String username,
@@ -124,6 +126,7 @@ public abstract class ConfigModule extends BaseConfigModule {
         this.questConfig = service.registerConfig(QuestConfig.class, "simulator.quest");
         this.chatConfig = service.registerConfig(ChatConfig.class, "simulator.chat");
         this.openStatConfig = service.registerConfig(OpenStatConfig.class, "simulator.openStat");
+        this.achievementConfig = service.registerConfig(AchievementConfig.class, "simulator.achievement");
     }
 
 }
