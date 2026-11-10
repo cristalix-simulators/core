@@ -41,12 +41,13 @@ public class PermissionService {
 
         String groupName = config.getPlayerGroups().get(playerId);
         if (groupName != null) {
-            IGroup group = permissionService.getGroup(groupName);
-            if (group == null) {
-                log.error("Invalid group. groupName={}, playerId={}", groupName, playerId);
-            } else {
-                applyGroup(context, group);
-            }
+            config.getCustomGroups().stream()
+                    .filter(group -> group.getName().equals(groupName))
+                    .findFirst()
+                    .ifPresentOrElse(
+                            group -> applyGroup(context, group),
+                            () -> log.error("Invalid group. groupName={}, playerId={}", groupName, playerId)
+                    );
         }
 
         Set<String> permissions = config.getPermissions().getOrDefault(playerId, Collections.emptySet());
