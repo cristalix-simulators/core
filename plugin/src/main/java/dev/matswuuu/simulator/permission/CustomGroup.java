@@ -33,7 +33,6 @@ public class CustomGroup extends HashMapPropertiesContainer implements IGroup {
     private String prefixColor;
     @NotBlank
     private String chatMessageColor;
-    @NotBlank
     private boolean staffGroup;
     private int priority;
     private Set<@NotBlank String> permissions = Collections.emptySet();
