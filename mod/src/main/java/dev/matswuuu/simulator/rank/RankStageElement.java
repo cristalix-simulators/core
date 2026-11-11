@@ -1,10 +1,10 @@
 package dev.matswuuu.simulator.rank;
 
+import dev.matswuuu.simulator.element.CompoundDisplay;
 import dev.matswuuu.simulator.element.menu.AbstractMenu;
 import dev.matswuuu.simulator.i18n.SimulatorI18n;
 import dev.matswuuu.simulator.rank.RankMenuPayload.RankData;
 import dev.matswuuu.simulator.rank.RankMenuPayload.RankState;
-import dev.matswuuu.simulator.util.NumberUtils;
 import gg.cristalix.enginex.element.Container;
 import gg.cristalix.enginex.element.Rectangle;
 import gg.cristalix.enginex.element.Text;
@@ -14,7 +14,7 @@ import gg.cristalix.enginex.math.Relative;
 import gg.cristalix.enginex.math.V3;
 
 /**
- * One rank of the right block of the rank menu: the badge with the number of the rank on
+ * One rank of the right block of the rank menu: the badge with the icon of the rank on
  * the left, what the rank asks for in the middle and the bonus it grants on the right.
  *
  * <p>The rank the player is working on is framed and the badges of the ranks are joined by
@@ -22,7 +22,7 @@ import gg.cristalix.enginex.math.V3;
  */
 public class RankStageElement extends Container {
 
-    /** Side of the square the number of the rank is drawn in. */
+    /** Side of the square the icon of the rank is drawn in. */
     public static final double BADGE_SIZE = 32;
     /** Gap between the badge and the text of the rank. */
     public static final double BADGE_GAP = 12;
@@ -37,7 +37,7 @@ public class RankStageElement extends Container {
     /** Gap between two ranks. */
     public static final double ROW_SPACING = 10;
 
-    private final Text badgeText;
+    private final CompoundDisplay badgeDisplay;
     private final Text titleText;
     private final Text descriptionText;
     private final Text bonusText;
@@ -56,14 +56,15 @@ public class RankStageElement extends Container {
         double textX = BADGE_SIZE + BADGE_GAP + CONTENT_PADDING;
         double textWidth = width - textX - CONTENT_PADDING;
 
-        this.badgeText = new Text(badge(rank.getRank()))
-                .setColor(next ? AbstractMenu.TEXT_PRIMARY : AbstractMenu.TEXT_SECONDARY)
+        this.badgeDisplay = new CompoundDisplay()
+                .setSize(new V3(BADGE_SIZE, BADGE_SIZE))
                 .setOriginAndAlign(Relative.CENTER);
+        badgeDisplay.apply(rank.getDisplay());
         CarvedRectangle badge = new CarvedRectangle()
                 .setColor(next ? AbstractMenu.SURFACE_RAISED : AbstractMenu.SURFACE_DIM)
                 .setOutlineColor(next ? AbstractMenu.OUTLINE_SUBTLE : AbstractMenu.OUTLINE_MUTED)
                 .setSize(new V3(BADGE_SIZE, BADGE_SIZE))
-                .addChild(badgeText);
+                .addChild(badgeDisplay);
 
         String title = title(rank.getState());
         String requirement = text(rank.getRequirement());
@@ -144,14 +145,6 @@ public class RankStageElement extends Container {
 
         setSize(new V3(width, rowHeight));
         addChild(frame, badge, connector, titleText, descriptionText, bonusText, progressBar, progressText);
-    }
-
-    /**
-     * The number of the rank, written the way the badges of the mock show it: as a roman
-     * numeral, and as the number itself when it is out of the range roman numerals cover.
-     */
-    private static String badge(int rank) {
-        return NumberUtils.isRoman(rank) ? NumberUtils.toRoman(rank) : String.valueOf(rank);
     }
 
     /**

@@ -120,6 +120,7 @@ public class RankMenu {
             RankData data = new RankData();
             data.setRank(level.getRank());
             data.setState(state);
+            data.setDisplay(level.getDisplay());
             data.setRequirement(requirement(condition, level, state));
             data.setBonus(formatBonus(level.getBonus()));
             data.setProgress(progress(completed, level.getRequired(), state));

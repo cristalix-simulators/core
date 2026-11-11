@@ -1,6 +1,7 @@
 package dev.matswuuu.simulator.rank;
 
 import com.google.gson.annotations.SerializedName;
+import dev.matswuuu.simulator.visual.display.Display;
 import lombok.Data;
 import lombok.NoArgsConstructor;
 
@@ -85,6 +86,9 @@ public class RankMenuPayload {
         private int rank;
         @SerializedName("state")
         private RankState state;
+        /** The icon of the rank, drawn in the badge on the left of the row. */
+        @SerializedName("display")
+        private Display display;
         /** What the rank asks for, empty when the rank asks for nothing. */
         @SerializedName("requirement")
         private String requirement;

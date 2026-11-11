@@ -1,6 +1,7 @@
 package dev.matswuuu.simulator.rank.config;
 
 import dev.matswuuu.simulator.number.BigNumber;
+import dev.matswuuu.simulator.visual.display.Display;
 import jakarta.validation.constraints.Min;
 import jakarta.validation.constraints.NotNull;
 import lombok.Data;
@@ -12,8 +13,8 @@ import lombok.Data;
 public class RankLevel {
 
     /**
-     * The number of the rank, which the menu writes as a roman numeral. The ranks of a
-     * condition are numbered from one and go up.
+     * The number of the rank. The ranks of a condition are numbered from one and go up, and
+     * the number is what the menu writes next to the condition in the list on the left.
      */
     @Min(1)
     private int rank;
@@ -23,5 +24,8 @@ public class RankLevel {
     /** The bonus the rank grants, in percent. */
     @Min(0)
     private double bonus;
+    /** The icon of the rank, which is drawn in the badge on the left of the row. */
+    @NotNull
+    private Display display;
 
 }
