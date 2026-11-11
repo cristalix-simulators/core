@@ -11,6 +11,8 @@ import dev.matswuuu.simulator.number.BigNumber;
 import dev.matswuuu.simulator.player.config.PlayerConfig;
 import dev.matswuuu.simulator.player.donate.CargoModuleDonateProcessor;
 import lombok.extern.slf4j.Slf4j;
+import org.bukkit.attribute.Attribute;
+import org.bukkit.entity.Player;
 
 import java.util.*;
 import java.util.concurrent.CompletableFuture;
@@ -26,6 +28,14 @@ public abstract class SimulatorPlayerService<T extends SimulatorPlayer> {
                                   ConfigSupplier<PlayerConfig> playerConfig) {
         this.donateService = donateService;
         this.playerConfig = playerConfig;
+    }
+
+    public void initializeBaseStats(SimulatorPlayer simulatorPlayer) {
+        PlayerConfig config = playerConfig.get();
+        Player player = simulatorPlayer.getPlayer();
+        player.getAttribute(Attribute.GENERIC_MAX_HEALTH).setBaseValue(config.getMaxHealth());
+        player.setHealth(config.getMaxHealth());
+        player.setFoodLevel(20);
     }
 
     public void initializeInventory(SimulatorPlayer simulatorPlayer) {

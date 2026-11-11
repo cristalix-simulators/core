@@ -163,8 +163,7 @@ public abstract class SimulatorPlayerInitializer<T extends SimulatorPlayer> {
 
     public void initializePlayer(T simulatorPlayer) {
         Player player = simulatorPlayer.getPlayer();
-        player.setHealth(player.getAttribute(Attribute.GENERIC_MAX_HEALTH).getValue());
-        player.setFoodLevel(20);
+        playerService.initializeBaseStats(simulatorPlayer);
         player.setGameMode(GameMode.ADVENTURE);
 
         EntityPlayer entityPlayer = PlayerUtils.getPlayer(player);
