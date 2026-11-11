@@ -160,6 +160,8 @@ import dev.matswuuu.simulator.requirement.config.world.GoToPointRequirement;
 import dev.matswuuu.simulator.guide.GuideRequirementDelegateListener;
 import dev.matswuuu.simulator.requirement.handler.CompleteQuestRequirementHandler;
 import dev.matswuuu.simulator.requirement.handler.JoinEventRequirementHandler;
+import dev.matswuuu.simulator.requirement.handler.LogInRequirementHandler;
+import dev.matswuuu.simulator.requirement.handler.UseItemRequirementHandler;
 import dev.matswuuu.simulator.requirement.handler.rebirth.RebirthRequirementHandler;
 import dev.matswuuu.simulator.requirement.handler.rebirth.RebornRequirementHandler;
 import dev.matswuuu.simulator.requirement.handler.ResourceRequirementHandler;
@@ -396,7 +398,7 @@ public abstract class SimulatorModule<T extends ConfigModule> extends AbstractMo
         pluginManager.registerEvents(zoneIntersectionService, plugin);
         pluginManager.registerEvents(new PlayerDataLoadEventListener(
                 playerFactory, playerInitializer, objectMapper), plugin);
-        pluginManager.registerEvents(new PlayerJoinEventListener(playerInitializer, ITabService.get()), plugin);
+        pluginManager.registerEvents(new PlayerJoinEventListener(playerInitializer, ITabService.get(), requirementService), plugin);
         pluginManager.registerEvents(new PlayerVisibilityListener(visibilityService), plugin);
         pluginManager.registerEvents(new ModLoadedEventListener(playerInitializer, messageHandler), plugin);
         pluginManager.registerEvents(new CancellablePlayerListener(worldService), plugin);
@@ -458,7 +460,7 @@ public abstract class SimulatorModule<T extends ConfigModule> extends AbstractMo
         messageService.registerListener(new RequestGlossaryItemsPayloadListener(glossaryMenu));
         messageService.registerListener(new ClickDonateButtonPayloadListener(donateButtonManager));
         messageService.registerListener(new ClickTutorialButtonPayloadListener(tutorialButtonManager));
-        messageService.registerListener(new UseBoosterItemHandler(playerService, boosterService, messageService));
+        messageService.registerListener(new UseBoosterItemHandler(playerService, boosterService, messageService, requirementService));
         messageService.registerListener(new ZoneTransitionPayloadListener(worldService, zoneIntersectionService));
     }
 
@@ -683,7 +685,7 @@ public abstract class SimulatorModule<T extends ConfigModule> extends AbstractMo
                 configModule.getGuideConfig().get().getStages()));
 
         this.questRequirementDelegateListener = new QuestRequirementDelegateListener();
-        this.battlePassService = new BattlePassService(configModule.getBattlePassConfig(), socketClient, playerDataService);
+        this.battlePassService = new BattlePassService(configModule.getBattlePassConfig(), socketClient, playerDataService, requirementService);
         this.battlePassRequirementDelegateListener = new BattlePassRequirementDelegateListener();
         this.guideRequirementDelegateListener = new GuideRequirementDelegateListener(guideService);
         requirementService.registerListener(new GuideShopRequirementListener(requirementService) {{
@@ -735,6 +737,18 @@ public abstract class SimulatorModule<T extends ConfigModule> extends AbstractMo
             addDelegate(achievementRequirementDelegateListener);
         }};
         requirementService.registerListener(talkWithNpcRequirementListener);
+        requirementService.registerListener(new LogInRequirementListener(requirementService) {{
+            addDelegate(questRequirementDelegateListener);
+            addDelegate(battlePassRequirementDelegateListener);
+            addDelegate(guideRequirementDelegateListener);
+            addDelegate(achievementRequirementDelegateListener);
+        }});
+        requirementService.registerListener(new UseItemRequirementListener(requirementService) {{
+            addDelegate(questRequirementDelegateListener);
+            addDelegate(battlePassRequirementDelegateListener);
+            addDelegate(guideRequirementDelegateListener);
+            addDelegate(achievementRequirementDelegateListener);
+        }});
         LocationRequirementStageHandler locationStageHandler = new LocationRequirementStageHandler();
         locationStageHandler.registerTargetProvider(GoToPointRequirement.class, goToPointRequirementHandler);
         guideService.registerStageHandler(locationStageHandler);
@@ -915,6 +929,18 @@ public abstract class SimulatorModule<T extends ConfigModule> extends AbstractMo
             addDelegate(AchievementRequirementContext.HANDLER);
         }});
         requirementService.registerHandler(new CompleteQuestRequirementHandler(questService) {{
+            addDelegate(QuestRequirementContext.HANDLER);
+            addDelegate(GuideRequirementContext.HANDLER);
+            addDelegate(BattlePassRequirementContext.HANDLER);
+            addDelegate(AchievementRequirementContext.HANDLER);
+        }});
+        requirementService.registerHandler(new LogInRequirementHandler() {{
+            addDelegate(QuestRequirementContext.HANDLER);
+            addDelegate(GuideRequirementContext.HANDLER);
+            addDelegate(BattlePassRequirementContext.HANDLER);
+            addDelegate(AchievementRequirementContext.HANDLER);
+        }});
+        requirementService.registerHandler(new UseItemRequirementHandler(gameObjectService) {{
             addDelegate(QuestRequirementContext.HANDLER);
             addDelegate(GuideRequirementContext.HANDLER);
             addDelegate(BattlePassRequirementContext.HANDLER);

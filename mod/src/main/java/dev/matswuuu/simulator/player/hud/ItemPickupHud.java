@@ -38,8 +38,8 @@ public final class ItemPickupHud implements Bean {
     private static final double ITEM_DISPLAY_SIZE = 40;
     private static final double DEFAULT_DISPLAY_SIZE = 54;
     private static final int MAX_PICKUPS = 12;
-    private static final long FLY_DELAY_NANOS = 180_000_000L;
-    private static final double APPEAR_NANOS = 140_000_000.0;
+    private static final long FLY_DELAY_NANOS = 800_000_000L;
+    private static final double APPEAR_NANOS = 200_000_000.0;
 
     private final Container layer = new Container()
             .setSize(new V3(ANCHOR_SIZE, ANCHOR_SIZE))
@@ -198,7 +198,7 @@ public final class ItemPickupHud implements Bean {
             startY = ANCHOR_CENTER + offsetY;
             controlX = ANCHOR_CENTER + offsetX * 0.5 - offsetY / radius * bend;
             controlY = ANCHOR_CENTER + offsetY * 0.5 + offsetX / radius * bend - 18;
-            flightNanos = random.nextDouble(520_000_000, 660_000_000);
+            flightNanos = random.nextDouble(950_000_000, 1_200_000_000);
 
             Display display = payload.getItem().getDisplay();
             double iconSize = display instanceof ModelDisplay ? MODEL_DISPLAY_SIZE

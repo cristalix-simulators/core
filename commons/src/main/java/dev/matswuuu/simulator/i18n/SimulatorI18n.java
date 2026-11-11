@@ -228,6 +228,9 @@ public final class SimulatorI18n {
     public static final String REQUIREMENT_RESOURCE = "i18n.simulator.requirement.resource";
     public static final String REQUIREMENT_TELEPORT_TO_WORLD = "i18n.simulator.requirement.teleport_to_world";
     public static final String REQUIREMENT_WORLD = "i18n.simulator.requirement.world";
+    public static final String REQUIREMENT_LOG_IN = "i18n.simulator.requirement.log_in";
+    public static final String REQUIREMENT_USE_ITEM = "i18n.simulator.requirement.use_item";
+    public static final String REQUIREMENT_USE_ITEM_SPECIFIC = "i18n.simulator.requirement.use_item_specific";
     // Shop
     public static final String SHOP_ERROR = "i18n.simulator.shop.error";
     public static final String SHOP_INVALID_QUANTITY = "i18n.simulator.shop.invalid_quantity";

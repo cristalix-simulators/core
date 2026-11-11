@@ -12,6 +12,9 @@ import gg.cristalix.enginex.math.V3;
 import lombok.experimental.UtilityClass;
 import lombok.val;
 
+import java.util.function.DoubleFunction;
+import java.util.function.Function;
+
 @UtilityClass
 public class VisualUtils {
 
@@ -107,14 +110,15 @@ public class VisualUtils {
         return rotateSize(size, rotation);
     }
 
-    public void registerDistanceScale(AbstractElement<?> element) {
+    public void registerDistanceScale(AbstractElement<?> element,
+                                      Function<Double, Double> function) {
         element.registerEvent(PreTransformEvent.class, event -> {
             Entity player = Enginex.getPlayer().getRenderingEntity();
             element.setPos(element.getPos().add(0, 0.01 * (double) Enginex.getPartialTicks(), 0));
             double distance = Enginex.getGameSettings().getInterpolatedPlayerPos().clone()
                     .add(0, player.getEyeHeight(), 0)
                     .distance(element.getPos());
-            element.setScale(distance * 0.05);
+            element.setScale(function.apply(distance));
         });
     }
 

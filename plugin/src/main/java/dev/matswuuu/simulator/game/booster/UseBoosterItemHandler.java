@@ -7,6 +7,7 @@ import dev.matswuuu.simulator.game.UseItemHandler;
 import dev.matswuuu.simulator.number.BigNumber;
 import dev.matswuuu.simulator.player.SimulatorPlayer;
 import dev.matswuuu.simulator.player.SimulatorPlayerService;
+import dev.matswuuu.simulator.requirement.RequirementService;
 
 import java.util.UUID;
 
@@ -17,8 +18,9 @@ public class UseBoosterItemHandler extends UseItemHandler<SimulatorPlayer, StatB
 
     public UseBoosterItemHandler(SimulatorPlayerService playerService,
                                  BoosterService boosterService,
-                                 MessageService messageService) {
-        super(playerService, messageService);
+                                 MessageService messageService,
+                                 RequirementService requirementService) {
+        super(playerService, messageService, requirementService);
         this.boosterService = boosterService;
     }
 

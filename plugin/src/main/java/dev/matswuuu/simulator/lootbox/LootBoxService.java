@@ -51,7 +51,6 @@ public class LootBoxService {
     @SuppressWarnings("rawtypes")
     private final SimulatorPlayerService playerService;
     private final GameObjectService gameObjectService;
-    private final ConfigSupplier<LootBoxConfig> lootBoxConfig;
     private final RequirementService requirementService;
     private final VisualObjectService visualObjectService;
 
@@ -64,7 +63,6 @@ public class LootBoxService {
         this.worldService = worldService;
         this.playerService = playerService;
         this.gameObjectService = gameObjectService;
-        this.lootBoxConfig = lootBoxConfig;
         this.requirementService = requirementService;
         this.visualObjectService = visualObjectService;
 

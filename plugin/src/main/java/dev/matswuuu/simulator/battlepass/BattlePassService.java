@@ -9,7 +9,10 @@ import dev.matswuuu.simulator.battlepass.config.BattlePassQuest;
 import dev.matswuuu.simulator.battlepass.config.BattlePassQuestCategory;
 import dev.matswuuu.simulator.number.BigNumber;
 import dev.matswuuu.simulator.player.SimulatorPlayer;
+import dev.matswuuu.simulator.requirement.RequirementService;
+import dev.matswuuu.simulator.requirement.config.LogInRequirement;
 import dev.matswuuu.simulator.requirement.config.Requirement;
+import dev.matswuuu.simulator.requirement.listener.RequirementListener;
 import lombok.extern.slf4j.Slf4j;
 import net.minecraft.server.v1_12_R1.MinecraftServer;
 import org.bukkit.Bukkit;
@@ -22,6 +25,9 @@ import ru.cristalix.core.network.ISocketClient;
 import java.time.Duration;
 import java.time.ZoneId;
 import java.time.ZonedDateTime;
+import java.util.ArrayList;
+import java.util.List;
+import java.util.Map;
 import java.util.UUID;
 import java.util.concurrent.CompletableFuture;
 
@@ -33,13 +39,16 @@ public class BattlePassService {
     private final ConfigSupplier<BattlePassConfig> battlePassConfig;
     private final ISocketClient socketClient;
     private final IPlayerDataService playerDataService;
+    private final RequirementService requirementService;
 
     public BattlePassService(ConfigSupplier<BattlePassConfig> battlePassConfig,
                              ISocketClient socketClient,
-                             IPlayerDataService playerDataService) {
+                             IPlayerDataService playerDataService,
+                             RequirementService requirementService) {
         this.battlePassConfig = battlePassConfig;
         this.socketClient = socketClient;
         this.playerDataService = playerDataService;
+        this.requirementService = requirementService;
         init();
     }
 
@@ -147,13 +156,17 @@ public class BattlePassService {
         return battlePassConfig.get().getQuest(questId);
     }
 
-    public void resetPlayerQuests(SimulatorPlayer simulatorPlayer) {
+    /**
+     * @return the categories whose quests were reset
+     */
+    public List<BattlePassQuestCategory> resetPlayerQuests(SimulatorPlayer simulatorPlayer) {
         long now = System.currentTimeMillis();
 
+        List<BattlePassQuestCategory> resetCategories = new ArrayList<>();
         Table<String, String, BigNumber> questProgress = simulatorPlayer.getBattlePassStore().getQuestProgress();
         for (BattlePassQuestCategory category : battlePassConfig.get().getQuestCategories()) {
             if (!isTimeToUpdateQuests(category, now)) {
-                return;
+                continue;
             }
 
             questProgress.row(category.getId()).clear();
@@ -161,13 +174,36 @@ public class BattlePassService {
                 Requirement requirement = quest.getRequirement();
                 questProgress.put(category.getId(), requirement.getId(), BigNumber.ZERO);
             }
+            resetCategories.add(category);
         }
+        return resetCategories;
     }
 
+    /**
+     * Resets the due quests of every online player. A player who is online when a category resets
+     * counts as logged in for its new period, so its {@link LogInRequirement} quests are credited
+     * here; a player who joins later is credited on join instead.
+     */
     public void resetAllQuests() {
         for (Player player : Bukkit.getOnlinePlayers()) {
             SimulatorPlayer simulatorPlayer = player.getBungeePlayer();
-            resetPlayerQuests(simulatorPlayer);
+            if (simulatorPlayer == null) {
+                continue;
+            }
+
+            for (BattlePassQuestCategory category : resetPlayerQuests(simulatorPlayer)) {
+                creditLogIn(simulatorPlayer, category);
+            }
+        }
+    }
+
+    private void creditLogIn(SimulatorPlayer simulatorPlayer, BattlePassQuestCategory category) {
+        for (BattlePassQuest quest : category.getQuests()) {
+            requirementService.callListeners(
+                    new BattlePassRequirementContext(simulatorPlayer, category, quest),
+                    LogInRequirement.class,
+                    new RequirementListener.Context(Map.of())
+            );
         }
     }
 
