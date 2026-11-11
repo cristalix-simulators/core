@@ -179,6 +179,10 @@ import dev.matswuuu.simulator.quest.command.QuestCommand;
 import dev.matswuuu.simulator.quest.listener.ClaimQuestPayloadListener;
 import dev.matswuuu.simulator.quest.listener.PlayerFlexibleNpcInteractQuestEventListener;
 import dev.matswuuu.simulator.quest.payload.QuestHudPayload;
+import dev.matswuuu.simulator.rank.RankMenu;
+import dev.matswuuu.simulator.rank.RankService;
+import dev.matswuuu.simulator.rank.command.RankCommand;
+import dev.matswuuu.simulator.rank.listener.RequestRankMenuPayloadListener;
 import dev.matswuuu.simulator.rebirth.RebirthMenu;
 import dev.matswuuu.simulator.rebirth.RebirthService;
 import dev.matswuuu.simulator.rebirth.command.RebirthCommand;
@@ -326,6 +330,7 @@ public abstract class SimulatorModule<T extends ConfigModule> extends AbstractMo
     protected ChatService chatService;
     protected QuestService questService;
     protected QuestHudProvider questHudProvider;
+    protected RankService rankService;
     protected BattlePassService battlePassService;
     protected BoosterService boosterService;
     protected VisualObjectService visualObjectService;
@@ -357,6 +362,7 @@ public abstract class SimulatorModule<T extends ConfigModule> extends AbstractMo
     protected EventMenu eventMenu;
     protected QuestMenu questMenu;
     protected BattlePassMenu battlePassMenu;
+    protected RankMenu rankMenu;
     protected HudService hudService;
     protected TeleportWorldMenu teleportWorldMenu;
     protected GlossaryMenu glossaryMenu;
@@ -462,6 +468,7 @@ public abstract class SimulatorModule<T extends ConfigModule> extends AbstractMo
         messageService.registerListener(new ClickTutorialButtonPayloadListener(tutorialButtonManager));
         messageService.registerListener(new UseBoosterItemHandler(playerService, boosterService, messageService, requirementService));
         messageService.registerListener(new ZoneTransitionPayloadListener(worldService, zoneIntersectionService));
+        messageService.registerListener(new RequestRankMenuPayloadListener(rankMenu));
     }
 
     @Override
@@ -494,6 +501,7 @@ public abstract class SimulatorModule<T extends ConfigModule> extends AbstractMo
         commanderService.registerCommand(new RebirthCommand());
         commanderService.registerCommand(new BoosterThxCommand(boosterService));
         commanderService.registerCommand(new SwitchRealmVipCommand(IRealmService.get(), ITransferService.get()));
+        commanderService.registerCommand(new RankCommand(rankMenu));
         commanderService.registerCommand(new CommandListCommand(commanderService));
     }
 
@@ -872,6 +880,9 @@ public abstract class SimulatorModule<T extends ConfigModule> extends AbstractMo
         this.questMenu = new QuestMenu(questService, requirementService, rewardService, messageService);
         messageService.registerListener(new ClaimQuestPayloadListener(questService, questMenu));
         Bukkit.getScheduler().runTaskTimer(plugin, battlePassService::resetAllQuests, 0, 1200);
+
+        this.rankService = new RankService(configModule.getRankConfig());
+        this.rankMenu = new RankMenu(rankService, messageService);
 
         this.battlePassMenu = new BattlePassMenu(requirementService, battlePassService, donateService, configModule.getBattlePassConfig());
         battlePassMenu.registerTooltipProvider(new GameObjectTooltipProvider(gameObjectService));

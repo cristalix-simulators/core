@@ -2,7 +2,9 @@ package dev.matswuuu.simulator.rank;
 
 import dev.matswuuu.simulator.element.menu.AbstractMenu;
 import dev.matswuuu.simulator.element.scroll.LazyVerticalScroll;
-import dev.matswuuu.simulator.glossary.GlossaryPreviewElement;
+import dev.matswuuu.simulator.i18n.SimulatorI18n;
+import dev.matswuuu.simulator.rank.RankMenuPayload.ConditionData;
+import dev.matswuuu.simulator.rank.RankMenuPayload.RankData;
 import gg.cristalix.enginex.element.AbstractElement;
 import gg.cristalix.enginex.element.Text;
 import gg.cristalix.enginex.element.carved.CarvedRectangle;
@@ -10,8 +12,10 @@ import gg.cristalix.enginex.element.input.Input;
 import gg.cristalix.enginex.element.layout.type.HorizontalLayout;
 import gg.cristalix.enginex.element.layout.type.VerticalLayout;
 import gg.cristalix.enginex.math.V3;
+import lombok.Getter;
 
 import java.util.ArrayList;
+import java.util.Collections;
 import java.util.List;
 
 public class RankMenu extends AbstractMenu {
@@ -19,8 +23,11 @@ public class RankMenu extends AbstractMenu {
     private static final double LEFT_WIDTH = 466;
     private static final double RIGHT_WIDTH = 766;
     private static final double HEIGHT = 522;
+    /** Padding of the blocks of the menu. */
     private static final double PADDING = 14;
+    /** Gap between the title of the condition and the ranks under it. */
     private static final double HEADER_SPACING = 14;
+    /** Scale of the title of the condition, which is the biggest text of the block. */
     private static final double TITLE_SCALE = 1.16;
 
     private static final int PREVIEW_ROWS = 6;
@@ -34,13 +41,19 @@ public class RankMenu extends AbstractMenu {
     private Text metricText;
     private VerticalLayout stagesLayout;
 
+    /**
+     * The conditions the server sent, which are the rows of the list on the left.
+     */
+    @Getter
+    private List<ConditionData> conditions = Collections.emptyList();
+
     public RankMenu() {
         HorizontalLayout layout = new HorizontalLayout()
                 .setSpacing(10)
                 .addChild(leftBlock(), rightBlock());
         getRootElement()
                 .addChild(layout);
-        setHeader("Ранги");
+        setHeader(SimulatorI18n.of(SimulatorI18n.RANK_TITLE));
     }
 
     private AbstractElement<?> leftBlock() {
@@ -65,7 +78,7 @@ public class RankMenu extends AbstractMenu {
                 .addChild(searchInput, previewScroll);
     }
 
-    /**
+    /**e
      * The block that describes the condition the player picked on the left: its name, the
      * metric the ranks of the condition raise, and the ranks themselves.
      */
@@ -89,6 +102,26 @@ public class RankMenu extends AbstractMenu {
     }
 
     /**
+     * Fills the menu with what the server sent.
+     *
+     * @param payload the conditions of the player and the ranks of the picked one
+     */
+    public void apply(RankMenuPayload payload) {
+        this.conditions = payload.getConditions() == null
+                ? Collections.emptyList()
+                : payload.getConditions();
+
+        ConditionData selected = this.conditions.stream()
+                .filter(condition -> condition.getId().equals(payload.getSelectedCondition()))
+                .findFirst()
+                .orElse(null);
+        if (selected != null) {
+            setCondition(selected.getDisplayName(), selected.getMetric());
+        }
+        setStages(payload.getRanks());
+    }
+
+    /**
      * Shows the condition the right block describes.
      *
      * @param displayName name of the condition, as it is written in the title of the block
@@ -103,16 +136,16 @@ public class RankMenu extends AbstractMenu {
     /**
      * Fills the right block with the ranks of the condition.
      */
-    public void setStages(List<RankStage> stages) {
+    public void setStages(List<RankData> ranks) {
         stagesLayout.clearChildren();
-        if (stages == null || stages.isEmpty()) {
+        if (ranks == null || ranks.isEmpty()) {
             return;
         }
 
         double width = RIGHT_WIDTH - PADDING * 2;
-        List<AbstractElement<?>> elements = new ArrayList<>(stages.size());
-        for (int i = 0; i < stages.size(); i++) {
-            elements.add(new RankStageElement(stages.get(i), width, i == stages.size() - 1));
+        List<AbstractElement<?>> elements = new ArrayList<>(ranks.size());
+        for (int i = 0; i < ranks.size(); i++) {
+            elements.add(new RankStageElement(ranks.get(i), width, i == ranks.size() - 1));
         }
         stagesLayout.addChild(elements);
     }

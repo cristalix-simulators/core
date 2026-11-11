@@ -26,8 +26,7 @@ import dev.matswuuu.simulator.player.InventoryMenuManager;
 import dev.matswuuu.simulator.player.SimulatorPlayerSettings;
 import dev.matswuuu.simulator.player.hud.ItemPickupHud;
 import dev.matswuuu.simulator.quest.QuestMenuManager;
-import dev.matswuuu.simulator.rank.RankMenu;
-import dev.matswuuu.simulator.rank.RankStage;
+import dev.matswuuu.simulator.rank.RankMenuManager;
 import dev.matswuuu.simulator.rebirth.RebirthMenuManager;
 import dev.matswuuu.simulator.settings.KeyBind;
 import dev.matswuuu.simulator.shop.ShopMenuManager;
@@ -56,11 +55,8 @@ import dev.matswuuu.simulator.visual.worlddisplay.WorldDisplayManager;
 import dev.matswuuu.simulator.world.WorldTeleportMenuManager;
 import dev.matswuuu.simulator.world.ZoneIntersectionService;
 import dev.matswuuu.simulator.world.WorldEntity;
-import dev.xdark.clientapi.event.chat.ChatSend;
 import gg.cristalix.enginex.Enginex;
 import org.lwjgl.input.Keyboard;
-
-import java.util.Arrays;
 
 public abstract class SimulatorMod extends Mod {
 
@@ -119,6 +115,7 @@ public abstract class SimulatorMod extends Mod {
         ShopMenuManager shopMenuManager = registerBean(new ShopMenuManager());
         registerBean(new GlossaryMenuManager());
         registerBean(new GuideMenuManager());
+        registerBean(new RankMenuManager());
 
         tutorialService.registerHintHandler("shop-menu", new UITutorialHintHandler(shopMenuManager::getMenu));
         tutorialService.registerHintHandler("loot-box", new UITutorialHintHandler(lootBoxMenuManager::getMenu));
@@ -192,19 +189,6 @@ public abstract class SimulatorMod extends Mod {
                             );
                 })
         );
-
-        Enginex.registerEvent(ChatSend.class, event -> {
-            if (event.getMessage().equals("123")) {
-                event.setCancelled(true);
-                RankMenu menu = new RankMenu();
-                menu.setCondition("Выращивание пришельцев", "Доход пришельцев");
-                menu.setStages(Arrays.asList(
-                        new RankStage(1, "10 пришельцев", "+5%", RankStage.State.OBTAINED, 1, "10 / 10"),
-                        new RankStage(3, "Вырасти 1 000 пришельцев", "+15%", RankStage.State.NEXT, 0.347, "347 / 1 000"),
-                        new RankStage(4, "Вырасти 10 000 пришельцев", "+20%", RankStage.State.LOCKED, 0, "")));
-                menu.open();
-            }
-        });
     }
 
 }

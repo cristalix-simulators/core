@@ -24,6 +24,7 @@ import dev.matswuuu.simulator.player.config.PlayerConfig;
 import dev.matswuuu.simulator.vip.config.VipConfig;
 import dev.matswuuu.simulator.player.inventory.InventoryConfig;
 import dev.matswuuu.simulator.quest.config.QuestConfig;
+import dev.matswuuu.simulator.rank.config.RankConfig;
 import dev.matswuuu.simulator.rebirth.config.RebirthConfig;
 import dev.matswuuu.simulator.shop.config.ShopConfig;
 import dev.matswuuu.simulator.stat.config.StatConfig;
@@ -73,6 +74,7 @@ public abstract class ConfigModule extends BaseConfigModule {
     private ConfigSupplier<ChatConfig> chatConfig;
     private ConfigSupplier<OpenStatConfig> openStatConfig;
     private ConfigSupplier<AchievementConfig> achievementConfig;
+    private ConfigSupplier<RankConfig> rankConfig;
 
     public ConfigModule(ObjectMapper objectMapper,
                         String username,
@@ -127,6 +129,7 @@ public abstract class ConfigModule extends BaseConfigModule {
         this.chatConfig = service.registerConfig(ChatConfig.class, "simulator.chat");
         this.openStatConfig = service.registerConfig(OpenStatConfig.class, "simulator.openStat");
         this.achievementConfig = service.registerConfig(AchievementConfig.class, "simulator.achievement");
+        this.rankConfig = service.registerConfig(RankConfig.class, "simulator.rank");
     }
 
 }

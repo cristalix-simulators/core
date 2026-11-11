@@ -314,6 +314,7 @@ public final class SimulatorI18n {
     public static final String SETTINGS_GUIDE = "i18n.simulator.settings.guide";
     public static final String SETTINGS_HIDE_HINTS = "i18n.simulator.settings.hide_hints";
     public static final String MENU_BATTLE_PASS = "i18n.simulator.menu.battle_pass";
+    public static final String MENU_RANK = "i18n.simulator.menu.rank";
     public static final String PLAYER_BOOSTER_TITLE = "i18n.simulator.player.booster_title";
     public static final String PLAYER_BOOSTER_COUNT = "i18n.simulator.player.booster_count";
 
@@ -390,6 +391,12 @@ public final class SimulatorI18n {
     public static final String REBIRTH_TUTORIAL_REWARDS = "i18n.simulator.rebirth.tutorial.rewards";
     public static final String REBIRTH_TUTORIAL_REBIRTH = "i18n.simulator.rebirth.tutorial.rebirth";
     public static final String REBIRTH_TUTORIAL_TALENT_TREE = "i18n.simulator.rebirth.tutorial.talent_tree";
+    // Rank
+    public static final String RANK_TITLE = "i18n.simulator.rank.title";
+    public static final String RANK_STAGE_OBTAINED = "i18n.simulator.rank.stage_obtained";
+    public static final String RANK_STAGE_NEXT = "i18n.simulator.rank.stage_next";
+    public static final String RANK_REQUIREMENT_GROW = "i18n.simulator.rank.requirement_grow";
+    public static final String RANK_REQUIREMENT_REACHED = "i18n.simulator.rank.requirement_reached";
     // Shop
     public static final String SHOP_QUANTITY = "i18n.simulator.shop.quantity";
     public static final String SHOP_QUANTITY_TOOLTIP = "i18n.simulator.shop.quantity_tooltip";

@@ -24,6 +24,20 @@ public class ExternalPage extends InventoryPage {
         return page;
     };
 
+    public static final Function<InventoryMenu, ExternalPage> RANK = menu -> {
+        ExternalPage page = new ExternalPage(menu,
+                () -> Enginex.getChat().sendChatMessage("/rank"));
+
+        PageIconElement iconElement = new PageIconElement(SimulatorI18n.of(SimulatorI18n.MENU_RANK), page);
+        iconElement.setButtonColor(AbstractMenu.EXTERNAL_PAGE_ICON);
+        iconElement.getDisplay()
+                .setTexture(SimulatorTexture.INVENTORY_RANK)
+                .setSize(new V3(48, 48));
+        page.setIconElement(iconElement);
+
+        return page;
+    };
+
     private final Runnable onOpen;
 
     public ExternalPage(InventoryMenu menu, Runnable onOpen) {

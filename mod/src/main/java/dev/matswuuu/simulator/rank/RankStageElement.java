@@ -1,6 +1,9 @@
 package dev.matswuuu.simulator.rank;
 
 import dev.matswuuu.simulator.element.menu.AbstractMenu;
+import dev.matswuuu.simulator.i18n.SimulatorI18n;
+import dev.matswuuu.simulator.rank.RankMenuPayload.RankData;
+import dev.matswuuu.simulator.rank.RankMenuPayload.RankState;
 import dev.matswuuu.simulator.util.NumberUtils;
 import gg.cristalix.enginex.element.Container;
 import gg.cristalix.enginex.element.Rectangle;
@@ -34,11 +37,6 @@ public class RankStageElement extends Container {
     /** Gap between two ranks. */
     public static final double ROW_SPACING = 10;
 
-    /** Title of a rank the player has already reached. */
-    private static final String TITLE_OBTAINED = "Ранг получен";
-    /** Title of the rank the player is working on. */
-    private static final String TITLE_NEXT = "Следующий ранг";
-
     private final Text badgeText;
     private final Text titleText;
     private final Text descriptionText;
@@ -49,16 +47,16 @@ public class RankStageElement extends Container {
     private final Rectangle connector;
 
     /**
-     * @param stage  the rank to show
-     * @param width  width of the row
-     * @param last   whether this is the last rank, in which case no line joins it to a next one
+     * @param rank  the rank to show
+     * @param width width of the row
+     * @param last  whether this is the last rank, in which case no line joins it to a next one
      */
-    public RankStageElement(RankStage stage, double width, boolean last) {
-        boolean next = stage.getState() == RankStage.State.NEXT;
+    public RankStageElement(RankData rank, double width, boolean last) {
+        boolean next = rank.getState() == RankState.NEXT;
         double textX = BADGE_SIZE + BADGE_GAP + CONTENT_PADDING;
         double textWidth = width - textX - CONTENT_PADDING;
 
-        this.badgeText = new Text(badge(stage.getRank()))
+        this.badgeText = new Text(badge(rank.getRank()))
                 .setColor(next ? AbstractMenu.TEXT_PRIMARY : AbstractMenu.TEXT_SECONDARY)
                 .setOriginAndAlign(Relative.CENTER);
         CarvedRectangle badge = new CarvedRectangle()
@@ -67,17 +65,17 @@ public class RankStageElement extends Container {
                 .setSize(new V3(BADGE_SIZE, BADGE_SIZE))
                 .addChild(badgeText);
 
-        String title = title(stage.getState());
-        String requirement = emptyIfNull(stage.getRequirement());
+        String title = title(rank.getState());
+        String requirement = text(rank.getRequirement());
         this.titleText = new Text(title)
                 .setAutoSkip(textWidth)
                 .setColor(AbstractMenu.TEXT_PRIMARY);
         this.descriptionText = new Text(requirement)
                 .setAutoSkip(textWidth)
                 .setColor(AbstractMenu.TEXT_SECONDARY);
-        this.bonusText = new Text(emptyIfNull(stage.getBonus()))
+        this.bonusText = new Text(text(rank.getBonus()))
                 .setColor(AbstractMenu.SUCCESS);
-        this.progressText = new Text(emptyIfNull(stage.getProgressText()))
+        this.progressText = new Text(text(rank.getProgressText()))
                 .setColor(AbstractMenu.TEXT_SECONDARY);
         this.progressBar = new ProgressBar()
                 .setCarveSize(2)
@@ -106,13 +104,13 @@ public class RankStageElement extends Container {
             descriptionText.setEnabled(false);
         }
 
-        if (stage.hasProgress()) {
+        if (next) {
             progressBar.setPos(new V3(textX, y));
             bottom = y + PROGRESS_HEIGHT;
             y = bottom + LINE_SPACING;
             progressText.setPos(new V3(textX, y));
             bottom = y + progressText.getSizeY();
-            progressBar.setProgressInstant(stage.getProgress());
+            progressBar.setProgressInstant(rank.getProgress());
         } else {
             progressBar.setEnabled(false);
             progressText.setEnabled(false);
@@ -160,18 +158,18 @@ public class RankStageElement extends Container {
      * The title of the rank, which says where the player stands with it. A rank that is
      * still ahead has no title: all it has is the requirement it asks for.
      */
-    private static String title(RankStage.State state) {
+    private static String title(RankState state) {
         switch (state) {
             case OBTAINED:
-                return TITLE_OBTAINED;
+                return SimulatorI18n.of(SimulatorI18n.RANK_STAGE_OBTAINED);
             case NEXT:
-                return TITLE_NEXT;
+                return SimulatorI18n.of(SimulatorI18n.RANK_STAGE_NEXT);
             default:
                 return "";
         }
     }
 
-    private static String emptyIfNull(String value) {
+    private static String text(String value) {
         return value == null ? "" : value;
     }
 }

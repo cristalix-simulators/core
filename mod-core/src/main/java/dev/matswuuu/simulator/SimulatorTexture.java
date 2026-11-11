@@ -28,6 +28,7 @@ public class SimulatorTexture {
     public final ResourceLocation INVENTORY_AURA = register(BASE + "menu/menu_aura.png");
     public final ResourceLocation INVENTORY_OTHER = register(BASE + "menu/menu_other.png");
     public final ResourceLocation INVENTORY_BATTLE_PASS = register(BASE + "menu/battlepass.png");
+    public final ResourceLocation INVENTORY_RANK = register(BASE + "menu/rank.png");
     public final ResourceLocation INVENTORY_NOTIFICATIONS = register(BASE + "menu/menu_notify.png");
     public final ResourceLocation INVENTORY_SETTINGS = register(BASE + "menu/menu_settings.png");
     public final ResourceLocation BAN = register(BASE + "cases/ban.png");
