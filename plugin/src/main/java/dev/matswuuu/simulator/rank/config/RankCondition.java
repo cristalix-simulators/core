@@ -38,10 +38,8 @@ public class RankCondition {
      */
     @NotBlank
     private String unit;
-    /**
-     * The statistic the ranks are measured by. The condition id is used when this is empty,
-     * so a condition that counts one thing of its own needs no statistic of its own.
-     */
+    /** The statistic the ranks are measured by. */
+    @NotBlank
     private String statistic;
     /**
      * The name shown while the player has reached no rank of the condition, as a
@@ -52,12 +50,5 @@ public class RankCondition {
     /** The ranks of the condition, from the first one to the last. */
     @NotEmpty
     private List<@Valid RankLevel> ranks = new ArrayList<>();
-
-    /**
-     * The key the progress of this condition is counted under.
-     */
-    public String getStatisticKey() {
-        return statistic == null || statistic.isBlank() ? id : statistic;
-    }
 
 }
