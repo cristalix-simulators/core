@@ -6,22 +6,23 @@ import dev.matswuuu.simulator.player.SimulatorPlayer;
 import dev.matswuuu.simulator.rank.config.RankCondition;
 import dev.matswuuu.simulator.rank.config.RankConfig;
 import dev.matswuuu.simulator.rank.config.RankLevel;
-import lombok.extern.slf4j.Slf4j;
+import dev.matswuuu.simulator.requirement.RequirementContext;
 
-import java.util.HashSet;
+import java.util.ArrayList;
+import java.util.Collection;
 import java.util.List;
 import java.util.Optional;
-import java.util.Set;
 
 /**
  * The ranks of the conditions a player has.
  *
  * <p>How far a player got on a condition is counted in a statistic of their own, so the
  * progress survives a restart and needs no document of its own. The game credits it
- * through {@link #addProgress(SimulatorPlayer, String, BigNumber)}; the rank service only
- * reads it back and works out which rank the player reached.
+ * through the requirement of the condition, which the requirement system credits via
+ * {@link RankRequirementDelegateListener}, or directly through
+ * {@link #addProgress(SimulatorPlayer, String, BigNumber)}; the rank service reads it back
+ * and works out which rank the player reached.
  */
-@Slf4j
 public class RankService {
 
     /**
@@ -34,8 +35,6 @@ public class RankService {
 
     public RankService(ConfigSupplier<RankConfig> rankConfig) {
         this.rankConfig = rankConfig;
-        validate(rankConfig.get());
-        rankConfig.onReload(this::validate);
     }
 
     public List<RankCondition> getConditions() {
@@ -52,7 +51,7 @@ public class RankService {
      * How far the player got with a condition.
      */
     public RankProgress getProgress(SimulatorPlayer simulatorPlayer, RankCondition condition) {
-        BigNumber completed = simulatorPlayer.getStatistic(statisticKey(condition));
+        BigNumber completed = simulatorPlayer.getStatistic(statisticKeyOf(condition));
 
         RankLevel currentLevel = null;
         RankLevel nextLevel = null;
@@ -64,7 +63,10 @@ public class RankService {
             }
         }
 
-        double progress = nextLevel == null ? 1 : progress(completed, nextLevel.getRequired());
+        double progress;
+        progress = nextLevel == null
+                ? 1
+                : Math.clamp(completed.divide(nextLevel.getRequired()).toDouble(), 0, 1);
         return new RankProgress(condition, currentLevel, nextLevel, completed, progress);
     }
 
@@ -89,71 +91,32 @@ public class RankService {
         RankCondition condition = getCondition(conditionId)
                 .orElseThrow(() -> new IllegalStateException(
                         "No rank condition is configured. conditionId=%s".formatted(conditionId)));
-        simulatorPlayer.incrementStatistic(statisticKey(condition), amount);
+        addProgress(simulatorPlayer, condition, amount);
     }
 
     /**
-     * The key the progress of a condition is counted under.
+     * Credits the counter of a condition.
      */
-    public String statisticKey(RankCondition condition) {
-        return STATISTIC_PREFIX + condition.getStatisticKey();
+    public void addProgress(SimulatorPlayer simulatorPlayer, RankCondition condition, BigNumber amount) {
+        simulatorPlayer.incrementStatistic(statisticKeyOf(condition), amount);
     }
 
     /**
-     * How far the player got towards a rank, as a fraction of what it asks for.
+     * One requirement context per condition that is driven by a requirement, so the
+     * requirement system credits the conditions like any other progress.
      */
-    private static double progress(BigNumber completed, BigNumber required) {
-        if (required.toDouble() <= 0) {
-            return 1;
+    public Collection<RequirementContext> getContexts(SimulatorPlayer simulatorPlayer) {
+        List<RequirementContext> contexts = new ArrayList<>();
+        for (RankCondition condition : getConditions()) {
+            if (condition.getRequirement() != null) {
+                contexts.add(new RankRequirementContext(simulatorPlayer, condition));
+            }
         }
-        double progress = completed.toDouble() / required.toDouble();
-        return Math.min(1, Math.max(0, progress));
+        return contexts;
     }
 
-    /**
-     * Checks that the config describes ranks that can be reached.
-     *
-     * <p>The condition ids have to be unique, because the menu picks a condition by its id,
-     * and the ranks of a condition have to go up in both number and in what they ask for: a
-     * rank that asks for less than the rank before it is one the player reaches on the way
-     * to the other, and the menu would show them in an order the player cannot walk.
-     */
-    private void validate(RankConfig config) {
-        if (config.getConditions().isEmpty()) {
-            log.warn("No rank conditions are configured, the rank menu will be empty.");
-        }
-
-        Set<String> conditionIds = new HashSet<>();
-        for (RankCondition condition : config.getConditions()) {
-            if (!conditionIds.add(condition.getId())) {
-                throw new IllegalStateException(
-                        "Rank condition id is duplicated. conditionId=%s".formatted(condition.getId()));
-            }
-
-            // The unit is written into the requirement of a rank, which is a localization
-            // payload of its own: a plain word in there cannot be resolved and would reach
-            // the player as the key itself.
-            if (!condition.getUnit().startsWith("i18n.")) {
-                throw new IllegalStateException("The unit of a rank condition must be a localization key. conditionId=%s, unit=%s"
-                        .formatted(condition.getId(), condition.getUnit()));
-            }
-
-            int previousRank = 0;
-            BigNumber previousRequired = null;
-            for (RankLevel level : condition.getRanks()) {
-                if (level.getRank() <= previousRank) {
-                    throw new IllegalStateException("Rank numbers of a condition must go up. conditionId=%s, rank=%s"
-                            .formatted(condition.getId(), level.getRank()));
-                }
-                previousRank = level.getRank();
-
-                if (previousRequired != null && level.getRequired().lessThan(previousRequired)) {
-                    throw new IllegalStateException("A rank must ask for no less than the rank before it. conditionId=%s, rank=%s"
-                            .formatted(condition.getId(), level.getRank()));
-                }
-                previousRequired = level.getRequired();
-            }
-        }
+    static String statisticKeyOf(RankCondition condition) {
+        return STATISTIC_PREFIX + condition.getId();
     }
 
 }

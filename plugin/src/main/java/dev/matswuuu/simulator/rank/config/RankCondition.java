@@ -1,5 +1,6 @@
 package dev.matswuuu.simulator.rank.config;
 
+import dev.matswuuu.simulator.requirement.config.Requirement;
 import dev.matswuuu.simulator.visual.display.Display;
 import jakarta.validation.Valid;
 import jakarta.validation.constraints.NotBlank;
@@ -38,9 +39,16 @@ public class RankCondition {
      */
     @NotBlank
     private String unit;
-    /** The statistic the ranks are measured by. */
-    @NotBlank
-    private String statistic;
+    /**
+     * What moves the player towards the next rank. Every credit the requirement system gives
+     * this requirement is added to the counter of the condition; the target of the requirement
+     * itself is not what the ranks are measured by, the {@link RankLevel#getRequired() ranks} are.
+     *
+     * <p>Optional: a condition without a requirement is credited only through
+     * {@link dev.matswuuu.simulator.rank.RankService#addProgress}.
+     */
+    @Valid
+    private Requirement requirement;
     /**
      * The name shown while the player has reached no rank of the condition, as a
      * localization key or plain text.

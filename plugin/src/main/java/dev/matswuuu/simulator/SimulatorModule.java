@@ -180,6 +180,8 @@ import dev.matswuuu.simulator.quest.listener.ClaimQuestPayloadListener;
 import dev.matswuuu.simulator.quest.listener.PlayerFlexibleNpcInteractQuestEventListener;
 import dev.matswuuu.simulator.quest.payload.QuestHudPayload;
 import dev.matswuuu.simulator.rank.RankMenu;
+import dev.matswuuu.simulator.rank.RankRequirementContext;
+import dev.matswuuu.simulator.rank.RankRequirementDelegateListener;
 import dev.matswuuu.simulator.rank.RankService;
 import dev.matswuuu.simulator.rank.command.RankCommand;
 import dev.matswuuu.simulator.rank.listener.RequestRankMenuPayloadListener;
@@ -331,6 +333,7 @@ public abstract class SimulatorModule<T extends ConfigModule> extends AbstractMo
     protected QuestService questService;
     protected QuestHudProvider questHudProvider;
     protected RankService rankService;
+    protected RankRequirementDelegateListener rankRequirementDelegateListener;
     protected BattlePassService battlePassService;
     protected BoosterService boosterService;
     protected VisualObjectService visualObjectService;
@@ -583,6 +586,9 @@ public abstract class SimulatorModule<T extends ConfigModule> extends AbstractMo
         this.achievementService = new AchievementService(coreAchievementService, requirementService, configModule.getAchievementConfig());
         this.achievementRequirementDelegateListener = new AchievementRequirementDelegateListener();
         requirementService.addContextsProvider(achievementService::getContexts);
+        this.rankService = new RankService(configModule.getRankConfig());
+        this.rankRequirementDelegateListener = new RankRequirementDelegateListener(rankService);
+        requirementService.addContextsProvider(rankService::getContexts);
         Bukkit.getScheduler().runTaskTimer(plugin, achievementService::sync,
                 AchievementService.SYNC_INTERVAL_TICKS, AchievementService.SYNC_INTERVAL_TICKS);
 
@@ -668,12 +674,14 @@ public abstract class SimulatorModule<T extends ConfigModule> extends AbstractMo
             addDelegate(GuideRequirementContext.HANDLER);
             addDelegate(BattlePassRequirementContext.HANDLER);
             addDelegate(AchievementRequirementContext.HANDLER);
+            addDelegate(RankRequirementContext.HANDLER);
         }};
         TalkWithNpcRequirementHandler talkWithNpcRequirementHandler = new TalkWithNpcRequirementHandler() {{
             addDelegate(QuestRequirementContext.HANDLER);
             addDelegate(GuideRequirementContext.HANDLER);
             addDelegate(BattlePassRequirementContext.HANDLER);
             addDelegate(AchievementRequirementContext.HANDLER);
+            addDelegate(RankRequirementContext.HANDLER);
         }};
 
         this.tutorialHintService = new TutorialHintService(messageService);
@@ -701,48 +709,56 @@ public abstract class SimulatorModule<T extends ConfigModule> extends AbstractMo
             addDelegate(battlePassRequirementDelegateListener);
             addDelegate(guideRequirementDelegateListener);
             addDelegate(achievementRequirementDelegateListener);
+            addDelegate(rankRequirementDelegateListener);
         }});
         requirementService.registerListener(new OpenLootBoxRequirementListener(requirementService) {{
             addDelegate(questRequirementDelegateListener);
             addDelegate(battlePassRequirementDelegateListener);
             addDelegate(guideRequirementDelegateListener);
             addDelegate(achievementRequirementDelegateListener);
+            addDelegate(rankRequirementDelegateListener);
         }});
         requirementService.registerListener(new GuideAwakeRequirementListener(requirementService) {{
             addDelegate(questRequirementDelegateListener);
             addDelegate(battlePassRequirementDelegateListener);
             addDelegate(guideRequirementDelegateListener);
             addDelegate(achievementRequirementDelegateListener);
+            addDelegate(rankRequirementDelegateListener);
         }});
         requirementService.registerListener(new TeleportToWorldRequirementListener(requirementService) {{
             addDelegate(questRequirementDelegateListener);
             addDelegate(battlePassRequirementDelegateListener);
             addDelegate(guideRequirementDelegateListener);
             addDelegate(achievementRequirementDelegateListener);
+            addDelegate(rankRequirementDelegateListener);
         }});
         requirementService.registerListener(new JoinEventRequirementListener(requirementService) {{
             addDelegate(questRequirementDelegateListener);
             addDelegate(battlePassRequirementDelegateListener);
             addDelegate(guideRequirementDelegateListener);
             addDelegate(achievementRequirementDelegateListener);
+            addDelegate(rankRequirementDelegateListener);
         }});
         requirementService.registerListener(new RebornRequirementListener(requirementService) {{
             addDelegate(questRequirementDelegateListener);
             addDelegate(battlePassRequirementDelegateListener);
             addDelegate(guideRequirementDelegateListener);
             addDelegate(achievementRequirementDelegateListener);
+            addDelegate(rankRequirementDelegateListener);
         }});
         requirementService.registerListener(new CompleteQuestRequirementListener(requirementService) {{
             addDelegate(questRequirementDelegateListener);
             addDelegate(battlePassRequirementDelegateListener);
             addDelegate(guideRequirementDelegateListener);
             addDelegate(achievementRequirementDelegateListener);
+            addDelegate(rankRequirementDelegateListener);
         }});
         this.talkWithNpcRequirementListener = new TalkWithNpcRequirementListener(requirementService) {{
             addDelegate(questRequirementDelegateListener);
             addDelegate(battlePassRequirementDelegateListener);
             addDelegate(guideRequirementDelegateListener);
             addDelegate(achievementRequirementDelegateListener);
+            addDelegate(rankRequirementDelegateListener);
         }};
         requirementService.registerListener(talkWithNpcRequirementListener);
         requirementService.registerListener(new LogInRequirementListener(requirementService) {{
@@ -750,12 +766,14 @@ public abstract class SimulatorModule<T extends ConfigModule> extends AbstractMo
             addDelegate(battlePassRequirementDelegateListener);
             addDelegate(guideRequirementDelegateListener);
             addDelegate(achievementRequirementDelegateListener);
+            addDelegate(rankRequirementDelegateListener);
         }});
         requirementService.registerListener(new UseItemRequirementListener(requirementService) {{
             addDelegate(questRequirementDelegateListener);
             addDelegate(battlePassRequirementDelegateListener);
             addDelegate(guideRequirementDelegateListener);
             addDelegate(achievementRequirementDelegateListener);
+            addDelegate(rankRequirementDelegateListener);
         }});
         LocationRequirementStageHandler locationStageHandler = new LocationRequirementStageHandler();
         locationStageHandler.registerTargetProvider(GoToPointRequirement.class, goToPointRequirementHandler);
@@ -881,7 +899,6 @@ public abstract class SimulatorModule<T extends ConfigModule> extends AbstractMo
         messageService.registerListener(new ClaimQuestPayloadListener(questService, questMenu));
         Bukkit.getScheduler().runTaskTimer(plugin, battlePassService::resetAllQuests, 0, 1200);
 
-        this.rankService = new RankService(configModule.getRankConfig());
         this.rankMenu = new RankMenu(rankService, messageService);
 
         this.battlePassMenu = new BattlePassMenu(requirementService, battlePassService, donateService, configModule.getBattlePassConfig());
@@ -908,54 +925,63 @@ public abstract class SimulatorModule<T extends ConfigModule> extends AbstractMo
             addDelegate(GuideRequirementContext.HANDLER);
             addDelegate(BattlePassRequirementContext.HANDLER);
             addDelegate(AchievementRequirementContext.HANDLER);
+            addDelegate(RankRequirementContext.HANDLER);
         }});
         requirementService.registerHandler(new TeleportToWorldRequirementHandler(worldService) {{
             addDelegate(QuestRequirementContext.HANDLER);
             addDelegate(GuideRequirementContext.HANDLER);
             addDelegate(BattlePassRequirementContext.HANDLER);
             addDelegate(AchievementRequirementContext.HANDLER);
+            addDelegate(RankRequirementContext.HANDLER);
         }});
         requirementService.registerHandler(new JoinEventRequirementHandler() {{
             addDelegate(QuestRequirementContext.HANDLER);
             addDelegate(GuideRequirementContext.HANDLER);
             addDelegate(BattlePassRequirementContext.HANDLER);
             addDelegate(AchievementRequirementContext.HANDLER);
+            addDelegate(RankRequirementContext.HANDLER);
         }});
         requirementService.registerHandler(new OpenLootBoxRequirementHandler(lootBoxService) {{
             addDelegate(QuestRequirementContext.HANDLER);
             addDelegate(GuideRequirementContext.HANDLER);
             addDelegate(BattlePassRequirementContext.HANDLER);
             addDelegate(AchievementRequirementContext.HANDLER);
+            addDelegate(RankRequirementContext.HANDLER);
         }});
         requirementService.registerHandler(new AwakeObjectRequirementHandler() {{
             addDelegate(QuestRequirementContext.HANDLER);
             addDelegate(GuideRequirementContext.HANDLER);
             addDelegate(BattlePassRequirementContext.HANDLER);
             addDelegate(AchievementRequirementContext.HANDLER);
+            addDelegate(RankRequirementContext.HANDLER);
         }});
         requirementService.registerHandler(new BuyShopProductRequirementHandler(shopService) {{
             addDelegate(QuestRequirementContext.HANDLER);
             addDelegate(GuideRequirementContext.HANDLER);
             addDelegate(BattlePassRequirementContext.HANDLER);
             addDelegate(AchievementRequirementContext.HANDLER);
+            addDelegate(RankRequirementContext.HANDLER);
         }});
         requirementService.registerHandler(new CompleteQuestRequirementHandler(questService) {{
             addDelegate(QuestRequirementContext.HANDLER);
             addDelegate(GuideRequirementContext.HANDLER);
             addDelegate(BattlePassRequirementContext.HANDLER);
             addDelegate(AchievementRequirementContext.HANDLER);
+            addDelegate(RankRequirementContext.HANDLER);
         }});
         requirementService.registerHandler(new LogInRequirementHandler() {{
             addDelegate(QuestRequirementContext.HANDLER);
             addDelegate(GuideRequirementContext.HANDLER);
             addDelegate(BattlePassRequirementContext.HANDLER);
             addDelegate(AchievementRequirementContext.HANDLER);
+            addDelegate(RankRequirementContext.HANDLER);
         }});
         requirementService.registerHandler(new UseItemRequirementHandler(gameObjectService) {{
             addDelegate(QuestRequirementContext.HANDLER);
             addDelegate(GuideRequirementContext.HANDLER);
             addDelegate(BattlePassRequirementContext.HANDLER);
             addDelegate(AchievementRequirementContext.HANDLER);
+            addDelegate(RankRequirementContext.HANDLER);
         }});
 
         configModule.getWadaConfigModule().getNpcCustomizer().setGlobalViewProvider((player, view, npc) -> {
