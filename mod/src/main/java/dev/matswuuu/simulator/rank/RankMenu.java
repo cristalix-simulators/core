@@ -6,6 +6,7 @@ import dev.matswuuu.simulator.element.scroll.LazyVerticalScroll;
 import dev.matswuuu.simulator.i18n.SimulatorI18n;
 import dev.matswuuu.simulator.rank.RankMenuPayload.ConditionData;
 import dev.matswuuu.simulator.rank.RankMenuPayload.RankData;
+import dev.xdark.clientapi.render.font.Font;
 import gg.cristalix.enginex.element.AbstractElement;
 import gg.cristalix.enginex.element.Text;
 import gg.cristalix.enginex.element.carved.CarvedRectangle;
@@ -42,11 +43,12 @@ public class RankMenu extends AbstractMenu {
 
     // Left
     private LazyVerticalScroll previewScroll;
-    private Input searchInput;
     /** The conditions the server has sent so far, in the order it sent them. */
     private final List<ConditionData> conditions = new ArrayList<>();
     /** How many conditions there are in all. */
     private int totalCount;
+    /** How many rows the list on the left shows, which is fewer than {@link #conditions} while searching. */
+    private int visibleCount;
     /** The text of the search field, in lower case. */
     private String query = "";
     /** The condition the right block describes. */
@@ -57,7 +59,6 @@ public class RankMenu extends AbstractMenu {
 
     // Right
     private Text displayNameText;
-    private Text metricText;
     private VerticalLayout stagesLayout;
 
     public RankMenu() {
@@ -70,7 +71,7 @@ public class RankMenu extends AbstractMenu {
     }
 
     private AbstractElement<?> leftBlock() {
-        this.searchInput = new Input()
+        Input searchInput = new Input()
                 .setSize(new V3(LEFT_WIDTH - PADDING * 2, 38))
                 .setPos(new V3(PADDING, PADDING))
                 .setPlaceholder(SimulatorI18n.of(SimulatorI18n.RANK_SEARCH_PLACEHOLDER));
@@ -98,21 +99,17 @@ public class RankMenu extends AbstractMenu {
      */
     private AbstractElement<?> rightBlock() {
         this.displayNameText = new Text()
+                .setFont(Font.MINECRAFT_FIVE)
                 .setScale(TITLE_SCALE)
                 .setAutoSkip((RIGHT_WIDTH - PADDING * 2) / TITLE_SCALE)
                 .setPos(new V3(PADDING, PADDING));
-        this.metricText = new Text()
-                .setAutoSkip(RIGHT_WIDTH - PADDING * 2)
-                .setColor(AbstractMenu.TEXT_SECONDARY)
-                .setPos(new V3(PADDING, PADDING + displayNameText.getScaledSizeY() + 2));
         this.stagesLayout = new VerticalLayout()
-                .setSpacing(RankStageElement.ROW_SPACING)
-                .setPos(new V3(PADDING, PADDING + displayNameText.getScaledSizeY() + metricText.getScaledSizeY() + HEADER_SPACING));
+                .setPos(new V3(PADDING, PADDING + displayNameText.getScaledSizeY() + HEADER_SPACING));
 
         return new CarvedRectangle()
                 .setColor(AbstractMenu.BACKGROUND_COLOR)
                 .setSize(new V3(RIGHT_WIDTH, HEIGHT))
-                .addChild(displayNameText, metricText, stagesLayout);
+                .addChild(displayNameText, stagesLayout);
     }
 
     /**
@@ -150,14 +147,17 @@ public class RankMenu extends AbstractMenu {
         awaitedRequest = 0;
 
         this.totalCount = payload.getTotal();
+        List<ConditionData> batch = payload.getConditions() == null
+                ? Collections.emptyList()
+                : payload.getConditions();
         if (payload.getOffset() == 0) {
             conditions.clear();
+            conditions.addAll(batch);
+            renderConditions();
+            return;
         }
-        conditions.addAll(payload.getConditions() == null
-                ? Collections.emptyList()
-                : payload.getConditions());
-
-        renderConditions();
+        conditions.addAll(batch);
+        appendConditions(batch);
     }
 
     /**
@@ -198,6 +198,7 @@ public class RankMenu extends AbstractMenu {
 
         conditions.clear();
         totalCount = 0;
+        visibleCount = 0;
         previewScroll.reset();
         previewScroll.manualLoading();
     }
@@ -206,19 +207,44 @@ public class RankMenu extends AbstractMenu {
      * Draws the conditions the client has, narrowed down to what the search field asks for.
      */
     private void renderConditions() {
-        List<AbstractElement<?>> elements = conditions.stream()
+        List<AbstractElement<?>> elements = toElements(conditions);
+        visibleCount = elements.size();
+
+        startLoadingIfIdle();
+        previewScroll.renderLoadedChildren(elements);
+        previewScroll.updateLazyState(hasMoreData(), visibleCount == 0);
+        loadMoreIfShort(visibleCount);
+    }
+
+    /**
+     * Adds the rows of a later batch under the ones already drawn. The rows on screen are
+     * kept, so the list stays where the player scrolled it.
+     */
+    private void appendConditions(List<ConditionData> batch) {
+        List<AbstractElement<?>> elements = toElements(batch);
+        visibleCount += elements.size();
+
+        startLoadingIfIdle();
+        previewScroll.appendLoadedChildren(elements);
+        previewScroll.updateLazyState(hasMoreData(), visibleCount == 0);
+        loadMoreIfShort(visibleCount);
+    }
+
+    private List<AbstractElement<?>> toElements(List<ConditionData> source) {
+        return source.stream()
                 .filter(this::matchesQuery)
                 .map(this::createConditionElement)
                 .collect(Collectors.toList());
+    }
 
+    /**
+     * The rows have to land before the spinner of the scroll, and the scroll only does that
+     * on the path it takes while it is loading.
+     */
+    private void startLoadingIfIdle() {
         if (!previewScroll.isLoading()) {
-            // The rows have to land before the spinner of the scroll, and the scroll only
-            // does that on the path it takes while it is loading.
             previewScroll.startLoading();
         }
-        previewScroll.renderLoadedChildren(elements);
-        previewScroll.updateLazyState(hasMoreData(), elements.isEmpty());
-        loadMoreIfShort(elements.size());
     }
 
     /**
@@ -267,11 +293,11 @@ public class RankMenu extends AbstractMenu {
      */
     private void renderRanks() {
         if (selected == null) {
-            setCondition(null, null);
+            setCondition(null);
             setStages(Collections.emptyList());
             return;
         }
-        setCondition(selected.getDisplayName(), selected.getMetric());
+        setCondition(selected.getDisplayName());
         setStages(selected.getRanks());
     }
 
@@ -292,12 +318,12 @@ public class RankMenu extends AbstractMenu {
      * Shows the condition the right block describes.
      *
      * @param displayName name of the condition, as it is written in the title of the block
-     * @param metric      metric the ranks of the condition raise, as it is written under the title
      */
-    public void setCondition(String displayName, String metric) {
-        displayNameText.setValue(displayName == null ? "" : displayName);
-        metricText.setValue(metric == null ? "" : metric);
-        layoutRightBlock();
+    public void setCondition(String displayName) {
+        displayNameText.setValue(displayName);
+
+        double y = PADDING + displayNameText.getScaledSizeY();
+        stagesLayout.setPos(new V3(PADDING, y + HEADER_SPACING));
     }
 
     /**
@@ -305,27 +331,12 @@ public class RankMenu extends AbstractMenu {
      */
     public void setStages(List<RankData> ranks) {
         stagesLayout.clearChildren();
-        if (ranks == null || ranks.isEmpty()) {
-            return;
-        }
-
         double width = RIGHT_WIDTH - PADDING * 2;
         List<AbstractElement<?>> elements = new ArrayList<>(ranks.size());
         for (int i = 0; i < ranks.size(); i++) {
             elements.add(new RankStageElement(ranks.get(i), width, i == ranks.size() - 1));
         }
         stagesLayout.addChild(elements);
-    }
-
-    /**
-     * Puts the ranks under the title of the condition. The title is written by the server
-     * and may take more than one line, so the ranks follow it wherever it ends.
-     */
-    private void layoutRightBlock() {
-        displayNameText.setPos(new V3(PADDING, PADDING));
-        double y = PADDING + displayNameText.getScaledSizeY() + 2;
-        metricText.setPos(new V3(PADDING, y));
-        stagesLayout.setPos(new V3(PADDING, y + metricText.getScaledSizeY() + HEADER_SPACING));
     }
 
 }

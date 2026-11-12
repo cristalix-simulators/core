@@ -43,6 +43,12 @@ public class RankCondition {
      * so a condition that counts one thing of its own needs no statistic of its own.
      */
     private String statistic;
+    /**
+     * The name shown while the player has reached no rank of the condition, as a
+     * localization key or plain text.
+     */
+    @NotBlank
+    private String unrankedName;
     /** The ranks of the condition, from the first one to the last. */
     @NotEmpty
     private List<@Valid RankLevel> ranks = new ArrayList<>();

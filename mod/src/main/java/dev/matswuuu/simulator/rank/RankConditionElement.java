@@ -3,7 +3,6 @@ package dev.matswuuu.simulator.rank;
 import dev.matswuuu.simulator.SimulatorTexture;
 import dev.matswuuu.simulator.element.CompoundDisplay;
 import dev.matswuuu.simulator.element.menu.AbstractMenu;
-import dev.matswuuu.simulator.i18n.SimulatorI18n;
 import dev.matswuuu.simulator.rank.RankMenuPayload.ConditionData;
 import dev.xdark.clientapi.render.font.Font;
 import gg.cristalix.enginex.color.palette.MinecraftColor;
@@ -35,18 +34,18 @@ public class RankConditionElement extends Button {
         Text nameText = new Text(condition.getDisplayName())
                 .setFont(Font.MINECRAFT_FIVE)
                 .setOriginAndAlign(Relative.LEFT);
-        Text rankText = new Text(SimulatorI18n.of(SimulatorI18n.RANK_CURRENT_RANK, condition.getRank()))
+        Text rankText = new Text(condition.getRankName())
                 .setColor(MinecraftColor.MINECRAFT_7)
                 .setOriginAndAlign(Relative.RIGHT);
         Container textContainer = new Container()
                 .setSize(new V3(width, 16))
-                .setPos(new V3(PADDING + display.getPosX() + display.getSizeX() + 8, PADDING))
+                .setPos(new V3(PADDING + display.getPosX() + display.getSizeX() + 8, 14))
                 .addChild(nameText, rankText);
 
         ProgressBar progressBar = new ProgressBar(condition.getProgress())
                 .setCarveSize(2)
                 .setSize(new V3(width, 12))
-                .setPos(new V3(PADDING + display.getPosX() + display.getSizeX() + 8, -PADDING))
+                .setPos(new V3(PADDING + display.getPosX() + display.getSizeX() + 8, -14))
                 .setOriginAndAlign(Relative.BOTTOM_LEFT);
         progressBar.getBar().setColor(AbstractMenu.SUCCESS);
 

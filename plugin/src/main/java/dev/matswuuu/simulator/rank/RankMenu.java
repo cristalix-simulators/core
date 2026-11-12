@@ -124,6 +124,7 @@ public class RankMenu {
         data.setDisplay(condition.getDisplay());
         data.setMetric(condition.getMetric());
         data.setRank(currentLevel == null ? 0 : currentLevel.getRank());
+        data.setRankName(currentLevel == null ? condition.getUnrankedName() : currentLevel.getDisplayName());
         data.setBonus(formatBonus(currentLevel == null ? 0 : currentLevel.getBonus()));
         data.setProgress(progress.progress());
         data.setProgressText(progressText(progress.completed(), requiredOf(progress), progress.progress()));

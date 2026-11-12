@@ -3,6 +3,7 @@ package dev.matswuuu.simulator.rank.config;
 import dev.matswuuu.simulator.number.BigNumber;
 import dev.matswuuu.simulator.visual.display.Display;
 import jakarta.validation.constraints.Min;
+import jakarta.validation.constraints.NotBlank;
 import jakarta.validation.constraints.NotNull;
 import lombok.Data;
 
@@ -18,6 +19,9 @@ public class RankLevel {
      */
     @Min(1)
     private int rank;
+    /** The name of the rank, as a localization key or plain text. */
+    @NotBlank
+    private String displayName;
     /** How much of the counter the rank asks for. */
     @NotNull
     private BigNumber required;

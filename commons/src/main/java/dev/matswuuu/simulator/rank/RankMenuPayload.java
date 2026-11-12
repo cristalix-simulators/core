@@ -79,6 +79,9 @@ public class RankMenuPayload {
         /** The rank the player reached, zero when they reached none. */
         @SerializedName("rank")
         private int rank;
+        /** The name of the reached rank, or of the unranked state when none is reached. */
+        @SerializedName("rankName")
+        private String rankName;
         /** The bonus the reached rank grants. */
         @SerializedName("bonus")
         private String bonus;

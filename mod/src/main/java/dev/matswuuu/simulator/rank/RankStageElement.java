@@ -12,6 +12,7 @@ import gg.cristalix.enginex.element.Text;
 import gg.cristalix.enginex.element.carved.CarvedRectangle;
 import gg.cristalix.enginex.element.carved.ProgressBar;
 import gg.cristalix.enginex.element.layout.type.VerticalLayout;
+import gg.cristalix.enginex.element.mask.Mask;
 import gg.cristalix.enginex.math.Relative;
 import gg.cristalix.enginex.math.V3;
 
@@ -67,15 +68,24 @@ public class RankStageElement extends Container {
                 .setColor(next ? AbstractMenu.BACKGROUND_COLOR : Palette.WHITE_0)
                 .setOriginAndAlign(next ? Relative.TOP_LEFT : Relative.LEFT)
                 .addChild(textContainer, progressBar, progressText);
+        Container wrapper = new Container()
+                .setSize(new V3(layout.getSizeX(), Math.max(badge.getSizeY(), layout.getSizeY())))
+                .addChild(layout);
 
         Rectangle connector = new Rectangle()
-                .setColor(AbstractMenu.SURFACE_DIVIDER)
-                .setSize(new V3(CONNECTOR_WIDTH, layout.getSizeY() - badge.getSizeY()))
+                .setColor(AbstractMenu.outlineColor(AbstractMenu.BACKGROUND_COLOR))
+                .setSize(new V3(
+                        CONNECTOR_WIDTH,
+                        Math.max(0, layout.getSizeY() - badge.getSizeY()) + (last ? 0 : ROW_SPACING)
+                ))
                 .setPos(new V3(badge.getSizeX() / 2, badge.getSizeY()));
         connector.setEnabled(!last);
 
-        setSize(new V3(totalWidth, Math.max(badge.getSizeY(), layout.getSizeY())));
-        addChild(badge, connector, layout);
+        setSize(new V3(
+                totalWidth,
+                Math.max(badge.getSizeY(), layout.getSizeY()) + (last ? 0 : ROW_SPACING)
+        ));
+        addChild(badge, connector, wrapper);
     }
 
 }
