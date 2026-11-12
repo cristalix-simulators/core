@@ -5,8 +5,8 @@ import dev.matswuuu.simulator.Bean;
 import lombok.Getter;
 
 /**
- * Opens the rank menu when the server sends it, and keeps the ranks of the condition the
- * player picked up to date.
+ * Opens the rank menu when the server sends it, and keeps the list of conditions up to
+ * date as the player scrolls it and searches in it.
  */
 public class RankMenuManager implements Bean {
 
@@ -25,7 +25,7 @@ public class RankMenuManager implements Bean {
         MessageService.registerListener(
                 RankMenuPayload.class,
                 RankMenuPayload.RESPONSE_RANK_MENU,
-                menu::apply);
+                menu::onConditions);
     }
 
 }

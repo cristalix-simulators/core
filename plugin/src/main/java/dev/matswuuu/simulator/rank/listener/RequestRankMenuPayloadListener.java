@@ -27,7 +27,7 @@ public class RequestRankMenuPayloadListener implements PayloadListener<RankMenuP
     @Override
     public void onMessage(@NotNull Player player, @NonNull RankMenuPayload payload) {
         SimulatorPlayer simulatorPlayer = player.getBungeePlayer();
-        rankMenu.loadRanks(simulatorPlayer, payload.getSelectedCondition());
+        rankMenu.load(simulatorPlayer, payload.getOffset(), payload.getRequestId());
     }
 
 }

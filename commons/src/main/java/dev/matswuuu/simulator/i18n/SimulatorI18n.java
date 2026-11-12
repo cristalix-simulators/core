@@ -397,6 +397,8 @@ public final class SimulatorI18n {
     public static final String RANK_STAGE_NEXT = "i18n.simulator.rank.stage_next";
     public static final String RANK_REQUIREMENT_GROW = "i18n.simulator.rank.requirement_grow";
     public static final String RANK_REQUIREMENT_REACHED = "i18n.simulator.rank.requirement_reached";
+    public static final String RANK_CURRENT_RANK = "i18n.simulator.rank.current_rank";
+    public static final String RANK_SEARCH_PLACEHOLDER = "i18n.simulator.rank.search_placeholder";
     // Shop
     public static final String SHOP_QUANTITY = "i18n.simulator.shop.quantity";
     public static final String SHOP_QUANTITY_TOOLTIP = "i18n.simulator.shop.quantity_tooltip";

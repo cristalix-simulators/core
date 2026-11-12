@@ -1,8 +1,10 @@
 package dev.matswuuu.simulator.rank.config;
 
+import dev.matswuuu.simulator.visual.display.Display;
 import jakarta.validation.Valid;
 import jakarta.validation.constraints.NotBlank;
 import jakarta.validation.constraints.NotEmpty;
+import jakarta.validation.constraints.NotNull;
 import lombok.Data;
 
 import java.util.ArrayList;
@@ -23,6 +25,9 @@ public class RankCondition {
     /** The name of the condition, as it is written in the title of the block. */
     @NotBlank
     private String displayName;
+    /** The icon of the condition, drawn on the left of its row in the list. Nothing is drawn when it is empty. */
+    @NotNull
+    private Display display;
     /** The metric the ranks of the condition raise, as it is written under the title. */
     @NotBlank
     private String metric;

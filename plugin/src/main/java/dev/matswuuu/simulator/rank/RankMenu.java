@@ -12,7 +12,6 @@ import dev.matswuuu.simulator.rank.config.RankLevel;
 import dev.matswuuu.simulator.util.NumberUtils;
 
 import java.util.ArrayList;
-import java.util.Collections;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
@@ -25,6 +24,12 @@ import java.util.Map;
  * list on the left, and the ranks of that condition come back on their own.
  */
 public class RankMenu {
+
+    /**
+     * How many conditions one batch carries. The client asks for the next batch when it
+     * scrolls to the end of the list it has.
+     */
+    private static final int PAGE_SIZE = 10;
 
     private final RankService rankService;
     private final MessageService messageService;
@@ -48,37 +53,54 @@ public class RankMenu {
         messageService.send(
                 simulatorPlayer.getPlayer(),
                 RankMenuPayload.OPEN_RANK_MENU,
-                buildPayload(simulatorPlayer, conditionId));
+                buildPayload(simulatorPlayer, 0, 0, conditionId));
     }
 
     /**
-     * Answers the client that picked another condition in the list on the left.
+     * Answers the client that scrolled the list of conditions.
+     *
+     * @param offset     the batch of conditions the client asks for
+     * @param requestId  the request the answer belongs to
      */
-    public void loadRanks(SimulatorPlayer simulatorPlayer, String conditionId) {
+    public void load(SimulatorPlayer simulatorPlayer, int offset, int requestId) {
         messageService.send(
                 simulatorPlayer.getPlayer(),
                 RankMenuPayload.RESPONSE_RANK_MENU,
-                buildPayload(simulatorPlayer, conditionId));
+                buildPayload(simulatorPlayer, offset, requestId, null));
     }
 
-    private RankMenuPayload buildPayload(SimulatorPlayer simulatorPlayer, String conditionId) {
+    /**
+     * Builds the menu: the batch of conditions the client asks for, and the ranks of the
+     * condition it has picked.
+     *
+     * <p>The conditions are cut into batches here, but not filtered: the name of a condition
+     * is a localization key, and the server does not know the language the player reads it
+     * in, so it cannot tell which of them the text in the search field asks for. The client
+     * filters what it has.
+     */
+    private RankMenuPayload buildPayload(SimulatorPlayer simulatorPlayer,
+                                          int offset,
+                                          int requestId,
+                                          String conditionId) {
         Map<String, RankProgress> progressByCondition = new LinkedHashMap<>();
         List<ConditionData> conditions = new ArrayList<>();
         for (RankCondition condition : rankService.getConditions()) {
             RankProgress progress = rankService.getProgress(simulatorPlayer, condition);
             progressByCondition.put(condition.getId(), progress);
-            conditions.add(toConditionData(progress));
+            conditions.add(toConditionData(progress, condition));
         }
 
         RankCondition selected = resolveCondition(conditionId);
-        List<RankData> ranks = selected == null
-                ? Collections.emptyList()
-                : toRanks(progressByCondition.get(selected.getId()), selected);
+        int total = conditions.size();
+        int from = Math.min(Math.max(offset, 0), total);
+        int to = Math.min(from + PAGE_SIZE, total);
 
         RankMenuPayload payload = new RankMenuPayload();
-        payload.setConditions(conditions);
+        payload.setRequestId(requestId);
+        payload.setConditions(new ArrayList<>(conditions.subList(from, to)));
+        payload.setTotal(total);
+        payload.setOffset(from);
         payload.setSelectedCondition(selected == null ? null : selected.getId());
-        payload.setRanks(ranks);
         return payload;
     }
 
@@ -93,18 +115,19 @@ public class RankMenu {
         return rankService.getCondition(conditionId).orElse(conditions.get(0));
     }
 
-    private ConditionData toConditionData(RankProgress progress) {
-        RankCondition condition = progress.condition();
+    private ConditionData toConditionData(RankProgress progress, RankCondition condition) {
         RankLevel currentLevel = progress.currentLevel();
 
         ConditionData data = new ConditionData();
         data.setId(condition.getId());
         data.setDisplayName(condition.getDisplayName());
+        data.setDisplay(condition.getDisplay());
         data.setMetric(condition.getMetric());
         data.setRank(currentLevel == null ? 0 : currentLevel.getRank());
         data.setBonus(formatBonus(currentLevel == null ? 0 : currentLevel.getBonus()));
         data.setProgress(progress.progress());
         data.setProgressText(progressText(progress.completed(), requiredOf(progress), progress.progress()));
+        data.setRanks(toRanks(progress, condition));
         return data;
     }
 

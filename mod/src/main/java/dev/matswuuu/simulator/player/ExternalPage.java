@@ -29,7 +29,6 @@ public class ExternalPage extends InventoryPage {
                 () -> Enginex.getChat().sendChatMessage("/rank"));
 
         PageIconElement iconElement = new PageIconElement(SimulatorI18n.of(SimulatorI18n.MENU_RANK), page);
-        iconElement.setButtonColor(AbstractMenu.EXTERNAL_PAGE_ICON);
         iconElement.getDisplay()
                 .setTexture(SimulatorTexture.INVENTORY_RANK)
                 .setSize(new V3(48, 48));

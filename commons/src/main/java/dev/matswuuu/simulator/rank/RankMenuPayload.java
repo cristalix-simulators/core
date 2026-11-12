@@ -23,15 +23,24 @@ public class RankMenuPayload {
     public static final String REQUEST_RANK_MENU = "sim:req-rank";
     public static final String RESPONSE_RANK_MENU = "sim:res-rank";
 
-    /** The conditions the player can pick, in the order the menu lists them. */
+    /**
+     * The request the answer belongs to. The client counts its requests and drops an answer
+     * that belongs to one it has already overtaken.
+     */
+    @SerializedName("requestId")
+    private int requestId;
+    /** The conditions of the batch, in the order the menu lists them. */
     @SerializedName("conditions")
     private List<ConditionData> conditions;
-    /** The id of the condition the ranks below belong to. */
+    /** How many conditions there are in all, which is more than the ones in {@link #conditions} when they come in batches. */
+    @SerializedName("total")
+    private int total;
+    /** The offset the batch in {@link #conditions} starts at. */
+    @SerializedName("offset")
+    private int offset;
+    /** The id of the condition the right block describes. */
     @SerializedName("selectedCondition")
     private String selectedCondition;
-    /** The ranks of the selected condition. */
-    @SerializedName("ranks")
-    private List<RankData> ranks;
 
     /**
      * Where the player stands with a rank.
@@ -51,7 +60,8 @@ public class RankMenuPayload {
     }
 
     /**
-     * A condition the player can pick, with the rank they reached on it.
+     * A condition the player can pick, with the rank they reached on it and the ranks it
+     * has.
      */
     @Data
     public static class ConditionData {
@@ -60,6 +70,9 @@ public class RankMenuPayload {
         private String id;
         @SerializedName("displayName")
         private String displayName;
+        /** The icon of the condition, drawn on the left of its row in the list. */
+        @SerializedName("display")
+        private Display display;
         /** The metric the ranks of the condition raise, shown under the title of the block. */
         @SerializedName("metric")
         private String metric;
@@ -73,6 +86,9 @@ public class RankMenuPayload {
         private double progress;
         @SerializedName("progressText")
         private String progressText;
+        /** The ranks of the condition. */
+        @SerializedName("ranks")
+        private List<RankData> ranks;
 
     }
 
