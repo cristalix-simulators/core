@@ -3,6 +3,8 @@ package dev.matswuuu.simulator.rank;
 import dev.matswuuu.config.ConfigSupplier;
 import dev.matswuuu.simulator.number.BigNumber;
 import dev.matswuuu.simulator.player.SimulatorPlayer;
+import dev.matswuuu.simulator.stat.Stat;
+import org.jetbrains.annotations.Nullable;
 import dev.matswuuu.simulator.rank.config.RankCondition;
 import dev.matswuuu.simulator.rank.config.RankConfig;
 import dev.matswuuu.simulator.rank.config.RankLevel;
@@ -10,8 +12,10 @@ import dev.matswuuu.simulator.requirement.RequirementContext;
 
 import java.util.ArrayList;
 import java.util.Collection;
+import java.util.HashSet;
 import java.util.List;
 import java.util.Optional;
+import java.util.Set;
 
 /**
  * The ranks of the conditions a player has.
@@ -71,12 +75,12 @@ public class RankService {
     }
 
     /**
-     * The bonus the player reached on a condition, in percent. A player who reached no rank
-     * gets nothing.
+     * The stat bonus the player reached on a condition, or {@code null} when the player
+     * reached no rank.
      */
-    public double getBonus(SimulatorPlayer simulatorPlayer, RankCondition condition) {
+    public @Nullable Stat getBonusStat(SimulatorPlayer simulatorPlayer, RankCondition condition) {
         RankLevel currentLevel = getProgress(simulatorPlayer, condition).currentLevel();
-        return currentLevel == null ? 0 : currentLevel.getBonus();
+        return currentLevel == null ? null : currentLevel.getBonusStat();
     }
 
     /**
@@ -98,7 +102,28 @@ public class RankService {
      * Credits the counter of a condition.
      */
     public void addProgress(SimulatorPlayer simulatorPlayer, RankCondition condition, BigNumber amount) {
+        Stat before = getBonusStat(simulatorPlayer, condition);
         simulatorPlayer.incrementStatistic(statisticKeyOf(condition), amount);
+        Stat after = getBonusStat(simulatorPlayer, condition);
+        if (before == after) {
+            return;
+        }
+
+        Set<String> changed = new HashSet<>();
+        if (before != null && simulatorPlayer.isStatRegistered(before.getName())) {
+            changed.add(before.getName());
+        }
+        if (after != null && simulatorPlayer.isStatRegistered(after.getName())) {
+            changed.add(after.getName());
+        }
+        simulatorPlayer.invalidateStatCache(changed);
+    }
+
+    /**
+     * Grants the player the stat bonus of the current rank of every condition.
+     */
+    public void registerStatProvider(SimulatorPlayer simulatorPlayer) {
+        simulatorPlayer.registerStatProvider(new RankStatProvider(this, simulatorPlayer));
     }
 
     /**

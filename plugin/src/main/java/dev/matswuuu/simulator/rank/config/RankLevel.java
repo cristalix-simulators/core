@@ -1,6 +1,7 @@
 package dev.matswuuu.simulator.rank.config;
 
 import dev.matswuuu.simulator.number.BigNumber;
+import dev.matswuuu.simulator.stat.Stat;
 import dev.matswuuu.simulator.visual.display.Display;
 import jakarta.validation.constraints.Min;
 import jakarta.validation.constraints.NotBlank;
@@ -25,9 +26,9 @@ public class RankLevel {
     /** How much of the counter the rank asks for. */
     @NotNull
     private BigNumber required;
-    /** The bonus the rank grants, in percent. */
-    @Min(0)
-    private double bonus;
+    /** The stat bonus the rank grants. */
+    @NotNull
+    private Stat bonusStat;
     /** The icon of the rank, which is drawn in the badge on the left of the row. */
     @NotNull
     private Display display;

@@ -17,6 +17,7 @@ import dev.matswuuu.simulator.game.resource.config.GameResourceConfig;
 import dev.matswuuu.simulator.game.resource.config.GameResourceDefinition;
 import dev.matswuuu.simulator.guide.GuideService;
 import dev.matswuuu.simulator.leaderboard.LeaderboardService;
+import dev.matswuuu.simulator.rank.RankService;
 import dev.matswuuu.simulator.notification.GameNotificationService;
 import dev.matswuuu.simulator.notification.NotificationService;
 import dev.matswuuu.simulator.number.BigNumber;
@@ -73,6 +74,7 @@ public abstract class SimulatorPlayerInitializer<T extends SimulatorPlayer> {
     protected final VipService vipService;
     protected final ChatService chatService;
     protected final LeaderboardService leaderboardService;
+    protected final RankService rankService;
 
     protected SimulatorPlayerInitializer(String bindCategory,
                                          SimulatorWorldService worldService,
@@ -96,7 +98,8 @@ public abstract class SimulatorPlayerInitializer<T extends SimulatorPlayer> {
                                          TalentService talentService,
                                          VipService vipService,
                                          ChatService chatService,
-                                         LeaderboardService leaderboardService) {
+                                         LeaderboardService leaderboardService,
+                                         RankService rankService) {
         this.bindCategory = bindCategory;
         this.worldService = worldService;
         this.playerService = playerService;
@@ -120,6 +123,7 @@ public abstract class SimulatorPlayerInitializer<T extends SimulatorPlayer> {
         this.vipService = vipService;
         this.chatService = chatService;
         this.leaderboardService = leaderboardService;
+        this.rankService = rankService;
     }
 
     public void addKeyBindings(KeyBinding... keyBindings) {
@@ -155,6 +159,7 @@ public abstract class SimulatorPlayerInitializer<T extends SimulatorPlayer> {
 
         rebirthService.restoreRewards(simulatorPlayer);
         talentService.registerStatProvider(simulatorPlayer);
+        rankService.registerStatProvider(simulatorPlayer);
 
         battlePassService.resetPlayerQuests(simulatorPlayer);
         questService.normalizeQuests(simulatorPlayer);

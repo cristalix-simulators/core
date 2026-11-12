@@ -5,6 +5,8 @@ import dev.matswuuu.simulator.element.menu.AbstractMenu;
 import dev.matswuuu.simulator.i18n.SimulatorI18n;
 import dev.matswuuu.simulator.rank.RankMenuPayload.RankData;
 import dev.matswuuu.simulator.rank.RankMenuPayload.RankState;
+import dev.matswuuu.simulator.requirement.RequirementData;
+import dev.matswuuu.simulator.stat.Stat;
 import gg.cristalix.enginex.color.palette.Palette;
 import gg.cristalix.enginex.element.Container;
 import gg.cristalix.enginex.element.Rectangle;
@@ -43,22 +45,23 @@ public class RankStageElement extends Container {
         int inset = next ? 14 : 0;
         double width = totalWidth - badge.getSizeX() - 10 - inset * 2;
 
-        Text descriptionText = new Text(rank.getRequirement())
+        RequirementData requirement = rank.getRequirement();
+        Text descriptionText = new Text(requirement.getDescription().getDisplayName())
                 .setOriginAndAlign(Relative.LEFT);
-        Text bonusText = new Text(rank.getBonus())
+        Text bonusText = new Text(rank.getBonusStat().getWithName())
                 .setColor(AbstractMenu.SUCCESS)
                 .setOriginAndAlign(Relative.RIGHT);
         Container textContainer = new Container()
                 .setSize(new V3(width, 16))
                 .addChild(descriptionText, bonusText);
 
-        ProgressBar progressBar = new ProgressBar()
+        ProgressBar progressBar = new ProgressBar(requirement.getProgress())
                 .setCarveSize(2)
                 .setSize(new V3(width, 12))
                 .setEnabled(next);
         progressBar.getBar().setColor(AbstractMenu.SUCCESS);
 
-        Text progressText = new Text(rank.getProgressText())
+        Text progressText = new Text(requirement.getProgressText())
                 .setEnabled(next);
 
         VerticalLayout layout = new VerticalLayout()

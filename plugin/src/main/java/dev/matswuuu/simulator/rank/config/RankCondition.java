@@ -29,9 +29,6 @@ public class RankCondition {
     /** The icon of the condition, drawn on the left of its row in the list. Nothing is drawn when it is empty. */
     @NotNull
     private Display display;
-    /** The metric the ranks of the condition raise, as it is written under the title. */
-    @NotBlank
-    private String metric;
     /**
      * The unit the requirement of a rank is counted in, as a localization key: the ranks of
      * a condition that counts grown aliens ask for "1 000 aliens", and the unit is the word

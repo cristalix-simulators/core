@@ -9,7 +9,8 @@ import dev.matswuuu.simulator.rank.RankMenuPayload.RankData;
 import dev.matswuuu.simulator.rank.RankMenuPayload.RankState;
 import dev.matswuuu.simulator.rank.config.RankCondition;
 import dev.matswuuu.simulator.rank.config.RankLevel;
-import dev.matswuuu.simulator.util.NumberUtils;
+import dev.matswuuu.simulator.requirement.RequirementData;
+import dev.matswuuu.simulator.requirement.RequirementDescription;
 
 import java.util.ArrayList;
 import java.util.LinkedHashMap;
@@ -92,7 +93,7 @@ public class RankMenu {
 
         RankCondition selected = resolveCondition(conditionId);
         int total = conditions.size();
-        int from = Math.min(Math.max(offset, 0), total);
+        int from = Math.clamp(offset, 0, total);
         int to = Math.min(from + PAGE_SIZE, total);
 
         RankMenuPayload payload = new RankMenuPayload();
@@ -122,10 +123,8 @@ public class RankMenu {
         data.setId(condition.getId());
         data.setDisplayName(condition.getDisplayName());
         data.setDisplay(condition.getDisplay());
-        data.setMetric(condition.getMetric());
         data.setRank(currentLevel == null ? 0 : currentLevel.getRank());
         data.setRankName(currentLevel == null ? condition.getUnrankedName() : currentLevel.getDisplayName());
-        data.setBonus(formatBonus(currentLevel == null ? 0 : currentLevel.getBonus()));
         data.setProgress(progress.progress());
         data.setProgressText(progressText(progress.completed(), requiredOf(progress), progress.progress()));
         data.setRanks(toRanks(progress, condition));
@@ -145,13 +144,32 @@ public class RankMenu {
             data.setRank(level.getRank());
             data.setState(state);
             data.setDisplay(level.getDisplay());
-            data.setRequirement(requirement(condition, level, state));
-            data.setBonus(formatBonus(level.getBonus()));
-            data.setProgress(progress(completed, level.getRequired(), state));
-            data.setProgressText(progressText(completed, level.getRequired(), data.getProgress()));
+            data.setRequirement(toRequirementData(condition, level, completed, state));
+            data.setBonusStat(level.getBonusStat());
             ranks.add(data);
         }
         return ranks;
+    }
+
+    /**
+     * What a rank asks for and how far the player got towards it.
+     */
+    private static RequirementData toRequirementData(RankCondition condition,
+                                                     RankLevel level,
+                                                     BigNumber completed,
+                                                     RankState state) {
+        double progress = switch (state) {
+            case OBTAINED -> 1;
+            case LOCKED -> 0;
+            default -> Math.clamp(completed.divide(level.getRequired()).toDouble(), 0, 1);
+        };
+
+        RequirementData data = new RequirementData();
+        data.setDescription(new RequirementDescription(requirement(condition, level, state)));
+        data.setRequired(level.getRequired());
+        data.setCompleted(completed);
+        data.setProgress(progress);
+        return data;
     }
 
     /**
@@ -165,31 +183,6 @@ public class RankMenu {
             return SimulatorI18n.of(SimulatorI18n.RANK_REQUIREMENT_REACHED, amount, unit);
         }
         return SimulatorI18n.of(SimulatorI18n.RANK_REQUIREMENT_GROW, amount, unit);
-    }
-
-    /**
-     * The bonus a rank grants, as it is written next to it.
-     */
-    private static String formatBonus(double bonus) {
-        return "+%s%%".formatted(NumberUtils.prettyFormat(bonus));
-    }
-
-    /**
-     * How far the player got towards a rank.
-     */
-    private static double progress(BigNumber completed, BigNumber required, RankState state) {
-        switch (state) {
-            case OBTAINED:
-                return 1;
-            case LOCKED:
-                return 0;
-            default:
-                if (required.toDouble() <= 0) {
-                    return 1;
-                }
-                double progress = completed.toDouble() / required.toDouble();
-                return Math.min(1, Math.max(0, progress));
-        }
     }
 
     /**

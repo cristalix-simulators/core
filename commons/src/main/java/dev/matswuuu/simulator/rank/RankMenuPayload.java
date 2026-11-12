@@ -1,6 +1,8 @@
 package dev.matswuuu.simulator.rank;
 
 import com.google.gson.annotations.SerializedName;
+import dev.matswuuu.simulator.requirement.RequirementData;
+import dev.matswuuu.simulator.stat.Stat;
 import dev.matswuuu.simulator.visual.display.Display;
 import lombok.Data;
 import lombok.NoArgsConstructor;
@@ -73,18 +75,12 @@ public class RankMenuPayload {
         /** The icon of the condition, drawn on the left of its row in the list. */
         @SerializedName("display")
         private Display display;
-        /** The metric the ranks of the condition raise, shown under the title of the block. */
-        @SerializedName("metric")
-        private String metric;
         /** The rank the player reached, zero when they reached none. */
         @SerializedName("rank")
         private int rank;
         /** The name of the reached rank, or of the unranked state when none is reached. */
         @SerializedName("rankName")
         private String rankName;
-        /** The bonus the reached rank grants. */
-        @SerializedName("bonus")
-        private String bonus;
         @SerializedName("progress")
         private double progress;
         @SerializedName("progressText")
@@ -108,16 +104,15 @@ public class RankMenuPayload {
         /** The icon of the rank, drawn in the badge on the left of the row. */
         @SerializedName("display")
         private Display display;
-        /** What the rank asks for, empty when the rank asks for nothing. */
+        /**
+         * What the rank asks for and how far the player got towards it. The description is
+         * the line written next to the badge.
+         */
         @SerializedName("requirement")
-        private String requirement;
+        private RequirementData requirement;
         /** The bonus the rank grants. */
-        @SerializedName("bonus")
-        private String bonus;
-        @SerializedName("progress")
-        private double progress;
-        @SerializedName("progressText")
-        private String progressText;
+        @SerializedName("bonusStat")
+        private Stat bonusStat;
 
     }
 
