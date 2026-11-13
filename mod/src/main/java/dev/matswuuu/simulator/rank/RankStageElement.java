@@ -50,12 +50,12 @@ public class RankStageElement extends Container {
 
         RequirementData requirement = rank.getRequirement();
         Text descriptionText = new Text(requirement.getDescription().getDisplayName())
-                .setClientAutoSkip(100)
+                .setClientAutoSkip(150)
                 .setOriginAndAlign(Relative.LEFT);
         Text bonusText = new Text(rank.getBonusStat().getWithName())
                 .setOriginAndAlign(Relative.RIGHT);
         Container textContainer = new Container()
-                .setSize(new V3(width, 16))
+                .setSize(new V3(width, descriptionText.getSizeY()))
                 .addChild(descriptionText, bonusText);
 
         ProgressBar progressBar = new ProgressBar(requirement.getProgress())
@@ -70,12 +70,12 @@ public class RankStageElement extends Container {
         VerticalLayout layout = new VerticalLayout()
                 .setInset(next ? inset : 0)
                 .setSpacing(10)
-                .setPos(new V3(badge.getSizeX() + 14, 0))
                 .setColor(next ? AbstractMenu.BACKGROUND_COLOR : Palette.WHITE_0)
                 .setOriginAndAlign(next ? Relative.TOP_LEFT : Relative.LEFT)
                 .addChild(textContainer, progressBar, progressText);
         Container wrapper = new Container()
                 .setSize(new V3(layout.getSizeX(), Math.max(badge.getSizeY(), layout.getSizeY())))
+                .setPos(new V3(badge.getSizeX() + 14, 0))
                 .addChild(layout);
 
         Rectangle connector = new Rectangle()

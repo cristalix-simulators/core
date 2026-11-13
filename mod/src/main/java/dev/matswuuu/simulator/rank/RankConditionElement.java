@@ -33,20 +33,20 @@ public class RankConditionElement extends Button {
 
         Text nameText = new Text(condition.getDisplayName())
                 .setFont(Font.MINECRAFT_FIVE)
-                .setClientAutoSkip((width - 100) / 2)
-                .setOriginAndAlign(Relative.LEFT);
+                .setLineHeight(14)
+                .setClientAutoSkip((width - 100) / 2);
         Text rankText = new Text(condition.getRankName())
                 .setColor(MinecraftColor.MINECRAFT_7)
                 .setOriginAndAlign(Relative.RIGHT);
         Container textContainer = new Container()
                 .setSize(new V3(width, 16))
-                .setPos(new V3(PADDING + display.getPosX() + display.getSizeX() + 8, 14))
+                .setPos(new V3(PADDING + display.getPosX() + display.getSizeX() + 8, 10))
                 .addChild(nameText, rankText);
 
         ProgressBar progressBar = new ProgressBar(condition.getProgress())
                 .setCarveSize(2)
                 .setSize(new V3(width, 12))
-                .setPos(new V3(PADDING + display.getPosX() + display.getSizeX() + 8, -14))
+                .setPos(new V3(PADDING + display.getPosX() + display.getSizeX() + 8, -10))
                 .setOriginAndAlign(Relative.BOTTOM_LEFT);
         progressBar.getBar().setColor(AbstractMenu.SUCCESS);
 
