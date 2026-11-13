@@ -11,6 +11,7 @@ import dev.matswuuu.simulator.rank.config.RankCondition;
 import dev.matswuuu.simulator.rank.config.RankLevel;
 import dev.matswuuu.simulator.requirement.RequirementData;
 import dev.matswuuu.simulator.requirement.RequirementDescription;
+import dev.matswuuu.simulator.requirement.RequirementService;
 
 import java.util.ArrayList;
 import java.util.LinkedHashMap;
@@ -33,10 +34,14 @@ public class RankMenu {
     private static final int PAGE_SIZE = 10;
 
     private final RankService rankService;
+    private final RequirementService requirementService;
     private final MessageService messageService;
 
-    public RankMenu(RankService rankService, MessageService messageService) {
+    public RankMenu(RankService rankService,
+                    RequirementService requirementService,
+                    MessageService messageService) {
         this.rankService = rankService;
+        this.requirementService = requirementService;
         this.messageService = messageService;
     }
 
@@ -88,7 +93,7 @@ public class RankMenu {
         for (RankCondition condition : rankService.getConditions()) {
             RankProgress progress = rankService.getProgress(simulatorPlayer, condition);
             progressByCondition.put(condition.getId(), progress);
-            conditions.add(toConditionData(progress, condition));
+            conditions.add(toConditionData(simulatorPlayer, progress, condition));
         }
 
         RankCondition selected = resolveCondition(conditionId);
@@ -116,7 +121,9 @@ public class RankMenu {
         return rankService.getCondition(conditionId).orElse(conditions.get(0));
     }
 
-    private ConditionData toConditionData(RankProgress progress, RankCondition condition) {
+    private ConditionData toConditionData(SimulatorPlayer simulatorPlayer,
+                                          RankProgress progress,
+                                          RankCondition condition) {
         RankLevel currentLevel = progress.currentLevel();
 
         ConditionData data = new ConditionData();
@@ -127,11 +134,11 @@ public class RankMenu {
         data.setRankName(currentLevel == null ? condition.getUnrankedName() : currentLevel.getDisplayName());
         data.setProgress(progress.progress());
         data.setProgressText(progressText(progress.completed(), requiredOf(progress), progress.progress()));
-        data.setRanks(toRanks(progress, condition));
+        data.setRanks(toRanks(progress, condition, requirementDescription(simulatorPlayer, condition)));
         return data;
     }
 
-    private List<RankData> toRanks(RankProgress progress, RankCondition condition) {
+    private List<RankData> toRanks(RankProgress progress, RankCondition condition, RequirementDescription description) {
         BigNumber completed = progress.completed();
 
         List<RankData> ranks = new ArrayList<>();
@@ -144,7 +151,7 @@ public class RankMenu {
             data.setRank(level.getRank());
             data.setState(state);
             data.setDisplay(level.getDisplay());
-            data.setRequirement(toRequirementData(condition, level, completed, state));
+            data.setRequirement(toRequirementData(level, completed, state, description));
             data.setBonusStat(level.getBonusStat());
             ranks.add(data);
         }
@@ -154,10 +161,10 @@ public class RankMenu {
     /**
      * What a rank asks for and how far the player got towards it.
      */
-    private static RequirementData toRequirementData(RankCondition condition,
-                                                     RankLevel level,
+    private static RequirementData toRequirementData(RankLevel level,
                                                      BigNumber completed,
-                                                     RankState state) {
+                                                     RankState state,
+                                                     RequirementDescription description) {
         double progress = switch (state) {
             case OBTAINED -> 1;
             case LOCKED -> 0;
@@ -165,7 +172,7 @@ public class RankMenu {
         };
 
         RequirementData data = new RequirementData();
-        data.setDescription(new RequirementDescription(requirement(condition, level, state)));
+        data.setDescription(description);
         data.setRequired(level.getRequired());
         data.setCompleted(completed);
         data.setProgress(progress);
@@ -173,16 +180,16 @@ public class RankMenu {
     }
 
     /**
-     * What a rank asks for. A rank the player reached reads as the amount it took, a rank
-     * that is still ahead reads as the thing to do.
+     * What every rank of a condition asks for: the description of the requirement that drives
+     * the condition, or an empty description when the condition has none.
      */
-    private static String requirement(RankCondition condition, RankLevel level, RankState state) {
-        String amount = level.getRequired().getFormattedWithDots();
-        String unit = SimulatorI18n.of(condition.getUnit());
-        if (state == RankState.OBTAINED) {
-            return SimulatorI18n.of(SimulatorI18n.RANK_REQUIREMENT_REACHED, amount, unit);
+    private RequirementDescription requirementDescription(SimulatorPlayer simulatorPlayer, RankCondition condition) {
+        if (condition.getRequirement() == null) {
+            return new RequirementDescription();
         }
-        return SimulatorI18n.of(SimulatorI18n.RANK_REQUIREMENT_GROW, amount, unit);
+        RankRequirementContext context = new RankRequirementContext(simulatorPlayer, condition);
+        RequirementDescription description = requirementService.getDescription(context, condition.getRequirement());
+        return description == null ? new RequirementDescription() : description;
     }
 
     /**

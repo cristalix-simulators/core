@@ -161,6 +161,7 @@ import dev.matswuuu.simulator.guide.GuideRequirementDelegateListener;
 import dev.matswuuu.simulator.requirement.handler.CompleteQuestRequirementHandler;
 import dev.matswuuu.simulator.requirement.handler.JoinEventRequirementHandler;
 import dev.matswuuu.simulator.requirement.handler.LogInRequirementHandler;
+import dev.matswuuu.simulator.requirement.handler.PlayTimeRequirementHandler;
 import dev.matswuuu.simulator.requirement.handler.UseItemRequirementHandler;
 import dev.matswuuu.simulator.requirement.handler.rebirth.RebirthRequirementHandler;
 import dev.matswuuu.simulator.requirement.handler.rebirth.RebornRequirementHandler;
@@ -775,6 +776,13 @@ public abstract class SimulatorModule<T extends ConfigModule> extends AbstractMo
             addDelegate(achievementRequirementDelegateListener);
             addDelegate(rankRequirementDelegateListener);
         }});
+        requirementService.registerListener(new PlayTimeRequirementListener(requirementService) {{
+            addDelegate(questRequirementDelegateListener);
+            addDelegate(battlePassRequirementDelegateListener);
+            addDelegate(guideRequirementDelegateListener);
+            addDelegate(achievementRequirementDelegateListener);
+            addDelegate(rankRequirementDelegateListener);
+        }});
         LocationRequirementStageHandler locationStageHandler = new LocationRequirementStageHandler();
         locationStageHandler.registerTargetProvider(GoToPointRequirement.class, goToPointRequirementHandler);
         guideService.registerStageHandler(locationStageHandler);
@@ -830,7 +838,7 @@ public abstract class SimulatorModule<T extends ConfigModule> extends AbstractMo
         settingsService.registerUpdateHandler(new DisableNpcModelUpdateSettingsHandler());
         settingsService.registerUpdateHandler(locationStageHandler);
 
-        this.playerStatisticsService = new PlayerStatisticsService();
+        this.playerStatisticsService = new PlayerStatisticsService(requirementService);
         Bukkit.getScheduler().runTaskTimer(plugin, () -> playerStatisticsService.updatePlaytime(1000), 0, 20);
 
 
@@ -899,7 +907,7 @@ public abstract class SimulatorModule<T extends ConfigModule> extends AbstractMo
         messageService.registerListener(new ClaimQuestPayloadListener(questService, questMenu));
         Bukkit.getScheduler().runTaskTimer(plugin, battlePassService::resetAllQuests, 0, 1200);
 
-        this.rankMenu = new RankMenu(rankService, messageService);
+        this.rankMenu = new RankMenu(rankService, requirementService, messageService);
 
         this.battlePassMenu = new BattlePassMenu(requirementService, battlePassService, donateService, configModule.getBattlePassConfig());
         battlePassMenu.registerTooltipProvider(new GameObjectTooltipProvider(gameObjectService));
@@ -977,6 +985,13 @@ public abstract class SimulatorModule<T extends ConfigModule> extends AbstractMo
             addDelegate(RankRequirementContext.HANDLER);
         }});
         requirementService.registerHandler(new UseItemRequirementHandler(gameObjectService) {{
+            addDelegate(QuestRequirementContext.HANDLER);
+            addDelegate(GuideRequirementContext.HANDLER);
+            addDelegate(BattlePassRequirementContext.HANDLER);
+            addDelegate(AchievementRequirementContext.HANDLER);
+            addDelegate(RankRequirementContext.HANDLER);
+        }});
+        requirementService.registerHandler(new PlayTimeRequirementHandler() {{
             addDelegate(QuestRequirementContext.HANDLER);
             addDelegate(GuideRequirementContext.HANDLER);
             addDelegate(BattlePassRequirementContext.HANDLER);

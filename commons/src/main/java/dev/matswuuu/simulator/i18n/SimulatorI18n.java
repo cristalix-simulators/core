@@ -230,6 +230,7 @@ public final class SimulatorI18n {
     public static final String REQUIREMENT_WORLD = "i18n.simulator.requirement.world";
     public static final String REQUIREMENT_LOG_IN = "i18n.simulator.requirement.log_in";
     public static final String REQUIREMENT_USE_ITEM = "i18n.simulator.requirement.use_item";
+    public static final String REQUIREMENT_PLAY_TIME = "i18n.simulator.requirement.play_time";
     public static final String REQUIREMENT_USE_ITEM_SPECIFIC = "i18n.simulator.requirement.use_item_specific";
     // Shop
     public static final String SHOP_ERROR = "i18n.simulator.shop.error";
@@ -395,8 +396,6 @@ public final class SimulatorI18n {
     public static final String RANK_TITLE = "i18n.simulator.rank.title";
     public static final String RANK_STAGE_OBTAINED = "i18n.simulator.rank.stage_obtained";
     public static final String RANK_STAGE_NEXT = "i18n.simulator.rank.stage_next";
-    public static final String RANK_REQUIREMENT_GROW = "i18n.simulator.rank.requirement_grow";
-    public static final String RANK_REQUIREMENT_REACHED = "i18n.simulator.rank.requirement_reached";
     public static final String RANK_CURRENT_RANK = "i18n.simulator.rank.current_rank";
     public static final String RANK_SEARCH_PLACEHOLDER = "i18n.simulator.rank.search_placeholder";
     // Shop
