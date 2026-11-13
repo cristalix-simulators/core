@@ -203,7 +203,9 @@ import dev.matswuuu.simulator.shop.ShopService;
 import dev.matswuuu.simulator.shop.listener.PlayerFlexibleNpcInteractShopEventListener;
 import dev.matswuuu.simulator.stat.EnrichingStatsProvider;
 import dev.matswuuu.simulator.stat.HasStatsDefinition;
+import dev.matswuuu.simulator.stat.Stat;
 import dev.matswuuu.simulator.stat.StatService;
+import dev.matswuuu.simulator.rank.config.RankLevel;
 import dev.matswuuu.simulator.rebirth.talent.TalentService;
 import dev.matswuuu.simulator.rebirth.listener.OpenRebirthTalentTreeListener;
 import dev.matswuuu.simulator.rebirth.talent.listener.RebirthTalentListener;
@@ -635,6 +637,18 @@ public abstract class SimulatorModule<T extends ConfigModule> extends AbstractMo
         this.playerService = getPlayerService();
 
         this.statService = new StatService(configModule.getStatConfig());
+        // The rank bonuses are sent to the rank menu, which shows them by the display name of the stat.
+        EnrichingStatsProvider rankBonusStats = new EnrichingStatsProvider() {
+            @Override
+            public Collection<Stat> getStats() {
+                return configModule.getRankConfig().get().getConditions().stream()
+                        .flatMap(condition -> condition.getRanks().stream())
+                        .map(RankLevel::getBonusStat)
+                        .toList();
+            }
+        };
+        statService.registerEnrichingProvider(rankBonusStats);
+        configModule.getRankConfig().onReload(config -> rankBonusStats.getStats().forEach(statService::enrich));
         this.gameObjectService = new GameObjectService();
 
         this.awakeningService = new AwakeningService(visualObjectService, requirementService, menuService, plugin, configModule.getAwakeningConfig());

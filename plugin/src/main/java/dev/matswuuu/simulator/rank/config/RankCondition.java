@@ -30,13 +30,6 @@ public class RankCondition {
     @NotNull
     private Display display;
     /**
-     * The unit the requirement of a rank is counted in, as a localization key: the ranks of
-     * a condition that counts grown aliens ask for "1 000 aliens", and the unit is the word
-     * that says so.
-     */
-    @NotBlank
-    private String unit;
-    /**
      * What moves the player towards the next rank. Every credit the requirement system gives
      * this requirement is added to the counter of the condition; the target of the requirement
      * itself is not what the ranks are measured by, the {@link RankLevel#getRequired() ranks} are.
