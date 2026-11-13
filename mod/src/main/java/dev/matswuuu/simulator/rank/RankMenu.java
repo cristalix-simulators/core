@@ -337,7 +337,7 @@ public class RankMenu extends AbstractMenu {
             double width = RIGHT_WIDTH - PADDING * 2;
             List<AbstractElement<?>> elements = new ArrayList<>(ranks.size());
             for (int i = 0; i < ranks.size(); i++) {
-                elements.add(new RankStageElement(conditionData, ranks.get(i), width, i == ranks.size() - 1));
+                elements.add(new RankStageElement(ranks.get(i), width, i == ranks.size() - 1));
             }
             stagesLayout.addChild(elements);
         }

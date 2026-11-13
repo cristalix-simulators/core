@@ -99,6 +99,9 @@ public class RankMenuPayload {
 
         @SerializedName("rank")
         private int rank;
+        /** The name of the rank, shown in the tooltip of its badge. */
+        @SerializedName("displayName")
+        private String displayName;
         @SerializedName("state")
         private RankState state;
         /** The icon of the rank, drawn in the badge on the left of the row. */

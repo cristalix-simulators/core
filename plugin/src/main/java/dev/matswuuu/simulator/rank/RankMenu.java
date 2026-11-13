@@ -149,6 +149,7 @@ public class RankMenu {
 
             RankData data = new RankData();
             data.setRank(level.getRank());
+            data.setDisplayName(level.getDisplayName());
             data.setState(state);
             data.setDisplay(level.getDisplay());
             data.setRequirement(toRequirementData(level, completed, state, description));

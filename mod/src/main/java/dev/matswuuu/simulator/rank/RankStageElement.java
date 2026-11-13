@@ -30,8 +30,7 @@ public class RankStageElement extends Container {
      * @param totalWidth totalWidth of the row
      * @param last  whether this is the last rank, in which case no line joins it to a next one
      */
-    public RankStageElement(RankMenuPayload.ConditionData conditionData,
-                            RankData rank,
+    public RankStageElement(RankData rank,
                             double totalWidth,
                             boolean last) {
         boolean next = rank.getState() == RankState.NEXT;
@@ -43,7 +42,7 @@ public class RankStageElement extends Container {
         CarvedRectangle badge = new CarvedRectangle()
                 .setColor(AbstractMenu.BACKGROUND_COLOR)
                 .setSize(new V3(BADGE_SIZE, BADGE_SIZE).add(BADGE_INSET * 2))
-                .setTooltip(conditionData.getRankName())
+                .setTooltip(rank.getDisplayName())
                 .addChild(badgeDisplay);
 
         int inset = next ? 14 : 0;
