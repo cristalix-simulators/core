@@ -294,11 +294,11 @@ public class RankMenu extends AbstractMenu {
     private void renderRanks() {
         if (selected == null) {
             setCondition(null);
-            setStages(Collections.emptyList());
+            setStages(null);
             return;
         }
         setCondition(selected.getDisplayName());
-        setStages(selected.getRanks());
+        setStages(selected);
     }
 
     /**
@@ -329,14 +329,18 @@ public class RankMenu extends AbstractMenu {
     /**
      * Fills the right block with the ranks of the condition.
      */
-    public void setStages(List<RankData> ranks) {
+    public void setStages(ConditionData conditionData) {
         stagesLayout.clearChildren();
-        double width = RIGHT_WIDTH - PADDING * 2;
-        List<AbstractElement<?>> elements = new ArrayList<>(ranks.size());
-        for (int i = 0; i < ranks.size(); i++) {
-            elements.add(new RankStageElement(ranks.get(i), width, i == ranks.size() - 1));
+
+        if (conditionData != null) {
+            List<RankData> ranks = conditionData.getRanks();
+            double width = RIGHT_WIDTH - PADDING * 2;
+            List<AbstractElement<?>> elements = new ArrayList<>(ranks.size());
+            for (int i = 0; i < ranks.size(); i++) {
+                elements.add(new RankStageElement(conditionData, ranks.get(i), width, i == ranks.size() - 1));
+            }
+            stagesLayout.addChild(elements);
         }
-        stagesLayout.addChild(elements);
     }
 
 }

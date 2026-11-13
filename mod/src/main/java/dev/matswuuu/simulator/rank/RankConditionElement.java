@@ -33,6 +33,7 @@ public class RankConditionElement extends Button {
 
         Text nameText = new Text(condition.getDisplayName())
                 .setFont(Font.MINECRAFT_FIVE)
+                .setClientAutoSkip((width - 100) / 2)
                 .setOriginAndAlign(Relative.LEFT);
         Text rankText = new Text(condition.getRankName())
                 .setColor(MinecraftColor.MINECRAFT_7)

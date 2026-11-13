@@ -11,6 +11,11 @@ import dev.matswuuu.simulator.requirement.RequirementContext;
 import dev.matswuuu.simulator.util.Humanizer;
 import org.apache.commons.lang3.StringUtils;
 
+/**
+ * Describes a {@link CompleteQuestRequirement} by the most specific target it names: a quest id
+ * wins over a branch id, and a requirement naming neither counts any finished quest, matching
+ * {@code CompleteQuestRequirementListener}.
+ */
 public class CompleteQuestRequirementHandler
         extends AbstractRequirementHandler<RequirementContext, CompleteQuestRequirement> {
 
@@ -27,30 +32,34 @@ public class CompleteQuestRequirementHandler
 
     @Override
     public RequirementDescription getDescription(RequirementContext context,
-                                      CompleteQuestRequirement requirement) {
+                                                 CompleteQuestRequirement requirement) {
         if (StringUtils.isNotBlank(requirement.getQuestId())) {
             QuestDefinition questDefinition = questService.requireQuestDefinition(requirement.getQuestId());
             return RequirementDescription.builder()
                     .displayName(SimulatorI18n.of(SimulatorI18n.REQUIREMENT_COMPLETE_QUEST, questDefinition.getDisplayName()))
                     .build();
-        } else if (StringUtils.isNotBlank(requirement.getBranchId())) {
-            QuestBranchDefinition questBranchDefinition = questService.requireQuestBranchDefinition(requirement.getBranchId());
-            int required = requirement.getQuantity();
+        }
 
+        String anyQuest = SimulatorI18n.of(Humanizer.plural(
+                requirement.getQuantity(),
+                SimulatorI18n.REQUIREMENT_ANY_QUEST_ONE,
+                SimulatorI18n.REQUIREMENT_ANY_QUEST_FEW,
+                SimulatorI18n.REQUIREMENT_ANY_QUEST_MANY
+        ));
+
+        if (StringUtils.isNotBlank(requirement.getBranchId())) {
+            QuestBranchDefinition questBranchDefinition = questService.requireQuestBranchDefinition(requirement.getBranchId());
             return RequirementDescription.builder()
                     .displayName(SimulatorI18n.of(SimulatorI18n.REQUIREMENT_COMPLETE_QUEST_BRANCH,
-                            SimulatorI18n.of(Humanizer.plural(
-                                    required,
-                                    SimulatorI18n.REQUIREMENT_ANY_QUEST_ONE,
-                                    SimulatorI18n.REQUIREMENT_ANY_QUEST_FEW,
-                                    SimulatorI18n.REQUIREMENT_ANY_QUEST_MANY
-                            )),
+                            anyQuest,
                             questBranchDefinition.getDisplayName()
                     ))
                     .build();
         }
 
-        throw new IllegalStateException();
+        return RequirementDescription.builder()
+                .displayName(SimulatorI18n.of(SimulatorI18n.REQUIREMENT_COMPLETE_QUEST_ANY, anyQuest))
+                .build();
     }
 
 }

@@ -213,6 +213,7 @@ public final class SimulatorI18n {
     public static final String REQUIREMENT_BUY_SHOP_PRODUCT = "i18n.simulator.requirement.buy_shop_product";
     public static final String REQUIREMENT_COMPLETE_QUEST = "i18n.simulator.requirement.complete_quest";
     public static final String REQUIREMENT_COMPLETE_QUEST_BRANCH = "i18n.simulator.requirement.complete_quest_branch";
+    public static final String REQUIREMENT_COMPLETE_QUEST_ANY = "i18n.simulator.requirement.complete_quest_any";
     public static final String REQUIREMENT_JOIN_EVENT = "i18n.simulator.requirement.join_event";
     public static final String REQUIREMENT_JOIN_EVENT_ANY = "i18n.simulator.requirement.join_event_any";
     public static final String REQUIREMENT_ANY_QUEST_ONE = "i18n.simulator.requirement.any_quest.one";
