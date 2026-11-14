@@ -19,6 +19,7 @@ public abstract class SimulatorPlayerInventory {
 
     private Map<String, Integer> limits = new HashMap<>();
     private Set<String> unlimitedItems = new HashSet<>();
+    private Set<String> unlimitedItemTypes = new HashSet<>();
     private int defaultItemLimit;
     private Multimap<String, GameObject> items = ArrayListMultimap.create();
 
@@ -46,9 +47,17 @@ public abstract class SimulatorPlayerInventory {
         return getLimit(getType(item));
     }
 
+    public boolean isUnlimitedType(String itemType) {
+        return unlimitedItemTypes.contains(itemType);
+    }
+
+    public boolean isUnlimited(GameObject item) {
+        return unlimitedItems.contains(item.getName()) || isUnlimitedType(getType(item));
+    }
+
     public boolean isLimitReached(String section, GameObject item) {
         String itemType = getType(item);
-        return !unlimitedItems.contains(item.getName())
+        return !isUnlimited(item)
                 && countItem(section, itemType) >= getLimit(itemType);
     }
 
@@ -56,7 +65,7 @@ public abstract class SimulatorPlayerInventory {
         return getItems(section).stream()
                 .filter(item -> getType(item).equals(itemType))
                 .mapToLong(item -> {
-                    if (unlimitedItems.contains(item.getName())) {
+                    if (isUnlimited(item)) {
                         return 0;
                     }
                     if (item instanceof CountableItem countableItem) {

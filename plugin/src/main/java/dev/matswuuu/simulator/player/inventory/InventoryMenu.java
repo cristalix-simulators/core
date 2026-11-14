@@ -106,7 +106,9 @@ public class InventoryMenu {
         payload.setSortSettings(InventorySortingService.hasSorter(simulatorPlayer) ? sortSettings : null);
         payload.setFilter(filterKey);
         payload.setMaxSelected(maxSelected);
-        payload.setLimit(objectType == null ? -1 : inventory.getLimit(objectType));
+        payload.setLimit(objectType == null || inventory.isUnlimitedType(objectType)
+                ? -1
+                : inventory.getLimit(objectType));
         payload.setCount(sorted.size());
         payload.setItems(LazyLoadingUtils.getBatch(sorted, BATCH_SIZE, offset));
         messageService.send(simulatorPlayer.getPlayer(), "sim:inv-items-res", payload);

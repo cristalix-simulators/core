@@ -17,6 +17,10 @@ public abstract class ItemDonateProcessor<T extends SimulatorPlayer, V> implemen
     @Override
     public PurchaseStatus canPurchase(T simulatorPlayer, PurchaseData<V> purchaseData) {
         SimulatorPlayerInventory playerInventory = simulatorPlayer.getInventory();
+        if (playerInventory.isUnlimitedType(getItemType())) {
+            return PurchaseStatus.allowed();
+        }
+
         int limit = playerInventory.getLimit(getItemType());
         long existing = playerInventory.countItem(getItemType());
         long total = getTotalCount(purchaseData);

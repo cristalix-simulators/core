@@ -188,7 +188,7 @@ public class ShopService {
         SimulatorPlayerInventory inventory = simulatorPlayer.getInventory();
         // Resources are credited past the inventory, so only stored items are capped by its limits
         if (!(gameObject instanceof GameResource)
-                && !inventory.getUnlimitedItems().contains(gameObject.getName())) {
+                && !inventory.isUnlimited(gameObject)) {
             long freeSpace = inventory.getLimit(gameObject) - inventory.countItem(gameObject);
             max = min(max, byQuantity(new BigNumber(freeSpace), quantity));
         }

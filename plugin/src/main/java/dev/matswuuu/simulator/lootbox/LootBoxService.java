@@ -281,6 +281,10 @@ public class LootBoxService {
                 ));
         for (var e : counts.entrySet()) {
             String type = e.getKey();
+            if (playerInventory.isUnlimitedType(type)) {
+                continue;
+            }
+
             String section = playerInventory.getSection(type);
             int inventoryLimit = playerInventory.getLimit(type);
             long inventoryCount = playerInventory.countItem(section, type);
