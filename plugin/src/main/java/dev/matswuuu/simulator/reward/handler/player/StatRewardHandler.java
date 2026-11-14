@@ -2,6 +2,7 @@ package dev.matswuuu.simulator.reward.handler.player;
 
 import dev.matswuuu.simulator.number.BigNumber;
 import dev.matswuuu.simulator.player.SimulatorPlayer;
+import dev.matswuuu.simulator.reward.GivenReward;
 import dev.matswuuu.simulator.reward.RewardDescription;
 import dev.matswuuu.simulator.reward.config.StatReward;
 import dev.matswuuu.simulator.reward.handler.RewardHandler;
@@ -19,10 +20,11 @@ public class StatRewardHandler implements RewardHandler<SimulatorPlayer, StatRew
     }
 
     @Override
-    public void reward(SimulatorPlayer target,
-                       StatReward reward) {
+    public GivenReward reward(SimulatorPlayer target,
+                              StatReward reward) {
         target.registerStatProvider(() -> Set.of(reward.getStat()));
         target.invalidateStatCache();
+        return new GivenReward(reward, getQuantity(target, reward));
     }
 
     /**

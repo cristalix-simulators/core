@@ -1,10 +1,12 @@
 package dev.matswuuu.simulator.reward.handler;
 
 import dev.matswuuu.simulator.number.BigNumber;
+import dev.matswuuu.simulator.reward.GivenReward;
 import dev.matswuuu.simulator.reward.RewardDescription;
 import dev.matswuuu.simulator.reward.RewardTarget;
 import dev.matswuuu.simulator.reward.config.Reward;
 import dev.matswuuu.simulator.util.GenericUtils;
+import org.jetbrains.annotations.Nullable;
 
 import java.lang.reflect.Type;
 
@@ -27,7 +29,13 @@ public interface RewardHandler<C extends RewardTarget, U extends Reward> {
         return GenericUtils.match(getClass(), new Type[]{typeArguments[1]}, reward);
     }
 
-    void reward(C target, U reward);
+    /**
+     * Applies the reward to the target.
+     *
+     * @return what was given, or {@code null} if nothing was given
+     */
+    @Nullable
+    GivenReward reward(C target, U reward);
 
     /**
      * Fills config-time derived state on the reward, for now its {@code display}.
