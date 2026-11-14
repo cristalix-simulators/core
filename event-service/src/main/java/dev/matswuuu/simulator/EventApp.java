@@ -19,6 +19,11 @@ import ru.cristalix.core.realm.IRealmService;
 import ru.cristalix.core.transfer.ITransferService;
 import ru.cristalix.core.transfer.TransferService;
 
+import java.nio.file.FileSystems;
+import java.nio.file.Path;
+import java.nio.file.PathMatcher;
+import java.util.function.Predicate;
+
 @Slf4j
 public class EventApp extends BaseServiceApp {
 
@@ -34,7 +39,7 @@ public class EventApp extends BaseServiceApp {
         initConfigs(configService -> {
             this.mongoConfig = registerMongoConfig(configService);
             this.eventConfig = configService.registerConfig(EventConfig.class, "simulator.event");
-        });
+        }, configFilter(requireConfigDir(System.getenv("CONFIG_DIR"))));
 
         IRealmService realmService = initRealmService(context);
 
@@ -57,5 +62,32 @@ public class EventApp extends BaseServiceApp {
     @Override
     public void destroyServices() {
         schedulerService.destroy();
+    }
+
+    /**
+     * Selects the config repository files this service reads: the repository root files and the
+     * simulator's own config directory. The event schedule lives in {@code <config-dir>/event.yml},
+     * which the repository root alone does not reach.
+     *
+     * @param configDir the simulator's config directory name in the config repository
+     */
+    static Predicate<Path> configFilter(String configDir) {
+        PathMatcher configDirMatcher = FileSystems.getDefault()
+                .getPathMatcher("glob:git/*/%s/**".formatted(configDir));
+        return path -> ROOT_MATCHER.matches(path) || configDirMatcher.matches(path);
+    }
+
+    /**
+     * @param configDir the value of the {@code CONFIG_DIR} environment variable
+     * @return the simulator's config directory name in the config repository
+     * @throws IllegalStateException when the environment does not name it
+     */
+    static String requireConfigDir(String configDir) {
+        if (configDir == null || configDir.isBlank()) {
+            throw new IllegalStateException(
+                    "Environment variable %s is required: it names the simulator config directory in the config repository"
+                            .formatted(CONFIG_DIR_VARIABLE));
+        }
+        return configDir.trim();
     }
 }
