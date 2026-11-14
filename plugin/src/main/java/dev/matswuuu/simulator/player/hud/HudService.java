@@ -7,9 +7,12 @@ import dev.matswuuu.simulator.number.BigNumber;
 import dev.matswuuu.simulator.player.ItemPickupPayload;
 import dev.matswuuu.simulator.player.ShowHudInfoPayload;
 import dev.matswuuu.simulator.player.SimulatorPlayer;
+import dev.matswuuu.simulator.player.WorldItemPickupPayload;
+import dev.matswuuu.simulator.util.MessageUtils;
 import dev.matswuuu.simulator.visual.display.Display;
 import lombok.extern.slf4j.Slf4j;
 import org.bukkit.Bukkit;
+import org.bukkit.Location;
 import org.bukkit.entity.Player;
 
 import java.time.Duration;
@@ -172,6 +175,18 @@ public class HudService {
         Player player = simulatorPlayer.getPlayer();
         ItemPickupPayload payload = new ItemPickupPayload(key, item, amount);
         messageService.send(player, ItemPickupPayload.CHANNEL, payload);
+    }
+
+    /**
+     * Shows the item with its amount at the world location for a moment, visible only to this player.
+     */
+    public void showWorldItemPickup(SimulatorPlayer simulatorPlayer,
+                                    Location location,
+                                    GameObject item,
+                                    BigNumber amount) {
+        Player player = simulatorPlayer.getPlayer();
+        var payload = new WorldItemPickupPayload(MessageUtils.toArray(location), item, amount);
+        messageService.send(player, WorldItemPickupPayload.CHANNEL, payload);
     }
 
     private record Cache(Map<String, Object> data) {

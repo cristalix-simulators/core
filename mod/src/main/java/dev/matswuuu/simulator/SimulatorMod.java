@@ -25,6 +25,7 @@ import dev.matswuuu.simulator.notification.NotificationService;
 import dev.matswuuu.simulator.player.InventoryMenuManager;
 import dev.matswuuu.simulator.player.SimulatorPlayerSettings;
 import dev.matswuuu.simulator.player.hud.ItemPickupHud;
+import dev.matswuuu.simulator.visual.pickup.ItemPickupWorldService;
 import dev.matswuuu.simulator.quest.QuestMenuManager;
 import dev.matswuuu.simulator.rank.RankMenuManager;
 import dev.matswuuu.simulator.rebirth.RebirthMenuManager;
@@ -104,6 +105,7 @@ public abstract class SimulatorMod extends Mod {
         registerBean(new ModelPreviewer());
         HudService hudService = registerBean(new HudService());
         registerBean(new ItemPickupHud(hudService.getMainHud()));
+        registerBean(new ItemPickupWorldService());
         registerBean(new NotificationService());
         registerBean(new InventoryMenuManager());
         LootBoxMenuManager lootBoxMenuManager = registerBean(new LootBoxMenuManager());
