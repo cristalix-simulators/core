@@ -20,7 +20,7 @@ public class QueueConfigModule extends BaseConfigModule {
 
     @Override
     public Predicate<Path> getConfigFilter() {
-        return _ -> true;
+        return ConfigDirectory.filter();
     }
 
     @Override

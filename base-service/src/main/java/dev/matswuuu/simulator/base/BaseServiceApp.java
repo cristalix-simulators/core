@@ -7,6 +7,7 @@ import dev.matswuuu.config.ConfigSupplier;
 import dev.matswuuu.config.ConfigurationService;
 import dev.matswuuu.config.format.ConfigFormatRegistry;
 import dev.matswuuu.config.provider.GitConfigProvider;
+import dev.matswuuu.simulator.config.ConfigDirectory;
 import dev.matswuuu.simulator.mongo.MongoConfig;
 import lombok.extern.slf4j.Slf4j;
 import ru.cristalix.core.CoreApi;
@@ -18,9 +19,7 @@ import ru.cristalix.core.realm.RealmService;
 import tools.jackson.databind.ObjectMapper;
 import tools.jackson.databind.json.JsonMapper;
 
-import java.nio.file.FileSystems;
 import java.nio.file.Path;
-import java.nio.file.PathMatcher;
 import java.util.concurrent.Executors;
 import java.util.concurrent.ScheduledExecutorService;
 import java.util.concurrent.TimeUnit;
@@ -32,9 +31,6 @@ public abstract class BaseServiceApp {
 
     public static final String PROFILE = System.getenv("PROFILE");
     public static final String NAMESPACE = System.getenv("SIMULATOR_NAMESPACE");
-
-    protected static final PathMatcher ROOT_MATCHER =
-            FileSystems.getDefault().getPathMatcher("glob:git/*/*");
 
     private ScheduledExecutorService executor;
     private CoreApi coreApi;
@@ -60,17 +56,7 @@ public abstract class BaseServiceApp {
     }
 
     protected ConfigurationService initConfigs(Consumer<ConfigurationService> registrar) {
-        return initConfigs(registrar, ROOT_MATCHER::matches);
-    }
-
-    /**
-     * Loads the configs a service consumes from the config repository.
-     *
-     * @param registrar registers the configs the service consumes
-     * @param filter selects the repository files the service reads, on top of the repository root
-     */
-    protected ConfigurationService initConfigs(Consumer<ConfigurationService> registrar,
-                                               Predicate<Path> filter) {
+        Predicate<Path> filter = ConfigDirectory.filter();
         ObjectMapper objectMapper = new JsonMapper();
         ConfigFormatRegistry formatRegistry = ConfigFormatRegistry.defaultRegistry();
         ConfigurationService configService = new ConfigurationService(objectMapper, formatRegistry);
