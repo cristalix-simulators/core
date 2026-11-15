@@ -59,6 +59,7 @@ public final class VirtualObjectRegistrar {
             case PolygonDefinition polygon -> registerZone(map,
                     new Polygon(polygon.getName(), polygon.getTag(), world, polygon.getVertices(),
                             polygon.getMinY(), polygon.getMaxY()));
+            default -> throw new IllegalStateException("Unexpected value: " + definition);
         };
     }
 
