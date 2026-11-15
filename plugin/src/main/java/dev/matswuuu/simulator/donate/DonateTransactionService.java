@@ -4,8 +4,8 @@ import com.mongodb.client.model.IndexModel;
 import com.mongodb.client.model.Indexes;
 import com.mongodb.reactivestreams.client.MongoCollection;
 import dev.matswuuu.config.ConfigSupplier;
+import dev.matswuuu.simulator.donate.config.DonateConfig;
 import dev.matswuuu.simulator.donate.persistence.DonateTransactionDocument;
-import dev.matswuuu.simulator.mongo.MongoConfig;
 import lombok.extern.slf4j.Slf4j;
 import org.bson.Document;
 import reactor.core.publisher.Mono;
@@ -15,30 +15,29 @@ import java.util.List;
 import java.util.concurrent.CompletableFuture;
 
 /**
- * Stores billed donate transactions in the {@code <playerCollection>_donate_transactions} collection.
+ * Stores billed donate transactions in the collection named by {@link DonateConfig#getTransactionCollection()}.
  */
 @Slf4j
 public class DonateTransactionService {
 
-    public static final String COLLECTION_SUFFIX = "_donate_transactions";
-
     private final IMongoDatabase database;
-    private final ConfigSupplier<MongoConfig> mongoConfig;
+    private final ConfigSupplier<DonateConfig> donateConfig;
 
     public DonateTransactionService(IMongoDatabase database,
-                                    ConfigSupplier<MongoConfig> mongoConfig) {
+                                    ConfigSupplier<DonateConfig> donateConfig) {
         this.database = database;
-        this.mongoConfig = mongoConfig;
+        this.donateConfig = donateConfig;
         init();
     }
 
-    public void init() {
+    private void init() {
         createIndexes();
-        mongoConfig.onReload(_ -> createIndexes());
+        // The collection name can change on reload, and the new collection needs its indexes too.
+        donateConfig.onReload(_ -> createIndexes());
     }
 
     private String getCollectionName() {
-        return mongoConfig.get().getPlayerCollection() + COLLECTION_SUFFIX;
+        return donateConfig.get().getTransactionCollection();
     }
 
     private MongoCollection<Document> getCollection() {

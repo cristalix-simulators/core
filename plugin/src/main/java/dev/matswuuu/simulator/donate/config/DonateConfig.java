@@ -18,6 +18,11 @@ public class DonateConfig {
      */
     @NotBlank
     private String season;
+    /**
+     * The MongoDB collection donate transactions are stored in.
+     */
+    @NotBlank
+    private String transactionCollection = "donate_transactions";
     @Max(1)
     @Min(0)
     private double globalDiscount;
