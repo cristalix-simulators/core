@@ -617,7 +617,9 @@ public abstract class SimulatorModule<T extends ConfigModule> extends AbstractMo
         this.resourcePackService = new ResourcePackService(executor, cdnCacheService, configModule.getResourcePackConfig());
         this.permissionService = new PermissionService(IPermissionService.get(), configModule.getPermissionConfig());
         this.whitelistService = new WhitelistService(configModule.getWhitelistConfig(), permissionService);
-        DonateTransactionService donateTransactionService = new DonateTransactionService(mongoDatabase, configModule.getMongoConfig());
+        DonateTransactionService donateTransactionService = new DonateTransactionService(
+                (IMongoDatabase) playerDataService.getDatabase(), configModule.getMongoConfig());
+        donateTransactionService.init();
         this.donateService = new DonateService(invoiceService, couponsService, configModule.getDonateConfig(), donateTransactionService);
         this.vipService = new VipService(tabService);
 
