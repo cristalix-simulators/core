@@ -111,8 +111,13 @@ public class SimulatorWorldService {
                 .orElseThrow(() -> new IllegalStateException("Starting world is missing"));
     }
 
+    /**
+     * @return the worlds in the order they are listed in the world config
+     */
     public Collection<SimulatorWorld> getWorlds() {
-        return Collections.unmodifiableCollection(worlds.values());
+        return worlds.values().stream()
+                .sorted(Comparator.comparingInt(SimulatorWorld::getIndex))
+                .toList();
     }
 
     public Optional<SimulatorWorldDefinition> getWorldDefinition(String worldId) {
