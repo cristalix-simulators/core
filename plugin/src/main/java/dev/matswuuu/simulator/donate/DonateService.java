@@ -6,6 +6,9 @@ import dev.matswuuu.config.ConfigSupplier;
 import dev.matswuuu.simulator.SimulatorPlugin;
 import dev.matswuuu.simulator.donate.config.DonateConfig;
 import dev.matswuuu.simulator.donate.config.DonateProductProperties;
+import dev.matswuuu.simulator.donate.persistence.DonatePaymentMethod;
+import dev.matswuuu.simulator.donate.persistence.DonateTransactionDocument;
+import dev.matswuuu.simulator.donate.persistence.DonateTransactionStatus;
 import dev.matswuuu.simulator.i18n.SimulatorI18n;
 import dev.matswuuu.simulator.notification.NotificationService;
 import dev.matswuuu.simulator.player.SimulatorPlayer;
@@ -17,6 +20,7 @@ import ru.cristalix.core.coupons.ICouponsService;
 import ru.cristalix.core.invoice.*;
 
 import java.lang.reflect.InvocationTargetException;
+import java.time.Instant;
 import java.util.*;
 import java.util.concurrent.CompletableFuture;
 import java.util.concurrent.TimeUnit;
@@ -37,6 +41,7 @@ public class DonateService {
     private final IInvoiceService invoiceService;
     private final ICouponsService couponsService;
     private final ConfigSupplier<DonateConfig> donateConfig;
+    private final DonateTransactionService transactionService;
 
     static {
         BYPASS_RESULT = createInvoiceResult(null);
@@ -75,10 +80,12 @@ public class DonateService {
 
     public DonateService(IInvoiceService invoiceService,
                          ICouponsService couponsService,
-                         ConfigSupplier<DonateConfig> donateConfig) {
+                         ConfigSupplier<DonateConfig> donateConfig,
+                         DonateTransactionService transactionService) {
         this.invoiceService = invoiceService;
         this.couponsService = couponsService;
         this.donateConfig = donateConfig;
+        this.transactionService = transactionService;
     }
 
     private static String getProgressId(SimulatorPlayer simulatorPlayer,
@@ -238,6 +245,7 @@ public class DonateService {
         purchaseInProgress.put(progressId, purchaseData);
 
         UUID playerId = simulatorPlayer.getId();
+        double discount = getDiscount(simulatorPlayer);
         return invoiceService.bill(playerId, purchaseData.invoice())
                 .whenCompleteAsync((result, e) -> {
                     if (e != null) {
@@ -248,7 +256,15 @@ public class DonateService {
                     }
 
                     if (result.isSuccess()) {
-                        processPurchase(simulatorPlayer, purchaseData);
+                        try {
+                            processPurchase(simulatorPlayer, purchaseData);
+                        } catch (RuntimeException processException) {
+                            log.error("Failed to grant paid donate purchase. playerId={}, purchaseData={}",
+                                    playerId, purchaseData, processException);
+                            saveTransaction(playerId, purchaseData, discount, result, processException);
+                            throw processException;
+                        }
+                        saveTransaction(playerId, purchaseData, discount, result, null);
                     } else {
                         purchaseInProgress.invalidate(progressId);
                         String errorMessage = result.getErrorMessage();
@@ -256,6 +272,34 @@ public class DonateService {
                         log.warn("Donate purchase declined. playerId={}, purchaseData={}, result={}", playerId, purchaseData, result);
                     }
                 }, MinecraftServer.SERVER::postToMainThread);
+    }
+
+    private void saveTransaction(UUID playerId,
+                                 PurchaseData<?> purchaseData,
+                                 double discount,
+                                 InvoiceResult result,
+                                 Throwable error) {
+        TransactionResult transactionResult = result.getTransactionResult();
+
+        DonateTransactionDocument transaction = new DonateTransactionDocument();
+        transaction.setPlayerId(playerId);
+        transaction.setProductId(purchaseData.id());
+        transaction.setQuantity(purchaseData.count());
+        transaction.setPrice(purchaseData.invoice().getPrice());
+        transaction.setDiscount(discount);
+        transaction.setPaymentMethod(DonatePaymentMethod.of(transactionResult));
+        if (transactionResult != null) {
+            transaction.setCrystalsCost(transactionResult.getCrystalsCost());
+            transaction.setCoinsCost(transactionResult.getBonusesCost());
+            transaction.setVisualCoinsCost(transactionResult.getVisualCoinsCost());
+        }
+        transaction.setDate(Instant.now());
+        transaction.setStatus(error == null ? DonateTransactionStatus.SUCCESS : DonateTransactionStatus.INTERNAL_ERROR);
+        if (error != null) {
+            transaction.setErrorMessage(error.toString());
+        }
+
+        transactionService.save(transaction);
     }
 
     @SuppressWarnings({"rawtypes", "unchecked"})

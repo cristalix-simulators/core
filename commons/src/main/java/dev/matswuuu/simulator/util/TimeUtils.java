@@ -85,6 +85,28 @@ public final class TimeUtils {
         return SimulatorI18n.of(SimulatorI18n.TIME_DURATION, units);
     }
 
+    /**
+     * Formats the time as a clock, the way a countdown shows it: {@code mm:ss}, or {@code h:mm:ss}
+     * from an hour up. A negative time shows as {@code 00:00}.
+     */
+    public static String formatClock(Duration duration) {
+        return formatClock(TimeUnit.MILLISECONDS, duration.toMillis());
+    }
+
+    /**
+     * Formats the time as a clock, the way a countdown shows it: {@code mm:ss}, or {@code h:mm:ss}
+     * from an hour up. A negative time shows as {@code 00:00}.
+     */
+    public static String formatClock(TimeUnit unit, long value) {
+        long totalSeconds = Math.max(0, unit.toSeconds(value));
+        long hours = totalSeconds / SECONDS_IN_HOUR;
+        long minutes = totalSeconds % SECONDS_IN_HOUR / SECONDS_IN_MINUTE;
+        long seconds = totalSeconds % SECONDS_IN_MINUTE;
+        return hours > 0
+                ? String.format("%d:%02d:%02d", hours, minutes, seconds)
+                : String.format("%02d:%02d", minutes, seconds);
+    }
+
     public static String formatDurationAs(Duration duration, TimeUnit targetUnit) {
         return formatDurationAs(TimeUnit.MILLISECONDS, duration.toMillis(), targetUnit);
     }

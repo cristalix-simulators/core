@@ -47,6 +47,7 @@ import dev.matswuuu.simulator.core.command.CommandListCommand;
 import dev.matswuuu.simulator.core.realm.command.BlockRealmCommand;
 import dev.matswuuu.simulator.donate.BundleDonateProcessor;
 import dev.matswuuu.simulator.donate.DonateService;
+import dev.matswuuu.simulator.donate.DonateTransactionService;
 import dev.matswuuu.simulator.donate.RezonitDonateProcessor;
 import dev.matswuuu.simulator.donate.SimulatorBalanceProvider;
 import dev.matswuuu.simulator.donate.customizer.DiscountDonateCustomizer;
@@ -269,6 +270,7 @@ import ru.cristalix.core.cdncache.ICdnCacheService;
 import ru.cristalix.core.coupons.CouponsService;
 import ru.cristalix.core.coupons.ICouponsService;
 import ru.cristalix.core.data.IPlayerDataService;
+import ru.cristalix.core.database.nosql.mongo.IMongoDatabase;
 import ru.cristalix.core.invoice.IInvoiceService;
 import ru.cristalix.core.invoice.InvoiceService;
 import ru.cristalix.core.map.IMapService;
@@ -615,7 +617,8 @@ public abstract class SimulatorModule<T extends ConfigModule> extends AbstractMo
         this.resourcePackService = new ResourcePackService(executor, cdnCacheService, configModule.getResourcePackConfig());
         this.permissionService = new PermissionService(IPermissionService.get(), configModule.getPermissionConfig());
         this.whitelistService = new WhitelistService(configModule.getWhitelistConfig(), permissionService);
-        this.donateService = new DonateService(invoiceService, couponsService, configModule.getDonateConfig());
+        DonateTransactionService donateTransactionService = new DonateTransactionService(mongoDatabase, configModule.getMongoConfig());
+        this.donateService = new DonateService(invoiceService, couponsService, configModule.getDonateConfig(), donateTransactionService);
         this.vipService = new VipService(tabService);
 
         IPlayerStatisticService statisticService = new MongoPlayerStatisticService(playerDataService);
