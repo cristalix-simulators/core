@@ -8,8 +8,10 @@ import dev.matswuuu.simulator.requirement.config.world.TeleportToWorldRequiremen
 import dev.matswuuu.simulator.requirement.listener.RequirementListener;
 import dev.matswuuu.simulator.world.config.SimulatorWorldDefinition;
 import dev.matswuuu.simulator.world.config.WorldConfig;
+import dev.matswuuu.simulator.world.config.WorldObjectDefinition;
 import dev.matswuuu.simulator.world.provider.WorldEntityProvider;
 import dev.matswuuu.world.BaseWorld;
+import dev.matswuuu.world.WorldObject;
 import dev.matswuuu.world.WorldPoint;
 import dev.matswuuu.world.exception.MalformedTagException;
 import dev.matswuuu.world.zone.WorldZone;
@@ -27,6 +29,10 @@ import java.util.stream.Collectors;
 public class SimulatorWorldService {
 
     private final Map<String, SimulatorWorld> worlds = new ConcurrentHashMap<>();
+    /**
+     * The virtual objects registered in the worlds, by the id of the world they belong to.
+     */
+    private final Map<String, List<WorldObject>> virtualObjects = new ConcurrentHashMap<>();
     private final Set<WorldEntityProvider> entityProviders = new HashSet<>();
     private final Plugin plugin;
     private final WorldLoader worldLoader;
@@ -67,7 +73,39 @@ public class SimulatorWorldService {
                     .teleportY(worldDefinition.getTeleportY())
                     .build();
             worlds.put(id, simulatorWorld);
+            registerVirtualObjects(worldConfig.getVirtualObjects().get(id), id, map);
         });
+    }
+
+    /**
+     * Registers the virtual objects of a world in the map of that world, so that they are found
+     * by every lookup that goes through the map.
+     */
+    private void registerVirtualObjects(List<WorldObjectDefinition> objects, String worldId, BaseWorld map) {
+        if (objects == null || objects.isEmpty()) {
+            return;
+        }
+        List<WorldObject> registered = new ArrayList<>(objects.size());
+        for (WorldObjectDefinition definition : objects) {
+            VirtualObjectRegistrar.register(definition, map).ifPresent(registered::add);
+        }
+        if (!registered.isEmpty()) {
+            virtualObjects.put(worldId, List.copyOf(registered));
+        }
+    }
+
+    /**
+     * The virtual objects registered in the worlds, by the id of the world they belong to.
+     */
+    public Map<String, List<WorldObject>> getVirtualObjects() {
+        return Map.copyOf(virtualObjects);
+    }
+
+    /**
+     * The virtual objects of a single world, empty when the world has none.
+     */
+    public List<WorldObject> getVirtualObjects(String worldId) {
+        return virtualObjects.getOrDefault(worldId, List.of());
     }
 
     public void registerEntityProvider(WorldEntityProvider provider) {

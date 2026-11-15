@@ -46,6 +46,7 @@ import dev.matswuuu.wada.menu.donate.data.price.ItemPrice;
 import gg.cristalix.wada.color.Color;
 import org.bukkit.inventory.ItemStack;
 import org.bukkit.util.Vector;
+import ru.cristalix.core.math.V3;
 import ru.cristalix.core.realm.RealmId;
 import tools.jackson.databind.json.JsonMapper;
 import tools.jackson.databind.jsontype.NamedType;
@@ -69,6 +70,7 @@ public class ObjectMapperModule implements AppModule {
             module.addDeserializer(Color.class, new ColorDeserializer());
             module.addDeserializer(Vector.class, new VectorDeserializer());
             module.addDeserializer(ItemStack.class, new ItemStackDeserializer());
+            module.addDeserializer(V3.class, new V3Deserializer());
             b.addModule(module);
 
             // The game-object half of the setup, kept Bukkit-free so tests can drive it too.

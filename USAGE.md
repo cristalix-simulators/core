@@ -1207,7 +1207,7 @@ Config resolution uses the profile to select profile-specific variants.
 | `simulator.player` | `PlayerConfig` | Player defaults, inventory limits, initial resources |
 | `simulator.donate` | `DonateConfig` | Donate products and categories |
 | `simulator.leaderboard` | `LeaderboardConfig` | Leaderboard definitions |
-| `simulator.world` | `WorldConfig` | World definitions and locations |
+| `simulator.world` | `WorldConfig` | World definitions and locations; `virtualObjects` holds the world objects the config defines per world id (a `point`, `cube`, `sphere`, `cylinder` or `polygon`), which are registered in the map of their world when it is loaded |
 | `simulator.resourcePack` | `ResourcePackConfig` | Resource pack URL, or `autoRpUrl` (`%commit%` = latest commit of `assetsGitBranch` in `assetsGitUrl`) when `url` is blank; `assetsCommitCount` (default `1`) latest commits are tried newest first, falling back to older ones when a pack fails to download |
 | `simulator.lootBox` | `LootBoxConfig` | Loot box definitions |
 | `simulator.stat` | `StatConfig` | Stat type definitions |
