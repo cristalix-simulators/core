@@ -12,7 +12,6 @@ import dev.matswuuu.simulator.world.provider.WorldEntityProvider;
 import dev.matswuuu.world.BaseWorld;
 import dev.matswuuu.world.WorldPoint;
 import dev.matswuuu.world.exception.MalformedTagException;
-import dev.matswuuu.world.zone.Cube;
 import dev.matswuuu.world.zone.WorldZone;
 import lombok.Getter;
 import org.bukkit.Bukkit;
@@ -20,7 +19,6 @@ import org.bukkit.Location;
 import org.bukkit.World;
 import org.bukkit.plugin.Plugin;
 import ru.cristalix.core.map.IMapService;
-import ru.cristalix.core.math.V3;
 
 import java.util.*;
 import java.util.concurrent.ConcurrentHashMap;
@@ -161,10 +159,6 @@ public class SimulatorWorldService {
     }
 
     public static Location requireLocation(Iterable<BaseWorld> maps, String location) {
-        if (isRawValue(location)) {
-            return parseRawLocation(maps, location).location();
-        }
-
         BaseWorld foundMap = null;
         WorldPoint foundPoint = null;
 
@@ -200,10 +194,6 @@ public class SimulatorWorldService {
     }
 
     public static WorldZone requireZone(Iterable<BaseWorld> maps, String zoneName) {
-        if (isRawValue(zoneName)) {
-            return parseRawLocation(maps, zoneName).zone();
-        }
-
         BaseWorld foundMap = null;
         WorldZone foundZone = null;
 
@@ -225,55 +215,11 @@ public class SimulatorWorldService {
         throw new IllegalStateException("No zone found for %s".formatted(zoneName));
     }
 
-    private static boolean isRawValue(String value) {
-        return value != null && value.startsWith("!");
-    }
-
-    private static RawLocation parseRawLocation(Iterable<BaseWorld> maps, String rawValue) {
-        String[] parts = rawValue.substring(1).trim().split("\\s+");
-        if (parts.length < 7) {
-            throw new IllegalArgumentException("Malformed raw location: %s".formatted(rawValue));
-        }
-
-        String worldId = parts[0];
-        BaseWorld map = findMap(maps, worldId)
-                .orElseThrow(() -> new IllegalStateException("No world found for raw value: %s".formatted(rawValue)));
-
-        try {
-            double x = Double.parseDouble(parts[1]);
-            double y = Double.parseDouble(parts[2]);
-            double z = Double.parseDouble(parts[3]);
-            float yaw = Float.parseFloat(parts[4]);
-            float pitch = Float.parseFloat(parts[5]);
-            String tag = parts[6];
-
-            World world = map.getWorld();
-            Location location = new Location(world, x, y, z, yaw, pitch);
-            V3 point = new V3(x, y, z);
-            WorldZone zone = new Cube(tag, tag, world, point, point);
-            return new RawLocation(location, zone);
-        } catch (NumberFormatException e) {
-            throw new IllegalArgumentException("Malformed raw location: %s".formatted(rawValue), e);
-        }
-    }
-
-    private static Optional<BaseWorld> findMap(Iterable<BaseWorld> maps, String worldId) {
-        for (BaseWorld map : maps) {
-            if (worldId.equals(map.getId())) {
-                return Optional.of(map);
-            }
-        }
-        return Optional.empty();
-    }
-
     public WorldZone requireZone(String zoneName) {
         Set<BaseWorld> maps = getWorlds().stream()
                 .map(GameWorld::getMap)
                 .collect(Collectors.toSet());
         return requireZone(maps, zoneName);
-    }
-
-    private record RawLocation(Location location, WorldZone zone) {
     }
 
 }
