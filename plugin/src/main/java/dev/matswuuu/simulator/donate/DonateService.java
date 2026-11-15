@@ -295,6 +295,7 @@ public class DonateService {
         DonateTransactionDocument transaction = new DonateTransactionDocument();
         transaction.setPlayerId(playerId);
         transaction.setRealmId(getCurrentRealmId());
+        transaction.setSeason(donateConfig.get().getSeason());
         transaction.setProductId(purchaseData.id());
         transaction.setQuantity(purchaseData.count());
         transaction.setPrice(purchaseData.invoice().getPrice());

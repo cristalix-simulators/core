@@ -65,6 +65,8 @@ public class DonateTransactionService {
                 new IndexModel(Indexes.compoundIndex(Indexes.ascending("productId"), Indexes.descending("date"))),
                 // Crystals vs coins income, and dashboard filters by payment method.
                 new IndexModel(Indexes.compoundIndex(Indexes.ascending("paymentMethod"), Indexes.descending("date"))),
+                // Income per season, and dashboard filters by season.
+                new IndexModel(Indexes.compoundIndex(Indexes.ascending("season"), Indexes.descending("date"))),
                 // Income per realm type, and dashboard filters by realm type.
                 new IndexModel(Indexes.compoundIndex(Indexes.ascending("realmType"), Indexes.descending("date"))),
                 // Income on a single realm.

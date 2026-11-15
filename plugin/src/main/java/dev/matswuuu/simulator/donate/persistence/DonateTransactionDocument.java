@@ -19,6 +19,10 @@ public class DonateTransactionDocument {
      * The realm the purchase was made on, or {@code null} if the realm was not known.
      */
     private RealmId realmId;
+    /**
+     * The season the purchase was made in, from {@code DonateConfig#season}.
+     */
+    private String season;
     private String productId;
     private int quantity;
     /**
@@ -50,6 +54,7 @@ public class DonateTransactionDocument {
     public Document toBson() {
         Document document = new Document()
                 .append("playerId", playerId.toString())
+                .append("season", season)
                 .append("productId", productId)
                 .append("quantity", quantity)
                 .append("price", price)
