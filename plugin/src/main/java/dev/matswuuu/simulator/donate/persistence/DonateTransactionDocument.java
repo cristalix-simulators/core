@@ -2,6 +2,7 @@ package dev.matswuuu.simulator.donate.persistence;
 
 import lombok.Data;
 import org.bson.Document;
+import ru.cristalix.core.realm.RealmId;
 
 import java.time.Instant;
 import java.util.Date;
@@ -14,6 +15,10 @@ import java.util.UUID;
 public class DonateTransactionDocument {
 
     private UUID playerId;
+    /**
+     * The realm the purchase was made on, or {@code null} if the realm was not known.
+     */
+    private RealmId realmId;
     private String productId;
     private int quantity;
     /**
@@ -55,6 +60,11 @@ public class DonateTransactionDocument {
                 .append("visualCoinsCost", visualCoinsCost)
                 .append("date", Date.from(date))
                 .append("status", status.name());
+        if (realmId != null) {
+            // The full id ("SIM-3") identifies the realm; the type ("SIM") groups realms of one kind.
+            document.append("realmId", realmId.toString())
+                    .append("realmType", realmId.getTypeName());
+        }
         if (errorMessage != null) {
             document.append("errorMessage", errorMessage);
         }

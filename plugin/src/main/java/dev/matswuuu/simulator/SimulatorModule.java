@@ -620,7 +620,8 @@ public abstract class SimulatorModule<T extends ConfigModule> extends AbstractMo
         DonateTransactionService donateTransactionService = new DonateTransactionService(
                 (IMongoDatabase) playerDataService.getDatabase(), configModule.getMongoConfig());
         donateTransactionService.init();
-        this.donateService = new DonateService(invoiceService, couponsService, configModule.getDonateConfig(), donateTransactionService);
+        this.donateService = new DonateService(invoiceService, couponsService, configModule.getDonateConfig(),
+                donateTransactionService, IRealmService.get());
         this.vipService = new VipService(tabService);
 
         IPlayerStatisticService statisticService = new MongoPlayerStatisticService(playerDataService);

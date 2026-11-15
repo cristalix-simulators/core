@@ -18,6 +18,9 @@ import net.minecraft.server.v1_12_R1.MinecraftServer;
 import org.bukkit.entity.Player;
 import ru.cristalix.core.coupons.ICouponsService;
 import ru.cristalix.core.invoice.*;
+import ru.cristalix.core.realm.IRealmService;
+import ru.cristalix.core.realm.RealmId;
+import ru.cristalix.core.realm.RealmInfo;
 
 import java.lang.reflect.InvocationTargetException;
 import java.time.Instant;
@@ -42,6 +45,7 @@ public class DonateService {
     private final ICouponsService couponsService;
     private final ConfigSupplier<DonateConfig> donateConfig;
     private final DonateTransactionService transactionService;
+    private final IRealmService realmService;
 
     static {
         BYPASS_RESULT = createInvoiceResult(null);
@@ -81,11 +85,18 @@ public class DonateService {
     public DonateService(IInvoiceService invoiceService,
                          ICouponsService couponsService,
                          ConfigSupplier<DonateConfig> donateConfig,
-                         DonateTransactionService transactionService) {
+                         DonateTransactionService transactionService,
+                         IRealmService realmService) {
         this.invoiceService = invoiceService;
         this.couponsService = couponsService;
         this.donateConfig = donateConfig;
         this.transactionService = transactionService;
+        this.realmService = realmService;
+    }
+
+    private RealmId getCurrentRealmId() {
+        RealmInfo realmInfo = realmService.getCurrentRealmInfo();
+        return realmInfo == null ? null : realmInfo.getRealmId();
     }
 
     private static String getProgressId(SimulatorPlayer simulatorPlayer,
@@ -283,6 +294,7 @@ public class DonateService {
 
         DonateTransactionDocument transaction = new DonateTransactionDocument();
         transaction.setPlayerId(playerId);
+        transaction.setRealmId(getCurrentRealmId());
         transaction.setProductId(purchaseData.id());
         transaction.setQuantity(purchaseData.count());
         transaction.setPrice(purchaseData.invoice().getPrice());
