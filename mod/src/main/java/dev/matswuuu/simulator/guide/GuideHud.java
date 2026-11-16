@@ -12,13 +12,13 @@ import gg.cristalix.enginex.element.layout.type.VerticalLayout;
 import gg.cristalix.enginex.event.tick.PreTickEvent;
 import gg.cristalix.enginex.math.Relative;
 import gg.cristalix.enginex.math.V3;
-import gg.cristalix.enginex.util.TextUtil;
 
 public class GuideHud extends VerticalLayout {
 
     private static final int X = 350;
     private static final int TEXT_AUTO_SKIP = (X - 28) / 2;
     private static final int MAX_BARS = 32;
+    private static final int COUNTER_GAP = 12;
 
     private final Text headerText;
     private final Text stagesText;
@@ -111,6 +111,8 @@ public class GuideHud extends VerticalLayout {
                 .setClientAutoSkip(TEXT_AUTO_SKIP)
                 .setOriginAndAlign(Relative.RIGHT);
 
+        fitLabel(textElement, countTextElement);
+
         int spacing = 4;
         int barX = ((X - 28) - (bars - 1) * spacing) / bars;
         HorizontalLayout barLayout = new HorizontalLayout()
@@ -124,7 +126,7 @@ public class GuideHud extends VerticalLayout {
         }
 
         Container textContainer = new Container()
-                .setSize(new V3(X - 28, 16))
+                .setSize(new V3(X - 28, Math.max(16, textElement.getScaledSizeY())))
                 .addChild(textElement, countTextElement);
 
         VerticalLayout content = new VerticalLayout()
@@ -138,16 +140,21 @@ public class GuideHud extends VerticalLayout {
         String checkMark = done ? "\uE3F2" : "\uE3FB";
 
         Text textElement = new Text(text)
-                .setClientAutoSkip(TEXT_AUTO_SKIP - 14 / 2D - TextUtil.getTextWidth(checkMark))
                 .setLineHeight(18)
                 .setOriginAndAlign(Relative.LEFT);
         Text checkMarkText = new Text(checkMark)
                 .setColor(done ? AbstractMenu.SUCCESS : AbstractMenu.TEXT_PRIMARY)
                 .setOriginAndAlign(Relative.RIGHT);
+        fitLabel(textElement, checkMarkText);
         Container content = new Container()
-                .setSize(new V3(X - 28, textElement.getSizeY()))
+                .setSize(new V3(X - 28, Math.max(16, textElement.getScaledSizeY())))
                 .addChild(textElement, checkMarkText);
         contentLayout.addChild(content);
+    }
+
+    private static void fitLabel(Text label, Text counter) {
+        double reservedWidth = counter.getScaledSizeX() + COUNTER_GAP;
+        label.setClientAutoSkip(Math.max(1, (X - 28 - reservedWidth) / (2 * label.getScale().getX())));
     }
 
     public void clearContent() {
