@@ -16,8 +16,16 @@ import java.util.function.Consumer;
 @UtilityClass
 public class SimulatorTexture {
 
-    private final Set<ResourceLocation> TEXTURES = new HashSet<>();
-    private final Map<String, List<Consumer<ResourceLocation>>> LOADING = new ConcurrentHashMap<>();
+    /** Resource-pack locations that are re-validated on every resource reload. */
+    private final Set<ResourceLocation> TEXTURES = ConcurrentHashMap.newKeySet();
+    /**
+     * Textures this class created and successfully uploaded, by location. Only these are
+     * safe to delete: a failed load maps the location to the render engine's shared
+     * missing texture, and deleting that one blanks every other missing location to black.
+     * Touched on the client thread only.
+     */
+    private final Map<ResourceLocation, Texture> OWNED = new HashMap<>();
+    private final Map<String, List<Consumer<ResourceLocation>>> LOADING = new HashMap<>();
     private final Set<String> LOADED = ConcurrentHashMap.newKeySet();
 
     public final String BASE = "simulator:textures/";
@@ -28,7 +36,7 @@ public class SimulatorTexture {
     public final ResourceLocation INVENTORY_AURA = register(BASE + "menu/menu_aura.png");
     public final ResourceLocation INVENTORY_OTHER = register(BASE + "menu/menu_other.png");
     public final ResourceLocation INVENTORY_BATTLE_PASS = register(BASE + "menu/battlepass.png");
-    public final ResourceLocation INVENTORY_RANK = register(BASE + "menu/rank.png");
+    public final ResourceLocation INVENTORY_RANK = register(BASE + "menu/menu_ranks.png");
     public final ResourceLocation INVENTORY_NOTIFICATIONS = register(BASE + "menu/menu_notify.png");
     public final ResourceLocation INVENTORY_SETTINGS = register(BASE + "menu/menu_settings.png");
     public final ResourceLocation BAN = register(BASE + "cases/ban.png");
@@ -49,25 +57,47 @@ public class SimulatorTexture {
         return location;
     }
 
-    private void reload(ResourceLocation location) {
-        if (location.getNamespace().equals("storage")) {
+    /**
+     * Makes sure {@code location} is backed by a real uploaded texture, loading it from the
+     * resource pack when it is not. Safe to call repeatedly: a texture that is already
+     * ours and current is left alone. A location that failed before (the resource pack
+     * was not applied yet, so the engine mapped it to the missing texture) is retried.
+     *
+     * @param location resource-pack location; {@code storage:} locations are skipped
+     */
+    public void reload(ResourceLocation location) {
+        if (location == null || location.getNamespace().equals("storage")) {
             return;
         }
 
-        Enginex.getMinecraft().execute(() -> {
-            RenderEngine renderEngine = Enginex.getClientApi().renderEngine();
-            Texture texture = renderEngine.getTexture(location);
-            if (texture != null) {
-                renderEngine.deleteTexture(location);
-            }
-
-            Texture newTexture = renderEngine.newSimpleTexture(location);
-            renderEngine.loadTexture(location, newTexture);
-        });
+        TEXTURES.add(location);
+        Enginex.getMinecraft().execute(() -> ensureLoaded(location));
     }
 
     public void reload() {
-        TEXTURES.forEach(SimulatorTexture::reload);
+        for (ResourceLocation location : TEXTURES) {
+            reload(location);
+        }
+    }
+
+    private void ensureLoaded(ResourceLocation location) {
+        RenderEngine renderEngine = Enginex.getClientApi().renderEngine();
+        Texture current = renderEngine.getTexture(location);
+        Texture owned = OWNED.get(location);
+        if (owned != null && current != null && current.getGlTextureId() == owned.getGlTextureId()) {
+            return;
+        }
+
+        // Never deleteTexture() here: when the previous load failed, `current` is the
+        // engine-wide missing texture, and deleting its GL id turns every other image
+        // that is still waiting for its resource into a black square.
+        Texture texture = renderEngine.newSimpleTexture(location);
+        if (renderEngine.loadTexture(location, texture)) {
+            OWNED.put(location, texture);
+        } else {
+            OWNED.remove(location);
+            LoggerUtils.debug("Texture '%s' is not available yet, will retry on resource reload", location);
+        }
     }
 
     public Image image(ResourceLocation location) {
@@ -97,7 +127,9 @@ public class SimulatorTexture {
             return null;
         }
         if (!texture.startsWith("http")) {
-            return ResourceLocation.of(texture);
+            ResourceLocation location = ResourceLocation.of(texture);
+            reload(location);
+            return location;
         }
 
         String path = "storage:" + texture;
@@ -129,26 +161,35 @@ public class SimulatorTexture {
 
         if (!texture.startsWith("http")) {
             LoggerUtils.debug("Texture '%s' is not remote, using it directly", texture);
-            onLoaded.accept(ResourceLocation.of(texture));
+            ResourceLocation location = ResourceLocation.of(texture);
+            reload(location);
+            onLoaded.accept(location);
             return;
         }
 
         String path = "storage:" + texture;
-        if (LOADED.contains(texture)) {
+        boolean loaded = false;
+        synchronized (LOADING) {
+            if (LOADED.contains(texture)) {
+                loaded = true;
+            } else {
+                List<Consumer<ResourceLocation>> pending = LOADING.get(texture);
+                if (pending != null) {
+                    pending.add(onLoaded);
+                    LoggerUtils.debug("Added load listener for '%s'", texture);
+                    return;
+                }
+
+                List<Consumer<ResourceLocation>> listeners = new ArrayList<>();
+                listeners.add(onLoaded);
+                LOADING.put(texture, listeners);
+            }
+        }
+        if (loaded) {
             onLoaded.accept(ResourceLocation.of(path));
             LoggerUtils.debug("Skipping already loaded texture '%s'", texture);
             return;
         }
-
-        if (LOADING.containsKey(texture)) {
-            LOADING.get(texture).add(onLoaded);
-            LoggerUtils.debug("Added load listener for '%s'", texture);
-            return;
-        }
-
-        List<Consumer<ResourceLocation>> listeners = new ArrayList<>();
-        listeners.add(onLoaded);
-        LOADING.put(texture, listeners);
 
         Enginex.getMinecraft().execute(() -> {
             LoggerUtils.debug("Loading texture %s", texture);
@@ -157,9 +198,14 @@ public class SimulatorTexture {
                     ? Enginex.getTextureManager().loadAnimatedDynamicTextureFromUrl(texture, path, frames, fps)
                     : Enginex.getTextureManager().loadDynamicTextureFromUrl(texture, path);
             future.thenAccept(location -> {
-                List<Consumer<ResourceLocation>> toCall = LOADING.remove(texture);
-                toCall.forEach(listener -> listener.accept(location));
-                LOADED.add(texture);
+                List<Consumer<ResourceLocation>> toCall;
+                synchronized (LOADING) {
+                    LOADED.add(texture);
+                    toCall = LOADING.remove(texture);
+                }
+                if (toCall != null) {
+                    toCall.forEach(listener -> listener.accept(location));
+                }
             });
         });
     }
