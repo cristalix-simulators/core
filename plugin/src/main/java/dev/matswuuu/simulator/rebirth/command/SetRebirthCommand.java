@@ -18,7 +18,7 @@ public class SetRebirthCommand extends BukkitCommand {
     private final AsyncUserArgument targetArgument = AsyncUserArgument.builder()
             .name("target")
             .build();
-    private final IntegerArgument rebirthArgument = new IntegerArgument("rebirth");
+    private final IntegerArgument rebirthArgument = new IntegerArgument(    "rebirth");
 
     public SetRebirthCommand() {
         super("set");

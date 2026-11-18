@@ -52,6 +52,7 @@ public class GuideMenu extends AbstractMenu {
         getRootElement()
                 .addChild(layout);
         setHeader(SimulatorI18n.of(SimulatorI18n.GUIDE_TITLE));
+        addModal(TutorialService.get().tutorialModal(this));
     }
 
     private CarvedRectangle leftBlock() {
