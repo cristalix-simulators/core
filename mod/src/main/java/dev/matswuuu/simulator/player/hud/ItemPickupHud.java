@@ -42,8 +42,7 @@ public final class ItemPickupHud implements Bean {
     private static final double APPEAR_NANOS = 200_000_000.0;
 
     private final Container layer = new Container()
-            .setSize(new V3(ANCHOR_SIZE, ANCHOR_SIZE))
-            .setInteractive(false);
+            .setSize(new V3(ANCHOR_SIZE, ANCHOR_SIZE));
     private final List<Pickup> pickups = new ArrayList<>();
     private final MainHud mainHud;
     private AbstractElement<?> anchor;
@@ -190,7 +189,7 @@ public final class ItemPickupHud implements Bean {
 
             ThreadLocalRandom random = ThreadLocalRandom.current();
             double angle = Math.toRadians(random.nextDouble(210, 330));
-            double radius = Math.sqrt(random.nextDouble(62 * 62, 88 * 88));
+            double radius = Math.sqrt(random.nextDouble(62 * 62, 130 * 130));
             double offsetX = Math.cos(angle) * radius;
             double offsetY = Math.sin(angle) * radius;
             double bend = random.nextDouble(-18, 18);
