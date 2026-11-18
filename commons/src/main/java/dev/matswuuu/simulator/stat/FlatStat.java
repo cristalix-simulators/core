@@ -19,7 +19,7 @@ public class FlatStat extends Stat {
     private double value;
 
     public static String getDisplayValue(double value) {
-        return Stat.getPrefix(value) + new BigNumber(Math.floor(value)).getFormatted();
+        return Stat.getPrefix(value) + new BigNumber(value).floor().getFormatted();
     }
 
     @Override

@@ -19,7 +19,7 @@ public class PercentStat extends Stat {
     private double value; // Процент /100
 
     public static String getDisplayValue(double value) {
-        return Stat.getPrefix(value * 100) + (new BigNumber(Math.round(value * 100)).getFormatted()) + "%";
+        return Stat.getPrefix(value * 100) + (new BigNumber(NumberUtils.round(value * 100, 6)).getFormatted()) + "%";
     }
 
     @Override

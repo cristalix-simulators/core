@@ -140,4 +140,9 @@ public class NumberUtils {
         return String.valueOf(Math.round(value * 100));
     }
 
+    public double round(double value, int places) {
+        double multiplier = Math.pow(10, places);
+        return Math.round(value * multiplier) / multiplier;
+    }
+
 }
