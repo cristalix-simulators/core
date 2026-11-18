@@ -18,7 +18,7 @@ public class GuideHud extends VerticalLayout {
     private static final int X = 350;
     private static final int TEXT_AUTO_SKIP = (X - 28) / 2;
     private static final int MAX_BARS = 32;
-    private static final int COUNTER_GAP = 12;
+    private static final int COUNTER_GAP = 14;
 
     private final Text headerText;
     private final Text stagesText;

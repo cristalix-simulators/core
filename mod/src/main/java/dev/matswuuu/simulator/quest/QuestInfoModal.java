@@ -152,10 +152,10 @@ public class QuestInfoModal extends AbstractModal {
             Text valueText = new Text(requirement.getProgressText())
                     .setPos(new V3(-14, 0))
                     .setOriginAndAlign(Relative.RIGHT);
-            double labelWidth = Math.max(1, (WIDTH - 28 - valueText.getScaledSizeX() - 12) / 2);
+            double labelWidth = Math.max(1, (WIDTH - 28 - valueText.getScaledSizeX() - 14) / 2);
             keyText.setClientAutoSkip(labelWidth);
             Rectangle entry = new Rectangle()
-                    .setSize(new V3(WIDTH, Math.max(32, keyText.getScaledSizeY() + 12)))
+                    .setSize(new V3(WIDTH, Math.max(32, keyText.getScaledSizeY() + 14)))
                     .setColor(index % 2 == 0 ? AbstractMenu.ROW_BACKGROUND : AbstractMenu.ROW_BACKGROUND_ALTERNATE)
                     .addChild(keyText, valueText);
             requirementLayout.addChild(entry);
