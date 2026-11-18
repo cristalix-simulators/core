@@ -4,6 +4,7 @@ import dev.matswuuu.simulator.game.CountableItem;
 import dev.matswuuu.simulator.game.GameObject;
 import dev.matswuuu.simulator.game.GameObjectService;
 import dev.matswuuu.simulator.game.aura.AuraService;
+import dev.matswuuu.simulator.game.perk.Perk;
 import dev.matswuuu.simulator.game.pet.PetService;
 import dev.matswuuu.simulator.number.BigNumber;
 import dev.matswuuu.simulator.player.SimulatorPlayer;
@@ -94,11 +95,14 @@ public class ItemGiveCommand extends AdminItemCommand {
      * Gives one of every configured game object: countable items get the whole amount as their
      * stack size, unique objects are given once. Items over the inventory limit are skipped.
      */
+    @SuppressWarnings("unchecked")
     private void giveAll(BukkitCommandExecution execution, SimulatorPlayer target, BigNumber amount) {
         List<String> skipped = new ArrayList<>();
         int given = 0;
         for (String name : gameObjectService.getDefinitionNames().stream().sorted().toList()) {
             GameObject item = gameObjectService.create(name, target);
+            if (item instanceof Perk) continue;
+
             if (item instanceof CountableItem countableItem) {
                 countableItem.setQuantity(amount);
             }
