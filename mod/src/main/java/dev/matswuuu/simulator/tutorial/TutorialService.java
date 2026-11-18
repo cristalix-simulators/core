@@ -51,6 +51,8 @@ public class TutorialService implements Bean {
 
     @Override
     public void init() {
+        TutorialManager.init();
+
         MessageService.registerListener(
                 ShowTutorialHintPayload.class, ShowTutorialHintPayload.SHOW,
                 payload -> payload.getHints().forEach(this::showHint)
