@@ -2,6 +2,7 @@ package dev.matswuuu.simulator.requirement.handler;
 
 import dev.matswuuu.simulator.i18n.SimulatorI18n;
 import dev.matswuuu.simulator.number.BigNumber;
+import dev.matswuuu.simulator.quest.QuestRequirementContext;
 import dev.matswuuu.simulator.quest.QuestService;
 import dev.matswuuu.simulator.quest.config.QuestBranchDefinition;
 import dev.matswuuu.simulator.quest.config.QuestDefinition;
@@ -28,6 +29,15 @@ public class CompleteQuestRequirementHandler
     @Override
     public BigNumber getRequired(CompleteQuestRequirement requirement) {
         return new BigNumber(Math.max(1, requirement.getQuantity()));
+    }
+
+    @Override
+    public BigNumber getCompleted(RequirementContext context, CompleteQuestRequirement requirement) {
+        if (context instanceof QuestRequirementContext questContext && questContext.getQuest() == null) {
+            return new BigNumber(Math.min(getRequired(requirement).toInt(),
+                    questService.countCompletedQuests(questContext, requirement)));
+        }
+        return super.getCompleted(context, requirement);
     }
 
     @Override

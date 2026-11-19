@@ -147,7 +147,7 @@ public class NotificationHistoryPage extends InventoryPage {
 
     private NotificationHistoryElement createElement(Notification notification) {
         Notification copy = notification.copy();
-        copy.setMaxWidth(320);
+        copy.setMaxWidth(304);
         copy.setEnableProgressLine(false);
         return new NotificationHistoryElement(copy, element -> {
             // The element is already detached, so only the lazy state needs a refresh —

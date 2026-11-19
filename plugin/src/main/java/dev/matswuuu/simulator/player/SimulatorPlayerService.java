@@ -64,12 +64,18 @@ public abstract class SimulatorPlayerService<T extends SimulatorPlayer> {
             return false;
         }
 
+        if (item instanceof GameResource resource) {
+            simulatorPlayer.notifyResourceChanged(resource.getName());
+        }
         return true;
     }
 
     public void takeItem(T simulatorPlayer, GameObject item) {
         SimulatorPlayerInventory inventory = simulatorPlayer.getInventory();
         inventory.removeItem(item);
+        if (item instanceof GameResource resource) {
+            simulatorPlayer.notifyResourceChanged(resource.getName());
+        }
     }
 
     public <I extends GameObject & CountableItem> void takeItem(T simulatorPlayer,
@@ -77,8 +83,9 @@ public abstract class SimulatorPlayerService<T extends SimulatorPlayer> {
                                                                 BigNumber quantity) {
         BigNumber newQuantity = item.getQuantity().subtract(quantity);
         // Resources stay in the inventory at zero instead of being removed
-        if (item instanceof GameResource) {
+        if (item instanceof GameResource resource) {
             item.setQuantity(newQuantity.atLeast(BigNumber.ZERO));
+            simulatorPlayer.notifyResourceChanged(resource.getName());
         } else if (newQuantity.greaterThanOrEqual(1)) {
             item.setQuantity(newQuantity);
         } else {

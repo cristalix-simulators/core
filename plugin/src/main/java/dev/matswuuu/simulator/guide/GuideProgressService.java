@@ -51,10 +51,13 @@ public class GuideProgressService {
 
     /**
      * Returns the data of every requirement of {@code stage} in config order, with the locked requirements of the
-     * current stage shown as not started.
+     * current stage shown as not started. Completed stages display their recorded completion even when a
+     * requirement depends on resources the player has since spent.
      */
     public List<RequirementData> getRequirementsData(SimulatorPlayer simulatorPlayer, GuideStage stage) {
-        boolean currentStage = Objects.equals(stage.getId(), simulatorPlayer.getGuideState().getCurrentStageId());
+        GuideState guideState = simulatorPlayer.getGuideState();
+        boolean currentStage = Objects.equals(stage.getId(), guideState.getCurrentStageId());
+        boolean completedStage = !currentStage && guideState.isStageCompleted(stage.getId());
         int currentIndex = currentStage
                 ? getCurrentRequirementIndex(simulatorPlayer, stage)
                 : stage.getRequirements().size();
@@ -67,6 +70,9 @@ public class GuideProgressService {
             if (index > currentIndex) {
                 requirementData.setCompleted(BigNumber.ZERO);
                 requirementData.setProgress(0);
+            } else if (completedStage || requirementData.getProgress() >= 1) {
+                requirementData.setCompleted(requirementData.getRequired());
+                requirementData.setProgress(1);
             }
             data.add(requirementData);
         }

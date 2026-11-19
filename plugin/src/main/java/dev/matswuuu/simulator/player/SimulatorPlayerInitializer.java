@@ -191,6 +191,11 @@ public abstract class SimulatorPlayerInitializer<T extends SimulatorPlayer> {
 
         Wada.get().getKeyBindingManager().add(player, keyBindings);
         leaderboardService.updateSelfLeaderboards(player);
+        simulatorPlayer.setResourceChangeListener(
+                resourceName -> questService.syncResourceProgress(simulatorPlayer, resourceName)
+        );
+        questService.syncResourceProgress(simulatorPlayer);
+        questService.restoreCompletionProgress(simulatorPlayer);
     }
 
     public void initializeMods(T simulatorPlayer) {
@@ -204,6 +209,7 @@ public abstract class SimulatorPlayerInitializer<T extends SimulatorPlayer> {
     }
 
     public void destroy(T simulatorPlayer) {
+        simulatorPlayer.setResourceChangeListener(null);
         boosterService.getBoosterHandler(GlobalStatBoosterHandler.class)
                 .ifPresent(handler -> handler.invalidateProvider(simulatorPlayer));
         boosterService.getBoosterHandler(LocalStatBoosterHandler.class)

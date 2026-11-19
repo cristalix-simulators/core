@@ -48,10 +48,7 @@ public class DonateProductProperties {
         if (isSingle()) {
             return humanDescription;
         }
-        if (humanDescription.startsWith("i18n.")) {
-            return SimulatorI18n.of(humanDescription + "_count", count);
-        }
-        return humanDescription + " x" + count;
+        return SimulatorI18n.of(SimulatorI18n.DONATE_PRODUCT_WITH_COUNT, humanDescription, count);
     }
 
 }

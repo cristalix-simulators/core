@@ -22,10 +22,13 @@ import dev.matswuuu.simulator.stat.*;
 import dev.matswuuu.simulator.world.*;
 import it.unimi.dsi.fastutil.objects.Object2ObjectOpenHashMap;
 import lombok.Data;
+import lombok.EqualsAndHashCode;
+import lombok.ToString;
 import org.bukkit.Bukkit;
 import org.bukkit.entity.Player;
 
 import java.util.*;
+import java.util.function.Consumer;
 import java.util.stream.Collectors;
 
 @Data
@@ -68,6 +71,9 @@ public abstract class SimulatorPlayer implements
     private Map<UUID, CustomWorldData> worldDataMap = new HashMap<>();
     private boolean decorativeBlocksHidden;
     private Set<Perk> perks = new HashSet<>();
+    @EqualsAndHashCode.Exclude
+    @ToString.Exclude
+    private transient Consumer<String> resourceChangeListener;
 
     protected SimulatorPlayer(UUID id) {
         this.id = id;
@@ -228,8 +234,31 @@ public abstract class SimulatorPlayer implements
 
     @Override
     public GameResource addResource(GameResource resource) {
-        inventory.addItem(resource);
-        return requireResource(resource.getName());
+        SimulatorPlayerInventory.AddResult result = inventory.addItem(resource);
+        GameResource stored = requireResource(resource.getName());
+        if (result == SimulatorPlayerInventory.AddResult.SUCCESS) {
+            notifyResourceChanged(resource.getName());
+        }
+        return stored;
+    }
+
+    @Override
+    public GameResource addResource(String name, BigNumber value) {
+        GameResource resource = ResourcePlayer.super.addResource(name, value);
+        notifyResourceChanged(name);
+        return resource;
+    }
+
+    @Override
+    public void subtractResource(String name, BigNumber value) {
+        ResourcePlayer.super.subtractResource(name, value);
+        notifyResourceChanged(name);
+    }
+
+    void notifyResourceChanged(String name) {
+        if (resourceChangeListener != null) {
+            resourceChangeListener.accept(name);
+        }
     }
 
     public boolean hasPerk(String perkName) {
