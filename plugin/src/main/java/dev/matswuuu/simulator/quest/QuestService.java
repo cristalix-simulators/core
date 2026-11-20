@@ -2,7 +2,6 @@ package dev.matswuuu.simulator.quest;
 
 import dev.matswuuu.simulator.i18n.SimulatorI18n;
 import dev.matswuuu.config.ConfigSupplier;
-import dev.matswuuu.simulator.game.resource.GameResource;
 import dev.matswuuu.simulator.notification.NotificationService;
 import dev.matswuuu.simulator.number.BigNumber;
 import dev.matswuuu.simulator.player.SimulatorPlayer;
@@ -14,7 +13,6 @@ import dev.matswuuu.simulator.requirement.PlayerRequirementContext;
 import dev.matswuuu.simulator.requirement.RequirementService;
 import dev.matswuuu.simulator.requirement.config.CompleteQuestRequirement;
 import dev.matswuuu.simulator.requirement.config.Requirement;
-import dev.matswuuu.simulator.requirement.config.ResourceRequirement;
 import lombok.extern.slf4j.Slf4j;
 import org.apache.commons.lang3.StringUtils;
 
@@ -106,60 +104,8 @@ public class QuestService {
 
         NotificationService.send(simulatorPlayer, SimulatorI18n.QUEST_ACCEPTED, questDefinition.getDisplayName());
         restoreCompletionProgress(simulatorPlayer, questData);
-        syncResourceProgress(simulatorPlayer, questData, null);
 
         return ClaimResult.ACCEPTED;
-    }
-
-    public void syncResourceProgress(SimulatorPlayer simulatorPlayer) {
-        syncResourceProgress(simulatorPlayer, null);
-    }
-
-    public void syncResourceProgress(SimulatorPlayer simulatorPlayer, String resourceName) {
-        for (QuestData quest : simulatorPlayer.getQuestStore().getQuests().values()) {
-            syncResourceProgress(simulatorPlayer, quest, resourceName);
-        }
-    }
-
-    private void syncResourceProgress(SimulatorPlayer simulatorPlayer, QuestData quest, String resourceName) {
-        QuestRequirementContext context = new QuestRequirementContext(simulatorPlayer, quest);
-        ResourceRequirement completedRequirement = null;
-        for (Requirement requirement : quest.getRequirements()) {
-            if (!(requirement instanceof ResourceRequirement resourceRequirement)
-                    || resourceName != null && !resourceName.equals(resourceRequirement.getResourceName())) {
-                continue;
-            }
-
-            BigNumber required = requirementService.getRequired(context, resourceRequirement);
-            if (required == null || required.compareTo(BigNumber.ZERO) <= 0) {
-                continue;
-            }
-
-            BigNumber previous = requirementService.getCompleted(context, resourceRequirement);
-            if (previous.compareTo(required) >= 0) {
-                continue;
-            }
-
-            BigNumber balance = simulatorPlayer.getResource(resourceRequirement.getResourceName())
-                    .map(GameResource::getValue)
-                    .orElse(BigNumber.ZERO);
-            if (balance.compareTo(required) >= 0) {
-                quest.getRequirementsProgress().put(requirement.getId(), required);
-                completedRequirement = resourceRequirement;
-            } else if (balance.compareTo(previous) != 0) {
-                quest.getRequirementsProgress().put(requirement.getId(), balance);
-            }
-        }
-
-        if (completedRequirement != null) {
-            requirementService.callCompletedListeners(context, completedRequirement);
-        }
-    }
-
-    public void restoreCompletionProgress(SimulatorPlayer simulatorPlayer) {
-        for (QuestData quest : simulatorPlayer.getQuestStore().getQuests().values()) {
-            restoreCompletionProgress(simulatorPlayer, quest);
-        }
     }
 
     private void restoreCompletionProgress(SimulatorPlayer simulatorPlayer, QuestData quest) {

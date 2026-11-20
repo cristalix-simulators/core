@@ -1,6 +1,5 @@
 package dev.matswuuu.simulator.donate.config;
 
-import dev.matswuuu.simulator.i18n.SimulatorI18n;
 import dev.matswuuu.simulator.visual.display.Display;
 import jakarta.validation.constraints.*;
 import lombok.Data;
@@ -48,7 +47,7 @@ public class DonateProductProperties {
         if (isSingle()) {
             return humanDescription;
         }
-        return SimulatorI18n.of(SimulatorI18n.DONATE_PRODUCT_WITH_COUNT, humanDescription, count);
+        return humanDescription + " x" + count;
     }
 
 }
