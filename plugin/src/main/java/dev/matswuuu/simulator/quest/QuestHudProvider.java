@@ -175,7 +175,7 @@ public class QuestHudProvider {
      * {@code RequirementHandler#getProgress}, which can then hand {@link #toRow} a target of its own without
      * ever dividing by it. {@link #snapshot} hands {@code toRow} what {@code RequirementService} built, and for
      * a handler that leaves {@code getProgress} at its default that is the wrong order: {@code getRequirementData}
-     * computes the progress — {@code completed.copy().divide(required).toDouble()} — and
+     * computes the progress — {@code completed.divide(required).toDouble()} — and
      * {@code BigNumber#divide} throws {@code ArithmeticException} on a zero divisor while a null target is
      * dereferenced outright, so the throw happens before this method is ever entered. That upstream throw is
      * contained by {@code HudService#collect}, which drops the whole quest HUD for that player for one tick.

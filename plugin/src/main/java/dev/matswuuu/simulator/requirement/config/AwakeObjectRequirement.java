@@ -13,9 +13,11 @@ public class AwakeObjectRequirement extends Requirement {
 
     public static final String OBJECT_TYPE = "objectType";
     public static final String AWAKE_COUNT = "awakeCount";
+    public static final String SUCCESS = "success";
 
     @NotBlank
     private String objectType;
+    private boolean countFailures;
     @Valid
     @NotNull
     private BigNumber count;

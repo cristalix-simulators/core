@@ -949,6 +949,7 @@ Handles left/right/CTRL clicks for selection, deletion marking, and locking.
 | `AttentionMark` | `element/attention/` | Attention marker |
 | `ResourceElement` | `element/resource/` | Resource display |
 | `LazyVerticalScroll` | `element/scroll/` | Lazy-loading scroll component |
+| `InventoryModal` | `player/inventory/` | Lazy-loaded inventory item grid; items filtered server-side by `InventoryLoadStrategy` |
 | `DonateModal` | `element/donate/` | Donate product display |
 | `LoadingContainer` | `element/` | Loading state container |
 | `Wrapper` | `element/` | Generic wrapper element |
@@ -1206,8 +1207,8 @@ Config resolution uses the profile to select profile-specific variants.
 | `simulator.player` | `PlayerConfig` | Player defaults, inventory limits, initial resources |
 | `simulator.donate` | `DonateConfig` | Donate products and categories |
 | `simulator.leaderboard` | `LeaderboardConfig` | Leaderboard definitions |
-| `simulator.world` | `WorldConfig` | World definitions and locations |
-| `simulator.resourcePack` | `ResourcePackConfig` | Resource pack URL/hash |
+| `simulator.world` | `WorldConfig` | World definitions and locations; `virtualObjects` holds the world objects the config defines per world id (a `point`, `cube`, `sphere`, `cylinder` or `polygon`), which are registered in the map of their world when it is loaded |
+| `simulator.resourcePack` | `ResourcePackConfig` | Resource pack URL, or `autoRpUrl` (`%commit%` = latest commit of `assetsGitBranch` in `assetsGitUrl`) when `url` is blank; `assetsCommitCount` (default `1`) latest commits are tried newest first, falling back to older ones when a pack fails to download |
 | `simulator.lootBox` | `LootBoxConfig` | Loot box definitions |
 | `simulator.stat` | `StatConfig` | Stat type definitions |
 | `simulator.resource` | `GameResourceConfig` | Game resource definitions |

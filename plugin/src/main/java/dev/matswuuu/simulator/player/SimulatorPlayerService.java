@@ -5,11 +5,14 @@ import dev.matswuuu.simulator.donate.DonateService;
 import dev.matswuuu.simulator.game.CountableItem;
 import dev.matswuuu.simulator.game.GameObject;
 import dev.matswuuu.simulator.game.resource.GameResource;
+import dev.matswuuu.simulator.i18n.SimulatorI18n;
 import dev.matswuuu.simulator.notification.NotificationService;
 import dev.matswuuu.simulator.number.BigNumber;
 import dev.matswuuu.simulator.player.config.PlayerConfig;
 import dev.matswuuu.simulator.player.donate.CargoModuleDonateProcessor;
 import lombok.extern.slf4j.Slf4j;
+import org.bukkit.attribute.Attribute;
+import org.bukkit.entity.Player;
 
 import java.util.*;
 import java.util.concurrent.CompletableFuture;
@@ -27,6 +30,14 @@ public abstract class SimulatorPlayerService<T extends SimulatorPlayer> {
         this.playerConfig = playerConfig;
     }
 
+    public void initializeBaseStats(SimulatorPlayer simulatorPlayer) {
+        PlayerConfig config = playerConfig.get();
+        Player player = simulatorPlayer.getPlayer();
+        player.getAttribute(Attribute.GENERIC_MAX_HEALTH).setBaseValue(config.getMaxHealth());
+        player.setHealth(config.getMaxHealth());
+        player.setFoodLevel(20);
+    }
+
     public void initializeInventory(SimulatorPlayer simulatorPlayer) {
         SimulatorPlayerInventory inventory = simulatorPlayer.getInventory();
 
@@ -34,6 +45,7 @@ public abstract class SimulatorPlayerService<T extends SimulatorPlayer> {
         inventory.setLimits(new HashMap<>(config.getInventoryBaseLimits()));
         inventory.setDefaultItemLimit(config.getDefaultItemLimit());
         inventory.setUnlimitedItems(new HashSet<>(config.getUnlimitedItems()));
+        inventory.setUnlimitedItemTypes(new HashSet<>(config.getUnlimitedItemTypes()));
 
         if (simulatorPlayer.hasPerk(CargoModuleDonateProcessor.ID)) {
             Map<String, Integer> limits = inventory.getLimits();
@@ -48,7 +60,7 @@ public abstract class SimulatorPlayerService<T extends SimulatorPlayer> {
     public boolean addItem(T simulatorPlayer, GameObject item) {
         SimulatorPlayerInventory inventory = simulatorPlayer.getInventory();
         if (inventory.addItem(item) == SimulatorPlayerInventory.AddResult.LIMIT_REACHED) {
-            NotificationService.send(simulatorPlayer, "§cНе осталось свободного места в инвентаре");
+            NotificationService.send(simulatorPlayer, SimulatorI18n.COMMON_INVENTORY_FULL);
             return false;
         }
 
@@ -63,8 +75,11 @@ public abstract class SimulatorPlayerService<T extends SimulatorPlayer> {
     public <I extends GameObject & CountableItem> void takeItem(T simulatorPlayer,
                                                                 I item,
                                                                 BigNumber quantity) {
-        BigNumber newQuantity = item.getQuantity().copy().subtract(quantity);
-        if (newQuantity.greaterThanOrEqual(1)) {
+        BigNumber newQuantity = item.getQuantity().subtract(quantity);
+        // Resources stay in the inventory at zero instead of being removed
+        if (item instanceof GameResource) {
+            item.setQuantity(newQuantity.atLeast(BigNumber.ZERO));
+        } else if (newQuantity.greaterThanOrEqual(1)) {
             item.setQuantity(newQuantity);
         } else {
             takeItem(simulatorPlayer, item);

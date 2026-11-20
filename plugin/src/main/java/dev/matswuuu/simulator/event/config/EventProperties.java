@@ -37,7 +37,7 @@ public abstract class EventProperties {
     @NotEmpty
     private List<@NotBlank String> tags;
     @NotEmpty
-    private Set<@NotNull LocalTime> time;
+    private Set<@NotNull LocalTime> times;
     @DurationMin(minutes = 1)
     private Duration duration;
     @NotNull
@@ -45,7 +45,7 @@ public abstract class EventProperties {
 
     public LocalTime getNextTime() {
         LocalTime now = LocalTime.now();
-        return Collections.min(time, Comparator.comparingLong(t -> {
+        return Collections.min(times, Comparator.comparingLong(t -> {
             long seconds = Duration.between(now, t).toSeconds();
             return seconds >= 0 ? seconds : seconds + 24 * 60 * 60;
         }));

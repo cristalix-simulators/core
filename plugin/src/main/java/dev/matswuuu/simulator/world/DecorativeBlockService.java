@@ -1,5 +1,6 @@
 package dev.matswuuu.simulator.world;
 
+import dev.matswuuu.simulator.i18n.SimulatorI18n;
 import dev.matswuuu.config.ConfigSupplier;
 import dev.matswuuu.simulator.notification.NotificationService;
 import dev.matswuuu.simulator.player.SimulatorPlayer;
@@ -131,7 +132,7 @@ public class DecorativeBlockService implements UpdateSettingsHandler<SimulatorPl
         // carries the old value back and the client snaps the toggle back with it.
         if (CooldownUtils.isOnCooldown(cooldownKey(simulatorPlayer))) {
             settings.setHideDecorativeBlocks(simulatorPlayer.isDecorativeBlocksHidden());
-            NotificationService.send(simulatorPlayer, "§cНе так быстро!");
+            NotificationService.send(simulatorPlayer, SimulatorI18n.WORLD_DECORATIVE_BLOCKS_COOLDOWN);
             return;
         }
         simulatorPlayer.setDecorativeBlocksHidden(hide);

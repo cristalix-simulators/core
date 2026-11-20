@@ -23,4 +23,12 @@ public class BlockElement<T extends AbstractElement<?>> extends VerticalLayout {
         return this;
     }
 
+    @Override
+    public void childUpdate(AbstractElement<?> child) {
+        super.childUpdate(child);
+        if (child == content) {
+            setEnabled(child.isEnabled());
+        }
+    }
+
 }

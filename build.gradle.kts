@@ -14,15 +14,13 @@ val publishedModules = listOf(
     "event-plugin",
     "aura:aura-commons",
     "aura:aura-mod",
-//    "aura:aura-plugin",
     "pet:pet-commons",
-    "pet:pet-mod",
-//    "pet:pet-plugin",
+    "pet:pet-mod"
 )
 
 allprojects {
     group = "dev.matswuuu.simulator"
-    version = "1.0.1-SNAPSHOT"
+    version = "1.0.2-SNAPSHOT"
 
     configurations.configureEach {
         resolutionStrategy {
@@ -36,6 +34,11 @@ subprojects {
         plugin("java")
         plugin("java-library")
         plugin("maven-publish")
+    }
+
+    java {
+        withSourcesJar()
+        withJavadocJar()
     }
 
     repositories {
@@ -65,6 +68,15 @@ subprojects {
     tasks {
         compileJava {
             options.compilerArgs.add("-Xlint:-options")
+        }
+
+        withType<Javadoc> {
+            isFailOnError = false
+            configureEach {
+                (options as StandardJavadocDocletOptions).apply {
+                    addBooleanOption("Xdoclint:none", true)
+                }
+            }
         }
 
         publishing {

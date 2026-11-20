@@ -1,5 +1,6 @@
 package dev.matswuuu.simulator.quest.payload;
 
+import com.google.gson.annotations.SerializedName;
 import dev.matswuuu.simulator.menu.MenuBackgroundSettings;
 import dev.matswuuu.simulator.menu.GraphNodeSettings;
 import dev.matswuuu.simulator.number.BigNumber;
@@ -20,10 +21,13 @@ public class QuestMenuPayload {
 
     public static final String OPEN_MENU = "sim:quest-open";
 
+    @SerializedName("branches")
     private List<QuestBranch> branches;
+    @SerializedName("settings")
     private MenuBackgroundSettings settings;
 
     /** The branch to open when the menu comes up, matched against {@link QuestBranch#getId()}; null opens the first branch. */
+    @SerializedName("branchId")
     private String branchId;
 
     @NoArgsConstructor
@@ -31,8 +35,11 @@ public class QuestMenuPayload {
     @Data
     public static class QuestBranch {
 
+        @SerializedName("id")
         private String id;
+        @SerializedName("displayName")
         private String displayName;
+        @SerializedName("quests")
         private Map<String, QuestData> quests;
         /**
          * Whether the player has met the requirements the branch is gated on, resolved on the
@@ -42,6 +49,7 @@ public class QuestMenuPayload {
          * meaning of the same word: that one is a quest whose parents are all done, decided per
          * quest node from the branch this flag is about.
          */
+        @SerializedName("available")
         private boolean available;
 
     }
@@ -51,11 +59,17 @@ public class QuestMenuPayload {
     @Data
     public static class QuestData {
 
+        @SerializedName("id")
         private String id;
+        @SerializedName("displayName")
         private String displayName;
+        @SerializedName("requirements")
         private List<RequirementData> requirements;
+        @SerializedName("rewards")
         private List<Reward> rewards;
+        @SerializedName("parents")
         private List<String> parents;
+        @SerializedName("nodeSettings")
         private GraphNodeSettings nodeSettings;
 
         /**
@@ -67,6 +81,7 @@ public class QuestMenuPayload {
          * accepted": no node renders as {@code PARTIAL} and every quest falls back to the
          * parent-availability rule.
          */
+        @SerializedName("accepted")
         private boolean accepted;
 
         /**
@@ -93,8 +108,11 @@ public class QuestMenuPayload {
     @Data
     public static class Reward {
 
+        @SerializedName("description")
         private RewardDescription description;
+        @SerializedName("quantity")
         private BigNumber quantity;
+        @SerializedName("display")
         private Display display;
 
     }

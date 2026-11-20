@@ -1,5 +1,6 @@
 package dev.matswuuu.simulator.visual.display.model;
 
+import com.google.gson.annotations.SerializedName;
 import dev.matswuuu.simulator.visual.display.Display;
 import lombok.Data;
 
@@ -8,13 +9,21 @@ public class ModelDisplay implements Display {
 
     public static final String TYPE = "model";
 
+    @SerializedName("path")
     private String path;
+    @SerializedName("texturePath")
     private String texturePath;
+    @SerializedName("animation")
     private String animation = "idle";
+    @SerializedName("scale")
     private float scale = 1;
+    @SerializedName("baseSize")
     private double baseSize = 16;
+    @SerializedName("pos")
     private double[] pos = {};
+    @SerializedName("rotation")
     private double[] rotation = {};
+    @SerializedName("size")
     private double[] size = {};
 
     public boolean isValid() {

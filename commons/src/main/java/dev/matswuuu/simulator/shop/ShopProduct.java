@@ -1,20 +1,28 @@
 package dev.matswuuu.simulator.shop;
 
+import com.google.gson.annotations.SerializedName;
+import dev.matswuuu.simulator.game.CountableItem;
 import dev.matswuuu.simulator.game.GameObject;
-import dev.matswuuu.simulator.game.resource.GameResource;
 import dev.matswuuu.simulator.number.BigNumber;
 import lombok.Data;
 
 import java.util.Collection;
+import java.util.List;
 import java.util.Objects;
-import java.util.Set;
 
 @Data
 public class ShopProduct {
 
+    @SerializedName("gameObject")
     private GameObject gameObject;
+    @SerializedName("quantity")
     private BigNumber quantity;
-    private Set<GameResource> resourcePrice;
+    /**
+     * Countable items paying for one purchase, each carrying its required quantity.
+     */
+    @SerializedName("price")
+    private List<GameObject> price;
+    @SerializedName("limit")
     private BigNumber limit;
 
     @SuppressWarnings("unchecked")
@@ -22,26 +30,37 @@ public class ShopProduct {
         return (T) gameObject;
     }
 
-    public boolean canBuy(Collection<GameResource> resources) {
-        return canBuy(resources, null);
+    @SuppressWarnings("unchecked")
+    public <T extends GameObject & CountableItem> List<T> getPrice() {
+        return (List<T>) (List<?>) price;
     }
 
-    public boolean canBuy(Collection<GameResource> resources, BigNumber boughtQuantity) {
+    public <T extends GameObject & CountableItem> boolean canBuy(Collection<? extends T> balance) {
+        return canBuy(balance, null);
+    }
+
+    public <T extends GameObject & CountableItem> boolean canBuy(Collection<? extends T> balance,
+                                                                 BigNumber boughtQuantity) {
         if (isLimitExceeded(boughtQuantity)) return false;
-        for (GameResource priceResource : getResourcePrice()) {
-            GameResource gameResource = resources.stream()
-                    .filter(resource -> Objects.equals(resource.getName(), priceResource.getName()))
+        for (GameObject priceObject : price) {
+            BigNumber required = ((CountableItem) priceObject).getQuantity();
+            T owned = balance.stream()
+                    .filter(item -> Objects.equals(item.getStackKey(), priceObject.getStackKey()))
                     .findFirst()
                     .orElse(null);
-            if (gameResource == null || gameResource.getValue().lessThan(priceResource.getValue())) return false;
+            if (owned == null || owned.getQuantity() == null || owned.getQuantity().lessThan(required)) return false;
         }
 
         return true;
     }
 
     public boolean isLimitExceeded(BigNumber boughtQuantity) {
+        return isLimitExceeded(boughtQuantity, quantity);
+    }
+
+    public boolean isLimitExceeded(BigNumber boughtQuantity, BigNumber purchaseQuantity) {
         BigNumber bought = boughtQuantity == null ? BigNumber.ZERO : boughtQuantity;
-        BigNumber afterBuy = bought.copy().add(quantity == null ? BigNumber.ZERO : quantity);
+        BigNumber afterBuy = bought.add(purchaseQuantity == null ? BigNumber.ZERO : purchaseQuantity);
         return limit.greaterThan(0) && afterBuy.greaterThan(limit);
     }
 

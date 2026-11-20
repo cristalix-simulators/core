@@ -1,5 +1,6 @@
 package dev.matswuuu.simulator.quest;
 
+import dev.matswuuu.simulator.i18n.SimulatorI18n;
 import dev.matswuuu.simulator.notification.NotificationService;
 import dev.matswuuu.simulator.number.BigNumber;
 import dev.matswuuu.simulator.player.SimulatorPlayer;
@@ -59,7 +60,7 @@ public class QuestRequirementCompletedListener implements RequirementCompletedLi
 
         NotificationService.success(
                 simulatorPlayer,
-                "§7Вы получили награду за выполнение задания §a«%s»§r",
+                SimulatorI18n.QUEST_REWARD_RECEIVED,
                 questDefinition == null ? questId : questDefinition.getDisplayName()
         );
         rewardService.reward(quest, simulatorPlayer);

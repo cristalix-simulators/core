@@ -1,6 +1,7 @@
 package dev.matswuuu.simulator.player.notification;
 
 import dev.matswuuu.simulator.element.menu.AbstractMenu;
+import dev.matswuuu.simulator.i18n.SimulatorI18n;
 import dev.matswuuu.simulator.notification.Notification;
 import dev.matswuuu.simulator.notification.NotificationElement;
 import dev.matswuuu.simulator.util.TimeUtils;
@@ -21,7 +22,7 @@ public class NotificationHistoryElement extends NotificationElement {
         super(notification);
 
         Text closeText = new Text("\uE0EC")
-                .setTooltip("Удалить")
+                .setTooltip(SimulatorI18n.of(SimulatorI18n.COMMON_DELETE))
                 .setPos(new V3(-14, 14))
                 .setOriginAndAlign(Relative.TOP_RIGHT);
         closeText.registerEvent(HoverEvent.class, event ->
@@ -41,7 +42,8 @@ public class NotificationHistoryElement extends NotificationElement {
             ).onStop(e -> onRemove.accept(this))
         );
 
-        Text dateText = new Text(TimeUtils.formatMoscowDate(notification.getCreatedAt()) + " МСК")
+        Text dateText = new Text(SimulatorI18n.of(SimulatorI18n.NOTIFICATION_MSK_DATE,
+                TimeUtils.formatMoscowDate(notification.getCreatedAt())))
                 .setColor(AbstractMenu.TEXT_HINT);
 
         layout.setInset(14)

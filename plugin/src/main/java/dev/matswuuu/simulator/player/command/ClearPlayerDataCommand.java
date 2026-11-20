@@ -1,5 +1,6 @@
 package dev.matswuuu.simulator.player.command;
 
+import dev.matswuuu.simulator.i18n.SimulatorI18n;
 import dev.matswuuu.simulator.util.CommandUtils;
 import gg.cristalix.wada.Wada;
 import gg.cristalix.wada.component.confimation.data.Confirmation;
@@ -47,7 +48,7 @@ public class ClearPlayerDataCommand extends BukkitCommand {
 
         if (sender.isPlayer()) {
             Confirmation confirmation = Confirmation.builder()
-                    .message("Вы уверены, что хотите удалить все данные %s?".formatted(target))
+                    .message(SimulatorI18n.of(SimulatorI18n.PLAYER_DATA_CLEAR_CONFIRM, target))
                     .onPlayerChoice(confirmed -> {
                         if (confirmed) deleteData(target);
                     })
@@ -61,7 +62,7 @@ public class ClearPlayerDataCommand extends BukkitCommand {
     private void deleteData(UUID target) {
         Player targetPlayer = Bukkit.getPlayer(target);
         if (targetPlayer != null) {
-            targetPlayer.kickPlayer("Ваши данные удалены.");
+            targetPlayer.kickPlayer(SimulatorI18n.of(SimulatorI18n.PLAYER_DATA_CLEAR_KICK));
         }
 
         IPlayerDataService playerDataService = CoreApi.get().getService(IPlayerDataService.class);

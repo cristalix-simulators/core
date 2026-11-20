@@ -13,6 +13,7 @@ import java.util.Collection;
 import java.util.List;
 import java.util.Set;
 import java.util.UUID;
+import java.util.function.Predicate;
 
 public class InventoryMenu {
 
@@ -70,13 +71,31 @@ public class InventoryMenu {
                           int maxSelected,
                           int offset,
                           InventorySortSettings sortSettings) {
+        loadItems(simulatorPlayer, section, maxSelected, offset, sortSettings, null, item -> true);
+    }
+
+    /**
+     * Sends one batch of the section's items that match {@code filter}. The batch and the total
+     * count come from the filtered list, so the client pages through the filtered items only; the
+     * limit still describes the whole section. {@code filterKey} is echoed back as received.
+     */
+    public void loadItems(SimulatorPlayer simulatorPlayer,
+                          String section,
+                          int maxSelected,
+                          int offset,
+                          InventorySortSettings sortSettings,
+                          String filterKey,
+                          Predicate<GameObject> filter) {
         Set<String> hidden = inventoryConfig.get().getHiddenObjects();
         SimulatorPlayerInventory inventory = simulatorPlayer.getInventory();
         List<GameObject> items = inventory.getItems(section).stream()
                 .filter(item -> !hidden.contains(item.getName()))
                 .toList();
+        List<GameObject> filtered = items.stream()
+                .filter(filter)
+                .toList();
 
-        List<GameObject> sorted = InventorySortingService.sort(items, sortSettings, section, simulatorPlayer);
+        List<GameObject> sorted = InventorySortingService.sort(filtered, sortSettings, section, simulatorPlayer);
         // In case when page have only 1 item class
         String objectType = resolveType(items);
 
@@ -85,8 +104,11 @@ public class InventoryMenu {
         payload.setPageId(section);
         payload.setOffset(offset);
         payload.setSortSettings(InventorySortingService.hasSorter(simulatorPlayer) ? sortSettings : null);
+        payload.setFilter(filterKey);
         payload.setMaxSelected(maxSelected);
-        payload.setLimit(objectType == null ? -1 : inventory.getLimit(objectType));
+        payload.setLimit(objectType == null || inventory.isUnlimitedType(objectType)
+                ? -1
+                : inventory.getLimit(objectType));
         payload.setCount(sorted.size());
         payload.setItems(LazyLoadingUtils.getBatch(sorted, BATCH_SIZE, offset));
         messageService.send(simulatorPlayer.getPlayer(), "sim:inv-items-res", payload);

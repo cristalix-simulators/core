@@ -1,9 +1,13 @@
 package dev.matswuuu.simulator.rebirth;
 
 import dev.matswuuu.message.MessageService;
+import dev.matswuuu.simulator.element.Wrapper;
 import dev.matswuuu.simulator.element.menu.AbstractMenu;
+import dev.matswuuu.simulator.i18n.SimulatorI18n;
 import dev.matswuuu.simulator.requirement.RequirementData;
 import dev.matswuuu.simulator.requirement.RequirementDescription;
+import dev.matswuuu.simulator.tutorial.TutorialSequence;
+import dev.matswuuu.simulator.tutorial.hint.UIHintElement;
 import dev.matswuuu.simulator.util.NumberUtils;
 import dev.matswuuu.simulator.util.TimeUtils;
 import gg.cristalix.enginex.element.Container;
@@ -21,6 +25,7 @@ import gg.cristalix.enginex.event.element.LayoutRescaleEvent;
 import gg.cristalix.enginex.math.Relative;
 import gg.cristalix.enginex.math.V3;
 
+import gg.cristalix.enginex.util.TextUtil;
 import java.util.concurrent.TimeUnit;
 
 public class RebirthMenu extends AbstractMenu {
@@ -37,6 +42,13 @@ public class RebirthMenu extends AbstractMenu {
 
     private final Text cannotRebornText;
     private final Button rebornButton;
+
+    private final UIHintElement mainRequirementHint;
+    private final UIHintElement requirementsHint;
+    private final UIHintElement rewardsHint;
+    private final UIHintElement rebornHint;
+    private final UIHintElement talentTreeHint;
+    private final TutorialSequence tutorialSequence;
 
     public RebirthMenu() {
         this.previousRebirthText = new Text()
@@ -61,7 +73,7 @@ public class RebirthMenu extends AbstractMenu {
         this.requirementsGroup = new VerticalLayout()
                 .setSpacing(8)
                 .setOriginAndAlign(Relative.CENTER)
-                .addChild(getTitleElement("требования", 518), requirementsLayout);
+                .addChild(getTitleElement(SimulatorI18n.of(SimulatorI18n.REBIRTH_REQUIREMENTS), 518), requirementsLayout);
 
         this.rewardsLayout = new VerticalLayout();
         Mask rewardsMask = new Mask()
@@ -72,18 +84,18 @@ public class RebirthMenu extends AbstractMenu {
         this.rewardsGroup = new VerticalLayout()
                 .setSpacing(8)
                 .setOriginAndAlign(Relative.CENTER)
-                .addChild(getTitleElement("награды", 518), rewardsMask);
+                .addChild(getTitleElement(SimulatorI18n.of(SimulatorI18n.REBIRTH_REWARDS), 518), rewardsMask);
 
-        this.cannotRebornText = new Text("\uE311 §cНе выполнены требования для перерождения");
+        this.cannotRebornText = new Text(SimulatorI18n.of(SimulatorI18n.REBIRTH_REQUIREMENTS_NOT_MET));
         this.rebornButton = new Button()
-                .setText("Переродиться")
+                .setText(SimulatorI18n.of(SimulatorI18n.REBIRTH_BUTTON))
                 .setButtonColor(AbstractMenu.SUCCESS_BUTTON)
                 .setSize(new V3(254, 38));
         rebornButton.registerEvent(ButtonLeftActionEvent.class, event -> {
             MessageService.get().sendJson("sim:reborn", null);
             close();
         });
-        Button rewardTreeButton = new Button("\uE0E9 Дерево улучшений")
+        Button rewardTreeButton = new Button(SimulatorI18n.of(SimulatorI18n.REBIRTH_TALENT_TREE))
                 .setButtonColor(AbstractMenu.FEATURE_BUTTON)
                 .setSize(new V3(254, 38));
         rewardTreeButton.registerEvent(ButtonLeftActionEvent.class, event ->
@@ -99,13 +111,63 @@ public class RebirthMenu extends AbstractMenu {
                 .setColor(AbstractMenu.BACKGROUND_COLOR)
                 .addChild(progressLayout, requirementsGroup, rewardsGroup, cannotRebornText, buttonLayout);
 
-        getRootElement().addChild(layout);
-        setHeader("Перерождение");
+        this.mainRequirementHint = new UIHintElement("main-requirement")
+                .setText(SimulatorI18n.of(SimulatorI18n.REBIRTH_TUTORIAL_MAIN_REQUIREMENT))
+                .setTextOriginAndAlign(Relative.LEFT, Relative.RIGHT)
+                .follow(progressLayout);
+        this.requirementsHint = new UIHintElement("requirements")
+                .setText(SimulatorI18n.of(SimulatorI18n.REBIRTH_TUTORIAL_REQUIREMENTS))
+                .setTextOriginAndAlign(Relative.LEFT, Relative.RIGHT)
+                .follow(requirementsGroup);
+        this.rewardsHint = new UIHintElement("rewards")
+                .setText(SimulatorI18n.of(SimulatorI18n.REBIRTH_TUTORIAL_REWARDS))
+                .setTextOriginAndAlign(Relative.LEFT, Relative.RIGHT)
+                .follow(rewardsGroup);
+        this.rebornHint = new UIHintElement("reborn")
+                .setText(SimulatorI18n.of(SimulatorI18n.REBIRTH_TUTORIAL_REBIRTH))
+                .setTextOriginAndAlign(Relative.TOP, Relative.BOTTOM)
+                .follow(rebornButton);
+        this.talentTreeHint = new UIHintElement("talent-tree")
+                .setText(SimulatorI18n.of(SimulatorI18n.REBIRTH_TUTORIAL_TALENT_TREE))
+                .setTextOriginAndAlign(Relative.TOP, Relative.BOTTOM)
+                .follow(rewardTreeButton);
+
+        Wrapper content = new Wrapper(layout);
+        content.addChild(mainRequirementHint, requirementsHint, rewardsHint, rebornHint, talentTreeHint);
+        getRootElement().addChild(content);
+        setHeader(SimulatorI18n.of(SimulatorI18n.REBIRTH_TITLE));
+
+        this.tutorialSequence = new TutorialSequence("rebirth-menu");
+        bindHints();
+        setInfoSequence(tutorialSequence);
+        addTutorialSequence(tutorialSequence);
+    }
+
+    @Override
+    public void open() {
+        bindHints();
+        super.open();
+    }
+
+    /**
+     * Leaves the additional requirements and rewards steps out while their groups are hidden, so
+     * the sequence never highlights an empty block.
+     */
+    private void bindHints() {
+        tutorialSequence.clearHints();
+        tutorialSequence.addHint(mainRequirementHint);
+        if (requirementsGroup.isEnabled()) {
+            tutorialSequence.addHint(requirementsHint);
+        }
+        if (rewardsGroup.isEnabled()) {
+            tutorialSequence.addHint(rewardsHint);
+        }
+        tutorialSequence.addHint(rebornHint, talentTreeHint);
     }
 
     private VerticalLayout createRequirement(String displayName, boolean completed) {
         String emoji = completed ? "\uE0EB" : "\uE0EC";
-        Text textElement = new Text(emoji + " " + displayName);
+        Text textElement = new Text(emoji + " " + TextUtil.getLocalizedText(displayName));
         return new VerticalLayout()
                 .setInset(6)
                 .setCarveSize(2)
@@ -135,13 +197,20 @@ public class RebirthMenu extends AbstractMenu {
 
     public void setMainRequirement(RequirementData requirementData, long timeLeft) {
         RequirementDescription description = requirementData.getDescription();
-        String text = String.format("%s %s/%s",
+        String text = SimulatorI18n.of(
+                SimulatorI18n.REBIRTH_MAIN_REQUIREMENT,
                 description.getDisplayName(),
                 requirementData.getCompleted().getFormatted(),
                 requirementData.getRequired().getFormatted()
         );
         if (timeLeft > 0) {
-            text += String.format("(~%s)", TimeUtils.formatDuration(TimeUnit.MILLISECONDS, timeLeft));
+            text = SimulatorI18n.of(
+                    SimulatorI18n.REBIRTH_MAIN_REQUIREMENT_TIMER,
+                    description.getDisplayName(),
+                    requirementData.getCompleted().getFormatted(),
+                    requirementData.getRequired().getFormatted(),
+                    TimeUtils.formatDuration(TimeUnit.MILLISECONDS, timeLeft)
+            );
         }
         progressBar.setText(text);
         progressBar.setProgressInstant(requirementData.getProgress());

@@ -4,12 +4,12 @@ import jakarta.validation.Valid;
 import jakarta.validation.constraints.NotEmpty;
 import lombok.Data;
 
+import java.util.Collections;
 import java.util.List;
 
 @Data
 public class VisualObjectConfig {
 
-    @NotEmpty
-    private List<@Valid VisualObjectGroup> groups;
+    private List<@Valid VisualObjectGroup> groups = Collections.emptyList();
 
 }

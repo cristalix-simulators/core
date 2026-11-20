@@ -15,11 +15,14 @@ import dev.matswuuu.simulator.resourcepack.ResourcePackService;
 import org.bukkit.plugin.Plugin;
 import org.bukkit.plugin.PluginManager;
 import ru.cristalix.core.CoreApi;
+import ru.cristalix.core.cdncache.CdnCacheService;
+import ru.cristalix.core.cdncache.ICdnCacheService;
 import ru.cristalix.core.commander.IBukkitCommanderService;
 import ru.cristalix.core.map.IMapService;
 import ru.cristalix.core.map.MapService;
 import ru.cristalix.core.multiarena.IArenaController;
 import ru.cristalix.core.multiarena.IMultiArenaService;
+import ru.cristalix.core.permissions.IPermissionService;
 import ru.cristalix.core.realm.IRealmService;
 import ru.cristalix.core.realm.RealmStatus;
 import tools.jackson.databind.ObjectMapper;
@@ -60,13 +63,15 @@ public abstract class EventModule<T extends BaseConfigModule> extends AbstractMo
         CoreApi coreApi = CoreApi.get();
         IMapService mapService = new MapService();
         coreApi.registerService(IMapService.class, mapService);
+        ICdnCacheService cdnCacheService = new CdnCacheService(coreApi.getSocketClient());
+        coreApi.registerService(ICdnCacheService.class, cdnCacheService);
 
         IMultiArenaService multiArenaService = coreApi.getService(IMultiArenaService.class);
         IArenaController<EventArena<?>> arenaController = multiArenaService.getArenaController();
 
-        this.permissionService = new PermissionService(configModule.getPermissionConfig());
+        this.permissionService = new PermissionService(IPermissionService.get(), configModule.getPermissionConfig());
         this.eventService = new EventArenaService(arenaController);
-        this.resourcePackService = new ResourcePackService(executor, configModule.getResourcePackConfig());
+        this.resourcePackService = new ResourcePackService(executor, cdnCacheService, configModule.getResourcePackConfig());
         new EventNotificationService();
     }
 

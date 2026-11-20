@@ -22,6 +22,7 @@ import dev.matswuuu.simulator.game.resource.persistent.GameResourceDocument;
 import dev.matswuuu.simulator.lootbox.LootBoxOptionMixin;
 import dev.matswuuu.simulator.lootbox.option.LootBoxOption;
 import dev.matswuuu.simulator.number.BigNumber;
+import dev.matswuuu.simulator.random.BigNumberRange;
 import dev.matswuuu.simulator.reward.config.Reward;
 import dev.matswuuu.simulator.reward.RewardMixin;
 import dev.matswuuu.simulator.stat.*;
@@ -45,6 +46,7 @@ import dev.matswuuu.wada.menu.donate.data.price.ItemPrice;
 import gg.cristalix.wada.color.Color;
 import org.bukkit.inventory.ItemStack;
 import org.bukkit.util.Vector;
+import ru.cristalix.core.math.V3;
 import ru.cristalix.core.realm.RealmId;
 import tools.jackson.databind.json.JsonMapper;
 import tools.jackson.databind.jsontype.NamedType;
@@ -62,11 +64,13 @@ public class ObjectMapperModule implements AppModule {
             module.addDeserializer(String.class, new StringArrayToStringDeserializer());
             module.addSerializer(BigNumber.class, new BidNumberSerializer());
             module.addDeserializer(BigNumber.class, new BidNumberDeserializer());
+            module.addDeserializer(BigNumberRange.class, new BigNumberRangeDeserializer());
             module.addSerializer(ItemStack.class, new ItemStackJsonSerializer());
             module.addDeserializer(RealmId.class, new RealmIdDeserializer());
             module.addDeserializer(Color.class, new ColorDeserializer());
             module.addDeserializer(Vector.class, new VectorDeserializer());
             module.addDeserializer(ItemStack.class, new ItemStackDeserializer());
+            module.addDeserializer(V3.class, new V3Deserializer());
             b.addModule(module);
 
             // The game-object half of the setup, kept Bukkit-free so tests can drive it too.

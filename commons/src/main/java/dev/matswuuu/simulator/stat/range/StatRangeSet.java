@@ -1,5 +1,6 @@
 package dev.matswuuu.simulator.stat.range;
 
+import com.google.gson.annotations.SerializedName;
 import dev.matswuuu.simulator.random.IntRange;
 import dev.matswuuu.simulator.stat.Stat;
 import lombok.Data;
@@ -11,7 +12,9 @@ import java.util.stream.Collectors;
 @Data
 public class StatRangeSet {
 
+    @SerializedName("count")
     private IntRange count;
+    @SerializedName("stats")
     private Set<StatRange<?>> stats;
 
     public Set<Stat> random() {

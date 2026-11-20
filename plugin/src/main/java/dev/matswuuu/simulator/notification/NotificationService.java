@@ -8,8 +8,9 @@ import gg.cristalix.wada.Wada;
 import gg.cristalix.wada.color.Color;
 import gg.cristalix.wada.color.palette.Palette;
 import gg.cristalix.wada.component.vignette.data.Vignette;
+import org.bukkit.Bukkit;
 import org.bukkit.entity.Player;
-import ru.cristalix.core.i18n.I18n;
+import dev.matswuuu.simulator.i18n.SimulatorI18n;
 
 import java.util.ArrayList;
 import java.util.List;
@@ -33,7 +34,7 @@ public interface NotificationService {
         if (message == null) {
             return null;
         }
-        return message.startsWith("i18n") ? I18n.of(message, args) : message.formatted(args);
+        return message.startsWith("i18n") ? SimulatorI18n.of(message, args) : message.formatted(args);
     }
 
     static void send(GamePlayer gamePlayer, Notification notification) {
@@ -46,6 +47,24 @@ public interface NotificationService {
         Notification notification = new Notification();
         notification.setMessage(format(message, args));
         send(gamePlayer, notification);
+    }
+
+    /**
+     * Sends the notification to every online player.
+     */
+    static void broadcast(Notification notification) {
+        for (Player player : Bukkit.getOnlinePlayers()) {
+            GamePlayer gamePlayer = player.getBungeePlayer();
+            if (gamePlayer != null) {
+                send(gamePlayer, notification);
+            }
+        }
+    }
+
+    static void broadcast(String message, Object... args) {
+        Notification notification = new Notification();
+        notification.setMessage(format(message, args));
+        broadcast(notification);
     }
 
     static void sendWithVignette(GamePlayer gamePlayer,

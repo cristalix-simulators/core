@@ -10,8 +10,13 @@ import dev.matswuuu.simulator.element.menu.AbstractMenu;
 import dev.matswuuu.simulator.element.tooltip.Tooltip;
 import dev.matswuuu.simulator.game.payload.UseItemPayload;
 import dev.matswuuu.simulator.game.perk.Perk;
+import dev.matswuuu.simulator.i18n.SimulatorI18n;
 import dev.matswuuu.simulator.number.BigNumber;
+import dev.xdark.clientapi.entity.EntityPlayerSP;
 import dev.xdark.clientapi.entity.FakeEntityPlayer;
+import dev.xdark.clientapi.inventory.EntityEquipmentSlot;
+import dev.xdark.clientapi.item.ItemStack;
+import gg.cristalix.enginex.Enginex;
 import gg.cristalix.enginex.element.Text;
 import gg.cristalix.enginex.element.carved.CarvedRectangle;
 import gg.cristalix.enginex.element.layout.LayoutPriority;
@@ -19,19 +24,27 @@ import gg.cristalix.enginex.element.layout.type.Flex;
 import gg.cristalix.enginex.element.layout.type.HorizontalLayout;
 import gg.cristalix.enginex.element.layout.type.VerticalLayout;
 import gg.cristalix.enginex.element.player.PlayerModel;
+import gg.cristalix.enginex.event.tick.PreTickEvent;
 import gg.cristalix.enginex.math.Relative;
 import gg.cristalix.enginex.math.V3;
 import gg.cristalix.enginex.util.EntityUtil;
 import lombok.Getter;
 import lombok.Setter;
 
-import java.util.Collection;
-import java.util.UUID;
+import java.util.*;
 
 public class InventoryMenu extends AbstractMenu {
 
     private static final int HEIGHT = 582;
     private static final int MAX_RIGHT_PAGES = 8;
+    private static final List<EntityEquipmentSlot> SLOTS = Arrays.asList(
+            EntityEquipmentSlot.MAINHAND,
+            EntityEquipmentSlot.OFFHAND,
+            EntityEquipmentSlot.FEET,
+            EntityEquipmentSlot.LEGS,
+            EntityEquipmentSlot.CHEST,
+            EntityEquipmentSlot.HEAD
+    );
 
     private static FakeEntityPlayer ENTITY;
 
@@ -104,6 +117,17 @@ public class InventoryMenu extends AbstractMenu {
                 .setCursorFocused(true)
                 .p13nRender(true)
                 .setPosition(new V3(0, -28));
+        playerModel.registerEvent(PreTickEvent.class, event -> {
+            if (ENTITY == null) return;
+
+            EntityPlayerSP player = Enginex.getPlayer();
+            if (player == null) return;
+
+            for (EntityEquipmentSlot slot : SLOTS) {
+                ItemStack itemStack = player.getItemStackFromSlot(slot);
+                ENTITY.setItemInSlot(slot, itemStack.copy());
+            }
+        });
 
         CarvedRectangle leftBackground = new CarvedRectangle()
                 .setColor(BACKGROUND_COLOR)
@@ -185,7 +209,7 @@ public class InventoryMenu extends AbstractMenu {
         ).whenComplete((response, throwable) -> {
             if (throwable != null) {
                 LoggerUtils.error("Unexpected error while using item", throwable);
-                raiseError("§cПроизошла непредвиденная ошибка");
+                raiseError(SimulatorI18n.of(SimulatorI18n.COMMON_UNEXPECTED_ERROR));
                 onFail.run();
                 return;
             }

@@ -33,6 +33,13 @@ public class QuestHud extends VerticalLayout {
                 event -> setPosX(event.isMenuOpened() ? event.getOffset() : X));
     }
 
+    /**
+     * Moves the HUD down from its place in the corner, so a game HUD shown above it does not overlap it.
+     */
+    public void setTopOffset(double offsetY) {
+        setPosY(Y + offsetY);
+    }
+
     public void apply(QuestHudPayload payload, Set<String> collapsed) {
         Map<String, QuestHudPayload.Quest> incoming = new LinkedHashMap<>();
         for (QuestHudPayload.Quest quest : payload.getQuests()) {

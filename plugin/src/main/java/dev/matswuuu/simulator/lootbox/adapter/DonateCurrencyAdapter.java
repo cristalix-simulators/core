@@ -2,6 +2,7 @@ package dev.matswuuu.simulator.lootbox.adapter;
 
 import dev.matswuuu.simulator.donate.DonateService;
 import dev.matswuuu.simulator.donate.config.DonateProductProperties;
+import dev.matswuuu.simulator.i18n.SimulatorI18n;
 import dev.matswuuu.simulator.lootbox.LootBox;
 import dev.matswuuu.simulator.lootbox.UnboxResult;
 import dev.matswuuu.simulator.number.BigNumber;
@@ -30,7 +31,7 @@ public class DonateCurrencyAdapter implements LootBoxCurrencyAdapter {
         donateProduct.setPrice(price);
         donateProduct.setCategory(TransactionCategory.LOOT_BOX);
         donateProduct.setAllowBonuses(true);
-        donateProduct.setHumanDescription("Кейс \"%s\"".formatted(lootBox.getSettings().getTitle()));
+        donateProduct.setHumanDescription(lootBox.getSettings().getTitle());
         donateProduct.setLimit(-1);
         donateService.registerProduct(donateProduct);
     }

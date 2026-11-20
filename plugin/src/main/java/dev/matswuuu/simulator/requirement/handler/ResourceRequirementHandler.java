@@ -3,6 +3,7 @@ package dev.matswuuu.simulator.requirement.handler;
 import dev.matswuuu.simulator.game.GameObjectService;
 import dev.matswuuu.simulator.game.resource.GameResource;
 import dev.matswuuu.simulator.game.resource.config.GameResourceDefinition;
+import dev.matswuuu.simulator.i18n.SimulatorI18n;
 import dev.matswuuu.simulator.number.BigNumber;
 import dev.matswuuu.simulator.player.SimulatorPlayer;
 import dev.matswuuu.simulator.requirement.PlayerRequirementContext;
@@ -30,12 +31,10 @@ public class ResourceRequirementHandler
     @Override
     public RequirementDescription getDescription(PlayerRequirementContext context,
                                                  ResourceRequirement requirement) {
-        SimulatorPlayer target = context.getSimulatorPlayer();
         GameResourceDefinition definition = gameObjectService.requireDefinition(requirement.getResourceName());
-        GameResource playerResource = target.requireResource(requirement.getResourceName());
-
         return RequirementDescription.builder()
-                .displayName("%s %s".formatted(definition.getTextDisplay().getText(), definition.getDisplayName()))
+                .displayName(SimulatorI18n.of(SimulatorI18n.REQUIREMENT_RESOURCE,
+                        definition.getTextDisplay().getText(), definition.getDisplayName()))
                 .build();
     }
 

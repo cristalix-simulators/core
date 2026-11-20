@@ -1,5 +1,6 @@
 package dev.matswuuu.simulator.visual.donate;
 
+import com.google.gson.annotations.SerializedName;
 import dev.matswuuu.simulator.visual.VisualObjectData;
 import lombok.Data;
 
@@ -10,13 +11,21 @@ public class DonateButtonData implements VisualObjectData {
 
     public static final String TYPE = "donate-button";
 
+    @SerializedName("id")
     private UUID id;
+    @SerializedName("key")
     private String key;
+    @SerializedName("price")
     private int price;
+    @SerializedName("discount")
     private double discount;
+    @SerializedName("size")
     private double[] size;
+    @SerializedName("pos")
     private double[] pos;
+    @SerializedName("rotation")
     private double[] rotation;
+    @SerializedName("purchased")
     private boolean purchased;
 
     @Override

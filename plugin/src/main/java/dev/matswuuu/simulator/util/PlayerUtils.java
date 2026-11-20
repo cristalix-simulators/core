@@ -13,8 +13,13 @@ import org.bukkit.craftbukkit.v1_12_R1.entity.CraftPlayer;
 import org.bukkit.entity.Player;
 import ru.cristalix.core.display.IDisplayService;
 import ru.cristalix.core.display.messages.MovementInput;
+import ru.cristalix.core.permissions.IPermissionContext;
+import ru.cristalix.core.permissions.IPermissionService;
 
 import java.util.*;
+import java.util.concurrent.ExecutionException;
+import java.util.concurrent.TimeUnit;
+import java.util.concurrent.TimeoutException;
 
 @UtilityClass
 public class PlayerUtils {
@@ -90,6 +95,17 @@ public class PlayerUtils {
             }
 
             send(player, new PacketPlayOutMultiBlockChange(packed.length, packed, overlay));
+        }
+    }
+
+    public String getDisplayName(Player player) {
+        IPermissionService iPermissionService = IPermissionService.get();
+        UUID playerId = player.getUniqueId();
+        try {
+            IPermissionContext context = iPermissionService.getPermissionContext(playerId).get(3, TimeUnit.SECONDS);
+            return context.toDisplayName();
+        } catch (InterruptedException | ExecutionException | TimeoutException e) {
+            return player.getName();
         }
     }
 

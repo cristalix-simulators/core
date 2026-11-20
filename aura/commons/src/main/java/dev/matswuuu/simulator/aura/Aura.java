@@ -1,5 +1,6 @@
 package dev.matswuuu.simulator.aura;
 
+import com.google.gson.annotations.SerializedName;
 import dev.matswuuu.simulator.TypeRegistry;
 import dev.matswuuu.simulator.awakening.Awakened;
 import dev.matswuuu.simulator.game.IdentifiableGameObject;
@@ -22,16 +23,27 @@ public class Aura implements IdentifiableGameObject, HasRarity, HasStats, Awaken
         map.put(TYPE, Aura.class);
     });
 
+    @SerializedName("id")
     private UUID id = UUID.randomUUID();
+    @SerializedName("name")
     private String name;
+    @SerializedName("displayName")
     private String displayName;
+    @SerializedName("description")
     private String description;
+    @SerializedName("rarity")
     private Rarity rarity;
+    @SerializedName("textureDisplay")
     private TextureDisplay textureDisplay;
+    @SerializedName("rawStats")
     private Set<Stat> rawStats = new LinkedHashSet<>();
+    @SerializedName("selected")
     private boolean selected;
+    @SerializedName("locked")
     private boolean locked;
+    @SerializedName("awakeningTimes")
     private int awakeningTimes;
+    @SerializedName("baseStatUpgradePercent")
     private double baseStatUpgradePercent;
 
     @Override

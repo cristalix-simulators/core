@@ -1,5 +1,6 @@
 package dev.matswuuu.simulator.menu;
 
+import dev.matswuuu.simulator.i18n.SimulatorI18n;
 import dev.matswuuu.simulator.player.SimulatorPlayer;
 import dev.matswuuu.wada.WadaAddons;
 import gg.cristalix.wada.Wada;
@@ -34,7 +35,8 @@ public class RemoteMenu {
 
     public void open(SimulatorPlayer simulatorPlayer) {
         if (!simulatorPlayer.isVip()) {
-            WadaAddons.get().getMenuManager().getDonateMenu().open(simulatorPlayer.getPlayer());
+            WadaAddons.get().getMenuManager().getDonateMenu()
+                    .openItem("subscription-7d", simulatorPlayer.getPlayer());
             return;
         }
 
@@ -44,7 +46,23 @@ public class RemoteMenu {
                 .toList();
 
         Selection selection = Selection.builder()
-                .title("Меню")
+                .title(SimulatorI18n.of(SimulatorI18n.MENU_REMOTE_TITLE))
+                .buttons(buttons)
+                .build();
+
+        Wada.get().getMenuManager().open(selection, simulatorPlayer.getPlayer());
+    }
+
+    public void openSubmenu(SimulatorPlayer simulatorPlayer,
+                            String title,
+                            Collection<RemoteMenuEntry> submenuEntries) {
+        List<SelectionButton> buttons = submenuEntries.stream()
+                .filter(entry -> entry.availability().test(simulatorPlayer))
+                .map(this::toButton)
+                .toList();
+
+        Selection selection = Selection.builder()
+                .title(title)
                 .buttons(buttons)
                 .build();
 
@@ -84,6 +102,7 @@ public class RemoteMenu {
             Predicate<SimulatorPlayer> availability,
             Consumer<SimulatorPlayer> opener
     ) {
+
         public RemoteMenuEntry {
             Objects.requireNonNull(id, "id");
             Objects.requireNonNull(opener, "opener");
@@ -104,10 +123,20 @@ public class RemoteMenu {
         public RemoteMenuEntry(String id,
                                String headerText,
                                String subText,
+                               Predicate<SimulatorPlayer> availability,
+                               Consumer<SimulatorPlayer> opener) {
+            this(id, headerText, subText, "", "", null, availability, opener);
+        }
+
+        public RemoteMenuEntry(String id,
+                               String headerText,
+                               String subText,
                                String tooltip,
                                AbstractIcon icon,
                                Consumer<SimulatorPlayer> opener) {
             this(id, headerText, subText, tooltip, "", icon, null, opener);
         }
+
     }
+
 }

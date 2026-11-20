@@ -5,7 +5,6 @@
     <option name="linkedExternalProjectsSettings">
       <GradleProjectSettings>
         <option name="externalProjectPath" value="$PROJECT_DIR$" />
-        <option name="gradleJvm" value="ms-25" />
         <option name="modules">
           <set>
             <option value="$PROJECT_DIR$" />
@@ -28,11 +27,11 @@
             <option value="$PROJECT_DIR$/plugin" />
             <option value="$PROJECT_DIR$/queue-plugin" />
             <option value="$PROJECT_DIR$/simulator-service" />
+            <option value="$PROJECT_DIR$/storage-service" />
             <option value="$PROJECT_DIR$/tower-payload" />
           </set>
         </option>
       </GradleProjectSettings>
     </option>
-    <option name="parallelModelFetch" value="true" />
   </component>
 </project>

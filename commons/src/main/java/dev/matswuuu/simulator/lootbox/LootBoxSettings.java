@@ -1,5 +1,6 @@
 package dev.matswuuu.simulator.lootbox;
 
+import com.google.gson.annotations.SerializedName;
 import dev.matswuuu.simulator.lootbox.option.LootBoxOption;
 import lombok.Data;
 import lombok.experimental.Accessors;
@@ -10,11 +11,16 @@ import java.util.*;
 @Data
 public class LootBoxSettings {
 
+    @SerializedName("enableDropHide")
     private boolean enableDropHide;
+    @SerializedName("enableBan")
     private boolean enableBan;
 
+    @SerializedName("title")
     private String title;
+    @SerializedName("currencyEmoji")
     private String currencyEmoji;
+    @SerializedName("options")
     private List<LootBoxOption> options;
 
     @SuppressWarnings("unchecked")

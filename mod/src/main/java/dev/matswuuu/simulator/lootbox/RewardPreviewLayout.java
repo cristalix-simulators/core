@@ -3,6 +3,7 @@ package dev.matswuuu.simulator.lootbox;
 import dev.matswuuu.message.LoggerUtils;
 import dev.matswuuu.simulator.element.menu.AbstractMenu;
 import dev.matswuuu.simulator.element.scroll.LazyVerticalScroll;
+import dev.matswuuu.simulator.i18n.SimulatorI18n;
 import gg.cristalix.enginex.element.AbstractElement;
 import gg.cristalix.enginex.element.Text;
 import gg.cristalix.enginex.element.layout.type.VerticalLayout;
@@ -24,7 +25,7 @@ public class RewardPreviewLayout extends VerticalLayout {
     public RewardPreviewLayout(LootBoxMenu menu) {
         LootBox lootBox = menu.getLootBox();
 
-        Text titleText = new Text("Возможные награды");
+        Text titleText = new Text(SimulatorI18n.of(SimulatorI18n.LOOTBOX_POSSIBLE_REWARDS));
 
         int rewardsCount = lootBox.getTotalRewardsCount();
         int columns = COLUMNS;

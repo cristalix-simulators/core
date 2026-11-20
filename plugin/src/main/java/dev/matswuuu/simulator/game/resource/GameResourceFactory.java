@@ -15,7 +15,7 @@ public class GameResourceFactory implements GameObjectFactory<GameResourceDefini
     public GameResource create(GameResourceDefinition definition) {
         GameResource resource = new GameResource();
         resource.setName(definition.getName());
-        resource.setValue(definition.getValue() == null ? new BigNumber() : definition.getValue().copy());
+        resource.setValue(definition.getValue() == null ? BigNumber.ZERO : definition.getValue());
         normalize(definition, resource);
         return resource;
     }

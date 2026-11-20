@@ -3,7 +3,7 @@ package dev.matswuuu.simulator.game.pet.inventory;
 import dev.matswuuu.message.MessageService;
 import dev.matswuuu.message.PayloadListener;
 import dev.matswuuu.simulator.game.GameObjectService;
-import dev.matswuuu.simulator.game.pet.config.PetDefinition;
+import dev.matswuuu.simulator.pet.PetDefinition;
 import dev.matswuuu.simulator.player.inventory.SortingStatsRequestPayload;
 import dev.matswuuu.simulator.player.inventory.SortingStatsResponsePayload;
 import dev.matswuuu.simulator.stat.range.StatRange;

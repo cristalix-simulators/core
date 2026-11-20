@@ -18,7 +18,7 @@ public class LootBoxDetailsProvider implements GlossaryDetailsProvider {
     public LootBoxDetailsProvider(LootBoxService lootBoxService,
                                   SimulatorWorldService worldService) {
         for (ServerLootBox lootBox : lootBoxService.getLootBoxes()) {
-            World world = lootBox.getEntity().getLocation().getWorld();
+            World world = lootBox.getLocation().getWorld();
             String worldId = worldService.getWorld(world)
                     .map(SimulatorWorld::getId)
                     .orElseThrow(() -> new IllegalStateException("World not found for loot box: %s".formatted(lootBox.getId())));

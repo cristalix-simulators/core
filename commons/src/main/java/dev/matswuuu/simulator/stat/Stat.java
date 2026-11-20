@@ -1,6 +1,8 @@
 package dev.matswuuu.simulator.stat;
 
+import com.google.gson.annotations.SerializedName;
 import dev.matswuuu.simulator.TypeRegistry;
+import dev.matswuuu.simulator.i18n.SimulatorI18n;
 import dev.matswuuu.simulator.number.BigNumber;
 import dev.matswuuu.simulator.visual.display.text.TextDisplay;
 import dev.matswuuu.simulator.visual.display.texture.TextureDisplay;
@@ -14,16 +16,19 @@ public abstract class Stat implements Comparable<Stat> {
         map.put(PercentStat.TYPE, PercentStat.class);
     });
 
+    @SerializedName("name")
     private String name;
+    @SerializedName("displayName")
     private String displayName;
+    @SerializedName("textDisplay")
     private TextDisplay textDisplay;
 
     public static BigNumber softCap(BigNumber value, BigNumber cap) {
         if (cap.equals(0)) {
-            return value.copy();
+            return value;
         }
 
-        BigNumber ratio = value.copy().divide(cap);
+        BigNumber ratio = value.divide(cap);
 
         // max(0, value)
         if (ratio.lessThan(0)) {
@@ -33,7 +38,7 @@ public abstract class Stat implements Comparable<Stat> {
         // cap * (1 - e^(-value / cap))
         BigNumber exp = ratio.negate().exp();
 
-        return cap.copy().multiply(
+        return cap.multiply(
                 new BigNumber(1).subtract(exp)
         );
     }
@@ -76,7 +81,7 @@ public abstract class Stat implements Comparable<Stat> {
     }
 
     public String getWithName() {
-        return displayName + " " + getColor() + getDisplayValue() + "§r";
+        return SimulatorI18n.of(SimulatorI18n.STAT_WITH_NAME, getDisplayName(), getColor() + getDisplayValue());
     }
 
 }

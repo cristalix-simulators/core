@@ -27,6 +27,9 @@ import lombok.Data;
         @JsonSubTypes.Type(value = OpenLootBoxRequirement.class, name = "open-loot-box"),
         @JsonSubTypes.Type(value = AwakeObjectRequirement.class, name = "awake-object"),
         @JsonSubTypes.Type(value = WorldRequirement.class, name = "world"),
+        @JsonSubTypes.Type(value = LogInRequirement.class, name = "log-in"),
+        @JsonSubTypes.Type(value = UseItemRequirement.class, name = "use-item"),
+        @JsonSubTypes.Type(value = PlayTimeRequirement.class, name = "play-time"),
 })
 @Data
 public abstract class Requirement {

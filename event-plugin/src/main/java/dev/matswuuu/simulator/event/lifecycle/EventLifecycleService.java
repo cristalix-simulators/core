@@ -9,6 +9,7 @@ import dev.matswuuu.simulator.event.SaveEventRewardPayload;
 import dev.matswuuu.simulator.event.arena.EventArena;
 import dev.matswuuu.simulator.event.arena.GameState;
 import dev.matswuuu.simulator.event.player.EventPlayer;
+import dev.matswuuu.simulator.i18n.SimulatorI18n;
 import dev.matswuuu.simulator.util.PlayerUtils;
 import gg.cristalix.wada.Wada;
 import gg.cristalix.wada.component.endscreen.data.EndScreen;
@@ -68,7 +69,11 @@ public class EventLifecycleService {
 
             long minutes = secondsLeft / 60;
             long seconds = secondsLeft % 60;
-            progressManager.setText(timerBar, "Игра закончится через %02d:%02d".formatted(minutes, seconds));
+            progressManager.setText(timerBar, SimulatorI18n.of(
+                    SimulatorI18n.EVENT_ENDING_TIMER,
+                    String.format("%02d", minutes),
+                    String.format("%02d", seconds)
+            ));
         });
     }
 

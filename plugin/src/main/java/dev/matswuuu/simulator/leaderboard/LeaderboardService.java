@@ -71,6 +71,16 @@ public class LeaderboardService {
         dataProviders.put(key, provider);
     }
 
+    /**
+     * Builds the configured leaderboards on first use. Not done in the constructor, because
+     * {@link #registerDataProvider} runs after construction and every column is validated against
+     * that registry. {@code onReload} only fires on a reload, so without this nothing is built until one.
+     */
+    private synchronized void ensureLeaderboards() {
+        if (leaderboardsBuilt) return;
+        addLeaderboards(leaderboardConfig.get());
+    }
+
     private synchronized void addLeaderboards(LeaderboardConfig leaderboardConfig) {
         List<Leaderboard> built = new ArrayList<>();
         for (LeaderboardDefinition leaderboardDefinition : leaderboardConfig.getLeaderboards()) {
@@ -332,8 +342,7 @@ public class LeaderboardService {
                     // Keeping the better rank instead makes one malformed row cost that row its place rather
                     // than the whole board its refresh, and it matches "best rank wins".
                     leaderboard.setPlayerRanks(entries.stream()
-                            .collect(Collectors.toMap(LeaderboardEntry::playerId, LeaderboardEntry::rank,
-                                    Math::min)));
+                            .collect(Collectors.toMap(LeaderboardEntry::playerId, LeaderboardEntry::rank, Math::min)));
 
                     // Ranks are set before anything is rendered: self content reports the player's own
                     // place, so it has to observe this refresh's ranks and not the previous ones.
@@ -372,6 +381,7 @@ public class LeaderboardService {
     }
 
     public Optional<Leaderboard> getLeaderboard(String id) {
+        ensureLeaderboards();
         return leaderboards.stream()
                 .filter(leaderboard -> leaderboard.getBoards().stream()
                         .anyMatch(board -> board.getKey().equals(id)))
@@ -379,6 +389,7 @@ public class LeaderboardService {
     }
 
     public void updateLeaderboards(boolean force) {
+        ensureLeaderboards();
         // A snapshot, not the live list: a /config reload clears it on the main thread while this loop
         // runs on the scheduler thread, and the ConcurrentModificationException that would raise at the
         // loop head escapes this method - before the per-leaderboard try - and kills the periodic task by
@@ -399,6 +410,7 @@ public class LeaderboardService {
     }
 
     public void updateSelfLeaderboards(Player player) {
+        ensureLeaderboards();
         // Snapshot for the same reason as in updateLeaderboards: this runs on the main thread on a
         // player join while a reload can clear the list underneath it.
         for (Leaderboard leaderboard : List.copyOf(leaderboards)) {

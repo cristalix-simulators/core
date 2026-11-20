@@ -18,7 +18,6 @@ public class WadaModule implements AppModule {
     @Override
     public void init() {
         Wada wada = Wada.initialize(plugin);
-        wada.getModLoader().loadModsFromFolder(true);
         if (enableAddons) {
             WadaAddons.initialize(wada);
         }

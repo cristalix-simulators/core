@@ -1,5 +1,6 @@
 package dev.matswuuu.simulator.quest.payload;
 
+import com.google.gson.annotations.SerializedName;
 import lombok.AllArgsConstructor;
 import lombok.Data;
 import lombok.NoArgsConstructor;
@@ -45,6 +46,7 @@ public class QuestHudPayload {
      */
     public static final String KEY = "quest-hud";
 
+    @SerializedName("quests")
     private List<Quest> quests = new ArrayList<>();
 
     @Data
@@ -52,8 +54,11 @@ public class QuestHudPayload {
     @AllArgsConstructor
     public static class Quest {
 
+        @SerializedName("id")
         private String id;
+        @SerializedName("displayName")
         private String displayName;
+        @SerializedName("requirements")
         private List<Requirement> requirements = new ArrayList<>();
     }
 
@@ -64,12 +69,15 @@ public class QuestHudPayload {
     public static class Requirement {
 
         /** {@code RequirementData}'s description display name. */
+        @SerializedName("displayName")
         private String displayName;
 
         /** Completion fraction in {@code [0, 1]}; drives the progress bar. */
+        @SerializedName("progress")
         private double progress;
 
         /** The already-formatted, already-colourised completion line. */
+        @SerializedName("progressText")
         private String progressText;
 
     }

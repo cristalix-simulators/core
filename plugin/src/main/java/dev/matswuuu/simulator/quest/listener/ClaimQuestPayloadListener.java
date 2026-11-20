@@ -1,5 +1,6 @@
 package dev.matswuuu.simulator.quest.listener;
 
+import dev.matswuuu.simulator.i18n.SimulatorI18n;
 import dev.matswuuu.message.PayloadListener;
 import dev.matswuuu.simulator.notification.NotificationService;
 import dev.matswuuu.simulator.player.SimulatorPlayer;
@@ -67,12 +68,12 @@ public class ClaimQuestPayloadListener implements PayloadListener<QuestClaimPayl
      */
     private void reportRefusal(SimulatorPlayer simulatorPlayer, QuestService.ClaimResult result) {
         switch (result) {
-            case BRANCH_LOCKED -> NotificationService.fail(simulatorPlayer, "§cВетка заданий пока закрыта");
-            case ALREADY_ACCEPTED -> NotificationService.fail(simulatorPlayer, "§cВы уже взяли это задание");
+            case BRANCH_LOCKED -> NotificationService.fail(simulatorPlayer, SimulatorI18n.QUEST_CLAIM_BRANCH_LOCKED);
+            case ALREADY_ACCEPTED -> NotificationService.fail(simulatorPlayer, SimulatorI18n.QUEST_CLAIM_ALREADY_ACCEPTED);
             // A quest can name several parents, so the copy asks for the prerequisites rather than
             // for a single previous quest. Which one blocks goes unnamed: this holds no quest data.
-            case PARENT_INCOMPLETE -> NotificationService.fail(simulatorPlayer, "§cСначала выполните предыдущие задания");
-            case UNKNOWN_BRANCH, NOT_IN_BRANCH -> NotificationService.fail(simulatorPlayer, "§cЗадание сейчас недоступно");
+            case PARENT_INCOMPLETE -> NotificationService.fail(simulatorPlayer, SimulatorI18n.QUEST_CLAIM_PARENT_INCOMPLETE);
+            case UNKNOWN_BRANCH, NOT_IN_BRANCH -> NotificationService.fail(simulatorPlayer, SimulatorI18n.QUEST_CLAIM_UNAVAILABLE);
             case ACCEPTED -> {
                 // Not a refusal. The caller has already branched on it.
             }

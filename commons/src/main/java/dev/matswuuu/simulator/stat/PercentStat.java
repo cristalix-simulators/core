@@ -1,5 +1,6 @@
 package dev.matswuuu.simulator.stat;
 
+import com.google.gson.annotations.SerializedName;
 import dev.matswuuu.simulator.number.BigNumber;
 import dev.matswuuu.simulator.util.NumberUtils;
 import lombok.Data;
@@ -14,10 +15,11 @@ public class PercentStat extends Stat {
 
     public static final String TYPE = "percent";
 
+    @SerializedName("value")
     private double value; // Процент /100
 
     public static String getDisplayValue(double value) {
-        return Stat.getPrefix(value * 100) + (new BigNumber(Math.floor(value * 100)).getFormatted()) + "%";
+        return Stat.getPrefix(value * 100) + (new BigNumber(NumberUtils.round(value * 100, 6)).getFormatted()) + "%";
     }
 
     @Override

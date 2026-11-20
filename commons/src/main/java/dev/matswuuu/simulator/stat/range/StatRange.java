@@ -1,6 +1,8 @@
 package dev.matswuuu.simulator.stat.range;
 
+import com.google.gson.annotations.SerializedName;
 import dev.matswuuu.simulator.TypeRegistry;
+import dev.matswuuu.simulator.i18n.SimulatorI18n;
 import dev.matswuuu.simulator.random.DoubleRange;
 import dev.matswuuu.simulator.stat.FlatStat;
 import dev.matswuuu.simulator.stat.PercentStat;
@@ -18,11 +20,17 @@ public abstract class StatRange<T extends Stat> {
         map.put(PercentStat.TYPE, PercentStatRange.class);
     });
 
+    @SerializedName("name")
     protected String name;
+    @SerializedName("displayName")
     protected String displayName;
+    @SerializedName("value")
     protected DoubleRange value;
+    @SerializedName("textDisplay")
     protected TextDisplay textDisplay;
+    @SerializedName("softCap")
     private double softCap;
+    @SerializedName("hardCap")
     private double hardCap;
 
     public StatRange() {
@@ -42,7 +50,7 @@ public abstract class StatRange<T extends Stat> {
     }
 
     public String getWithName() {
-        return displayName + " " + getDisplayValue();
+        return SimulatorI18n.of(SimulatorI18n.STAT_WITH_NAME, displayName, getDisplayValue());
     }
 
     protected double rollValue(double qualityFraction) {

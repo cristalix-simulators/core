@@ -1,5 +1,6 @@
 package dev.matswuuu.simulator.game.booster;
 
+import com.google.gson.annotations.SerializedName;
 import dev.matswuuu.simulator.stat.Stat;
 import lombok.Data;
 import lombok.EqualsAndHashCode;
@@ -12,6 +13,7 @@ public class StatBoosterItem extends BoosterItem {
 
     public static final String TYPE = "stat-booster";
 
+    @SerializedName("stat")
     private Stat stat;
 
     @Override

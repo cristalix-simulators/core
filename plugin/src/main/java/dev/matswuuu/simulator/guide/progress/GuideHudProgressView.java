@@ -3,55 +3,51 @@ package dev.matswuuu.simulator.guide.progress;
 import com.google.common.cache.Cache;
 import com.google.common.cache.CacheBuilder;
 import dev.matswuuu.message.MessageService;
+import dev.matswuuu.simulator.guide.GuideProgressService;
 import dev.matswuuu.simulator.guide.config.GuideStage;
 import dev.matswuuu.simulator.guide.payload.GuideHudPayload;
+import dev.matswuuu.simulator.i18n.SimulatorI18n;
 import dev.matswuuu.simulator.player.SimulatorPlayer;
-import dev.matswuuu.simulator.requirement.RequirementDescription;
-import dev.matswuuu.simulator.requirement.RequirementService;
-import dev.matswuuu.simulator.requirement.config.Requirement;
-import dev.matswuuu.simulator.guide.GuideRequirementContext;
+import dev.matswuuu.simulator.requirement.RequirementData;
 
 import java.util.List;
 import java.util.concurrent.TimeUnit;
 
 public class GuideHudProgressView implements ProgressView {
 
-    private final RequirementService requirementService;
+    private final GuideProgressService progressService;
     private final MessageService messageService;
     private final Cache<Integer, Integer> lastSentByPlayer = CacheBuilder.newBuilder()
             .expireAfterWrite(5, TimeUnit.MINUTES)
             .build();
 
-    public GuideHudProgressView(RequirementService requirementService,
+    public GuideHudProgressView(GuideProgressService progressService,
                                 MessageService messageService) {
-        this.requirementService = requirementService;
+        this.progressService = progressService;
         this.messageService = messageService;
     }
 
     @Override
     public void updateStageProgress(SimulatorPlayer simulatorPlayer, GuideStage stage) {
-        GuideRequirementContext context = new GuideRequirementContext(simulatorPlayer, stage);
-        List<GuideHudPayload.Content> contents = stage.getRequirements().stream()
-                .map(requirement -> toContent(context, requirement))
+        List<GuideHudPayload.Content> contents = progressService.getRequirementsData(simulatorPlayer, stage).stream()
+                .map(this::toContent)
                 .toList();
 
         GuideHudPayload payload = new GuideHudPayload(
                 true,
                 stage.getDisplayName(),
                 "",
-                "Все шаги [%bind:Гайд%]",
+                SimulatorI18n.of(SimulatorI18n.GUIDE_HUD_FOOTER),
                 contents
         );
         sendIfChanged(simulatorPlayer, payload);
     }
 
-    private GuideHudPayload.Content toContent(GuideRequirementContext context,
-                                              Requirement requirement) {
-        RequirementDescription description = requirementService.getDescription(context, requirement);
-        int required = Math.max(1, requirementService.getRequired(context, requirement).toInt());
-        int completed = Math.max(0, requirementService.getCompleted(context, requirement).toInt());
+    private GuideHudPayload.Content toContent(RequirementData data) {
+        int required = Math.max(1, data.getRequired().toInt());
+        int completed = Math.max(0, data.getCompleted().toInt());
         int type = required > 1 ? 0 : 1;
-        return new GuideHudPayload.Content(description.getDisplayName(), required, completed, type);
+        return new GuideHudPayload.Content(data.getDescription().getDisplayName(), required, completed, type);
     }
 
     @Override

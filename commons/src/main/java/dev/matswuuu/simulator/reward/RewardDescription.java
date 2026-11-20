@@ -1,5 +1,6 @@
 package dev.matswuuu.simulator.reward;
 
+import com.google.gson.annotations.SerializedName;
 import lombok.AllArgsConstructor;
 import lombok.Builder;
 import lombok.Data;
@@ -12,11 +13,16 @@ import java.util.List;
 @Data
 public class RewardDescription {
 
+    @SerializedName("displayName")
     private String displayName;
+    @SerializedName("description")
     private String description;
+    @SerializedName("currentValue")
     private String currentValue;
+    @SerializedName("previousValue")
     private String previousValue;
     @Builder.Default
+    @SerializedName("lore")
     private List<String> lore = Collections.emptyList();
 
     public RewardDescription() {

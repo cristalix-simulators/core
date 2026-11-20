@@ -18,6 +18,7 @@ include(
     "booster-service",
     "bot-service",
     "simulator-service",
+    "storage-service",
 
     "aura:commons",
     "aura:mod",

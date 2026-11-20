@@ -18,17 +18,20 @@ public class ShopMenuManager implements Bean {
                 payload -> {
                     String selectedProduct = null;
                     double scrollProgress = 0;
+                    int loadedProductsCount = 0;
                     if (Enginex.getCurrentScreen() instanceof ShopMenu
                             && payload.getShop().getId().equals(menu.getShop().getId())) {
                         selectedProduct = menu.getSelectedElement().getProduct().getGameObject().getName();
                         scrollProgress = menu.getProductScroll().getScrollProgress();
+                        loadedProductsCount = menu.getLoadedProductsCount();
                     }
 
                     menu.setShop(payload.getShop());
-                    menu.updateBalance(payload.getPlayerResources(), payload.getBoughtProducts());
+                    menu.updateBalance(payload.getBalance(), payload.getBoughtProducts(), payload.getMaxQuantities());
                     menu.open();
 
                     if (selectedProduct != null) {
+                        menu.ensureProductsLoaded(loadedProductsCount);
                         menu.setSelected(selectedProduct);
                         menu.getProductScroll().setScrollProgress(scrollProgress);
                     }

@@ -13,14 +13,11 @@ import static org.junit.jupiter.api.Assertions.*;
 /**
  * Pins the ordering contract of {@link BigNumber#compareTo(BigNumber)}.
  *
- * <p>{@code normalize()} keeps the invariant {@code value == mantissa * 10^exponent} and
+ * <p>The constructor keeps the invariant {@code value == mantissa * 10^exponent} and
  * {@code 1.0 <= |mantissa| < 10.0} for non-zero values, but forces {@code mantissa = 0,
  * exponent = 0} for zero. A naive "compare exponents first" ordering therefore disagrees with
  * {@code toDouble()} in two directions: a positive fraction sorts below the zero sentinel, and
  * for negatives a larger exponent sorts above a smaller one even though it is a smaller value.
- *
- * <p>Test hygiene: {@link BigNumber#ZERO} is a shared mutable static instance. No test here calls
- * a mutating method on it directly; throwaway copies use {@code new BigNumber(0)}.
  */
 class BigNumberComparisonTest {
 
@@ -191,53 +188,57 @@ class BigNumberComparisonTest {
     }
 
     @Test
-    void setMin_doesNotWipePositiveFraction() {
+    void atLeast_doesNotWipePositiveFraction() {
         BigNumber value = new BigNumber(0.5);
 
-        value.setMin(BigNumber.ZERO);
-
-        assertEquals(0.5, value.toDouble(), 1e-9, "setMin(ZERO) must not wipe a positive fraction");
+        assertEquals(0.5, value.atLeast(BigNumber.ZERO).toDouble(), 1e-9,
+                "atLeast(ZERO) must not wipe a positive fraction");
     }
 
     @Test
-    void setMin_clampsNegativeFractionToZero() {
+    void atLeast_clampsNegativeFractionToZero() {
         BigNumber value = new BigNumber(-0.5);
 
-        value.setMin(BigNumber.ZERO);
-
-        assertEquals(0.0, value.toDouble(), 1e-9, "setMin(ZERO) must clamp a negative fraction to zero");
+        assertEquals(0.0, value.atLeast(BigNumber.ZERO).toDouble(), 1e-9,
+                "atLeast(ZERO) must clamp a negative fraction to zero");
     }
 
     @Test
-    void setMin_clampsLargeNegativeToZero() {
+    void atLeast_clampsLargeNegativeToZero() {
         BigNumber value = new BigNumber(-900000.0);
 
-        value.setMin(BigNumber.ZERO);
-
-        assertEquals(0.0, value.toDouble(), 1e-9, "setMin(ZERO) must clamp a large negative to zero");
+        assertEquals(0.0, value.atLeast(BigNumber.ZERO).toDouble(), 1e-9,
+                "atLeast(ZERO) must clamp a large negative to zero");
     }
 
     @Test
-    void setMax_keepsValueBelowMax() {
+    void atMost_keepsValueBelowMax() {
         BigNumber value = new BigNumber(0.5);
 
-        value.setMax(new BigNumber(10.0));
-
-        assertEquals(0.5, value.toDouble(), 1e-9, "setMax must keep a value below the maximum");
+        assertEquals(0.5, value.atMost(new BigNumber(10.0)).toDouble(), 1e-9,
+                "atMost must keep a value below the maximum");
     }
 
     @Test
-    void setClamped_clampsBothDirections() {
-        BigNumber tooSmall = new BigNumber(0.5);
-        tooSmall.setClamped(new BigNumber(1.0), new BigNumber(10.0));
-        assertEquals(1.0, tooSmall.toDouble(), 1e-9, "setClamped must raise a value below the minimum");
+    void clamp_clampsBothDirections() {
+        BigNumber min = new BigNumber(1.0);
+        BigNumber max = new BigNumber(10.0);
 
-        BigNumber tooLarge = new BigNumber(50.0);
-        tooLarge.setClamped(new BigNumber(1.0), new BigNumber(10.0));
-        assertEquals(10.0, tooLarge.toDouble(), 1e-9, "setClamped must lower a value above the maximum");
+        assertEquals(1.0, new BigNumber(0.5).clamp(min, max).toDouble(), 1e-9,
+                "clamp must raise a value below the minimum");
+        assertEquals(10.0, new BigNumber(50.0).clamp(min, max).toDouble(), 1e-9,
+                "clamp must lower a value above the maximum");
+        assertEquals(5.0, new BigNumber(5.0).clamp(min, max).toDouble(), 1e-9,
+                "clamp must leave an in-range value untouched");
+    }
 
-        BigNumber inRange = new BigNumber(5.0);
-        inRange.setClamped(new BigNumber(1.0), new BigNumber(10.0));
-        assertEquals(5.0, inRange.toDouble(), 1e-9, "setClamped must leave an in-range value untouched");
+    @Test
+    void clamp_doesNotChangeTheReceiver() {
+        BigNumber value = new BigNumber(-0.5);
+
+        value.atLeast(BigNumber.ZERO);
+        value.clamp(new BigNumber(1.0), new BigNumber(10.0));
+
+        assertEquals(-0.5, value.toDouble(), 1e-9, "clamping must return a new value, not change the receiver");
     }
 }

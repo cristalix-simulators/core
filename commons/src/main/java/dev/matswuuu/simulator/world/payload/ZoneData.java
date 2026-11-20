@@ -1,5 +1,6 @@
 package dev.matswuuu.simulator.world.payload;
 
+import com.google.gson.annotations.SerializedName;
 import lombok.AllArgsConstructor;
 import lombok.Data;
 import lombok.NoArgsConstructor;
@@ -30,23 +31,38 @@ public class ZoneData {
 
     private static final double EPSILON = 1.0E-9;
 
+    @SerializedName("name")
     private String name;
+    @SerializedName("tag")
     private String tag;
+    @SerializedName("type")
     private String type;
 
+    @SerializedName("minX")
     private double minX;
+    @SerializedName("minY")
     private double minY;
+    @SerializedName("minZ")
     private double minZ;
+    @SerializedName("maxX")
     private double maxX;
+    @SerializedName("maxY")
     private double maxY;
+    @SerializedName("maxZ")
     private double maxZ;
 
+    @SerializedName("centerX")
     private double centerX;
+    @SerializedName("centerY")
     private double centerY;
+    @SerializedName("centerZ")
     private double centerZ;
+    @SerializedName("radius")
     private double radius;
 
+    @SerializedName("verticesX")
     private List<Double> verticesX = new ArrayList<>();
+    @SerializedName("verticesZ")
     private List<Double> verticesZ = new ArrayList<>();
 
     public boolean contains(double x, double y, double z) {

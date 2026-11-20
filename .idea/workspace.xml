@@ -1,0 +1,714 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<project version="4">
+  <component name="AutoImportSettings">
+    <option name="autoReloadType" value="SELECTIVE" />
+  </component>
+  <component name="ChangeListManager">
+    <list default="true" id="f0f91ab7-0e0e-4385-aa6f-10466cc5d64a" name="Changes" comment=".">
+      <change beforePath="$PROJECT_DIR$/.idea/workspace.xml" beforeDir="false" afterPath="$PROJECT_DIR$/.idea/workspace.xml" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/base-service/src/main/java/dev/matswuuu/simulator/base/BaseServiceApp.java" beforeDir="false" afterPath="$PROJECT_DIR$/base-service/src/main/java/dev/matswuuu/simulator/base/BaseServiceApp.java" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/event-service/build.gradle.kts" beforeDir="false" afterPath="$PROJECT_DIR$/event-service/build.gradle.kts" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/event-service/src/main/java/dev/matswuuu/simulator/EventApp.java" beforeDir="false" afterPath="$PROJECT_DIR$/event-service/src/main/java/dev/matswuuu/simulator/EventApp.java" afterDir="false" />
+    </list>
+    <list id="f3985a9a-ffee-4349-9287-021f79a7f1ba" name="trash" comment="">
+      <change beforePath="$PROJECT_DIR$/.idea/workspace.xml" beforeDir="false" afterPath="$PROJECT_DIR$/.idea/workspace.xml" afterDir="false" />
+    </list>
+    <option name="SHOW_DIALOG" value="false" />
+    <option name="HIGHLIGHT_CONFLICTS" value="true" />
+    <option name="HIGHLIGHT_NON_ACTIVE_CHANGELIST" value="false" />
+    <option name="LAST_RESOLUTION" value="IGNORE" />
+  </component>
+  <component name="EmbeddingIndexingInfo">
+    <option name="cachedIndexableFilesCount" value="2205" />
+  </component>
+  <component name="ExternalProjectsData">
+    <projectState path="$PROJECT_DIR$">
+      <ProjectState />
+    </projectState>
+  </component>
+  <component name="ExternalProjectsManager">
+    <system id="GRADLE">
+      <state>
+        <task path="$PROJECT_DIR$">
+          <activation />
+        </task>
+        <projects_view>
+          <tree_state>
+            <expand>
+              <path>
+                <item name="" type="6a2764b6:ExternalProjectsStructure$RootNode" />
+                <item name="simulator-core" type="f1a62948:ProjectNode" />
+              </path>
+              <path>
+                <item name="" type="6a2764b6:ExternalProjectsStructure$RootNode" />
+                <item name="simulator-core" type="f1a62948:ProjectNode" />
+                <item name="Tasks" type="e4a08cd1:TasksNode" />
+              </path>
+              <path>
+                <item name="" type="6a2764b6:ExternalProjectsStructure$RootNode" />
+                <item name="simulator-core" type="f1a62948:ProjectNode" />
+                <item name="Tasks" type="e4a08cd1:TasksNode" />
+                <item name="publishing" type="c8890929:TasksNode$1" />
+              </path>
+              <path>
+                <item name="" type="6a2764b6:ExternalProjectsStructure$RootNode" />
+                <item name="simulator-core" type="f1a62948:ProjectNode" />
+                <item name="bot-service" type="2d1252cf:ModuleNode" />
+              </path>
+              <path>
+                <item name="" type="6a2764b6:ExternalProjectsStructure$RootNode" />
+                <item name="simulator-core" type="f1a62948:ProjectNode" />
+                <item name="bot-service" type="2d1252cf:ModuleNode" />
+                <item name="Tasks" type="e4a08cd1:TasksNode" />
+              </path>
+              <path>
+                <item name="" type="6a2764b6:ExternalProjectsStructure$RootNode" />
+                <item name="simulator-core" type="f1a62948:ProjectNode" />
+                <item name="bot-service" type="2d1252cf:ModuleNode" />
+                <item name="Tasks" type="e4a08cd1:TasksNode" />
+                <item name="deployment" type="c8890929:TasksNode$1" />
+              </path>
+              <path>
+                <item name="" type="6a2764b6:ExternalProjectsStructure$RootNode" />
+                <item name="simulator-core" type="f1a62948:ProjectNode" />
+                <item name="commons" type="2d1252cf:ModuleNode" />
+              </path>
+              <path>
+                <item name="" type="6a2764b6:ExternalProjectsStructure$RootNode" />
+                <item name="simulator-core" type="f1a62948:ProjectNode" />
+                <item name="commons" type="2d1252cf:ModuleNode" />
+                <item name="Tasks" type="e4a08cd1:TasksNode" />
+              </path>
+              <path>
+                <item name="" type="6a2764b6:ExternalProjectsStructure$RootNode" />
+                <item name="simulator-core" type="f1a62948:ProjectNode" />
+                <item name="commons" type="2d1252cf:ModuleNode" />
+                <item name="Tasks" type="e4a08cd1:TasksNode" />
+                <item name="other" type="c8890929:TasksNode$1" />
+              </path>
+              <path>
+                <item name="" type="6a2764b6:ExternalProjectsStructure$RootNode" />
+                <item name="simulator-core" type="f1a62948:ProjectNode" />
+                <item name="event-plugin" type="2d1252cf:ModuleNode" />
+              </path>
+              <path>
+                <item name="" type="6a2764b6:ExternalProjectsStructure$RootNode" />
+                <item name="simulator-core" type="f1a62948:ProjectNode" />
+                <item name="event-plugin" type="2d1252cf:ModuleNode" />
+                <item name="Tasks" type="e4a08cd1:TasksNode" />
+              </path>
+              <path>
+                <item name="" type="6a2764b6:ExternalProjectsStructure$RootNode" />
+                <item name="simulator-core" type="f1a62948:ProjectNode" />
+                <item name="event-plugin" type="2d1252cf:ModuleNode" />
+                <item name="Tasks" type="e4a08cd1:TasksNode" />
+                <item name="publishing" type="c8890929:TasksNode$1" />
+              </path>
+              <path>
+                <item name="" type="6a2764b6:ExternalProjectsStructure$RootNode" />
+                <item name="simulator-core" type="f1a62948:ProjectNode" />
+                <item name="event-service" type="2d1252cf:ModuleNode" />
+              </path>
+              <path>
+                <item name="" type="6a2764b6:ExternalProjectsStructure$RootNode" />
+                <item name="simulator-core" type="f1a62948:ProjectNode" />
+                <item name="event-service" type="2d1252cf:ModuleNode" />
+                <item name="Tasks" type="e4a08cd1:TasksNode" />
+              </path>
+              <path>
+                <item name="" type="6a2764b6:ExternalProjectsStructure$RootNode" />
+                <item name="simulator-core" type="f1a62948:ProjectNode" />
+                <item name="event-service" type="2d1252cf:ModuleNode" />
+                <item name="Tasks" type="e4a08cd1:TasksNode" />
+                <item name="build" type="c8890929:TasksNode$1" />
+              </path>
+              <path>
+                <item name="" type="6a2764b6:ExternalProjectsStructure$RootNode" />
+                <item name="simulator-core" type="f1a62948:ProjectNode" />
+                <item name="event-service" type="2d1252cf:ModuleNode" />
+                <item name="Tasks" type="e4a08cd1:TasksNode" />
+                <item name="deployment" type="c8890929:TasksNode$1" />
+              </path>
+            </expand>
+            <select />
+          </tree_state>
+        </projects_view>
+      </state>
+    </system>
+  </component>
+  <component name="FileTemplateManagerImpl">
+    <option name="RECENT_TEMPLATES">
+      <list>
+        <option value="Exception" />
+        <option value="Dockerfile" />
+        <option value="Enum" />
+        <option value="Interface" />
+        <option value="Class" />
+      </list>
+    </option>
+  </component>
+  <component name="Git.Settings">
+    <option name="RECENT_BRANCH_BY_REPOSITORY">
+      <map>
+        <entry key="$PROJECT_DIR$" value="1.0.0-SNAPSHOT" />
+      </map>
+    </option>
+    <option name="RECENT_GIT_ROOT_PATH" value="$PROJECT_DIR$" />
+  </component>
+  <component name="GitLabMergeRequestFiltersHistory">{
+  &quot;lastFilter&quot;: {
+    &quot;state&quot;: &quot;OPENED&quot;,
+    &quot;assignee&quot;: {
+      &quot;type&quot;: &quot;org.jetbrains.plugins.gitlab.mergerequest.ui.filters.GitLabMergeRequestsFiltersValue.MergeRequestsMemberFilterValue.MergeRequestsAssigneeFilterValue&quot;,
+      &quot;username&quot;: &quot;matswuuu&quot;,
+      &quot;fullname&quot;: &quot;matswuuu&quot;
+    }
+  }
+}</component>
+  <component name="GitLabMergeRequestsSettings">{
+  &quot;selectedUrlAndAccountId&quot;: {
+    &quot;first&quot;: &quot;git@gitlab.com:matswuuu_cristalix/simulators/core&quot;,
+    &quot;second&quot;: &quot;662be6fb-d093-448e-a8a8-aa12ca445076&quot;
+  }
+}</component>
+  <component name="HighlightingSettingsPerFile">
+    <setting file="jar://$USER_HOME$/.gradle/caches/modules-2/files-2.1/gg.cristalix/diamondpaper/1.4.16/32c91d0de208bb7fba1a14e0da542ba24ad0d2d1/diamondpaper-1.4.16.jar!/org/bukkit/craftbukkit/v1_12_R1/potion/CraftPotionEffectType.class" root0="SKIP_INSPECTION" />
+    <setting file="jar://$USER_HOME$/.gradle/caches/modules-2/files-2.1/gg.cristalix/diamondpaper/1.4.16/32c91d0de208bb7fba1a14e0da542ba24ad0d2d1/diamondpaper-1.4.16.jar!/org/bukkit/potion/PotionEffect.class" root0="SKIP_INSPECTION" />
+    <setting file="jar://$USER_HOME$/.gradle/caches/modules-2/files-2.1/gg.cristalix/diamondpaper/1.4.16/32c91d0de208bb7fba1a14e0da542ba24ad0d2d1/diamondpaper-1.4.16.jar!/org/bukkit/potion/PotionEffectType.class" root0="SKIP_INSPECTION" />
+    <setting file="jar://$USER_HOME$/.gradle/caches/modules-2/files-2.1/gg.cristalix/diamondpaper/1.4.16/32c91d0de208bb7fba1a14e0da542ba24ad0d2d1/diamondpaper-1.4.16.jar!/org/bukkit/potion/PotionEffectTypeWrapper.class" root0="SKIP_INSPECTION" />
+    <setting file="jar://$USER_HOME$/.gradle/caches/modules-2/files-2.1/ru.cristalix.core/bukkit-api/1.17.0/d9a2ffc1da68e6aa1b0d25ef6271402f3d711b53/bukkit-api-1.17.0.jar!/ru/cristalix/core/BukkitCorePlugin.class" root0="SKIP_INSPECTION" />
+    <setting file="jar://$USER_HOME$/.gradle/caches/modules-2/files-2.1/ru.cristalix.core/bukkit-api/1.17.0/d9a2ffc1da68e6aa1b0d25ef6271402f3d711b53/bukkit-api-1.17.0.jar!/ru/cristalix/core/multiarena/ArenaController.class" root0="SKIP_INSPECTION" />
+    <setting file="jar://$USER_HOME$/.gradle/caches/modules-2/files-2.1/ru.cristalix.core/bukkit-api/1.17.0/d9a2ffc1da68e6aa1b0d25ef6271402f3d711b53/bukkit-api-1.17.0.jar!/ru/cristalix/core/multiarena/IArenaController.class" root0="SKIP_INSPECTION" />
+    <setting file="jar://$USER_HOME$/.gradle/caches/modules-2/files-2.1/ru.cristalix.core/bukkit-api/1.17.0/d9a2ffc1da68e6aa1b0d25ef6271402f3d711b53/bukkit-api-1.17.0.jar!/ru/cristalix/core/multiarena/IMultiArenaService.class" root0="SKIP_INSPECTION" />
+    <setting file="jar://$USER_HOME$/.gradle/caches/modules-2/files-2.1/ru.cristalix.core/microservice/1.15.19/54f6f3ff9b44a64eace06fbf36e9f4e035828980/microservice-1.15.19.jar!/ru/cristalix/core/IPropertiesContainer.class" root0="SKIP_INSPECTION" />
+    <setting file="jar://$USER_HOME$/.gradle/caches/modules-2/files-2.1/ru.cristalix.core/microservice/1.15.19/54f6f3ff9b44a64eace06fbf36e9f4e035828980/microservice-1.15.19.jar!/ru/cristalix/core/IServerPlatform.class" root0="SKIP_INSPECTION" />
+    <setting file="jar://$USER_HOME$/.gradle/caches/modules-2/files-2.1/ru.cristalix.core/microservice/1.15.19/54f6f3ff9b44a64eace06fbf36e9f4e035828980/microservice-1.15.19.jar!/ru/cristalix/core/Result.class" root0="SKIP_INSPECTION" />
+    <setting file="jar://$USER_HOME$/.gradle/caches/modules-2/files-2.1/ru.cristalix.core/microservice/1.15.19/54f6f3ff9b44a64eace06fbf36e9f4e035828980/microservice-1.15.19.jar!/ru/cristalix/core/Task.class" root0="SKIP_INSPECTION" />
+    <setting file="jar://$USER_HOME$/.gradle/caches/modules-2/files-2.1/ru.cristalix.core/microservice/1.15.19/54f6f3ff9b44a64eace06fbf36e9f4e035828980/microservice-1.15.19.jar!/ru/cristalix/core/multiarena/ArenaCreator.class" root0="SKIP_INSPECTION" />
+    <setting file="jar://$USER_HOME$/.gradle/caches/modules-2/files-2.1/ru.cristalix.core/microservice/1.15.19/54f6f3ff9b44a64eace06fbf36e9f4e035828980/microservice-1.15.19.jar!/ru/cristalix/core/multiarena/ArenaInfo.class" root0="SKIP_INSPECTION" />
+    <setting file="jar://$USER_HOME$/.gradle/caches/modules-2/files-2.1/ru.cristalix.core/microservice/1.15.19/54f6f3ff9b44a64eace06fbf36e9f4e035828980/microservice-1.15.19.jar!/ru/cristalix/core/multiarena/IArenaController.class" root0="SKIP_INSPECTION" />
+    <setting file="jar://$USER_HOME$/.gradle/caches/modules-2/files-2.1/ru.cristalix.core/microservice/1.15.19/54f6f3ff9b44a64eace06fbf36e9f4e035828980/microservice-1.15.19.jar!/ru/cristalix/core/multiarena/IMultiArenaService.class" root0="SKIP_INSPECTION" />
+    <setting file="jar://$USER_HOME$/.gradle/caches/modules-2/files-2.1/ru.cristalix.core/microservice/1.15.19/54f6f3ff9b44a64eace06fbf36e9f4e035828980/microservice-1.15.19.jar!/ru/cristalix/core/multiarena/MultiArenaService.class" root0="SKIP_INSPECTION" />
+    <setting file="jar://$USER_HOME$/.gradle/caches/modules-2/files-2.1/ru.cristalix.core/microservice/1.15.19/54f6f3ff9b44a64eace06fbf36e9f4e035828980/microservice-1.15.19.jar!/ru/cristalix/core/multiarena/serializer/QueueJoinResultSerializer.class" root0="SKIP_INSPECTION" />
+    <setting file="jar://$USER_HOME$/.jdks/corretto-1.8.0_502/src.zip!/java/lang/ref/WeakReference.java" root0="SKIP_INSPECTION" />
+  </component>
+  <component name="KmpPackageLockUpdaterData">{
+  &quot;jsModulesKotlinGradlePluginVersion&quot;: {},
+  &quot;wasmModulesKotlinGradlePluginVersion&quot;: {}
+}</component>
+  <component name="KmpPackageLockUpdaterState">{
+  &quot;jsModulesKotlinGradlePluginVersion&quot;: {},
+  &quot;wasmModulesKotlinGradlePluginVersion&quot;: {}
+}</component>
+  <component name="KmpTeamCityOnboarding">
+    <option name="pushedToEmptyRemote" value="true" />
+  </component>
+  <component name="LineStatusTrackerManager">
+    <file path="$PROJECT_DIR$/.idea/workspace.xml">
+      <ranges>
+        <range start1="8" end1="15" start2="8" end2="8" changelist="f0f91ab7-0e0e-4385-aa6f-10466cc5d64a" />
+        <range start1="212" end1="227" start2="205" end2="214" changelist="f0f91ab7-0e0e-4385-aa6f-10466cc5d64a" />
+        <range start1="236" end1="253" start2="223" end2="240" changelist="f3985a9a-ffee-4349-9287-021f79a7f1ba" />
+        <range start1="255" end1="272" start2="242" end2="259" changelist="f3985a9a-ffee-4349-9287-021f79a7f1ba" />
+        <range start1="274" end1="291" start2="261" end2="278" changelist="f3985a9a-ffee-4349-9287-021f79a7f1ba" />
+        <range start1="305" end1="369" start2="292" end2="356" changelist="f3985a9a-ffee-4349-9287-021f79a7f1ba" />
+        <range start1="370" end1="371" start2="357" end2="358" changelist="f3985a9a-ffee-4349-9287-021f79a7f1ba" />
+        <range start1="387" end1="387" start2="374" end2="375" changelist="f3985a9a-ffee-4349-9287-021f79a7f1ba" />
+        <range start1="391" end1="392" start2="379" end2="379" changelist="f3985a9a-ffee-4349-9287-021f79a7f1ba" />
+      </ranges>
+    </file>
+  </component>
+  <component name="McpProjectServerCommands">
+    <commands />
+    <urls />
+  </component>
+  <component name="NextEditCompletionFeaturesState">
+    <decayedCancelled>
+      <entry key="MS100" value="0.0" />
+      <entry key="MS500" value="0.0" />
+      <entry key="S2" value="1.02019601346903E-114" />
+      <entry key="S5" value="2.9595179931913028E-46" />
+      <entry key="S10" value="2.865180409174802E-23" />
+      <entry key="S30" value="9.763747305566874E-8" />
+      <entry key="S60" value="9.855433141010134E-4" />
+      <entry key="M2" value="0.12261724987055266" />
+      <entry key="M5" value="2.790044659513409" />
+      <entry key="M10" value="8.642473322900422" />
+      <entry key="M15" value="13.017773803170929" />
+      <entry key="M30" value="21.192603566408952" />
+      <entry key="H1" value="29.143601062022036" />
+      <entry key="H2" value="35.31304940519134" />
+      <entry key="H4" value="39.33002114348742" />
+      <entry key="D1" value="137.37053988518625" />
+      <entry key="W1" value="2843.4264176826214" />
+    </decayedCancelled>
+    <decayedSelected>
+      <entry key="MS100" value="1.0252075549756914" />
+      <entry key="MS500" value="1.4789676091113482" />
+      <entry key="S2" value="1.8319103665814844" />
+      <entry key="S5" value="1.9290318741585328" />
+      <entry key="S10" value="1.963862995533355" />
+      <entry key="S30" value="1.987806603860077" />
+      <entry key="S60" value="1.9966386698923786" />
+      <entry key="M2" value="2.2937930199264516" />
+      <entry key="M5" value="8.490089124797883" />
+      <entry key="M10" value="22.317813160718476" />
+      <entry key="M15" value="32.6036292061586" />
+      <entry key="M30" value="50.66961462099531" />
+      <entry key="H1" value="66.64134120867675" />
+      <entry key="H2" value="78.28915668309749" />
+      <entry key="H4" value="85.54391464193272" />
+      <entry key="D1" value="194.85395807624556" />
+      <entry key="W1" value="3995.0656208613937" />
+    </decayedSelected>
+    <decayedShown>
+      <entry key="MS100" value="0.1097853258667597" />
+      <entry key="MS500" value="0.8263765857833166" />
+      <entry key="S2" value="1.5500780282803737" />
+      <entry key="S5" value="1.8009075835725674" />
+      <entry key="S10" value="1.8969167739245225" />
+      <entry key="S30" value="1.9648177409955074" />
+      <entry key="S60" value="1.9860137629382812" />
+      <entry key="M2" value="2.4088892797989887" />
+      <entry key="M5" value="11.262958878685629" />
+      <entry key="M10" value="30.936376968945734" />
+      <entry key="M15" value="45.59790599803305" />
+      <entry key="M30" value="71.8436042903661" />
+      <entry key="H1" value="95.77241755707082" />
+      <entry key="H2" value="113.5947225836058" />
+      <entry key="H4" value="124.86980514756752" />
+      <entry key="D1" value="332.22255023841615" />
+      <entry key="W1" value="6838.485954712884" />
+    </decayedShown>
+  </component>
+  <component name="ProblemsViewState">
+    <option name="selectedTabId" value="CurrentFile" />
+  </component>
+  <component name="ProjectColorInfo">{
+  &quot;associatedIndex&quot;: 0,
+  &quot;fromUser&quot;: false
+}</component>
+  <component name="ProjectId" id="3EnqvF3bUkGu9dIXszD2iHD8mjQ" />
+  <component name="ProjectViewState">
+    <option name="hideEmptyMiddlePackages" value="true" />
+    <option name="showLibraryContents" value="true" />
+  </component>
+  <component name="PropertiesComponent"><![CDATA[{
+  "keyToString": {
+    "CidrDebugProfileConversion": "true",
+    "CidrDebugProfileConversion262": "true",
+    "Git.Working.Tree.Tab.closed.by.user": "closed",
+    "Gradle.Build simulator-core.executor": "Run",
+    "Gradle.Load Gradle Dependencies.executor": "Run",
+    "Gradle.NumberUtilsDiscountedPriceTest.executor": "Run",
+    "Gradle.WhitelistListenerTest.executor": "Run",
+    "Gradle.simulator-core [:commons:jmh].executor": "Run",
+    "Gradle.simulator-core [:event-plugin:publish].executor": "Run",
+    "Gradle.simulator-core [:event-service:jar].executor": "Run",
+    "Gradle.simulator-core [:event-service:shadowJar].executor": "Run",
+    "Gradle.simulator-core [:event-service:uploadToDev].executor": "Run",
+    "Gradle.simulator-core [publishAllPublicationsToC7x-releasesRepository].executor": "Run",
+    "Gradle.simulator-core [publishAllPublicationsToCristalixRepository].executor": "Run",
+    "Gradle.simulator-core [publishAllPublicationsToMavenLocalRepository].executor": "Run",
+    "Gradle.simulator-core [publishModulesToMavenLocal].executor": "Run",
+    "Gradle.simulator-core [publishModules].executor": "Run",
+    "Gradle.simulator-core [publishProjectPublicationToC7x-releasesRepository].executor": "Run",
+    "Gradle.simulator-core [publish].executor": "Run",
+    "JUnit.Whole project (1).executor": "Run",
+    "JUnit.Whole project.executor": "Run",
+    "JUnit.dev.matswuuu.simulator.world in simulator-core.plugin.main.executor": "Debug",
+    "ModuleVcsDetector.initialDetectionPerformed": "true",
+    "NIXITCH_NIXPKGS_CONFIG": "/etc/nix/nixpkgs-config.nix",
+    "NIXITCH_NIX_CONF_DIR": "",
+    "NIXITCH_NIX_OTHER_STORES": "",
+    "NIXITCH_NIX_PATH": "nixpkgs=flake:nixpkgs:/nix/var/nix/profiles/per-user/root/channels",
+    "NIXITCH_NIX_PROFILES": "/run/current-system/sw /nix/var/nix/profiles/default /etc/profiles/per-user/matswuuu /home/matswuuu/.local/state/nix/profile /nix/profile /home/matswuuu/.nix-profile /var/lib/flatpak/exports /home/matswuuu/.local/share/flatpak/exports",
+    "NIXITCH_NIX_REMOTE": "",
+    "NIXITCH_NIX_USER_PROFILE_DIR": "/nix/var/nix/profiles/per-user/matswuuu",
+    "RunOnceActivity.MCP Project settings loaded": "true",
+    "RunOnceActivity.ShowReadmeOnStart": "true",
+    "RunOnceActivity.TerminalTabsStorage.copyFrom.TerminalArrangementManager.252": "true",
+    "RunOnceActivity.cidr.known.project.marker": "true",
+    "RunOnceActivity.git.unshallow": "true",
+    "RunOnceActivity.readMode.enableVisualFormatting": "true",
+    "RunOnceActivity.typescript.service.memoryLimit.init": "true",
+    "SHELLCHECK.PATH": "/home/matswuuu/.local/share/JetBrains/IntelliJIdea2026.2/Shell Script/shellcheck",
+    "SearchEverywhere.PersistedScope.ClassSearchEverywhereContributor": "All Places",
+    "cidr.known.project.marker": "true",
+    "codeWithMe.voiceChat.enabledByDefault": "false",
+    "com.intellij.ml.llm.matterhorn.ej.ui.settings.DefaultModelSelectionForGA.v1": "true",
+    "git-widget-placeholder": "1.0.0-SNAPSHOT",
+    "gradle.sync.parallel.migration.suppressed": "false",
+    "junie.onboarding.icon.badge.shown": "true",
+    "kotlin-language-version-configured": "true",
+    "last_opened_file_path": "/home/matswuuu/IdeaProjects/cristalix/simulators/simulator-core/mod/src/main/java/dev/matswuuu/simulator",
+    "node.js.detected.package.eslint": "true",
+    "node.js.detected.package.jshint": "true",
+    "node.js.detected.package.tslint": "true",
+    "node.js.selected.package.eslint": "(autodetect)",
+    "node.js.selected.package.jshint": "",
+    "node.js.selected.package.tslint": "(autodetect)",
+    "nodejs_package_manager_path": "npm",
+    "onboarding.tips.debug.path": "/home/matswuuu/IdeaProjects/cristalix/simulators/simulator-core/queue-plugin/src/main/java/dev/matswuuu/simulator/Main.java",
+    "project.structure.last.edited": "SDKs",
+    "project.structure.proportion": "0.15",
+    "project.structure.side.proportion": "0.42015707",
+    "run.code.analysis.last.selected.profile": "pProject Default",
+    "settings.editor.selected.configurable": "preferences.pluginManager",
+    "to.speed.mode.migration.done": "true",
+    "vue.rearranger.settings.migration": "true"
+  }
+}]]></component>
+  <component name="RecentsManager">
+    <key name="CreateClassDialog.RecentsKey">
+      <recent name="dev.matswuuu.simulator.tutorial.hint.resolver" />
+      <recent name="dev.matswuuu.simulator.settings" />
+      <recent name="dev.matswuuu.simulator.battlepass.tooltip" />
+      <recent name="dev.matswuuu.simulator.guide.progress" />
+      <recent name="dev.matswuuu.simulator.guide.location" />
+    </key>
+    <key name="CopyFile.RECENT_KEYS">
+      <recent name="$PROJECT_DIR$/mod/src/main/java/dev/matswuuu/simulator" />
+      <recent name="$PROJECT_DIR$" />
+      <recent name="$PROJECT_DIR$/mod/src/main/java/dev/matswuuu/simulator/quest/hud" />
+      <recent name="$PROJECT_DIR$/event-plugin/src/main" />
+      <recent name="$PROJECT_DIR$/plugin/src/main/java/dev/matswuuu/simulator/whitelist" />
+    </key>
+    <key name="MoveClassesOrPackagesDialog.RECENTS_KEY">
+      <recent name="dev.matswuuu.simulator.tutorial.hint" />
+      <recent name="dev.matswuuu.simulator.tutorial.hint.resolver" />
+      <recent name="dev.matswuuu.simulator.tutorial" />
+      <recent name="dev.matswuuu.simulator.element.quantity" />
+      <recent name="dev.matswuuu.simulator.leaderboard.config" />
+    </key>
+    <key name="MoveInnerDialog.RECENTS_KEY">
+      <recent name="dev.matswuuu.simulator.vip" />
+    </key>
+    <key name="CopyClassDialog.RECENTS_KEY">
+      <recent name="dev.matswuuu.simulator.element" />
+      <recent name="dev.matswuuu.simulator.random" />
+      <recent name="dev.matswuuu.simulator.tutorial.handler" />
+      <recent name="dev.matswuuu.simulator.tutorial.hint" />
+      <recent name="dev.matswuuu.simulator.settings" />
+    </key>
+  </component>
+  <component name="RunManager" selected="Gradle.simulator-core [publishModulesToMavenLocal]">
+    <configuration name="simulator-core [:event-plugin:publish]" type="GradleRunConfiguration" factoryName="Gradle" temporary="true">
+      <ExternalSystemSettings>
+        <option name="executionName" />
+        <option name="externalProjectPath" value="$PROJECT_DIR$" />
+        <option name="externalSystemIdString" value="GRADLE" />
+        <option name="scriptParameters" />
+        <option name="taskDescriptions">
+          <list />
+        </option>
+        <option name="taskNames">
+          <list>
+            <option value=":event-plugin:publish" />
+          </list>
+        </option>
+        <option name="vmOptions" />
+      </ExternalSystemSettings>
+      <ExternalSystemDebugServerProcess>true</ExternalSystemDebugServerProcess>
+      <ExternalSystemReattachDebugProcess>true</ExternalSystemReattachDebugProcess>
+      <ExternalSystemDebugDisabled>false</ExternalSystemDebugDisabled>
+      <DebugAllEnabled>false</DebugAllEnabled>
+      <RunAsTest>false</RunAsTest>
+      <GradleProfilingDisabled>false</GradleProfilingDisabled>
+      <GradleCoverageDisabled>false</GradleCoverageDisabled>
+      <method v="2" />
+    </configuration>
+    <configuration name="simulator-core [publishAllPublicationsToMavenLocalRepository]" type="GradleRunConfiguration" factoryName="Gradle" temporary="true">
+      <ExternalSystemSettings>
+        <option name="executionName" />
+        <option name="externalProjectPath" value="$PROJECT_DIR$" />
+        <option name="externalSystemIdString" value="GRADLE" />
+        <option name="scriptParameters" />
+        <option name="taskDescriptions">
+          <list />
+        </option>
+        <option name="taskNames">
+          <list>
+            <option value="publishAllPublicationsToMavenLocalRepository" />
+          </list>
+        </option>
+        <option name="vmOptions" />
+      </ExternalSystemSettings>
+      <ExternalSystemDebugServerProcess>true</ExternalSystemDebugServerProcess>
+      <ExternalSystemReattachDebugProcess>true</ExternalSystemReattachDebugProcess>
+      <ExternalSystemDebugDisabled>false</ExternalSystemDebugDisabled>
+      <DebugAllEnabled>false</DebugAllEnabled>
+      <RunAsTest>false</RunAsTest>
+      <GradleProfilingDisabled>false</GradleProfilingDisabled>
+      <GradleCoverageDisabled>false</GradleCoverageDisabled>
+      <method v="2" />
+    </configuration>
+    <configuration name="simulator-core [publishModulesToMavenLocal]" type="GradleRunConfiguration" factoryName="Gradle" temporary="true">
+      <ExternalSystemSettings>
+        <option name="executionName" />
+        <option name="externalProjectPath" value="$PROJECT_DIR$" />
+        <option name="externalSystemIdString" value="GRADLE" />
+        <option name="scriptParameters" />
+        <option name="taskDescriptions">
+          <list />
+        </option>
+        <option name="taskNames">
+          <list>
+            <option value="publishModulesToMavenLocal" />
+          </list>
+        </option>
+        <option name="vmOptions" />
+      </ExternalSystemSettings>
+      <ExternalSystemDebugServerProcess>true</ExternalSystemDebugServerProcess>
+      <ExternalSystemReattachDebugProcess>true</ExternalSystemReattachDebugProcess>
+      <ExternalSystemDebugDisabled>false</ExternalSystemDebugDisabled>
+      <DebugAllEnabled>false</DebugAllEnabled>
+      <RunAsTest>false</RunAsTest>
+      <GradleProfilingDisabled>false</GradleProfilingDisabled>
+      <GradleCoverageDisabled>false</GradleCoverageDisabled>
+      <method v="2" />
+    </configuration>
+    <configuration name="simulator-core [publishModules]" type="GradleRunConfiguration" factoryName="Gradle" temporary="true">
+      <ExternalSystemSettings>
+        <option name="executionName" />
+        <option name="externalProjectPath" value="$PROJECT_DIR$" />
+        <option name="externalSystemIdString" value="GRADLE" />
+        <option name="scriptParameters" />
+        <option name="taskDescriptions">
+          <list />
+        </option>
+        <option name="taskNames">
+          <list>
+            <option value="publishModules" />
+          </list>
+        </option>
+        <option name="vmOptions" />
+      </ExternalSystemSettings>
+      <ExternalSystemDebugServerProcess>true</ExternalSystemDebugServerProcess>
+      <ExternalSystemReattachDebugProcess>true</ExternalSystemReattachDebugProcess>
+      <ExternalSystemDebugDisabled>false</ExternalSystemDebugDisabled>
+      <DebugAllEnabled>false</DebugAllEnabled>
+      <RunAsTest>false</RunAsTest>
+      <GradleProfilingDisabled>false</GradleProfilingDisabled>
+      <GradleCoverageDisabled>false</GradleCoverageDisabled>
+      <method v="2" />
+    </configuration>
+    <configuration name="simulator-core [publish]" type="GradleRunConfiguration" factoryName="Gradle" temporary="true">
+      <ExternalSystemSettings>
+        <option name="executionName" />
+        <option name="externalProjectPath" value="$PROJECT_DIR$" />
+        <option name="externalSystemIdString" value="GRADLE" />
+        <option name="scriptParameters" />
+        <option name="taskDescriptions">
+          <list />
+        </option>
+        <option name="taskNames">
+          <list>
+            <option value="publish" />
+          </list>
+        </option>
+        <option name="vmOptions" />
+      </ExternalSystemSettings>
+      <ExternalSystemDebugServerProcess>true</ExternalSystemDebugServerProcess>
+      <ExternalSystemReattachDebugProcess>true</ExternalSystemReattachDebugProcess>
+      <ExternalSystemDebugDisabled>false</ExternalSystemDebugDisabled>
+      <DebugAllEnabled>false</DebugAllEnabled>
+      <RunAsTest>false</RunAsTest>
+      <GradleProfilingDisabled>false</GradleProfilingDisabled>
+      <GradleCoverageDisabled>false</GradleCoverageDisabled>
+      <method v="2" />
+    </configuration>
+    <recent_temporary>
+      <list>
+        <item itemvalue="Gradle.simulator-core [publishModulesToMavenLocal]" />
+        <item itemvalue="Gradle.simulator-core [publishModules]" />
+        <item itemvalue="Gradle.simulator-core [publishAllPublicationsToMavenLocalRepository]" />
+        <item itemvalue="Gradle.simulator-core [:event-plugin:publish]" />
+        <item itemvalue="Gradle.simulator-core [publish]" />
+      </list>
+    </recent_temporary>
+  </component>
+  <component name="SharedIndexes">
+    <attachedChunks>
+      <set>
+        <option value="bundled-jdk-30f59d01ecdd-ac68fc9d2b05-intellij.indexing.shared.core-IU-263.7307.200" />
+        <option value="bundled-js-predefined-d6986cc7102b-56aff7b04f6f-JavaScript-IU-263.7307.200" />
+      </set>
+    </attachedChunks>
+  </component>
+  <component name="TaskManager">
+    <task active="true" id="Default" summary="Default task">
+      <changelist id="f0f91ab7-0e0e-4385-aa6f-10466cc5d64a" name="Changes" comment="" />
+      <created>1780824911098</created>
+      <option name="number" value="Default" />
+      <option name="presentableId" value="Default" />
+      <updated>1780824911098</updated>
+      <workItem from="1780824912348" duration="5817000" />
+      <workItem from="1780890879568" duration="27601000" />
+      <workItem from="1780972909429" duration="26868000" />
+      <workItem from="1781044723325" duration="23778000" />
+      <workItem from="1781137151973" duration="28568000" />
+      <workItem from="1781168461178" duration="12092000" />
+      <workItem from="1781229192283" duration="10739000" />
+      <workItem from="1781264683180" duration="5488000" />
+      <workItem from="1781324172015" duration="27035000" />
+      <workItem from="1781362331840" duration="8099000" />
+      <workItem from="1781404986439" duration="24781000" />
+      <workItem from="1781493686350" duration="16255000" />
+      <workItem from="1781573361754" duration="22255000" />
+      <workItem from="1781674461545" duration="8121000" />
+      <workItem from="1781706668400" duration="9012000" />
+      <workItem from="1781760228564" duration="14522000" />
+      <workItem from="1781853781771" duration="16372000" />
+      <workItem from="1781900107804" duration="2199000" />
+      <workItem from="1781944965551" duration="5209000" />
+      <workItem from="1781953835532" duration="8563000" />
+      <workItem from="1782020976267" duration="16349000" />
+      <workItem from="1782093211956" duration="13022000" />
+      <workItem from="1782147577760" duration="10701000" />
+      <workItem from="1782192846493" duration="1933000" />
+      <workItem from="1782278898647" duration="8905000" />
+      <workItem from="1782378447546" duration="16000" />
+      <workItem from="1782379662872" duration="1887000" />
+      <workItem from="1782391114503" duration="3882000" />
+      <workItem from="1782423549460" duration="23526000" />
+      <workItem from="1782506639352" duration="7388000" />
+      <workItem from="1782847407708" duration="62000" />
+      <workItem from="1783207711270" duration="8360000" />
+      <workItem from="1783298502137" duration="18222000" />
+      <workItem from="1783371730119" duration="11606000" />
+      <workItem from="1783460132608" duration="2148000" />
+      <workItem from="1783482805547" duration="1695000" />
+      <workItem from="1783488968342" duration="4987000" />
+      <workItem from="1783516261789" duration="1797000" />
+      <workItem from="1783545158099" duration="599000" />
+      <workItem from="1783548491138" duration="599000" />
+      <workItem from="1783622879988" duration="599000" />
+      <workItem from="1783623975205" duration="16028000" />
+      <workItem from="1783716712548" duration="612000" />
+      <workItem from="1783722482542" duration="599000" />
+      <workItem from="1783726099829" duration="599000" />
+      <workItem from="1783890570982" duration="5596000" />
+      <workItem from="1784000559060" duration="16000" />
+      <workItem from="1784102802397" duration="558000" />
+      <workItem from="1784103371394" duration="13697000" />
+    </task>
+    <task id="LOCAL-00001" summary=".">
+      <option name="closed" value="true" />
+      <created>1781168280991</created>
+      <option name="number" value="00001" />
+      <option name="presentableId" value="LOCAL-00001" />
+      <option name="project" value="LOCAL" />
+      <updated>1781168280991</updated>
+    </task>
+    <task id="LOCAL-00002" summary=".">
+      <option name="closed" value="true" />
+      <created>1781362942717</created>
+      <option name="number" value="00002" />
+      <option name="presentableId" value="LOCAL-00002" />
+      <option name="project" value="LOCAL" />
+      <updated>1781362942717</updated>
+    </task>
+    <task id="LOCAL-00003" summary=".">
+      <option name="closed" value="true" />
+      <created>1781411257807</created>
+      <option name="number" value="00003" />
+      <option name="presentableId" value="LOCAL-00003" />
+      <option name="project" value="LOCAL" />
+      <updated>1781411257807</updated>
+    </task>
+    <task id="LOCAL-00004" summary=".">
+      <option name="closed" value="true" />
+      <created>1781636260324</created>
+      <option name="number" value="00004" />
+      <option name="presentableId" value="LOCAL-00004" />
+      <option name="project" value="LOCAL" />
+      <updated>1781636260324</updated>
+    </task>
+    <task id="LOCAL-00005" summary=".">
+      <option name="closed" value="true" />
+      <created>1781730685320</created>
+      <option name="number" value="00005" />
+      <option name="presentableId" value="LOCAL-00005" />
+      <option name="project" value="LOCAL" />
+      <updated>1781730685321</updated>
+    </task>
+    <task id="LOCAL-00006" summary=".">
+      <option name="closed" value="true" />
+      <created>1782038450899</created>
+      <option name="number" value="00006" />
+      <option name="presentableId" value="LOCAL-00006" />
+      <option name="project" value="LOCAL" />
+      <updated>1782038450899</updated>
+    </task>
+    <task id="LOCAL-00007" summary=".">
+      <option name="closed" value="true" />
+      <created>1782847421974</created>
+      <option name="number" value="00007" />
+      <option name="presentableId" value="LOCAL-00007" />
+      <option name="project" value="LOCAL" />
+      <updated>1782847421974</updated>
+    </task>
+    <option name="localTasksCounter" value="8" />
+    <servers />
+  </component>
+  <component name="TypeScriptGeneratedFilesManager">
+    <option name="version" value="3" />
+  </component>
+  <component name="Vcs.Log.Tabs.Properties">
+    <option name="TAB_STATES">
+      <map>
+        <entry key="MAIN">
+          <value>
+            <State />
+          </value>
+        </entry>
+      </map>
+    </option>
+  </component>
+  <component name="VcsManagerConfiguration">
+    <option name="CHECK_CODE_SMELLS_BEFORE_PROJECT_COMMIT" value="false" />
+    <MESSAGE value="fix duplicate field name in  SendBotNotificationPayload" />
+    <MESSAGE value="enhance gitlab ci cd" />
+    <MESSAGE value="fix gitlab ci cd" />
+    <MESSAGE value="agent rules" />
+    <MESSAGE value="add &quot;notification&quot; constant" />
+    <MESSAGE value="ported booster logic service from beeswarm" />
+    <MESSAGE value="booster plugin side" />
+    <MESSAGE value="change booster start command argument" />
+    <MESSAGE value="all existing booster commands are subcommands" />
+    <MESSAGE value="fix REALM_FORMATTER" />
+    <MESSAGE value="remove StatProvider from StatBoosterHandler when player leaves" />
+    <MESSAGE value="refactor chat" />
+    <MESSAGE value="refactor booster" />
+    <MESSAGE value="battlepass rewards" />
+    <MESSAGE value="quest graph" />
+    <MESSAGE value="EventDonateProcessor" />
+    <MESSAGE value="awakening" />
+    <MESSAGE value="global permissions" />
+    <MESSAGE value="version up" />
+    <MESSAGE value="queue plugin build" />
+    <MESSAGE value="reformat table" />
+    <MESSAGE value="battlepass reward" />
+    <MESSAGE value="immutable bignumber" />
+    <MESSAGE value="rp url purge" />
+    <MESSAGE value="." />
+    <option name="LAST_COMMIT_MESSAGE" value="." />
+    <option name="NON_MODAL_COMMIT_POSTPONE_SLOW_CHECKS" value="false" />
+  </component>
+  <component name="XDebuggerManager">
+    <breakpoint-manager>
+      <breakpoints>
+        <line-breakpoint enabled="true" type="java-line">
+          <url>file://$PROJECT_DIR$/plugin/src/main/java/dev/matswuuu/simulator/tutorial/hint/resolver/EntityHintTargetResolver.java</url>
+          <line>25</line>
+          <option name="timeStamp" value="1" />
+        </line-breakpoint>
+      </breakpoints>
+    </breakpoint-manager>
+  </component>
+  <component name="XSLT-Support.FileAssociations.UIState">
+    <expand />
+    <select />
+  </component>
+</project>

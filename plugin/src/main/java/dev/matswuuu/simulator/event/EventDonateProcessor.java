@@ -1,5 +1,6 @@
 package dev.matswuuu.simulator.event;
 
+import dev.matswuuu.simulator.i18n.SimulatorI18n;
 import dev.matswuuu.simulator.donate.DonateProcessor;
 import dev.matswuuu.simulator.donate.PurchaseData;
 import dev.matswuuu.simulator.donate.PurchaseStatus;
@@ -23,7 +24,7 @@ public class EventDonateProcessor implements DonateProcessor<SimulatorPlayer, Vo
     public PurchaseStatus canPurchase(SimulatorPlayer simulatorPlayer,
                                       PurchaseData<Void> purchaseData) {
         if (eventService.getActiveEvent(purchaseData.id()).isPresent()) {
-            return PurchaseStatus.denied("Событие уже запущено");
+            return PurchaseStatus.denied(SimulatorI18n.EVENT_ALREADY_RUNNING);
         }
         return PurchaseStatus.allowed();
     }

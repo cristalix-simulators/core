@@ -2,7 +2,7 @@ package dev.matswuuu.simulator.game.pet;
 
 import dev.matswuuu.simulator.awakening.AwakeningService;
 import dev.matswuuu.simulator.game.GameObjectFactory;
-import dev.matswuuu.simulator.game.pet.config.PetDefinition;
+import dev.matswuuu.simulator.pet.PetDefinition;
 import dev.matswuuu.simulator.number.BigNumber;
 import dev.matswuuu.simulator.pet.Pet;
 import dev.matswuuu.simulator.player.SimulatorPlayer;

@@ -17,6 +17,7 @@ import dev.matswuuu.simulator.game.resource.config.GameResourceConfig;
 import dev.matswuuu.simulator.game.resource.config.GameResourceDefinition;
 import dev.matswuuu.simulator.guide.GuideService;
 import dev.matswuuu.simulator.leaderboard.LeaderboardService;
+import dev.matswuuu.simulator.rank.RankService;
 import dev.matswuuu.simulator.notification.GameNotificationService;
 import dev.matswuuu.simulator.notification.NotificationService;
 import dev.matswuuu.simulator.number.BigNumber;
@@ -73,6 +74,7 @@ public abstract class SimulatorPlayerInitializer<T extends SimulatorPlayer> {
     protected final VipService vipService;
     protected final ChatService chatService;
     protected final LeaderboardService leaderboardService;
+    protected final RankService rankService;
 
     protected SimulatorPlayerInitializer(String bindCategory,
                                          SimulatorWorldService worldService,
@@ -92,10 +94,12 @@ public abstract class SimulatorPlayerInitializer<T extends SimulatorPlayer> {
                                          BattlePassService battlePassService,
                                          QuestService questService,
                                          BoosterService boosterService,
-                                         RebirthService rebirthService, TalentService talentService,
+                                         RebirthService rebirthService,
+                                         TalentService talentService,
                                          VipService vipService,
                                          ChatService chatService,
-                                         LeaderboardService leaderboardService) {
+                                         LeaderboardService leaderboardService,
+                                         RankService rankService) {
         this.bindCategory = bindCategory;
         this.worldService = worldService;
         this.playerService = playerService;
@@ -119,6 +123,7 @@ public abstract class SimulatorPlayerInitializer<T extends SimulatorPlayer> {
         this.vipService = vipService;
         this.chatService = chatService;
         this.leaderboardService = leaderboardService;
+        this.rankService = rankService;
     }
 
     public void addKeyBindings(KeyBinding... keyBindings) {
@@ -154,6 +159,7 @@ public abstract class SimulatorPlayerInitializer<T extends SimulatorPlayer> {
 
         rebirthService.restoreRewards(simulatorPlayer);
         talentService.registerStatProvider(simulatorPlayer);
+        rankService.registerStatProvider(simulatorPlayer);
 
         battlePassService.resetPlayerQuests(simulatorPlayer);
         questService.normalizeQuests(simulatorPlayer);
@@ -162,8 +168,7 @@ public abstract class SimulatorPlayerInitializer<T extends SimulatorPlayer> {
 
     public void initializePlayer(T simulatorPlayer) {
         Player player = simulatorPlayer.getPlayer();
-        player.setHealth(player.getAttribute(Attribute.GENERIC_MAX_HEALTH).getValue());
-        player.setFoodLevel(20);
+        playerService.initializeBaseStats(simulatorPlayer);
         player.setGameMode(GameMode.ADVENTURE);
 
         EntityPlayer entityPlayer = PlayerUtils.getPlayer(player);
@@ -189,7 +194,8 @@ public abstract class SimulatorPlayerInitializer<T extends SimulatorPlayer> {
     }
 
     public void initializeMods(T simulatorPlayer) {
-        simulatorPlayer.setModsLoaded(true);
+        if (!simulatorPlayer.isModsLoaded()) return;
+
         visualObjectService.refreshVisualObjects(simulatorPlayer);
         settingsService.applySettings(simulatorPlayer, simulatorPlayer.getSettings());
         notificationService.sendPending(simulatorPlayer);
@@ -202,6 +208,7 @@ public abstract class SimulatorPlayerInitializer<T extends SimulatorPlayer> {
                 .ifPresent(handler -> handler.invalidateProvider(simulatorPlayer));
         boosterService.getBoosterHandler(LocalStatBoosterHandler.class)
                 .ifPresent(handler -> handler.invalidateProvider(simulatorPlayer));
+        guideService.removePlayer(simulatorPlayer);
         simulatorPlayer.setLastJoinTime(System.currentTimeMillis());
     }
 

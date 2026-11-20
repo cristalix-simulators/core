@@ -1,5 +1,6 @@
 package dev.matswuuu.simulator.vip.command;
 
+import dev.matswuuu.simulator.i18n.SimulatorI18n;
 import dev.matswuuu.simulator.notification.NotificationService;
 import dev.matswuuu.simulator.player.SimulatorPlayer;
 import dev.matswuuu.simulator.util.CommandUtils;
@@ -36,7 +37,7 @@ public class SwitchRealmVipCommand extends BukkitCommand {
         Player player = execution.getSender().getPlayer();
         SimulatorPlayer simulatorPlayer = player.getBungeePlayer();
         if (!simulatorPlayer.isVip()) {
-            NotificationService.fail(simulatorPlayer, "§cУ вас нет VIP-подписки!");
+            NotificationService.fail(simulatorPlayer, SimulatorI18n.VIP_REALM_NO_SUBSCRIPTION);
             return;
         }
 
@@ -46,7 +47,7 @@ public class SwitchRealmVipCommand extends BukkitCommand {
 
         RealmInfo realmInfo = realmService.getRealmById(targetRealm);
         if (realmInfo == null) {
-            NotificationService.fail(simulatorPlayer, "§cРеалм с ID %s не найден!".formatted(targetId));
+            NotificationService.fail(simulatorPlayer, SimulatorI18n.VIP_REALM_NOT_FOUND, targetId);
             return;
         }
 

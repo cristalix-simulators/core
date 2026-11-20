@@ -1,6 +1,7 @@
 package dev.matswuuu.simulator.quest.hud;
 
 import dev.matswuuu.simulator.element.menu.AbstractMenu;
+import dev.matswuuu.simulator.i18n.SimulatorI18n;
 import dev.matswuuu.simulator.quest.payload.QuestHudPayload;
 import dev.xdark.clientapi.render.font.Font;
 import gg.cristalix.enginex.element.Container;
@@ -21,9 +22,9 @@ public class QuestHudElement extends VerticalLayout {
     private static final String COLLAPSE_GLYPH = "\uE0DB";
     private static final String EXPAND_GLYPH = "\uE40D";
     private static final String UNPIN_GLYPH = "\uE0EC";
-    private static final String COLLAPSE_TOOLTIP = "Скрыть требования";
-    private static final String EXPAND_TOOLTIP = "Показать требования";
-    private static final String UNPIN_TOOLTIP = "Открепить задание";
+    private static final String COLLAPSE_TOOLTIP = SimulatorI18n.of(SimulatorI18n.QUEST_TOOLTIP_COLLAPSE);
+    private static final String EXPAND_TOOLTIP = SimulatorI18n.of(SimulatorI18n.QUEST_TOOLTIP_EXPAND);
+    private static final String UNPIN_TOOLTIP = SimulatorI18n.of(SimulatorI18n.QUEST_TOOLTIP_UNPIN);
 
     private final List<QuestHudRequirementElement> requirementElements;
 

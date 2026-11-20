@@ -25,6 +25,7 @@ import gg.cristalix.enginex.math.V3;
 
 import java.util.ArrayList;
 import java.util.List;
+import java.util.function.Predicate;
 
 public class GlossaryPage extends Container {
 
@@ -34,6 +35,7 @@ public class GlossaryPage extends Container {
     private CompoundDisplay display;
     private RarityHighlight rarityHighlight;
     private StatsLayout statsLayout;
+    protected VerticalScrollView<VerticalLayout> rightScroll;
 
     private final String pageId;
     private int totalCount;
@@ -42,6 +44,7 @@ public class GlossaryPage extends Container {
     private int requestGeneration;
     private boolean initialized;
     private boolean autoSelect;
+    private String initialSelection;
     private GlossaryPreviewElement selectedElement;
 
     public GlossaryPage(String pageId) {
@@ -55,6 +58,41 @@ public class GlossaryPage extends Container {
 
         setSize(new V3(1244, 522));
         addChild(layout);
+    }
+
+    protected boolean isRarityHighlightEnabled() {
+        return true;
+    }
+
+    protected GlossaryMenuPayload createRequest() {
+        return new GlossaryMenuPayload();
+    }
+
+    protected Class<? extends GlossaryMenuPayload> responseType() {
+        return GlossaryMenuPayload.class;
+    }
+
+    protected String requestChannel() {
+        return GlossaryMenuPayload.REQUEST_GLOSSARY_MENU;
+    }
+
+    protected String responseChannel() {
+        return GlossaryMenuPayload.RESPONSE_GLOSSARY_MENU;
+    }
+
+    protected List<ObjectData> extractObjects(GlossaryMenuPayload response) {
+        return response.getObjects();
+    }
+
+    protected void onSelect(ObjectData objectData) {
+    }
+
+    /**
+     * Name of the object that {@link #loadInitial()} selects instead of the first available one.
+     * More batches are loaded until it is found; if it never is, the first available is selected.
+     */
+    public void setInitialSelection(String name) {
+        this.initialSelection = name;
     }
 
     public void loadInitial() {
@@ -108,6 +146,8 @@ public class GlossaryPage extends Container {
                 .setSize(new V3(766, 250))
                 .addChild(nameLayout, display);
 
+        rarityHighlight.getImage().setEnabled(isRarityHighlightEnabled());
+
         this.statsLayout = new StatsLayout(){
             @Override
             protected AbstractElement<?> getEntry(StatRange<?> stat) {
@@ -118,12 +158,12 @@ public class GlossaryPage extends Container {
                 .setInset(14)
                 .setColor(AbstractMenu.BACKGROUND_COLOR);
 
-        VerticalScrollView<VerticalLayout> scroll = new VerticalScrollView<>(VerticalLayout.class)
+        this.rightScroll = new VerticalScrollView<>(VerticalLayout.class)
                 .setSize(new V3(766, 552))
                 .addChild(rarityHighlight, statsLayout);
-        scroll.getBar().setEnabled(false);
+        rightScroll.getBar().setEnabled(false);
 
-        return scroll;
+        return rightScroll;
     }
 
     private boolean hasMoreData() {
@@ -133,15 +173,15 @@ public class GlossaryPage extends Container {
     private void load(int offset) {
         previewScroll.prepareLoading();
         int generation = requestGeneration;
-        GlossaryMenuPayload request = new GlossaryMenuPayload();
+        GlossaryMenuPayload request = createRequest();
         request.setCategory(pageId);
         request.setOffset(offset);
 
         MessageService.get().sendAndAwait(
-                GlossaryMenuPayload.REQUEST_GLOSSARY_MENU,
+                requestChannel(),
                 request,
-                GlossaryMenuPayload.RESPONSE_GLOSSARY_MENU,
-                GlossaryMenuPayload.class
+                responseChannel(),
+                responseType()
         ).whenComplete((response, throwable) -> {
             if (generation != requestGeneration) {
                 return;
@@ -160,18 +200,23 @@ public class GlossaryPage extends Container {
             }
 
             totalCount = newTotal;
-            List<ObjectData> batch = response.getObjects();
+            List<ObjectData> batch = extractObjects(response);
             if (batch != null) {
                 objects.addAll(batch);
             }
             renderItems();
 
             if (autoSelect) {
-                if (trySelectFirstAvailable()) {
+                if (trySelectInitial()) {
                     autoSelect = false;
+                    initialSelection = null;
                 } else if (hasMoreData() && batch != null && !batch.isEmpty()) {
                     load(objects.size());
                 } else {
+                    if (initialSelection != null) {
+                        initialSelection = null;
+                        trySelectFirstAvailable();
+                    }
                     autoSelect = false;
                 }
             }
@@ -190,9 +235,21 @@ public class GlossaryPage extends Container {
         updateState();
     }
 
+    private boolean trySelectInitial() {
+        if (initialSelection == null) {
+            return trySelectFirstAvailable();
+        }
+        return trySelect(objectData -> initialSelection.equals(objectData.getName()));
+    }
+
     private boolean trySelectFirstAvailable() {
+        return trySelect(objectData -> true);
+    }
+
+    private boolean trySelect(Predicate<ObjectData> filter) {
         for (int i = 0; i < objects.size(); i++) {
-            if (objects.get(i).isAvailable()) {
+            ObjectData objectData = objects.get(i);
+            if (objectData.isAvailable() && filter.test(objectData)) {
                 select(previewElements.get(i));
                 return true;
             }
@@ -230,7 +287,7 @@ public class GlossaryPage extends Container {
                 .setOriginAndAlign(Relative.LEFT)
                 .apply(statRange.getTextDisplay());
         Text nameText = new Text(statRange.getDisplayName())
-                .setPos(new V3(display.getPosX() + display.getSizeX() + 14, 0))
+                .setPos(new V3(display.getPosX() + display.getSizeX() + 10, 0))
                 .setOriginAndAlign(Relative.LEFT);
         Text valueText = new Text(statRange.getDisplayValue())
                 .setPos(new V3(-14, 0))
@@ -267,6 +324,7 @@ public class GlossaryPage extends Container {
         }
 
         statsLayout.setStats(objectData.getStats());
+        onSelect(objectData);
     }
 
 }

@@ -3,6 +3,9 @@ package dev.matswuuu.simulator;
 import dev.matswuuu.config.ConfigSupplier;
 import dev.matswuuu.config.wada.world.LocationProvider;
 import dev.matswuuu.message.MessageService;
+import dev.matswuuu.simulator.achievement.AchievementRequirementContext;
+import dev.matswuuu.simulator.achievement.AchievementRequirementDelegateListener;
+import dev.matswuuu.simulator.achievement.AchievementService;
 import dev.matswuuu.message.MessageServiceImpl;
 import dev.matswuuu.message.queue.DeferredMessageHandler;
 import dev.matswuuu.message.queue.QueueInfo;
@@ -12,6 +15,7 @@ import dev.matswuuu.simulator.awakening.AwakeningProtectionCatalyst;
 import dev.matswuuu.simulator.awakening.AwakeningProtectionCatalystDonateProcessor;
 import dev.matswuuu.simulator.awakening.AwakeningProtectionCatalystFactory;
 import dev.matswuuu.simulator.awakening.AwakeningService;
+import dev.matswuuu.simulator.awakening.config.AwakeningMachine;
 import dev.matswuuu.simulator.awakening.listener.AwakeningItemsRequestListener;
 import dev.matswuuu.simulator.awakening.listener.AwakeningPurchaseListener;
 import dev.matswuuu.simulator.awakening.listener.PlayerFlexibleNpcInteractAwakeningEventListener;
@@ -26,6 +30,7 @@ import dev.matswuuu.simulator.battlepass.listener.BattlePassRewardEventListener;
 import dev.matswuuu.simulator.battlepass.listener.BattlePassSkipLevelEventListener;
 import dev.matswuuu.simulator.battlepass.listener.PlayerFlexibleNpcInteractBattlePassEventListener;
 import dev.matswuuu.simulator.battlepass.tooltip.GameObjectTooltipProvider;
+import dev.matswuuu.simulator.block.CancellableBlockListener;
 import dev.matswuuu.simulator.booster.BoosterDonateProcessor;
 import dev.matswuuu.simulator.booster.BoosterService;
 import dev.matswuuu.simulator.booster.command.BoosterCommand;
@@ -38,9 +43,11 @@ import dev.matswuuu.simulator.chat.listener.PlayerChatListener;
 import dev.matswuuu.simulator.config.ConfigModule;
 import dev.matswuuu.simulator.config.command.ReloadConfigCommand;
 import dev.matswuuu.simulator.core.realm.RealmInitializer;
+import dev.matswuuu.simulator.core.command.CommandListCommand;
 import dev.matswuuu.simulator.core.realm.command.BlockRealmCommand;
 import dev.matswuuu.simulator.donate.BundleDonateProcessor;
 import dev.matswuuu.simulator.donate.DonateService;
+import dev.matswuuu.simulator.donate.DonateTransactionService;
 import dev.matswuuu.simulator.donate.RezonitDonateProcessor;
 import dev.matswuuu.simulator.donate.SimulatorBalanceProvider;
 import dev.matswuuu.simulator.donate.customizer.DiscountDonateCustomizer;
@@ -87,11 +94,16 @@ import dev.matswuuu.simulator.guide.GuideMenu;
 import dev.matswuuu.simulator.guide.config.GuideConfig;
 import dev.matswuuu.simulator.guide.GuideRequirementContext;
 import dev.matswuuu.simulator.guide.GuideService;
+import dev.matswuuu.simulator.guide.GuideProgressService;
+import dev.matswuuu.simulator.guide.GuideRequirementCompletedListener;
+import dev.matswuuu.simulator.i18n.SimulatorI18n;
 import dev.matswuuu.simulator.guide.LocationRequirementStageHandler;
+import dev.matswuuu.simulator.guide.HintStageHandler;
 import dev.matswuuu.simulator.guide.TalkWithNpcStageHandler;
 import dev.matswuuu.simulator.guide.command.GuideCommand;
 import dev.matswuuu.simulator.guide.progress.GuideHudProgressView;
 import dev.matswuuu.simulator.notification.GameNotificationService;
+import dev.matswuuu.simulator.openstat.OpenStatStatisticsService;
 import dev.matswuuu.simulator.quest.QuestRequirementDelegateListener;
 import dev.matswuuu.simulator.rebirth.RebirthRequirementContext;
 import dev.matswuuu.simulator.requirement.RequirementContext;
@@ -100,6 +112,7 @@ import dev.matswuuu.simulator.requirement.handler.BuyShopProductRequirementHandl
 import dev.matswuuu.simulator.requirement.handler.world.GoToPointRequirementHandler;
 import dev.matswuuu.simulator.requirement.handler.OpenLootBoxRequirementHandler;
 import dev.matswuuu.simulator.requirement.handler.world.TalkWithNpcRequirementHandler;
+import dev.matswuuu.simulator.guide.listener.HintWorldChangeListener;
 import dev.matswuuu.simulator.guide.listener.PlayerFlexibleNpcInteractGuideEventListener;
 import dev.matswuuu.simulator.glossary.GlossaryMenu;
 import dev.matswuuu.simulator.glossary.GlossaryService;
@@ -113,9 +126,11 @@ import dev.matswuuu.simulator.leaderboard.provider.PlayerDisplayNameLeaderboardD
 import dev.matswuuu.simulator.leaderboard.provider.PlayerLeaderboardDataProvider;
 import dev.matswuuu.simulator.leaderboard.provider.PlayerResourceLeaderboardDataProvider;
 import dev.matswuuu.simulator.leaderboard.provider.PlayerStatisticsLeaderboardDataProvider;
+import dev.matswuuu.simulator.lootbox.LootBox;
 import dev.matswuuu.simulator.lootbox.LootBoxDonateProcessor;
 import dev.matswuuu.simulator.lootbox.LootBoxMenu;
 import dev.matswuuu.simulator.lootbox.LootBoxService;
+import dev.matswuuu.simulator.lootbox.ServerLootBox;
 import dev.matswuuu.simulator.lootbox.adapter.DonateCurrencyAdapter;
 import dev.matswuuu.simulator.lootbox.adapter.GameResourceCurrencyAdapter;
 import dev.matswuuu.simulator.lootbox.listener.BanLootBoxRewardPayloadListener;
@@ -123,17 +138,18 @@ import dev.matswuuu.simulator.lootbox.listener.PlayerInteractLootBoxEventListene
 import dev.matswuuu.simulator.lootbox.listener.RollLootBoxPayloadListener;
 import dev.matswuuu.simulator.menu.MenuService;
 import dev.matswuuu.simulator.menu.RemoteMenu;
-import dev.matswuuu.simulator.menu.command.RemoteMenuCommand;
 import dev.matswuuu.simulator.permission.PermissionListener;
 import dev.matswuuu.simulator.permission.PermissionService;
 import dev.matswuuu.simulator.pet.Pet;
 import dev.matswuuu.simulator.player.*;
 import dev.matswuuu.simulator.player.command.ClearPlayerDataCommand;
+import dev.matswuuu.simulator.player.command.ItemCommand;
 import dev.matswuuu.simulator.player.command.OpenInventoryCommand;
 import dev.matswuuu.simulator.player.donate.CargoModuleDonateProcessor;
 import dev.matswuuu.simulator.player.donate.VipDonateProcessor;
 import dev.matswuuu.simulator.player.hud.HudService;
 import dev.matswuuu.simulator.player.inventory.InventoryMenu;
+import dev.matswuuu.simulator.player.inventory.RequestInventoryModalItemsPayloadListener;
 import dev.matswuuu.simulator.player.inventory.RequestLoadItemsOtherPayloadListener;
 import dev.matswuuu.simulator.player.listener.CancellablePlayerListener;
 import dev.matswuuu.simulator.player.listener.ModLoadedEventListener;
@@ -143,9 +159,11 @@ import dev.matswuuu.simulator.rebirth.talent.ResetRebirthTalentTreeDonateProcess
 import dev.matswuuu.simulator.requirement.RequirementService;
 import dev.matswuuu.simulator.requirement.config.world.GoToPointRequirement;
 import dev.matswuuu.simulator.guide.GuideRequirementDelegateListener;
-import dev.matswuuu.simulator.requirement.config.world.TalkWithNpcRequirement;
 import dev.matswuuu.simulator.requirement.handler.CompleteQuestRequirementHandler;
 import dev.matswuuu.simulator.requirement.handler.JoinEventRequirementHandler;
+import dev.matswuuu.simulator.requirement.handler.LogInRequirementHandler;
+import dev.matswuuu.simulator.requirement.handler.PlayTimeRequirementHandler;
+import dev.matswuuu.simulator.requirement.handler.UseItemRequirementHandler;
 import dev.matswuuu.simulator.requirement.handler.rebirth.RebirthRequirementHandler;
 import dev.matswuuu.simulator.requirement.handler.rebirth.RebornRequirementHandler;
 import dev.matswuuu.simulator.requirement.handler.ResourceRequirementHandler;
@@ -163,6 +181,12 @@ import dev.matswuuu.simulator.quest.command.QuestCommand;
 import dev.matswuuu.simulator.quest.listener.ClaimQuestPayloadListener;
 import dev.matswuuu.simulator.quest.listener.PlayerFlexibleNpcInteractQuestEventListener;
 import dev.matswuuu.simulator.quest.payload.QuestHudPayload;
+import dev.matswuuu.simulator.rank.RankMenu;
+import dev.matswuuu.simulator.rank.RankRequirementContext;
+import dev.matswuuu.simulator.rank.RankRequirementDelegateListener;
+import dev.matswuuu.simulator.rank.RankService;
+import dev.matswuuu.simulator.rank.command.RankCommand;
+import dev.matswuuu.simulator.rank.listener.RequestRankMenuPayloadListener;
 import dev.matswuuu.simulator.rebirth.RebirthMenu;
 import dev.matswuuu.simulator.rebirth.RebirthService;
 import dev.matswuuu.simulator.rebirth.command.RebirthCommand;
@@ -171,22 +195,26 @@ import dev.matswuuu.simulator.rebirth.listener.PlayerRebornPayloadListener;
 import dev.matswuuu.simulator.resourcepack.ResourcePackService;
 import dev.matswuuu.simulator.reward.HasRewards;
 import dev.matswuuu.simulator.reward.StatRewardEnrichingProvider;
-import dev.matswuuu.simulator.settings.AuraSettingsHandler;
-import dev.matswuuu.simulator.settings.PlayerSettingsService;
-import dev.matswuuu.simulator.settings.PlayerVisibilityService;
-import dev.matswuuu.simulator.settings.SpeedSettingsHandler;
+import dev.matswuuu.simulator.settings.*;
 import dev.matswuuu.simulator.settings.listener.PlayerSettingsRequestListener;
 import dev.matswuuu.simulator.settings.listener.PlayerVisibilityListener;
+import dev.matswuuu.simulator.shop.Shop;
 import dev.matswuuu.simulator.shop.ShopMenu;
 import dev.matswuuu.simulator.shop.ShopService;
 import dev.matswuuu.simulator.shop.listener.PlayerFlexibleNpcInteractShopEventListener;
 import dev.matswuuu.simulator.stat.EnrichingStatsProvider;
 import dev.matswuuu.simulator.stat.HasStatsDefinition;
+import dev.matswuuu.simulator.stat.Stat;
 import dev.matswuuu.simulator.stat.StatService;
+import dev.matswuuu.simulator.rank.config.RankLevel;
 import dev.matswuuu.simulator.rebirth.talent.TalentService;
 import dev.matswuuu.simulator.rebirth.listener.OpenRebirthTalentTreeListener;
 import dev.matswuuu.simulator.rebirth.talent.listener.RebirthTalentListener;
 import dev.matswuuu.simulator.stat.range.StatRangeSet;
+import dev.matswuuu.simulator.tutorial.hint.TutorialHintService;
+import dev.matswuuu.simulator.tutorial.hint.resolver.ElementHintTargetResolver;
+import dev.matswuuu.simulator.tutorial.hint.resolver.EntityHintTargetResolver;
+import dev.matswuuu.simulator.tutorial.hint.resolver.LocationHintTargetResolver;
 import dev.matswuuu.simulator.tutorial.listener.PlayerFlexibleNpcInteractTutorialEventListener;
 import dev.matswuuu.simulator.reward.RewardService;
 import dev.matswuuu.simulator.reward.handler.player.GameObjectRewardHandler;
@@ -226,21 +254,30 @@ import dev.matswuuu.wada.menu.donate.IDonateMenuModule;
 import gg.cristalix.wada.Wada;
 import gg.cristalix.wada.component.keybinding.data.KeyBinding;
 import lombok.extern.slf4j.Slf4j;
+import org.apache.commons.lang3.StringUtils;
 import org.bukkit.Bukkit;
 import org.bukkit.plugin.Plugin;
 import org.bukkit.plugin.PluginManager;
 import ru.cristalix.core.CoreApi;
 import ru.cristalix.core.account.IAccountService;
+import ru.cristalix.core.achivements.AchievementEnvironment;
+import ru.cristalix.core.achivements.BukkitAchievementService;
+import ru.cristalix.core.achivements.IAchievementService;
 import ru.cristalix.core.chat.IChatService;
 import ru.cristalix.core.commander.IBukkitCommanderService;
+import ru.cristalix.core.cdncache.CdnCacheService;
+import ru.cristalix.core.cdncache.ICdnCacheService;
 import ru.cristalix.core.coupons.CouponsService;
 import ru.cristalix.core.coupons.ICouponsService;
 import ru.cristalix.core.data.IPlayerDataService;
+import ru.cristalix.core.database.nosql.mongo.IMongoDatabase;
 import ru.cristalix.core.invoice.IInvoiceService;
 import ru.cristalix.core.invoice.InvoiceService;
 import ru.cristalix.core.map.IMapService;
 import ru.cristalix.core.map.MapService;
 import ru.cristalix.core.network.ISocketClient;
+import ru.cristalix.core.openstat.IOpenStatService;
+import ru.cristalix.core.openstat.OpenStatService;
 import ru.cristalix.core.permissions.IPermissionService;
 import ru.cristalix.core.realm.IRealmService;
 import ru.cristalix.core.spectate.ISpectateService;
@@ -254,8 +291,11 @@ import tools.jackson.databind.ObjectMapper;
 
 import java.util.ArrayList;
 import java.util.Collection;
+import java.util.LinkedHashMap;
 import java.util.List;
+import java.util.Map;
 import java.util.Set;
+import java.util.UUID;
 import java.util.concurrent.TimeUnit;
 import java.util.function.Function;
 import java.util.stream.Collectors;
@@ -267,6 +307,7 @@ public abstract class SimulatorModule<T extends ConfigModule> extends AbstractMo
     protected RequirementService requirementService;
     protected RewardService rewardService;
     protected GuideService guideService;
+    protected GuideProgressService guideProgressService;
     /**
      * Both a requirement listener and a Bukkit listener, so it is kept as a field to be
      * reachable from {@link #registerEventListeners()}.
@@ -296,6 +337,8 @@ public abstract class SimulatorModule<T extends ConfigModule> extends AbstractMo
     protected ChatService chatService;
     protected QuestService questService;
     protected QuestHudProvider questHudProvider;
+    protected RankService rankService;
+    protected RankRequirementDelegateListener rankRequirementDelegateListener;
     protected BattlePassService battlePassService;
     protected BoosterService boosterService;
     protected VisualObjectService visualObjectService;
@@ -304,9 +347,15 @@ public abstract class SimulatorModule<T extends ConfigModule> extends AbstractMo
     protected ShopService shopService;
     protected GlossaryService glossaryService;
     protected GameNotificationService notificationService;
+    protected TutorialHintService tutorialHintService;
+    protected HintStageHandler hintStageHandler;
     protected PlayerSettingsService settingsService;
     protected PlayerVisibilityService visibilityService;
     protected PlayerStatisticsService playerStatisticsService;
+    /**
+     * {@code null} when the OpenStat environment ({@code PROJECT_KEY}, {@code GAME_ID}) is not set.
+     */
+    protected OpenStatStatisticsService openStatStatisticsService;
     protected VipService vipService;
     protected DonateButtonManager donateButtonManager;
     protected TutorialButtonManager tutorialButtonManager;
@@ -321,6 +370,7 @@ public abstract class SimulatorModule<T extends ConfigModule> extends AbstractMo
     protected EventMenu eventMenu;
     protected QuestMenu questMenu;
     protected BattlePassMenu battlePassMenu;
+    protected RankMenu rankMenu;
     protected HudService hudService;
     protected TeleportWorldMenu teleportWorldMenu;
     protected GlossaryMenu glossaryMenu;
@@ -330,6 +380,8 @@ public abstract class SimulatorModule<T extends ConfigModule> extends AbstractMo
     protected QuestRequirementDelegateListener questRequirementDelegateListener;
     protected BattlePassRequirementDelegateListener battlePassRequirementDelegateListener;
     protected GuideRequirementDelegateListener guideRequirementDelegateListener;
+    protected AchievementRequirementDelegateListener achievementRequirementDelegateListener;
+    protected AchievementService achievementService;
     protected SimulatorDonateCustomizer donateCustomizer;
 
     protected SimulatorPlayerService<?> playerService;
@@ -351,22 +403,27 @@ public abstract class SimulatorModule<T extends ConfigModule> extends AbstractMo
     @Override
     protected void registerEventListeners() {
         CoreApi coreApi = CoreApi.get();
-
         PluginManager pluginManager = plugin.getServer().getPluginManager();
+
+        DeferredMessageHandler messageHandler = new DeferredMessageHandler(plugin, "sim:mod-loaded");
+        messageHandler.addQueueInfo(new QueueInfo("sim", Set.of("simulator-mod"), QueueInfo.Action.PASS));
+        pluginManager.registerEvents(messageHandler, plugin);
+
         pluginManager.registerEvents(zoneIntersectionService, plugin);
         pluginManager.registerEvents(new PlayerDataLoadEventListener(
                 playerFactory, playerInitializer, objectMapper), plugin);
-        pluginManager.registerEvents(new PlayerJoinEventListener(playerInitializer), plugin);
+        pluginManager.registerEvents(new PlayerJoinEventListener(playerInitializer, ITabService.get(), requirementService), plugin);
         pluginManager.registerEvents(new PlayerVisibilityListener(visibilityService), plugin);
-        pluginManager.registerEvents(new ModLoadedEventListener(playerInitializer), plugin);
+        pluginManager.registerEvents(new ModLoadedEventListener(playerInitializer, messageHandler), plugin);
         pluginManager.registerEvents(new CancellablePlayerListener(worldService), plugin);
-        pluginManager.registerEvents(new PermissionListener(permissionService), plugin);
+        pluginManager.registerEvents(new CancellableBlockListener(), plugin);
+        pluginManager.registerEvents(new PermissionListener(permissionService, plugin, ITabService.get()), plugin);
         pluginManager.registerEvents(new WhitelistListener(whitelistService, IPermissionService.get(), coreApi.bus()), plugin);
         pluginManager.registerEvents(new VisualObjectListener(visualObjectService), plugin);
         pluginManager.registerEvents(new RebirthTalentListener(talentService), plugin);
         pluginManager.registerEvents(new PlayerChatListener(IRealmService.get(), coreApi.getSocketClient(), chatService), plugin);
 
-        pluginManager.registerEvents(new WorldListener(worldService, zoneIntersectionService, messageService), plugin);
+        pluginManager.registerEvents(new WorldListener(worldService, zoneIntersectionService), plugin);
         pluginManager.registerEvents(new PlayerInteractLootBoxEventListener(lootBoxService, lootBoxMenu), plugin);
         pluginManager.registerEvents(new PlayerDonateEventListener(donateService, donateButtonManager), plugin);
 
@@ -377,6 +434,7 @@ public abstract class SimulatorModule<T extends ConfigModule> extends AbstractMo
         pluginManager.registerEvents(new PlayerFlexibleNpcInteractWorldEventListener(teleportWorldMenu), plugin);
         pluginManager.registerEvents(new PlayerFlexibleNpcInteractGlossaryEventListener(glossaryMenu), plugin);
         pluginManager.registerEvents(new PlayerFlexibleNpcInteractGuideEventListener(guideMenu), plugin);
+        pluginManager.registerEvents(new HintWorldChangeListener(hintStageHandler), plugin);
         pluginManager.registerEvents(new PlayerFlexibleNpcInteractQuestEventListener(questMenu), plugin);
         pluginManager.registerEvents(new PlayerFlexibleNpcInteractBattlePassEventListener(battlePassMenu), plugin);
         pluginManager.registerEvents(talkWithNpcRequirementListener, plugin);
@@ -388,10 +446,6 @@ public abstract class SimulatorModule<T extends ConfigModule> extends AbstractMo
         IAddonsMenuManager menuManager = WadaAddons.get().getMenuManager();
         pluginManager.registerEvents(new PlayerFlexibleNpcInteractDonateEventListener(menuManager.getDonateMenu()), plugin);
         pluginManager.registerEvents(new PlayerFlexibleNpcInteractTutorialEventListener(menuManager.getTutorialMenu()), plugin);
-
-        DeferredMessageHandler messageHandler = new DeferredMessageHandler(plugin, "sim:mod-loaded");
-        messageHandler.addQueueInfo(new QueueInfo("sim", Set.of("simulator-mod"), QueueInfo.Action.PASS));
-        pluginManager.registerEvents(messageHandler, plugin);
     }
 
     @Override
@@ -399,6 +453,7 @@ public abstract class SimulatorModule<T extends ConfigModule> extends AbstractMo
         messageService.registerListener(new RequestLoadItemsOtherPayloadListener(inventoryMenu));
         messageService.registerListener(new RequestLoadItemsAuraPayloadListener(inventoryMenu));
         messageService.registerListener(new RequestLoadItemsPetPayloadListener(petService, inventoryMenu));
+        messageService.registerListener(new RequestInventoryModalItemsPayloadListener(messageService, configModule.getInventoryConfig()));
         messageService.registerListener(new RequestSortingStatsPetPayloadListener(gameObjectService, messageService));
         messageService.registerListener(new AuraSelectableItemUpdateListener(auraService));
         messageService.registerListener(new AuraDeletePayloadItemsListener(auraService));
@@ -419,8 +474,9 @@ public abstract class SimulatorModule<T extends ConfigModule> extends AbstractMo
         messageService.registerListener(new RequestGlossaryItemsPayloadListener(glossaryMenu));
         messageService.registerListener(new ClickDonateButtonPayloadListener(donateButtonManager));
         messageService.registerListener(new ClickTutorialButtonPayloadListener(tutorialButtonManager));
-        messageService.registerListener(new UseBoosterItemHandler(playerService, boosterService, messageService));
+        messageService.registerListener(new UseBoosterItemHandler(playerService, boosterService, messageService, requirementService));
         messageService.registerListener(new ZoneTransitionPayloadListener(worldService, zoneIntersectionService));
+        messageService.registerListener(new RequestRankMenuPayloadListener(rankMenu));
     }
 
     @Override
@@ -433,8 +489,10 @@ public abstract class SimulatorModule<T extends ConfigModule> extends AbstractMo
         commanderService.registerCommand(new LeaderboardCommand(leaderboardService));
         commanderService.registerCommand(new ClearPlayerDataCommand());
         commanderService.registerCommand(new OpenInventoryCommand(inventoryMenu));
+        commanderService.registerCommand(new ItemCommand(
+                gameObjectService, playerService, auraService, petService));
         commanderService.registerCommand(new OpenDonateMenuCommand());
-        commanderService.registerCommand(new RemoteMenuCommand(remoteMenu));
+//        commanderService.registerCommand(new RemoteMenuCommand(remoteMenu));
         commanderService.registerCommand(new GiveFakeBalanceCommand());
         commanderService.registerCommand(new AddResourceCommand());
         commanderService.registerCommand(new OpenWorldTeleportMenuCommand(teleportWorldMenu));
@@ -451,6 +509,8 @@ public abstract class SimulatorModule<T extends ConfigModule> extends AbstractMo
         commanderService.registerCommand(new RebirthCommand());
         commanderService.registerCommand(new BoosterThxCommand(boosterService));
         commanderService.registerCommand(new SwitchRealmVipCommand(IRealmService.get(), ITransferService.get()));
+        commanderService.registerCommand(new RankCommand(rankMenu));
+        commanderService.registerCommand(new CommandListCommand(commanderService));
     }
 
     protected void registerStatConfig(ConfigSupplier<? extends GameObjectConfig> config) {
@@ -493,6 +553,11 @@ public abstract class SimulatorModule<T extends ConfigModule> extends AbstractMo
         coreApi.registerService(ICouponsService.class, couponsService);
         ITransferService transferService = new TransferService(socketClient);
         coreApi.registerService(ITransferService.class, transferService);
+        ICdnCacheService cdnCacheService = new CdnCacheService(socketClient);
+        coreApi.registerService(ICdnCacheService.class, cdnCacheService);
+        AchievementEnvironment achievementEnvironment = configModule.getAchievementConfig().get().getEnvironment();
+        IAchievementService coreAchievementService = new BukkitAchievementService(socketClient, achievementEnvironment);
+        coreApi.registerService(IAchievementService.class, coreAchievementService);
 
         IPermissionService permissionService = coreApi.getService(IPermissionService.class);
         ITabService tabService = coreApi.getService(ITabService.class);
@@ -523,6 +588,16 @@ public abstract class SimulatorModule<T extends ConfigModule> extends AbstractMo
         requirementService.addContextProvider(RebirthRequirementContext::new);
         requirementService.addContextProvider(WorldRequirementContext::new);
 
+        this.achievementService = new AchievementService(coreAchievementService, requirementService, configModule.getAchievementConfig());
+        this.achievementRequirementDelegateListener = new AchievementRequirementDelegateListener();
+        requirementService.addContextsProvider(achievementService::getContexts);
+        this.rankService = new RankService(configModule.getRankConfig());
+        this.rankRequirementDelegateListener = new RankRequirementDelegateListener(rankService);
+        requirementService.addContextsProvider(rankService::getContexts);
+        Bukkit.getScheduler().runTaskTimer(plugin, achievementService::sync,
+                AchievementService.SYNC_INTERVAL_TICKS, AchievementService.SYNC_INTERVAL_TICKS);
+
+        this.hudService = new HudService(messageService);
         this.rewardService = new RewardService();
 
         this.worldService = new SimulatorWorldService(plugin, mapService, configModule.getWorldConfig(), requirementService);
@@ -531,7 +606,7 @@ public abstract class SimulatorModule<T extends ConfigModule> extends AbstractMo
         this.decorativeBlockService = new DecorativeBlockService(configModule.getDecorativeBlockConfig());
         worldService.setDecorativeBlockService(decorativeBlockService);
         customBlockService.setDecorativeBlockService(decorativeBlockService);
-        this.zoneIntersectionService = new ZoneIntersectionService();
+        this.zoneIntersectionService = new ZoneIntersectionService(messageService);
         this.fakeMiningService = new FakeMiningService();
         Bukkit.getScheduler().runTaskTimer(plugin, fakeMiningService::tick, 0, FakeMiningService.TICKS_INTERVAL);
 
@@ -539,10 +614,13 @@ public abstract class SimulatorModule<T extends ConfigModule> extends AbstractMo
         configModule.getWadaConfigModule().init(locationProvider, Wada.get());
         configModule.getWadaAddonsConfigModule().init(WadaAddons.get());
 
-        this.resourcePackService = new ResourcePackService(executor, configModule.getResourcePackConfig());
-        this.permissionService = new PermissionService(configModule.getPermissionConfig());
+        this.resourcePackService = new ResourcePackService(executor, cdnCacheService, configModule.getResourcePackConfig());
+        this.permissionService = new PermissionService(IPermissionService.get(), configModule.getPermissionConfig());
         this.whitelistService = new WhitelistService(configModule.getWhitelistConfig(), permissionService);
-        this.donateService = new DonateService(invoiceService, couponsService, configModule.getDonateConfig());
+        DonateTransactionService donateTransactionService = new DonateTransactionService(
+                (IMongoDatabase) playerDataService.getDatabase(), configModule.getDonateConfig());
+        this.donateService = new DonateService(invoiceService, couponsService, configModule.getDonateConfig(),
+                donateTransactionService, IRealmService.get());
         this.vipService = new VipService(tabService);
 
         IPlayerStatisticService statisticService = new MongoPlayerStatisticService(playerDataService);
@@ -564,6 +642,18 @@ public abstract class SimulatorModule<T extends ConfigModule> extends AbstractMo
         this.playerService = getPlayerService();
 
         this.statService = new StatService(configModule.getStatConfig());
+        // The rank bonuses are sent to the rank menu, which shows them by the display name of the stat.
+        EnrichingStatsProvider rankBonusStats = new EnrichingStatsProvider() {
+            @Override
+            public Collection<Stat> getStats() {
+                return configModule.getRankConfig().get().getConditions().stream()
+                        .flatMap(condition -> condition.getRanks().stream())
+                        .map(RankLevel::getBonusStat)
+                        .toList();
+            }
+        };
+        statService.registerEnrichingProvider(rankBonusStats);
+        configModule.getRankConfig().onReload(config -> rankBonusStats.getStats().forEach(statService::enrich));
         this.gameObjectService = new GameObjectService();
 
         this.awakeningService = new AwakeningService(visualObjectService, requirementService, menuService, plugin, configModule.getAwakeningConfig());
@@ -587,7 +677,7 @@ public abstract class SimulatorModule<T extends ConfigModule> extends AbstractMo
         this.petService = new PetService(playerService, configModule.getPetConfig());
         this.perkService = new PerkService(gameObjectService);
 
-        this.lootBoxService = new LootBoxService(worldService, playerService, gameObjectService, configModule.getLootBoxConfig(), requirementService);
+        this.lootBoxService = new LootBoxService(worldService, playerService, gameObjectService, configModule.getLootBoxConfig(), requirementService, visualObjectService);
         gameObjectService.getAllDefinitions(GameResourceDefinition.class)
                 .forEach(definition -> lootBoxService.registerCurrencyAdapter(new GameResourceCurrencyAdapter(definition)));
         lootBoxService.registerCurrencyAdapter(new DonateCurrencyAdapter(donateService));
@@ -603,75 +693,125 @@ public abstract class SimulatorModule<T extends ConfigModule> extends AbstractMo
             addDelegate(QuestRequirementContext.HANDLER);
             addDelegate(GuideRequirementContext.HANDLER);
             addDelegate(BattlePassRequirementContext.HANDLER);
+            addDelegate(AchievementRequirementContext.HANDLER);
+            addDelegate(RankRequirementContext.HANDLER);
         }};
         TalkWithNpcRequirementHandler talkWithNpcRequirementHandler = new TalkWithNpcRequirementHandler() {{
             addDelegate(QuestRequirementContext.HANDLER);
             addDelegate(GuideRequirementContext.HANDLER);
             addDelegate(BattlePassRequirementContext.HANDLER);
+            addDelegate(AchievementRequirementContext.HANDLER);
+            addDelegate(RankRequirementContext.HANDLER);
         }};
 
+        this.tutorialHintService = new TutorialHintService(messageService);
+        tutorialHintService.registerTargetResolver(new ElementHintTargetResolver());
+        tutorialHintService.registerTargetResolver(new EntityHintTargetResolver());
+        tutorialHintService.registerTargetResolver(new LocationHintTargetResolver(worldService));
+
+        this.guideProgressService = new GuideProgressService(requirementService);
         this.guideService = new GuideService(
                 requirementService,
+                guideProgressService,
                 configModule.getGuideConfig(),
-                new GuideHudProgressView(requirementService, messageService),
+                new GuideHudProgressView(guideProgressService, messageService),
                 rebirthService.getRewardService());
+        requirementService.registerCompletedListener(new GuideRequirementCompletedListener(guideService));
         statService.registerEnrichingProvider(new StatRewardEnrichingProvider(() ->
                 configModule.getGuideConfig().get().getStages()));
 
         this.questRequirementDelegateListener = new QuestRequirementDelegateListener();
-        this.battlePassService = new BattlePassService(configModule.getBattlePassConfig(), socketClient, playerDataService);
+        this.battlePassService = new BattlePassService(configModule.getBattlePassConfig(), socketClient, playerDataService, requirementService);
         this.battlePassRequirementDelegateListener = new BattlePassRequirementDelegateListener();
         this.guideRequirementDelegateListener = new GuideRequirementDelegateListener(guideService);
         requirementService.registerListener(new GuideShopRequirementListener(requirementService) {{
             addDelegate(questRequirementDelegateListener);
             addDelegate(battlePassRequirementDelegateListener);
             addDelegate(guideRequirementDelegateListener);
+            addDelegate(achievementRequirementDelegateListener);
+            addDelegate(rankRequirementDelegateListener);
         }});
         requirementService.registerListener(new OpenLootBoxRequirementListener(requirementService) {{
             addDelegate(questRequirementDelegateListener);
             addDelegate(battlePassRequirementDelegateListener);
             addDelegate(guideRequirementDelegateListener);
+            addDelegate(achievementRequirementDelegateListener);
+            addDelegate(rankRequirementDelegateListener);
         }});
         requirementService.registerListener(new GuideAwakeRequirementListener(requirementService) {{
             addDelegate(questRequirementDelegateListener);
             addDelegate(battlePassRequirementDelegateListener);
             addDelegate(guideRequirementDelegateListener);
+            addDelegate(achievementRequirementDelegateListener);
+            addDelegate(rankRequirementDelegateListener);
         }});
         requirementService.registerListener(new TeleportToWorldRequirementListener(requirementService) {{
             addDelegate(questRequirementDelegateListener);
             addDelegate(battlePassRequirementDelegateListener);
             addDelegate(guideRequirementDelegateListener);
+            addDelegate(achievementRequirementDelegateListener);
+            addDelegate(rankRequirementDelegateListener);
         }});
         requirementService.registerListener(new JoinEventRequirementListener(requirementService) {{
             addDelegate(questRequirementDelegateListener);
             addDelegate(battlePassRequirementDelegateListener);
             addDelegate(guideRequirementDelegateListener);
+            addDelegate(achievementRequirementDelegateListener);
+            addDelegate(rankRequirementDelegateListener);
         }});
         requirementService.registerListener(new RebornRequirementListener(requirementService) {{
             addDelegate(questRequirementDelegateListener);
             addDelegate(battlePassRequirementDelegateListener);
             addDelegate(guideRequirementDelegateListener);
+            addDelegate(achievementRequirementDelegateListener);
+            addDelegate(rankRequirementDelegateListener);
         }});
         requirementService.registerListener(new CompleteQuestRequirementListener(requirementService) {{
             addDelegate(questRequirementDelegateListener);
             addDelegate(battlePassRequirementDelegateListener);
             addDelegate(guideRequirementDelegateListener);
+            addDelegate(achievementRequirementDelegateListener);
+            addDelegate(rankRequirementDelegateListener);
         }});
         this.talkWithNpcRequirementListener = new TalkWithNpcRequirementListener(requirementService) {{
             addDelegate(questRequirementDelegateListener);
             addDelegate(battlePassRequirementDelegateListener);
             addDelegate(guideRequirementDelegateListener);
+            addDelegate(achievementRequirementDelegateListener);
+            addDelegate(rankRequirementDelegateListener);
         }};
         requirementService.registerListener(talkWithNpcRequirementListener);
+        requirementService.registerListener(new LogInRequirementListener(requirementService) {{
+            addDelegate(questRequirementDelegateListener);
+            addDelegate(battlePassRequirementDelegateListener);
+            addDelegate(guideRequirementDelegateListener);
+            addDelegate(achievementRequirementDelegateListener);
+            addDelegate(rankRequirementDelegateListener);
+        }});
+        requirementService.registerListener(new UseItemRequirementListener(requirementService) {{
+            addDelegate(questRequirementDelegateListener);
+            addDelegate(battlePassRequirementDelegateListener);
+            addDelegate(guideRequirementDelegateListener);
+            addDelegate(achievementRequirementDelegateListener);
+            addDelegate(rankRequirementDelegateListener);
+        }});
+        requirementService.registerListener(new PlayTimeRequirementListener(requirementService) {{
+            addDelegate(questRequirementDelegateListener);
+            addDelegate(battlePassRequirementDelegateListener);
+            addDelegate(guideRequirementDelegateListener);
+            addDelegate(achievementRequirementDelegateListener);
+            addDelegate(rankRequirementDelegateListener);
+        }});
         LocationRequirementStageHandler locationStageHandler = new LocationRequirementStageHandler();
         locationStageHandler.registerTargetProvider(GoToPointRequirement.class, goToPointRequirementHandler);
-        locationStageHandler.registerTargetProvider(TalkWithNpcRequirement.class, talkWithNpcRequirementHandler);
         guideService.registerStageHandler(locationStageHandler);
         guideService.registerStageHandler(new TalkWithNpcStageHandler());
+        this.hintStageHandler = new HintStageHandler(tutorialHintService);
+        guideService.registerStageHandler(hintStageHandler);
         Bukkit.getScheduler().runTaskTimer(plugin, guideService::updateAllProgress, 0, 20);
 
         rewardService.registerHandler(new StatRewardHandler(statService));
-        rewardService.registerHandler(new GameObjectRewardHandler(gameObjectService, playerService));
+        rewardService.registerHandler(new GameObjectRewardHandler(gameObjectService, playerService, hudService));
 
         this.talentService = new TalentService(
                 configModule.getWadaConfigModule().getTalentManagerCustomizer(),
@@ -685,7 +825,8 @@ public abstract class SimulatorModule<T extends ConfigModule> extends AbstractMo
                 gameObjectService,
                 playerService,
                 configModule.getShopConfig(),
-                requirementService
+                requirementService,
+                hudService
         );
         this.glossaryService = new GlossaryService();
         this.notificationService = new GameNotificationService(messageService);
@@ -703,6 +844,8 @@ public abstract class SimulatorModule<T extends ConfigModule> extends AbstractMo
 
         this.settingsService = new PlayerSettingsService(messageService);
         this.visibilityService = new PlayerVisibilityService(plugin, coreApi.getService(ISpectateService.class));
+        Bukkit.getScheduler().runTaskTimer(plugin, visibilityService::syncListNames,
+                PlayerVisibilityService.TAB_SYNC_INTERVAL_TICKS, PlayerVisibilityService.TAB_SYNC_INTERVAL_TICKS);
         settingsService.registerUpdateHandler(new PetSettingsHandler());
         settingsService.registerUpdateHandler(new AuraSettingsHandler());
         settingsService.registerUpdateHandler(visibilityService);
@@ -710,9 +853,33 @@ public abstract class SimulatorModule<T extends ConfigModule> extends AbstractMo
         settingsService.registerUpdateHandler(speedSettingsHandler);
         statService.registerStatRecalculatedListener(speedSettingsHandler);
         settingsService.registerUpdateHandler(decorativeBlockService);
+        settingsService.registerUpdateHandler(new HideDecorativeNpcUpdateSettingsHandler());
+        settingsService.registerUpdateHandler(new DisableNpcModelUpdateSettingsHandler());
+        settingsService.registerUpdateHandler(locationStageHandler);
 
-        this.playerStatisticsService = new PlayerStatisticsService();
+        this.playerStatisticsService = new PlayerStatisticsService(requirementService);
         Bukkit.getScheduler().runTaskTimer(plugin, () -> playerStatisticsService.updatePlaytime(1000), 0, 20);
+
+
+        String projectKey = System.getenv("PROJECT_KEY");
+        String gameId = System.getenv("GAME_ID");
+        String seasonKey = System.getenv().getOrDefault("SEASON_KEY", "default");
+
+        if (StringUtils.isEmpty(projectKey)
+                || StringUtils.isEmpty(gameId)
+                || StringUtils.isEmpty(seasonKey)) {
+            log.info("OpenStat is disabled, environment is not set. projectKeySet={}, gameIdSet={}",
+                    projectKey != null && !projectKey.isBlank(), gameId != null && !gameId.isBlank());
+        } else {
+            IOpenStatService openStatService = new OpenStatService(
+                    socketClient, projectKey, UUID.fromString(gameId), seasonKey);
+            coreApi.registerService(IOpenStatService.class, openStatService);
+
+            this.openStatStatisticsService = new OpenStatStatisticsService(
+                    openStatService, configModule.getOpenStatConfig(), seasonKey);
+            Bukkit.getScheduler().runTaskTimer(plugin, openStatStatisticsService::tick,
+                    OpenStatStatisticsService.TICK_INTERVAL_TICKS, OpenStatStatisticsService.TICK_INTERVAL_TICKS);
+        }
 
         donateService.registerProcessor(new BundleDonateProcessor(donateService, configModule.getDonateConfig()));
         donateService.registerProcessor(new LootBoxDonateProcessor(lootBoxService, perkService));
@@ -759,11 +926,12 @@ public abstract class SimulatorModule<T extends ConfigModule> extends AbstractMo
         messageService.registerListener(new ClaimQuestPayloadListener(questService, questMenu));
         Bukkit.getScheduler().runTaskTimer(plugin, battlePassService::resetAllQuests, 0, 1200);
 
+        this.rankMenu = new RankMenu(rankService, requirementService, messageService);
+
         this.battlePassMenu = new BattlePassMenu(requirementService, battlePassService, donateService, configModule.getBattlePassConfig());
         battlePassMenu.registerTooltipProvider(new GameObjectTooltipProvider(gameObjectService));
         requirementService.registerCompletedListener(new BattlePassRequirementCompletedListener(configModule.getBattlePassConfig(), configModule.getVipConfig()));
 
-        this.hudService = new HudService(messageService);
         this.questHudProvider = new QuestHudProvider(questService, requirementService);
         this.hudService.registerDataProvider(
                 QuestHudPayload.KEY, player -> questHudProvider.snapshot(player));
@@ -771,7 +939,7 @@ public abstract class SimulatorModule<T extends ConfigModule> extends AbstractMo
         this.teleportWorldMenu = new TeleportWorldMenu(worldService, messageService);
         this.glossaryService.registerDetailsProvider(new LootBoxDetailsProvider(lootBoxService, worldService));
         this.glossaryMenu = new GlossaryMenu(gameObjectService, worldService, messageService, this.glossaryService);
-        this.guideMenu = new GuideMenu(configModule.getGuideConfig(), requirementService, messageService);
+        this.guideMenu = new GuideMenu(configModule.getGuideConfig(), guideProgressService, messageService);
         this.remoteMenu = new RemoteMenu();
 
         requirementService.registerHandler(goToPointRequirementHandler);
@@ -783,37 +951,83 @@ public abstract class SimulatorModule<T extends ConfigModule> extends AbstractMo
             addDelegate(QuestRequirementContext.HANDLER);
             addDelegate(GuideRequirementContext.HANDLER);
             addDelegate(BattlePassRequirementContext.HANDLER);
+            addDelegate(AchievementRequirementContext.HANDLER);
+            addDelegate(RankRequirementContext.HANDLER);
         }});
         requirementService.registerHandler(new TeleportToWorldRequirementHandler(worldService) {{
             addDelegate(QuestRequirementContext.HANDLER);
             addDelegate(GuideRequirementContext.HANDLER);
             addDelegate(BattlePassRequirementContext.HANDLER);
+            addDelegate(AchievementRequirementContext.HANDLER);
+            addDelegate(RankRequirementContext.HANDLER);
         }});
         requirementService.registerHandler(new JoinEventRequirementHandler() {{
             addDelegate(QuestRequirementContext.HANDLER);
             addDelegate(GuideRequirementContext.HANDLER);
             addDelegate(BattlePassRequirementContext.HANDLER);
+            addDelegate(AchievementRequirementContext.HANDLER);
+            addDelegate(RankRequirementContext.HANDLER);
         }});
         requirementService.registerHandler(new OpenLootBoxRequirementHandler(lootBoxService) {{
             addDelegate(QuestRequirementContext.HANDLER);
             addDelegate(GuideRequirementContext.HANDLER);
             addDelegate(BattlePassRequirementContext.HANDLER);
+            addDelegate(AchievementRequirementContext.HANDLER);
+            addDelegate(RankRequirementContext.HANDLER);
         }});
         requirementService.registerHandler(new AwakeObjectRequirementHandler() {{
             addDelegate(QuestRequirementContext.HANDLER);
             addDelegate(GuideRequirementContext.HANDLER);
             addDelegate(BattlePassRequirementContext.HANDLER);
+            addDelegate(AchievementRequirementContext.HANDLER);
+            addDelegate(RankRequirementContext.HANDLER);
         }});
         requirementService.registerHandler(new BuyShopProductRequirementHandler(shopService) {{
             addDelegate(QuestRequirementContext.HANDLER);
             addDelegate(GuideRequirementContext.HANDLER);
             addDelegate(BattlePassRequirementContext.HANDLER);
+            addDelegate(AchievementRequirementContext.HANDLER);
+            addDelegate(RankRequirementContext.HANDLER);
         }});
         requirementService.registerHandler(new CompleteQuestRequirementHandler(questService) {{
             addDelegate(QuestRequirementContext.HANDLER);
             addDelegate(GuideRequirementContext.HANDLER);
             addDelegate(BattlePassRequirementContext.HANDLER);
+            addDelegate(AchievementRequirementContext.HANDLER);
+            addDelegate(RankRequirementContext.HANDLER);
         }});
+        requirementService.registerHandler(new LogInRequirementHandler() {{
+            addDelegate(QuestRequirementContext.HANDLER);
+            addDelegate(GuideRequirementContext.HANDLER);
+            addDelegate(BattlePassRequirementContext.HANDLER);
+            addDelegate(AchievementRequirementContext.HANDLER);
+            addDelegate(RankRequirementContext.HANDLER);
+        }});
+        requirementService.registerHandler(new UseItemRequirementHandler(gameObjectService) {{
+            addDelegate(QuestRequirementContext.HANDLER);
+            addDelegate(GuideRequirementContext.HANDLER);
+            addDelegate(BattlePassRequirementContext.HANDLER);
+            addDelegate(AchievementRequirementContext.HANDLER);
+            addDelegate(RankRequirementContext.HANDLER);
+        }});
+        requirementService.registerHandler(new PlayTimeRequirementHandler() {{
+            addDelegate(QuestRequirementContext.HANDLER);
+            addDelegate(GuideRequirementContext.HANDLER);
+            addDelegate(BattlePassRequirementContext.HANDLER);
+            addDelegate(AchievementRequirementContext.HANDLER);
+            addDelegate(RankRequirementContext.HANDLER);
+        }});
+
+        configModule.getWadaConfigModule().getNpcCustomizer().setGlobalViewProvider((player, view, npc) -> {
+            SimulatorPlayer simulatorPlayer = player.getBungeePlayer();
+            SimulatorPlayerSettings settings = simulatorPlayer.getSettings();
+            if ((settings.isHideDecorativeNpc() || settings.isDisableNpcModel()) && npc.getBoolean("decorative")) {
+                view.invisible(true);
+            }
+            if (settings.isDisableNpcModel()) {
+                view.modelResourcePath(null);
+            }
+        });
 
         this.donateCustomizer = new SimulatorDonateCustomizer();
     }
@@ -826,19 +1040,19 @@ public abstract class SimulatorModule<T extends ConfigModule> extends AbstractMo
                 KeyBinding.builder()
                         .category(playerInitializer.getBindCategory())
                         .defaultKey(0x16) // U
-                        .description("Механики")
+                        .description(SimulatorI18n.of(SimulatorI18n.MENU_KEYBIND_MECHANICS))
                         .onPlayerPressed((player, _) -> WadaAddons.get().getMenuManager().getTutorialMenu().openArchive(player))
                         .build(),
                 KeyBinding.builder()
                         .category(playerInitializer.getBindCategory())
                         .defaultKey(0x24) // J
-                        .description("Глоссарий")
+                        .description(SimulatorI18n.of(SimulatorI18n.MENU_KEYBIND_GLOSSARY))
                         .onPlayerPressed((player, _) -> glossaryMenu.open(player.getBungeePlayer()))
                         .build(),
                 KeyBinding.builder()
                         .category(playerInitializer.getBindCategory())
                         .defaultKey(0x17) // I
-                        .description("Донат-магазин")
+                        .description(SimulatorI18n.of(SimulatorI18n.MENU_KEYBIND_DONATE))
                         .onPlayerPressed((player, _) -> WadaAddons.get().getMenuManager().getDonateMenu().open(player))
                         .build()
         );
@@ -858,7 +1072,96 @@ public abstract class SimulatorModule<T extends ConfigModule> extends AbstractMo
         donateMenu.setDonateCustomizer(donateCustomizer);
 
         shopService.init(configModule.getShopConfig().get());
+        registerRemoteMenuEntries();
         worldService.assignEntitiesMetadata();
+    }
+
+    private void registerRemoteMenuEntries() {
+        remoteMenu.register(new RemoteMenu.RemoteMenuEntry(
+                "rebirth",
+                SimulatorI18n.of(SimulatorI18n.MENU_REMOTE_REBIRTH_TITLE),
+                SimulatorI18n.of(SimulatorI18n.MENU_REMOTE_REBIRTH_SUBTITLE),
+                rebirthMenu::open));
+
+        remoteMenu.register(new RemoteMenu.RemoteMenuEntry(
+                "event-registration",
+                SimulatorI18n.of(SimulatorI18n.MENU_REMOTE_EVENT_TITLE),
+                SimulatorI18n.of(SimulatorI18n.MENU_REMOTE_EVENT_SUBTITLE),
+                _ -> !eventService.getEventIds().isEmpty() || !eventService.getActiveEvents().isEmpty(),
+                eventMenu::open));
+
+        remoteMenu.register(new RemoteMenu.RemoteMenuEntry(
+                "loot-boxes",
+                SimulatorI18n.of(SimulatorI18n.MENU_REMOTE_LOOT_BOXES_TITLE),
+                SimulatorI18n.of(SimulatorI18n.MENU_REMOTE_LOOT_BOXES_SUBTITLE),
+                simulatorPlayer -> {
+                    Map<String, List<ServerLootBox>> lootBoxesByCurrency = lootBoxService.getLootBoxes().stream()
+                            .collect(Collectors.groupingBy(LootBox::getCurrency, LinkedHashMap::new, Collectors.toList()));
+                    if (lootBoxesByCurrency.isEmpty()) {
+                        return;
+                    }
+
+                    List<RemoteMenu.RemoteMenuEntry> lootBoxTypeEntries = new ArrayList<>();
+                    for (Map.Entry<String, List<ServerLootBox>> lootBoxType : lootBoxesByCurrency.entrySet()) {
+                        String currency = lootBoxType.getKey();
+                        List<ServerLootBox> lootBoxes = lootBoxType.getValue();
+                        lootBoxTypeEntries.add(new RemoteMenu.RemoteMenuEntry(
+                                "loot-box-type-%s".formatted(currency),
+                                currency,
+                                SimulatorI18n.of(SimulatorI18n.MENU_REMOTE_LOOT_BOXES_OPEN_FOR, currency),
+                                target -> remoteMenu.openSubmenu(target, SimulatorI18n.of(SimulatorI18n.MENU_REMOTE_LOOT_BOXES_TITLE), lootBoxes.stream()
+                                        .map(lootBox -> new RemoteMenu.RemoteMenuEntry(
+                                                "loot-box-%s".formatted(lootBox.getId()),
+                                                lootBox.getId(),
+                                                SimulatorI18n.of(SimulatorI18n.MENU_REMOTE_LOOT_BOX_OPEN),
+                                                inner -> lootBoxMenu.open(inner, lootBox)))
+                                        .toList())));
+                    }
+
+                    remoteMenu.openSubmenu(simulatorPlayer, SimulatorI18n.of(SimulatorI18n.MENU_REMOTE_LOOT_BOXES_TYPES_TITLE), lootBoxTypeEntries);
+                }));
+
+        remoteMenu.register(new RemoteMenu.RemoteMenuEntry(
+                "shop",
+                SimulatorI18n.of(SimulatorI18n.MENU_REMOTE_SHOP_TITLE),
+                SimulatorI18n.of(SimulatorI18n.MENU_REMOTE_SHOP_SUBTITLE),
+                _ -> !shopService.getShops().isEmpty(),
+                simulatorPlayer -> {
+                    Collection<Shop> shops = shopService.getShops();
+                    if (shops.size() == 1) {
+                        shopMenu.open(simulatorPlayer, shops.iterator().next());
+                        return;
+                    }
+
+                    remoteMenu.openSubmenu(simulatorPlayer, SimulatorI18n.of(SimulatorI18n.MENU_REMOTE_SHOP_LIST_TITLE), shops.stream()
+                            .map(shop -> new RemoteMenu.RemoteMenuEntry(
+                                    "shop-%s".formatted(shop.getId()),
+                                    shop.getDisplayName(),
+                                    SimulatorI18n.of(SimulatorI18n.MENU_REMOTE_SHOP_OPEN),
+                                    inner -> shopMenu.open(inner, shop)))
+                            .toList());
+                }));
+
+        remoteMenu.register(new RemoteMenu.RemoteMenuEntry(
+                "awakening",
+                SimulatorI18n.of(SimulatorI18n.MENU_REMOTE_AWAKENING_TITLE),
+                SimulatorI18n.of(SimulatorI18n.MENU_REMOTE_AWAKENING_SUBTITLE),
+                _ -> !configModule.getAwakeningConfig().get().getMachines().isEmpty(),
+                simulatorPlayer -> {
+                    Set<AwakeningMachine> machines = configModule.getAwakeningConfig().get().getMachines();
+                    if (machines.size() == 1) {
+                        awakeningMenu.open(simulatorPlayer, machines.iterator().next().getId());
+                        return;
+                    }
+
+                    remoteMenu.openSubmenu(simulatorPlayer, SimulatorI18n.of(SimulatorI18n.MENU_REMOTE_AWAKENING_TITLE), machines.stream()
+                            .map(machine -> new RemoteMenu.RemoteMenuEntry(
+                                    "awakening-%s".formatted(machine.getId()),
+                                    machine.getId(),
+                                    SimulatorI18n.of(SimulatorI18n.MENU_REMOTE_AWAKENING_OPEN),
+                                    inner -> awakeningMenu.open(inner, machine.getId())))
+                            .toList());
+                }));
     }
 
     @Override

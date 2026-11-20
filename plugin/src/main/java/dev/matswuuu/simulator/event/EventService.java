@@ -6,6 +6,7 @@ import dev.matswuuu.simulator.SimulatorPlugin;
 import dev.matswuuu.simulator.event.RetrieveUngivenEventRewardPayload.EventPlacement;
 import dev.matswuuu.simulator.event.config.EventConfig;
 import dev.matswuuu.simulator.event.config.EventProperties;
+import dev.matswuuu.simulator.i18n.SimulatorI18n;
 import dev.matswuuu.simulator.menu.exception.MenuException;
 import dev.matswuuu.simulator.player.SimulatorPlayer;
 import dev.matswuuu.simulator.requirement.RequirementService;
@@ -32,7 +33,6 @@ import java.time.Duration;
 import java.time.LocalTime;
 import java.util.*;
 import java.util.concurrent.CompletableFuture;
-import java.util.concurrent.ConcurrentHashMap;
 import java.util.concurrent.TimeoutException;
 import java.util.stream.Collectors;
 
@@ -163,7 +163,7 @@ public class EventService {
         EventProperties eventProperties = eventData.getProperties();
         int waiting = eventData.getOnline(ArenaStatus.WAITING_PLAYERS);
         int playing = eventData.getOnline(ArenaStatus.STARTED);
-        return "§e%s\n§rОжидают §a%s\n§rОнлайн §a%s".formatted(
+        return SimulatorI18n.of(SimulatorI18n.EVENT_WORLDTEXT_ACTIVE,
                 eventProperties.getDisplayName(), waiting, playing);
     }
 
@@ -172,8 +172,9 @@ public class EventService {
         long hours = timeLeft / 3600;
         long minutes = (timeLeft % 3600) / 60;
         long seconds = timeLeft % 60;
-        return "§e%s\nДо начала: §a%02d:%02d:%02d".formatted(
-                eventProperties.getDisplayName(), hours, minutes, seconds);
+        String time = "%02d:%02d:%02d".formatted(hours, minutes, seconds);
+        return SimulatorI18n.of(SimulatorI18n.EVENT_WORLDTEXT_NEXT,
+                eventProperties.getDisplayName(), time);
     }
 
     public void registerMetadataProvider(String arenaType,
@@ -215,7 +216,7 @@ public class EventService {
         EventProperties found = null;
         int minDiff = Integer.MAX_VALUE;
         for (EventProperties event : eventConfig.get().getEvents()) {
-            for (LocalTime time : event.getTime()) {
+            for (LocalTime time : event.getTimes()) {
                 int diff = (time.toSecondOfDay() - now + 86400) % 86400;
                 if (diff < minDiff) {
                     minDiff = diff;
@@ -234,8 +235,8 @@ public class EventService {
     private void announceEventStart(EventProperties eventProperties) {
         ItemTitle itemTitle = ItemTitle.builder()
                 .itemStack(eventProperties.getTitleItemStack().getItemStack())
-                .title("§e" + eventProperties.getDisplayName())
-                .subTitle("§aВперед к порталу!")
+                .title(SimulatorI18n.of(SimulatorI18n.EVENT_ANNOUNCE_TITLE, eventProperties.getDisplayName()))
+                .subTitle(SimulatorI18n.of(SimulatorI18n.EVENT_ANNOUNCE_SUBTITLE))
                 .build();
         Wada.get().getAlertManager().sendItemTitle(itemTitle, Bukkit.getOnlinePlayers());
     }
@@ -245,7 +246,7 @@ public class EventService {
         EventData eventData = activeEvents.get(eventId);
         if (eventData == null) {
             CompletableFuture<Void> failed = new CompletableFuture<>();
-            failed.completeExceptionally(new MenuException("§cРегистрация на событие закрыта"));
+            failed.completeExceptionally(new MenuException(SimulatorI18n.of(SimulatorI18n.EVENT_REGISTRATION_CLOSED)));
             return failed;
         }
         EventProperties eventProperties = requireEventProperties(eventId);

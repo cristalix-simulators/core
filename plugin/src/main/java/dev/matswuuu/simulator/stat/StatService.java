@@ -52,16 +52,12 @@ public class StatService {
 
     private BigNumber getNormalizedValue(Stat stat, BigNumber result) {
         StatDefinition statDefinition = requireStatDefinition(stat.getName());
-        result = result.copy();
 
         if (statDefinition.getSoftCap() > 0) {
             result = Stat.softCap(result, new BigNumber(statDefinition.getSoftCap()));
         }
 
-        result.setMin(new BigNumber(statDefinition.getMinValue()));
-        result.setMax(new BigNumber(statDefinition.getMaxValue()));
-
-        return result;
+        return result.clamp(new BigNumber(statDefinition.getMinValue()), new BigNumber(statDefinition.getMaxValue()));
     }
 
     public void registerEnrichingProvider(EnrichingStatsProvider provider) {

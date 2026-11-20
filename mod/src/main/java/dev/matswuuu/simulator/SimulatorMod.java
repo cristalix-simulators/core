@@ -2,12 +2,14 @@ package dev.matswuuu.simulator;
 
 import dev.matswuuu.message.LoggerUtils;
 import dev.matswuuu.message.MessageService;
+import dev.matswuuu.simulator.admin.ModelPreviewer;
 import dev.matswuuu.simulator.awakening.AwakeningManager;
 import dev.matswuuu.simulator.awakening.AwakeningProtectionCatalyst;
 import dev.matswuuu.simulator.awakening.AwakeningTargetData;
 import dev.matswuuu.simulator.element.HudService;
 import dev.matswuuu.simulator.event.EventMenuManager;
 import dev.matswuuu.simulator.game.GameObject;
+import dev.matswuuu.simulator.game.GameObjectDefinition;
 import dev.matswuuu.simulator.game.IdentifiableGameObject;
 import dev.matswuuu.simulator.game.booster.StatBoosterItem;
 import dev.matswuuu.simulator.game.perk.Perk;
@@ -15,19 +17,25 @@ import dev.matswuuu.simulator.game.perk.VipPerk;
 import dev.matswuuu.simulator.game.resource.GameResource;
 import dev.matswuuu.simulator.glossary.GlossaryMenuManager;
 import dev.matswuuu.simulator.guide.GuideMenuManager;
+import dev.matswuuu.simulator.i18n.SimulatorI18n;
 import dev.matswuuu.simulator.lootbox.LootBoxMenuManager;
 import dev.matswuuu.simulator.lootbox.option.LootBoxOption;
 import dev.matswuuu.simulator.notification.Notification;
 import dev.matswuuu.simulator.notification.NotificationService;
 import dev.matswuuu.simulator.player.InventoryMenuManager;
 import dev.matswuuu.simulator.player.SimulatorPlayerSettings;
+import dev.matswuuu.simulator.player.hud.ItemPickupHud;
+import dev.matswuuu.simulator.visual.pickup.ItemPickupWorldService;
 import dev.matswuuu.simulator.quest.QuestMenuManager;
+import dev.matswuuu.simulator.rank.RankMenuManager;
 import dev.matswuuu.simulator.rebirth.RebirthMenuManager;
 import dev.matswuuu.simulator.settings.KeyBind;
 import dev.matswuuu.simulator.shop.ShopMenuManager;
 import dev.matswuuu.simulator.stat.Stat;
 import dev.matswuuu.simulator.stat.range.StatRange;
 import dev.matswuuu.simulator.tutorial.TutorialService;
+import dev.matswuuu.simulator.tutorial.handler.UITutorialHintHandler;
+import dev.matswuuu.simulator.tutorial.hint.HintData;
 import dev.matswuuu.simulator.util.MessageUtils;
 import dev.matswuuu.simulator.visual.VisualObjectService;
 import dev.matswuuu.simulator.visual.beam.BeamManager;
@@ -35,6 +43,7 @@ import dev.matswuuu.simulator.visual.beam.GuardianBeamData;
 import dev.matswuuu.simulator.visual.display.Display;
 import dev.matswuuu.simulator.visual.display.item.ClientItemDisplay;
 import dev.matswuuu.simulator.visual.display.item.ItemDisplay;
+import dev.matswuuu.simulator.visual.display.model.ModelDisplay;
 import dev.matswuuu.simulator.visual.display.texture.TextureDisplay;
 import dev.matswuuu.simulator.visual.donate.DonateButtonData;
 import dev.matswuuu.simulator.visual.donate.DonateButtonManager;
@@ -63,6 +72,7 @@ public abstract class SimulatorMod extends Mod {
         Display.REGISTRY.registerSubtype("bukkit-item", ClientItemDisplay.class);
         ItemDisplay.REGISTRY.registerSubtype("bukkit-item", ClientItemDisplay.class);
         Display.REGISTRY.registerSubtype("aura-texture", TextureDisplay.class);
+        Display.REGISTRY.registerSubtype("entity", ModelDisplay.class);
 
         GameObject.REGISTRY.registerSubtype(GameResource.TYPE, GameResource.class);
         GameObject.REGISTRY.registerSubtype(Perk.TYPE, Perk.class);
@@ -77,11 +87,13 @@ public abstract class SimulatorMod extends Mod {
         MessageUtils.registerDeserializer(GameObject.REGISTRY);
         MessageUtils.registerDeserializer(IdentifiableGameObject.class, GameObject.REGISTRY);
         MessageUtils.registerDeserializer(Perk.class, GameObject.REGISTRY);
+        MessageUtils.registerDeserializer(GameObjectDefinition.REGISTRY);
         MessageUtils.registerDeserializer(LootBoxOption.REGISTRY);
         MessageUtils.registerDeserializer(WorldEntity.REGISTRY);
-        MessageUtils.registerDeserializer(WorldEntity.REGISTRY);
+        MessageUtils.registerDeserializer(HintData.REGISTRY);
 
-        registerBean(new TutorialService());
+        TutorialService tutorialService = registerBean(new TutorialService());
+
         VisualObjectService visualObjectService = registerBean(new VisualObjectService());
         DonateButtonManager donateButtonManager = registerBean(new DonateButtonManager());
         WorldTextManager worldTextManager = registerBean(new WorldTextManager());
@@ -90,18 +102,28 @@ public abstract class SimulatorMod extends Mod {
         AwakeningManager awakeningTargetManager = registerBean(new AwakeningManager());
         WorldDisplayManager worldDisplayManager = registerBean(new WorldDisplayManager());
 
-        registerBean(new HudService());
+        registerBean(new ModelPreviewer());
+        HudService hudService = registerBean(new HudService());
+        registerBean(new ItemPickupHud(hudService.getMainHud()));
+        registerBean(new ItemPickupWorldService());
         registerBean(new NotificationService());
         registerBean(new InventoryMenuManager());
-        registerBean(new LootBoxMenuManager());
-        registerBean(new RebirthMenuManager());
-        registerBean(new WorldTeleportMenuManager());
+        LootBoxMenuManager lootBoxMenuManager = registerBean(new LootBoxMenuManager());
+        RebirthMenuManager rebirthMenuManager = registerBean(new RebirthMenuManager());
+        WorldTeleportMenuManager worldTeleportMenuManager = registerBean(new WorldTeleportMenuManager());
         registerBean(new ZoneIntersectionService());
         registerBean(new EventMenuManager());
-        registerBean(new QuestMenuManager());
-        registerBean(new ShopMenuManager());
+        QuestMenuManager questMenuManager = registerBean(new QuestMenuManager());
+        ShopMenuManager shopMenuManager = registerBean(new ShopMenuManager());
         registerBean(new GlossaryMenuManager());
         registerBean(new GuideMenuManager());
+        registerBean(new RankMenuManager());
+
+        tutorialService.registerHintHandler("shop-menu", new UITutorialHintHandler(shopMenuManager::getMenu));
+        tutorialService.registerHintHandler("loot-box", new UITutorialHintHandler(lootBoxMenuManager::getMenu));
+        tutorialService.registerHintHandler("quest-menu", new UITutorialHintHandler(questMenuManager::getQuestMenu));
+        tutorialService.registerHintHandler("world-menu", new UITutorialHintHandler(worldTeleportMenuManager::getMenu));
+        tutorialService.registerHintHandler("rebirth-menu", new UITutorialHintHandler(rebirthMenuManager::getMenu));
 
         visualObjectService.registerVisualType(DonateButtonData.TYPE, DonateButtonData.class);
         visualObjectService.registerVisualType(WorldTextData.TYPE, WorldTextData.class);
@@ -119,32 +141,32 @@ public abstract class SimulatorMod extends Mod {
 
     protected void registerBinds() {
         OPEN_INVENTORY = KeyBind.of(
-                "Инвентарь",
+                SimulatorI18n.MENU_KEYBIND_INVENTORY,
                 Keyboard.KEY_E,
                 () -> getBean(InventoryMenuManager.class).open(Enginex.getPlayer().getUniqueID())
         );
         OPEN_WORLD_TELEPORT = KeyBind.of(
-                "Меню локаций",
+                SimulatorI18n.MENU_KEYBIND_WORLD_TELEPORT,
                 Keyboard.KEY_Q,
                 () -> Enginex.getChat().sendChatMessage("/worlds")
         );
         OPEN_GUIDE = KeyBind.of(
-                "Гайд",
+                SimulatorI18n.MENU_KEYBIND_GUIDE,
                 Keyboard.KEY_G,
                 () -> Enginex.getChat().sendChatMessage("/guide menu")
         );
         OPEN_BATTLE_PASS = KeyBind.of(
-                "Боевой пропуск",
+                SimulatorI18n.MENU_KEYBIND_BATTLE_PASS,
                 Keyboard.KEY_B,
                 () -> Enginex.getChat().sendChatMessage("/bp")
         );
         TELEPORT_TO_SPAWN = KeyBind.of(
-                "Телепортация на спавн",
+                SimulatorI18n.MENU_KEYBIND_TELEPORT_TO_SPAWN,
                 Keyboard.KEY_Y,
                 () -> Enginex.getChat().sendChatMessage("/world")
         );
         HIDE_PLAYERS = KeyBind.of(
-                "Скрывать игроков",
+                SimulatorI18n.MENU_KEYBIND_HIDE_PLAYERS,
                 Keyboard.KEY_H,
                 () -> MessageService.get().sendAndAwait(
                         "sim:pla-set-req",
@@ -163,7 +185,9 @@ public abstract class SimulatorMod extends Mod {
 
                     SimulatorMod.get().getBean(NotificationService.class)
                             .showNotification(new Notification()
-                                    .setMessage(hidePlayers ? "§7Скрытие игроков: §aвключено" : "§7Скрытие игроков: §cвыключено")
+                                    .setMessage(hidePlayers
+                                            ? SimulatorI18n.of(SimulatorI18n.NOTIFICATION_HIDE_PLAYERS_ENABLED)
+                                            : SimulatorI18n.of(SimulatorI18n.NOTIFICATION_HIDE_PLAYERS_DISABLED))
                             );
                 })
         );

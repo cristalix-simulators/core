@@ -3,6 +3,7 @@ package dev.matswuuu.simulator.world;
 import dev.matswuuu.message.MessageService;
 import dev.matswuuu.simulator.element.CompoundDisplay;
 import dev.matswuuu.simulator.element.menu.AbstractMenu;
+import dev.matswuuu.simulator.i18n.SimulatorI18n;
 import dev.matswuuu.simulator.requirement.RequirementData;
 import dev.matswuuu.simulator.requirement.RequirementDescription;
 import dev.matswuuu.simulator.world.payload.OpenTeleportWorldMenuPayload;
@@ -43,6 +44,7 @@ public class WorldInfoElement extends CarvedRectangle {
 
     public WorldInfoElement() {
         this.scroll = new VerticalScrollView<>(VerticalLayout.class)
+                .setDisableBarOnInactive(true)
                 .setPos(new V3(14, 14));
         scroll.getHandle()
                 .setColor(AbstractMenu.SCROLL_HANDLE);
@@ -106,16 +108,21 @@ public class WorldInfoElement extends CarvedRectangle {
                     scroll.addChild(AbstractMenu.getBlock(group, 468, layout));
                 });
             } else {
+                VerticalLayout requirementLayout = new VerticalLayout()
+                        .setSpacing(10);
                 for (RequirementData requirement : response.getRequirements()) {
                     RequirementDescription description = requirement.getDescription();
 
-                    Text displayNameText = new Text("\uE389" + description.getDisplayName());
-                    Text infoText = new Text(requirement.getProgressText());
-                    VerticalLayout layout = new VerticalLayout()
-                            .setSpacing(8)
-                            .addChild(displayNameText, infoText);
-                    scroll.addChild(layout);
+                    Text text = new Text(SimulatorI18n.of(
+                            SimulatorI18n.WORLD_REQUIREMENT_PROGRESS,
+                            requirement.getEmoji(),
+                            description.getDisplayName(),
+                            requirement.getProgressText()
+                    ));
+                    requirementLayout.addChild(text);
                 }
+
+                scroll.addChild(AbstractMenu.getBlock(SimulatorI18n.of(SimulatorI18n.WORLD_REQUIREMENTS), 508 - 28, requirementLayout));
             }
         });
     }

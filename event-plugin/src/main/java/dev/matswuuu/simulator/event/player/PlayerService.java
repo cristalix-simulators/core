@@ -5,6 +5,7 @@ import dev.matswuuu.simulator.event.arena.EventArena;
 import dev.matswuuu.simulator.event.arena.GameState;
 import dev.matswuuu.simulator.event.player.config.PlayerConfig;
 import dev.matswuuu.simulator.event.world.EventWorldService;
+import dev.matswuuu.simulator.i18n.SimulatorI18n;
 import dev.matswuuu.simulator.util.Humanizer;
 import gg.cristalix.wada.Wada;
 import gg.cristalix.wada.component.hud.data.AlivePlayers;
@@ -64,7 +65,12 @@ public class PlayerService {
                 .map(eventPlayer -> ScoreTopRow.of(
                         eventPlayer.getPlayer(),
                         eventPlayer.getGamePoints(),
-                        Humanizer.plural(eventPlayer.getGamePoints(), "очко", "очка", "очков")
+                        SimulatorI18n.of(Humanizer.plural(
+                                eventPlayer.getGamePoints(),
+                                SimulatorI18n.EVENT_GAME_POINT_ONE,
+                                SimulatorI18n.EVENT_GAME_POINT_FEW,
+                                SimulatorI18n.EVENT_GAME_POINT_MANY
+                        ))
                 ))
                 .toList();
 
@@ -103,7 +109,11 @@ public class PlayerService {
 
             long minutes = secondsLeft / 60;
             long seconds = secondsLeft % 60;
-            progressManager.setText(timerBar, "Возрождение через %02d:%02d".formatted(minutes, seconds));
+            progressManager.setText(timerBar, SimulatorI18n.of(
+                    SimulatorI18n.EVENT_REBORN_TIMER,
+                    String.format("%02d", minutes),
+                    String.format("%02d", seconds)
+            ));
         });
     }
 

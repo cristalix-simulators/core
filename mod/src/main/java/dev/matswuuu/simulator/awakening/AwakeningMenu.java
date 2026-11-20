@@ -10,6 +10,7 @@ import dev.matswuuu.simulator.element.scroll.LazyVerticalScroll;
 import dev.matswuuu.simulator.game.GameObject;
 import dev.matswuuu.simulator.game.IdentifiableGameObject;
 import dev.matswuuu.simulator.game.resource.GameResource;
+import dev.matswuuu.simulator.i18n.SimulatorI18n;
 import dev.matswuuu.simulator.rare.HasRarity;
 import dev.matswuuu.simulator.util.Humanizer;
 import dev.matswuuu.simulator.util.NumberUtils;
@@ -70,7 +71,7 @@ public class AwakeningMenu extends AbstractMenu {
                 .setOriginAndAlign(Relative.RIGHT);
 
         this.scroll = new LazyVerticalScroll()
-                .setEmptyText("Здесь будут Ваши предметы")
+                .setEmptyText(SimulatorI18n.of(SimulatorI18n.AWAKENING_EMPTY))
                 .setElementSize(ITEM_SIZE)
                 .setGrid(COLUMNS, ROWS)
                 .setSpacing(8);
@@ -80,8 +81,8 @@ public class AwakeningMenu extends AbstractMenu {
         scroll.setLoadMore(this::load);
 
         Map<String, Comparator<GameObject>> filters = new LinkedHashMap<>();
-        filters.put("\uE0BB Редкость", HasRarityElement.RARITY_ASC_COMPARATOR);
-        filters.put("\uE0BA Редкость", HasRarityElement.RARITY_DESC_COMPARATOR);
+        filters.put(SimulatorI18n.of(SimulatorI18n.AWAKENING_SORT_RARITY_ASC), HasRarityElement.RARITY_ASC_COMPARATOR);
+        filters.put(SimulatorI18n.of(SimulatorI18n.AWAKENING_SORT_RARITY_DESC), HasRarityElement.RARITY_DESC_COMPARATOR);
         DropDownList filterList = new DropDownList(filters.keySet())
                 .setSize(new V3(scroll.getSizeX(), 38))
                 .setIgnoreSelectedElement(true);
@@ -101,9 +102,9 @@ public class AwakeningMenu extends AbstractMenu {
                 .setSpacing(10)
                 .addChild(categorySwitcher, filterList);
 
-        Text catalystText = new Text("Использовать защитный катализатор")
+        Text catalystText = new Text(SimulatorI18n.of(SimulatorI18n.AWAKENING_CATALYST_USE))
                 .setTooltip(TooltipData.builder()
-                        .linesArray("При неудачном пробуждении защитный катализатор потратится, защитив предмет от поломки")
+                        .linesArray(SimulatorI18n.of(SimulatorI18n.AWAKENING_CATALYST_TOOLTIP))
                         .autoSkip(300)
                         .build())
                 .setOriginAndAlign(Relative.LEFT);
@@ -128,7 +129,7 @@ public class AwakeningMenu extends AbstractMenu {
                 .setSize(new V3(scroll.getSizeX(), 26))
                 .addChild(catalystText, catalystToggle);
 
-        this.buyButton = new Button("За %s ядер пробуждения")
+        this.buyButton = new Button(SimulatorI18n.of(SimulatorI18n.AWAKENING_BUY_BUTTON))
                 .setButtonColorInstant(AbstractMenu.SUCCESS_BUTTON);
         buyButton.registerEvent(ButtonLeftActionEvent.class, event -> sendAwakingRequest());
 
@@ -141,7 +142,7 @@ public class AwakeningMenu extends AbstractMenu {
         getRootElement()
                 .addChild(layout);
         addModals(donateModal);
-        setHeader("Пробудитель");
+        setHeader(SimulatorI18n.of(SimulatorI18n.AWAKENING_TITLE));
     }
 
     @Override
@@ -192,7 +193,7 @@ public class AwakeningMenu extends AbstractMenu {
 
             if (throwable != null) {
                 renderItems();
-                raiseError("§cПроизошла непредвиденная ошибка");
+                raiseError(SimulatorI18n.of(SimulatorI18n.COMMON_UNEXPECTED_ERROR));
                 LoggerUtils.error("Unexpected error while loading items", throwable);
                 return;
             }
@@ -257,19 +258,23 @@ public class AwakeningMenu extends AbstractMenu {
     private void updateButtonsState() {
         buyButton.setSize(new V3(scroll.getSizeX(), 38));
 
-        String humanized = String.format("%s %s",
-                NumberUtils.prettyFormat(rezonitPrice),
-                Humanizer.plural(rezonitPrice, "резонит", "резонита", "резонита"));
+        String prettyPrice = NumberUtils.prettyFormat(rezonitPrice);
+        String rezonitUnit = SimulatorI18n.of(Humanizer.plural(
+                rezonitPrice,
+                SimulatorI18n.AWAKENING_REZONIT_ONE,
+                SimulatorI18n.AWAKENING_REZONIT_FEW,
+                SimulatorI18n.AWAKENING_REZONIT_MANY
+        ));
         if (selectedObject == null) {
-            buyButton.setText("Выберите нужный объект");
+            buyButton.setText(SimulatorI18n.of(SimulatorI18n.AWAKENING_SELECT_OBJECT));
             buyButton.setActiveInstant(false);
             buyButton.setButtonColorInstant(AbstractMenu.DANGER_BUTTON);
         } else if (playerRezonit >= rezonitPrice) {
-            buyButton.setText("За " + humanized);
+            buyButton.setText(SimulatorI18n.of(SimulatorI18n.AWAKENING_BUY_PRICE, prettyPrice, rezonitUnit));
             buyButton.setButtonColorInstant(AbstractMenu.SUCCESS_BUTTON);
             buyButton.setActiveInstant(true);
         } else {
-            buyButton.setText("Недостаточно резонита: " + humanized);
+            buyButton.setText(SimulatorI18n.of(SimulatorI18n.AWAKENING_INSUFFICIENT_REZONIT, prettyPrice, rezonitUnit));
             buyButton.setButtonColorInstant(AbstractMenu.DANGER_BUTTON);
             buyButton.setActiveInstant(false);
         }

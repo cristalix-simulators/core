@@ -1,5 +1,6 @@
 package dev.matswuuu.simulator.quest;
 
+import dev.matswuuu.simulator.i18n.SimulatorI18n;
 import dev.matswuuu.config.ConfigSupplier;
 import dev.matswuuu.simulator.notification.NotificationService;
 import dev.matswuuu.simulator.number.BigNumber;
@@ -10,8 +11,10 @@ import dev.matswuuu.simulator.quest.config.QuestDefinition;
 import dev.matswuuu.simulator.quest.config.QuestMenuSettings;
 import dev.matswuuu.simulator.requirement.PlayerRequirementContext;
 import dev.matswuuu.simulator.requirement.RequirementService;
+import dev.matswuuu.simulator.requirement.config.CompleteQuestRequirement;
 import dev.matswuuu.simulator.requirement.config.Requirement;
 import lombok.extern.slf4j.Slf4j;
+import org.apache.commons.lang3.StringUtils;
 
 import java.util.ArrayList;
 import java.util.Collections;
@@ -99,9 +102,50 @@ public class QuestService {
         applyDefinition(questData, questDefinition);
         store.getQuests().put(questId, questData);
 
-        NotificationService.send(simulatorPlayer, "§7Получено новое задание: §a«%s»§r", questDefinition.getDisplayName());
+        NotificationService.send(simulatorPlayer, SimulatorI18n.QUEST_ACCEPTED, questDefinition.getDisplayName());
+        restoreCompletionProgress(simulatorPlayer, questData);
 
         return ClaimResult.ACCEPTED;
+    }
+
+    private void restoreCompletionProgress(SimulatorPlayer simulatorPlayer, QuestData quest) {
+        QuestRequirementContext context = new QuestRequirementContext(simulatorPlayer, quest);
+        CompleteQuestRequirement completedRequirement = null;
+        for (Requirement requirement : quest.getRequirements()) {
+            if (!(requirement instanceof CompleteQuestRequirement completeQuest)
+                    || requirementService.isRequirementCompleted(context, completeQuest)) {
+                continue;
+            }
+
+            BigNumber completed = new BigNumber(countCompletedQuests(context, completeQuest));
+            if (completed.compareTo(requirementService.getCompleted(context, completeQuest)) <= 0) {
+                continue;
+            }
+
+            quest.getRequirementsProgress().put(completeQuest.getId(), completed);
+            if (requirementService.isRequirementCompleted(context, completeQuest)) {
+                completedRequirement = completeQuest;
+            }
+        }
+
+        if (completedRequirement != null) {
+            requirementService.callCompletedListeners(context, completedRequirement);
+        }
+    }
+
+    public long countCompletedQuests(QuestRequirementContext context, CompleteQuestRequirement requirement) {
+        SimulatorPlayer simulatorPlayer = context.getSimulatorPlayer();
+        String questId = requirement.getQuestId();
+        String branchId = requirement.getBranchId();
+        return simulatorPlayer.getQuestStore().getQuests().values().stream()
+                .filter(candidate -> candidate != context.getQuest())
+                .filter(candidate -> StringUtils.isBlank(questId) || StringUtils.equals(questId, candidate.getId()))
+                .filter(candidate -> StringUtils.isBlank(branchId) || getQuestBranchByQuestId(candidate.getId())
+                        .map(QuestBranchDefinition::getId)
+                        .filter(branchId::equals)
+                        .isPresent())
+                .filter(candidate -> isCompleted(simulatorPlayer, candidate))
+                .count();
     }
 
     /**
@@ -121,7 +165,7 @@ public class QuestService {
      *
      * <p>The target is read and checked before any progress is resolved rather than after, because
      * resolving it is what breaks. {@code RequirementHandler#getProgress} is
-     * {@code completed.copy().divide(required).toDouble()}, which throws {@code ArithmeticException} on a zero
+     * {@code completed.divide(required).toDouble()}, which throws {@code ArithmeticException} on a zero
      * divisor and dereferences a null outright. Validation rejects an absent target at load — the field is
      * {@code @NotNull} — but there is no {@code @Positive}, so a target of zero passes and is the
      * case that actually reaches the divide.

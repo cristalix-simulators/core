@@ -1,12 +1,18 @@
 package dev.matswuuu.simulator.player.hud;
 
 import dev.matswuuu.message.MessageService;
+import dev.matswuuu.simulator.game.GameObject;
 import dev.matswuuu.simulator.notification.NotificationService;
+import dev.matswuuu.simulator.number.BigNumber;
+import dev.matswuuu.simulator.player.ItemPickupPayload;
 import dev.matswuuu.simulator.player.ShowHudInfoPayload;
 import dev.matswuuu.simulator.player.SimulatorPlayer;
+import dev.matswuuu.simulator.player.WorldItemPickupPayload;
+import dev.matswuuu.simulator.util.MessageUtils;
 import dev.matswuuu.simulator.visual.display.Display;
 import lombok.extern.slf4j.Slf4j;
 import org.bukkit.Bukkit;
+import org.bukkit.Location;
 import org.bukkit.entity.Player;
 
 import java.time.Duration;
@@ -28,13 +34,11 @@ public class HudService {
      * Registers the source of one HUD value for one player.
      *
      * <p>The returned value is kept by reference as the previous-value cache that
-     * {@code sim:update-hud} is diffed against, so <b>a provider must not hand back live game state</b>.
-     * {@code GameResource#getValue()} is the trap: it returns the resource's own mutable
-     * {@code BigNumber}, which {@code ResourcePlayer#addResource} mutates in place. Caching that
-     * reference means the cached value changes underneath the comparison - {@code equals} sees the same
-     * object against itself, reports no change, and the HUD freezes at whatever it first displayed.
-     * Return {@code requireResource(..).getValue().copy()}, or any value that is not aliased into
-     * player state.
+     * {@code sim:update-hud} is diffed against, so <b>a provider must not hand back a mutable object
+     * aliased into live game state</b>: the cached value would change underneath the comparison,
+     * {@code equals} would see the same object against itself, report no change, and the HUD would
+     * freeze at whatever it first displayed. {@code BigNumber} is immutable, so
+     * {@code requireResource(..).getValue()} is safe to return as is.
      *
      * <p>Returning {@code null}, or throwing, means "no value this tick" - see
      * {@link #collect(Map, SimulatorPlayer)}. Prefer a formatted {@code String} where the client only
@@ -135,11 +139,13 @@ public class HudService {
     }
 
     public void setHudInfo(SimulatorPlayer simulatorPlayer,
+                           String id,
                            Display display,
                            String text,
                            Duration lifetime,
                            Object... args) {
         var payload = new ShowHudInfoPayload();
+        payload.setId(id);
         payload.setDisplay(display);
         payload.setLifetime(lifetime);
         payload.setText(NotificationService.format(text, args));
@@ -147,14 +153,40 @@ public class HudService {
     }
 
     public void setHudInfo(SimulatorPlayer simulatorPlayer,
+                           String id,
                            Display display,
                            String text,
                            Object... args) {
-        setHudInfo(simulatorPlayer, display, text, Duration.ZERO, args);
+        setHudInfo(simulatorPlayer, id, display, text, Duration.ZERO, args);
     }
 
     public void removeHudInfo(SimulatorPlayer simulatorPlayer) {
-        setHudInfo(simulatorPlayer, null, "", Duration.ofSeconds(-1));
+        setHudInfo(simulatorPlayer, null, null, "", Duration.ofSeconds(-1));
+    }
+
+    /**
+     * Plays the incoming item animation flying into the inventory bind button.
+     * Pickups sharing {@code key} are merged into one stack until it starts flying.
+     */
+    public void showItemPickup(SimulatorPlayer simulatorPlayer,
+                               String key,
+                               GameObject item,
+                               BigNumber amount) {
+        Player player = simulatorPlayer.getPlayer();
+        ItemPickupPayload payload = new ItemPickupPayload(key, item, amount);
+        messageService.send(player, ItemPickupPayload.CHANNEL, payload);
+    }
+
+    /**
+     * Shows the item with its amount at the world location for a moment, visible only to this player.
+     */
+    public void showWorldItemPickup(SimulatorPlayer simulatorPlayer,
+                                    Location location,
+                                    GameObject item,
+                                    BigNumber amount) {
+        Player player = simulatorPlayer.getPlayer();
+        var payload = new WorldItemPickupPayload(MessageUtils.toArray(location), item, amount);
+        messageService.send(player, WorldItemPickupPayload.CHANNEL, payload);
     }
 
     private record Cache(Map<String, Object> data) {

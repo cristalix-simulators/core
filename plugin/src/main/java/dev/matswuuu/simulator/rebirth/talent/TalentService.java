@@ -2,6 +2,7 @@ package dev.matswuuu.simulator.rebirth.talent;
 
 import dev.matswuuu.config.ConfigSupplier;
 import dev.matswuuu.config.wada.talent.TalentManagerCustomizer;
+import dev.matswuuu.simulator.i18n.SimulatorI18n;
 import dev.matswuuu.simulator.notification.NotificationService;
 import dev.matswuuu.simulator.player.SimulatorPlayer;
 import dev.matswuuu.simulator.rebirth.PlayerRebirthStore;
@@ -21,6 +22,7 @@ import gg.cristalix.wada.component.menu.talent.tree.TalentNode;
 import gg.cristalix.wada.component.menu.talent.tree.TalentTree;
 import lombok.Getter;
 import lombok.extern.slf4j.Slf4j;
+import org.apache.commons.lang3.StringUtils;
 import org.bukkit.entity.Player;
 
 import java.util.List;
@@ -69,12 +71,16 @@ public class TalentService {
 
     private void normalizeNode(TalentNode uiNode) {
         RebirthTalentNode node = requireNode(uiNode.getNodeId());
+        String description = uiNode.getDescription();
+        if (StringUtils.isBlank(description)) {
+            description = rewardSummary(rewardService, node.getRewards());
+        }
 
-        Tooltip tooltip = Tooltip.builder()
-                .title(uiNode.getTitle())
-                .description("\n", "Награда", rewardSummary(rewardService, node.getRewards()))
-                .build();
-        uiNode.setTooltip(tooltip);
+        Tooltip.Builder tooltip = Tooltip.builder().title(uiNode.getTitle());
+        if (StringUtils.isNotBlank(description)) {
+            tooltip.description(SimulatorI18n.REBIRTH_TALENT_REWARD_LABEL, description);
+        }
+        uiNode.setTooltip(tooltip.build());
     }
 
     /**
@@ -105,11 +111,19 @@ public class TalentService {
 
     private static String rewardLine(RewardService rewardService, Reward reward) {
         if (reward instanceof StatReward statReward) {
-            return statReward.getStat().getWithName();
+            Stat stat = statReward.getStat();
+            if (StringUtils.isNotBlank(stat.getDisplayName())) {
+                return stat.getWithName();
+            }
+            return SimulatorI18n.of(
+                    SimulatorI18n.STAT_WITH_NAME,
+                    stat.getName(),
+                    stat.getColor() + stat.getDisplayValue()
+            );
         }
 
         String displayName = rewardService.getDescription(null, null, reward).getDisplayName();
-        return displayName != null ? displayName : "";
+        return StringUtils.defaultIfBlank(displayName, "");
     }
 
     private Optional<RebirthTalentNode> getNode(String nodeId) {
@@ -172,9 +186,14 @@ public class TalentService {
         simulatorPlayer.invalidateStatCache();
         NotificationService.success(
                 simulatorPlayer,
-                "§7Дерево улучшений было сброшено, возращено §a%s§7 %s",
+                SimulatorI18n.REBIRTH_TALENT_RESET_SUCCESS,
                 toReturn,
-                Humanizer.plural(toReturn, "очко", "очка", "очков")
+                SimulatorI18n.of(Humanizer.plural(
+                        toReturn,
+                        SimulatorI18n.REBIRTH_TALENT_POINT_ONE,
+                        SimulatorI18n.REBIRTH_TALENT_POINT_FEW,
+                        SimulatorI18n.REBIRTH_TALENT_POINT_MANY
+                ))
         );
         log.info("Reset talent tree. playerId={}, returnedPoints={}, rebirthPoints={}",
                 simulatorPlayer.getId(), toReturn, rebirthStore.getRebirthPoints());

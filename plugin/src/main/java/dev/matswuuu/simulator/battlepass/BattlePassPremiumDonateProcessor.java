@@ -1,5 +1,6 @@
 package dev.matswuuu.simulator.battlepass;
 
+import dev.matswuuu.simulator.i18n.SimulatorI18n;
 import dev.matswuuu.config.ConfigSupplier;
 import dev.matswuuu.simulator.battlepass.config.BattlePassConfig;
 import dev.matswuuu.simulator.donate.DonateProcessor;
@@ -52,7 +53,7 @@ public class BattlePassPremiumDonateProcessor implements DonateProcessor<Simulat
     @Override
     public PurchaseStatus canPurchase(SimulatorPlayer simulatorPlayer, PurchaseData<Void> purchaseData) {
         if (simulatorPlayer.getBattlePassStore().isPremium()) {
-            return PurchaseStatus.denied("У Вас уже есть премиум батл пасс");
+            return PurchaseStatus.denied(SimulatorI18n.BATTLEPASS_ALREADY_PREMIUM);
         }
         return PurchaseStatus.allowed();
     }

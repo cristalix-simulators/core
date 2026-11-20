@@ -19,4 +19,7 @@ public class WorldTeleportMenuManager implements Bean {
         );
     }
 
+    public TeleportWorldMenu getMenu() {
+        return menu;
+    }
 }

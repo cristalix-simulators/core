@@ -6,7 +6,6 @@ import dev.matswuuu.simulator.world.SimulatorWorld;
 import dev.matswuuu.simulator.world.SimulatorWorldService;
 import dev.matswuuu.simulator.world.payload.ZoneTransitionPayload;
 import dev.matswuuu.simulator.world.zone.ZoneIntersectionService;
-import dev.matswuuu.world.zone.WorldZone;
 import lombok.extern.slf4j.Slf4j;
 import org.bukkit.entity.Player;
 import org.jetbrains.annotations.NotNull;
@@ -15,10 +14,10 @@ import org.jspecify.annotations.NonNull;
 /**
  * Accepts client-reported zone transitions after re-checking them on the server.
  *
- * <p>The client is never authoritative: every report is verified against the player's actual
- * location and current world, and anything mismatched is dropped. Verified transitions are
- * dispatched to the intersection listeners, which guard them once more via
- * {@code isIntersecting} before firing.
+ * <p>The client is never authoritative: this listener verifies the reported world against the
+ * player's current world, and {@link ZoneIntersectionService#handleTransition} then guards the
+ * transition against the player's actual location via {@code isIntersecting} before firing.
+ * Anything mismatched is dropped.
  */
 @Slf4j
 public class ZoneTransitionPayloadListener implements PayloadListener<ZoneTransitionPayload> {
@@ -58,25 +57,11 @@ public class ZoneTransitionPayloadListener implements PayloadListener<ZoneTransi
             return;
         }
 
-        var listener = zoneIntersectionService.getListener(zoneName).orElse(null);
-        if (listener == null) {
-            log.warn("Rejected zone transition for unknown zone. playerId={}, worldId={}, zoneName={}",
-                    player.getUniqueId(), worldId, zoneName);
-            return;
+        // Unknown zone, visibility and location guard are checked (and logged) by handleTransition.
+        if (zoneIntersectionService.handleTransition(simulatorPlayer, zoneName, payload.isEntered())) {
+            log.info("Accepted zone transition. playerId={}, worldId={}, zoneName={}, entered={}",
+                    player.getUniqueId(), worldId, zoneName, payload.isEntered());
         }
-
-        WorldZone zone = listener.getZone();
-        boolean inside = zone.contains(player.getLocation());
-        if (inside != payload.isEntered()) {
-            log.warn("Rejected zone transition failing the guard. playerId={}, worldId={}, zoneName={}, entered={}, inside={}",
-                    player.getUniqueId(), worldId, zoneName,
-                    payload.isEntered(), inside);
-            return;
-        }
-
-        zoneIntersectionService.handleTransition(simulatorPlayer, zoneName, payload.isEntered());
-        log.info("Accepted zone transition. playerId={}, worldId={}, zoneName={}, entered={}",
-                player.getUniqueId(), worldId, zoneName, payload.isEntered());
     }
 
 }

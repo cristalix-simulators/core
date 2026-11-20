@@ -15,12 +15,16 @@ import dev.matswuuu.simulator.element.menu.AbstractCanvasMenu;
 import dev.matswuuu.simulator.element.menu.MenuManager;
 import dev.matswuuu.simulator.element.tree.DraggableContainer;
 import dev.matswuuu.simulator.element.tree.Node;
+import dev.matswuuu.simulator.i18n.SimulatorI18n;
 import dev.matswuuu.simulator.menu.GraphNodeSettings;
 import dev.matswuuu.simulator.menu.MenuBackgroundSettings;
 import dev.matswuuu.simulator.quest.payload.QuestClaimPayload;
 import dev.matswuuu.simulator.quest.payload.QuestMenuPayload;
 import dev.matswuuu.simulator.quest.payload.QuestMenuPayload.QuestBranch;
 import dev.matswuuu.simulator.quest.payload.QuestMenuPayload.QuestData;
+import dev.matswuuu.simulator.tutorial.TutorialSequence;
+import dev.matswuuu.simulator.tutorial.TutorialService;
+import dev.matswuuu.simulator.tutorial.hint.UIHintElement;
 import dev.matswuuu.simulator.util.MessageUtils;
 import dev.matswuuu.simulator.visual.display.Display;
 import dev.matswuuu.simulator.visual.display.texture.TextureDisplay;
@@ -33,15 +37,16 @@ import gg.cristalix.enginex.animation.simple.SimpleAnimation;
 import gg.cristalix.enginex.color.Color;
 import gg.cristalix.enginex.element.AbstractElement;
 import gg.cristalix.enginex.element.Container;
-import gg.cristalix.enginex.element.Text;
-import gg.cristalix.enginex.element.carved.CarvedRectangle;
+import gg.cristalix.enginex.element.button.Button;
 import gg.cristalix.enginex.element.screen.AbstractGuiScreen;
+import gg.cristalix.enginex.element.screen.type.GuiScreenResize;
 import gg.cristalix.enginex.event.HoverEvent;
 import gg.cristalix.enginex.event.element.GuiScreenCloseEvent;
 import gg.cristalix.enginex.event.input.MouseLeftClickEvent;
 import gg.cristalix.enginex.event.input.MouseLeftReleaseEvent;
 import gg.cristalix.enginex.event.input.MouseRightReleaseEvent;
 import gg.cristalix.enginex.event.tick.PreRenderEvent;
+import gg.cristalix.enginex.math.Relative;
 import gg.cristalix.enginex.math.V3;
 import gg.cristalix.enginex.math.util.MathUtil;
 import gg.cristalix.enginex.render.util.GLUtils;
@@ -74,6 +79,9 @@ public class QuestMenu extends AbstractCanvasMenu<Container> {
     private final QuestListElement listElement;
     private final QuestHelpElement helpElement;
     private final QuestInfoModal infoModal;
+    private final UIHintElement listHint;
+    private final UIHintElement takeHint;
+    private final UIHintElement detailsHint;
     private final GraphLinkRenderer linkRenderer = new GraphLinkRenderer();
     private final Map<AbstractElement<?>, LinkAnim> linkAnimations = new IdentityHashMap<>();
     /** The connections of the open branch, built once when it opens and animated every frame. */
@@ -167,8 +175,24 @@ public class QuestMenu extends AbstractCanvasMenu<Container> {
             background.tick(Enginex.getPartialTicks());
         });
 
+        this.listHint = new UIHintElement("list")
+                .setText(SimulatorI18n.of(SimulatorI18n.QUEST_TUTORIAL_LIST))
+                .setTextOriginAndAlign(Relative.LEFT, Relative.RIGHT);
+        this.takeHint = new UIHintElement("take")
+                .setText(SimulatorI18n.of(SimulatorI18n.QUEST_TUTORIAL_TAKE))
+                .setTextOriginAndAlign(Relative.BOTTOM, Relative.TOP);
+        this.detailsHint = new UIHintElement("details")
+                .setText(SimulatorI18n.of(SimulatorI18n.QUEST_TUTORIAL_DETAILS))
+                .setTextOriginAndAlign(Relative.BOTTOM, Relative.TOP);
+
         getRootElement()
-                .addChild(background, nodeContainer, listElement, helpElement);
+                .addChild(background, nodeContainer, listElement, helpElement,
+                        listHint, takeHint, detailsHint);
+
+        TutorialSequence tutorialSequence = new TutorialSequence("quest-menu");
+        tutorialSequence.addHint(listHint, takeHint, detailsHint);
+        setInfoSequence(tutorialSequence);
+        addTutorialSequence(tutorialSequence);
     }
 
     @Override
@@ -344,6 +368,56 @@ public class QuestMenu extends AbstractCanvasMenu<Container> {
         applySettings(settings);
         // Last, because opening the branch builds the graph against the style above.
         listElement.setBranches(payload.getBranches(), payload.getBranchId());
+        bindQuestHints();
+    }
+
+    /**
+     * Points the sequence at what the current branch can teach: the list panel, then the first quest
+     * the player may take and, for the details step, that same quest. A branch without an available
+     * quest skips the take step, and its details step falls back to the branch's first node; both node
+     * hints are cleared when the branch has no nodes at all.
+     */
+    private void bindQuestHints() {
+        listHint.follow(listElement);
+
+        // Without a quest to take there is nothing for the take step to teach, so it follows
+        // nothing and the sequence skips it.
+        takeHint.follow(firstNodeInState(GraphNodeState.AVAILABLE));
+        detailsHint.follow(hintTarget());
+    }
+
+    /**
+     * Moves the camera to the node the hints point at, so a branch opens on the quest the
+     * player can take next instead of wherever the previous branch left the camera.
+     */
+    private void focusHintTarget() {
+        GraphNodeElement target = hintTarget();
+        if (target != null) {
+            nodeContainer.focusOn(target, FOCUS_SCALE);
+        }
+    }
+
+    private GraphNodeElement hintTarget() {
+        GraphNodeElement target = firstNodeInState(GraphNodeState.AVAILABLE);
+        return target != null ? target : firstNode();
+    }
+
+    private GraphNodeElement firstNodeInState(GraphNodeState state) {
+        for (AbstractElement<?> element : nodeContainer.getNodeElements()) {
+            if (element instanceof GraphNodeElement && ((GraphNodeElement) element).getState() == state) {
+                return (GraphNodeElement) element;
+            }
+        }
+        return null;
+    }
+
+    private GraphNodeElement firstNode() {
+        for (AbstractElement<?> element : nodeContainer.getNodeElements()) {
+            if (element instanceof GraphNodeElement) {
+                return (GraphNodeElement) element;
+            }
+        }
+        return null;
     }
 
     /**
@@ -417,6 +491,8 @@ public class QuestMenu extends AbstractCanvasMenu<Container> {
             animateNodeOpen(opened.get(i), delay);
             linkAnimations.put(opened.get(i), new LinkAnim(delay));
         }
+        bindQuestHints();
+        focusHintTarget();
     }
 
     /**

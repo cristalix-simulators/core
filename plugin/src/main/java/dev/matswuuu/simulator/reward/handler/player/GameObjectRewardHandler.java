@@ -6,11 +6,16 @@ import dev.matswuuu.simulator.game.GameObjectService;
 import dev.matswuuu.simulator.number.BigNumber;
 import dev.matswuuu.simulator.player.SimulatorPlayer;
 import dev.matswuuu.simulator.player.SimulatorPlayerService;
+import dev.matswuuu.simulator.player.hud.HudService;
+import dev.matswuuu.simulator.reward.GivenReward;
 import dev.matswuuu.simulator.reward.RewardDescription;
 import dev.matswuuu.simulator.reward.config.GameObjectReward;
 import dev.matswuuu.simulator.reward.handler.RewardHandler;
 import dev.matswuuu.simulator.visual.display.Display;
 import lombok.extern.slf4j.Slf4j;
+import org.jetbrains.annotations.Nullable;
+
+import java.util.concurrent.ThreadLocalRandom;
 
 @Slf4j
 @SuppressWarnings({"rawtypes", "unchecked"})
@@ -20,21 +25,37 @@ public class GameObjectRewardHandler implements RewardHandler<
 
     private final GameObjectService gameObjectService;
     private final SimulatorPlayerService playerService;
+    private final HudService hudService;
 
     public GameObjectRewardHandler(GameObjectService gameObjectService,
-                                   SimulatorPlayerService<?> playerService) {
+                                   SimulatorPlayerService<?> playerService,
+                                   HudService hudService) {
         this.gameObjectService = gameObjectService;
         this.playerService = playerService;
+        this.hudService = hudService;
     }
 
     @Override
-    public void reward(SimulatorPlayer target,
-                       GameObjectReward reward) {
-        GameObject object = gameObjectService.create(reward.getName(), target);
-        if (object instanceof CountableItem countableItem) {
-            countableItem.setQuantity(reward.getQuantity().copy());
+    public @Nullable GivenReward reward(SimulatorPlayer target,
+                                        GameObjectReward reward) {
+        if (reward.getProbability() < 1 && ThreadLocalRandom.current().nextDouble() >= reward.getProbability()) {
+            return null;
         }
-        playerService.addItem(target, object);
+
+        GameObject object = gameObjectService.create(reward.getName(), target);
+        BigNumber amount = new BigNumber(1);
+        if (object instanceof CountableItem countableItem) {
+            BigNumber quantity = reward.getQuantity().random();
+            if (!quantity.greaterThan(BigNumber.ZERO)) return null;
+            countableItem.setQuantity(quantity);
+            amount = quantity;
+        }
+        if (!playerService.addItem(target, object)) {
+            return null;
+        }
+
+        hudService.showItemPickup(target, "reward:" + reward.getName(), object, amount);
+        return new GivenReward(reward, amount);
     }
 
     @Override
@@ -49,9 +70,12 @@ public class GameObjectRewardHandler implements RewardHandler<
                 .build();
     }
 
+    /**
+     * @return the most the reward can give
+     */
     @Override
     public BigNumber getQuantity(SimulatorPlayer target, GameObjectReward reward) {
-        return reward.getQuantity();
+        return reward.getQuantity().getMax();
     }
 
     /**

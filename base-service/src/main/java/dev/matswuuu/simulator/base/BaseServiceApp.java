@@ -7,17 +7,26 @@ import dev.matswuuu.config.ConfigSupplier;
 import dev.matswuuu.config.ConfigurationService;
 import dev.matswuuu.config.format.ConfigFormatRegistry;
 import dev.matswuuu.config.provider.GitConfigProvider;
+import dev.matswuuu.simulator.config.ConfigDirectory;
 import dev.matswuuu.simulator.mongo.MongoConfig;
+import lombok.extern.slf4j.Slf4j;
 import ru.cristalix.core.CoreApi;
 import ru.cristalix.core.microservice.MicroServicePlatform;
 import ru.cristalix.core.microservice.MicroserviceBootstrap;
+import ru.cristalix.core.realm.IRealmService;
+import ru.cristalix.core.realm.RealmKind;
+import ru.cristalix.core.realm.RealmService;
 import tools.jackson.databind.ObjectMapper;
 import tools.jackson.databind.json.JsonMapper;
 
+import java.nio.file.Path;
 import java.util.concurrent.Executors;
 import java.util.concurrent.ScheduledExecutorService;
+import java.util.concurrent.TimeUnit;
 import java.util.function.Consumer;
+import java.util.function.Predicate;
 
+@Slf4j
 public abstract class BaseServiceApp {
 
     public static final String PROFILE = System.getenv("PROFILE");
@@ -47,6 +56,7 @@ public abstract class BaseServiceApp {
     }
 
     protected ConfigurationService initConfigs(Consumer<ConfigurationService> registrar) {
+        Predicate<Path> filter = ConfigDirectory.filter();
         ObjectMapper objectMapper = new JsonMapper();
         ConfigFormatRegistry formatRegistry = ConfigFormatRegistry.defaultRegistry();
         ConfigurationService configService = new ConfigurationService(objectMapper, formatRegistry);
@@ -57,6 +67,7 @@ public abstract class BaseServiceApp {
                         .token(System.getenv("CONFIG_GIT_TOKEN"))
                         .gitUrl(System.getenv("CONFIG_GIT_URL"))
                         .branch(System.getenv("CONFIG_GIT_BRANCH"))
+                        .filter(path -> !path.toFile().getName().startsWith(".") && filter.test(path))
                         .build()
         );
 
@@ -77,6 +88,25 @@ public abstract class BaseServiceApp {
 
     protected MongoDatabase initDatabase(MongoClient mongoClient, ConfigSupplier<MongoConfig> mongoConfig) {
         return mongoClient.getDatabase(mongoConfig.get().getDatabase());
+    }
+
+    protected IRealmService initRealmService(ServiceContext context) {
+        IRealmService registered = context.getCoreApi().getService(IRealmService.class);
+        if (registered != null) {
+            return registered;
+        }
+
+        IRealmService realmService = new RealmService(context.getEventBus(), context.getSocketClient());
+        context.getCoreApi().registerService(IRealmService.class, realmService);
+        realmService.getCurrentRealmInfo().setRealmKind(RealmKind.SERVICE);
+        context.getExecutor().scheduleAtFixedRate(() -> {
+            try {
+                realmService.fillRealmMap();
+            } catch (Exception e) {
+                log.error("Failed to fill realm map", e);
+            }
+        }, 0, 5, TimeUnit.MINUTES);
+        return realmService;
     }
 
     public abstract void initServices(ServiceContext context);

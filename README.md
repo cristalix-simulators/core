@@ -26,3 +26,4 @@
 | `CONFIG_GIT_BRANCH`   | unset   | Branch.                | `main`                                    |
 | `CONFIG_GIT_USERNAME` | unset   | Clone user.            | `ci-bot`                                  |
 | `CONFIG_GIT_TOKEN`    | unset   | Clone token.           | `ghp_…`                                   |
+| `CONFIG_DIR`          | none — required | The simulator's config directory in the config repository. Every service and plugin reads the repository root plus this directory (see `ConfigDirectory`) and does not start without it. | `beeswarm` |

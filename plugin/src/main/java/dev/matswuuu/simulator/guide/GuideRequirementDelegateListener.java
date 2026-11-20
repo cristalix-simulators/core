@@ -1,14 +1,18 @@
 package dev.matswuuu.simulator.guide;
 
-import dev.matswuuu.simulator.guide.config.GuideStage;
+import dev.matswuuu.simulator.guide.config.GuideRequirement;
 import dev.matswuuu.simulator.number.BigNumber;
 import dev.matswuuu.simulator.player.SimulatorPlayer;
 import dev.matswuuu.simulator.requirement.config.Requirement;
 import dev.matswuuu.simulator.requirement.listener.AbstractRequirementListener;
 
 import java.util.Collection;
-import java.util.Collections;
+import java.util.List;
 
+/**
+ * Credits progress to the current requirement of the guide only, so a requirement cannot be progressed before the
+ * previous ones of its stage are completed.
+ */
 public class GuideRequirementDelegateListener
         implements AbstractRequirementListener.Delegate<GuideRequirementContext> {
 
@@ -20,14 +24,10 @@ public class GuideRequirementDelegateListener
 
     @Override
     public Collection<Requirement> getRequirements(GuideRequirementContext context) {
-        SimulatorPlayer simulatorPlayer = context.getSimulatorPlayer();
-        GuideState guideState = simulatorPlayer.getGuideState();
-        if (guideState.isCompleted()) {
-            return Collections.emptyList();
-        }
-        return guideService.getStage(guideState.getCurrentStageId())
-                .map(GuideStage::getRequirements)
-                .orElse(Collections.emptyList());
+        return guideService.getCurrentRequirement(context.getSimulatorPlayer())
+                .map(GuideRequirement::getRequirement)
+                .map(List::of)
+                .orElse(List.of());
     }
 
     @Override

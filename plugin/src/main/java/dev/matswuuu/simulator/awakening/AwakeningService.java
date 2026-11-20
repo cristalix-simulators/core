@@ -5,6 +5,7 @@ import dev.matswuuu.simulator.awakening.config.AwakeningConfig;
 import dev.matswuuu.simulator.awakening.config.AwakeningMachine;
 import dev.matswuuu.simulator.awakening.config.AwakeningProtectionCatalystDefinition;
 import dev.matswuuu.simulator.game.IdentifiableGameObject;
+import dev.matswuuu.simulator.i18n.SimulatorI18n;
 import dev.matswuuu.simulator.menu.MenuService;
 import dev.matswuuu.simulator.requirement.config.AwakeObjectRequirement;
 import dev.matswuuu.simulator.notification.NotificationService;
@@ -133,18 +134,19 @@ public class AwakeningService {
 
         if (success) {
             NotificationService.success(simulatorPlayer,
-                    "§aПробуждение успешно! Все характеристики увеличены на %s%%".formatted((int) (config.getStatUpgradePercent() * 100)));
+                    SimulatorI18n.AWAKENING_RESULT_SUCCESS,
+                    (int) (config.getStatUpgradePercent() * 100));
         } else if (protectedByCatalyst) {
-            NotificationService.fail(simulatorPlayer, "§cПробуждение не удалось! Защитный катализатор защитил предмет от поломки");
+            NotificationService.fail(simulatorPlayer, SimulatorI18n.AWAKENING_RESULT_FAILED_CATALYST);
         } else {
-            NotificationService.fail(simulatorPlayer, "§cПробуждение не удалось! Предмет сломан!");
+            NotificationService.fail(simulatorPlayer, SimulatorI18n.AWAKENING_RESULT_FAILED_BROKEN);
         }
     }
 
     public boolean rejectIfSessionActive(SimulatorPlayer simulatorPlayer) {
         AwakeningSession session = activeSessions.getIfPresent(simulatorPlayer.getId());
         if (session != null && session.isActive()) {
-            menuService.showError(simulatorPlayer, "§cДождитесь завершения текущего пробуждения");
+            menuService.showError(simulatorPlayer, SimulatorI18n.of(SimulatorI18n.AWAKENING_SESSION_ACTIVE));
             return true;
         }
         return false;
@@ -235,18 +237,16 @@ public class AwakeningService {
 
         log.info("Player {} awakened object {}", simulatorPlayer.getId(), gameObject.getId());
 
-        // Only a successful awakening counts; a broken or catalyst-saved item did not wake.
-        if (success) {
-            String objectType = simulatorPlayer.getInventory().getType(gameObject);
-            requirementService.callListeners(
-                    simulatorPlayer,
-                    AwakeObjectRequirement.class,
-                    new RequirementListener.Context(Map.of(
-                            AwakeObjectRequirement.OBJECT_TYPE, objectType,
-                            AwakeObjectRequirement.AWAKE_COUNT, new BigNumber(1)
-                    ))
-            );
-        }
+        String objectType = simulatorPlayer.getInventory().getType(gameObject);
+        requirementService.callListeners(
+                simulatorPlayer,
+                AwakeObjectRequirement.class,
+                new RequirementListener.Context(Map.of(
+                        AwakeObjectRequirement.OBJECT_TYPE, objectType,
+                        AwakeObjectRequirement.AWAKE_COUNT, new BigNumber(1),
+                        AwakeObjectRequirement.SUCCESS, success
+                ))
+        );
 
         simulatorPlayer.invalidateStatCache();
 

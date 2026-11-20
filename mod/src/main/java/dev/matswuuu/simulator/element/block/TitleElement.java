@@ -8,6 +8,7 @@ import gg.cristalix.enginex.element.layout.type.HorizontalLayout;
 import gg.cristalix.enginex.element.mask.Mask;
 import gg.cristalix.enginex.math.Relative;
 import gg.cristalix.enginex.math.V3;
+import gg.cristalix.enginex.util.TextUtil;
 import lombok.Getter;
 
 public class TitleElement extends Mask {
@@ -37,7 +38,7 @@ public class TitleElement extends Mask {
     }
 
     public TitleElement setTitle(String title) {
-        text.setValue(title == null ? "" : title.toUpperCase());
+        text.setValue(title == null ? "" : TextUtil.getLocalizedText(title).toUpperCase());
         return this;
     }
 

@@ -4,6 +4,8 @@ import dev.matswuuu.message.LoggerUtils;
 import dev.matswuuu.message.MessageService;
 import dev.matswuuu.simulator.SimulatorTexture;
 import dev.matswuuu.simulator.element.menu.AbstractMenu;
+import dev.matswuuu.simulator.i18n.SimulatorI18n;
+import dev.matswuuu.simulator.util.NumberUtils;
 import gg.cristalix.enginex.element.AbstractElement;
 import gg.cristalix.enginex.element.Container;
 import gg.cristalix.enginex.element.Text;
@@ -31,7 +33,7 @@ public abstract class SettingsPage<T extends SimulatorPlayerSettings> extends In
     public SettingsPage(InventoryMenu menu) {
         super(menu);
 
-        this.iconElement = new PageIconElement("Настройки", this);
+        this.iconElement = new PageIconElement(SimulatorI18n.of(SimulatorI18n.SETTINGS_TITLE), this);
         iconElement.getDisplay()
                 .setTexture(SimulatorTexture.INVENTORY_SETTINGS)
                 .setSize(new V3(48, 48));
@@ -63,6 +65,13 @@ public abstract class SettingsPage<T extends SimulatorPlayerSettings> extends In
         return new Container()
                 .setSize(getSize().setY(32))
                 .addChild(textElement, controlElement);
+    }
+
+    protected AbstractElement<?> group(String name, AbstractElement<?>... elements) {
+        VerticalLayout layout = new VerticalLayout()
+                .setSpacing(10)
+                .addChild(elements);
+        return AbstractMenu.getBlock(name, getSizeX(), layout);
     }
 
     protected void sendSettingsUpdate() {
@@ -109,8 +118,7 @@ public abstract class SettingsPage<T extends SimulatorPlayerSettings> extends In
         consumer.accept(value);
 
         slider.registerEvent(SliderUpdateEvent.class, event -> {
-            double newValue = event.getProgress() / steps;
-            consumer.accept(newValue);
+            consumer.accept(event.getValue());
             sendSettingsUpdate();
         });
         return slider;
@@ -118,24 +126,44 @@ public abstract class SettingsPage<T extends SimulatorPlayerSettings> extends In
 
     protected List<AbstractElement<?>> build(T settings) {
         List<AbstractElement<?>> rows = new ArrayList<>();
-        rows.add(row("Скрывать игроков",
+        rows.add(row(SimulatorI18n.of(SimulatorI18n.SETTINGS_HIDE_PLAYERS),
                 toggle(settings.isHidePlayers(), this.settings::setHidePlayers)));
-        rows.add(row("Скрывать закрепленные задания при уведомлениях",
+        rows.add(row(SimulatorI18n.of(SimulatorI18n.SETTINGS_HIDE_PINNED_QUESTS),
                 toggle(settings.isHidePinnedQuestsOnNotifications(), this.settings::setHidePinnedQuestsOnNotifications)));
-        rows.add(row("Скрывать декоративные блоки",
-                toggle(settings.isHideDecorativeBlocks(), this.settings::setHideDecorativeBlocks)));
-        rows.add(row("Скрывать ауры",
-                dropList(settings.getAuras(), this.settings::setAuras, "Нет", "Только свою", "Только других", "Все")));
-        rows.add(row("Скрывать питомцев",
-                dropList(settings.getPets(), this.settings::setPets, "Нет", "Только своих", "Только других", "Все")));
+        rows.add(row(SimulatorI18n.of(SimulatorI18n.SETTINGS_HIDE_AURAS),
+                dropList(settings.getAuras(), this.settings::setAuras,
+                        SimulatorI18n.of(SimulatorI18n.COMMON_NO),
+                        SimulatorI18n.of(SimulatorI18n.SETTINGS_ONLY_OWN_AURAS),
+                        SimulatorI18n.of(SimulatorI18n.SETTINGS_ONLY_OTHERS),
+                        SimulatorI18n.of(SimulatorI18n.COMMON_ALL))));
+        rows.add(row(SimulatorI18n.of(SimulatorI18n.SETTINGS_HIDE_PETS),
+                dropList(settings.getPets(), this.settings::setPets,
+                        SimulatorI18n.of(SimulatorI18n.COMMON_NO),
+                        SimulatorI18n.of(SimulatorI18n.SETTINGS_ONLY_OWN_PETS),
+                        SimulatorI18n.of(SimulatorI18n.SETTINGS_ONLY_OTHERS),
+                        SimulatorI18n.of(SimulatorI18n.COMMON_ALL))));
 
         Text speedText = new Text()
                 .setOriginAndAlign(Relative.RIGHT);
         Slider speedSlier = slider(10, settings.getSpeedMultiplier(), (multiplier) -> {
-            speedText.setValue(((int) (multiplier * 100)) + "%");
+            speedText.setValue(NumberUtils.formatPercent(multiplier) + "%");
             this.settings.setSpeedMultiplier(multiplier);
         }).setSize(new V3(180, 26)).setOriginAndAlign(Relative.LEFT);
-        rows.add(row("Множитель скорости", new Container().setSize(new V3(238, 26)).addChild(speedSlier, speedText)));
+        rows.add(row(SimulatorI18n.of(SimulatorI18n.SETTINGS_SPEED_MULTIPLIER), new Container().setSize(new V3(238, 26)).addChild(speedSlier, speedText)));
+
+        rows.add(group(SimulatorI18n.of(SimulatorI18n.SETTINGS_EXTRA_GRAPHICS),
+                row(SimulatorI18n.of(SimulatorI18n.SETTINGS_HIDE_DECORATIVE_BLOCKS),
+                        toggle(settings.isHideDecorativeBlocks(), this.settings::setHideDecorativeBlocks)),
+                row(SimulatorI18n.of(SimulatorI18n.SETTINGS_HIDE_DECORATIVE_NPC),
+                        toggle(settings.isHideDecorativeNpc(), this.settings::setHideDecorativeNpc)),
+                row(SimulatorI18n.of(SimulatorI18n.SETTINGS_DISABLE_NPC_MODEL),
+                        toggle(settings.isDisableNpcModel(), this.settings::setDisableNpcModel))
+        ));
+
+        rows.add(group(SimulatorI18n.of(SimulatorI18n.SETTINGS_GUIDE),
+                row(SimulatorI18n.of(SimulatorI18n.SETTINGS_HIDE_HINTS),
+                        toggle(settings.isHideHints(), this.settings::setHideHints))
+        ));
 
         return rows;
     }
@@ -154,7 +182,7 @@ public abstract class SettingsPage<T extends SimulatorPlayerSettings> extends In
             setLoading(false);
 
             if (throwable != null) {
-                menu.raiseError("§cПроизошла непредвиденная ошибка");
+                menu.raiseError(SimulatorI18n.of(SimulatorI18n.COMMON_UNEXPECTED_ERROR));
                 LoggerUtils.error("Unexpected error while loading donate product", throwable);
                 return;
             }

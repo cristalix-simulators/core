@@ -1,11 +1,21 @@
 package dev.matswuuu.simulator.number;
 
+import com.google.gson.annotations.SerializedName;
 import lombok.Getter;
 import lombok.NonNull;
 
+import java.math.BigDecimal;
+import java.math.RoundingMode;
 import java.text.DecimalFormat;
 import java.util.Objects;
 
+/**
+ * Immutable arbitrary-magnitude number stored as a normalized {@code mantissa * 10^exponent} pair.
+ *
+ * <p>Every arithmetic operation returns a new instance (or one of its operands when the result is equal
+ * to it) and never changes the receiver, so a {@code BigNumber} can be shared freely - between config and
+ * player state, across threads, or as {@link #ZERO} - without defensive copies.
+ */
 @Getter
 public final class BigNumber implements Comparable<BigNumber> {
 
@@ -17,29 +27,65 @@ public final class BigNumber implements Comparable<BigNumber> {
     };
     private static final DecimalFormat DF = new DecimalFormat("0.##");
 
-    public static final BigNumber ZERO = new BigNumber(0);
-    private double mantissa;
-    private long exponent;
+    /**
+     * Decimal places kept when dot-grouping a value below a thousand.
+     *
+     * <p>The constructor reaches the mantissa by dividing by ten in a loop, so the value
+     * {@code toDouble()} rebuilds is a fraction of an ulp off the number it was built from - at most a few
+     * times 1e-13 for the magnitudes this branch sees. Ten decimals sits well above that noise, so the
+     * error rounds away and a whole number reads as a whole number, while still leaving room for the
+     * genuine fractions a value can carry.
+     */
+    private static final int DOT_DECIMAL_SCALE = 10;
 
-    public BigNumber() {
+    public static final BigNumber ZERO = new BigNumber(0);
+
+    @SerializedName("mantissa")
+    private final double mantissa;
+    @SerializedName("exponent")
+    private final long exponent;
+
+    /**
+     * Reflective serializers (Gson payloads) instantiate through this constructor and then assign the
+     * fields; code builds values through the public constructors or {@link #ZERO}.
+     */
+    @SuppressWarnings("unused")
+    private BigNumber() {
         this(0);
     }
 
     public BigNumber(double value) {
-        if (value == 0) {
-            mantissa = 0;
-            exponent = 0;
-        } else {
-            mantissa = value;
-            exponent = 0;
-            normalize();
-        }
+        this(value, 0);
     }
 
+    /**
+     * Normalizes the pair so the mantissa lands in {@code [1, 10)}.
+     *
+     * <p>Zero is assigned rather than left alone: the guard is also true for -0.0, and keeping it would
+     * give one value two representations. That matters because equals compares the mantissa -
+     * Double.compare separates -0.0 from +0.0 and Object#hashCode separates them too, while compareTo
+     * reports them equal via Math.abs. Canonicalising zero to +0.0 is what keeps equals, hashCode and
+     * compareTo telling the same story.
+     */
     public BigNumber(double mantissa, long exponent) {
+        if (mantissa == 0) {
+            this.mantissa = 0;
+            this.exponent = 0;
+            return;
+        }
+
+        while (Math.abs(mantissa) >= 10.0) {
+            mantissa /= 10.0;
+            exponent++;
+        }
+
+        while (Math.abs(mantissa) < 1.0) {
+            mantissa *= 10.0;
+            exponent--;
+        }
+
         this.mantissa = mantissa;
         this.exponent = exponent;
-        normalize();
     }
 
     public static String format(BigNumber num) {
@@ -92,12 +138,14 @@ public final class BigNumber implements Comparable<BigNumber> {
         long exponent = num.exponent;
 
         if (exponent < 3) {
-            String value = String.valueOf(Math.abs(num.toDouble()));
-            String[] parts = value.split("\\.");
-            String integer = parts[0];
-            String decimal = parts.length > 1 ? "." + parts[1] : "";
-            integer = addDots(integer);
-            return (negative ? "-" : "") + integer + decimal;
+            BigDecimal value = BigDecimal.valueOf(Math.abs(num.toDouble()))
+                    .setScale(DOT_DECIMAL_SCALE, RoundingMode.HALF_UP)
+                    .stripTrailingZeros();
+            String plain = value.toPlainString();
+            int dot = plain.indexOf('.');
+            String integer = dot == -1 ? plain : plain.substring(0, dot);
+            String decimal = dot == -1 ? "" : plain.substring(dot);
+            return (negative ? "-" : "") + addDots(integer) + decimal;
         }
 
         String raw = String.format("%.0f", absMantissa * Math.pow(10, exponent));
@@ -121,36 +169,9 @@ public final class BigNumber implements Comparable<BigNumber> {
         return result.reverse().toString();
     }
 
-    private void normalize() {
-        if (mantissa == 0) {
-            // Assigned rather than left alone: the guard above is also true for -0.0, and keeping it
-            // would give one value two representations. That matters now that equals compares the
-            // mantissa - Double.compare separates -0.0 from +0.0 and Object#hashCode separates them too,
-            // while compareTo reports them equal via Math.abs. Canonicalising zero to +0.0 is what
-            // keeps equals, hashCode and compareTo telling the same story.
-            mantissa = 0;
-            exponent = 0;
-            return;
-        }
-
-        while (Math.abs(mantissa) >= 10.0) {
-            mantissa /= 10.0;
-            exponent++;
-        }
-
-        while (Math.abs(mantissa) < 1.0) {
-            mantissa *= 10.0;
-            exponent--;
-        }
-    }
-
     public BigNumber add(BigNumber other) {
         if (other.mantissa == 0) return this;
-        if (this.mantissa == 0) {
-            this.mantissa = other.mantissa;
-            this.exponent = other.exponent;
-            return this;
-        }
+        if (this.mantissa == 0) return other;
 
         long diff = this.exponent - other.exponent;
 
@@ -158,11 +179,7 @@ public final class BigNumber implements Comparable<BigNumber> {
         if (diff > 15) return this;
 
         // this is too small to matter
-        if (diff < -15) {
-            this.mantissa = other.mantissa;
-            this.exponent = other.exponent;
-            return this;
-        }
+        if (diff < -15) return other;
 
         double m1 = this.mantissa;
         double m2 = other.mantissa;
@@ -175,21 +192,15 @@ public final class BigNumber implements Comparable<BigNumber> {
             exp = other.exponent;
         }
 
-        this.mantissa = m1 + m2;
-        this.exponent = exp;
-
-        normalize();
-        return this;
+        return new BigNumber(m1 + m2, exp);
     }
 
     public BigNumber add(double other) {
-        add(new BigNumber(other));
-        return this;
+        return add(new BigNumber(other));
     }
 
     public BigNumber subtract(BigNumber other) {
-        add(other.negate());
-        return this;
+        return add(other.negate());
     }
 
     public BigNumber subtract(double other) {
@@ -197,10 +208,7 @@ public final class BigNumber implements Comparable<BigNumber> {
     }
 
     public BigNumber multiply(BigNumber other) {
-        this.mantissa *= other.mantissa;
-        this.exponent += other.exponent;
-        normalize();
-        return this;
+        return new BigNumber(mantissa * other.mantissa, exponent + other.exponent);
     }
 
     public BigNumber multiply(double other) {
@@ -211,10 +219,7 @@ public final class BigNumber implements Comparable<BigNumber> {
         if (other.mantissa == 0)
             throw new ArithmeticException("Division by zero");
 
-        this.mantissa /= other.mantissa;
-        this.exponent -= other.exponent;
-        normalize();
-        return this;
+        return new BigNumber(mantissa / other.mantissa, exponent - other.exponent);
     }
 
     public BigNumber divide(double other) {
@@ -227,11 +232,8 @@ public final class BigNumber implements Comparable<BigNumber> {
         double log10 = Math.log10(mantissa) + exponent;
         double resultLog = log10 * power;
 
-        this.exponent = (long) Math.floor(resultLog);
-        this.mantissa = Math.pow(10, resultLog - this.exponent);
-
-        normalize();
-        return this;
+        long resultExponent = (long) Math.floor(resultLog);
+        return new BigNumber(Math.pow(10, resultLog - resultExponent), resultExponent);
     }
 
     public BigNumber exp() {
@@ -253,12 +255,27 @@ public final class BigNumber implements Comparable<BigNumber> {
         return new BigNumber(Math.floor(toDouble()));
     }
 
-    public BigNumber negate() {
-        return new BigNumber(-mantissa, exponent);
+    /**
+     * Rounds to the nearest whole unit, halves upwards.
+     *
+     * <p>The sibling of {@link #floor()} for quantities that have to land on a whole count - ore loot
+     * scaled by a stat multiplier can come out fractional, and an inventory cannot carry half an ore.
+     * Rounding is half-up in the {@code Math.round} direction {@link #toInt()} documents, so a positive
+     * half rounds away from zero and a negative half towards it.
+     *
+     * <p>Written as {@code floor(x + 0.5)} rather than {@code Math.round} so the result keeps its
+     * magnitude: {@code Math.round} narrows through a {@code long} and would saturate a value past that
+     * range to {@code Long.MAX_VALUE}, while such a value is already whole at double precision and is
+     * returned untouched. The {@code + 0.5} also absorbs the fraction-of-an-ulp shortfall the constructor's
+     * repeated division leaves under an exact integer, the same noise {@link #toInt()} rounds away.
+     */
+    public BigNumber round() {
+        if (mantissa == 0) return this;
+        return new BigNumber(Math.floor(toDouble() + 0.5));
     }
 
-    public BigNumber copy() {
-        return new BigNumber(mantissa, exponent);
+    public BigNumber negate() {
+        return new BigNumber(-mantissa, exponent);
     }
 
     public double toDouble() {
@@ -269,7 +286,7 @@ public final class BigNumber implements Comparable<BigNumber> {
      * Narrows to {@code int}, rounding to the nearest whole unit rather than truncating.
      *
      * <p>Rounding is what makes this lossless for the whole numbers it is asked to narrow — prices,
-     * quantities, progress counters. {@link #normalize()} reaches the mantissa by dividing by ten in a
+     * quantities, progress counters. The constructor reaches the mantissa by dividing by ten in a
      * loop, so the value it rebuilds through {@link #toDouble()} lands a fraction of an ulp off the exact
      * integer it was constructed from: {@code new BigNumber(995).toDouble()} is
      * {@code 994.99999999999989} and {@code new BigNumber(199).toDouble()} is
@@ -303,31 +320,31 @@ public final class BigNumber implements Comparable<BigNumber> {
         return (float) toDouble();
     }
 
-    public void setMin(BigNumber min) {
-        if (lessThan(min)) {
-            set(min);
-        }
+    /**
+     * Returns this value, or {@code min} when this value is below it.
+     */
+    public BigNumber atLeast(BigNumber min) {
+        return lessThan(min) ? min : this;
     }
 
-    public void setMax(BigNumber max) {
-        if (greaterThan(max)) {
-            set(max);
-        }
+    /**
+     * Returns this value, or {@code max} when this value is above it.
+     */
+    public BigNumber atMost(BigNumber max) {
+        return greaterThan(max) ? max : this;
     }
 
-    public void setClamped(BigNumber min, BigNumber max) {
-        if (lessThan(min)) {
-            set(min);
-        } else if (greaterThan(max)) {
-            set(max);
-        }
+    public BigNumber clamp(BigNumber min, BigNumber max) {
+        if (lessThan(min)) return min;
+        if (greaterThan(max)) return max;
+        return this;
     }
 
     /**
      * Orders two numbers by numeric value, comparing {@code exponent} before {@code mantissa} so
      * precision beyond {@code double} range is preserved.
      *
-     * <p>{@link #normalize()} pins the zero sentinel to {@code mantissa = 0, exponent = 0} instead of a
+     * <p>The constructor pins the zero sentinel to {@code mantissa = 0, exponent = 0} instead of a
      * magnitude exponent, so zero carries no comparable exponent and must be ranked by sign alone.
      * Ordering by exponent first would sort every positive fraction below zero, and sort a large
      * negative above a small one.
@@ -360,7 +377,7 @@ public final class BigNumber implements Comparable<BigNumber> {
     }
 
     /**
-     * Compares the mantissa/exponent pair, which {@code normalize} keeps the single representation of
+     * Compares the mantissa/exponent pair, which the constructor keeps the single representation of
      * a value, so two numbers built by different routes to the same magnitude are equal.
      *
      * <p>Overriding {@code equals(Object)} is what makes the {@code equals(BigNumber)} overload below
@@ -446,16 +463,6 @@ public final class BigNumber implements Comparable<BigNumber> {
             return String.valueOf(toDouble());
         }
         return String.format("%.3fe%d", mantissa, exponent);
-    }
-
-    public BigNumber set(BigNumber other) {
-        this.mantissa = other.mantissa;
-        this.exponent = other.exponent;
-        return this;
-    }
-
-    public BigNumber set(double other) {
-        return set(new BigNumber(other));
     }
 
 }

@@ -1,5 +1,6 @@
 package dev.matswuuu.simulator.whitelist.listener;
 
+import dev.matswuuu.simulator.i18n.SimulatorI18n;
 import dev.matswuuu.simulator.whitelist.WhitelistService;
 import lombok.extern.slf4j.Slf4j;
 import org.bukkit.event.Listener;
@@ -40,7 +41,7 @@ public class WhitelistListener implements Listener {
                 if (!whitelistService.isAllowed(context)) {
                     log.info("Whitelist check denied login. playerId={}, reason=not-whitelisted", playerId);
                     event.setCancelled(true);
-                    event.setCancelReason("Вход недоступен");
+                    event.setCancelReason(SimulatorI18n.of(SimulatorI18n.WHITELIST_LOGIN_DENIED));
                 } else {
                     log.info("Whitelist check passed. playerId={}", playerId);
                 }
@@ -50,19 +51,19 @@ public class WhitelistListener implements Listener {
                 log.warn("Timed out while checking whitelist state. playerId={}, timeoutSeconds={}",
                         playerId, CONTEXT_TIMEOUT_SECONDS, e);
                 event.setCancelled(true);
-                event.setCancelReason("Не удалось проверить состояние белого списка");
+                event.setCancelReason(SimulatorI18n.of(SimulatorI18n.WHITELIST_CHECK_FAILED));
             } catch (InterruptedException e) {
                 Thread.currentThread().interrupt();
                 log.error("Interrupted while checking whitelist state. playerId={}", playerId, e);
                 event.setCancelled(true);
-                event.setCancelReason("Не удалось проверить состояние белого списка");
+                event.setCancelReason(SimulatorI18n.of(SimulatorI18n.WHITELIST_CHECK_FAILED));
             } catch (Exception e) {
                 // Deliberately broader than the declared throws: hasPermission rethrows the
                 // checked exceptions of its own socket round-trip, and anything escaping into
                 // EventBus#post is logged and swallowed, which would leave the login unguarded.
                 log.error("Failed to check whitelist state. playerId={}", playerId, e);
                 event.setCancelled(true);
-                event.setCancelReason("Не удалось проверить состояние белого списка");
+                event.setCancelReason(SimulatorI18n.of(SimulatorI18n.WHITELIST_CHECK_FAILED));
             }
         // Priority 99, not 101: EventBus dispatches in DESCENDING priority and CoreAPI registers
         // its own permission loader on AccountEvent.Load at 100. Running after it means the context

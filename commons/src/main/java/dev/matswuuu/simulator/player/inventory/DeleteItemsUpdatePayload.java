@@ -1,5 +1,6 @@
 package dev.matswuuu.simulator.player.inventory;
 
+import com.google.gson.annotations.SerializedName;
 import lombok.AllArgsConstructor;
 import lombok.Data;
 import lombok.NoArgsConstructor;
@@ -12,7 +13,9 @@ import java.util.UUID;
 @Data
 public class DeleteItemsUpdatePayload {
 
+    @SerializedName("pageId")
     private String pageId;
+    @SerializedName("itemIds")
     private Set<UUID> itemIds;
 
 }

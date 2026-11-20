@@ -3,9 +3,12 @@ package dev.matswuuu.simulator.chat;
 import lombok.experimental.UtilityClass;
 import lombok.extern.slf4j.Slf4j;
 import net.md_5.bungee.api.chat.BaseComponent;
+import net.md_5.bungee.api.chat.HoverEvent;
 import net.md_5.bungee.api.chat.TextComponent;
+import net.md_5.bungee.api.chat.TranslatableComponent;
 import net.md_5.bungee.chat.ComponentSerializer;
 
+import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.List;
 import java.util.Objects;
@@ -15,6 +18,8 @@ import java.util.Objects;
 public class ChatComponents {
 
     public static final BaseComponent[] EMPTY = new BaseComponent[0];
+
+    private static final String I18N_PREFIX = "i18n.";
 
     /**
      * Reads a component array from its textual form.
@@ -97,6 +102,61 @@ public class ChatComponents {
             }
         }
         return first;
+    }
+
+    /**
+     * Replaces every text component whose text is an i18n key with a translatable component,
+     * keeping its formatting, events and extras. Walks extras and hover values recursively, so
+     * a key used as a hover text is translated as well.
+     */
+    public static BaseComponent[] translateI18n(BaseComponent[] components) {
+        if (components == null) {
+            return null;
+        }
+        BaseComponent[] result = new BaseComponent[components.length];
+        for (int i = 0; i < components.length; i++) {
+            result[i] = translateI18n(components[i]);
+        }
+        return result;
+    }
+
+    public static BaseComponent translateI18n(BaseComponent component) {
+        if (component == null) {
+            return null;
+        }
+
+        BaseComponent result = component;
+        if (component instanceof TextComponent text && isI18nKey(text.getText())) {
+            TranslatableComponent translatable = new TranslatableComponent(text.getText());
+            translatable.copyFormatting(text, true);
+            translatable.setClickEvent(text.getClickEvent());
+            translatable.setHoverEvent(text.getHoverEvent());
+            translatable.setInsertion(text.getInsertion());
+            translatable.setColorRGB(text.getColorRGB());
+            if (text.getExtra() != null) {
+                translatable.setExtra(new ArrayList<>(text.getExtra()));
+            }
+            result = translatable;
+        }
+
+        HoverEvent hoverEvent = result.getHoverEvent();
+        if (hoverEvent != null && hoverEvent.getValue() != null) {
+            result.setHoverEvent(new HoverEvent(hoverEvent.getAction(), translateI18n(hoverEvent.getValue())));
+        }
+
+        List<BaseComponent> extra = result.getExtra();
+        if (extra != null && !extra.isEmpty()) {
+            List<BaseComponent> translated = new ArrayList<>(extra.size());
+            for (BaseComponent child : extra) {
+                translated.add(translateI18n(child));
+            }
+            result.setExtra(translated);
+        }
+        return result;
+    }
+
+    private static boolean isI18nKey(String text) {
+        return text != null && text.startsWith(I18N_PREFIX);
     }
 
     private static BaseComponent[] withoutNulls(BaseComponent[] parsed) {

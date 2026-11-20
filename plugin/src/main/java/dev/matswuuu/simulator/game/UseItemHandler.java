@@ -7,9 +7,14 @@ import dev.matswuuu.simulator.number.BigNumber;
 import dev.matswuuu.simulator.player.SimulatorPlayer;
 import dev.matswuuu.simulator.player.SimulatorPlayerInventory;
 import dev.matswuuu.simulator.player.SimulatorPlayerService;
+import dev.matswuuu.simulator.requirement.RequirementService;
+import dev.matswuuu.simulator.requirement.config.UseItemRequirement;
+import dev.matswuuu.simulator.requirement.listener.RequirementListener;
 import dev.matswuuu.simulator.util.GenericUtils;
 import org.bukkit.entity.Player;
 import org.jetbrains.annotations.NotNull;
+
+import java.util.Map;
 
 public abstract class UseItemHandler<
         T extends SimulatorPlayer,
@@ -17,11 +22,14 @@ public abstract class UseItemHandler<
 
     private final SimulatorPlayerService<T> playerService;
     private final MessageService messageService;
+    private final RequirementService requirementService;
 
     public UseItemHandler(SimulatorPlayerService<T> playerService,
-                          MessageService messageService) {
+                          MessageService messageService,
+                          RequirementService requirementService) {
         this.playerService = playerService;
         this.messageService = messageService;
+        this.requirementService = requirementService;
     }
 
     /**
@@ -52,6 +60,16 @@ public abstract class UseItemHandler<
             if (GenericUtils.matchByGenericSuperClass(getClass(), simulatorPlayer, item)) {
                 BigNumber usedQuantity = onUseItem(simulatorPlayer, item, quantity);
                 takeItem(simulatorPlayer, item, usedQuantity);
+                if (usedQuantity.greaterThan(BigNumber.ZERO)) {
+                    requirementService.callListeners(
+                            simulatorPlayer,
+                            UseItemRequirement.class,
+                            new RequirementListener.Context(Map.of(
+                                    UseItemRequirement.QUANTITY, usedQuantity,
+                                    UseItemRequirement.ITEM_NAME, payload.getItemName()
+                            ))
+                    );
+                }
                 messageService.send(player, UseItemPayload.RESPONSE_CHANNEL,
                         new UseItemPayload(payload.getItemName(), usedQuantity));
             }

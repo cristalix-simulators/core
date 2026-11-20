@@ -147,6 +147,21 @@ This pattern is used by aura creation and should be reused for future collectibl
 
 ### Player Model and Persistence
 
+`PlayerSettingsDocument` persists `SimulatorPlayerSettings`, including the visual
+toggles `hideDecorativeBlocks`, `hideDecorativeNpc`, `disableNpcModel` and
+`hideHints`, the `Hide` modes for auras and pets, and the speed multiplier.
+`hideHints` is applied by the client `TutorialService` (server hints are kept and
+re-shown when the toggle is turned off, local `TutorialSequence`s do not start) and
+by `LocationRequirementStageHandler`, which withholds the Wada-drawn guide path
+arrow, marker and waypoint arrow. The server reads the
+document back into a fresh settings object on player load (`read`) and writes
+runtime state back on save (`write`). `SimulatorPlayerSettings` is the shared
+commons contract; the client edits it through the inventory `SettingsPage` and
+pushes updates over `sim:upd-settings`, and the server broadcasts the installed
+state back over `sim:ref-settings` so both sides stay in sync. Each setting that
+needs an authoritative side effect is registered as an `UpdateSettingsHandler` in
+`PlayerSettingsService` (decorative blocks, auras, pets, players, speed).
+
 `SimulatorPlayer` is the server-side in-memory player model. It is attached to the Bukkit player through `player.setBungeePlayer(simulatorPlayer)` during `PlayerDataLoadEventListener`.
 
 `SimulatorPlayerDocument<T>` is the persistence shape. It converts persisted document data into the runtime player model and writes runtime state back into document fields. Feature-specific persistent subdocuments, such as `AuraDocument`, should live in the relevant feature plugin module when they are server persistence details.
@@ -216,6 +231,10 @@ Providers are registered through `LeaderboardService#registerDataProvider`, call
 Failures are contained at three levels. `LeaderboardService#loadEntries` wraps each provider's targeted load and answers an empty map for all three ways one can fail: a synchronous `RuntimeException`, an exceptionally completed future, and a `null` returned in place of a future. So a provider that fails blanks only its own columns instead of completing the whole update cycle exceptionally and leaving every other provider's cells unwritten. That is the same per-provider isolation `HudService#collect` applies, which treats a provider that answers `null` exactly as one that throws. `updateLeaderboards` then wraps each leaderboard in turn, so a board whose provider fails cannot abandon the remaining leaderboards in the pass, and the scheduled task in `SimulatorModule` wraps the pass, so it cannot abandon every later pass.
 
 This is the house registry pattern rather than a leaderboard invention: a `<Capability>Provider` interface named for the capability, `<ConcreteThing>Provider` implementations, a self-scoping `supports(...)` default wherever type or key matching is needed, a `register<Role>Provider(...)` method on the consumer called from `SimulatorModule`, and resolution through a `Set` or `Map` the consumer holds itself. New consumers should follow it rather than introduce a registry shape of their own.
+
+### OpenStat
+
+`SimulatorModule` registers Core API's `OpenStatService` as `IOpenStatService` when the `PROJECT_KEY` and `GAME_ID` environment variables are set (`SEASON_KEY` is optional and defaults to `default`). When they are missing, the integration is skipped and `openStatStatisticsService` stays `null`. Credentials are read once at startup and do not reload.
 
 ## Coding Patterns
 

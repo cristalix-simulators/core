@@ -4,6 +4,7 @@ import dev.matswuuu.simulator.element.CompoundDisplay;
 import dev.matswuuu.simulator.element.menu.AbstractMenu;
 import dev.matswuuu.simulator.element.menu.AbstractModal;
 import dev.matswuuu.simulator.element.tooltip.Tooltip;
+import dev.matswuuu.simulator.i18n.SimulatorI18n;
 import dev.matswuuu.simulator.quest.payload.QuestMenuPayload.QuestData;
 import dev.matswuuu.simulator.quest.payload.QuestMenuPayload.Reward;
 import dev.matswuuu.simulator.requirement.RequirementData;
@@ -31,8 +32,8 @@ public class QuestInfoModal extends AbstractModal {
 
     private static final String PIN_GLYPH = "\uE40E";
     private static final String UNPIN_GLYPH = "\uE40F";
-    private static final String PIN_TOOLTIP = "Закрепить задание";
-    private static final String UNPIN_TOOLTIP = "Открепить задание";
+    private static final String PIN_TOOLTIP = SimulatorI18n.of(SimulatorI18n.QUEST_TOOLTIP_PIN);
+    private static final String UNPIN_TOOLTIP = SimulatorI18n.of(SimulatorI18n.QUEST_TOOLTIP_UNPIN);
 
     private final QuestMenuManager manager;
     private final VerticalLayout requirementLayout;
@@ -84,8 +85,8 @@ public class QuestInfoModal extends AbstractModal {
                 .setSpacing(14)
                 .setColor(AbstractMenu.BACKGROUND_COLOR)
                 .addChild(
-                        AbstractMenu.getBlock("Требования", WIDTH, requirementMask),
-                        AbstractMenu.getBlock("Награды за выполнение", WIDTH, rewardLayout)
+                        AbstractMenu.getBlock(SimulatorI18n.of(SimulatorI18n.QUEST_REQUIREMENTS), WIDTH, requirementMask),
+                        AbstractMenu.getBlock(SimulatorI18n.of(SimulatorI18n.QUEST_REWARDS_COMPLETION), WIDTH, rewardLayout)
                 );
         root.addChild(layout);
     }
@@ -151,8 +152,12 @@ public class QuestInfoModal extends AbstractModal {
             Text valueText = new Text(requirement.getProgressText())
                     .setPos(new V3(-14, 0))
                     .setOriginAndAlign(Relative.RIGHT);
+
+            double labelWidth = Math.max(1, (WIDTH - 28 - valueText.getScaledSizeX() - 14) / 2);
+            keyText.setClientAutoSkip(labelWidth);
+
             Rectangle entry = new Rectangle()
-                    .setSize(new V3(WIDTH, 32))
+                    .setSize(new V3(WIDTH, Math.max(32, keyText.getScaledSizeY() + 14)))
                     .setColor(index % 2 == 0 ? AbstractMenu.ROW_BACKGROUND : AbstractMenu.ROW_BACKGROUND_ALTERNATE)
                     .addChild(keyText, valueText);
             requirementLayout.addChild(entry);

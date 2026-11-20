@@ -2,6 +2,7 @@ package dev.matswuuu.simulator.config;
 
 import dev.matswuuu.config.ConfigSupplier;
 import dev.matswuuu.config.ConfigurationService;
+import dev.matswuuu.simulator.achievement.config.AchievementConfig;
 import dev.matswuuu.simulator.awakening.config.AwakeningConfig;
 import dev.matswuuu.simulator.battlepass.config.BattlePassConfig;
 import dev.matswuuu.simulator.chat.config.ChatConfig;
@@ -16,10 +17,14 @@ import dev.matswuuu.simulator.guide.config.GuideConfig;
 import dev.matswuuu.simulator.leaderboard.config.LeaderboardConfig;
 import dev.matswuuu.simulator.lootbox.config.LootBoxConfig;
 import dev.matswuuu.simulator.mongo.MongoConfig;
+import dev.matswuuu.simulator.openstat.config.OpenStatConfig;
+import dev.matswuuu.simulator.player.SimulatorPlayer;
+import dev.matswuuu.simulator.player.SimulatorPlayerSettings;
 import dev.matswuuu.simulator.player.config.PlayerConfig;
 import dev.matswuuu.simulator.vip.config.VipConfig;
 import dev.matswuuu.simulator.player.inventory.InventoryConfig;
 import dev.matswuuu.simulator.quest.config.QuestConfig;
+import dev.matswuuu.simulator.rank.config.RankConfig;
 import dev.matswuuu.simulator.rebirth.config.RebirthConfig;
 import dev.matswuuu.simulator.shop.config.ShopConfig;
 import dev.matswuuu.simulator.stat.config.StatConfig;
@@ -67,6 +72,9 @@ public abstract class ConfigModule extends BaseConfigModule {
     private ConfigSupplier<BattlePassConfig> battlePassConfig;
     private ConfigSupplier<QuestConfig> questConfig;
     private ConfigSupplier<ChatConfig> chatConfig;
+    private ConfigSupplier<OpenStatConfig> openStatConfig;
+    private ConfigSupplier<AchievementConfig> achievementConfig;
+    private ConfigSupplier<RankConfig> rankConfig;
 
     public ConfigModule(ObjectMapper objectMapper,
                         String username,
@@ -119,6 +127,9 @@ public abstract class ConfigModule extends BaseConfigModule {
         this.battlePassConfig = service.registerConfig(BattlePassConfig.class, "simulator.battlePass");
         this.questConfig = service.registerConfig(QuestConfig.class, "simulator.quest");
         this.chatConfig = service.registerConfig(ChatConfig.class, "simulator.chat");
+        this.openStatConfig = service.registerConfig(OpenStatConfig.class, "simulator.openStat");
+        this.achievementConfig = service.registerConfig(AchievementConfig.class, "simulator.achievement");
+        this.rankConfig = service.registerConfig(RankConfig.class, "simulator.rank");
     }
 
 }

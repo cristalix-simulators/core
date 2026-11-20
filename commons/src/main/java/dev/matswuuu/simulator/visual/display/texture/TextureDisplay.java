@@ -1,5 +1,6 @@
 package dev.matswuuu.simulator.visual.display.texture;
 
+import com.google.gson.annotations.SerializedName;
 import dev.matswuuu.simulator.visual.display.Display;
 import lombok.Data;
 
@@ -8,9 +9,13 @@ public class TextureDisplay implements Display {
 
     public static final String TYPE = "texture";
 
+    @SerializedName("path")
     private String path;
+    @SerializedName("hash")
     private String hash;
+    @SerializedName("frames")
     private int frames;
+    @SerializedName("fps")
     private int fps;
 
     public boolean isValid() {

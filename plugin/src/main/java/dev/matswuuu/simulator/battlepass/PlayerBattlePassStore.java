@@ -31,11 +31,7 @@ public class PlayerBattlePassStore {
 
     public void addProgress(String categoryId, String requirementId, BigNumber amount) {
         BigNumber progress = questProgress.get(categoryId, requirementId);
-        if (progress == null) {
-            questProgress.put(categoryId, requirementId, amount.copy());
-        } else {
-            progress.add(amount);
-        }
+        questProgress.put(categoryId, requirementId, progress == null ? amount : progress.add(amount));
     }
 
     public boolean isClaimed(String rewardId) {

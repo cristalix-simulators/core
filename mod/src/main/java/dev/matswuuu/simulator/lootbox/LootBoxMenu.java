@@ -5,13 +5,14 @@ import dev.matswuuu.message.MessageService;
 import dev.matswuuu.simulator.element.HasRarityElement;
 import dev.matswuuu.simulator.element.donate.DonateModal;
 import dev.matswuuu.simulator.element.menu.AbstractMenu;
+import dev.matswuuu.simulator.i18n.SimulatorI18n;
 import dev.matswuuu.simulator.lootbox.option.LootBoxOption;
 import dev.matswuuu.simulator.lootbox.option.MultipleOpenOption;
 import dev.matswuuu.simulator.lootbox.option.SpeedRollOption;
 import dev.matswuuu.simulator.lootbox.payload.RollLootBoxPayload;
-import dev.matswuuu.simulator.rare.HasRarity;
 import dev.matswuuu.simulator.rare.HasRarityDefinition;
-import dev.matswuuu.simulator.tutorial.TutorialHintElement;
+import dev.matswuuu.simulator.tutorial.TutorialSequence;
+import dev.matswuuu.simulator.tutorial.hint.UIHintElement;
 import gg.cristalix.enginex.color.Color;
 import gg.cristalix.enginex.element.Text;
 import gg.cristalix.enginex.element.carved.CarvedRectangle;
@@ -27,8 +28,6 @@ import java.util.function.Function;
 
 public class LootBoxMenu extends AbstractMenu {
 
-    private static final String TUTORIAL_ID = "loot-box-menu";
-
     @Getter
     private LootBox lootBox;
     @Getter
@@ -43,7 +42,7 @@ public class LootBoxMenu extends AbstractMenu {
     private SettingsElement settingsElement;
     private OpenButton openButton;
     private RewardPreviewLayout rewardPreviewLayout;
-    private TutorialHintElement rewardPreviewTutorial;
+    private UIHintElement rewardPreviewTutorial;
     private CarvedRectangle footer;
 
     @Getter
@@ -63,16 +62,19 @@ public class LootBoxMenu extends AbstractMenu {
         this.dynamicContent = new VerticalLayout()
                 .setSpacing(14);
 
+        TutorialSequence tutorialSequence = new TutorialSequence("loot-box-menu");
+        setInfoSequence(tutorialSequence);
+        addTutorialSequence(tutorialSequence);
+
         getRootElement().addChild(dynamicContent);
         addModals(donateModal);
-        init();
     }
 
     public void updateLootBox(LootBox lootBox, PlayerLootBoxData playerData) {
         this.lootBox = lootBox;
         this.playerData = playerData;
 
-        tutorialSequence.clearHints();
+        infoSequence.clearHints();
 
         this.controllerElement = new RollControllerElement(this);
         this.settingsElement = new SettingsElement(this);
@@ -80,7 +82,7 @@ public class LootBoxMenu extends AbstractMenu {
         openButton.setSizeX(settingsElement.getSizeX());
         this.rewardPreviewLayout = new RewardPreviewLayout(this);
 
-        Text footerText = new Text("\uE3FF Заблокировать")
+        Text footerText = new Text(SimulatorI18n.of(SimulatorI18n.LOOTBOX_LOCK))
                 .setPos(new V3(14, 0))
                 .setOriginAndAlign(Relative.LEFT);
         this.footer = new CarvedRectangle()
@@ -88,10 +90,10 @@ public class LootBoxMenu extends AbstractMenu {
                 .setSize(new V3(settingsElement.getSizeX(), 36))
                 .addChild(footerText);
 
-        this.rewardPreviewTutorial = new TutorialHintElement(rewardPreviewLayout)
-                .setText("%color%Здесь Вы можете увидеть все награды, которые могут выпасть.\n%color%Нажав §r\uE3FF %color%ПКМ, Вы можете заблокировать награду - она не попадет к Вам в инвентарь")
+        this.rewardPreviewTutorial = new UIHintElement("reward", rewardPreviewLayout)
+                .setText(SimulatorI18n.of(SimulatorI18n.LOOTBOX_PREVIEW_TUTORIAL))
                 .setTextOriginAndAlign(Relative.LEFT, Relative.RIGHT);
-        tutorialSequence.addHint(0, rewardPreviewTutorial);
+        infoSequence.addHint(0, rewardPreviewTutorial);
 
         dynamicContent.clearChildren();
         dynamicContent.addChild(controllerElement, settingsElement, openButton, rewardPreviewTutorial, footer);
@@ -104,11 +106,6 @@ public class LootBoxMenu extends AbstractMenu {
     public void setHeader(String title) {
         super.setHeader(title);
         header.getBackgroundCarved().addChild(balanceText);
-    }
-
-    @Override
-    public String getTutorialId() {
-        return TUTORIAL_ID;
     }
 
     protected void setUnboxing(boolean unboxing) {
@@ -197,7 +194,7 @@ public class LootBoxMenu extends AbstractMenu {
             if (throwable != null) {
                 if (!unboxing) {
                     setUnboxing(false);
-                    raiseError("§cПроизошла непредвиденная ошибка");
+                    raiseError(SimulatorI18n.of(SimulatorI18n.COMMON_UNEXPECTED_ERROR));
                     LoggerUtils.error("Unexpected error while loading items", throwable);
                 }
                 return;
@@ -235,7 +232,7 @@ public class LootBoxMenu extends AbstractMenu {
     }
 
     public Function<LootBoxReward, Color> getRarityColorProvider() {
-        return reward -> reward.getDefinition() instanceof HasRarity
+        return reward -> reward.getDefinition() instanceof HasRarityDefinition
                 ? HasRarityElement.fromRarity(((HasRarityDefinition) reward.getDefinition()).getRarity())
                 : null;
     }

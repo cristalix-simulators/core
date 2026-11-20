@@ -1,5 +1,6 @@
 package dev.matswuuu.simulator.random;
 
+import com.google.gson.annotations.SerializedName;
 import lombok.Data;
 
 import java.util.concurrent.ThreadLocalRandom;
@@ -7,7 +8,9 @@ import java.util.concurrent.ThreadLocalRandom;
 @Data
 public class DoubleRange {
 
+    @SerializedName("min")
     private double min;
+    @SerializedName("max")
     private double max;
 
     public DoubleRange(double min, double max) {

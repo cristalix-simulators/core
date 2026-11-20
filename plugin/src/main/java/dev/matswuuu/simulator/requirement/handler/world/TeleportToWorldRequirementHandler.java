@@ -1,5 +1,6 @@
 package dev.matswuuu.simulator.requirement.handler.world;
 
+import dev.matswuuu.simulator.i18n.SimulatorI18n;
 import dev.matswuuu.simulator.number.BigNumber;
 import dev.matswuuu.simulator.requirement.RequirementDescription;
 import dev.matswuuu.simulator.requirement.config.world.TeleportToWorldRequirement;
@@ -29,7 +30,7 @@ public class TeleportToWorldRequirementHandler
                 .map(SimulatorWorld::getDisplayName)
                 .orElse(requirement.getWorldName());
         return RequirementDescription.builder()
-                .displayName("Посетите мир §a«%s»§r".formatted(displayName))
+                .displayName(SimulatorI18n.of(SimulatorI18n.REQUIREMENT_TELEPORT_TO_WORLD, displayName))
                 .build();
     }
 

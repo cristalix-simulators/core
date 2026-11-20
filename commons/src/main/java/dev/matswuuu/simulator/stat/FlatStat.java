@@ -1,5 +1,6 @@
 package dev.matswuuu.simulator.stat;
 
+import com.google.gson.annotations.SerializedName;
 import dev.matswuuu.simulator.number.BigNumber;
 import dev.matswuuu.simulator.util.NumberUtils;
 import lombok.Data;
@@ -14,10 +15,11 @@ public class FlatStat extends Stat {
 
     public static final String TYPE = "flat";
 
+    @SerializedName("value")
     private double value;
 
     public static String getDisplayValue(double value) {
-        return Stat.getPrefix(value) + new BigNumber(Math.floor(value)).getFormatted();
+        return Stat.getPrefix(value) + new BigNumber(value).floor().getFormatted();
     }
 
     @Override

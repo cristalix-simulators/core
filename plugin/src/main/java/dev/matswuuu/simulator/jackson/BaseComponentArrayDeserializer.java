@@ -15,7 +15,8 @@ import java.util.List;
  * Reads a {@code BaseComponent[]} from config, accepting either a component json string or an
  * array of components. Shares its parsing rules with the gson adapter used for network
  * payloads: null components are dropped, a plain string degrades to text, and a malformed
- * json object or a null array element is rejected.
+ * json object or a null array element is rejected. Text that is an i18n key, including hover
+ * text, is turned into a translatable component.
  */
 public class BaseComponentArrayDeserializer extends ValueDeserializer<BaseComponent[]> {
 
@@ -27,10 +28,10 @@ public class BaseComponentArrayDeserializer extends ValueDeserializer<BaseCompon
             for (JsonNode element : node) {
                 components.add(readComponent(element));
             }
-            return components.toArray(ChatComponents.EMPTY);
+            return ChatComponents.translateI18n(components.toArray(ChatComponents.EMPTY));
         }
         if (node.isString()) {
-            return ChatComponents.parse(node.stringValue());
+            return ChatComponents.translateI18n(ChatComponents.parse(node.stringValue()));
         }
         return ctxt.reportInputMismatch(BaseComponent[].class, "Expected a component string or an array of components");
     }

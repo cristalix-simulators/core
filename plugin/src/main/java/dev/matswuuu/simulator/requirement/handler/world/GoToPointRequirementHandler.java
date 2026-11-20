@@ -1,6 +1,7 @@
 package dev.matswuuu.simulator.requirement.handler.world;
 
 import dev.matswuuu.simulator.guide.TargetProvider;
+import dev.matswuuu.simulator.i18n.SimulatorI18n;
 import dev.matswuuu.simulator.requirement.RequirementDescription;
 import dev.matswuuu.simulator.requirement.config.world.GoToPointRequirement;
 import dev.matswuuu.simulator.number.BigNumber;
@@ -32,7 +33,7 @@ public class GoToPointRequirementHandler
         SimulatorWorld simulatorWorld = worldService.requireWorld(location.getWorld());
 
         return RequirementDescription.builder()
-                .displayName("дойти до")
+                .displayName(SimulatorI18n.of(SimulatorI18n.REQUIREMENT_GO_TO_POINT))
 //                .info("<мир> <x> <y> <z>")
                 .build();
     }

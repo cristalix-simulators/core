@@ -44,7 +44,10 @@ public class DonateProductProperties {
 
     public String getHumanDescription(int count) {
         validateCount(count);
-        return isSingle() ? humanDescription : humanDescription + " x" + count;
+        if (isSingle()) {
+            return humanDescription;
+        }
+        return humanDescription + " x" + count;
     }
 
 }

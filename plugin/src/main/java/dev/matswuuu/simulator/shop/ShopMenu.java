@@ -1,17 +1,19 @@
 package dev.matswuuu.simulator.shop;
 
 import dev.matswuuu.message.MessageService;
-import dev.matswuuu.simulator.game.resource.GameResource;
+import dev.matswuuu.simulator.game.GameObject;
+import dev.matswuuu.simulator.i18n.SimulatorI18n;
 import dev.matswuuu.simulator.menu.MenuService;
+import dev.matswuuu.simulator.number.BigNumber;
 import dev.matswuuu.simulator.player.SimulatorPlayer;
 import dev.matswuuu.simulator.shop.payload.BuyShopProductPayload;
 import dev.matswuuu.simulator.shop.payload.OpenShopMenuPayload;
 import lombok.extern.slf4j.Slf4j;
 import org.bukkit.entity.Player;
 
+import java.util.HashMap;
+import java.util.List;
 import java.util.Map;
-import java.util.Set;
-import java.util.stream.Collectors;
 
 @Slf4j
 public class ShopMenu {
@@ -40,14 +42,23 @@ public class ShopMenu {
     }
 
     public void open(SimulatorPlayer simulatorPlayer, Shop shop) {
-        Set<GameResource> resources = simulatorPlayer.getInventory().getItems(GameResource.class).stream()
-                .filter(resource -> shop.getPaymentResources().contains(resource.getName()))
-                .collect(Collectors.toSet());
+        List<GameObject> balance = shopService.getBalance(simulatorPlayer, shop);
+
+        PlayerShopStore shopStore = simulatorPlayer.getShopStore();
+        Map<String, BigNumber> maxQuantities = new HashMap<>();
+        for (ShopCategory category : shop.getCategories()) {
+            for (ShopProduct product : category.getProducts()) {
+                String productId = PlayerShopStore.key(shop.getId(), product.getGameObject().getName());
+                maxQuantities.put(productId,
+                        shopService.getMaxQuantity(simulatorPlayer, balance, product, shopStore.getBought(productId)));
+            }
+        }
 
         var payload = new OpenShopMenuPayload(
                 shop,
-                resources,
-                Map.copyOf(simulatorPlayer.getShopStore().getBoughtProducts())
+                balance,
+                Map.copyOf(shopStore.getBoughtProducts()),
+                maxQuantities
         );
         messageService.send(simulatorPlayer.getPlayer(), OpenShopMenuPayload.CHANNEL, payload);
     }
@@ -59,11 +70,11 @@ public class ShopMenu {
         ShopProduct product = shop.getProduct(payload.getProductName())
                 .orElseThrow(() -> new IllegalStateException("Product not found"));
 
-        shopService.buy(simulatorPlayer, shop, product)
+        shopService.buy(simulatorPlayer, shop, product, payload.getAmount())
                 .whenComplete((errorMessage, throwable) -> {
                     if (throwable != null) {
                         log.error("Failed to proceed shop purchase. payload={}", payload, throwable);
-                        errorMessage = "Произошла ошибка при покупке";
+                        errorMessage = SimulatorI18n.of(SimulatorI18n.SHOP_ERROR);
                     }
                     open(simulatorPlayer, shop); // Update menu
                     menuService.showError(simulatorPlayer, errorMessage);

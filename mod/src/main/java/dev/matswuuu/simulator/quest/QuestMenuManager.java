@@ -15,6 +15,7 @@ import dev.matswuuu.simulator.quest.payload.QuestHudPayload;
 import dev.matswuuu.simulator.quest.payload.QuestMenuPayload;
 import gg.cristalix.enginex.Enginex;
 import gg.cristalix.enginex.render.context.type.Overlay;
+import lombok.Getter;
 
 import java.util.LinkedHashSet;
 import java.util.Set;
@@ -37,6 +38,7 @@ public class QuestMenuManager implements Bean {
     private Set<String> hidden = new LinkedHashSet<>();
     private Set<String> collapsed = new LinkedHashSet<>();
 
+    @Getter
     private final QuestMenu questMenu = new QuestMenu(this);
     private final QuestHud questHud = new QuestHud(this);
 
@@ -141,6 +143,14 @@ public class QuestMenuManager implements Bean {
             collapsed.add(questId);
         }
         reapply();
+    }
+
+    /**
+     * Moves the quest HUD down by {@code offsetY}, for a game that puts its own HUD above it in the
+     * top-right corner.
+     */
+    public void setHudOffsetY(double offsetY) {
+        questHud.setTopOffset(offsetY);
     }
 
     private void applyQuestHudSuppression() {

@@ -226,7 +226,7 @@ public class StatValueBenchmark {
     public void naive_tenProviders_5StatsEach(Blackhole bh) {
         bh.consume(naiveTenProvidersFiveStats.getStatValue("damage"));
     }
-
+t]
     // --- Optimized benchmarks ---
 
     @Benchmark

@@ -3,6 +3,7 @@ package dev.matswuuu.simulator.player;
 import dev.matswuuu.simulator.element.menu.AbstractMenu;
 import dev.matswuuu.simulator.element.menu.AbstractModal;
 import dev.matswuuu.simulator.game.booster.BoosterItem;
+import dev.matswuuu.simulator.i18n.SimulatorI18n;
 import dev.matswuuu.simulator.number.BigNumber;
 import dev.matswuuu.simulator.util.TimeUtils;
 import gg.cristalix.enginex.element.Text;
@@ -56,9 +57,9 @@ public class BoosterUseModal extends AbstractModal {
             setCount(selected + 1);
         });
 
-        this.confirmButton = new Button("Применить")
+        this.confirmButton = new Button(SimulatorI18n.of(SimulatorI18n.COMMON_APPLY))
                 .setButtonColor(AbstractMenu.SUCCESS_BUTTON);
-        this.cancelButton = new Button("Отмена")
+        this.cancelButton = new Button(SimulatorI18n.of(SimulatorI18n.COMMON_CANCEL))
                 .setButtonColor(AbstractMenu.DANGER_BUTTON);
         confirmButton.registerEvent(ButtonLeftActionEvent.class, event -> {
             confirmButton.setActiveInstant(false);
@@ -110,13 +111,13 @@ public class BoosterUseModal extends AbstractModal {
         slider.setValue((double) count / maxCount);
         setCount(1);
 
-        setHeader("Использование бустера");
+        setHeader(SimulatorI18n.of(SimulatorI18n.PLAYER_BOOSTER_TITLE));
     }
 
     public void setCount(int value) {
         this.count = value;
-        countText.setValue(String.format("Количество §a%s/%s", count, maxCount));
-        durationText.setValue(String.format("Длительность §a%s",
+        countText.setValue(SimulatorI18n.of(SimulatorI18n.PLAYER_BOOSTER_COUNT, count, maxCount));
+        durationText.setValue(SimulatorI18n.of(SimulatorI18n.BOOSTER_DURATION,
                 TimeUtils.formatDuration(booster.getDuration().multipliedBy(count))));
     }
 

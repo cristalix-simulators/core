@@ -1,6 +1,7 @@
 package dev.matswuuu.simulator.requirement.handler;
 
 import dev.matswuuu.simulator.game.GameObject;
+import dev.matswuuu.simulator.i18n.SimulatorI18n;
 import dev.matswuuu.simulator.player.SimulatorPlayer;
 import dev.matswuuu.simulator.requirement.RequirementDescription;
 import dev.matswuuu.simulator.requirement.config.BuyShopProductRequirement;
@@ -56,12 +57,12 @@ public class BuyShopProductRequirementHandler
 
         SimulatorPlayer player = context.getSimulatorPlayer();
         BigNumber bought = player.getShopStore().getBought(requirement.getShopName(), requirement.getProductId());
-        BigNumber remaining = limit.copy().subtract(bought);
+        BigNumber remaining = limit.subtract(bought);
         if (!remaining.greaterThan(BigNumber.ZERO)) {
-            return required.copy();
+            return required;
         }
 
-        BigNumber reachable = required.copy().subtract(remaining);
+        BigNumber reachable = required.subtract(remaining);
         return completed.greaterThan(reachable) ? completed : reachable;
     }
 
@@ -69,7 +70,7 @@ public class BuyShopProductRequirementHandler
     public RequirementDescription getDescription(RequirementContext context, BuyShopProductRequirement requirement) {
         GameObject gameObject = findProduct(requirement).getGameObject();
         return RequirementDescription.builder()
-                .displayName("Купите %s«%s»§r".formatted(gameObject.getDisplayNameColor(), gameObject.getDisplayName()))
+                .displayName(SimulatorI18n.of(SimulatorI18n.REQUIREMENT_BUY_SHOP_PRODUCT, gameObject.getDisplayNameColor(), gameObject.getDisplayName()))
                 .build();
     }
 

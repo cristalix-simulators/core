@@ -3,6 +3,7 @@ package dev.matswuuu.simulator.player.notification;
 import dev.matswuuu.simulator.SimulatorMod;
 import dev.matswuuu.simulator.SimulatorTexture;
 import dev.matswuuu.simulator.element.menu.AbstractMenu;
+import dev.matswuuu.simulator.i18n.SimulatorI18n;
 import dev.matswuuu.simulator.notification.Notification;
 import dev.matswuuu.simulator.notification.NotificationService;
 import dev.matswuuu.simulator.player.InventoryMenu;
@@ -38,16 +39,16 @@ public class NotificationHistoryPage extends InventoryPage {
         super(menu);
         this.notificationService = SimulatorMod.get().getBean(NotificationService.class);
 
-        this.iconElement = new PageIconElement("Уведомления", this);
+        this.iconElement = new PageIconElement(SimulatorI18n.of(SimulatorI18n.NOTIFICATION_TITLE), this);
         iconElement.getDisplay()
                 .setTexture(SimulatorTexture.INVENTORY_NOTIFICATIONS)
                 .setSize(new V3(48, 48));
 
-        this.emptyText = new Text("Здесь пока нет уведомлений")
+        this.emptyText = new Text(SimulatorI18n.of(SimulatorI18n.NOTIFICATION_EMPTY))
                 .setScale(1.36)
                 .setOriginAndAlign(Relative.CENTER);
 
-        this.clearAllButton = new Button("Очистить все");
+        this.clearAllButton = new Button(SimulatorI18n.of(SimulatorI18n.NOTIFICATION_CLEAR_ALL));
 
         this.scroll = new LazyVerticalScrollView<>(VerticalLayout.class)
                 .setPos(new V3(0, 38 + 10));
@@ -146,7 +147,7 @@ public class NotificationHistoryPage extends InventoryPage {
 
     private NotificationHistoryElement createElement(Notification notification) {
         Notification copy = notification.copy();
-        copy.setMaxWidth(320);
+        copy.setMaxWidth(304);
         copy.setEnableProgressLine(false);
         return new NotificationHistoryElement(copy, element -> {
             // The element is already detached, so only the lazy state needs a refresh —

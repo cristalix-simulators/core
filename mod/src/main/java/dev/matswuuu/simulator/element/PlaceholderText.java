@@ -1,6 +1,7 @@
 package dev.matswuuu.simulator.element;
 
 import dev.matswuuu.simulator.settings.KeyBind;
+import gg.cristalix.enginex.Enginex;
 import gg.cristalix.enginex.element.Text;
 import gg.cristalix.enginex.util.function.TextFormatter;
 
@@ -10,7 +11,7 @@ import java.util.regex.Pattern;
 
 public class PlaceholderText extends Text {
 
-    private static final Pattern BIND_PATTERN = Pattern.compile("%bind:(.*?)%");
+    private static final Pattern BIND_PATTERN = Pattern.compile("@bind:(.*?)@");
 
     private static final TextFormatter BIND_FORMATTER = (string) -> {
         Matcher matcher = BIND_PATTERN.matcher(string);

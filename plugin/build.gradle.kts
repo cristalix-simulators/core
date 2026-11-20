@@ -69,6 +69,7 @@ dependencies {
     api(rootProject.libs.message.plugin)
     api(rootProject.libs.fakeentity.plugin)
     api("com.github.ben-manes.caffeine:caffeine:3.2.1")
+    api(rootProject.libs.jgit)
 
     compileOnlyApi(rootProject.libs.diamondpaper)
     compileOnlyApi(rootProject.libs.bukkit.api)
@@ -135,6 +136,9 @@ tasks {
         // JUnit's candidate list. Nothing the leaderboard suites exercise reaches a Bukkit-typed
         // method: the provider reads cached player documents by UUID.
         exclude("**/PlayerLeaderboardTestFixture*")
+        // PlayerSettingsDocumentTestFixture is scaffolding for the same reason: its TestPlayer
+        // overrides getPlayer() with an org.bukkit return type. Excluded from discovery.
+        exclude("**/PlayerSettingsDocumentTestFixture*")
         // Appended, not inherited: cristalixCoreTest carries the ru.cristalix.core API the donate
         // suites compile against (BalanceData, IInvoiceService, ICouponsService), which compileOnlyApi
         // leaves off the test runtime classpath. Appending puts the fat jar behind every real

@@ -1,8 +1,11 @@
 package dev.matswuuu.simulator.player.hud;
 
 import dev.matswuuu.simulator.element.CompoundDisplay;
+import dev.matswuuu.simulator.element.healthbar.HealthBarHud;
 import dev.matswuuu.simulator.element.menu.AbstractMenu;
 import dev.matswuuu.simulator.settings.KeyBind;
+import dev.matswuuu.simulator.tutorial.TutorialObject;
+import dev.matswuuu.simulator.tutorial.TutorialSequence;
 import dev.matswuuu.simulator.visual.display.Display;
 import dev.xdark.clientapi.resource.ResourceLocation;
 import gg.cristalix.enginex.Enginex;
@@ -19,13 +22,14 @@ import gg.cristalix.enginex.event.element.ButtonLeftActionEvent;
 import gg.cristalix.enginex.math.Relative;
 import gg.cristalix.enginex.math.V3;
 import gg.cristalix.enginex.util.TextUtil;
+import lombok.Getter;
 
 import java.time.Duration;
 import java.util.*;
 import java.util.function.BiFunction;
 import java.util.function.Function;
 
-public class MainHud extends VerticalLayout {
+public class MainHud extends VerticalLayout implements TutorialObject {
 
     private static final int SPACING = 4;
 
@@ -33,9 +37,16 @@ public class MainHud extends VerticalLayout {
     private final CompoundDisplay infoDisplay;
     private final Text infoText;
 
+    protected final Set<TutorialSequence> tutorials = new HashSet<>();
     private final Map<Integer, List<ValueElement<?>>> valueElements = new HashMap<>();
+    @Getter
     private Button bind1;
+    @Getter
     private Button bind2;
+    @Getter
+    private HealthBarHud healthBar;
+
+    private String currentInfoId;
 
     public MainHud() {
         this.infoDisplay = new CompoundDisplay()
@@ -51,7 +62,8 @@ public class MainHud extends VerticalLayout {
                 .setColor(AbstractMenu.SURFACE_DIM)
                 .setSize(new V3(364, 20 + infoDisplay.getSizeX()))
                 .addChild(infoDisplay, infoText)
-                .setAlpha(0);
+                .setAlpha(0)
+                .setEnabled(false);
 
         setSpacing(8);
         setPos(new V3(0, -4));
@@ -69,16 +81,16 @@ public class MainHud extends VerticalLayout {
             for (ValueElement<?> valueElement : valueElements.getOrDefault(0, Collections.emptyList())) {
                 if (i++ % 2 == 0) {
                     row = new HorizontalLayout(SPACING);
-                    row.addChild(valueElement);
+                    row.addChild(valueElement.asElement());
                     innerLayout.addChild(row);
                 } else {
-                    row.addChild(valueElement);
+                    row.addChild(valueElement.asElement());
                 }
             }
         }
         {
             for (ValueElement<?> valueElement : valueElements.getOrDefault(1, Collections.emptyList())) {
-                innerLayout.addChild(valueElement);
+                innerLayout.addChild(valueElement.asElement());
             }
         }
 
@@ -89,16 +101,16 @@ public class MainHud extends VerticalLayout {
             for (ValueElement<?> valueElement : valueElements.getOrDefault(2, Collections.emptyList())) {
                 if (i++ % 2 == 0) {
                     row = new HorizontalLayout(SPACING);
-                    row.addChild(valueElement);
+                    row.addChild(valueElement.asElement());
                     topLayout.addChild(row);
                 } else {
-                    row.addChild(valueElement);
+                    row.addChild(valueElement.asElement());
                 }
             }
         }
         {
             for (ValueElement<?> valueElement : valueElements.getOrDefault(3, Collections.emptyList())) {
-                topLayout.addChild(valueElement);
+                topLayout.addChild(valueElement.asElement());
             }
         }
 
@@ -106,7 +118,19 @@ public class MainHud extends VerticalLayout {
                 .addChild(bind1, innerLayout, bind2);
 
         clearChildren();
-        addChild(infoCarved, topLayout, bottomLayout);
+        addChild(infoCarved, topLayout);
+        if (healthBar != null) {
+            addChild(healthBar);
+        }
+        addChild(bottomLayout);
+    }
+
+    public MainHud addHealthBar() {
+        if (healthBar == null) {
+            healthBar = new HealthBarHud();
+            regroup();
+        }
+        return this;
     }
 
     private static V3 getSize(int version) {
@@ -153,7 +177,7 @@ public class MainHud extends VerticalLayout {
     }
 
     @SuppressWarnings("unchecked")
-    private <T> Optional<ValueElement<T>> getValueElement(String id) {
+    public  <T> Optional<ValueElement<T>> getValueElement(String id) {
         return valueElements.values().stream()
                 .flatMap(Collection::stream)
                 .filter(element -> element.getId().equals(id))
@@ -162,7 +186,7 @@ public class MainHud extends VerticalLayout {
     }
 
     public MainHud addValueElement(int version, ValueElement<?> element) {
-        element.setSize(getSize(version));
+        element.asElement().setSize(getSize(version));
         valueElements.computeIfAbsent(version, k -> new ArrayList<>()).add(element);
         regroup();
         return this;
@@ -190,14 +214,14 @@ public class MainHud extends VerticalLayout {
         });
     }
 
-    public void setInfo(Display display, String text, Duration lifetime) {
+    public void setInfo(String id,
+                        Display display,
+                        String text,
+                        Duration lifetime) {
+        this.currentInfoId = id;
+
         if (lifetime.isNegative()) {
-            SimpleAnimation.playAlpha(
-                    infoCarved,
-                    0,
-                    Animation.DEFAULT_ANIMATION_SPEED,
-                    Animation.DEFAULT_IN_ANIMATION
-            );
+            hideInfo();
             return;
         }
 
@@ -215,6 +239,7 @@ public class MainHud extends VerticalLayout {
                     .setPos(new V3(10 + infoDisplay.getSizeX() + 10, 0));
         }
 
+        text = TextUtil.getLocalizedText(text);
         infoText.setValue(text);
 
         List<String> lines = TextUtil.wrapMessageIntoLines(text, (int) autoSkip);
@@ -225,10 +250,14 @@ public class MainHud extends VerticalLayout {
             Animation.stop(infoCarved);
         }
 
+        // Duration must stay positive: a duration-0 clip computes 0/0 progress (NaN alpha)
+        // when the immediate tick lands in the same millisecond, which permanently breaks the bar.
+        // When already shown (alpha == 1) the fade-in is a no-op: lerp(1, 1, x) == 1.
+        infoCarved.setEnabled(true);
         AnimationClip<CarvedRectangle> clip = SimpleAnimation.playAlpha(
                 infoCarved,
                 1,
-                shown ? 0 : Animation.DEFAULT_ANIMATION_SPEED,
+                Animation.DEFAULT_ANIMATION_SPEED,
                 Animation.DEFAULT_OUT_ANIMATION
         );
         if (!lifetime.isZero()) {
@@ -239,9 +268,43 @@ public class MainHud extends VerticalLayout {
                                     0,
                                     Animation.DEFAULT_ANIMATION_SPEED,
                                     Animation.DEFAULT_IN_ANIMATION
-                            )
+                            ).onComplete(element -> {
+                                if (element.getAlpha() == 0) {
+                                    element.setEnabled(false);
+                                }
+                            })
                     );
         }
+    }
+
+    private void hideInfo() {
+        SimpleAnimation.playAlpha(
+                infoCarved,
+                0,
+                Animation.DEFAULT_ANIMATION_SPEED,
+                Animation.DEFAULT_IN_ANIMATION
+        ).onComplete(element -> {
+            if (element.getAlpha() == 0) {
+                element.setEnabled(false);
+            }
+        });
+    }
+
+    public void removeInfo(String id) {
+        if (!Objects.equals(currentInfoId, id)) return;
+        currentInfoId = null;
+        // Stop any running fade-in (an orphaned clip would complete and resurrect the bar),
+        // then fade out smoothly instead of a hard alpha cut, which looked like blinking.
+        hideInfo();
+    }
+
+    public void addTutorialSequence(TutorialSequence tutorialSequence) {
+        tutorials.add(tutorialSequence);
+    }
+
+    @Override
+    public Collection<TutorialSequence> getTutorials() {
+        return tutorials;
     }
 
 }

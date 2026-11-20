@@ -5,8 +5,10 @@ import dev.matswuuu.simulator.reward.config.Reward;
 import dev.matswuuu.simulator.reward.handler.RewardHandler;
 import org.jetbrains.annotations.Nullable;
 
+import java.util.ArrayList;
 import java.util.Collection;
 import java.util.HashSet;
+import java.util.List;
 import java.util.Optional;
 import java.util.Set;
 
@@ -45,14 +47,22 @@ public class RewardService {
                 ));
     }
 
-    public void reward(Collection<Reward> rewards, RewardTarget target) {
+    /**
+     * @return the rewards that were actually given; rewards that rolled nothing are left out
+     */
+    public List<GivenReward> reward(Collection<Reward> rewards, RewardTarget target) {
+        List<GivenReward> givenRewards = new ArrayList<>();
         for (Reward reward : rewards) {
-            findHandler(target, reward).reward(target, reward);
+            GivenReward givenReward = findHandler(target, reward).reward(target, reward);
+            if (givenReward != null) {
+                givenRewards.add(givenReward);
+            }
         }
+        return givenRewards;
     }
 
-    public void reward(HasRewards hasRewards, RewardTarget target) {
-        reward(hasRewards.getRewards(), target);
+    public List<GivenReward> reward(HasRewards hasRewards, RewardTarget target) {
+        return reward(hasRewards.getRewards(), target);
     }
 
     @SuppressWarnings("unchecked")

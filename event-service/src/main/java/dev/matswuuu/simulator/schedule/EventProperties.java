@@ -19,6 +19,7 @@ public class EventProperties {
     @NotBlank
     private String displayName;
     @NotEmpty
+    @NotNull
     private Set<@NotNull LocalTime> times;
     @Positive
     private int minPlayers;

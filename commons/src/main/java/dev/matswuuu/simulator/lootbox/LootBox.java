@@ -1,5 +1,6 @@
 package dev.matswuuu.simulator.lootbox;
 
+import com.google.gson.annotations.SerializedName;
 import dev.matswuuu.simulator.number.BigNumber;
 import lombok.Data;
 
@@ -9,11 +10,17 @@ import java.util.Set;
 @Data
 public class LootBox {
 
+    @SerializedName("id")
     private String id;
+    @SerializedName("currency")
     private String currency;
+    @SerializedName("price")
     private NavigableMap<Integer, BigNumber> price;
+    @SerializedName("rewards")
     private Set<LootBoxReward> rewards;
+    @SerializedName("totalRewardsCount")
     private int totalRewardsCount;
+    @SerializedName("settings")
     private LootBoxSettings settings;
 
     public boolean isDonate() {
@@ -33,7 +40,7 @@ public class LootBox {
 
     public BigNumber getPrice(int count, double discount) {
         BigNumber price = this.price.get(count);
-        return price.copy().multiply(1 - discount);
+        return price.multiply(1 - discount);
     }
 
 }

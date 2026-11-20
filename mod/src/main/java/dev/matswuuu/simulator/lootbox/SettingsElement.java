@@ -1,9 +1,11 @@
 package dev.matswuuu.simulator.lootbox;
 
+import dev.matswuuu.simulator.i18n.SimulatorI18n;
 import dev.matswuuu.simulator.lootbox.option.LootBoxOption;
 import dev.matswuuu.simulator.lootbox.option.MultipleOpenOption;
 import dev.matswuuu.simulator.lootbox.option.SpeedRollOption;
-import dev.matswuuu.simulator.tutorial.TutorialHintElement;
+import dev.matswuuu.simulator.tutorial.hint.UIHintElement;
+import gg.cristalix.enginex.element.AbstractElement;
 import gg.cristalix.enginex.element.layout.type.HorizontalLayout;
 import gg.cristalix.enginex.element.layout.type.VerticalLayout;
 import gg.cristalix.enginex.element.selector.Switcher;
@@ -22,8 +24,8 @@ public class SettingsElement extends VerticalLayout {
 
     public SettingsElement(LootBoxMenu menu) {
         this.menu = menu;
-        TutorialHintElement countSwitcher = getCountSwitcher(menu);
-        TutorialHintElement speedSwitcher = getSpeedSwitcher(menu);
+        AbstractElement<?> countSwitcher = getCountSwitcher(menu);
+        AbstractElement<?> speedSwitcher = getSpeedSwitcher(menu);
 
         HorizontalLayout switcherLayout = new HorizontalLayout()
                 .setSpacing(10)
@@ -49,7 +51,7 @@ public class SettingsElement extends VerticalLayout {
         }
     }
 
-    private TutorialHintElement getCountSwitcher(LootBoxMenu menu) {
+    private AbstractElement<?> getCountSwitcher(LootBoxMenu menu) {
         LootBoxSettings settings = menu.getLootBox().getSettings();
 
         List<MultipleOpenOption> options = settings.getOptions(MultipleOpenOption.class);
@@ -75,15 +77,10 @@ public class SettingsElement extends VerticalLayout {
         });
         resizeElements(countSwitcher);
 
-        TutorialHintElement tutorialHint = new TutorialHintElement(countSwitcher)
-                .setText("%color%Вы можете выбрать сколько кейсов будут открываться за раз")
-                .setTextOriginAndAlign(Relative.RIGHT, Relative.LEFT);
-        menu.getTutorialSequence().addHint(tutorialHint);
-
-        return tutorialHint;
+        return countSwitcher;
     }
 
-    private TutorialHintElement getSpeedSwitcher(LootBoxMenu menu) {
+    private AbstractElement<?> getSpeedSwitcher(LootBoxMenu menu) {
         LootBoxSettings settings = menu.getLootBox().getSettings();
 
         List<SpeedRollOption> options = settings.getOptions(SpeedRollOption.class);
@@ -109,12 +106,7 @@ public class SettingsElement extends VerticalLayout {
         });
         resizeElements(speedSwitcher);
 
-        TutorialHintElement tutorialHint = new TutorialHintElement(speedSwitcher)
-                .setText("%color%Вы можете выбрать с какой скоростью будет открываться кейс")
-                .setTextOriginAndAlign(Relative.LEFT, Relative.RIGHT);
-        menu.getTutorialSequence().addHint(tutorialHint);
-
-        return tutorialHint;
+        return speedSwitcher;
     }
 
     public SettingsElement setActiveInstant(boolean active) {

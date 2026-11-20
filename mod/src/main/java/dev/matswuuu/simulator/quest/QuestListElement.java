@@ -21,6 +21,7 @@ import gg.cristalix.enginex.event.input.MouseLeftClickEvent;
 import gg.cristalix.enginex.event.tick.PostRenderEvent;
 import gg.cristalix.enginex.math.Relative;
 import gg.cristalix.enginex.math.V3;
+import gg.cristalix.enginex.util.TextUtil;
 import lombok.Setter;
 
 import java.util.ArrayList;
@@ -249,7 +250,7 @@ public class QuestListElement extends CarvedRectangle {
      * itself; the label only carries the text and its selection color.
      */
     private Container questRow(QuestData quest, DetailsElement details) {
-        Text label = new Text(marker(quest) + " " + quest.getDisplayName())
+        Text label = new Text(marker(quest) + " " + TextUtil.getLocalizedText(quest.getDisplayName()))
                 .setClientAutoSkip(rowWidth(details) / 2);
 
         Container row = new Container()

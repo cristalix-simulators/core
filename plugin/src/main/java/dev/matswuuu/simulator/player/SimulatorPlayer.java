@@ -1,6 +1,7 @@
 package dev.matswuuu.simulator.player;
 
 import dev.matswuuu.simulator.aura.Aura;
+import dev.matswuuu.simulator.achievement.PlayerAchievementStore;
 import dev.matswuuu.simulator.battlepass.PlayerBattlePassStore;
 import dev.matswuuu.simulator.game.aura.AuraPlayer;
 import dev.matswuuu.simulator.game.perk.Perk;
@@ -50,10 +51,11 @@ public abstract class SimulatorPlayer implements
     protected PlayerShopStore shopStore = new PlayerShopStore();
     protected PlayerBattlePassStore battlePassStore = new PlayerBattlePassStore();
     protected GuideState guideState = new GuideState();
+    protected PlayerAchievementStore achievementStore = new PlayerAchievementStore();
     protected long vipEndTime;
     protected long lastJoinTime = System.currentTimeMillis();
 
-    private boolean modsLoaded;
+    private Map<String, Boolean> modStates = new HashMap<>();
     private SimulatorWorld currentWorld;
     private Map<String, Integer> fakeBalance = new HashMap<>();
 
@@ -235,7 +237,7 @@ public abstract class SimulatorPlayer implements
     }
 
     public void incrementStatistic(String key, BigNumber amount) {
-        statistics.computeIfAbsent(key, _ -> new BigNumber(0)).add(amount);
+        statistics.merge(key, amount, BigNumber::add);
     }
 
     public BigNumber getStatistic(String key) {
@@ -262,6 +264,10 @@ public abstract class SimulatorPlayer implements
 
     public void addWorldData(UUID worldId, CustomWorldData worldData) {
         worldDataMap.put(worldId, worldData);
+    }
+
+    public boolean isModsLoaded() {
+        return modStates.entrySet().stream().allMatch(Map.Entry::getValue);
     }
 
     @Override

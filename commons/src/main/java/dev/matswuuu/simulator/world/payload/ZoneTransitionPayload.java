@@ -1,5 +1,6 @@
 package dev.matswuuu.simulator.world.payload;
 
+import com.google.gson.annotations.SerializedName;
 import lombok.AllArgsConstructor;
 import lombok.Data;
 import lombok.NoArgsConstructor;
@@ -19,8 +20,11 @@ public class ZoneTransitionPayload {
 
     public static final String CHANNEL = "sim:zone-transition";
 
+    @SerializedName("worldId")
     private String worldId;
+    @SerializedName("zoneName")
     private String zoneName;
+    @SerializedName("entered")
     private boolean entered;
 
 }

@@ -1,6 +1,7 @@
 package dev.matswuuu.simulator.visual.donate;
 
 import dev.matswuuu.simulator.element.menu.AbstractMenu;
+import dev.matswuuu.simulator.i18n.SimulatorI18n;
 import dev.matswuuu.simulator.util.MessageUtils;
 import dev.matswuuu.simulator.util.NumberUtils;
 import dev.matswuuu.simulator.util.VisualUtils;
@@ -78,14 +79,14 @@ public class DonateButton extends Button implements VisualObject {
 
         if (visualData.isPurchased()) {
             setActiveInstant(false);
-            setText("КУПЛЕНО");
+            setText(SimulatorI18n.of(SimulatorI18n.DONATE_PURCHASED));
         } else {
             setActiveInstant(true);
 
             int price = visualData.getPrice();
             double discount = visualData.getDiscount();
             setDiscount(discount);
-            setText("КУПИТЬ\n" + NumberUtils.formatPrice(price, discount));
+            setText(SimulatorI18n.of(SimulatorI18n.DONATE_BUY, NumberUtils.formatPrice(price, discount)));
         }
     }
 

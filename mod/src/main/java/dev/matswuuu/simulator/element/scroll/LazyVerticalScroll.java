@@ -32,7 +32,7 @@ public class LazyVerticalScroll extends LazyVerticalScrollView<GridLayout> {
     public LazyVerticalScroll() {
         super(GridLayout.class);
         this.emptyText = new Text()
-                .setScale(1.36)
+                .setScale(1.55)
                 .setOriginAndAlign(Relative.CENTER);
 
         children = new ArrayList<>(children);
@@ -139,6 +139,18 @@ public class LazyVerticalScroll extends LazyVerticalScrollView<GridLayout> {
 
     public void renderLoadedChildren(List<AbstractElement<?>> elements) {
         clearChildren();
+        if (isLoading()) {
+            onBatchReceived(elements);
+        } else {
+            addChild(elements);
+        }
+    }
+
+    /**
+     * Appends a batch without clearing the already rendered children, so the scroll
+     * offset is kept between batches.
+     */
+    public void appendLoadedChildren(List<AbstractElement<?>> elements) {
         if (isLoading()) {
             onBatchReceived(elements);
         } else {

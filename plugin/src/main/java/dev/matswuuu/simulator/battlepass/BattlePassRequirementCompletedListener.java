@@ -4,6 +4,7 @@ import dev.matswuuu.config.ConfigSupplier;
 import dev.matswuuu.simulator.battlepass.config.BattlePassConfig;
 import dev.matswuuu.simulator.battlepass.config.BattlePassLevel;
 import dev.matswuuu.simulator.battlepass.config.BattlePassQuest;
+import dev.matswuuu.simulator.i18n.SimulatorI18n;
 import dev.matswuuu.simulator.notification.NotificationService;
 import dev.matswuuu.simulator.player.SimulatorPlayer;
 import dev.matswuuu.simulator.requirement.RequirementCompletedListener;
@@ -74,9 +75,14 @@ public class BattlePassRequirementCompletedListener
 
         NotificationService.success(
                 simulatorPlayer,
-                "§7Вы получили §a%s§7 %s Боевого пропуска за выполнение задания",
+                SimulatorI18n.BATTLEPASS_XP_RECEIVED,
                 xpReward,
-                Humanizer.plural(xpReward, "опыт", "опыта", "опыта")
+                Humanizer.plural(
+                        xpReward,
+                        SimulatorI18n.of(SimulatorI18n.BATTLEPASS_XP_UNIT_ONE),
+                        SimulatorI18n.of(SimulatorI18n.BATTLEPASS_XP_UNIT_MANY),
+                        SimulatorI18n.of(SimulatorI18n.BATTLEPASS_XP_UNIT_MANY)
+                )
         );
     }
 

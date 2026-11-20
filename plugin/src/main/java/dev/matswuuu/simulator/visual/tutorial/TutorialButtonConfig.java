@@ -10,7 +10,6 @@ import java.util.Set;
 @Data
 public class TutorialButtonConfig {
 
-    @NotEmpty
     private Set<@Valid TutorialButtonDefinition> buttons = Collections.emptySet();
 
 }

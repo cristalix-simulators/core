@@ -1,8 +1,9 @@
 package dev.matswuuu.simulator.lootbox.option;
 
+import com.google.gson.annotations.SerializedName;
+import dev.matswuuu.simulator.i18n.SimulatorI18n;
 import lombok.Data;
 import lombok.EqualsAndHashCode;
-import lombok.Getter;
 
 @EqualsAndHashCode(callSuper = true)
 @Data
@@ -10,18 +11,25 @@ public class SpeedRollOption extends LootBoxOption {
 
     public static final String TYPE = "speed-roll";
 
+    @SerializedName("speed")
     private RollSpeed speed;
 
     public enum RollSpeed {
-        DEFAULT("Обычное"),
-        FAST("Быстрое"),
-        AUTO("Авто");
+        @SerializedName("DEFAULT")
+        DEFAULT(SimulatorI18n.LOOTBOX_SPEED_DEFAULT),
+        @SerializedName("FAST")
+        FAST(SimulatorI18n.LOOTBOX_SPEED_FAST),
+        @SerializedName("AUTO")
+        AUTO(SimulatorI18n.LOOTBOX_SPEED_AUTO);
 
-        @Getter
-        private final String displayName;
+        private final String displayKey;
 
-        RollSpeed(String displayName) {
-            this.displayName = displayName;
+        RollSpeed(String displayKey) {
+            this.displayKey = displayKey;
+        }
+
+        public String getDisplayName() {
+            return SimulatorI18n.of(displayKey);
         }
     }
 

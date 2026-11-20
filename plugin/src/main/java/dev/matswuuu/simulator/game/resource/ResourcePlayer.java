@@ -17,9 +17,7 @@ public interface ResourcePlayer {
 
     default GameResource addResource(String name, BigNumber value) {
         GameResource resource = requireResource(name);
-        BigNumber existingValue = resource.getValue();
-        existingValue.add(value);
-        existingValue.setMin(BigNumber.ZERO);
+        resource.setValue(resource.getValue().add(value).atLeast(BigNumber.ZERO));
         return resource;
     }
 
@@ -33,9 +31,7 @@ public interface ResourcePlayer {
 
     default void subtractResource(String name, BigNumber value) {
         GameResource resource = requireResource(name);
-        BigNumber existingValue = resource.getValue();
-        existingValue.subtract(value);
-        existingValue.setMin(BigNumber.ZERO);
+        resource.setValue(resource.getValue().subtract(value).atLeast(BigNumber.ZERO));
     }
 
 

@@ -3,6 +3,7 @@ package dev.matswuuu.simulator;
 import com.destroystokyo.paper.PaperConfig;
 import dev.matswuuu.fakeentity.FakeEntityAPI;
 import dev.matswuuu.simulator.logging.SimulatorLoggingModule;
+import dev.matswuuu.simulator.util.PropertyUtils;
 import net.cristalix.paper.DefaultChunkData;
 import net.cristalix.paper.biome.EmptyChunkBiome;
 import net.cristalix.paper.light.FixedChunkLight;
@@ -11,15 +12,16 @@ import net.minecraft.server.v1_12_R1.*;
 import org.bukkit.Bukkit;
 import org.bukkit.plugin.java.JavaPlugin;
 import org.spigotmc.SpigotConfig;
+import ru.cristalix.core.mod.provider.FolderModsProvider;
+import ru.cristalix.core.mod.sync.IModSyncService;
 
+import java.nio.file.Paths;
 import java.util.*;
 
 public abstract class SimulatorPlugin extends JavaPlugin {
 
-    public static final String PROFILE = Objects.requireNonNull(
-            System.getenv("PROFILE"), "PROFILE env is missing");
-    public static final String NAMESPACE = Objects.requireNonNull(
-            System.getenv("SIMULATOR_NAMESPACE"), "SIMULATOR_NAMESPACE env is missing");
+    public static final String PROFILE = PropertyUtils.getPropertyOrEnv("PROFILE");
+    public static final String NAMESPACE = PropertyUtils.getPropertyOrEnv("SIMULATOR_NAMESPACE");
     private final Set<AppModule> modules = new LinkedHashSet<>();
     private FakeEntityAPI fakeEntityApi;
 
@@ -66,6 +68,10 @@ public abstract class SimulatorPlugin extends JavaPlugin {
     public final void onEnable() {
         registerModule(new SimulatorLoggingModule(NAMESPACE));
         fakeEntityApi = FakeEntityAPI.init(this);
+
+        IModSyncService modSyncService = IModSyncService.register(this);
+        modSyncService.registerProvider(new FolderModsProvider(Paths.get("./mods")));
+
         init();
     }
 

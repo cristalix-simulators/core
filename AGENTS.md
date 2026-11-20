@@ -23,6 +23,19 @@ This is a multi-module Cristalix simulator foundation. Keep changes aligned with
 - Use Lombok `@Slf4j` annotation for logging; do not create loggers manually.
 - Write log messages in format `message. arg1={}, arg2={}, camelCase={}` — sentence with period, then dot-separated key-value args with camelCase keys.
 
+## Wire DTOs: `@SerializedName`
+
+The plugin writes messages with Jackson, and the mod reads them with Gson. Every class that crosses the plugin ↔ mod boundary must annotate **each instance field** with Gson's `@SerializedName("<fieldName>")`, where the value is exactly the Java field name. This keeps the JSON names stable when a game mod is shrunk or obfuscated. Downstream simulators extend these classes, so the base classes here must be annotated too.
+
+- **Which classes:** every `*Payload`, plus every class reachable from one: nested and inner classes, element types of collections and maps, and building blocks such as `ModelDisplay`, `TextureDisplay`, `Stat`, `StatRange`, `IntRange`, and `BigNumber` (the mod reads its `mantissa`/`exponent` fields).
+- **Inheritance counts:** a field typed with a supertype (`GameObject`, `VisualObjectData`, `HintData`, `Display`, `ItemDisplay`, `Stat`, `StatRange`, `LootBoxOption`, `WorldEntity`, `List<? extends GameObject>`, etc.) can carry any implementation. So annotate every subclass or implementation, especially anything registered in a `TypeRegistry`. Annotate a field in the class that declares it, including `protected` fields of abstract bases like `StatRange`.
+- **Which fields:** `private` and `protected` instance fields. Skip `static` fields, `transient` fields, and fields of `@UtilityClass` classes. Skip helpers that are never sent, such as `TypeRegistry`, `CooldownUtils`, `NumberUtils`, and `WeightedRandomPicker`.
+- **Enums:** annotate each constant of a sent enum with its own name, e.g. `@SerializedName("COMMON") COMMON(...)`. Fields stored on enum constants (`Rarity.textColor`, …) are not serialized and are not annotated.
+- **Mod-only classes** that are read from server JSON need it as well (e.g. `mod`'s `UpdateHudPayload`, `ClientItemDisplay`).
+- **Placement:** put the annotation directly above the field, after other annotations (`@NotNull`, …) and below any Javadoc.
+- **Never use a value different from the field name.** Jackson ignores `@SerializedName`, so a different name would break the plugin ↔ mod contract.
+- `commons`, `aura:commons`, and `pet:commons` declare `compileOnly("com.google.code.gson:gson:2.14.0")`. Keep it `compileOnly`, so the published artifacts stay Gson-free; the client supplies Gson at runtime. `tower-payload` is server ↔ service only and is exempt.
+
 ## Naming
 
 - `*Config` for config roots.

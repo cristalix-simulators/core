@@ -3,15 +3,18 @@ package dev.matswuuu.simulator.shop;
 import dev.matswuuu.simulator.element.ResourceLayout;
 import dev.matswuuu.simulator.element.Wrapper;
 import dev.matswuuu.simulator.element.menu.AbstractMenu;
+import dev.matswuuu.simulator.game.CountableItem;
 import dev.matswuuu.simulator.game.GameObject;
 import dev.matswuuu.simulator.game.resource.GameResource;
+import dev.matswuuu.simulator.i18n.SimulatorI18n;
 import dev.matswuuu.simulator.number.BigNumber;
-import dev.matswuuu.simulator.tutorial.TutorialHintElement;
+import dev.matswuuu.simulator.tutorial.TutorialSequence;
+import dev.matswuuu.simulator.tutorial.hint.UIHintElement;
 import gg.cristalix.enginex.element.Container;
 import gg.cristalix.enginex.element.layout.type.GridLayout;
 import gg.cristalix.enginex.element.layout.type.HorizontalLayout;
 import gg.cristalix.enginex.element.layout.type.VerticalLayout;
-import gg.cristalix.enginex.element.scrollview.type.VerticalScrollView;
+import gg.cristalix.enginex.element.scrollview.type.LazyVerticalScrollView;
 import gg.cristalix.enginex.element.selector.Switcher;
 import gg.cristalix.enginex.event.element.ButtonLeftActionEvent;
 import gg.cristalix.enginex.event.element.SwitcherUpdateEvent;
@@ -24,8 +27,9 @@ import java.util.stream.Collectors;
 
 public class ShopMenu extends AbstractMenu {
 
-    private static final String TUTORIAL_ID = "shop-menu";
     private static final double LEFT_WIDTH = 776;
+    private static final int PRODUCT_ROWS = 5;
+    private static final int PRODUCT_BATCH_SIZE = PRODUCT_ROWS * 2;
     private final Map<String, ShopInfoElement> infoElements = new HashMap<>();
 
     @Getter
@@ -33,33 +37,31 @@ public class ShopMenu extends AbstractMenu {
 
     private Switcher categorySwitcher;
     @Getter
-    private VerticalScrollView<GridLayout> productScroll;
-    private ResourceLayout balanceLayout;
+    private LazyVerticalScrollView<GridLayout> productScroll;
+    private List<ShopProduct> products = Collections.emptyList();
+    @Getter
+    private int loadedProductsCount;
+    private final ResourceLayout balanceLayout;
 
     private final VerticalLayout leftBlock;
     private final Container rightBlockWrapper;
-    private ShopInfoElement rightBlock;
 
-    private TutorialHintElement balanceHint;
-    private TutorialHintElement productsHint;
-    private TutorialHintElement infoHint;
+    private final UIHintElement balanceHint;
+    private final UIHintElement productsHint;
 
-    private Collection<GameResource> playerResources = Collections.emptyList();
+    private List<GameObject> balance = Collections.emptyList();
     private Map<String, BigNumber> boughtProducts = Collections.emptyMap();
+    private Map<String, BigNumber> maxQuantities = Collections.emptyMap();
     @Getter
     private ShopProductElement selectedElement;
 
     public ShopMenu() {
         this.rightBlockWrapper = new Container()
                 .setSize(ShopInfoElement.SIZE);
-        this.infoHint = new TutorialHintElement(rightBlockWrapper)
-                .setText("%color%Здесь вы можете увидеть все характеристики товара")
-                .setTextOriginAndAlign(Relative.LEFT, Relative.RIGHT);
 
         VerticalLayout rightLayout = new VerticalLayout()
                 .setInset(14)
-                .setColor(AbstractMenu.BACKGROUND_COLOR)
-                .addChild(infoHint);
+                .setColor(AbstractMenu.BACKGROUND_COLOR);
         this.leftBlock = new VerticalLayout()
                 .setInset(14)
                 .setSpacing(14)
@@ -69,28 +71,34 @@ public class ShopMenu extends AbstractMenu {
                 .setSpacing(14)
                 .addChild(leftBlock, rightLayout);
 
+        this.balanceLayout = new ResourceLayout();
+        balanceLayout.setPos(new V3(-14, 0))
+                .setOriginAndAlign(Relative.RIGHT);
+
         getRootElement()
                 .addChild(layout);
-        init();
+
+        this.balanceHint = new UIHintElement("balance", balanceLayout)
+                .setText(SimulatorI18n.of(SimulatorI18n.SHOP_TUTORIAL_BALANCE))
+                .setTextOriginAndAlign(Relative.BOTTOM, Relative.TOP);
+        this.productsHint = new UIHintElement("products")
+                .setText(SimulatorI18n.of(SimulatorI18n.SHOP_TUTORIAL_PRODUCTS))
+                .setTextOriginAndAlign(Relative.RIGHT, Relative.LEFT);
+        UIHintElement infoHint = new UIHintElement("info", rightBlockWrapper)
+                .setText(SimulatorI18n.of(SimulatorI18n.SHOP_TUTORIAL_INFO))
+                .setTextOriginAndAlign(Relative.LEFT, Relative.RIGHT);
+        rightLayout.addChild(infoHint);
+
+        TutorialSequence tutorialSequence = new TutorialSequence("shop-menu");
+        tutorialSequence.addHint(balanceHint, productsHint, infoHint);
+        setInfoSequence(tutorialSequence);
+        addTutorialSequence(tutorialSequence);
     }
 
     @Override
     public void setHeader(String title) {
         super.setHeader(title);
-
-        this.balanceLayout = new ResourceLayout();
-        balanceLayout.setPos(new V3(-14, 0))
-                .setOriginAndAlign(Relative.RIGHT);
-
-        this.balanceHint = new TutorialHintElement(balanceLayout)
-                .setText("%color%Здесь показывается ваш баланс")
-                .setTextOriginAndAlign(Relative.BOTTOM, Relative.TOP);
         header.getBackgroundCarved().addChild(balanceHint);
-    }
-
-    @Override
-    public String getTutorialId() {
-        return TUTORIAL_ID;
     }
 
     public void registerInfoElement(String type, ShopInfoElement infoElement) {
@@ -101,8 +109,6 @@ public class ShopMenu extends AbstractMenu {
         this.shop = shop;
         rebuildLeftBlock();
         setHeader(shop.getDisplayName());
-        tutorialSequence.clearHints();
-        tutorialSequence.addHint(balanceHint, productsHint, infoHint);
     }
 
     private void rebuildLeftBlock() {
@@ -115,33 +121,88 @@ public class ShopMenu extends AbstractMenu {
         double sizeX = categorySwitcher.getSizeX() / categorySwitcher.getSwitcherElements().size();
         categorySwitcher.getSwitcherElements().forEach(element -> element.setSizeX(sizeX));
 
-        productScroll = new VerticalScrollView<>(GridLayout.class)
-                .setSize(new V3(LEFT_WIDTH - 14, 526 + (categorySwitcher.isEnabled() ? 0 : 38 + 14)));
+        productScroll = new LazyVerticalScrollView<>(GridLayout.class)
+                .setSize(new V3(LEFT_WIDTH - 14, getProductScrollHeight()));
         productScroll.getHandle()
                 .setColor(AbstractMenu.SCROLL_HANDLE);
         productScroll.getBar()
                 .setColor(AbstractMenu.SCROLL_BAR);
         productScroll.getLayout()
                 .setColumns(1)
-                .setRows(5)
+                .setRows(PRODUCT_ROWS)
                 .setSpacing(8);
+        productScroll.setHasMoreData(() -> {
+            boolean has = hasMoreProducts();
+            productScroll.getLoadingElement().setEnabled(has);
+            return has;
+        });
+        productScroll.setOnLoadMore(this::loadProducts);
 
-        this.productsHint = new TutorialHintElement(new Wrapper(productScroll))
-                .setText("%color%Здесь показываются все товары, которые вы можете купить")
-                .setTextOriginAndAlign(Relative.RIGHT, Relative.LEFT);
+        productsHint.setTarget(new Wrapper(productScroll));
 
         categorySwitcher.registerEvent(SwitcherUpdateEvent.class, event -> {
-            productScroll.clearChildren();
             ShopCategory category = shop.getCategories().get(event.getIndex());
-            for (ShopProduct product : category.getProducts()) {
-                productScroll.addChild(createProductElement(product));
-            }
-            setSelectedElement((ShopProductElement) productScroll.getChild(0));
+            resetProducts(category.getProducts());
+            productScroll.manualLoading();
+
+            productScroll.getChildren(ShopProductElement.class).stream()
+                    .findFirst()
+                    .ifPresent(this::setSelectedElement);
         });
-        categorySwitcher.setSelected(0, true);
+        categorySwitcher.setSelectedInstant(0, true);
 
         leftBlock.clearChildren();
         leftBlock.addChild(categorySwitcher, productsHint);
+    }
+
+    private double getProductScrollHeight() {
+        return 526 + (categorySwitcher.isEnabled() ? 0 : 38 + 14);
+    }
+
+    private boolean hasMoreProducts() {
+        return loadedProductsCount < products.size();
+    }
+
+    private void resetProducts(List<ShopProduct> categoryProducts) {
+        products = categoryProducts == null ? Collections.emptyList() : categoryProducts;
+        loadedProductsCount = 0;
+        productScroll.clearChildren();
+        productScroll.finishLoading();
+        productScroll.setScrollProgress(0);
+    }
+
+    private void loadProducts() {
+        int toIndex = Math.min(loadedProductsCount + PRODUCT_BATCH_SIZE, products.size());
+        List<ShopProductElement> batch = new ArrayList<>(toIndex - loadedProductsCount);
+        for (ShopProduct product : products.subList(loadedProductsCount, toIndex)) {
+            batch.add(createProductElement(product));
+        }
+        loadedProductsCount = toIndex;
+
+        productScroll.onBatchReceived(batch);
+        productScroll.getLoadingElement().setEnabled(hasMoreProducts());
+        loadUntilScrollable(!batch.isEmpty());
+    }
+
+    /**
+     * The lazy scroll view only requests the next batch from a scroll event, and
+     * {@code tryLoadMore()} bails out while the content is not scrollable yet, so keep
+     * loading batches until the content overflows the viewport or the products run out.
+     */
+    private void loadUntilScrollable(boolean batchNotEmpty) {
+        if (!batchNotEmpty || !hasMoreProducts() || productScroll.isLoading()) return;
+        if (productScroll.getLayout().getSize().getY() > productScroll.getSize().getY()) return;
+        productScroll.loadNextBatch();
+    }
+
+    /**
+     * Loads product batches until at least {@code count} products of the current category
+     * are rendered or the category runs out of products.
+     */
+    public void ensureProductsLoaded(int count) {
+        while (loadedProductsCount < count && hasMoreProducts() && !productScroll.isLoading()) {
+            productScroll.loadNextBatch();
+        }
     }
 
     private ShopProductElement createProductElement(ShopProduct product) {
@@ -150,10 +211,10 @@ public class ShopMenu extends AbstractMenu {
         int rows = productLayout.getRows();
         element.setSize(new V3(
                 LEFT_WIDTH - 14,
-                (526 + (categorySwitcher.isEnabled() ? 0 : 38 + 14) - (rows - 1) * productLayout.getVerticalSpacing()) / rows
+                (getProductScrollHeight() - (rows - 1) * productLayout.getVerticalSpacing()) / rows
         ));
         element.registerEvent(ButtonLeftActionEvent.class, event -> setSelectedElement(element));
-        element.updateState(playerResources);
+        element.updateState(getBalance());
         return element;
     }
 
@@ -168,40 +229,71 @@ public class ShopMenu extends AbstractMenu {
         GameObject gameObject = product.getGameObject();
         String type = GameObject.REGISTRY.getSubtype(gameObject.getClass());
 
-        this.rightBlock = infoElements.getOrDefault(type, new BaseShopInfoElement());
+        ShopInfoElement rightBlock = infoElements.getOrDefault(type, new BaseShopInfoElement());
         rightBlock.setShop(shop);
         rightBlock.select(product);
-        rightBlock.updateState(playerResources, product, getBought(product));
+        rightBlock.updateState(getBalance(), product, getBought(product), getMaxQuantity(product));
 
         rightBlockWrapper.clearChildren();
         rightBlockWrapper.addChild(rightBlock);
     }
 
     public void setSelected(String gameObjectName) {
+        for (int i = 0; i < products.size(); i++) {
+            if (products.get(i).getGameObject().getName().equals(gameObjectName)) {
+                ensureProductsLoaded(i + 1);
+                break;
+            }
+        }
+
         productScroll.getChildren(ShopProductElement.class).stream()
                 .filter(element -> element.getProduct().getGameObject().getName().equals(gameObjectName))
                 .findFirst()
                 .ifPresent(this::setSelectedElement);
     }
 
-    public void updateBalance(Collection<GameResource> balance) {
-        updateBalance(balance, boughtProducts);
+    public <T extends GameObject & CountableItem> void updateBalance(List<T> balance) {
+        updateBalance(balance, boughtProducts, maxQuantities);
     }
 
-    public void updateBalance(Collection<GameResource> balance, Map<String, BigNumber> boughtProducts) {
-        this.playerResources = balance;
+    @SuppressWarnings("unchecked")
+    public <T extends GameObject & CountableItem> void updateBalance(List<T> balance,
+                                                                     Map<String, BigNumber> boughtProducts,
+                                                                     Map<String, BigNumber> maxQuantities) {
+        this.balance = balance == null ? Collections.emptyList() : (List<GameObject>) (List<?>) balance;
         this.boughtProducts = boughtProducts == null ? Collections.emptyMap() : boughtProducts;
-        balanceLayout.setResources(balance);
+        this.maxQuantities = maxQuantities == null ? Collections.emptyMap() : maxQuantities;
+
+        balanceLayout.setResources(getBalance().stream()
+                .filter(item -> item instanceof GameResource)
+                .collect(Collectors.toList()));
+
         for (ShopProductElement productElement : productScroll.getChildren(ShopProductElement.class)) {
-            productElement.updateState(balance);
+            productElement.updateState(getBalance());
         }
         setSelectedElement(selectedElement);
     }
 
+    @SuppressWarnings("unchecked")
+    private <T extends GameObject & CountableItem> List<T> getBalance() {
+        return (List<T>) (List<?>) balance;
+    }
+
     private BigNumber getBought(ShopProduct product) {
-        if (shop == null || product == null || product.getGameObject() == null) return BigNumber.ZERO;
-        BigNumber bought = boughtProducts.get(shop.getId() + ":" + product.getGameObject().getName());
-        return bought == null ? BigNumber.ZERO : bought;
+        return getProductValue(boughtProducts, product);
+    }
+
+    private BigNumber getMaxQuantity(ShopProduct product) {
+        return getProductValue(maxQuantities, product);
+    }
+
+    private BigNumber getProductValue(Map<String, BigNumber> values, ShopProduct product) {
+        if (shop == null || product == null || product.getGameObject() == null) {
+            return BigNumber.ZERO;
+        }
+
+        BigNumber value = values.get(shop.getId() + ":" + product.getGameObject().getName());
+        return value == null ? BigNumber.ZERO : value;
     }
 
 }
