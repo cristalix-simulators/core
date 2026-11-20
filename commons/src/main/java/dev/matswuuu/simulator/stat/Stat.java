@@ -81,7 +81,7 @@ public abstract class Stat implements Comparable<Stat> {
     }
 
     public String getWithName() {
-        return SimulatorI18n.of(SimulatorI18n.STAT_WITH_NAME, displayName, getColor() + getDisplayValue());
+        return SimulatorI18n.of(SimulatorI18n.STAT_WITH_NAME, getDisplayName(), getColor() + getDisplayValue());
     }
 
 }
