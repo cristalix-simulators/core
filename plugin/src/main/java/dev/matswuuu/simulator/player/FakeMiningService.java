@@ -19,7 +19,7 @@ import java.util.UUID;
 public class FakeMiningService {
 
     public static final int TICKS_INTERVAL = 2;
-    public static int MAX_DISTANCE = 6;
+    public static int MAX_DISTANCE = 8;
     private final Map<UUID, MiningSession> mining = new HashMap<>();
 
     public FakeMiningService() {

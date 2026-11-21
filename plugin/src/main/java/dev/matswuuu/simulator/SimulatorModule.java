@@ -655,6 +655,7 @@ public abstract class SimulatorModule<T extends ConfigModule> extends AbstractMo
         statService.registerEnrichingProvider(rankBonusStats);
         configModule.getRankConfig().onReload(config -> rankBonusStats.getStats().forEach(statService::enrich));
         this.gameObjectService = new GameObjectService();
+        this.menuService = new MenuService(messageService);
 
         this.awakeningService = new AwakeningService(visualObjectService, requirementService, menuService, plugin, configModule.getAwakeningConfig());
 
@@ -820,7 +821,6 @@ public abstract class SimulatorModule<T extends ConfigModule> extends AbstractMo
         );
 
         this.worldDisplayManager = new WorldDisplayManager(visualObjectService, worldService, configModule.getWorldDisplayConfig());
-        this.menuService = new MenuService(messageService);
         this.shopService = new ShopService(
                 gameObjectService,
                 playerService,
