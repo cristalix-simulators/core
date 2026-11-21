@@ -15,10 +15,6 @@ public class PermissionListener implements Listener {
     private final Plugin plugin;
     private final ITabService tabService;
 
-    public PermissionListener(PermissionService permissionService) {
-        this(permissionService, null, null);
-    }
-
     public PermissionListener(PermissionService permissionService, Plugin plugin, ITabService tabService) {
         this.permissionService = permissionService;
         this.plugin = plugin;

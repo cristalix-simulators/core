@@ -69,7 +69,7 @@ public class SimulatorLoggingModule implements AppModule {
      */
     static final String CONSOLE_LOG_PATTERN = "${CONSOLE_LOG_PATTERN}";
 
-    /** Becomes the {@code app} label when LOKI_APP is unset. Null is fine. */
+    /** Becomes the {@code app} label when REALM_TYPE or REALM_ID is unset. Null is fine. */
     private final String namespace;
 
     /** Appenders registered in the live configuration, unregistered and stopped in {@link #destroy()}. */

@@ -25,6 +25,7 @@ import ru.cristalix.core.multiarena.IMultiArenaService;
 import ru.cristalix.core.permissions.IPermissionService;
 import ru.cristalix.core.realm.IRealmService;
 import ru.cristalix.core.realm.RealmStatus;
+import ru.cristalix.core.tab.ITabService;
 import tools.jackson.databind.ObjectMapper;
 
 public abstract class EventModule<T extends BaseConfigModule> extends AbstractModule<T> {
@@ -47,7 +48,7 @@ public abstract class EventModule<T extends BaseConfigModule> extends AbstractMo
     protected void registerEventListeners() {
         super.registerEventListeners();
         PluginManager pluginManager = plugin.getServer().getPluginManager();
-        pluginManager.registerEvents(new PermissionListener(permissionService), plugin);
+        pluginManager.registerEvents(new PermissionListener(permissionService, plugin, ITabService.get()), plugin);
         pluginManager.registerEvents(new GlobalPlayerJoinEventListener(playerInitializer), plugin);
     }
 

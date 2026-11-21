@@ -19,6 +19,7 @@ import ru.cristalix.core.transfer.ITransferService;
 import java.util.*;
 import java.util.concurrent.CompletableFuture;
 import java.util.concurrent.ConcurrentHashMap;
+import java.util.concurrent.TimeUnit;
 import java.util.stream.Collectors;
 
 @Slf4j
@@ -27,6 +28,7 @@ public class QueueService {
     private static final String ARENA_ID = "arenaId";
     private static final String EVENT_ID = "eventId";
     private static final String BACK_REALM = "backRealmId";
+    private static final long TOWER_REQUEST_TIMEOUT_SECONDS = 15;
 
     private final Map<UUID, EventData> events = new ConcurrentHashMap<>();
     private final Map<String, EventData> queues = new ConcurrentHashMap<>();
@@ -55,9 +57,15 @@ public class QueueService {
                         .build()
         );
         socketClient.addListener(PlayersJoinEventPayload.class, (realmId, payload) -> {
-            EventSettings settings = payload.getSettings();
-            Map<UUID, JsonObject> players = payload.getPlayers();
-            processPlayers(settings, realmId, players);
+            log.info("Received event queue join payload. sourceRealmId={}, payload={}", realmId, payload);
+            try {
+                EventSettings settings = payload.getSettings();
+                Map<UUID, JsonObject> players = payload.getPlayers();
+                processPlayers(settings, realmId, players);
+            } catch (Throwable t) {
+                log.error("Failed to handle event queue join payload. sourceRealmId={}, payload={}",
+                        realmId, payload, t);
+            }
         });
     }
 
@@ -65,17 +73,24 @@ public class QueueService {
                                RealmId sourceRealmId,
                                Map<UUID, JsonObject> players) {
         RealmId backRealm = getBackRealm(sourceRealmId);
+        log.info("Resolved back realm. sourceRealmId={}, backRealm={}", sourceRealmId, backRealm);
         for (JsonObject data : players.values()) {
             data.addProperty(BACK_REALM, backRealm.getRealmName());
         }
 
         tryMovePlayers(settings, players)
                 .whenComplete((moved, ex) -> {
-                    if (ex != null) {
-                        log.error("Failed to move players", ex);
-                    }
-                    if (ex != null || !moved) {
-                        addPlayers(settings, players);
+                    try {
+                        if (ex != null) {
+                            log.error("Failed to move players. eventType={}, players={}",
+                                    settings.getType(), players.keySet(), ex);
+                        }
+                        if (ex != null || !moved) {
+                            addPlayers(settings, players);
+                        }
+                    } catch (Throwable t) {
+                        log.error("Failed to add players to event queue. eventType={}, players={}",
+                                settings.getType(), players.keySet(), t);
                     }
                 });
     }
@@ -89,6 +104,10 @@ public class QueueService {
         Map<UUID, JsonObject> leftover = eventData.addPlayers(players);
         if (eventData.canStart()) {
             startArena(eventData);
+        } else {
+            log.info("Event queue cannot start yet. eventType={}, state={}, queuedPlayers={}, minPlayers={}",
+                    eventSettings.getType(), eventData.getState(), eventData.getPlayers().size(),
+                    eventSettings.getMinPlayers());
         }
         if (!leftover.isEmpty()) {
             queues.remove(eventSettings.getType(), eventData);
@@ -115,7 +134,9 @@ public class QueueService {
                 .maxPlayers(eventSettings.getMaxPlayers())
                 .settings(settings)
                 .build();
+        log.info("Requesting event arena. arenaInfo={}, players={}", arenaInfo, eventData.getPlayers().keySet());
         arenaService.createArenaRequest(arenaInfo, eventData.getPlayers().keySet())
+                .orTimeout(TOWER_REQUEST_TIMEOUT_SECONDS, TimeUnit.SECONDS)
                 .whenComplete((realmId, ex) -> {
                     if (ex != null) {
                         log.error("Failed to create event arena. eventData={}", eventData, ex);
@@ -143,8 +164,13 @@ public class QueueService {
 
     private CompletableFuture<Boolean> tryMovePlayers(EventSettings settings,
                                                       Map<UUID, JsonObject> players) {
-        return arenaService.getArenas(EventSettings.getArenaName(BaseServiceApp.PROFILE))
+        String arenaName = EventSettings.getArenaName(BaseServiceApp.PROFILE);
+        log.info("Requesting event arenas. arenaName={}, eventType={}", arenaName, settings.getType());
+        return arenaService.getArenas(arenaName)
+                .orTimeout(TOWER_REQUEST_TIMEOUT_SECONDS, TimeUnit.SECONDS)
                 .thenApply(arenas -> {
+                    log.info("Received event arenas. arenaName={}, count={}, arenas={}",
+                            arenaName, arenas.size(), arenas);
                     clearEvents(arenas);
 
                     for (ArenaData arena : arenas) {
