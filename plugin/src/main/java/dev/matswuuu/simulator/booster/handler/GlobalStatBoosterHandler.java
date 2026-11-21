@@ -9,6 +9,7 @@ import dev.matswuuu.simulator.notification.Notification;
 import dev.matswuuu.simulator.notification.NotificationService;
 import dev.matswuuu.simulator.player.SimulatorPlayer;
 import dev.matswuuu.simulator.stat.StatService;
+import dev.matswuuu.simulator.util.NumberUtils;
 import gg.cristalix.wada.Wada;
 import gg.cristalix.wada.color.palette.Palette;
 import gg.cristalix.wada.component.alert.data.ItemTitle;
@@ -60,7 +61,7 @@ public class GlobalStatBoosterHandler extends StatBoosterHandler {
         return getPlayerName(buyer).thenApply(playerName ->
                 gg.cristalix.wada.component.booster.data.Booster.builder()
                         .emoji(booster.getEmoji())
-                        .title("x" + (1 + booster.getValue()))
+                        .title(NumberUtils.formatPercent(booster.getValue()) + "%")
                         .description(booster.getDescription())
                         .startTimestamp(booster.getStartTime())
                         .endTimestamp(booster.getEndTime())
