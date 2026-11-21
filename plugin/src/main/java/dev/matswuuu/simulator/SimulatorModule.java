@@ -626,7 +626,7 @@ public abstract class SimulatorModule<T extends ConfigModule> extends AbstractMo
         IPlayerStatisticService statisticService = new MongoPlayerStatisticService(playerDataService);
         coreApi.registerService(IPlayerStatisticService.class, statisticService);
 
-        this.leaderboardService = new LeaderboardService(configModule.getLeaderboardConfig());
+        this.leaderboardService = new LeaderboardService(configModule.getLeaderboardConfig(), executor);
         leaderboardService.registerDataProvider(new PlayerStatisticsLeaderboardDataProvider(statisticService));
         leaderboardService.registerDataProvider(new PlayerDisplayNameLeaderboardDataProvider(permissionService));
         leaderboardService.registerDataProvider(new PlayerLeaderboardDataProvider(playerDataService));
