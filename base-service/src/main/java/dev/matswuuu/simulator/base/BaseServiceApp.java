@@ -37,6 +37,7 @@ public abstract class BaseServiceApp {
     private MongoClient mongoClient;
 
     public final void init() {
+        log.info("Starting. profile={}, namespace={}", PROFILE, NAMESPACE);
         this.executor = Executors.newScheduledThreadPool(0, Thread.ofVirtual().factory());
         this.coreApi = CoreApi.get();
 

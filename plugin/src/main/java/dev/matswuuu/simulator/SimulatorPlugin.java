@@ -4,6 +4,7 @@ import com.destroystokyo.paper.PaperConfig;
 import dev.matswuuu.fakeentity.FakeEntityAPI;
 import dev.matswuuu.simulator.logging.SimulatorLoggingModule;
 import dev.matswuuu.simulator.util.PropertyUtils;
+import lombok.extern.slf4j.Slf4j;
 import net.cristalix.paper.DefaultChunkData;
 import net.cristalix.paper.biome.EmptyChunkBiome;
 import net.cristalix.paper.light.FixedChunkLight;
@@ -18,6 +19,7 @@ import ru.cristalix.core.mod.sync.IModSyncService;
 import java.nio.file.Paths;
 import java.util.*;
 
+@Slf4j
 public abstract class SimulatorPlugin extends JavaPlugin {
 
     public static final String PROFILE = PropertyUtils.getPropertyOrEnv("PROFILE");
@@ -66,6 +68,7 @@ public abstract class SimulatorPlugin extends JavaPlugin {
 
     @Override
     public final void onEnable() {
+        log.info("Starting. profile={}, namespace={}", PROFILE, NAMESPACE);
         registerModule(new SimulatorLoggingModule(NAMESPACE));
         fakeEntityApi = FakeEntityAPI.init(this);
 
