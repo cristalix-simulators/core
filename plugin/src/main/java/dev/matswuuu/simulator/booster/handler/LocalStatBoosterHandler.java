@@ -43,7 +43,7 @@ public class LocalStatBoosterHandler extends StatBoosterHandler {
         gg.cristalix.wada.component.booster.data.Booster wadaBooster =
                 gg.cristalix.wada.component.booster.data.Booster.builder()
                         .emoji(booster.getEmoji())
-                        .title("x" + booster.getValue())
+                        .title("x" + (1 + booster.getValue()))
                         .description(booster.getDescription())
                         .startTimestamp(booster.getStartTime())
                         .endTimestamp(booster.getEndTime())

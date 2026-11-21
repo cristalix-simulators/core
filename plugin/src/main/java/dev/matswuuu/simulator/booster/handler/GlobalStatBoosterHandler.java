@@ -60,7 +60,7 @@ public class GlobalStatBoosterHandler extends StatBoosterHandler {
         return getPlayerName(buyer).thenApply(playerName ->
                 gg.cristalix.wada.component.booster.data.Booster.builder()
                         .emoji(booster.getEmoji())
-                        .title("x" + booster.getValue())
+                        .title("x" + (1 + booster.getValue()))
                         .description(booster.getDescription())
                         .startTimestamp(booster.getStartTime())
                         .endTimestamp(booster.getEndTime())
