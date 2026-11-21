@@ -172,7 +172,10 @@ public class PlayerLeaderboardDataProvider implements LeaderboardDataProvider {
             return database.find(collection, query, options)
                     .thenApply(rows -> rankedByResponseOrder(columns, rows));
         }
-        return database.find(collection, query)
+        // Unbounded by necessity (see above), so it fetches only the fields the board reads: a whole
+        // player document is far larger than the handful of numbers this pass renders.
+        List<String> paths = columns.stream().map(LeaderboardColumnDefinition::getPath).toList();
+        return PlayerDocumentQuery.find(database, collection, query, paths)
                 .thenApply(rows -> PlayerDocumentValues.rankByBigNumber(
                         bigNumberRows(columns, rows, path), leaderboard.getEntriesLimit()));
     }
