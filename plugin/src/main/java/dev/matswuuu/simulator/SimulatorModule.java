@@ -156,7 +156,9 @@ import dev.matswuuu.simulator.player.listener.ModLoadedEventListener;
 import dev.matswuuu.simulator.player.listener.PlayerDataLoadEventListener;
 import dev.matswuuu.simulator.player.listener.PlayerJoinEventListener;
 import dev.matswuuu.simulator.rebirth.talent.ResetRebirthTalentTreeDonateProcessor;
+import dev.matswuuu.simulator.number.BigNumber;
 import dev.matswuuu.simulator.requirement.RequirementService;
+import dev.matswuuu.simulator.requirement.config.CollectResourceRequirement;
 import dev.matswuuu.simulator.requirement.config.world.GoToPointRequirement;
 import dev.matswuuu.simulator.guide.GuideRequirementDelegateListener;
 import dev.matswuuu.simulator.requirement.handler.CompleteQuestRequirementHandler;
@@ -167,6 +169,7 @@ import dev.matswuuu.simulator.requirement.handler.UseItemRequirementHandler;
 import dev.matswuuu.simulator.requirement.handler.rebirth.RebirthRequirementHandler;
 import dev.matswuuu.simulator.requirement.handler.rebirth.RebornRequirementHandler;
 import dev.matswuuu.simulator.requirement.handler.ResourceRequirementHandler;
+import dev.matswuuu.simulator.requirement.handler.CollectResourceRequirementHandler;
 import dev.matswuuu.simulator.requirement.handler.world.TeleportToWorldRequirementHandler;
 import dev.matswuuu.simulator.requirement.handler.world.WorldRequirementHandler;
 import dev.matswuuu.simulator.requirement.listener.*;
@@ -411,7 +414,7 @@ public abstract class SimulatorModule<T extends ConfigModule> extends AbstractMo
 
         pluginManager.registerEvents(zoneIntersectionService, plugin);
         pluginManager.registerEvents(new PlayerDataLoadEventListener(
-                playerFactory, playerInitializer, objectMapper), plugin);
+                playerFactory, playerInitializer, objectMapper, this::onResourceGain), plugin);
         pluginManager.registerEvents(new PlayerJoinEventListener(playerInitializer, ITabService.get(), requirementService), plugin);
         pluginManager.registerEvents(new PlayerVisibilityListener(visibilityService), plugin);
         pluginManager.registerEvents(new ModLoadedEventListener(playerInitializer, messageHandler), plugin);
@@ -446,6 +449,13 @@ public abstract class SimulatorModule<T extends ConfigModule> extends AbstractMo
         IAddonsMenuManager menuManager = WadaAddons.get().getMenuManager();
         pluginManager.registerEvents(new PlayerFlexibleNpcInteractDonateEventListener(menuManager.getDonateMenu()), plugin);
         pluginManager.registerEvents(new PlayerFlexibleNpcInteractTutorialEventListener(menuManager.getTutorialMenu()), plugin);
+    }
+
+    private void onResourceGain(SimulatorPlayer player, String resourceName, BigNumber amount) {
+        requirementService.callListeners(player, CollectResourceRequirement.class,
+                new RequirementListener.Context(Map.of(
+                        CollectResourceRequirement.RESOURCE_NAME, resourceName,
+                        CollectResourceRequirement.AMOUNT, amount)));
     }
 
     @Override
@@ -722,6 +732,9 @@ public abstract class SimulatorModule<T extends ConfigModule> extends AbstractMo
                 configModule.getGuideConfig().get().getStages()));
 
         this.questRequirementDelegateListener = new QuestRequirementDelegateListener();
+        var collectResourceListener = new CollectResourceRequirementListener(requirementService);
+        collectResourceListener.addDelegate(questRequirementDelegateListener);
+        requirementService.registerListener(collectResourceListener);
         this.battlePassService = new BattlePassService(configModule.getBattlePassConfig(), socketClient, playerDataService, requirementService);
         this.battlePassRequirementDelegateListener = new BattlePassRequirementDelegateListener();
         this.guideRequirementDelegateListener = new GuideRequirementDelegateListener(guideService);
@@ -945,6 +958,9 @@ public abstract class SimulatorModule<T extends ConfigModule> extends AbstractMo
         requirementService.registerHandler(goToPointRequirementHandler);
         requirementService.registerHandler(talkWithNpcRequirementHandler);
         requirementService.registerHandler(new ResourceRequirementHandler(gameObjectService));
+        requirementService.registerHandler(new CollectResourceRequirementHandler(gameObjectService) {{
+            addDelegate(QuestRequirementContext.HANDLER);
+        }});
         requirementService.registerHandler(new RebirthRequirementHandler());
         requirementService.registerHandler(new WorldRequirementHandler(worldService));
         requirementService.registerHandler(new RebornRequirementHandler(){{

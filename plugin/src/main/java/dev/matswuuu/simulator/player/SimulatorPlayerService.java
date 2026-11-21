@@ -58,12 +58,16 @@ public abstract class SimulatorPlayerService<T extends SimulatorPlayer> {
     }
 
     public boolean addItem(T simulatorPlayer, GameObject item) {
+        BigNumber resourceAmount = item instanceof GameResource resource ? resource.getValue() : null;
         SimulatorPlayerInventory inventory = simulatorPlayer.getInventory();
         if (inventory.addItem(item) == SimulatorPlayerInventory.AddResult.LIMIT_REACHED) {
             NotificationService.send(simulatorPlayer, SimulatorI18n.COMMON_INVENTORY_FULL);
             return false;
         }
 
+        if (resourceAmount != null) {
+            simulatorPlayer.notifyResourceGain(item.getName(), resourceAmount);
+        }
         return true;
     }
 

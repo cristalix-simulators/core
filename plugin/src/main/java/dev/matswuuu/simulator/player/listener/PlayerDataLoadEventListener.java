@@ -19,13 +19,16 @@ public class PlayerDataLoadEventListener implements Listener {
     private final SimulatorPlayerFactory simulatorPlayerFactory;
     private final SimulatorPlayerInitializer simulatorPlayerInitializer;
     private final ObjectMapper objectMapper;
+    private final SimulatorPlayer.ResourceGainListener resourceGainListener;
 
     public PlayerDataLoadEventListener(SimulatorPlayerFactory<?> simulatorPlayerFactory,
                                        SimulatorPlayerInitializer<?> simulatorPlayerInitializer,
-                                       ObjectMapper objectMapper) {
+                                       ObjectMapper objectMapper,
+                                       SimulatorPlayer.ResourceGainListener resourceGainListener) {
         this.simulatorPlayerFactory = simulatorPlayerFactory;
         this.simulatorPlayerInitializer = simulatorPlayerInitializer;
         this.objectMapper = objectMapper;
+        this.resourceGainListener = resourceGainListener;
     }
 
     @EventHandler
@@ -34,9 +37,9 @@ public class PlayerDataLoadEventListener implements Listener {
 
         try {
             SimulatorPlayer simulatorPlayer;
-            if (event.isFirstJoin()) {
+            boolean firstJoin = event.isFirstJoin();
+            if (firstJoin) {
                 simulatorPlayer = simulatorPlayerFactory.createPlayer(player.getUniqueId());
-                simulatorPlayerFactory.initializeNewPlayer(simulatorPlayer);
             } else {
                 IDocument document = event.getDocument();
                 SimulatorPlayerDocument<?> simulatorPlayerDocument =
@@ -49,6 +52,10 @@ public class PlayerDataLoadEventListener implements Listener {
                 return;
             }
 
+            simulatorPlayer.setResourceGainListener(resourceGainListener);
+            if (firstJoin) {
+                simulatorPlayerFactory.initializeNewPlayer(simulatorPlayer);
+            }
             player.setBungeePlayer(simulatorPlayer);
             simulatorPlayerInitializer.initializeData(simulatorPlayer);
         } catch (Exception e) {

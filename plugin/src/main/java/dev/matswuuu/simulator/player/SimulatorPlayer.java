@@ -22,6 +22,9 @@ import dev.matswuuu.simulator.stat.*;
 import dev.matswuuu.simulator.world.*;
 import it.unimi.dsi.fastutil.objects.Object2ObjectOpenHashMap;
 import lombok.Data;
+import lombok.AccessLevel;
+import lombok.Getter;
+import lombok.ToString;
 import org.bukkit.Bukkit;
 import org.bukkit.entity.Player;
 
@@ -68,6 +71,9 @@ public abstract class SimulatorPlayer implements
     private Map<UUID, CustomWorldData> worldDataMap = new HashMap<>();
     private boolean decorativeBlocksHidden;
     private Set<Perk> perks = new HashSet<>();
+    @Getter(AccessLevel.NONE)
+    @ToString.Exclude
+    private transient ResourceGainListener resourceGainListener;
 
     protected SimulatorPlayer(UUID id) {
         this.id = id;
@@ -228,8 +234,26 @@ public abstract class SimulatorPlayer implements
 
     @Override
     public GameResource addResource(GameResource resource) {
-        inventory.addItem(resource);
-        return requireResource(resource.getName());
+        BigNumber amount = resource.getValue();
+        SimulatorPlayerInventory.AddResult result = inventory.addItem(resource);
+        GameResource stored = requireResource(resource.getName());
+        if (result == SimulatorPlayerInventory.AddResult.SUCCESS) {
+            notifyResourceGain(resource.getName(), amount);
+        }
+        return stored;
+    }
+
+    @Override
+    public GameResource addResource(String name, BigNumber value) {
+        GameResource resource = ResourcePlayer.super.addResource(name, value);
+        notifyResourceGain(name, value);
+        return resource;
+    }
+
+    void notifyResourceGain(String name, BigNumber amount) {
+        if (resourceGainListener != null && amount.greaterThan(BigNumber.ZERO)) {
+            resourceGainListener.onResourceGain(this, name, amount);
+        }
     }
 
     public boolean hasPerk(String perkName) {
@@ -268,6 +292,13 @@ public abstract class SimulatorPlayer implements
 
     public boolean isModsLoaded() {
         return modStates.entrySet().stream().allMatch(Map.Entry::getValue);
+    }
+
+    @FunctionalInterface
+    public interface ResourceGainListener {
+
+        void onResourceGain(SimulatorPlayer player, String resourceName, BigNumber amount);
+
     }
 
     @Override
