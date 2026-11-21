@@ -31,6 +31,7 @@ public class WorldTutorialHintHandler implements TutorialHintHandler<WorldHintDa
 
         V3 location = MessageUtils.from(hintData.getPos());
         WorldHintElement element = new WorldHintElement("");
+        element.setTextSide(hintData.getTextSide());
         element.setTargetLocation(location, MessageUtils.from(hintData.getSize()));
         element.setTargetTransform(
                 MessageUtils.from(hintData.getOrigin()),

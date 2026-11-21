@@ -7,6 +7,7 @@ import lombok.EqualsAndHashCode;
 @Data
 public abstract class WorldHint extends Hint {
 
+    private WorldHintTextSide textSide = WorldHintTextSide.RIGHT;
     private boolean showPathArrow;
     private boolean showMarker;
     private boolean showWaypointArrow;

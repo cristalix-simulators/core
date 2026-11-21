@@ -47,6 +47,7 @@ public class EntityHintTargetResolver implements HintTargetResolver<EntityHint> 
                     WorldHintData data = new WorldHintData();
                     data.setPos(MessageUtils.toArray(location));
                     data.setSize(new double[]{npcData.getHitboxWidth(), npcData.getHitboxHeight(), npcData.getHitboxWidth()});
+                    data.setTextSide(hint.getTextSide());
                     data.setShowPathArrow(hint.isShowPathArrow());
                     data.setShowMarker(hint.isShowMarker());
                     data.setShowWaypointArrow(hint.isShowWaypointArrow());

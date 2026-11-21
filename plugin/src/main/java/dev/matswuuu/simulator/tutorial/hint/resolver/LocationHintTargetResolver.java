@@ -34,6 +34,7 @@ public class LocationHintTargetResolver implements HintTargetResolver<LocationHi
         data.setOrigin(hint.getOrigin());
         data.setAlign(hint.getAlign());
         data.setRotation(hint.getRotation());
+        data.setTextSide(hint.getTextSide());
         data.setShowPathArrow(hint.isShowPathArrow());
         data.setShowMarker(hint.isShowMarker());
         data.setShowWaypointArrow(hint.isShowWaypointArrow());

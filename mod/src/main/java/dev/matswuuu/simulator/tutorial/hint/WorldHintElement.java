@@ -17,6 +17,7 @@ import gg.cristalix.enginex.manager.InteractionManager;
 import gg.cristalix.enginex.math.V3;
 import gg.cristalix.enginex.render.context.type.WorldPostContext;
 import lombok.Getter;
+import lombok.Setter;
 import org.lwjgl.opengl.GL11;
 
 import java.util.function.BooleanSupplier;
@@ -34,6 +35,8 @@ public class WorldHintElement extends AbstractElement<WorldHintElement> implemen
     private double pulseMax = 1.15;
 
     private final Text textElement;
+    @Setter
+    private WorldHintTextSide textSide = WorldHintTextSide.RIGHT;
 
     private long lastFrameTime = System.nanoTime();
     private double pulsePhase;
@@ -93,8 +96,10 @@ public class WorldHintElement extends AbstractElement<WorldHintElement> implemen
             setSize(targetSize.multiply(16));
             setRenderSize(VisualUtils.rotateSize(getSize(), targetRotation));
 
-            textElement.setOrigin(new V3(0, 0.5, 0.5));
-            textElement.setPos(center.add(VisualUtils.getCameraRightOffset(size.multiply(pulseMax), TEXT_MARGIN)));
+            V3 offset = VisualUtils.getCameraRightOffset(size.multiply(pulseMax), TEXT_MARGIN);
+            boolean left = textSide == WorldHintTextSide.LEFT;
+            textElement.setOrigin(new V3(left ? 1 : 0, 0.5, 0.5));
+            textElement.setPos(getCubeCenter().add(left ? offset.multiply(-1) : offset));
         }
 
         // Local -Y points up in world contexts; keep the text bottom above the cube at its largest pulse.
