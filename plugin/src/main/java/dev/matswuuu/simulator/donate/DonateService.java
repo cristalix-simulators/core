@@ -315,6 +315,33 @@ public class DonateService {
         transactionService.save(transaction);
     }
 
+    /**
+     * Grants a donate product for free, as if it had been bought, without billing, a transaction
+     * record or the purchase notification.
+     *
+     * <p>The product is recorded in {@code purchasedDonate}, which is persisted with the player, so
+     * everything that reads ownership from there (perks, loot box options, ...) keeps working after a
+     * relogin. A product whose purchase limit is already reached is not granted again.
+     *
+     * @return true if the product was granted
+     */
+    @SuppressWarnings({"rawtypes", "unchecked"})
+    public boolean grant(SimulatorPlayer simulatorPlayer, String id, int count) {
+        if (isLimitReached(simulatorPlayer, id)) {
+            log.info("Donate grant skipped, limit reached. playerId={}, id={}", simulatorPlayer.getId(), id);
+            return false;
+        }
+
+        PurchaseData<?> purchaseData = new PurchaseData<>(id, count, null);
+        DonateProcessor processor = getDonateProcessor(simulatorPlayer, purchaseData);
+
+        simulatorPlayer.getPurchasedDonate().merge(id, count, Integer::sum);
+        processor.process(simulatorPlayer, purchaseData);
+
+        log.info("Granted donate. playerId={}, id={}, count={}", simulatorPlayer.getId(), id, count);
+        return true;
+    }
+
     @SuppressWarnings({"rawtypes", "unchecked"})
     public void processPurchase(SimulatorPlayer simulatorPlayer, PurchaseData purchaseData) {
         log.info("Processing purchase. playerId={}, purchaseData={}", simulatorPlayer.getId(), purchaseData);

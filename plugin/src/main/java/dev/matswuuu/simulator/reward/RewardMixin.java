@@ -2,6 +2,7 @@ package dev.matswuuu.simulator.reward;
 
 import com.fasterxml.jackson.annotation.JsonSubTypes;
 import com.fasterxml.jackson.annotation.JsonTypeInfo;
+import dev.matswuuu.simulator.reward.config.DonateReward;
 import dev.matswuuu.simulator.reward.config.GameObjectReward;
 import dev.matswuuu.simulator.reward.config.StatReward;
 
@@ -11,7 +12,8 @@ import dev.matswuuu.simulator.reward.config.StatReward;
 )
 @JsonSubTypes({
         @JsonSubTypes.Type(value = StatReward.class, name = StatReward.TYPE),
-        @JsonSubTypes.Type(value = GameObjectReward.class, name = GameObjectReward.TYPE)
+        @JsonSubTypes.Type(value = GameObjectReward.class, name = GameObjectReward.TYPE),
+        @JsonSubTypes.Type(value = DonateReward.class, name = DonateReward.TYPE)
 })
 public abstract class RewardMixin {
 

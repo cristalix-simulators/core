@@ -220,6 +220,7 @@ import dev.matswuuu.simulator.tutorial.hint.resolver.EntityHintTargetResolver;
 import dev.matswuuu.simulator.tutorial.hint.resolver.LocationHintTargetResolver;
 import dev.matswuuu.simulator.tutorial.listener.PlayerFlexibleNpcInteractTutorialEventListener;
 import dev.matswuuu.simulator.reward.RewardService;
+import dev.matswuuu.simulator.reward.handler.player.DonateRewardHandler;
 import dev.matswuuu.simulator.reward.handler.player.GameObjectRewardHandler;
 import dev.matswuuu.simulator.reward.handler.player.StatRewardHandler;
 import dev.matswuuu.simulator.vip.VipService;
@@ -826,6 +827,7 @@ public abstract class SimulatorModule<T extends ConfigModule> extends AbstractMo
 
         rewardService.registerHandler(new StatRewardHandler(statService));
         rewardService.registerHandler(new GameObjectRewardHandler(gameObjectService, playerService, hudService));
+        rewardService.registerHandler(new DonateRewardHandler(donateService, gameObjectService));
 
         this.talentService = new TalentService(
                 configModule.getWadaConfigModule().getTalentManagerCustomizer(),
