@@ -41,7 +41,7 @@ public class EventService {
 
     private static final String TEXT_METADATA = "event-text";
     private static final String PORTAL_ZONE = "event-portal";
-    public static final int TEXT_SWITCH_INTERVAL = 3;
+    public static final int TEXT_SWITCH_INTERVAL = 1;
 
     private final Map<String, EventPlayerMetadataProvider<?>> playerMetadataProviders = new HashMap<>();
     private int ticksUntilTextSwitch;

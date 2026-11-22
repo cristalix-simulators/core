@@ -1,29 +1,30 @@
-package dev.matswuuu.simulator.event;
+package dev.matswuuu.simulator.queue;
 
 import com.google.gson.JsonObject;
+import dev.matswuuu.simulator.event.EventSettings;
 import lombok.Data;
 
 import java.util.*;
 
 @Data
-public class EventData {
+public class QueuedEventData {
 
     private final UUID id = UUID.randomUUID();
     private final EventSettings settings;
     private final Map<UUID, JsonObject> players = new HashMap<>();
-    private EventState state = EventState.WAITING_FOR_PLAYERS;
+    private QueuedEventState state = QueuedEventState.WAITING_FOR_PLAYERS;
 
     public int getOnlinePlayers() {
         return players.size();
     }
 
     public boolean canStart() {
-        return state == EventState.WAITING_FOR_PLAYERS
+        return state == QueuedEventState.WAITING_FOR_PLAYERS
                 && getOnlinePlayers() >= settings.getMinPlayers();
     }
 
     public Map<UUID, JsonObject> addPlayers(Map<UUID, JsonObject> players) {
-        if (state == EventState.STARTED) {
+        if (state == QueuedEventState.STARTED) {
             return players;
         }
 

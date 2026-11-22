@@ -76,10 +76,10 @@ public class TalentService {
             description = rewardSummary(rewardService, node.getRewards());
         }
 
-        Tooltip.Builder tooltip = Tooltip.builder().title(uiNode.getTitle());
-        if (StringUtils.isNotBlank(description)) {
-            tooltip.description(SimulatorI18n.REBIRTH_TALENT_REWARD_LABEL, description);
-        }
+        Tooltip.Builder tooltip = Tooltip.builder()
+                .title(uiNode.getTitle())
+                .description(description);
+
         uiNode.setTooltip(tooltip.build());
     }
 

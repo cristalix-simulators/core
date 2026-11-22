@@ -3,9 +3,7 @@ package dev.matswuuu.simulator.queue;
 import dev.matswuuu.simulator.base.BaseServiceApp;
 
 import com.google.gson.JsonObject;
-import dev.matswuuu.simulator.event.EventData;
 import dev.matswuuu.simulator.event.EventSettings;
-import dev.matswuuu.simulator.event.EventState;
 import dev.matswuuu.simulator.event.PlayersJoinEventPayload;
 import lombok.extern.slf4j.Slf4j;
 import ru.cristalix.core.multiarena.*;
@@ -30,8 +28,8 @@ public class QueueService {
     private static final String BACK_REALM = "backRealmId";
     private static final long TOWER_REQUEST_TIMEOUT_SECONDS = 15;
 
-    private final Map<UUID, EventData> events = new ConcurrentHashMap<>();
-    private final Map<String, EventData> queues = new ConcurrentHashMap<>();
+    private final Map<UUID, QueuedEventData> events = new ConcurrentHashMap<>();
+    private final Map<String, QueuedEventData> queues = new ConcurrentHashMap<>();
     private final ISocketClient socketClient;
     private final IRealmService realmService;
     private final IMultiArenaService arenaService;
@@ -96,8 +94,8 @@ public class QueueService {
     }
 
     private void addPlayers(EventSettings eventSettings, Map<UUID, JsonObject> players) {
-        EventData eventData = queues.computeIfAbsent(
-                eventSettings.getType(), _ -> new EventData(eventSettings));
+        QueuedEventData eventData = queues.computeIfAbsent(
+                eventSettings.getType(), _ -> new QueuedEventData(eventSettings));
 
         log.info("Added player to event queue. eventSettings={}, players={}", eventSettings, players);
 
@@ -115,9 +113,9 @@ public class QueueService {
         }
     }
 
-    private void startArena(EventData eventData) {
+    private void startArena(QueuedEventData eventData) {
         EventSettings eventSettings = eventData.getSettings();
-        eventData.setState(EventState.INITIALIZING);
+        eventData.setState(QueuedEventState.INITIALIZING);
         events.put(eventData.getId(), eventData);
 
         JsonObject playersMetadata = new JsonObject();
@@ -140,7 +138,7 @@ public class QueueService {
                 .whenComplete((realmId, ex) -> {
                     if (ex != null) {
                         log.error("Failed to create event arena. eventData={}", eventData, ex);
-                        eventData.setState(EventState.WAITING_FOR_PLAYERS);
+                        eventData.setState(QueuedEventState.WAITING_FOR_PLAYERS);
                         queues.putIfAbsent(eventSettings.getType(), eventData);
                         return;
                     }
@@ -184,7 +182,7 @@ public class QueueService {
                         if (!arenaSettings.has(EVENT_ID)) continue;
 
                         UUID eventId = UUID.fromString(arenaSettings.get(EVENT_ID).getAsString());
-                        EventData eventData = events.get(eventId);
+                        QueuedEventData eventData = events.get(eventId);
                         if (eventData == null) continue;
 
                         movePlayers(arena, eventData, players);
@@ -196,7 +194,7 @@ public class QueueService {
     }
 
     private void movePlayers(ArenaData arenaData,
-                             EventData eventData,
+                             QueuedEventData eventData,
                              Map<UUID, JsonObject> players) {
         // No leftover is expected because we filter arena by free slots
         eventData.addPlayers(players);

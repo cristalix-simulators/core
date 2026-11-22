@@ -476,7 +476,7 @@ public abstract class SimulatorModule<T extends ConfigModule> extends AbstractMo
         messageService.registerListener(new BanLootBoxRewardPayloadListener(lootBoxService));
         messageService.registerListener(new PlayerRebornPayloadListener(rebirthService));
         messageService.registerListener(new OpenRebirthTalentTreeListener(talentService));
-        messageService.registerListener(new AwakeningItemsRequestListener(messageService));
+        messageService.registerListener(new AwakeningItemsRequestListener(awakeningService, messageService));
         messageService.registerListener(new AwakeningPurchaseListener(awakeningService, playerService));
         messageService.registerListener(new PlayerSettingsRequestListener(messageService));
         messageService.registerListener(new RequestWorldDataPayloadListener(worldService, requirementService, messageService, configModule.getWorldConfig()));

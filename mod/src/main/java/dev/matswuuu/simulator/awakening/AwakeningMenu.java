@@ -47,10 +47,12 @@ public class AwakeningMenu extends AbstractMenu {
     private final LazyVerticalScroll scroll;
     private final Switcher categorySwitcher;
     private final Toggle catalystToggle;
+    private final Text probabilityText;
     private final Button buyButton;
 
     private final Map<String, List<IdentifiableGameObject>> items = new HashMap<>();
     private final Map<String, Integer> totalCount = new HashMap<>();
+    private final Map<UUID, Double> probabilities = new HashMap<>();
     private List<String> categories = Collections.emptyList();
     private String machineId;
     private int playerRezonit;
@@ -129,6 +131,12 @@ public class AwakeningMenu extends AbstractMenu {
                 .setSize(new V3(scroll.getSizeX(), 26))
                 .addChild(catalystText, catalystToggle);
 
+        this.probabilityText = new Text("")
+                .setOriginAndAlign(Relative.LEFT);
+        Container probabilityContainer = new Container()
+                .setSize(new V3(scroll.getSizeX(), 20))
+                .addChild(probabilityText);
+
         this.buyButton = new Button(SimulatorI18n.of(SimulatorI18n.AWAKENING_BUY_BUTTON))
                 .setButtonColorInstant(AbstractMenu.SUCCESS_BUTTON);
         buyButton.registerEvent(ButtonLeftActionEvent.class, event -> sendAwakingRequest());
@@ -137,7 +145,7 @@ public class AwakeningMenu extends AbstractMenu {
                 .setInset(14)
                 .setSpacing(14)
                 .setColor(AbstractMenu.BACKGROUND_COLOR)
-                .addChild(topLayout, scroll, catalystContainer, buyButton);
+                .addChild(topLayout, scroll, probabilityContainer, catalystContainer, buyButton);
 
         getRootElement()
                 .addChild(layout);
@@ -179,6 +187,7 @@ public class AwakeningMenu extends AbstractMenu {
         String category = selectedCategory;
         int generation = requestGeneration;
         AwakeningMenuPayload request = new AwakeningMenuPayload();
+        request.setMachineId(machineId);
         request.setCategory(category);
         request.setOffset(offset);
         MessageService.get().sendAndAwait(
@@ -209,6 +218,9 @@ public class AwakeningMenu extends AbstractMenu {
             this.totalCount.putAll(response.getTotalCount());
             response.getItems().forEach((key, value) ->
                     items.computeIfAbsent(key, k -> new ArrayList<>()).addAll(value));
+            if (response.getProbabilities() != null) {
+                probabilities.putAll(response.getProbabilities());
+            }
 
             renderItems();
         });
@@ -255,7 +267,15 @@ public class AwakeningMenu extends AbstractMenu {
         scroll.updateLazyState(hasMoreData, empty);
     }
 
+    private void updateProbabilityText() {
+        Double probability = selectedObject == null ? null : probabilities.get(selectedObject.getId());
+        probabilityText.setValue(probability == null
+                ? ""
+                : "Шанс пробуждения: §a" + NumberUtils.formatPercent(probability) + "%");
+    }
+
     private void updateButtonsState() {
+        updateProbabilityText();
         buyButton.setSize(new V3(scroll.getSizeX(), 38));
 
         String prettyPrice = NumberUtils.prettyFormat(rezonitPrice);
@@ -283,9 +303,12 @@ public class AwakeningMenu extends AbstractMenu {
     private void reset() {
         items.clear();
         totalCount.clear();
+        probabilities.clear();
         requestGeneration++;
         scroll.reset();
         selectedObject = null;
+        selectedObjectElement = null;
+        updateProbabilityText();
     }
 
     private void sendAwakingRequest() {
