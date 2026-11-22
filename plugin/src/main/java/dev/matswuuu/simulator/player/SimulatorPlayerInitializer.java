@@ -157,7 +157,7 @@ public abstract class SimulatorPlayerInitializer<T extends SimulatorPlayer> {
             gameObjectService.normalize(gameObject);
         }
 
-        rebirthService.restoreRewards(simulatorPlayer);
+        rebirthService.registerStatProvider(simulatorPlayer);
         talentService.registerStatProvider(simulatorPlayer);
         rankService.registerStatProvider(simulatorPlayer);
 

@@ -78,18 +78,6 @@ public class RewardService {
         }
     }
 
-    /**
-     * Applies only persistent rewards ({@code !isOneTime}).
-     * One-time rewards are applied once when given and must not be re-applied here.
-     */
-    public void applyPersistent(HasRewards hasRewards, RewardTarget target) {
-        for (Reward reward : hasRewards.getRewards()) {
-            if (!reward.isOneTime()) {
-                findHandler(target, reward).reward(target, reward);
-            }
-        }
-    }
-
     public RewardDescription getDescription(RewardTarget target,
                                             @Nullable Reward previousReward,
                                             Reward nextReward) {

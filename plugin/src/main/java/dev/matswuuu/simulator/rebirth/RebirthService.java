@@ -9,6 +9,7 @@ import dev.matswuuu.simulator.requirement.RequirementService;
 import dev.matswuuu.simulator.requirement.config.rebirth.RebornRequirement;
 import dev.matswuuu.simulator.requirement.listener.RequirementListener;
 import dev.matswuuu.simulator.reward.RewardService;
+import dev.matswuuu.simulator.reward.config.Reward;
 import lombok.Getter;
 import lombok.Setter;
 import lombok.extern.slf4j.Slf4j;
@@ -62,19 +63,21 @@ public class RebirthService {
                 new RequirementListener.Context(Map.of())
         );
         ((RebornHandler) rebornHandler).onReborn(simulatorPlayer, rebirthLevel);
-        rewardService.reward(rebirthLevel, simulatorPlayer);
+        // Stat rewards are absolute per level and come from RebirthLevelStatProvider, which
+        // follows the stored rebirth. Granting them here would stack them on top of it.
+        rewardService.reward(
+                rebirthLevel.getRewards().stream().filter(Reward::isOneTime).toList(),
+                simulatorPlayer
+        );
         simulatorPlayer.invalidateStatCache();
     }
 
     /**
-     * Re-applies persistent (non-one-time) rewards from all achieved rebirth levels.
-     * Called every time a player joins.
+     * Registers the stat bonus of the player's current rebirth level. Called every time a player joins.
      */
-    public void restoreRewards(SimulatorPlayer simulatorPlayer) {
-        for (int rebirth = 1; rebirth <= simulatorPlayer.getRebirth(); rebirth++) {
-            getRebirthLevel(rebirth).ifPresent(level ->
-                    rewardService.applyPersistent(level, simulatorPlayer));
-        }
+    public void registerStatProvider(SimulatorPlayer simulatorPlayer) {
+        simulatorPlayer.registerStatProvider(
+                new RebirthLevelStatProvider(simulatorPlayer.getRebirthStore(), rebirthConfig));
     }
 
 }
