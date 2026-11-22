@@ -30,20 +30,24 @@ public class RebirthMenuManager implements Bean {
                     boolean canReborn = mainRequirement != null && mainRequirement.getProgress() >= 1;
                     List<RequirementData> requirements = payload.getRequirements();
                     menu.clearRequirements();
-                    for (RequirementData requirement : requirements) {
-                        if (requirement.getProgress() < 1) {
-                            canReborn = false;
-                        }
+                    if (requirements != null) {
+                        for (RequirementData requirement : requirements) {
+                            if (requirement.getProgress() < 1) {
+                                canReborn = false;
+                            }
 
-                        menu.addRequirement(requirement);
+                            menu.addRequirement(requirement);
+                        }
                     }
                     menu.setCanReborn(canReborn);
 
                     List<OpenRebirthMenuPayload.Reward> rewards = payload.getRewards();
                     menu.clearRewards();
-                    for (OpenRebirthMenuPayload.Reward reward : rewards) {
-                        RewardDescription description = reward.getDescription();
-                        menu.addReward(description.getDisplayName(), description.getUpgradedValue());
+                    if (rewards != null) {
+                        for (OpenRebirthMenuPayload.Reward reward : rewards) {
+                            RewardDescription description = reward.getDescription();
+                            menu.addReward(description.getDisplayName(), description.getUpgradedValue());
+                        }
                     }
 
                     menu.open();
