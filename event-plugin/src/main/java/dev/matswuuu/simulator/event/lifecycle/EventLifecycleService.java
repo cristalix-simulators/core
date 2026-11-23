@@ -34,6 +34,7 @@ public class EventLifecycleService {
     private final ITransferService transferService;
     private final EventArena<?> arena;
     private final ConfigSupplier<EventLifecycleConfig> lifecycleConfig;
+    private ScreenReactiveProgress timerBar;
 
     public EventLifecycleService(ISocketClient socketClient,
                                  ITransferService transferService,
@@ -45,9 +46,7 @@ public class EventLifecycleService {
         this.lifecycleConfig = lifecycleConfig;
     }
 
-    private void startTimerBar(EventArena<?> arena) {
-        EventLifecycleConfig config = lifecycleConfig.get();
-        Duration gameDuration = config.getGameDuration();
+    private void startTimerBar(EventArena<?> arena, long gameStartTime, Duration gameDuration) {
         ScreenReactiveProgress timerBar = ScreenReactiveProgress.builder()
                 .relative(Relative.TOP)
                 .position(new V3(0, 16))
@@ -56,14 +55,15 @@ public class EventLifecycleService {
                 .textShadow(true)
                 .timestamp(gameDuration.toSeconds())
                 .build();
+        this.timerBar = timerBar;
         IReactiveProgressManager progressManager = Wada.get().getReactiveProgressManager();
         progressManager.show(timerBar, arena.getPlayers());
         arena.getContext().every(20, task -> {
-            long gameStartTime = arena.getStartTime() + config.getPreparingDuration().toMillis();
             long secondsLeft = (gameDuration.toMillis() - (System.currentTimeMillis() - gameStartTime)) / 1000;
             if (secondsLeft <= 0) {
                 task.cancel();
                 progressManager.remove(timerBar, arena.getPlayers());
+                this.timerBar = null;
                 return;
             }
 
@@ -102,13 +102,30 @@ public class EventLifecycleService {
         arena.setGameState(GameState.STARTED);
 
         EventLifecycleConfig config = lifecycleConfig.get();
+        Duration gameDuration = config.getGameDuration();
+        long gameStartTime = System.currentTimeMillis();
+
         for (Player player : arena.getPlayers()) {
             PlayerUtils.changeLockState(player, false);
         }
 
-        startTimerBar(arena);
+        startTimerBar(arena, gameStartTime, gameDuration);
 
-        arena.getContext().after(config.getGameDuration().toMillis() / 50, _ -> end());
+        arena.getContext().after(gameDuration.toMillis() / 50, _ -> end());
+    }
+
+    /**
+     * Brings a player who joined after the game had started up to date: the start sequence
+     * already ran for everyone else, so the player is unlocked and shown the running timer here.
+     */
+    public void handleLateJoin(Player player) {
+        if (arena.getGameState() != GameState.STARTED) return;
+
+        PlayerUtils.changeLockState(player, false);
+        ScreenReactiveProgress timerBar = this.timerBar;
+        if (timerBar != null) {
+            Wada.get().getReactiveProgressManager().show(timerBar, player);
+        }
     }
 
     public void end() {

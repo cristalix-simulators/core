@@ -3,8 +3,11 @@ package dev.matswuuu.simulator.queue;
 import dev.matswuuu.simulator.base.BaseServiceApp;
 
 import com.google.gson.JsonObject;
+import dev.matswuuu.config.ConfigSupplier;
 import dev.matswuuu.simulator.event.EventSettings;
 import dev.matswuuu.simulator.event.PlayersJoinEventPayload;
+import dev.matswuuu.simulator.schedule.EventConfig;
+import dev.matswuuu.simulator.schedule.EventProperties;
 import lombok.extern.slf4j.Slf4j;
 import ru.cristalix.core.multiarena.*;
 import ru.cristalix.core.network.Capability;
@@ -27,6 +30,8 @@ public class QueueService {
     private static final String EVENT_ID = "eventId";
     private static final String BACK_REALM = "backRealmId";
     private static final long TOWER_REQUEST_TIMEOUT_SECONDS = 15;
+    /** Share of the event duration that must still be left for an existing arena to accept queued players. */
+    private static final double MIN_TIME_LEFT_RATIO = 0.8;
 
     private final Map<UUID, QueuedEventData> events = new ConcurrentHashMap<>();
     private final Map<String, QueuedEventData> queues = new ConcurrentHashMap<>();
@@ -34,15 +39,18 @@ public class QueueService {
     private final IRealmService realmService;
     private final IMultiArenaService arenaService;
     private final ITransferService transferService;
+    private final ConfigSupplier<EventConfig> eventConfig;
 
     public QueueService(ISocketClient socketClient,
                         IRealmService realmService,
                         IMultiArenaService arenaService,
-                        ITransferService transferService) {
+                        ITransferService transferService,
+                        ConfigSupplier<EventConfig> eventConfig) {
         this.socketClient = socketClient;
         this.realmService = realmService;
         this.arenaService = arenaService;
         this.transferService = transferService;
+        this.eventConfig = eventConfig;
         init();
     }
 
@@ -116,6 +124,7 @@ public class QueueService {
     private void startArena(QueuedEventData eventData) {
         EventSettings eventSettings = eventData.getSettings();
         eventData.setState(QueuedEventState.INITIALIZING);
+        eventData.setStartTime(System.currentTimeMillis());
         events.put(eventData.getId(), eventData);
 
         JsonObject playersMetadata = new JsonObject();
@@ -172,7 +181,7 @@ public class QueueService {
                     clearEvents(arenas);
 
                     for (ArenaData arena : arenas) {
-                        if (arena.getStatus() != ArenaStatus.WAITING_PLAYERS) continue;
+                        if (arena.getStatus() == ArenaStatus.TERMINATING) continue;
                         if (arena.getCurrentPlayers() + players.size() > arena.getInfo().getMaxPlayers()) continue;
 
                         ArenaInfo arenaInfo = arena.getInfo();
@@ -185,12 +194,43 @@ public class QueueService {
                         QueuedEventData eventData = events.get(eventId);
                         if (eventData == null) continue;
 
+                        double timeLeftRatio = getTimeLeftRatio(eventData);
+                        if (timeLeftRatio <= MIN_TIME_LEFT_RATIO) {
+                            log.info("Skipped event arena with too little time left. arenaId={}, eventId={}, timeLeftRatio={}",
+                                    arena.getId(), eventId, timeLeftRatio);
+                            continue;
+                        }
+
                         movePlayers(arena, eventData, players);
                         return true;
                     }
 
                     return false;
                 });
+    }
+
+    /**
+     * Share of the event duration still left since its arena was requested in {@link #startArena}.
+     * Returns {@code 0} when the arena was never requested or the event is not configured.
+     */
+    private double getTimeLeftRatio(QueuedEventData eventData) {
+        long startTime = eventData.getStartTime();
+        if (startTime <= 0) {
+            return 0;
+        }
+
+        String eventType = eventData.getSettings().getType();
+        Optional<EventProperties> properties = eventConfig.get().getEvents().stream()
+                .filter(event -> event.getId().equalsIgnoreCase(eventType))
+                .findFirst();
+        if (properties.isEmpty()) {
+            log.warn("Event is not configured, cannot compute time left. eventType={}", eventType);
+            return 0;
+        }
+
+        long duration = properties.get().getDuration().toMillis();
+        long timeLeft = duration - (System.currentTimeMillis() - startTime);
+        return Math.clamp((double) timeLeft / duration, 0, 1);
     }
 
     private void movePlayers(ArenaData arenaData,
