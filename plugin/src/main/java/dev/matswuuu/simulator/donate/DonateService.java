@@ -216,6 +216,26 @@ public class DonateService {
         return proceedPurchase(simulatorPlayer, new PurchaseData<>(id, count, invoice, data));
     }
 
+    public List<String> getConfiguredBundleIds() {
+        return donateConfig.get().getBundles().stream().map(bundle -> bundle.getId()).toList();
+    }
+
+    public boolean isBundleFullyPurchased(SimulatorPlayer player, String id) {
+        if (donateConfig.get().getBundles().stream().noneMatch(bundle -> bundle.getId().equals(id))) {
+            return false;
+        }
+        try {
+            List<PurchaseLine> products = planGrant(player, new PurchaseData<>(id, 1, null)).stream()
+                    .filter(line -> !(line.processor() instanceof BundleDonateProcessor))
+                    .toList();
+            return !products.isEmpty() && products.stream()
+                    .allMatch(line -> isLimitReached(player, line.data().id())
+                            && player.getPurchasedDonate().getOrDefault(line.data().id(), 0) >= line.data().count());
+        } catch (IllegalArgumentException | IllegalStateException | ArithmeticException e) {
+            return false;
+        }
+    }
+
     public PurchaseStatus getBundlePurchaseStatus(SimulatorPlayer player, String id) {
         return getProduct(id)
                 .flatMap(product -> product.getPrice().keySet().stream().min(Integer::compareTo))

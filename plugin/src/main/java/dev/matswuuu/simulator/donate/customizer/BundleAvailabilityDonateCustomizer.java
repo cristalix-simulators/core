@@ -34,11 +34,13 @@ public final class BundleAvailabilityDonateCustomizer implements DonateObjectCus
             return false;
         }
 
-        boolean purchased = donateService.isLimitReached(simulatorPlayer, item.getKey());
-        String label = purchased ? SimulatorI18n.DONATE_PURCHASED : SimulatorI18n.DONATE_UNAVAILABLE;
+        if (donateService.isLimitReached(simulatorPlayer, item.getKey())
+                || donateService.isBundleFullyPurchased(simulatorPlayer, item.getKey())) {
+            return false;
+        }
         item.getTags().add(new TagData()
                 .setEmoji("\u2715")
-                .setText(SimulatorI18n.of(label))
+                .setText(SimulatorI18n.of(SimulatorI18n.DONATE_UNAVAILABLE))
                 .setTooltip(status.errorMessage()));
         return true;
     }
