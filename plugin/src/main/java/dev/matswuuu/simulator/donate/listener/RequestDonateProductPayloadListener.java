@@ -3,6 +3,7 @@ package dev.matswuuu.simulator.donate.listener;
 import dev.matswuuu.message.MessageService;
 import dev.matswuuu.message.PayloadListener;
 import dev.matswuuu.simulator.donate.DonateService;
+import dev.matswuuu.simulator.donate.PurchaseStatus;
 import dev.matswuuu.simulator.donate.config.DonateProductProperties;
 import dev.matswuuu.simulator.donate.payload.RequestDonateProductPayload;
 import dev.matswuuu.simulator.player.SimulatorPlayer;
@@ -34,6 +35,7 @@ public class RequestDonateProductPayloadListener implements PayloadListener<Requ
         String productId = payload.getProductId();
         int count = payload.getCount();
 
+        PurchaseStatus status = donateService.getBundlePurchaseStatus(simulatorPlayer, productId, count);
         donateService.getBalance(simulatorPlayer)
                 .thenAccept(balanceData -> {
                     DonateProductProperties product = donateService.requireProduct(productId);
@@ -47,6 +49,7 @@ public class RequestDonateProductPayloadListener implements PayloadListener<Requ
                     response.setDiscount(donateService.getDiscount(simulatorPlayer));
                     response.setPlayerBalance(balance);
                     response.setDisplay(product.getDisplay());
+                    response.setUnavailableReason(status.errorMessage());
                     messageService.send(player, "sim:res-don-prod", response);
                 })
                 .exceptionally(e -> {

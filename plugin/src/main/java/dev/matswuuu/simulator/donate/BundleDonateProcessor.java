@@ -5,16 +5,14 @@ import dev.matswuuu.simulator.donate.config.DonateBundle;
 import dev.matswuuu.simulator.donate.config.DonateConfig;
 import dev.matswuuu.simulator.player.SimulatorPlayer;
 
+import java.util.Map;
 import java.util.Optional;
 
 public class BundleDonateProcessor implements DonateProcessor<SimulatorPlayer, Void> {
 
-    private final DonateService donateService;
     private final ConfigSupplier<DonateConfig> donateConfig;
 
-    public BundleDonateProcessor(DonateService donateService,
-                                 ConfigSupplier<DonateConfig> donateConfig) {
-        this.donateService = donateService;
+    public BundleDonateProcessor(ConfigSupplier<DonateConfig> donateConfig) {
         this.donateConfig = donateConfig;
     }
 
@@ -30,14 +28,7 @@ public class BundleDonateProcessor implements DonateProcessor<SimulatorPlayer, V
         return getBundle(purchaseData.id()).isPresent();
     }
 
-    @Override
-    public void process(SimulatorPlayer simulatorPlayer,
-                            PurchaseData<Void> purchaseData) {
-        DonateBundle bundle = getBundle(purchaseData.id()).orElseThrow();
-        bundle.getProducts().forEach((productId, quantity) ->
-            donateService.processPurchase(simulatorPlayer,
-                    new PurchaseData<>(productId, quantity * purchaseData.count(), null, null))
-        );
+    Map<String, Integer> products(String bundleId) {
+        return getBundle(bundleId).orElseThrow().getProducts();
     }
-
 }
