@@ -26,6 +26,8 @@ public class RequestDonateProductPayload {
     private int playerBalance;
     @SerializedName("display")
     private Display display;
+    @SerializedName("unavailableReason")
+    private String unavailableReason;
 
     public RequestDonateProductPayload(String productId, int count) {
         this.productId = productId;

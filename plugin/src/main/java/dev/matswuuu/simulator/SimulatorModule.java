@@ -50,6 +50,7 @@ import dev.matswuuu.simulator.donate.DonateService;
 import dev.matswuuu.simulator.donate.DonateTransactionService;
 import dev.matswuuu.simulator.donate.RezonitDonateProcessor;
 import dev.matswuuu.simulator.donate.SimulatorBalanceProvider;
+import dev.matswuuu.simulator.donate.customizer.BundleAvailabilityDonateCustomizer;
 import dev.matswuuu.simulator.donate.customizer.DiscountDonateCustomizer;
 import dev.matswuuu.simulator.donate.customizer.SimulatorDonateCustomizer;
 import dev.matswuuu.simulator.donate.command.GiveFakeBalanceCommand;
@@ -896,7 +897,7 @@ public abstract class SimulatorModule<T extends ConfigModule> extends AbstractMo
                     OpenStatStatisticsService.TICK_INTERVAL_TICKS, OpenStatStatisticsService.TICK_INTERVAL_TICKS);
         }
 
-        donateService.registerProcessor(new BundleDonateProcessor(donateService, configModule.getDonateConfig()));
+        donateService.registerProcessor(new BundleDonateProcessor(configModule.getDonateConfig()));
         donateService.registerProcessor(new LootBoxDonateProcessor(lootBoxService, perkService));
         donateService.registerProcessor(new PetDonateProcessor(perkService));
         donateService.registerProcessor(new RezonitDonateProcessor(playerService));
@@ -1087,6 +1088,7 @@ public abstract class SimulatorModule<T extends ConfigModule> extends AbstractMo
         IDonateMenuModule donateMenu = WadaAddons.get().getMenuManager().getDonateMenu();
         donateMenu.setBalanceProvider(new SimulatorBalanceProvider(donateService, invoiceService));
         donateCustomizer.addCustomizer(new DiscountDonateCustomizer(donateService));
+        donateCustomizer.addCustomizer(new BundleAvailabilityDonateCustomizer(donateService));
         donateMenu.setDonateCustomizer(donateCustomizer);
 
         shopService.init(configModule.getShopConfig().get());
