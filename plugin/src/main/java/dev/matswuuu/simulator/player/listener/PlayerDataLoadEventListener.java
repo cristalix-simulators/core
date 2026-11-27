@@ -59,8 +59,10 @@ public class PlayerDataLoadEventListener implements Listener {
             player.setBungeePlayer(simulatorPlayer);
             simulatorPlayerInitializer.initializeData(simulatorPlayer);
         } catch (Exception e) {
-            log.error("Failed to load player data", e);
-            player.kickPlayer("Failed to load data: " + e.getMessage());
+            log.error("Failed to load player data. playerId={}", player.getUniqueId(), e);
+            // toString() rather than getMessage(): a NullPointerException thrown by the JVM's fast-throw
+            // path has no message, which used to show up to the player as "Failed to load data: null".
+            player.kickPlayer("Failed to load data: " + e);
         }
     }
 
