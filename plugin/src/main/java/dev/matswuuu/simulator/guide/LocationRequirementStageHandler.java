@@ -90,6 +90,9 @@ public class LocationRequirementStageHandler implements
     }
 
     private void showVisuals(SimulatorPlayer simulatorPlayer, CurrentRequirement current) {
+        if (simulatorPlayer.isWorldEffectsSuppressed()) {
+            return;
+        }
         Player player = simulatorPlayer.getPlayer();
         if (player == null) {
             return;

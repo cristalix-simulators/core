@@ -70,6 +70,7 @@ public abstract class SimulatorPlayer implements
 
     private Map<UUID, CustomWorldData> worldDataMap = new HashMap<>();
     private boolean decorativeBlocksHidden;
+    private transient boolean worldEffectsSuppressed;
     private Set<Perk> perks = new HashSet<>();
     @Getter(AccessLevel.NONE)
     @ToString.Exclude

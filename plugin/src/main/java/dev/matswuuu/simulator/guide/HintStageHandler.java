@@ -40,7 +40,7 @@ public class HintStageHandler implements GuideStageHandler<SimulatorPlayer> {
 
         List<ShownHint> shownHints = new ArrayList<>(hints.size());
         for (Hint hint : hints) {
-            shownHints.add(new ShownHint(hint, hintService.showHint(simulatorPlayer, hint)));
+            shownHints.add(new ShownHint(hint, showHint(simulatorPlayer, hint)));
         }
         shownHintsByPlayer.put(simulatorPlayer.getId(), shownHints);
     }
@@ -72,8 +72,14 @@ public class HintStageHandler implements GuideStageHandler<SimulatorPlayer> {
             if (!(shownHint.hint() instanceof WorldHint)) continue;
 
             hintService.hideHint(simulatorPlayer, shownHint.data());
-            shownHints.set(i, new ShownHint(shownHint.hint(), hintService.showHint(simulatorPlayer, shownHint.hint())));
+            shownHints.set(i, new ShownHint(shownHint.hint(), showHint(simulatorPlayer, shownHint.hint())));
         }
+    }
+
+    private Collection<? extends HintData> showHint(SimulatorPlayer simulatorPlayer, Hint hint) {
+        return hint instanceof WorldHint && simulatorPlayer.isWorldEffectsSuppressed()
+                ? List.of()
+                : hintService.showHint(simulatorPlayer, hint);
     }
 
     private void hideHints(SimulatorPlayer simulatorPlayer) {

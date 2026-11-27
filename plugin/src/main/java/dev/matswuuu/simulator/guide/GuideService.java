@@ -287,6 +287,16 @@ public class GuideService {
         getStage(guideState.getCurrentStageId()).ifPresent(stage -> startStageHandlers(simulatorPlayer, stage));
     }
 
+    public void refreshWorldHints(SimulatorPlayer player) {
+        for (GuideStageHandler<SimulatorPlayer> handler : stageHandlers) {
+            if (handler instanceof HintStageHandler hints) {
+                hints.onWorldChanged(player);
+            } else if (handler instanceof LocationRequirementStageHandler locations) {
+                locations.onUpdate(player, player.getSettings());
+            }
+        }
+    }
+
     private void updateStageProgress(SimulatorPlayer simulatorPlayer) {
         if (!simulatorPlayer.isModsLoaded()) return;
 
