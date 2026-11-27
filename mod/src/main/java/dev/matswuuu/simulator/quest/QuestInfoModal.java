@@ -1,5 +1,7 @@
 package dev.matswuuu.simulator.quest;
 
+import dev.matswuuu.simulator.number.BigNumber;
+
 import dev.matswuuu.simulator.element.CompoundDisplay;
 import dev.matswuuu.simulator.element.menu.AbstractMenu;
 import dev.matswuuu.simulator.element.menu.AbstractModal;
@@ -167,11 +169,18 @@ public class QuestInfoModal extends AbstractModal {
     private void setRewards(List<Reward> rewards) {
         rewardLayout.clearChildren();
         for (Reward reward : rewards) {
-            rewardLayout.addChild(rewardIcon(reward));
+            CarvedRectangle icon = rewardIcon(reward);
+            RewardDescription description = reward.getDescription();
+            Tooltip.add(icon, () -> Tooltip.update(
+                    description.getDisplayName(),
+                    description.getEffectiveLore(),
+                    description.getDescription()
+            ));
+            rewardLayout.addChild(icon);
         }
     }
 
-    private static CarvedRectangle rewardIcon(Reward reward) {
+    static CarvedRectangle rewardIcon(Reward reward) {
         CompoundDisplay display = new CompoundDisplay()
                 .setSize(new V3(48, 48))
                 .setOriginAndAlign(Relative.CENTER)
@@ -180,12 +189,15 @@ public class QuestInfoModal extends AbstractModal {
                 .setColor(AbstractMenu.BACKGROUND_COLOR)
                 .setSize(new V3(64, 64))
                 .addChild(display);
-        RewardDescription description = reward.getDescription();
-        Tooltip.add(icon, () -> Tooltip.update(
-                description.getDisplayName(),
-                description.getEffectiveLore(),
-                description.getDescription()
-        ));
+        BigNumber quantity = reward.getQuantity();
+        if (quantity != null && quantity.greaterThan(1)) {
+            icon.addChild(new Text("x" + quantity.getFormatted())
+                    .setScale(0.8)
+                    .setShadow(true)
+                    .setInteractive(false)
+                    .setOriginAndAlign(Relative.BOTTOM_RIGHT)
+                    .setPos(new V3(-4, -4)));
+        }
         return icon;
     }
 
