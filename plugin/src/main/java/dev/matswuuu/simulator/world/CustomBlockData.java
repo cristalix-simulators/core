@@ -46,6 +46,10 @@ public class CustomBlockData {
         );
     }
 
+    public boolean usesControlledMiningInput() {
+        return false;
+    }
+
     public long getKey() {
         return WorldUtils.getBlockKey(x, y, z);
     }
