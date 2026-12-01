@@ -22,7 +22,10 @@ import dev.matswuuu.simulator.notification.GameNotificationService;
 import dev.matswuuu.simulator.notification.NotificationService;
 import dev.matswuuu.simulator.number.BigNumber;
 import dev.matswuuu.simulator.queue.QueueTransferKeys;
+import dev.matswuuu.simulator.quest.QuestData;
 import dev.matswuuu.simulator.quest.QuestService;
+import dev.matswuuu.simulator.reward.config.PerkReward;
+import dev.matswuuu.simulator.reward.config.Reward;
 import dev.matswuuu.simulator.rebirth.RebirthService;
 import dev.matswuuu.simulator.rebirth.talent.TalentService;
 import dev.matswuuu.simulator.resourcepack.ResourcePackService;
@@ -163,7 +166,28 @@ public abstract class SimulatorPlayerInitializer<T extends SimulatorPlayer> {
 
         battlePassService.resetPlayerQuests(simulatorPlayer);
         questService.normalizeQuests(simulatorPlayer);
+        restoreQuestPerks(simulatorPlayer);
         registerBoosterProviders(simulatorPlayer);
+    }
+
+    private void restoreQuestPerks(SimulatorPlayer simulatorPlayer) {
+        for (QuestData quest : simulatorPlayer.getQuestStore().getQuests().values()) {
+            try {
+                if (quest.getRewards() == null || !questService.isCompleted(simulatorPlayer, quest)) {
+                    continue;
+                }
+                for (Reward reward : quest.getRewards()) {
+                    if (reward instanceof PerkReward perkReward
+                            && perkService.grant(simulatorPlayer, perkReward.getName())) {
+                        log.info("Restored a perk of a finished quest. playerId={}, questId={}, perk={}",
+                                simulatorPlayer.getId(), quest.getId(), perkReward.getName());
+                    }
+                }
+            } catch (RuntimeException e) {
+                log.warn("Could not restore the perks of a quest. playerId={}, questId={}",
+                        simulatorPlayer.getId(), quest.getId(), e);
+            }
+        }
     }
 
     public void initializePlayer(T simulatorPlayer) {
