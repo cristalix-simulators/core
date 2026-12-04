@@ -25,7 +25,7 @@ public class PlayerSettingsService {
                              SimulatorPlayerSettings oldSettings,
                              SimulatorPlayerSettings currentSettings,
                              UpdateSettingsHandler handler) {
-        if (handler.shouldUpdate(simulatorPlayer, currentSettings, oldSettings)) {
+        if (handler.shouldUpdate(simulatorPlayer, oldSettings, currentSettings)) {
             handler.onUpdate(simulatorPlayer, currentSettings);
         }
     }
@@ -33,9 +33,9 @@ public class PlayerSettingsService {
     public void applySettings(SimulatorPlayer simulatorPlayer,
                               SimulatorPlayerSettings settings) {
         SimulatorPlayerSettings oldSettings = simulatorPlayer.getSettings();
+        simulatorPlayer.setSettings(settings);
         handlers.forEach(handler -> callHandler(simulatorPlayer, oldSettings, settings, handler));
 
-        simulatorPlayer.setSettings(settings);
         messageService.send(simulatorPlayer.getPlayer(), "sim:ref-settings", settings);
     }
 

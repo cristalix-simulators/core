@@ -25,9 +25,10 @@ public class HideDecorativeNpcUpdateSettingsHandler
         World world = player.getLocation().getWorld();
 
         for (FlexibleNPC npc : flexibleNPCManager.getNpcById().values()) {
-            if (npc.getLocation().getWorld() != world) continue;
+            if (npc.getLocation().getWorld() != world || !npc.getWhoView().contains(player)) continue;
 
-            npc.getProvider().updateView(player);
+            npc.remove(player);
+            npc.send(player);
         }
     }
 
