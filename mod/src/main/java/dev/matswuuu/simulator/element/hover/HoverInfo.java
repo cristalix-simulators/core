@@ -14,19 +14,17 @@ import java.util.function.Consumer;
 
 /**
  * Plate shown under the crosshair while the player looks at a world object. It has a fixed set of
- * slots, top to bottom: caption, title, description, progress and action. A slot appears once it
- * is given a value and disappears when the value is null or empty, so one instance can describe
- * every state of its object.
+ * slots, top to bottom: title, description, progress and action. A slot appears once it is given
+ * a value and disappears when the value is null or empty, so one instance can describe every state
+ * of its object.
  */
 public class HoverInfo extends VerticalLayout {
 
     private static final double INSET = 14;
     private static final double SPACING = 10;
     private static final double TITLE_SCALE = 1.24;
-    private static final V3 PROGRESS_SIZE = new V3(232, 22);
+    private static final V3 PROGRESS_SIZE = new V3(232, 28);
 
-    private final Text caption = createText()
-            .setColor(AbstractMenu.TEXT_HINT);
     private final Text title = createText()
             .setFont(Font.MINECRAFT_FIVE)
             .setScale(TITLE_SCALE);
@@ -58,7 +56,7 @@ public class HoverInfo extends VerticalLayout {
         setInteractive(false);
         setEnabled(false);
 
-        addChild(caption, title, description, progressBar, action);
+        addChild(title, description, progressBar, action);
     }
 
     public void register() {
@@ -81,10 +79,6 @@ public class HoverInfo extends VerticalLayout {
     public HoverInfo setShownListener(Consumer<Boolean> shownListener) {
         this.shownListener = shownListener;
         return this;
-    }
-
-    public HoverInfo setCaption(String value) {
-        return setSlot(caption, value);
     }
 
     public HoverInfo setTitle(String value) {
