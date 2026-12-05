@@ -70,6 +70,7 @@ public class RewardPreviewElement extends Button {
         setSize(SIZE);
         setOriginAndAlign(Relative.CENTER);
         addChild(compoundDisplay, probabilityCarved, banImage, rarityHighlight);
+        RewardQuantity.addTo(this, reward);
 
         registerEvent(ButtonRightActionEvent.class, event -> {
             setBanned(!banned);

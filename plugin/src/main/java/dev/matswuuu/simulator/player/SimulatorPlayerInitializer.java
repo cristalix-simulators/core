@@ -32,6 +32,7 @@ import dev.matswuuu.simulator.resourcepack.ResourcePackService;
 import dev.matswuuu.simulator.restart.RestartConstants;
 import dev.matswuuu.simulator.settings.PlayerSettingsService;
 import dev.matswuuu.simulator.stat.StatService;
+import dev.matswuuu.simulator.stat.Stats;
 import dev.matswuuu.simulator.util.PlayerUtils;
 import dev.matswuuu.simulator.vip.VipService;
 import dev.matswuuu.simulator.visual.VisualObjectService;
@@ -211,6 +212,10 @@ public abstract class SimulatorPlayerInitializer<T extends SimulatorPlayer> {
         boosterService.applyActiveBoosters(player);
         if (simulatorPlayer.isVip()) {
             vipService.initVip(simulatorPlayer);
+        }
+
+        if (simulatorPlayer.isStatRegistered(Stats.SPEED)) {
+            simulatorPlayer.invalidateStatCache(Set.of(Stats.SPEED));
         }
 
         Wada.get().getKeyBindingManager().add(player, keyBindings);

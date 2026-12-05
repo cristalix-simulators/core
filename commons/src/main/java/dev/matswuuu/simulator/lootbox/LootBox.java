@@ -14,6 +14,8 @@ public class LootBox {
     private String id;
     @SerializedName("currency")
     private String currency;
+    @SerializedName("keyCurrency")
+    private String keyCurrency;
     @SerializedName("price")
     private NavigableMap<Integer, BigNumber> price;
     @SerializedName("rewards")

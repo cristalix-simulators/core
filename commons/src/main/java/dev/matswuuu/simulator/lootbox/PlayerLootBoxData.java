@@ -22,5 +22,9 @@ public class PlayerLootBoxData {
     private BigNumber balance;
     @SerializedName("discount")
     private double discount;
+    @SerializedName("keys")
+    private BigNumber keys;
+    @SerializedName("keyEmoji")
+    private String keyEmoji;
 
 }

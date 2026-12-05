@@ -27,6 +27,10 @@ public class LootBoxDefinition {
 
     @NotBlank
     private String currency;
+    /**
+     * Resource that opens the box instead of the currency, one per roll. Optional.
+     */
+    private String keyCurrency;
     @NotEmpty
     private NavigableMap<@Min(1) Integer, BigNumber> price;
     @NotEmpty
