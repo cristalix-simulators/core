@@ -17,6 +17,7 @@ import dev.matswuuu.simulator.tutorial.hint.UIHintElement;
 import gg.cristalix.enginex.color.Color;
 import gg.cristalix.enginex.element.Text;
 import gg.cristalix.enginex.element.carved.CarvedRectangle;
+import gg.cristalix.enginex.element.layout.type.HorizontalLayout;
 import gg.cristalix.enginex.element.layout.type.VerticalLayout;
 import gg.cristalix.enginex.math.Relative;
 import gg.cristalix.enginex.math.V3;
@@ -29,6 +30,8 @@ import java.util.concurrent.CompletableFuture;
 import java.util.function.Function;
 
 public class LootBoxMenu extends AbstractMenu {
+
+    private static final double OPEN_BUTTONS_SPACING = 10;
 
     @Getter
     private LootBox lootBox;
@@ -44,6 +47,10 @@ public class LootBoxMenu extends AbstractMenu {
     private SettingsElement settingsElement;
     private OpenButton openButton;
     private KeyOpenButton keyOpenButton;
+    /**
+     * The ways to open the box side by side.
+     */
+    private HorizontalLayout openButtons;
     private RewardPreviewLayout rewardPreviewLayout;
     private UIHintElement rewardPreviewTutorial;
     private CarvedRectangle footer;
@@ -87,10 +94,18 @@ public class LootBoxMenu extends AbstractMenu {
         this.controllerElement = new RollControllerElement(this);
         this.settingsElement = new SettingsElement(this);
         this.openButton = new OpenButton(this);
-        openButton.setSizeX(settingsElement.getSizeX());
-        this.keyOpenButton = lootBox.getKeyCurrency() == null ? null : new KeyOpenButton(this);
-        if (keyOpenButton != null) {
-            keyOpenButton.setSizeX(settingsElement.getSizeX());
+        this.openButtons = new HorizontalLayout()
+                .setSpacing(OPEN_BUTTONS_SPACING)
+                .addChild(openButton);
+        if (lootBox.getKeyCurrency() == null) {
+            this.keyOpenButton = null;
+            openButton.setSizeX(settingsElement.getSizeX());
+        } else {
+            this.keyOpenButton = new KeyOpenButton(this);
+            double width = (settingsElement.getSizeX() - OPEN_BUTTONS_SPACING) / 2;
+            openButton.setSizeX(width);
+            keyOpenButton.setSizeX(width);
+            openButtons.addChild(keyOpenButton);
         }
         this.rewardPreviewLayout = new RewardPreviewLayout(this);
 
@@ -108,11 +123,7 @@ public class LootBoxMenu extends AbstractMenu {
         infoSequence.addHint(0, rewardPreviewTutorial);
 
         dynamicContent.clearChildren();
-        dynamicContent.addChild(controllerElement, settingsElement, openButton);
-        if (keyOpenButton != null) {
-            dynamicContent.addChild(keyOpenButton);
-        }
-        dynamicContent.addChild(rewardPreviewTutorial, footer);
+        dynamicContent.addChild(controllerElement, settingsElement, openButtons, rewardPreviewTutorial, footer);
 
         setHeader(lootBox.getSettings().getTitle());
         open();
@@ -133,27 +144,26 @@ public class LootBoxMenu extends AbstractMenu {
             boolean single = selectedCount == 1;
             settingsElement.setActiveInstant(false);
             settingsElement.setEnabled(single);
-            openButton.setEnabled(single);
-            openButton.setActiveInstant(false);
-            setKeyButtonState(single, false);
+            openButtons.setEnabled(single);
+            setButtonsActive(false);
             rewardPreviewTutorial.setEnabled(single);
             footer.setEnabled(single);
         } else {
             controllerElement.setEnabledRolls(1);
             settingsElement.setActiveInstant(true);
             settingsElement.setEnabled(true);
-            openButton.setEnabled(true);
-            openButton.setActiveInstant(true);
-            setKeyButtonState(true, true);
+            openButtons.setEnabled(true);
+            setButtonsActive(true);
             rewardPreviewTutorial.setEnabled(true);
             footer.setEnabled(true);
         }
     }
 
-    private void setKeyButtonState(boolean enabled, boolean active) {
-        if (keyOpenButton == null) return;
-        keyOpenButton.setEnabled(enabled);
-        keyOpenButton.setActiveInstant(active);
+    private void setButtonsActive(boolean active) {
+        openButton.setActiveInstant(active);
+        if (keyOpenButton != null) {
+            keyOpenButton.setActiveInstant(active);
+        }
     }
 
     private void update() {
@@ -211,9 +221,8 @@ public class LootBoxMenu extends AbstractMenu {
     public void roll(List<? extends LootBoxReward> rewards) {
         boolean single = selectedCount == 1;
         settingsElement.setEnabled(single);
-        openButton.setEnabled(single);
-        openButton.setActiveInstant(false);
-        setKeyButtonState(single, false);
+        openButtons.setEnabled(single);
+        setButtonsActive(false);
         rewardPreviewTutorial.setEnabled(single);
         controllerElement.roll(rewards, selectedCount, selectedSpeed);
     }
