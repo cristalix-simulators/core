@@ -1,8 +1,10 @@
 workflow:
   auto_cancel:
     on_new_commit: interruptible
+  # Only branch pipelines. The long-lived MR (1.0.0-SNAPSHOT -> main) used to start a second,
+  # identical merge_request_event pipeline on every push, and the single runner ran everything twice.
+  # The MR widget still shows the source branch pipeline.
   rules:
-    - if: $CI_PIPELINE_SOURCE == "merge_request_event"
     - if: $CI_COMMIT_BRANCH
 
 default:
