@@ -163,6 +163,9 @@ public class LootBoxMenu extends AbstractMenu {
         String currencyEmoji = settings.getCurrencyEmoji();
         String formattedBalance = playerData.getBalance().getFormatted();
         String balance = currencyEmoji + " " + formattedBalance;
+        for (LootBoxHeaderBalance other : playerData.getHeaderBalances()) {
+            balance = other.getEmoji() + " " + other.getValue().getFormatted() + "  " + balance;
+        }
         if (playerData.getKeys() != null) {
             balance = playerData.getKeyEmoji() + " " + playerData.getKeys().getFormatted() + "  " + balance;
         }

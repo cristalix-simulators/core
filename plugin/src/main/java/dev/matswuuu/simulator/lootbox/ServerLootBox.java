@@ -8,12 +8,16 @@ import org.bukkit.Location;
 import org.bukkit.entity.Entity;
 import org.jetbrains.annotations.Nullable;
 
+import java.util.List;
+
 @EqualsAndHashCode(callSuper = true)
 @Data
 public class ServerLootBox extends LootBox {
 
     @JsonIgnore
     private Location location;
+    @JsonIgnore
+    private List<String> headerResources;
     /**
      * Armor stand wearing the item, present only when the loot box display is an item.
      */

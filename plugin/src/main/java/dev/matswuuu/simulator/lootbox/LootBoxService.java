@@ -140,8 +140,10 @@ public class LootBoxService {
         lootBox.setCurrency(lootBoxDefinition.getCurrency());
         lootBox.setKeyCurrency(lootBoxDefinition.getKeyCurrency());
         if (lootBox.getKeyCurrency() != null) {
-            requireKeyDefinition(lootBox);
+            requireResourceDefinition(lootBox.getKeyCurrency());
         }
+        lootBoxDefinition.getHeaderResources().forEach(this::requireResourceDefinition);
+        lootBox.setHeaderResources(lootBoxDefinition.getHeaderResources());
         lootBox.setPrice(lootBoxDefinition.getPrice());
         lootBox.setRewards(lootBoxDefinition.getRewards().stream()
                 .map(definition -> new ServerLootBoxReward(
@@ -187,8 +189,8 @@ public class LootBoxService {
                 definition.getDescription(), definition.getDisplay(), reward.getRarity());
     }
 
-    private GameResourceDefinition requireKeyDefinition(LootBox lootBox) {
-        return gameObjectService.requireDefinition(lootBox.getKeyCurrency());
+    private GameResourceDefinition requireResourceDefinition(String name) {
+        return gameObjectService.requireDefinition(name);
     }
 
     private void spawnDisplay(ServerLootBox lootBox, Display display) {
@@ -276,8 +278,12 @@ public class LootBoxService {
         playerData.setDiscount(currencyAdapter.getDiscount(simulatorPlayer));
         if (lootBox.getKeyCurrency() != null) {
             playerData.setKeys(simulatorPlayer.requireResource(lootBox.getKeyCurrency()).getValue());
-            playerData.setKeyEmoji(requireKeyDefinition(lootBox).getTextDisplay().getText());
+            playerData.setKeyEmoji(requireResourceDefinition(lootBox.getKeyCurrency()).getTextDisplay().getText());
         }
+        playerData.setHeaderBalances(((ServerLootBox) lootBox).getHeaderResources().stream()
+                .map(name -> new LootBoxHeaderBalance(requireResourceDefinition(name).getTextDisplay().getText(),
+                        simulatorPlayer.requireResource(name).getValue()))
+                .toList());
 
         return currencyAdapter.getBalance(simulatorPlayer)
                 .thenApply(balance -> {
