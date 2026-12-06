@@ -91,6 +91,9 @@ public class LootBoxMenu extends AbstractMenu {
 
         infoSequence.clearHints();
 
+        this.openButton = null;
+        this.keyOpenButton = null;
+
         this.controllerElement = new RollControllerElement(this);
         this.settingsElement = new SettingsElement(this);
         this.openButton = new OpenButton(this);
@@ -98,7 +101,6 @@ public class LootBoxMenu extends AbstractMenu {
                 .setSpacing(OPEN_BUTTONS_SPACING)
                 .addChild(openButton);
         if (lootBox.getKeyCurrency() == null) {
-            this.keyOpenButton = null;
             openButton.setSizeX(settingsElement.getSizeX());
         } else {
             this.keyOpenButton = new KeyOpenButton(this);
