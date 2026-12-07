@@ -6,7 +6,7 @@ import java.util.*;
 
 public class GlossaryService {
 
-    private final Set<GlossaryDetailsProvider> providers = new HashSet<>();
+    private final Set<GlossaryDetailsProvider> providers = new LinkedHashSet<>();
     @Getter
     private final Map<String, GlossaryCategory> categories = new LinkedHashMap<>();
 
