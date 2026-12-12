@@ -167,6 +167,7 @@ public abstract class SimulatorPlayerInitializer<T extends SimulatorPlayer> {
 
         battlePassService.resetPlayerQuests(simulatorPlayer);
         questService.normalizeQuests(simulatorPlayer);
+        questService.registerStatProvider(simulatorPlayer);
         restoreQuestPerks(simulatorPlayer);
         registerBoosterProviders(simulatorPlayer);
     }

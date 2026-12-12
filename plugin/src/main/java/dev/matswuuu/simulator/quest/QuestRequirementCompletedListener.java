@@ -10,6 +10,7 @@ import dev.matswuuu.simulator.requirement.RequirementService;
 import dev.matswuuu.simulator.requirement.config.CompleteQuestRequirement;
 import dev.matswuuu.simulator.requirement.listener.RequirementListener;
 import dev.matswuuu.simulator.reward.RewardService;
+import dev.matswuuu.simulator.reward.config.StatReward;
 import dev.matswuuu.simulator.requirement.RequirementCompletedListener;
 import dev.matswuuu.simulator.requirement.config.Requirement;
 
@@ -63,7 +64,13 @@ public class QuestRequirementCompletedListener implements RequirementCompletedLi
                 SimulatorI18n.QUEST_REWARD_RECEIVED,
                 questDefinition == null ? questId : questDefinition.getDisplayName()
         );
-        rewardService.reward(quest, simulatorPlayer);
+        // Stat rewards are not handed here: they come from QuestStatProvider, which follows the
+        // finished quests and so outlives the session. Granting them as well would stack them on it.
+        rewardService.reward(
+                quest.getRewards().stream().filter(reward -> !(reward instanceof StatReward)).toList(),
+                simulatorPlayer
+        );
+        questService.refreshStats(simulatorPlayer);
 
         String branchId = questService.getQuestBranchByQuestId(questId)
                 .map(QuestBranchDefinition::getId)
