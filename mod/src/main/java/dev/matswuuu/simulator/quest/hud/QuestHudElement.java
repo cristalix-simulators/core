@@ -40,7 +40,7 @@ public class QuestHudElement extends VerticalLayout {
 
         this.titleText = new Text(text(displayName))
                 .setFont(Font.MINECRAFT_FIVE)
-                .setClientAutoSkip(QuestHudRequirementElement.WIDTH)
+                .setClientAutoSkip(QuestHudRequirementElement.TEXT_AUTO_SKIP)
                 .setOriginAndAlign(Relative.LEFT);
 
         this.stateText = new Text(COLLAPSE_GLYPH)
