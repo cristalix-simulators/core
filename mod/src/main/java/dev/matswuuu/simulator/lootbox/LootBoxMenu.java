@@ -31,8 +31,6 @@ import java.util.function.Function;
 
 public class LootBoxMenu extends AbstractMenu {
 
-    private static final double OPEN_BUTTONS_SPACING = 10;
-
     @Getter
     private LootBox lootBox;
     @Getter
@@ -98,13 +96,13 @@ public class LootBoxMenu extends AbstractMenu {
         this.settingsElement = new SettingsElement(this);
         this.openButton = new OpenButton(this);
         this.openButtons = new HorizontalLayout()
-                .setSpacing(OPEN_BUTTONS_SPACING)
+                .setSpacing(SettingsElement.SPACING)
                 .addChild(openButton);
         if (lootBox.getKeyCurrency() == null) {
             openButton.setSizeX(settingsElement.getSizeX());
         } else {
             this.keyOpenButton = new KeyOpenButton(this);
-            double width = (settingsElement.getSizeX() - OPEN_BUTTONS_SPACING) / 2;
+            double width = (settingsElement.getSizeX() - SettingsElement.SPACING) / 2;
             openButton.setSizeX(width);
             keyOpenButton.setSizeX(width);
             openButtons.addChild(keyOpenButton);

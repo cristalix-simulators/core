@@ -18,6 +18,8 @@ import java.util.stream.Collectors;
 
 public class SettingsElement extends VerticalLayout {
 
+    public static final double SPACING = 12;
+
     private final LootBoxMenu menu;
     private Switcher countSwitcher;
     private Switcher speedSwitcher;
@@ -28,7 +30,7 @@ public class SettingsElement extends VerticalLayout {
         AbstractElement<?> speedSwitcher = getSpeedSwitcher(menu);
 
         HorizontalLayout switcherLayout = new HorizontalLayout()
-                .setSpacing(10)
+                .setSpacing(SPACING)
                 .addChild(countSwitcher, speedSwitcher);
 
         addChild(switcherLayout);

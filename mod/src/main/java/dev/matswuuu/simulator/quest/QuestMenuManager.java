@@ -40,6 +40,7 @@ public class QuestMenuManager implements Bean {
 
     @Getter
     private final QuestMenu questMenu = new QuestMenu(this);
+    @Getter
     private final QuestHud questHud = new QuestHud(this);
 
     private QuestHudPayload lastPayload;

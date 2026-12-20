@@ -22,6 +22,8 @@ import java.util.concurrent.ThreadLocalRandom;
 @Accessors(chain = true)
 public class RollElement extends HorizontalScrollView<HorizontalLayout> {
 
+    public static final double WIDTH = 596;
+
     private final LootBoxMenu lootBox;
     private final Set<LootBoxReward> rewards;
 
@@ -43,7 +45,7 @@ public class RollElement extends HorizontalScrollView<HorizontalLayout> {
         layout.setSpacing(4);
         bar.setEnabled(false);
 
-        setSize(new V3(596, SlotElement.SIZE.getY()));
+        setSize(new V3(WIDTH, SlotElement.SIZE.getY()));
         setOriginAndAlign(Relative.CENTER);
         clearEventListeners(MouseWheelEvent.class);
     }
