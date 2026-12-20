@@ -50,7 +50,7 @@ import dev.matswuuu.simulator.donate.DonateService;
 import dev.matswuuu.simulator.donate.DonateTransactionService;
 import dev.matswuuu.simulator.donate.RezonitDonateProcessor;
 import dev.matswuuu.simulator.donate.SimulatorBalanceProvider;
-import dev.matswuuu.simulator.donate.customizer.BundleAvailabilityDonateCustomizer;
+import dev.matswuuu.simulator.donate.customizer.BundleDiscountDonateCustomizer;
 import dev.matswuuu.simulator.donate.customizer.DiscountDonateCustomizer;
 import dev.matswuuu.simulator.donate.customizer.SimulatorDonateCustomizer;
 import dev.matswuuu.simulator.donate.command.GiveFakeBalanceCommand;
@@ -1090,7 +1090,7 @@ public abstract class SimulatorModule<T extends ConfigModule> extends AbstractMo
         IDonateMenuModule donateMenu = WadaAddons.get().getMenuManager().getDonateMenu();
         donateMenu.setBalanceProvider(new SimulatorBalanceProvider(donateService, invoiceService));
         donateCustomizer.addCustomizer(new DiscountDonateCustomizer(donateService));
-        donateCustomizer.addCustomizer(new BundleAvailabilityDonateCustomizer(donateService));
+        donateCustomizer.addCustomizer(new BundleDiscountDonateCustomizer(donateService));
         donateMenu.setDonateCustomizer(donateCustomizer);
 
         shopService.init(configModule.getShopConfig().get());

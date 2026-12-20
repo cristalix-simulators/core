@@ -36,10 +36,15 @@ public class SimulatorBalanceProvider implements Function<UUID, CompletableFutur
         donateService.getConfiguredBundleIds().stream()
                 .filter(id -> donateService.isBundleFullyPurchased(simulatorPlayer, id))
                 .forEach(purchasedItems::add);
+        Set<String> unavailableItems = donateService.getConfiguredBundleIds().stream()
+                .filter(id -> !purchasedItems.contains(id))
+                .filter(id -> !donateService.getBundlePurchaseStatus(simulatorPlayer, id).allow())
+                .collect(Collectors.toSet());
         Map<String, Integer> fakeBalance = simulatorPlayer.getFakeBalance();
 
         BalanceData balanceData = new BalanceData()
-                .setPurchasedItems(purchasedItems);
+                .setPurchasedItems(purchasedItems)
+                .setUnavailableItems(unavailableItems);
 
         if (fakeBalance.isEmpty()) {
             return invoiceService.getBalanceData(playerId)

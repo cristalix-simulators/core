@@ -2,6 +2,7 @@ package dev.matswuuu.simulator.donate;
 
 import dev.matswuuu.config.ConfigSupplier;
 import dev.matswuuu.simulator.SimulatorPlugin;
+import dev.matswuuu.simulator.donate.config.DonateBundle;
 import dev.matswuuu.simulator.donate.config.DonateConfig;
 import dev.matswuuu.simulator.donate.config.DonateProductProperties;
 import dev.matswuuu.simulator.donate.persistence.DonatePaymentMethod;
@@ -218,6 +219,35 @@ public class DonateService {
 
     public List<String> getConfiguredBundleIds() {
         return donateConfig.get().getBundles().stream().map(bundle -> bundle.getId()).toList();
+    }
+
+    public Map<Integer, Integer> getBundleDiscountPercents(String id) {
+        Map<String, Integer> products = donateConfig.get().getBundles().stream()
+                .filter(bundle -> bundle.getId().equals(id))
+                .findFirst()
+                .map(DonateBundle::getProducts)
+                .orElse(Map.of());
+        if (products.isEmpty()) {
+            return Map.of();
+        }
+
+        Map<Integer, Integer> discounts = new HashMap<>();
+        requireProduct(id).getPrice().forEach((count, bundlePrice) -> {
+            long separatePrice = products.entrySet().stream()
+                    .mapToLong(entry -> getSeparatePrice(entry.getKey(), entry.getValue() * count))
+                    .sum();
+            int discount = (int) ((separatePrice - bundlePrice) * 100 / separatePrice);
+            if (discount > 0) {
+                discounts.put(count, discount);
+            }
+        });
+        return discounts;
+    }
+
+    private long getSeparatePrice(String id, int count) {
+        DonateProductProperties product = requireProduct(id);
+        Integer packPrice = product.getPrice().get(count);
+        return packPrice != null ? packPrice : (long) product.getPrice(1) * count;
     }
 
     public boolean isBundleFullyPurchased(SimulatorPlayer player, String id) {
