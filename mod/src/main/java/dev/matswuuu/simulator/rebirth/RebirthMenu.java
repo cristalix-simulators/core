@@ -11,7 +11,6 @@ import dev.matswuuu.simulator.tutorial.hint.UIHintElement;
 import dev.matswuuu.simulator.util.NumberUtils;
 import dev.matswuuu.simulator.util.TimeUtils;
 import gg.cristalix.enginex.element.Container;
-import gg.cristalix.enginex.element.Rectangle;
 import gg.cristalix.enginex.element.Text;
 import gg.cristalix.enginex.element.button.Button;
 import gg.cristalix.enginex.element.carved.ProgressBar;
@@ -19,9 +18,7 @@ import gg.cristalix.enginex.element.layout.LayoutPriority;
 import gg.cristalix.enginex.element.layout.type.Flex;
 import gg.cristalix.enginex.element.layout.type.HorizontalLayout;
 import gg.cristalix.enginex.element.layout.type.VerticalLayout;
-import gg.cristalix.enginex.element.mask.Mask;
 import gg.cristalix.enginex.event.element.ButtonLeftActionEvent;
-import gg.cristalix.enginex.event.element.LayoutRescaleEvent;
 import gg.cristalix.enginex.math.Relative;
 import gg.cristalix.enginex.math.V3;
 
@@ -75,16 +72,15 @@ public class RebirthMenu extends AbstractMenu {
                 .setOriginAndAlign(Relative.CENTER)
                 .addChild(getTitleElement(SimulatorI18n.of(SimulatorI18n.REBIRTH_REQUIREMENTS), 518), requirementsLayout);
 
-        this.rewardsLayout = new VerticalLayout();
-        Mask rewardsMask = new Mask()
-                .setCarveSize(2)
-                .setOutlineColor(AbstractMenu.outlineColor(AbstractMenu.BACKGROUND_COLOR))
-                .addChild(rewardsLayout);
-        rewardsLayout.registerEvent(LayoutRescaleEvent.class, event -> rewardsMask.setSize(rewardsLayout.getSize()));
+        this.rewardsLayout = new VerticalLayout()
+                .setInset(14)
+                .setSpacing(8)
+                .setCarveSize(4)
+                .setColor(AbstractMenu.SURFACE_MUTED);
         this.rewardsGroup = new VerticalLayout()
                 .setSpacing(8)
                 .setOriginAndAlign(Relative.CENTER)
-                .addChild(getTitleElement(SimulatorI18n.of(SimulatorI18n.REBIRTH_REWARDS), 518), rewardsMask);
+                .addChild(getTitleElement(SimulatorI18n.of(SimulatorI18n.REBIRTH_REWARDS), 518), rewardsLayout);
 
         this.cannotRebornText = new Text(SimulatorI18n.of(SimulatorI18n.REBIRTH_REQUIREMENTS_NOT_MET));
         this.rebornButton = new Button()
@@ -175,16 +171,13 @@ public class RebirthMenu extends AbstractMenu {
                 .addChild(textElement);
     }
 
-    private Rectangle createReward(String text, String value) {
+    private Container createReward(String text, String value) {
         Text leftText = new Text(text)
-                .setPos(new V3(8, 0))
                 .setOriginAndAlign(Relative.LEFT);
         Text rightText = new Text(value)
-                .setPos(new V3(-8, 0))
                 .setOriginAndAlign(Relative.RIGHT);
-        return new Rectangle()
-                .setColor(requirementsLayout.getChildCount() % 2 == 0 ? AbstractMenu.SURFACE_MUTED : AbstractMenu.ROW_BACKGROUND)
-                .setSize(new V3(518, 28))
+        return new Container()
+                .setSize(new V3(490, 16))
                 .addChild(leftText, rightText);
     }
 

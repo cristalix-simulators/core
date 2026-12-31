@@ -11,6 +11,7 @@ import gg.cristalix.enginex.math.V3;
 public class QuestHudRequirementElement extends VerticalLayout {
 
     static final int WIDTH = 300;
+    static final int TEXT_AUTO_SKIP = WIDTH / 2;
 
     private final Text nameText;
     private final ProgressBar progressBar;
@@ -18,9 +19,9 @@ public class QuestHudRequirementElement extends VerticalLayout {
 
     public QuestHudRequirementElement(QuestHudPayload.Requirement requirement) {
         this.nameText = new Text(requirement.getDisplayName())
-                .setClientAutoSkip(WIDTH);
+                .setClientAutoSkip(TEXT_AUTO_SKIP);
         this.completionText = new Text(requirement.getProgressText())
-                .setClientAutoSkip(WIDTH);
+                .setClientAutoSkip(TEXT_AUTO_SKIP);
         this.progressBar = new ProgressBar()
                 .setCarveSize(2)
                 .setSize(new V3(WIDTH, 8))

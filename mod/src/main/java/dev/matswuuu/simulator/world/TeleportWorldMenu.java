@@ -182,6 +182,7 @@ public class TeleportWorldMenu extends AbstractMenu {
 
         this.worldColumns = columns;
         worldScroll.getLayout().setColumns(columns);
+        worldScroll.setDisableBarOnInactive(columns == 1);
     }
 
     public void setWorlds(List<WorldData> worlds) {
@@ -197,7 +198,7 @@ public class TeleportWorldMenu extends AbstractMenu {
             String fullName = SimulatorI18n.of(SimulatorI18n.COMMON_WORLD_NUMBER_NAME, i, world.getDisplayName());
 
             double cardWidth = worldColumns == 1 ? 680 : 334;
-            double cardHeight = worldColumns == 1 ? 200 : 140;
+            double cardHeight = worldColumns == 1 ? 196 : 140;
             WorldElement element = new WorldElement(this, new V3(cardWidth, cardHeight), false);
 
             element.setWorld(world);

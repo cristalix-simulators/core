@@ -1,19 +1,25 @@
 package dev.matswuuu.simulator.lootbox;
 
 import dev.matswuuu.config.ConfigSupplier;
+import dev.matswuuu.simulator.game.CountableItem;
+import dev.matswuuu.simulator.game.GameObject;
+import dev.matswuuu.simulator.game.GameObjectDefinition;
 import dev.matswuuu.simulator.game.GameObjectService;
+import dev.matswuuu.simulator.game.resource.config.GameResourceDefinition;
 import dev.matswuuu.simulator.i18n.SimulatorI18n;
 import dev.matswuuu.simulator.requirement.config.AwakeObjectRequirement;
 import dev.matswuuu.simulator.requirement.config.OpenLootBoxRequirement;
 import dev.matswuuu.simulator.lootbox.adapter.LootBoxCurrencyAdapter;
 import dev.matswuuu.simulator.lootbox.config.LootBoxConfig;
 import dev.matswuuu.simulator.lootbox.config.LootBoxDefinition;
+import dev.matswuuu.simulator.lootbox.config.LootBoxRewardDefinition;
 import dev.matswuuu.simulator.lootbox.option.SpeedRollOption;
 import dev.matswuuu.simulator.menu.exception.MenuException;
 import dev.matswuuu.simulator.number.BigNumber;
 import dev.matswuuu.simulator.player.SimulatorPlayer;
 import dev.matswuuu.simulator.player.SimulatorPlayerInventory;
 import dev.matswuuu.simulator.player.SimulatorPlayerService;
+import dev.matswuuu.simulator.rare.HasRarityDefinition;
 import dev.matswuuu.simulator.requirement.listener.RequirementListener;
 import dev.matswuuu.simulator.requirement.RequirementService;
 import dev.matswuuu.simulator.guide.GuideRequirementContext;
@@ -132,11 +138,18 @@ public class LootBoxService {
         ServerLootBox lootBox = new ServerLootBox();
         lootBox.setId(lootBoxDefinition.getId());
         lootBox.setCurrency(lootBoxDefinition.getCurrency());
+        lootBox.setKeyCurrency(lootBoxDefinition.getKeyCurrency());
+        if (lootBox.getKeyCurrency() != null) {
+            requireResourceDefinition(lootBox.getKeyCurrency());
+        }
+        lootBoxDefinition.getHeaderResources().forEach(this::requireResourceDefinition);
+        lootBox.setHeaderResources(lootBoxDefinition.getHeaderResources());
         lootBox.setPrice(lootBoxDefinition.getPrice());
         lootBox.setRewards(lootBoxDefinition.getRewards().stream()
                 .map(definition -> new ServerLootBoxReward(
-                        gameObjectService.getDefinition(definition.getGameObjectId()).orElseThrow(),
+                        rewardDefinition(definition),
                         definition.getProbability(),
+                        definition.getQuantity(),
                         definition.getOnDropSound()
                 ))
                 .collect(Collectors.toSet()));
@@ -162,6 +175,22 @@ public class LootBoxService {
         });
 
         return lootBox;
+    }
+
+    /**
+     * Definitions with a rarity of their own go to the client as they are, everything else as a plain item.
+     */
+    private GameObjectDefinition<?> rewardDefinition(LootBoxRewardDefinition reward) {
+        GameObjectDefinition<?> definition = gameObjectService.requireDefinition(reward.getGameObjectId());
+        if (definition instanceof HasRarityDefinition) {
+            return definition;
+        }
+        return new LootBoxItemDefinition(definition.getName(), definition.getDisplayName(),
+                definition.getDescription(), definition.getDisplay(), reward.getRarity());
+    }
+
+    private GameResourceDefinition requireResourceDefinition(String name) {
+        return gameObjectService.requireDefinition(name);
     }
 
     private void spawnDisplay(ServerLootBox lootBox, Display display) {
@@ -247,6 +276,14 @@ public class LootBoxService {
         playerData.setDroppedRewards(lootBoxStore.getDroppedRewards(lootBoxId));
         playerData.setBannedRewards(lootBoxStore.getBannedRewards(lootBoxId));
         playerData.setDiscount(currencyAdapter.getDiscount(simulatorPlayer));
+        if (lootBox.getKeyCurrency() != null) {
+            playerData.setKeys(simulatorPlayer.requireResource(lootBox.getKeyCurrency()).getValue());
+            playerData.setKeyEmoji(requireResourceDefinition(lootBox.getKeyCurrency()).getTextDisplay().getText());
+        }
+        playerData.setHeaderBalances(((ServerLootBox) lootBox).getHeaderResources().stream()
+                .map(name -> new LootBoxHeaderBalance(requireResourceDefinition(name).getTextDisplay().getText(),
+                        simulatorPlayer.requireResource(name).getValue()))
+                .toList());
 
         return currencyAdapter.getBalance(simulatorPlayer)
                 .thenApply(balance -> {
@@ -258,7 +295,8 @@ public class LootBoxService {
     public CompletableFuture<List<ServerLootBoxReward>> roll(SimulatorPlayer simulatorPlayer,
                                                              LootBox lootBox,
                                                              int count,
-                                                             SpeedRollOption.RollSpeed speed) {
+                                                             SpeedRollOption.RollSpeed speed,
+                                                             boolean withKey) {
         if (!getAvailableCounts(simulatorPlayer).contains(count)) {
             return CompletableFuture.failedFuture(
                     new IllegalStateException("Player used count %s which he does not have".formatted(count)));
@@ -293,6 +331,50 @@ public class LootBoxService {
             }
         }
 
+        CompletableFuture<Void> payment = withKey
+                ? payWithKeys(simulatorPlayer, lootBox, count)
+                : payWithCurrency(simulatorPlayer, lootBox, count);
+
+        return payment.thenApply(ignored -> {
+            List<String> ids = rolled.stream().map(r -> r.getDefinition().getName()).toList();
+            PlayerLootBoxStore lootBoxStore = simulatorPlayer.getLootBoxStore();
+            lootBoxStore.getDroppedRewards().putAll(lootBox.getId(), ids);
+
+            log.info("Player '{}' opened loot box '{}' (count={}, speed={}, withKey={}) and got rewards: {}",
+                    simulatorPlayer.getId(), lootBox.getId(), count, speed, withKey, String.join(", ", ids));
+
+            requirementService.callListeners(
+                    simulatorPlayer,
+                    OpenLootBoxRequirement.class,
+                    new RequirementListener.Context(Map.of(
+                            OpenLootBoxRequirement.OPENED_LOOT_BOX_ID, lootBox.getId(),
+                            OpenLootBoxRequirement.COUNT, new BigNumber(count)
+                    ))
+            );
+
+            SoundUtils.play(simulatorPlayer.getPlayer(), RandomUtils.choice(rolled).getOnDropSound());
+
+            return rolled;
+        });
+    }
+
+    private CompletableFuture<Void> payWithKeys(SimulatorPlayer simulatorPlayer, LootBox lootBox, int count) {
+        String keyCurrency = lootBox.getKeyCurrency();
+        if (keyCurrency == null) {
+            return CompletableFuture.failedFuture(
+                    new IllegalStateException("Loot box %s has no key".formatted(lootBox.getId())));
+        }
+
+        BigNumber keys = new BigNumber(count);
+        if (simulatorPlayer.requireResource(keyCurrency).getValue().lessThan(keys)) {
+            return CompletableFuture.failedFuture(new MenuException(SimulatorI18n.of(SimulatorI18n.COMMON_INSUFFICIENT_FUNDS)));
+        }
+
+        simulatorPlayer.subtractResource(keyCurrency, keys);
+        return CompletableFuture.completedFuture(null);
+    }
+
+    private CompletableFuture<Void> payWithCurrency(SimulatorPlayer simulatorPlayer, LootBox lootBox, int count) {
         LootBoxCurrencyAdapter currencyAdapter = requireCurrencyAdapter(lootBox.getCurrency());
         double discount = currencyAdapter.getDiscount(simulatorPlayer);
         BigNumber price = lootBox.getPrice(count, discount);
@@ -302,33 +384,13 @@ public class LootBoxService {
                 return CompletableFuture.failedFuture(new MenuException(SimulatorI18n.of(SimulatorI18n.COMMON_INSUFFICIENT_FUNDS)));
             }
 
-            return currencyAdapter.deduct(simulatorPlayer, lootBox, count).thenApply(unboxResult -> {
+            return currencyAdapter.deduct(simulatorPlayer, lootBox, count).thenAccept(unboxResult -> {
                 if (!unboxResult.isSuccess()) {
                     // The adapter's own wording, not a generic one: for a donate box the payment is
                     // the invoice's, and the player confirmed this very price in the modal, so a
                     // refusal here has to say which of them the server declined.
                     throw new MenuException(unboxResult.getErrorMessage());
                 }
-
-                List<String> ids = rolled.stream().map(r -> r.getDefinition().getName()).toList();
-                PlayerLootBoxStore lootBoxStore = simulatorPlayer.getLootBoxStore();
-                lootBoxStore.getDroppedRewards().putAll(lootBox.getId(), ids);
-
-                log.info("Player '{}' opened loot box '{}' (count={}, speed={}) and got rewards: {}",
-                        simulatorPlayer.getId(), lootBox.getId(), count, speed, String.join(", ", ids));
-
-                requirementService.callListeners(
-                        simulatorPlayer,
-                        OpenLootBoxRequirement.class,
-                        new RequirementListener.Context(Map.of(
-                                OpenLootBoxRequirement.OPENED_LOOT_BOX_ID, lootBox.getId(),
-                                OpenLootBoxRequirement.COUNT, new BigNumber(count)
-                        ))
-                );
-
-                SoundUtils.play(simulatorPlayer.getPlayer(), RandomUtils.choice(rolled).getOnDropSound());
-
-                return rolled;
             });
         });
     }
@@ -343,7 +405,11 @@ public class LootBoxService {
         for (LootBoxReward reward : rewards) {
             String name = reward.getDefinition().getName();
             if (bannedRewards.contains(name)) continue;
-            playerService.addItem(simulatorPlayer, gameObjectService.create(name, simulatorPlayer));
+            GameObject object = gameObjectService.create(name, simulatorPlayer);
+            if (object instanceof CountableItem countableItem) {
+                countableItem.setQuantity(reward.getQuantity());
+            }
+            playerService.addItem(simulatorPlayer, object);
         }
     }
 

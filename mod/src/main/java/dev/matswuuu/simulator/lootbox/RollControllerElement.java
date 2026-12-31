@@ -104,7 +104,7 @@ public class RollControllerElement extends VerticalLayout {
         }
 
         CompletableFuture.allOf(futures.toArray(new CompletableFuture[0])).thenRun(() -> {
-            if (autoOpening && menu.hasSufficientBalance()) {
+            if (autoOpening && menu.canAffordRepeat()) {
                 menu.unbox();
             } else {
                 autoOpening = false;

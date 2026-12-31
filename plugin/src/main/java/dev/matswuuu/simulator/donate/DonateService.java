@@ -1,9 +1,8 @@
 package dev.matswuuu.simulator.donate;
 
-import com.google.common.cache.Cache;
-import com.google.common.cache.CacheBuilder;
 import dev.matswuuu.config.ConfigSupplier;
 import dev.matswuuu.simulator.SimulatorPlugin;
+import dev.matswuuu.simulator.donate.config.DonateBundle;
 import dev.matswuuu.simulator.donate.config.DonateConfig;
 import dev.matswuuu.simulator.donate.config.DonateProductProperties;
 import dev.matswuuu.simulator.donate.persistence.DonatePaymentMethod;
@@ -26,7 +25,6 @@ import java.lang.reflect.InvocationTargetException;
 import java.time.Instant;
 import java.util.*;
 import java.util.concurrent.CompletableFuture;
-import java.util.concurrent.TimeUnit;
 import java.util.stream.Stream;
 
 @Slf4j
@@ -37,9 +35,7 @@ public class DonateService {
 
     private final Set<DonateProcessor<?, ?>> donateProcessors = new HashSet<>();
     private final Set<DonateProductProperties> runtimeProducts = new HashSet<>();
-    private final Cache<String, PurchaseData<?>> purchaseInProgress = CacheBuilder.newBuilder()
-            .expireAfterWrite(5, TimeUnit.MINUTES)
-            .build();
+    private final Map<UUID, Set<String>> pendingProducts = new HashMap<>();
 
     private final IInvoiceService invoiceService;
     private final ICouponsService couponsService;
@@ -97,11 +93,6 @@ public class DonateService {
     private RealmId getCurrentRealmId() {
         RealmInfo realmInfo = realmService.getCurrentRealmInfo();
         return realmInfo == null ? null : realmInfo.getRealmId();
-    }
-
-    private static String getProgressId(SimulatorPlayer simulatorPlayer,
-                                        PurchaseData<?> purchaseData) {
-        return simulatorPlayer.getId() + "-" + purchaseData.id();
     }
 
     public void registerProcessor(DonateProcessor<?, ?> processor) {
@@ -217,72 +208,222 @@ public class DonateService {
                                                             String id,
                                                             int count,
                                                             Object data) {
-        Invoice invoice = createInvoice(simulatorPlayer, id, count);
-        PurchaseData<?> purchaseData = new PurchaseData<>(id, count, invoice, data);
-        return proceedPurchase(simulatorPlayer, purchaseData);
+        Invoice invoice;
+        try {
+            invoice = createInvoice(simulatorPlayer, id, count);
+        } catch (IllegalArgumentException | IllegalStateException e) {
+            return rejectPurchase(simulatorPlayer, SimulatorI18n.DONATE_UNAVAILABLE);
+        }
+        return proceedPurchase(simulatorPlayer, new PurchaseData<>(id, count, invoice, data));
+    }
+
+    public List<String> getConfiguredBundleIds() {
+        return donateConfig.get().getBundles().stream().map(bundle -> bundle.getId()).toList();
+    }
+
+    public Map<Integer, Integer> getBundleDiscountPercents(String id) {
+        Map<String, Integer> products = donateConfig.get().getBundles().stream()
+                .filter(bundle -> bundle.getId().equals(id))
+                .findFirst()
+                .map(DonateBundle::getProducts)
+                .orElse(Map.of());
+        if (products.isEmpty()) {
+            return Map.of();
+        }
+
+        Map<Integer, Integer> discounts = new HashMap<>();
+        requireProduct(id).getPrice().forEach((count, bundlePrice) -> {
+            long separatePrice = products.entrySet().stream()
+                    .mapToLong(entry -> getSeparatePrice(entry.getKey(), entry.getValue() * count))
+                    .sum();
+            int discount = (int) ((separatePrice - bundlePrice) * 100 / separatePrice);
+            if (discount > 0) {
+                discounts.put(count, discount);
+            }
+        });
+        return discounts;
+    }
+
+    private long getSeparatePrice(String id, int count) {
+        DonateProductProperties product = requireProduct(id);
+        Integer packPrice = product.getPrice().get(count);
+        return packPrice != null ? packPrice : (long) product.getPrice(1) * count;
+    }
+
+    public boolean isBundleFullyPurchased(SimulatorPlayer player, String id) {
+        if (donateConfig.get().getBundles().stream().noneMatch(bundle -> bundle.getId().equals(id))) {
+            return false;
+        }
+        try {
+            List<PurchaseLine> products = planGrant(player, new PurchaseData<>(id, 1, null)).stream()
+                    .filter(line -> !(line.processor() instanceof BundleDonateProcessor))
+                    .toList();
+            return !products.isEmpty() && products.stream()
+                    .allMatch(line -> isLimitReached(player, line.data().id())
+                            && player.getPurchasedDonate().getOrDefault(line.data().id(), 0) >= line.data().count());
+        } catch (IllegalArgumentException | IllegalStateException | ArithmeticException e) {
+            return false;
+        }
+    }
+
+    public PurchaseStatus getBundlePurchaseStatus(SimulatorPlayer player, String id) {
+        return getProduct(id)
+                .flatMap(product -> product.getPrice().keySet().stream().min(Integer::compareTo))
+                .map(count -> getBundlePurchaseStatus(player, id, count))
+                .orElseGet(PurchaseStatus::allowed);
+    }
+
+    public PurchaseStatus getBundlePurchaseStatus(SimulatorPlayer player, String id, int count) {
+        boolean bundle = donateConfig.get().getBundles().stream().anyMatch(entry -> entry.getId().equals(id));
+        if (!bundle) {
+            return PurchaseStatus.allowed();
+        }
+        try {
+            return validatePlan(player, planPurchase(player, new PurchaseData<>(id, count, null)));
+        } catch (IllegalArgumentException | IllegalStateException | ArithmeticException e) {
+            log.warn("Invalid bundle quote. playerId={}, productId={}", player.getId(), id, e);
+            return PurchaseStatus.denied(SimulatorI18n.DONATE_UNAVAILABLE);
+        }
+    }
+
+    public CompletableFuture<InvoiceResult> proceedPurchase(SimulatorPlayer simulatorPlayer,
+                                                            PurchaseData<?> purchaseData) {
+        List<PurchaseLine> plan;
+        try {
+            plan = planPurchase(simulatorPlayer, purchaseData);
+        } catch (IllegalArgumentException | IllegalStateException | ArithmeticException e) {
+            log.warn("Invalid donate purchase. playerId={}, productId={}", simulatorPlayer.getId(), purchaseData.id(), e);
+            return rejectPurchase(simulatorPlayer, SimulatorI18n.DONATE_UNAVAILABLE);
+        }
+
+        UUID playerId = simulatorPlayer.getId();
+        PurchaseStatus status = reserveProducts(simulatorPlayer, plan);
+        if (!status.allow()) {
+            return rejectPurchase(simulatorPlayer, status.errorMessage());
+        }
+
+        try {
+            Player player = simulatorPlayer.getPlayer();
+            if (!SimulatorPlugin.PROFILE.equals("prod") || player.hasPermission("simulator.donate.free-donate")) {
+                grantPurchase(simulatorPlayer, plan);
+                releaseProducts(playerId, plan);
+                return CompletableFuture.completedFuture(BYPASS_RESULT);
+            }
+
+            double discount = getDiscount(simulatorPlayer);
+            return invoiceService.bill(playerId, purchaseData.invoice())
+                    .handleAsync((result, error) -> {
+                        try {
+                            if (error != null) {
+                                NotificationService.fail(simulatorPlayer, SimulatorI18n.DONATE_PURCHASE_UNEXPECTED_ERROR);
+                                log.error("Donate payment failed. playerId={}, purchaseData={}", playerId, purchaseData, error);
+                                return createInvoiceResult(SimulatorI18n.of(SimulatorI18n.DONATE_PURCHASE_UNEXPECTED_ERROR));
+                            }
+                            if (result.isSuccess()) {
+                                try {
+                                    grantPurchase(simulatorPlayer, plan);
+                                } catch (RuntimeException grantError) {
+                                    log.error("Failed to grant paid donate purchase. playerId={}, purchaseData={}",
+                                            playerId, purchaseData, grantError);
+                                    saveTransaction(playerId, purchaseData, discount, result, grantError);
+                                    NotificationService.fail(simulatorPlayer, SimulatorI18n.DONATE_GRANT_FAILED);
+                                    return createInvoiceResult(SimulatorI18n.of(SimulatorI18n.DONATE_GRANT_FAILED));
+                                }
+                                saveTransaction(playerId, purchaseData, discount, result, null);
+                            } else {
+                                NotificationService.fail(simulatorPlayer, SimulatorI18n.DONATE_PURCHASE_FAILED, result.getErrorMessage());
+                                log.warn("Donate purchase declined. playerId={}, purchaseData={}, result={}", playerId, purchaseData, result);
+                            }
+                            return result;
+                        } finally {
+                            releaseProducts(playerId, plan);
+                        }
+                    }, MinecraftServer.SERVER::postToMainThread);
+        } catch (RuntimeException e) {
+            releaseProducts(playerId, plan);
+            throw e;
+        }
+    }
+
+    private CompletableFuture<InvoiceResult> rejectPurchase(SimulatorPlayer player, String reason) {
+        String error = reason == null ? SimulatorI18n.of(SimulatorI18n.DONATE_UNAVAILABLE) : reason;
+        NotificationService.fail(player, SimulatorI18n.DONATE_PURCHASE_FAILED, error);
+        return CompletableFuture.completedFuture(createInvoiceResult(error));
+    }
+
+    private synchronized PurchaseStatus reserveProducts(SimulatorPlayer player, List<PurchaseLine> plan) {
+        Set<String> pending = pendingProducts.getOrDefault(player.getId(), Set.of());
+        if (plan.stream().anyMatch(line -> pending.contains(line.data().id()))) {
+            return PurchaseStatus.denied(SimulatorI18n.DONATE_UNAVAILABLE);
+        }
+
+        PurchaseStatus status = validatePlan(player, plan);
+        if (status.allow()) {
+            Set<String> products = pendingProducts.computeIfAbsent(player.getId(), ignored -> new HashSet<>());
+            plan.forEach(line -> products.add(line.data().id()));
+        }
+        return status;
+    }
+
+    private synchronized void releaseProducts(UUID playerId, List<PurchaseLine> plan) {
+        Set<String> products = pendingProducts.get(playerId);
+        if (products == null) {
+            return;
+        }
+        plan.forEach(line -> products.remove(line.data().id()));
+        if (products.isEmpty()) {
+            pendingProducts.remove(playerId);
+        }
     }
 
     @SuppressWarnings({"rawtypes", "unchecked"})
-    public CompletableFuture<InvoiceResult> proceedPurchase(SimulatorPlayer simulatorPlayer,
-                                                            PurchaseData<?> purchaseData) {
-        if (isLimitReached(simulatorPlayer, purchaseData.id())) {
-            return CompletableFuture.completedFuture(createInvoiceResult(SimulatorI18n.of(SimulatorI18n.DONATE_LIMIT_REACHED)));
+    private PurchaseStatus validatePlan(SimulatorPlayer player, List<PurchaseLine> plan) {
+        for (PurchaseLine line : plan) {
+            PurchaseStatus status = ((DonateProcessor) line.processor()).canPurchase(player, line.data());
+            if (!status.allow()) {
+                return status;
+            }
+
+            int limit = requireProduct(line.data().id()).getLimit();
+            int bought = player.getPurchasedDonate().getOrDefault(line.data().id(), 0);
+            if (limit > 0 && (long) bought + line.data().count() > limit) {
+                return PurchaseStatus.denied(SimulatorI18n.DONATE_LIMIT_REACHED);
+            }
         }
+        return PurchaseStatus.allowed();
+    }
 
-        DonateProcessor processor = getDonateProcessor(simulatorPlayer, purchaseData);
-        PurchaseStatus purchaseStatus = processor.canPurchase(simulatorPlayer, purchaseData);
-        if (!purchaseStatus.allow()) {
-            String errorMessage = purchaseStatus.errorMessage() != null
-                    ? purchaseStatus.errorMessage()
-                    : SimulatorI18n.of(SimulatorI18n.DONATE_UNAVAILABLE);
-            NotificationService.fail(simulatorPlayer, SimulatorI18n.DONATE_PURCHASE_FAILED, errorMessage);
-            log.warn("Donate purchase denied. playerId={}, purchaseData={}, errorMessage={}",
-                    simulatorPlayer.getId(), purchaseData, errorMessage);
-            return CompletableFuture.completedFuture(createInvoiceResult(errorMessage));
+    private List<PurchaseLine> planPurchase(SimulatorPlayer player, PurchaseData<?> root) {
+        requireProduct(root.id()).getPrice(root.count());
+        return planGrant(player, root);
+    }
+
+    private List<PurchaseLine> planGrant(SimulatorPlayer player, PurchaseData<?> root) {
+        Map<String, PurchaseLine> plan = new LinkedHashMap<>();
+        expandPurchase(player, root, plan, new HashSet<>());
+        return List.copyOf(plan.values());
+    }
+
+    private void expandPurchase(SimulatorPlayer player, PurchaseData<?> data, Map<String, PurchaseLine> plan,
+                                Set<String> ancestors) {
+        if (data.count() <= 0 || !ancestors.add(data.id())) {
+            throw new IllegalArgumentException("Invalid donate bundle entry: " + data.id());
         }
+        requireProduct(data.id());
+        DonateProcessor<?, ?> processor = getDonateProcessor(player, data);
+        PurchaseLine existing = plan.get(data.id());
+        PurchaseData<?> combined = existing == null ? data : new PurchaseData<>(data.id(),
+                Math.addExact(existing.data().count(), data.count()), data.invoice(), data.data());
+        plan.put(data.id(), new PurchaseLine(combined, processor));
 
-        if (!SimulatorPlugin.PROFILE.equals("prod")) {
-            processPurchase(simulatorPlayer, purchaseData);
-            return CompletableFuture.completedFuture(BYPASS_RESULT);
+        if (processor instanceof BundleDonateProcessor bundle) {
+            bundle.products(data.id()).forEach((id, count) -> expandPurchase(player,
+                    new PurchaseData<>(id, Math.multiplyExact(data.count(), count), null), plan, ancestors));
         }
+        ancestors.remove(data.id());
+    }
 
-        Player player = simulatorPlayer.getPlayer();
-        if (player.hasPermission("simulator.donate.free-donate")) {
-            processPurchase(simulatorPlayer, purchaseData);
-            return CompletableFuture.completedFuture(BYPASS_RESULT);
-        }
-
-        String progressId = getProgressId(simulatorPlayer, purchaseData);
-        purchaseInProgress.put(progressId, purchaseData);
-
-        UUID playerId = simulatorPlayer.getId();
-        double discount = getDiscount(simulatorPlayer);
-        return invoiceService.bill(playerId, purchaseData.invoice())
-                .whenCompleteAsync((result, e) -> {
-                    if (e != null) {
-                        purchaseInProgress.invalidate(progressId);
-                        NotificationService.fail(simulatorPlayer, SimulatorI18n.DONATE_PURCHASE_UNEXPECTED_ERROR);
-                        log.error("Failed to proceed donate purchase. PlayerId={}, purchaseData={}", playerId, purchaseData, e);
-                        return;
-                    }
-
-                    if (result.isSuccess()) {
-                        try {
-                            processPurchase(simulatorPlayer, purchaseData);
-                        } catch (RuntimeException processException) {
-                            log.error("Failed to grant paid donate purchase. playerId={}, purchaseData={}",
-                                    playerId, purchaseData, processException);
-                            saveTransaction(playerId, purchaseData, discount, result, processException);
-                            throw processException;
-                        }
-                        saveTransaction(playerId, purchaseData, discount, result, null);
-                    } else {
-                        purchaseInProgress.invalidate(progressId);
-                        String errorMessage = result.getErrorMessage();
-                        NotificationService.fail(simulatorPlayer, SimulatorI18n.DONATE_PURCHASE_FAILED, errorMessage);
-                        log.warn("Donate purchase declined. playerId={}, purchaseData={}, result={}", playerId, purchaseData, result);
-                    }
-                }, MinecraftServer.SERVER::postToMainThread);
+    private record PurchaseLine(PurchaseData<?> data, DonateProcessor<?, ?> processor) {
     }
 
     private void saveTransaction(UUID playerId,
@@ -315,28 +456,47 @@ public class DonateService {
         transactionService.save(transaction);
     }
 
-    @SuppressWarnings({"rawtypes", "unchecked"})
-    public void processPurchase(SimulatorPlayer simulatorPlayer, PurchaseData purchaseData) {
-        log.info("Processing purchase. playerId={}, purchaseData={}", simulatorPlayer.getId(), purchaseData);
-
-        String progressId = getProgressId(simulatorPlayer, purchaseData);
-
-        DonateProcessor processor;
-        try {
-            processor = getDonateProcessor(simulatorPlayer, purchaseData);
-        } catch (Exception e) {
-            purchaseInProgress.invalidate(progressId);
-            NotificationService.fail(simulatorPlayer, SimulatorI18n.DONATE_GRANT_FAILED);
-            throw e;
+    /**
+     * Grants a configured product without billing, a transaction record or a purchase notification.
+     * The grant observes the same ownership rules and product reservations as paid purchases.
+     */
+    public boolean grant(SimulatorPlayer player, String id, int count) {
+        var data = new PurchaseData<>(id, count, null);
+        List<PurchaseLine> plan = planGrant(player, data);
+        PurchaseStatus status = reserveProducts(player, plan);
+        if (!status.allow()) {
+            log.info("Donate grant skipped. playerId={}, id={}, reason={}", player.getId(), id, status.errorMessage());
+            return false;
         }
 
-        simulatorPlayer.getPurchasedDonate().merge(purchaseData.id(), purchaseData.count(), Integer::sum);
-        processor.process(simulatorPlayer, purchaseData);
-
-        purchaseInProgress.invalidate(progressId);
-
-        NotificationService.success(simulatorPlayer, SimulatorI18n.DONATE_PURCHASE_SUCCESS);
-        log.info("Succeed purchase. playerId={}, purchaseData={}", simulatorPlayer.getId(), purchaseData);
+        try {
+            applyPurchase(player, plan);
+            log.info("Granted donate. playerId={}, id={}, count={}", player.getId(), id, count);
+            return true;
+        } finally {
+            releaseProducts(player.getId(), plan);
+        }
     }
 
+    /** Grants a purchase whose payment has already been handled by the caller. */
+    public void processPurchase(SimulatorPlayer player, PurchaseData<?> purchaseData) {
+        grantPurchase(player, planPurchase(player, purchaseData));
+    }
+
+    private void grantPurchase(SimulatorPlayer player, List<PurchaseLine> plan) {
+        applyPurchase(player, plan);
+        NotificationService.success(player, SimulatorI18n.DONATE_PURCHASE_SUCCESS);
+        log.info("Succeed purchase. playerId={}, purchaseData={}", player.getId(), plan.getFirst().data());
+    }
+
+    @SuppressWarnings({"rawtypes", "unchecked"})
+    private void applyPurchase(SimulatorPlayer player, List<PurchaseLine> plan) {
+        for (PurchaseLine line : plan) {
+            PurchaseData<?> data = line.data();
+            player.getPurchasedDonate().merge(data.id(), data.count(), Integer::sum);
+            if (!(line.processor() instanceof BundleDonateProcessor)) {
+                ((DonateProcessor) line.processor()).process(player, data);
+            }
+        }
+    }
 }

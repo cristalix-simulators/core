@@ -10,8 +10,10 @@ import java.util.stream.Collectors;
 public class PerkService {
 
     private final Set<PerkProvider<?>> perkProviders = new HashSet<>();
+    private final GameObjectService gameObjectService;
 
     public PerkService(GameObjectService gameObjectService) {
+        this.gameObjectService = gameObjectService;
         registerPerkProvider(simulatorPlayer ->
                 simulatorPlayer.getPurchasedDonate().keySet().stream()
                         .map(gameObjectService::getDefinition)
@@ -34,6 +36,32 @@ public class PerkService {
 
     public void registerPerkProvider(PerkProvider<?> perkProvider) {
         perkProviders.add(perkProvider);
+    }
+
+    /**
+     * Unlocks a perk for the player without a purchase.
+     *
+     * <p>The unlock is stored where a bought perk is stored, so {@link #initializePerks} rebuilds it
+     * on every join and nothing else has to know it was not bought. Idempotent: the unlock is kept
+     * once, and a repeated call changes nothing.
+     *
+     * @return {@code true} if the perk was newly unlocked, {@code false} if the player already had it
+     * or the name is not a configured perk
+     */
+    public boolean grant(SimulatorPlayer simulatorPlayer, String perkName) {
+        boolean isPerk = gameObjectService.getDefinition(perkName)
+                .filter(definition -> definition.getClass() == PerkDefinition.class)
+                .isPresent();
+        if (!isPerk) {
+            return false;
+        }
+        if (simulatorPlayer.getPurchasedDonate().putIfAbsent(perkName, 1) != null) {
+            return false;
+        }
+
+        initializePerks(simulatorPlayer);
+        simulatorPlayer.invalidateStatCache();
+        return true;
     }
 
     @SuppressWarnings({"unchecked"})

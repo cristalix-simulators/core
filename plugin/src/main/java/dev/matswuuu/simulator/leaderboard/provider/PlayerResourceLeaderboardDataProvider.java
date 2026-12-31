@@ -174,7 +174,9 @@ public class PlayerResourceLeaderboardDataProvider implements LeaderboardDataPro
 
         IDocument query = database.createDocument().exists(SECTION_PATH, true);
 
-        return database.find(playerDataService.getCollectionName(), query)
+        // Every holder of any item is read, so only the section the columns are read from is fetched:
+        // the rest of a player document is far larger than the resources this pass renders.
+        return PlayerDocumentQuery.find(database, playerDataService.getCollectionName(), query, List.of(SECTION_PATH))
                 .thenApply(rows -> {
                     List<PlayerDocumentValues.RankedRow> ranked = new ArrayList<>(rows.size());
                     for (IDocument row : rows) {

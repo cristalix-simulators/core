@@ -50,6 +50,7 @@ import dev.matswuuu.simulator.donate.DonateService;
 import dev.matswuuu.simulator.donate.DonateTransactionService;
 import dev.matswuuu.simulator.donate.RezonitDonateProcessor;
 import dev.matswuuu.simulator.donate.SimulatorBalanceProvider;
+import dev.matswuuu.simulator.donate.customizer.BundleDiscountDonateCustomizer;
 import dev.matswuuu.simulator.donate.customizer.DiscountDonateCustomizer;
 import dev.matswuuu.simulator.donate.customizer.SimulatorDonateCustomizer;
 import dev.matswuuu.simulator.donate.command.GiveFakeBalanceCommand;
@@ -156,7 +157,9 @@ import dev.matswuuu.simulator.player.listener.ModLoadedEventListener;
 import dev.matswuuu.simulator.player.listener.PlayerDataLoadEventListener;
 import dev.matswuuu.simulator.player.listener.PlayerJoinEventListener;
 import dev.matswuuu.simulator.rebirth.talent.ResetRebirthTalentTreeDonateProcessor;
+import dev.matswuuu.simulator.number.BigNumber;
 import dev.matswuuu.simulator.requirement.RequirementService;
+import dev.matswuuu.simulator.requirement.config.CollectResourceRequirement;
 import dev.matswuuu.simulator.requirement.config.world.GoToPointRequirement;
 import dev.matswuuu.simulator.guide.GuideRequirementDelegateListener;
 import dev.matswuuu.simulator.requirement.handler.CompleteQuestRequirementHandler;
@@ -167,6 +170,7 @@ import dev.matswuuu.simulator.requirement.handler.UseItemRequirementHandler;
 import dev.matswuuu.simulator.requirement.handler.rebirth.RebirthRequirementHandler;
 import dev.matswuuu.simulator.requirement.handler.rebirth.RebornRequirementHandler;
 import dev.matswuuu.simulator.requirement.handler.ResourceRequirementHandler;
+import dev.matswuuu.simulator.requirement.handler.CollectResourceRequirementHandler;
 import dev.matswuuu.simulator.requirement.handler.world.TeleportToWorldRequirementHandler;
 import dev.matswuuu.simulator.requirement.handler.world.WorldRequirementHandler;
 import dev.matswuuu.simulator.requirement.listener.*;
@@ -217,6 +221,8 @@ import dev.matswuuu.simulator.tutorial.hint.resolver.EntityHintTargetResolver;
 import dev.matswuuu.simulator.tutorial.hint.resolver.LocationHintTargetResolver;
 import dev.matswuuu.simulator.tutorial.listener.PlayerFlexibleNpcInteractTutorialEventListener;
 import dev.matswuuu.simulator.reward.RewardService;
+import dev.matswuuu.simulator.reward.handler.player.DonateRewardHandler;
+import dev.matswuuu.simulator.reward.handler.player.PerkRewardHandler;
 import dev.matswuuu.simulator.reward.handler.player.GameObjectRewardHandler;
 import dev.matswuuu.simulator.reward.handler.player.StatRewardHandler;
 import dev.matswuuu.simulator.vip.VipService;
@@ -411,7 +417,7 @@ public abstract class SimulatorModule<T extends ConfigModule> extends AbstractMo
 
         pluginManager.registerEvents(zoneIntersectionService, plugin);
         pluginManager.registerEvents(new PlayerDataLoadEventListener(
-                playerFactory, playerInitializer, objectMapper), plugin);
+                playerFactory, playerInitializer, objectMapper, this::onResourceGain), plugin);
         pluginManager.registerEvents(new PlayerJoinEventListener(playerInitializer, ITabService.get(), requirementService), plugin);
         pluginManager.registerEvents(new PlayerVisibilityListener(visibilityService), plugin);
         pluginManager.registerEvents(new ModLoadedEventListener(playerInitializer, messageHandler), plugin);
@@ -448,6 +454,13 @@ public abstract class SimulatorModule<T extends ConfigModule> extends AbstractMo
         pluginManager.registerEvents(new PlayerFlexibleNpcInteractTutorialEventListener(menuManager.getTutorialMenu()), plugin);
     }
 
+    private void onResourceGain(SimulatorPlayer player, String resourceName, BigNumber amount) {
+        requirementService.callListeners(player, CollectResourceRequirement.class,
+                new RequirementListener.Context(Map.of(
+                        CollectResourceRequirement.RESOURCE_NAME, resourceName,
+                        CollectResourceRequirement.AMOUNT, amount)));
+    }
+
     @Override
     protected void registerMessageListeners() {
         messageService.registerListener(new RequestLoadItemsOtherPayloadListener(inventoryMenu));
@@ -466,7 +479,7 @@ public abstract class SimulatorModule<T extends ConfigModule> extends AbstractMo
         messageService.registerListener(new BanLootBoxRewardPayloadListener(lootBoxService));
         messageService.registerListener(new PlayerRebornPayloadListener(rebirthService));
         messageService.registerListener(new OpenRebirthTalentTreeListener(talentService));
-        messageService.registerListener(new AwakeningItemsRequestListener(messageService));
+        messageService.registerListener(new AwakeningItemsRequestListener(awakeningService, messageService));
         messageService.registerListener(new AwakeningPurchaseListener(awakeningService, playerService));
         messageService.registerListener(new PlayerSettingsRequestListener(messageService));
         messageService.registerListener(new RequestWorldDataPayloadListener(worldService, requirementService, messageService, configModule.getWorldConfig()));
@@ -626,7 +639,7 @@ public abstract class SimulatorModule<T extends ConfigModule> extends AbstractMo
         IPlayerStatisticService statisticService = new MongoPlayerStatisticService(playerDataService);
         coreApi.registerService(IPlayerStatisticService.class, statisticService);
 
-        this.leaderboardService = new LeaderboardService(configModule.getLeaderboardConfig());
+        this.leaderboardService = new LeaderboardService(configModule.getLeaderboardConfig(), executor);
         leaderboardService.registerDataProvider(new PlayerStatisticsLeaderboardDataProvider(statisticService));
         leaderboardService.registerDataProvider(new PlayerDisplayNameLeaderboardDataProvider(permissionService));
         leaderboardService.registerDataProvider(new PlayerLeaderboardDataProvider(playerDataService));
@@ -655,6 +668,7 @@ public abstract class SimulatorModule<T extends ConfigModule> extends AbstractMo
         statService.registerEnrichingProvider(rankBonusStats);
         configModule.getRankConfig().onReload(config -> rankBonusStats.getStats().forEach(statService::enrich));
         this.gameObjectService = new GameObjectService();
+        this.menuService = new MenuService(messageService);
 
         this.awakeningService = new AwakeningService(visualObjectService, requirementService, menuService, plugin, configModule.getAwakeningConfig());
 
@@ -721,6 +735,9 @@ public abstract class SimulatorModule<T extends ConfigModule> extends AbstractMo
                 configModule.getGuideConfig().get().getStages()));
 
         this.questRequirementDelegateListener = new QuestRequirementDelegateListener();
+        var collectResourceListener = new CollectResourceRequirementListener(requirementService);
+        collectResourceListener.addDelegate(questRequirementDelegateListener);
+        requirementService.registerListener(collectResourceListener);
         this.battlePassService = new BattlePassService(configModule.getBattlePassConfig(), socketClient, playerDataService, requirementService);
         this.battlePassRequirementDelegateListener = new BattlePassRequirementDelegateListener();
         this.guideRequirementDelegateListener = new GuideRequirementDelegateListener(guideService);
@@ -812,6 +829,8 @@ public abstract class SimulatorModule<T extends ConfigModule> extends AbstractMo
 
         rewardService.registerHandler(new StatRewardHandler(statService));
         rewardService.registerHandler(new GameObjectRewardHandler(gameObjectService, playerService, hudService));
+        rewardService.registerHandler(new DonateRewardHandler(donateService, gameObjectService));
+        rewardService.registerHandler(new PerkRewardHandler(perkService, gameObjectService, hudService));
 
         this.talentService = new TalentService(
                 configModule.getWadaConfigModule().getTalentManagerCustomizer(),
@@ -820,7 +839,6 @@ public abstract class SimulatorModule<T extends ConfigModule> extends AbstractMo
         );
 
         this.worldDisplayManager = new WorldDisplayManager(visualObjectService, worldService, configModule.getWorldDisplayConfig());
-        this.menuService = new MenuService(messageService);
         this.shopService = new ShopService(
                 gameObjectService,
                 playerService,
@@ -881,7 +899,7 @@ public abstract class SimulatorModule<T extends ConfigModule> extends AbstractMo
                     OpenStatStatisticsService.TICK_INTERVAL_TICKS, OpenStatStatisticsService.TICK_INTERVAL_TICKS);
         }
 
-        donateService.registerProcessor(new BundleDonateProcessor(donateService, configModule.getDonateConfig()));
+        donateService.registerProcessor(new BundleDonateProcessor(configModule.getDonateConfig()));
         donateService.registerProcessor(new LootBoxDonateProcessor(lootBoxService, perkService));
         donateService.registerProcessor(new PetDonateProcessor(perkService));
         donateService.registerProcessor(new RezonitDonateProcessor(playerService));
@@ -945,6 +963,9 @@ public abstract class SimulatorModule<T extends ConfigModule> extends AbstractMo
         requirementService.registerHandler(goToPointRequirementHandler);
         requirementService.registerHandler(talkWithNpcRequirementHandler);
         requirementService.registerHandler(new ResourceRequirementHandler(gameObjectService));
+        requirementService.registerHandler(new CollectResourceRequirementHandler(gameObjectService) {{
+            addDelegate(QuestRequirementContext.HANDLER);
+        }});
         requirementService.registerHandler(new RebirthRequirementHandler());
         requirementService.registerHandler(new WorldRequirementHandler(worldService));
         requirementService.registerHandler(new RebornRequirementHandler(){{
@@ -1069,6 +1090,7 @@ public abstract class SimulatorModule<T extends ConfigModule> extends AbstractMo
         IDonateMenuModule donateMenu = WadaAddons.get().getMenuManager().getDonateMenu();
         donateMenu.setBalanceProvider(new SimulatorBalanceProvider(donateService, invoiceService));
         donateCustomizer.addCustomizer(new DiscountDonateCustomizer(donateService));
+        donateCustomizer.addCustomizer(new BundleDiscountDonateCustomizer(donateService));
         donateMenu.setDonateCustomizer(donateCustomizer);
 
         shopService.init(configModule.getShopConfig().get());

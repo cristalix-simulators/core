@@ -46,7 +46,7 @@ public class EventApp extends BaseServiceApp {
         MongoClient mongoClient = initMongo(mongoConfig);
         MongoDatabase database = initDatabase(mongoClient, mongoConfig);
 
-        new QueueService(socketClient, realmService, multiArenaService, transferService);
+        new QueueService(socketClient, realmService, multiArenaService, transferService, eventConfig);
         new EventRewardService(socketClient, database);
 
         this.schedulerService = new EventSchedulerService(socketClient, eventConfig);

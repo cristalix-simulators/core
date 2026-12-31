@@ -40,6 +40,8 @@ public class WorldHintData extends HintData {
      */
     @SerializedName("rotation")
     private double[] rotation = {0, 0, 0};
+    @SerializedName("textSide")
+    private WorldHintTextSide textSide = WorldHintTextSide.RIGHT;
     @SerializedName("showPathArrow")
     private boolean showPathArrow;
     @SerializedName("showMarker")

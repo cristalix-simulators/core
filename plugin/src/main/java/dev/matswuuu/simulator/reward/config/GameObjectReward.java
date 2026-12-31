@@ -21,13 +21,24 @@ public class GameObjectReward extends Reward {
      * that many.
      */
     @NotNull
-    private BigNumberRange quantity;
+    private BigNumberRange quantity = new BigNumberRange();
+    /**
+     * A part of what the player has of the same object, in percent, given instead of {@link #quantity} when it is
+     * above 0. For example 10 gives a tenth of the balance of the player, rounded to a whole number.
+     */
+    @DecimalMin("0")
+    @DecimalMax("100")
+    private double percent = 0;
     /**
      * The chance the reward is given at all.
      */
     @DecimalMin("0")
     @DecimalMax("1")
     private double probability = 1;
+
+    public boolean isPercent() {
+        return percent > 0;
+    }
 
     @Override
     public boolean isAncestorTo(Reward reward) {

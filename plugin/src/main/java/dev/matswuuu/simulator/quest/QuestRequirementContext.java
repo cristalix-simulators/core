@@ -24,8 +24,7 @@ public class QuestRequirementContext extends PlayerRequirementContext {
                 return BigNumber.ZERO;
             }
 
-            return quest.getRequirementsProgress()
-                    .getOrDefault(requirement.getId(), BigNumber.ZERO);
+            return quest.getRequirementsProgress().getOrDefault(requirement.getId(), BigNumber.ZERO);
         }
 
     };

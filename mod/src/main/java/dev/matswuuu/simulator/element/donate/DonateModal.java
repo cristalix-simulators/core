@@ -199,6 +199,12 @@ public class DonateModal extends AbstractModal {
                         return;
                     }
 
+                    if (response.getUnavailableReason() != null) {
+                        closeInstant();
+                        ((AbstractMenu) getScreen()).raiseError(response.getUnavailableReason());
+                        return;
+                    }
+
                     setData(
                             response.getDisplayName(),
                             response.getPrice(),

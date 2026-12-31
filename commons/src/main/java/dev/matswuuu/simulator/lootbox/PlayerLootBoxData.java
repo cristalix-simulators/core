@@ -5,6 +5,7 @@ import dev.matswuuu.simulator.lootbox.option.SpeedRollOption;
 import dev.matswuuu.simulator.number.BigNumber;
 import lombok.Data;
 
+import java.util.List;
 import java.util.Set;
 
 @Data
@@ -22,5 +23,11 @@ public class PlayerLootBoxData {
     private BigNumber balance;
     @SerializedName("discount")
     private double discount;
+    @SerializedName("keys")
+    private BigNumber keys;
+    @SerializedName("keyEmoji")
+    private String keyEmoji;
+    @SerializedName("headerBalances")
+    private List<LootBoxHeaderBalance> headerBalances;
 
 }

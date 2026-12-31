@@ -71,7 +71,7 @@ public abstract class ArenaModule<
             return event.getAction() != Action.RIGHT_CLICK_BLOCK
                     || !(block.getState() instanceof InventoryHolder);
         });
-        context.subscribe(new PlayerJoinEventListener(arena.getEventMetadata(), playerInitializer));
+        context.subscribe(new PlayerJoinEventListener(arena.getEventMetadata(), playerInitializer, lifecycleService));
         context.subscribe(new ModLoadedEventListener(playerInitializer));
     }
 

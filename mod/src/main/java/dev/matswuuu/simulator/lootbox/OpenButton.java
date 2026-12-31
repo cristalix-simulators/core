@@ -18,6 +18,7 @@ public class OpenButton extends Button {
         registerEvent(ButtonLeftActionEvent.class, event -> {
             if (menu.isUnboxing()) return;
 
+            menu.setWithKey(false);
             LootBox lootBox = menu.getLootBox();
             if (lootBox.isDonate()) {
                 DonateModal donateModal = menu.getDonateModal();

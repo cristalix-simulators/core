@@ -8,6 +8,7 @@ import dev.matswuuu.simulator.game.GameObjectDefinitionMixin;
 import dev.matswuuu.simulator.game.GameObjectMixin;
 import dev.matswuuu.simulator.game.aura.persistent.AuraDocument;
 import dev.matswuuu.simulator.game.pet.persistent.PetDocument;
+import dev.matswuuu.simulator.lootbox.LootBoxItemDefinition;
 import dev.matswuuu.simulator.pet.Pet;
 import dev.matswuuu.simulator.pet.PetDefinition;
 import dev.matswuuu.simulator.stat.FlatStat;
@@ -50,6 +51,7 @@ public final class GameObjectMapper {
 
                 new NamedType(AuraDefinition.class, Aura.TYPE),
                 new NamedType(PetDefinition.class, Pet.TYPE),
+                new NamedType(LootBoxItemDefinition.class, LootBoxItemDefinition.TYPE),
 
                 new NamedType(FlatStatDocument.class, FlatStat.TYPE),
                 new NamedType(PercentStatDocument.class, PercentStat.TYPE),

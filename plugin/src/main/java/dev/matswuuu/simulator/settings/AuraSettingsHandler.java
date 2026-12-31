@@ -41,6 +41,9 @@ public class AuraSettingsHandler implements UpdateSettingsHandler<SimulatorPlaye
         if (simulatorPlayer == null) {
             return true;
         }
+        if (simulatorPlayer.isWorldEffectsSuppressed()) {
+            return false;
+        }
 
         SimulatorPlayerSettings settings = simulatorPlayer.getSettings();
         if (settings == null || settings.getAuras() == null) {

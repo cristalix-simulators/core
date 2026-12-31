@@ -12,6 +12,7 @@ public class GuideMenuManager implements Bean {
 
     @Getter
     private final GuideMenu menu = new GuideMenu();
+    @Getter
     private final GuideHud guideHud = new GuideHud();
 
     @Override

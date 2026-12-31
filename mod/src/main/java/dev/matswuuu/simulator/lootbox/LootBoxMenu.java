@@ -10,16 +10,19 @@ import dev.matswuuu.simulator.lootbox.option.LootBoxOption;
 import dev.matswuuu.simulator.lootbox.option.MultipleOpenOption;
 import dev.matswuuu.simulator.lootbox.option.SpeedRollOption;
 import dev.matswuuu.simulator.lootbox.payload.RollLootBoxPayload;
+import dev.matswuuu.simulator.number.BigNumber;
 import dev.matswuuu.simulator.rare.HasRarityDefinition;
 import dev.matswuuu.simulator.tutorial.TutorialSequence;
 import dev.matswuuu.simulator.tutorial.hint.UIHintElement;
 import gg.cristalix.enginex.color.Color;
 import gg.cristalix.enginex.element.Text;
 import gg.cristalix.enginex.element.carved.CarvedRectangle;
+import gg.cristalix.enginex.element.layout.type.HorizontalLayout;
 import gg.cristalix.enginex.element.layout.type.VerticalLayout;
 import gg.cristalix.enginex.math.Relative;
 import gg.cristalix.enginex.math.V3;
 import lombok.Getter;
+import lombok.Setter;
 
 import java.util.Collection;
 import java.util.List;
@@ -41,6 +44,11 @@ public class LootBoxMenu extends AbstractMenu {
     private RollControllerElement controllerElement;
     private SettingsElement settingsElement;
     private OpenButton openButton;
+    private KeyOpenButton keyOpenButton;
+    /**
+     * The ways to open the box side by side.
+     */
+    private HorizontalLayout openButtons;
     private RewardPreviewLayout rewardPreviewLayout;
     private UIHintElement rewardPreviewTutorial;
     private CarvedRectangle footer;
@@ -52,6 +60,11 @@ public class LootBoxMenu extends AbstractMenu {
 
     @Getter
     private boolean unboxing;
+    /**
+     * Whether the running opening is paid with keys.
+     */
+    @Setter
+    private boolean withKey;
 
     public LootBoxMenu() {
         this.donateModal = new DonateModal();
@@ -76,10 +89,24 @@ public class LootBoxMenu extends AbstractMenu {
 
         infoSequence.clearHints();
 
+        this.openButton = null;
+        this.keyOpenButton = null;
+
         this.controllerElement = new RollControllerElement(this);
         this.settingsElement = new SettingsElement(this);
         this.openButton = new OpenButton(this);
-        openButton.setSizeX(settingsElement.getSizeX());
+        this.openButtons = new HorizontalLayout()
+                .setSpacing(SettingsElement.SPACING)
+                .addChild(openButton);
+        if (lootBox.getKeyCurrency() == null) {
+            openButton.setSizeX(settingsElement.getSizeX());
+        } else {
+            this.keyOpenButton = new KeyOpenButton(this);
+            double width = (settingsElement.getSizeX() - SettingsElement.SPACING) / 2;
+            openButton.setSizeX(width);
+            keyOpenButton.setSizeX(width);
+            openButtons.addChild(keyOpenButton);
+        }
         this.rewardPreviewLayout = new RewardPreviewLayout(this);
 
         Text footerText = new Text(SimulatorI18n.of(SimulatorI18n.LOOTBOX_LOCK))
@@ -96,7 +123,7 @@ public class LootBoxMenu extends AbstractMenu {
         infoSequence.addHint(0, rewardPreviewTutorial);
 
         dynamicContent.clearChildren();
-        dynamicContent.addChild(controllerElement, settingsElement, openButton, rewardPreviewTutorial, footer);
+        dynamicContent.addChild(controllerElement, settingsElement, openButtons, rewardPreviewTutorial, footer);
 
         setHeader(lootBox.getSettings().getTitle());
         open();
@@ -117,18 +144,25 @@ public class LootBoxMenu extends AbstractMenu {
             boolean single = selectedCount == 1;
             settingsElement.setActiveInstant(false);
             settingsElement.setEnabled(single);
-            openButton.setEnabled(single);
-            openButton.setActiveInstant(false);
+            openButtons.setEnabled(single);
+            setButtonsActive(false);
             rewardPreviewTutorial.setEnabled(single);
             footer.setEnabled(single);
         } else {
             controllerElement.setEnabledRolls(1);
             settingsElement.setActiveInstant(true);
             settingsElement.setEnabled(true);
-            openButton.setEnabled(true);
-            openButton.setActiveInstant(true);
+            openButtons.setEnabled(true);
+            setButtonsActive(true);
             rewardPreviewTutorial.setEnabled(true);
             footer.setEnabled(true);
+        }
+    }
+
+    private void setButtonsActive(boolean active) {
+        openButton.setActiveInstant(active);
+        if (keyOpenButton != null) {
+            keyOpenButton.setActiveInstant(active);
         }
     }
 
@@ -138,9 +172,19 @@ public class LootBoxMenu extends AbstractMenu {
         LootBoxSettings settings = lootBox.getSettings();
         String currencyEmoji = settings.getCurrencyEmoji();
         String formattedBalance = playerData.getBalance().getFormatted();
-        balanceText.setValue(currencyEmoji + " " + formattedBalance);
+        String balance = currencyEmoji + " " + formattedBalance;
+        for (LootBoxHeaderBalance other : playerData.getHeaderBalances()) {
+            balance = other.getEmoji() + " " + other.getValue().getFormatted() + "  " + balance;
+        }
+        if (playerData.getKeys() != null) {
+            balance = playerData.getKeyEmoji() + " " + playerData.getKeys().getFormatted() + "  " + balance;
+        }
+        balanceText.setValue(balance);
 
         openButton.updateText();
+        if (keyOpenButton != null) {
+            keyOpenButton.updateText();
+        }
         controllerElement.initPreviewRewards();
     }
 
@@ -177,8 +221,8 @@ public class LootBoxMenu extends AbstractMenu {
     public void roll(List<? extends LootBoxReward> rewards) {
         boolean single = selectedCount == 1;
         settingsElement.setEnabled(single);
-        openButton.setEnabled(single);
-        openButton.setActiveInstant(false);
+        openButtons.setEnabled(single);
+        setButtonsActive(false);
         rewardPreviewTutorial.setEnabled(single);
         controllerElement.roll(rewards, selectedCount, selectedSpeed);
     }
@@ -187,7 +231,7 @@ public class LootBoxMenu extends AbstractMenu {
         setUnboxing(true);
         MessageService.get().sendAndAwait(
                 "sim:lb-roll-req",
-                new RollLootBoxPayload(lootBox.getId(), selectedCount, selectedSpeed),
+                new RollLootBoxPayload(lootBox.getId(), selectedCount, selectedSpeed, withKey),
                 "sim:lb-roll-res",
                 RollLootBoxPayload.class
         ).whenComplete((response, throwable) -> {
@@ -239,6 +283,17 @@ public class LootBoxMenu extends AbstractMenu {
 
     public boolean hasSufficientBalance() {
         return !playerData.getBalance().lessThan(lootBox.getPrice(selectedCount, playerData.getDiscount()));
+    }
+
+    public boolean hasSufficientKeys() {
+        return !playerData.getKeys().lessThan(new BigNumber(selectedCount));
+    }
+
+    /**
+     * Whether the opening can be repeated with the same payment.
+     */
+    public boolean canAffordRepeat() {
+        return withKey ? hasSufficientKeys() : hasSufficientBalance();
     }
 
     public CompletableFuture<Collection<? extends LootBoxReward>> loadRewards(int loadedCount) {

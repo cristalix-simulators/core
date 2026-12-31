@@ -3,6 +3,7 @@ package dev.matswuuu.simulator.lootbox;
 import com.fasterxml.jackson.annotation.JsonIgnore;
 import dev.matswuuu.config.wada.sound.SoundProperties;
 import dev.matswuuu.simulator.game.GameObjectDefinition;
+import dev.matswuuu.simulator.number.BigNumber;
 import lombok.Data;
 import lombok.EqualsAndHashCode;
 
@@ -15,8 +16,9 @@ public class ServerLootBoxReward extends LootBoxReward {
 
     public ServerLootBoxReward(GameObjectDefinition<?> definition,
                                double probability,
+                               BigNumber quantity,
                                SoundProperties onDropSound) {
-        super(definition, probability);
+        super(definition, probability, quantity);
         this.onDropSound = onDropSound;
     }
 

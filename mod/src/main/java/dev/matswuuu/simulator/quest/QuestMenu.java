@@ -68,6 +68,10 @@ public class QuestMenu extends AbstractCanvasMenu<Container> {
     /** Clip id behind {@link SimpleAnimation#playScale}, stopped before a direct scale write. */
     private static final String NODE_SCALE_CLIP = "simple_scale";
     private static final double FOCUS_SCALE = 1.0;
+    /** The display height above which the engine starts scaling menus up. */
+    private static final double ENGINE_BASE_HEIGHT = 1080;
+    private static final double MIN_DESIGN_WIDTH = 1280;
+    private static final double MIN_DESIGN_HEIGHT = 720;
     /**
      * How far the cursor may travel, in scaled pixels, between a node press and its release
      * before the gesture counts as a pan of the graph rather than a click on the node.
@@ -123,14 +127,8 @@ public class QuestMenu extends AbstractCanvasMenu<Container> {
         // state rather than a callback per quest.
         this.infoModal = new QuestInfoModal(manager);
 
-        // The scene is drawn full-bleed, so it wants no fit margin. The engine fits the
-        // root against its own box *plus* spacing on every side, so a design box equal to
-        // the resolution always overflows that fit box and the engine answers with a
-        // fitted-down fractional scale instead of its clean base 0.5 — and that fraction is
-        // the scale every glyph and sprite is rasterised at, so a linear-filtered resample
-        // of the font atlas and the text comes out soft. With no margin the fit is an
-        // identity, scaleGui stays 0.5, and that is the same value every other enginex menu
-        // gets, which is why their text is crisp.
+        // The scene is drawn full-bleed, so it wants no fit margin: with one, the root would
+        // always overflow the fit box and be scaled down by a fraction, which blurs the text.
         setSpacingX(0);
         setSpacingY(0);
 
@@ -205,23 +203,21 @@ public class QuestMenu extends AbstractCanvasMenu<Container> {
             getRootElement().setSize(designSize());
         }
         super.updateResize(element, modal);
+
+        // The tutorial button is fitted on its own and leaves its scale in scaleGui, which has to
+        // stay the scale of the root.
+        if (!modal && element != getRootElement()) {
+            updateResize(getRootElement(), false);
+        }
     }
 
     @Override
     public AbstractGuiScreen setSize(V3 size) {
-        // The design box is the screen, one to one, so every child sits flush at the root's
-        // top-left corner with no margin to swallow and no offset to compensate. The lever
-        // that bought that is the zero spacing in the constructor, not anything decided here:
-        // the engine derives scaleGui from the root box and the spacing alone, and it never
-        // reads a word of this method. The viewport and offset that used to live here were
-        // the old margin being paid back — dividing the engine's box by the fitted-down
-        // scaleGui and centring the result — and with the margin gone they were the design
-        // box wearing a disguise.
+        // The design box covers the whole screen, so every child sits flush at the root's
+        // top-left corner with no margin and no offset to compensate.
         //
         // The size argument is ignored on purpose: it is the box the engine fitted the root
-        // into, which is half the design box and therefore only right by accident. Deriving
-        // the box from the resolution instead is what keeps this correct on the one path
-        // that reaches it, the updateResize above.
+        // into, not the design box.
         V3 design = designSize();
         // The root keeps the design box on purpose: it is what updateResize fits against, so
         // handing it the viewport would shrink scaleGui on every resize. Nothing else may
@@ -253,28 +249,26 @@ public class QuestMenu extends AbstractCanvasMenu<Container> {
     }
 
     /**
-     * The design box: the display resolution, unsnapped. A design unit is one unit of the
-     * root's own space, which is the screen's space, and this box is exactly twice the box
-     * {@code updateResize} fits the root against — that two to one is the whole invariant,
-     * because a root running at the engine's 0.5 turns it back into the screen at 1:1.
-     * Anything else, a rounding of this box included, overflows the fit box and brings back
-     * the fitted-down fractional scale.
-     *
-     * <p>That is the same relationship a normal menu's root-local units have to the screen,
-     * and preserving it is the point: {@code Text} renders its glyphs at twice its own local
-     * size, so a font pixel spans two design units and is rasterised exactly as it is in
-     * every other menu. An odd display dimension does cost a half logical pixel at one
-     * screen edge, because the engine rounds both the centring translate and the {@code
-     * Relative.CENTER} origin offset with {@code Math.round}; that is the engine's own
-     * rounding of an odd box, it moves the whole scene together rather than resampling
-     * anything, and snapping the box to dodge it only trades it for a fractional scale.
+     * The design box: the display size divided by {@link #designScale}. It keeps the aspect of
+     * the display, so fitting the root into the screen gives exactly that scale and no margins.
      */
     private static V3 designSize() {
         ScaledResolution resolution = Enginex.getClientApi().resolution();
-        return new V3(
-                resolution.getScaledWidth_double() * resolution.getScaleFactor(),
-                resolution.getScaledHeight_double() * resolution.getScaleFactor()
-        );
+        double width = resolution.getScaledWidth_double() * resolution.getScaleFactor();
+        double height = resolution.getScaledHeight_double() * resolution.getScaleFactor();
+        double scale = designScale(width, height);
+        return new V3(width / scale, height / scale);
+    }
+
+    /**
+     * Above 1080p the menu grows with the display, as the engine does for every other menu. Below
+     * the minimum box it shrinks. In between it stays at 1, which keeps the text crisp.
+     */
+    static double designScale(double width, double height) {
+        if (height > ENGINE_BASE_HEIGHT) {
+            return height / ENGINE_BASE_HEIGHT;
+        }
+        return Math.min(1, Math.min(width / MIN_DESIGN_WIDTH, height / MIN_DESIGN_HEIGHT));
     }
 
     @Override

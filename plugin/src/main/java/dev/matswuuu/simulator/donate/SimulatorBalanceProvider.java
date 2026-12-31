@@ -7,6 +7,7 @@ import org.bukkit.Bukkit;
 import org.bukkit.entity.Player;
 import ru.cristalix.core.invoice.IInvoiceService;
 
+import java.util.HashSet;
 import java.util.Map;
 import java.util.Set;
 import java.util.UUID;
@@ -31,11 +32,19 @@ public class SimulatorBalanceProvider implements Function<UUID, CompletableFutur
         SimulatorPlayer simulatorPlayer = player.getBungeePlayer();
         Set<String> purchasedItems = simulatorPlayer.getPurchasedDonate().keySet().stream()
                 .filter(productId -> donateService.isLimitReached(simulatorPlayer, productId))
+                .collect(Collectors.toCollection(HashSet::new));
+        donateService.getConfiguredBundleIds().stream()
+                .filter(id -> donateService.isBundleFullyPurchased(simulatorPlayer, id))
+                .forEach(purchasedItems::add);
+        Set<String> unavailableItems = donateService.getConfiguredBundleIds().stream()
+                .filter(id -> !purchasedItems.contains(id))
+                .filter(id -> !donateService.getBundlePurchaseStatus(simulatorPlayer, id).allow())
                 .collect(Collectors.toSet());
         Map<String, Integer> fakeBalance = simulatorPlayer.getFakeBalance();
 
         BalanceData balanceData = new BalanceData()
-                .setPurchasedItems(purchasedItems);
+                .setPurchasedItems(purchasedItems)
+                .setUnavailableItems(unavailableItems);
 
         if (fakeBalance.isEmpty()) {
             return invoiceService.getBalanceData(playerId)

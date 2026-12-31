@@ -7,9 +7,11 @@ import dev.matswuuu.simulator.game.persistent.GameObjectDocument;
 import dev.matswuuu.simulator.player.SimulatorPlayer;
 import dev.matswuuu.simulator.player.SimulatorPlayerInventory;
 import lombok.Data;
+import lombok.extern.slf4j.Slf4j;
 
 import java.util.*;
 
+@Slf4j
 @Data
 public class PlayerInventoryDocument {
 
@@ -17,9 +19,15 @@ public class PlayerInventoryDocument {
 
     public static PlayerInventoryDocument from(SimulatorPlayerInventory inventory) {
         PlayerInventoryDocument document = new PlayerInventoryDocument();
-        inventory.getItems().entries().forEach(entry ->
-                document.getItems().computeIfAbsent(entry.getKey(), _ -> new ArrayList<>())
-                        .add(GameObjectDocument.from(entry.getValue())));
+        inventory.getItems().entries().forEach(entry -> {
+            try {
+                document.getItems()
+                        .computeIfAbsent(entry.getKey(), _ -> new ArrayList<>())
+                        .add(GameObjectDocument.from(entry.getValue()));
+            } catch (Exception e) {
+                log.error("Failed to save item. itemName={}", entry.getValue().getName());
+            }
+        });
         return document;
     }
 

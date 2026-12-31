@@ -18,6 +18,8 @@ import java.util.function.Consumer;
 
 public class ConfirmationElement extends VerticalLayout {
 
+    private static final int BUTTON_GAP = 8;
+
     private final Text text;
     private final Button confirmButton;
     private final Button cancelButton;
@@ -32,9 +34,11 @@ public class ConfirmationElement extends VerticalLayout {
         this.text = new Text();
 
         this.confirmButton = new Button()
-                .setButtonColor(AbstractMenu.SUCCESS_BUTTON);
+                .setButtonColor(AbstractMenu.SUCCESS_BUTTON)
+                .setSize(new V3(0, 38));
         this.cancelButton = new Button()
-                .setButtonColor(AbstractMenu.DANGER_BUTTON);
+                .setButtonColor(AbstractMenu.DANGER_BUTTON)
+                .setSize(new V3(0, 38));
         confirmButton.registerEvent(ButtonLeftActionEvent.class, event -> {
             confirmButton.setActive(false);
             fireEvent(new ConfirmEvent(this, true));
@@ -53,11 +57,12 @@ public class ConfirmationElement extends VerticalLayout {
         });
 
         HorizontalLayout buttonsLayout = new HorizontalLayout()
-                .setSpacing(10)
+                .setSpacing(BUTTON_GAP)
                 .addChild(confirmButton, cancelButton);
 
-        setInset(10);
-        setSpacing(10);
+        setInset(14);
+        setSpacing(14);
+        setCarveSize(4);
         setColor(AbstractMenu.BACKGROUND_COLOR);
         setOriginAndAlign(Relative.CENTER);
         addChild(text, buttonsLayout);
@@ -68,7 +73,7 @@ public class ConfirmationElement extends VerticalLayout {
 
     private void resize() {
         V3 textSize = text.getSize();
-        double buttonX = (textSize.getX() - 10) / 2;
+        double buttonX = Math.floor((textSize.getX() - BUTTON_GAP) / 4) * 2;
         confirmButton.setSizeX(buttonX);
         cancelButton.setSizeX(buttonX);
     }

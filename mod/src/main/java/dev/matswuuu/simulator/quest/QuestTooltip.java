@@ -1,6 +1,5 @@
 package dev.matswuuu.simulator.quest;
 
-import dev.matswuuu.simulator.element.CompoundDisplay;
 import dev.matswuuu.simulator.element.menu.AbstractMenu;
 import dev.matswuuu.simulator.i18n.SimulatorI18n;
 import dev.matswuuu.simulator.quest.payload.QuestMenuPayload;
@@ -101,15 +100,7 @@ public class QuestTooltip extends AbstractTooltip<VerticalLayout> {
 
         rewardsLayout.clearChildren();
         for (QuestMenuPayload.Reward reward : questData.getRewards()) {
-            CompoundDisplay displayElement = new CompoundDisplay()
-                    .setSize(new V3(48, 48))
-                    .setOriginAndAlign(Relative.CENTER)
-                    .apply(reward.getDisplay());
-            CarvedRectangle rewardElement = new CarvedRectangle()
-                    .setColor(AbstractMenu.BACKGROUND_COLOR)
-                    .setSize(new V3(64, 64))
-                    .addChild(displayElement);
-            rewardsLayout.addChild(rewardElement);
+            rewardsLayout.addChild(QuestInfoModal.rewardIcon(reward));
         }
 
         double x = Math.max(nameText.getScaledSizeX(), requirementsLayout.getSize().getX());
@@ -140,7 +131,7 @@ public class QuestTooltip extends AbstractTooltip<VerticalLayout> {
                     .append(requirement.getProgressText());
         }
         for (QuestMenuPayload.Reward reward : questData.getRewards()) {
-            builder.append(reward.getDisplay());
+            builder.append(reward.getDisplay()).append(reward.getQuantity());
         }
         return builder.toString();
     }

@@ -15,8 +15,13 @@ import net.minecraft.server.v1_12_R1.MinecraftServer;
 import org.bukkit.Bukkit;
 import org.bukkit.entity.Player;
 
+import java.time.Duration;
 import java.util.*;
 import java.util.concurrent.CompletableFuture;
+import java.util.concurrent.CompletionException;
+import java.util.concurrent.Executor;
+import java.util.concurrent.TimeUnit;
+import java.util.concurrent.TimeoutException;
 import java.util.stream.Collectors;
 
 /**
@@ -45,13 +50,45 @@ public class LeaderboardService {
     private volatile boolean leaderboardsBuilt;
 
     /**
+     * The last refresh in the queue. Every refresh is chained onto it, so only one leaderboard
+     * refresh runs at a time.
+     *
+     * <p>Refreshes are serialised because a ranking pass can be expensive. The {@code bigNumber} and
+     * {@code player_resource} passes read every matching player document, and running several of them
+     * at once stacks their results in memory. A production heap dump showed two such passes in flight
+     * together holding 82% of the heap.
+     *
+     * <p>Guarded by {@code refreshLock}, together with {@link #queuedRefreshes}.
+     */
+    private static final Duration REFRESH_TIMEOUT = Duration.ofMinutes(2);
+
+    private CompletableFuture<Void> refreshQueueTail = CompletableFuture.completedFuture(null);
+
+    /**
+     * Leaderboards that are queued or running. A leaderboard in here is not queued a second time, so
+     * the queue cannot grow without bound when a refresh takes longer than the scheduler period.
+     *
+     * <p>Identity-based because {@link Leaderboard}'s generated {@code hashCode} covers fields that
+     * change after it is built (see {@link #leaderboards}).
+     */
+    private final Set<Leaderboard> queuedRefreshes = Collections.newSetFromMap(new IdentityHashMap<>());
+    private final Object refreshLock = new Object();
+
+    /**
+     * Where each queued refresh starts. The previous refresh completes on the main thread (its board
+     * write is posted there), so without this hop the next ranking pass would begin on the main thread.
+     */
+    private final Executor refreshExecutor;
+
+    /**
      * Permission contexts are deliberately not a dependency here: the display name column is served
      * by {@link dev.matswuuu.simulator.leaderboard.provider.PlayerDisplayNameLeaderboardDataProvider},
      * which resolves them itself. Holding a second reference would let the two disagree about which
      * of them renders a name.
      */
-    public LeaderboardService(ConfigSupplier<LeaderboardConfig> leaderboardConfig) {
+    public LeaderboardService(ConfigSupplier<LeaderboardConfig> leaderboardConfig, Executor refreshExecutor) {
         this.leaderboardConfig = leaderboardConfig;
+        this.refreshExecutor = refreshExecutor;
         leaderboardConfig.onReload(this::removeLeaderboards, this::addLeaderboards);
     }
 
@@ -320,7 +357,61 @@ public class LeaderboardService {
                 });
     }
 
-    private void updateLeaderboard(Leaderboard leaderboard) {
+    /**
+     * Queues one refresh behind every refresh already queued, unless this leaderboard is already
+     * waiting or running.
+     *
+     * <p>The next refresh starts only when this one has completed, including its board write on the
+     * main thread, whether it succeeded or failed. A failure, whether thrown synchronously or completed
+     * into the future, is logged and never stops the queue.
+     *
+     * @return whether the refresh was queued
+     */
+    private boolean enqueueRefresh(Leaderboard leaderboard) {
+        synchronized (refreshLock) {
+            if (!queuedRefreshes.add(leaderboard)) {
+                return false;
+            }
+            refreshQueueTail = refreshQueueTail
+                    .thenComposeAsync(ignored -> runRefresh(leaderboard), refreshExecutor)
+                    .whenComplete((ignored, e) -> {
+                        synchronized (refreshLock) {
+                            queuedRefreshes.remove(leaderboard);
+                        }
+                    });
+            return true;
+        }
+    }
+
+    /**
+     * One refresh as a future that always completes normally, so the queue moves on after it.
+     *
+     * <p>Bounded by {@link #REFRESH_TIMEOUT}: with refreshes serialised, one that never completes (a
+     * hung query, say) would otherwise stall every leaderboard behind it for good.
+     */
+    private CompletableFuture<Void> runRefresh(Leaderboard leaderboard) {
+        try {
+            return updateLeaderboard(leaderboard)
+                    .orTimeout(REFRESH_TIMEOUT.toMillis(), TimeUnit.MILLISECONDS)
+                    .handle((ignored, e) -> {
+                        if (e instanceof TimeoutException
+                                || (e instanceof CompletionException && e.getCause() instanceof TimeoutException)) {
+                            log.error("Leaderboard refresh timed out, moving on. boardKeys={}, timeout={}",
+                                    boardKeys(leaderboard), REFRESH_TIMEOUT);
+                        }
+                        return null;
+                    });
+        } catch (RuntimeException e) {
+            log.error("Failed to update leaderboard. boardKeys={}", boardKeys(leaderboard), e);
+            return CompletableFuture.completedFuture(null);
+        }
+    }
+
+    /**
+     * Refreshes one leaderboard. The returned future completes after the boards have been written, or
+     * after the failure has been logged.
+     */
+    private CompletableFuture<?> updateLeaderboard(Leaderboard leaderboard) {
         LeaderboardColumnDefinition rankColumn = leaderboard.getColumns().stream()
                 .filter(LeaderboardColumnDefinition::isRank)
                 .findFirst()
@@ -328,7 +419,7 @@ public class LeaderboardService {
                         .formatted(boardKeys(leaderboard))));
         LeaderboardDataProvider rankProvider = dataProviders.get(rankColumn.getProvider());
 
-        rankProvider.loadEntries(leaderboard)
+        return rankProvider.loadEntries(leaderboard)
                 .thenApply(entries -> entries.stream()
                         .filter(entry -> !leaderboard.getHiddenPlayers().contains(entry.playerId()))
                         .toList()
@@ -395,13 +486,14 @@ public class LeaderboardService {
         // loop head escapes this method - before the per-leaderboard try - and kills the periodic task by
         // the same mechanism a bad config does.
         for (Leaderboard leaderboard : List.copyOf(leaderboards)) {
-            // One leaderboard must not take the rest of the tick down with it. A ranking column whose
-            // provider refuses to discover players throws synchronously, before any future exists to
-            // contain, and without this the loop would abandon every board after it for up to a full
-            // update interval.
+            // One leaderboard must not take the rest of the tick down with it. Failures inside a refresh
+            // are contained by runRefresh. This catch is for anything that throws while it is queued.
             try {
                 if (!force && !leaderboard.shouldUpdate()) continue;
-                updateLeaderboard(leaderboard);
+                // Queued rather than started: refreshes run one at a time (see refreshQueueTail). A
+                // leaderboard still waiting or running from an earlier tick is skipped, and its next
+                // update is not pushed back, so it is picked up again on the first tick after it finishes.
+                if (!enqueueRefresh(leaderboard)) continue;
                 leaderboard.setNextUpdate(System.currentTimeMillis() + leaderboard.getUpdateInterval().toMillis());
             } catch (RuntimeException e) {
                 log.error("Failed to update leaderboard. boardKeys={}", boardKeys(leaderboard), e);

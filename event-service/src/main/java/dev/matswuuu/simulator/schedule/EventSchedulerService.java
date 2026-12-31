@@ -11,6 +11,7 @@ import lombok.extern.slf4j.Slf4j;
 import ru.cristalix.core.network.Capability;
 import ru.cristalix.core.network.ISocketClient;
 
+import java.time.Instant;
 import java.time.LocalTime;
 import java.util.HashSet;
 import java.util.Map;
@@ -29,6 +30,11 @@ public class EventSchedulerService {
     private final ScheduledExecutorService scheduler = Executors.newSingleThreadScheduledExecutor();
 
     private final Set<String> activeEventIds = ConcurrentHashMap.newKeySet();
+    /**
+     * Registration end time of manually started events. A manual start opens registration for the
+     * configured duration regardless of the schedule, so the periodic check must not close it early.
+     */
+    private final Map<String, Instant> manualRegistrationEnds = new ConcurrentHashMap<>();
 
     public EventSchedulerService(ISocketClient socketClient,
                                  ConfigSupplier<EventConfig> scheduleConfig) {
@@ -62,15 +68,19 @@ public class EventSchedulerService {
         scheduler.shutdownNow();
     }
 
-    private void checkEventStart() {
+    private synchronized void checkEventStart() {
+        Instant now = Instant.now();
+        manualRegistrationEnds.values().removeIf(end -> !now.isBefore(end));
+
         Set<String> openEventIds = scheduleConfig.get().getEvents().stream()
-                .filter(this::isRegistrationOpen)
+                .filter(schedule -> isRegistrationOpen(schedule) || manualRegistrationEnds.containsKey(schedule.getId()))
                 .map(EventProperties::getId)
                 .collect(Collectors.toSet());
 
         for (String activeEventId : new HashSet<>(activeEventIds)) {
             if (!openEventIds.contains(activeEventId)) {
                 activeEventIds.remove(activeEventId);
+                manualRegistrationEnds.remove(activeEventId);
                 writeEnd(activeEventId);
             }
         }
@@ -89,11 +99,13 @@ public class EventSchedulerService {
                 .anyMatch(time -> (nowSecond - time.toSecondOfDay() + 86400) % 86400 < durationSeconds);
     }
 
-    private void handleManualStart(ManualStartPayload payload) {
+    private synchronized void handleManualStart(ManualStartPayload payload) {
         String eventId = payload.getEventId();
-        boolean exists = scheduleConfig.get().getEvents().stream()
-                .anyMatch(schedule -> schedule.getId().equals(eventId));
-        if (!exists) {
+        EventProperties properties = scheduleConfig.get().getEvents().stream()
+                .filter(schedule -> schedule.getId().equals(eventId))
+                .findFirst()
+                .orElse(null);
+        if (properties == null) {
             log.warn("Manual start failed: event not found in schedule. eventId={}", eventId);
             payload.setResponseMessage("Event '%s' not found in schedule".formatted(eventId));
             return;
@@ -101,6 +113,7 @@ public class EventSchedulerService {
 
         if (!activeEventIds.add(eventId)) {
             if (payload.isForce()) {
+                markManualStart(properties);
                 writeEnd(eventId);
                 writeStart(eventId);
                 payload.setResponseMessage("Event restarted ('%s')".formatted(eventId));
@@ -110,8 +123,13 @@ public class EventSchedulerService {
             return;
         }
 
+        markManualStart(properties);
         writeStart(eventId);
         payload.setResponseMessage("Event started");
+    }
+
+    private void markManualStart(EventProperties properties) {
+        manualRegistrationEnds.put(properties.getId(), Instant.now().plus(properties.getDuration()));
     }
 
     public Set<String> getActiveEventIds() {

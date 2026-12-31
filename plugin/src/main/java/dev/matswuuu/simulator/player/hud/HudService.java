@@ -173,6 +173,8 @@ public class HudService {
                                GameObject item,
                                BigNumber amount) {
         Player player = simulatorPlayer.getPlayer();
+        if (player == null) return;
+
         ItemPickupPayload payload = new ItemPickupPayload(key, item, amount);
         messageService.send(player, ItemPickupPayload.CHANNEL, payload);
     }

@@ -13,13 +13,12 @@ import ru.cristalix.core.tinyprotocol.ProtocolInjector;
 
 import java.util.HashMap;
 import java.util.Map;
-import java.util.Set;
 import java.util.UUID;
 
 public class FakeMiningService {
 
     public static final int TICKS_INTERVAL = 2;
-    public static int MAX_DISTANCE = 6;
+    public static int MAX_DISTANCE = 8;
     private final Map<UUID, MiningSession> mining = new HashMap<>();
 
     public FakeMiningService() {
@@ -33,9 +32,12 @@ public class FakeMiningService {
                 case START_DESTROY_BLOCK -> MinecraftServer.SERVER.postToMainThread(() ->
                         startMining(player, pos)
                 );
-                case ABORT_DESTROY_BLOCK -> MinecraftServer.SERVER.postToMainThread(() ->
-                        stopMining(player)
-                );
+                case ABORT_DESTROY_BLOCK -> MinecraftServer.SERVER.postToMainThread(() -> {
+                    MiningSession session = mining.get(player.getUniqueId());
+                    if (session != null && !session.blockData.usesControlledMiningInput()) {
+                        stopMining(player);
+                    }
+                });
                 // Deliberately not a stop. STOP_DESTROY_BLOCK is the client reporting that its own
                 // prediction of the break ran out, and it gets there off the real block and the held
                 // tool, neither of which is what this service times against: breakTicks comes from
@@ -87,6 +89,11 @@ public class FakeMiningService {
     }
 
     private void startMining(Player player, BlockPosition pos) {
+        MiningSession current = mining.get(player.getUniqueId());
+        if (current != null && current.blockData.usesControlledMiningInput()) {
+            return;
+        }
+
         Location playerLocation = player.getLocation();
         World world = playerLocation.getWorld();
         Location blockLocation = new Location(world, pos.getX(), pos.getY(), pos.getZ());
@@ -96,13 +103,40 @@ public class FakeMiningService {
         }
 
         SimulatorPlayer simulatorPlayer = player.getBungeePlayer();
+        if (simulatorPlayer == null) {
+            return;
+        }
         UUID worldId = world.getUID();
 
         simulatorPlayer.getWorldData(worldId)
                 .flatMap(worldData -> worldData.getBlock(WorldUtils.getBlockKey(pos)))
-                .ifPresent(blockData -> {
-                    mining.put(player.getUniqueId(), new MiningSession(pos, blockData));
-                });
+                .filter(blockData -> !blockData.usesControlledMiningInput())
+                .ifPresent(blockData -> beginMining(player, pos, blockData));
+    }
+
+    /**
+     * Updates a target whose input is supplied by the simulator. A null target
+     * clears only a session controlled by the simulator.
+     */
+    public void updateControlledTarget(Player player, CustomBlockData blockData) {
+        MiningSession current = mining.get(player.getUniqueId());
+        if (blockData == null) {
+            if (current != null && current.blockData.usesControlledMiningInput()) {
+                stopMining(player);
+            }
+            return;
+        }
+        beginMining(player, new BlockPosition(blockData.getX(), blockData.getY(), blockData.getZ()), blockData);
+    }
+
+    private void beginMining(Player player, BlockPosition position, CustomBlockData blockData) {
+        UUID playerId = player.getUniqueId();
+        MiningSession current = mining.get(playerId);
+        if (current != null && current.position.equals(position) && current.blockData == blockData) {
+            return;
+        }
+        stopMining(player);
+        mining.put(playerId, new MiningSession(position, blockData));
     }
 
     private void stopMining(Player player) {

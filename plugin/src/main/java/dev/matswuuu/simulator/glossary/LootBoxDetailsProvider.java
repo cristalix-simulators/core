@@ -11,26 +11,30 @@ import org.bukkit.World;
 import java.util.HashMap;
 import java.util.Map;
 
+/**
+ * Places an object in the first world with a loot box that drops it.
+ */
 public class LootBoxDetailsProvider implements GlossaryDetailsProvider {
 
     private final Map<String, GlossaryObjectDetails> details = new HashMap<>();
 
     public LootBoxDetailsProvider(LootBoxService lootBoxService,
                                   SimulatorWorldService worldService) {
+        Map<String, SimulatorWorld> worlds = new HashMap<>();
         for (ServerLootBox lootBox : lootBoxService.getLootBoxes()) {
             World world = lootBox.getLocation().getWorld();
-            String worldId = worldService.getWorld(world)
-                    .map(SimulatorWorld::getId)
+            SimulatorWorld simulatorWorld = worldService.getWorld(world)
                     .orElseThrow(() -> new IllegalStateException("World not found for loot box: %s".formatted(lootBox.getId())));
 
             for (LootBoxReward reward : lootBox.getRewards()) {
-                String name = reward.getDefinition().getName();
-                GlossaryObjectDetails objectDetails = GlossaryObjectDetails.builder()
-                        .worldId(worldId)
-                        .build();
-                details.putIfAbsent(name, objectDetails);
+                worlds.merge(reward.getDefinition().getName(), simulatorWorld,
+                        (first, other) -> other.getIndex() < first.getIndex() ? other : first);
             }
         }
+
+        worlds.forEach((name, first) -> details.put(name, GlossaryObjectDetails.builder()
+                .worldId(first.getId())
+                .build()));
     }
 
     @Override

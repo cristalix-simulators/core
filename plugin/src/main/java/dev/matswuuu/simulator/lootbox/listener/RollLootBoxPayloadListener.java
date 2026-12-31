@@ -41,7 +41,7 @@ public class RollLootBoxPayloadListener implements PayloadListener<RollLootBoxPa
         SpeedRollOption.RollSpeed speed = payload.getSpeed();
 
         ServerLootBox lootBox = lootBoxService.getLootBox(lootBoxId).orElseThrow();
-        var future = lootBoxService.roll(simulatorPlayer, lootBox, count, speed)
+        var future = lootBoxService.roll(simulatorPlayer, lootBox, count, speed, payload.isWithKey())
                 .thenCompose(rewards -> {
                     lootBoxService.giveRewards(simulatorPlayer, lootBox, rewards);
                     return lootBoxService.getPlayerData(simulatorPlayer, lootBox)

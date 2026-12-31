@@ -49,6 +49,7 @@ public class SlotElement extends CarvedRectangle {
         setColor(AbstractMenu.BACKGROUND_COLOR);
         setSize(SIZE);
         addChild(spinImage, compoundDisplay, rarityHighlight);
+        RewardQuantity.addTo(this, reward);
         Tooltip.add(this, () -> Tooltip.update(reward.getDefinition()));
     }
 

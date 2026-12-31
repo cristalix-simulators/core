@@ -3,6 +3,7 @@ package dev.matswuuu.simulator.reward.handler.player;
 import dev.matswuuu.simulator.game.CountableItem;
 import dev.matswuuu.simulator.game.GameObject;
 import dev.matswuuu.simulator.game.GameObjectService;
+import dev.matswuuu.simulator.game.resource.GameResource;
 import dev.matswuuu.simulator.number.BigNumber;
 import dev.matswuuu.simulator.player.SimulatorPlayer;
 import dev.matswuuu.simulator.player.SimulatorPlayerService;
@@ -15,6 +16,7 @@ import dev.matswuuu.simulator.visual.display.Display;
 import lombok.extern.slf4j.Slf4j;
 import org.jetbrains.annotations.Nullable;
 
+import java.util.Optional;
 import java.util.concurrent.ThreadLocalRandom;
 
 @Slf4j
@@ -45,7 +47,7 @@ public class GameObjectRewardHandler implements RewardHandler<
         GameObject object = gameObjectService.create(reward.getName(), target);
         BigNumber amount = new BigNumber(1);
         if (object instanceof CountableItem countableItem) {
-            BigNumber quantity = reward.getQuantity().random();
+            BigNumber quantity = reward.isPercent() ? part(target, reward) : reward.getQuantity().random();
             if (!quantity.greaterThan(BigNumber.ZERO)) return null;
             countableItem.setQuantity(quantity);
             amount = quantity;
@@ -75,7 +77,18 @@ public class GameObjectRewardHandler implements RewardHandler<
      */
     @Override
     public BigNumber getQuantity(SimulatorPlayer target, GameObjectReward reward) {
-        return reward.getQuantity().getMax();
+        return reward.isPercent() ? part(target, reward) : reward.getQuantity().getMax();
+    }
+
+    /**
+     * The part of the balance of the player that a percent reward gives, a whole number.
+     */
+    private BigNumber part(SimulatorPlayer target, GameObjectReward reward) {
+        Optional<GameResource> balance = target.getResource(reward.getName());
+        if (balance.isEmpty()) {
+            return BigNumber.ZERO;
+        }
+        return balance.get().getValue().multiply(reward.getPercent() / 100).round();
     }
 
     /**

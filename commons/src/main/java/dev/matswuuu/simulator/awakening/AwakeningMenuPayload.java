@@ -47,6 +47,11 @@ public class AwakeningMenuPayload {
     private Map<String, Integer> totalCount;
     @SerializedName("items")
     private Map<String, List<IdentifiableGameObject>> items;
+    /**
+     * Awakening success probability (0..1) for each item in {@link #items}, keyed by item ID.
+     */
+    @SerializedName("probabilities")
+    private Map<UUID, Double> probabilities;
 
     // Purchase request
     @SerializedName("itemId")

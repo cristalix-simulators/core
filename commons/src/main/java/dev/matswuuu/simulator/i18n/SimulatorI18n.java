@@ -156,6 +156,7 @@ public final class SimulatorI18n {
     public static final String DONATE_GRANT_FAILED = "i18n.simulator.donate.grant_failed";
     public static final String DONATE_PURCHASE_SUCCESS = "i18n.simulator.donate.purchase_success";
     public static final String DONATE_DISCOUNT_LABEL = "i18n.simulator.donate.discount_label";
+    public static final String DONATE_BUNDLE_DISCOUNT_LABEL = "i18n.simulator.donate.bundle_discount_label";
     // Glossary
     public static final String GLOSSARY_CATEGORY_PET = "i18n.simulator.glossary.category_pet";
     public static final String GLOSSARY_CATEGORY_AURA = "i18n.simulator.glossary.category_aura";

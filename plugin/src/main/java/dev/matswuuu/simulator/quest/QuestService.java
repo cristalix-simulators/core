@@ -13,6 +13,7 @@ import dev.matswuuu.simulator.requirement.PlayerRequirementContext;
 import dev.matswuuu.simulator.requirement.RequirementService;
 import dev.matswuuu.simulator.requirement.config.CompleteQuestRequirement;
 import dev.matswuuu.simulator.requirement.config.Requirement;
+import dev.matswuuu.simulator.stat.StatProvider;
 import lombok.extern.slf4j.Slf4j;
 import org.apache.commons.lang3.StringUtils;
 
@@ -303,6 +304,28 @@ public class QuestService {
 
     public QuestMenuSettings getMenuSettings() {
         return questConfig.get().getMenuSettings();
+    }
+
+    /**
+     * Registers the stat rewards of the finished quests. Called every time a player joins, after
+     * {@link #normalizeQuests}, so the rewards are read from the current config.
+     */
+    public void registerStatProvider(SimulatorPlayer simulatorPlayer) {
+        QuestStatProvider provider = new QuestStatProvider(simulatorPlayer, this);
+        provider.refresh();
+        simulatorPlayer.registerStatProvider(provider);
+    }
+
+    /**
+     * Brings the stat rewards up to date after a quest was finished.
+     */
+    public void refreshStats(SimulatorPlayer simulatorPlayer) {
+        for (StatProvider provider : simulatorPlayer.getStatProviders()) {
+            if (provider instanceof QuestStatProvider questStatProvider) {
+                questStatProvider.refresh();
+            }
+        }
+        simulatorPlayer.invalidateStatCache();
     }
 
     /**

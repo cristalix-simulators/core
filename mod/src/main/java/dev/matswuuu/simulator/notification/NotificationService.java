@@ -156,7 +156,11 @@ public class NotificationService implements Bean {
                         SimulatorI18n.NOTIFICATION_REPEATED,
                         notification.getMessage(),
                         existing.getRepeatCount()));
+                double previousHeight = existing.getSizeY();
                 existing.rebuildWithMessage(updatedMessage);
+                if (Double.compare(existing.getSizeY(), previousHeight) != 0) {
+                    updateNotificationPositions(false);
+                }
                 existing.resetRemoveTime();
                 return;
             }
@@ -222,6 +226,10 @@ public class NotificationService implements Bean {
     }
 
     private void updateNotificationPositions() {
+        updateNotificationPositions(true);
+    }
+
+    private void updateNotificationPositions(boolean animate) {
         List<AbstractElement<?>> children = new ArrayList<>(notificationContainer.getChildren());
         Collections.reverse(children);
 
@@ -236,12 +244,10 @@ public class NotificationService implements Bean {
                 continue;
             }
 
-            if (Animation.hasAnimation(notificationElement, "hide")) {
-                nextY += notificationElement.getSize().getY() + TOAST_SPACING;
-                continue;
-            }
-
-            if (index > 0) {
+            if (!animate) {
+                Animation.stop(notificationElement, "move");
+                notificationElement.setPosY(nextY);
+            } else if (index > 0) {
                 animateNotificationMove(notificationElement, nextY);
             }
 

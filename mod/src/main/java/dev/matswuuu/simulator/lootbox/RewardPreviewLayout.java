@@ -36,6 +36,8 @@ public class RewardPreviewLayout extends VerticalLayout {
                 .setGrid(columns, rows)
                 .setSpacing(rewardsCount > columns * rows ? 10 : 14);
         rewardScroll.setDisableBarOnInactive(true);
+        // The grid reserves a scroll bar slot even when there is no bar, so the width is set to match the roll.
+        rewardScroll.setSizeX(RollElement.WIDTH);
         rewardScroll.setColor(AbstractMenu.SURFACE_RAISED);
 
         rewardScroll.setHasMoreData(() -> rewardsCount > rewardScroll.getChildCount());
